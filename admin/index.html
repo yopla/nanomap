@@ -7188,8 +7188,8 @@ function gameLoop(now) {
     pruneSelfDuplicates();
   }
 
-  // Vérification de la mise en veille AFK
-  if (!state.isSleeping && (now - state.lastInteractionTime > state.budget.sleepAfkSec * 1000)) {
+  // Vérification de la mise en veille AFK (désactivée pour l'export admin/hôte)
+  if (!IS_HOST_BUILD && !state.isSleeping && (now - state.lastInteractionTime > state.budget.sleepAfkSec * 1000)) {
     enterSleepMode('inactivité AFK');
   }
 
@@ -9030,7 +9030,7 @@ document.addEventListener('visibilitychange', () => {
     savePlayerProfile();
     state.hiddenAt = Date.now();
     if (backgroundSleepTimer) clearTimeout(backgroundSleepTimer);
-    if (!state.isSleeping && !state.isPaused) {
+    if (!IS_HOST_BUILD && !state.isSleeping && !state.isPaused) {
       const delayMs = Math.max(5000, (state.budget.sleepBackgroundSec || 60) * 1000);
       backgroundSleepTimer = setTimeout(() => {
         backgroundSleepTimer = null;
