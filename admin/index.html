@@ -1135,6 +1135,7 @@
           </div>
           <button class="host-toggle-btn" id="btnToggleHostMono" disabled>⚫ Avatar Noir &amp; Blanc : ACTIVÉ</button>
           <button class="host-toggle-btn" id="btnToggleChatMode" disabled>💬 Mode Chat : DÉSACTIVÉ</button>
+          <button class="host-toggle-btn" id="btnToggleHostJoinNotif" disabled>🔔 Notif nouveaux connectés : ACTIVÉE</button>
           <div class="host-scale-box">
             <label class="host-scale-label" for="hostSwingScaleSelect">
               <span>🎵 Gamme audio Swing (Gamelan / Flûte)</span>
@@ -3872,6 +3873,14 @@ const state = {
       } catch (_) {
         return true;
       }
+    })(),
+    joinNotifEnabled: (() => {
+      try {
+        const saved = localStorage.getItem('firemoji_host_join_notif');
+        return saved === null ? true : saved === 'true';
+      } catch (_) {
+        return true;
+      }
     })()
   }
 };
@@ -4326,6 +4335,91 @@ function unlockSwingAudioOnGesture() {
 }
 window.addEventListener('pointerdown', unlockSwingAudioOnGesture, { passive: true });
 window.addEventListener('touchstart', unlockSwingAudioOnGesture, { passive: true });
+window.addEventListener('keydown', unlockSwingAudioOnGesture, { passive: true });
+
+let lastHostJoinSoundAt = 0;
+
+function playHostJoinSound(force = false) {
+  const nowPerf = performance.now();
+  if (!force && (nowPerf - lastHostJoinSoundAt < 600)) return;
+  lastHostJoinSoundAt = nowPerf;
+
+  const ctx = ensureSwingAudioContext();
+  if (!ctx) return;
+
+  const triggerChime = () => {
+    try {
+      const now = ctx.currentTime + 0.01;
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.28, now);
+      master.connect(ctx.destination);
+
+      // Carillon doux à 2 notes ascendantes (Sol5 -> Do6) avec harmonique cristalline
+      const notes = [
+        { freq: 783.99, start: 0,    dur: 0.28, peak: 0.55 },
+        { freq: 1046.5, start: 0.11, dur: 0.48, peak: 0.70 }
+      ];
+
+      for (const n of notes) {
+        const t0 = now + n.start;
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, t0);
+        env.gain.linearRampToValueAtTime(n.peak, t0 + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0008, t0 + n.dur);
+        env.connect(master);
+
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.freq, t0);
+        osc.connect(env);
+        osc.start(t0);
+        osc.stop(t0 + n.dur + 0.02);
+
+        const harmonicEnv = ctx.createGain();
+        harmonicEnv.gain.setValueAtTime(0.0001, t0);
+        harmonicEnv.gain.linearRampToValueAtTime(n.peak * 0.22, t0 + 0.008);
+        harmonicEnv.gain.exponentialRampToValueAtTime(0.0005, t0 + n.dur * 0.65);
+        harmonicEnv.connect(master);
+
+        const osc2 = ctx.createOscillator();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(n.freq * 2, t0);
+        osc2.connect(harmonicEnv);
+        osc2.start(t0);
+        osc2.stop(t0 + n.dur * 0.65 + 0.02);
+      }
+
+      setTimeout(() => {
+        try { master.disconnect(); } catch (_) {}
+      }, 900);
+    } catch (_) {}
+  };
+
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(triggerChime).catch(() => {});
+  } else {
+    triggerChime();
+  }
+}
+
+function notifyHostNewConnection(player) {
+  if (!IS_HOST_BUILD) return;
+  if (state.hostAuth && state.hostAuth.joinNotifEnabled === false) return;
+  if (state.isSleeping || state.isPaused) return;
+
+  const displayName = (player && player.name) ? String(player.name) : 'Un visiteur';
+  showToast('👋 Nouveau connecté : ' + displayName, 'join');
+  playHostJoinSound();
+
+  try {
+    if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+      new Notification('FireMoji — Nouveau connecté', {
+        body: displayName + ' vient de rejoindre le bassin.',
+        silent: true
+      });
+    }
+  } catch (_) {}
+}
 
 function getSwingNoiseBuffer(ctx) {
   if (swingNoiseBuffer && swingNoiseBuffer.sampleRate === ctx.sampleRate) {
@@ -5182,6 +5276,8 @@ let infoConnectedCb = null;
 let userValueRef = null;
 let userValueCb = null;
 let usersListenersAttached = false;
+let remoteUsersInitialSynced = false;
+let remoteUsersSyncToken = 0;
 let pendingRegisterAfterRateLimit = false;
 let pendingMoveTarget = null;
 let unifiedWriteRetryTimer = null;
@@ -5348,15 +5444,24 @@ function pruneSelfDuplicates() {
 
 function enableRemoteAvatarsSync() {
   if (!state.firebase.db || usersListenersAttached) return;
+  const syncToken = ++remoteUsersSyncToken;
+  remoteUsersInitialSynced = false;
   const usersRef = state.firebase.db.ref('users');
   state.firebase.usersRef = usersRef;
   usersRef.on('child_added', onUserAdded);
   usersRef.on('child_changed', onUserChanged);
   usersRef.on('child_removed', onUserRemoved);
   usersListenersAttached = true;
+  usersRef.once('value', () => {
+    if (syncToken === remoteUsersSyncToken && usersListenersAttached) {
+      remoteUsersInitialSynced = true;
+    }
+  });
 }
 
 function disableRemoteAvatarsSync(clearRemotePlayers = false) {
+  remoteUsersSyncToken++;
+  remoteUsersInitialSynced = false;
   if (state.firebase.usersRef && usersListenersAttached) {
     state.firebase.usersRef.off('child_added', onUserAdded);
     state.firebase.usersRef.off('child_changed', onUserChanged);
@@ -6490,8 +6595,10 @@ function onUserAdded(snap) {
     }
     return;
   }
+  let isReplacement = false;
   if (data.oldUid && state.players[data.oldUid]) {
     delete state.players[data.oldUid];
+    isReplacement = true;
   }
   if (data.name && typeof data.seed === 'number') {
     const cleanName = String(data.name).trim().toLowerCase();
@@ -6500,6 +6607,7 @@ function onUserAdded(snap) {
       const otherP = state.players[otherUid];
       if (otherP && otherP.name && String(otherP.name).trim().toLowerCase() === cleanName && otherP.seed === data.seed) {
         delete state.players[otherUid];
+        isReplacement = true;
       }
     }
   }
@@ -6567,6 +6675,9 @@ function onUserAdded(snap) {
   state.players[uid] = remoteC;
   spawnAppearEffect(remoteC);
   updateOnlineCounter();
+  if (remoteUsersInitialSynced && !isReplacement && !remoteC.isBot && remoteC.online !== false) {
+    notifyHostNewConnection(remoteC);
+  }
 }
 
 function onUserChanged(snap) {
@@ -8225,6 +8336,7 @@ const hostAccountInfo = document.getElementById('hostAccountInfo');
 const hostUidDisplay = document.getElementById('hostUidDisplay');
 const btnToggleHostMono = document.getElementById('btnToggleHostMono');
 const btnToggleChatMode = document.getElementById('btnToggleChatMode');
+const btnToggleHostJoinNotif = document.getElementById('btnToggleHostJoinNotif');
 const hostSwingScaleSelect = document.getElementById('hostSwingScaleSelect');
 const btnHostPurgeCenter = document.getElementById('btnHostPurgeCenter');
 const btnHostPurgeInactive = document.getElementById('btnHostPurgeInactive');
@@ -8285,6 +8397,12 @@ function updateHostUi() {
     btnToggleChatMode.disabled = !signedIn;
     btnToggleChatMode.classList.toggle('active', state.chatMode);
     btnToggleChatMode.textContent = state.chatMode ? '💬 Mode Chat : ACTIVÉ (60 car.)' : '💬 Mode Chat : DÉSACTIVÉ';
+  }
+  if (btnToggleHostJoinNotif) {
+    const joinNotifOn = !(state.hostAuth && state.hostAuth.joinNotifEnabled === false);
+    btnToggleHostJoinNotif.disabled = !signedIn;
+    btnToggleHostJoinNotif.classList.toggle('active', joinNotifOn);
+    btnToggleHostJoinNotif.textContent = joinNotifOn ? '🔔 Notif nouveaux connectés : ACTIVÉE' : '🔕 Notif nouveaux connectés : DÉSACTIVÉE';
   }
   if (hostSwingScaleSelect) {
     hostSwingScaleSelect.disabled = !signedIn;
@@ -8498,6 +8616,27 @@ if (btnToggleChatMode) {
     }).finally(() => {
       btnToggleChatMode.disabled = !state.hostAuth.signedIn;
     });
+  });
+}
+
+if (btnToggleHostJoinNotif) {
+  btnToggleHostJoinNotif.addEventListener('click', () => {
+    if (!IS_HOST_BUILD || !state.hostAuth.signedIn) return;
+    const nextVal = !(state.hostAuth.joinNotifEnabled !== false);
+    state.hostAuth.joinNotifEnabled = nextVal;
+    try { localStorage.setItem('firemoji_host_join_notif', String(nextVal)); } catch (_) {}
+    updateHostUi();
+    if (nextVal) {
+      playHostJoinSound(true);
+      try {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().catch(() => {});
+        }
+      } catch (_) {}
+      showToast('🔔 Notification & son des nouveaux connectés activés', 'join');
+    } else {
+      showToast('🔕 Notification des nouveaux connectés désactivée');
+    }
   });
 }
 
@@ -8746,6 +8885,10 @@ function showToast(msg, type = 'info') {
   t.className = 'toast';
   t.textContent = msg;
   if (type === 'warning') t.style.borderColor = 'rgba(251, 191, 36, 0.7)';
+  else if (type === 'join') {
+    t.style.borderColor = 'rgba(52, 211, 153, 0.85)';
+    t.style.boxShadow = '0 4px 18px rgba(16, 185, 129, 0.35)';
+  }
   container.appendChild(t);
   setTimeout(() => {
     t.style.opacity = '0';
@@ -8952,6 +9095,6 @@ window.addEventListener('keydown', () => {
 initWorld();
 requestAnimationFrame(gameLoop);
 </script>
-<div class="version-badge">v1.1</div>
+<div class="version-badge">v0.1</div>
 </body>
 </html>
