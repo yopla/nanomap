@@ -4195,7 +4195,9 @@ function triggerEuBotSwingResponseIfClose() {
     euBot.pendingSwingReplyTimer = null;
     if (state.isSleeping || state.isPaused) return;
     startCreatureSwing(euBot);
-    playLocalSwingSound();
+    if (!IS_HOST_BUILD) {
+      playLocalSwingSound();
+    }
     euBot.nextSwingAt = performance.now() + 11000 + Math.random() * 11000;
   }, reactionDelay);
 }
@@ -5218,10 +5220,12 @@ function updateBotsAI(now) {
         bot.nextWanderAt = now + 3200 + Math.random() * 4400;
       }
 
-      // Danse swing autonome de temps en temps (avec audio)
+      // Danse swing autonome de temps en temps (silencieuse dans l'export admin/hôte)
       if (!bot.swing && now >= bot.nextSwingAt) {
         startCreatureSwing(bot);
-        playLocalSwingSound(null, { requireRunningAudio: true });
+        if (!IS_HOST_BUILD) {
+          playLocalSwingSound(null, { requireRunningAudio: true });
+        }
         bot.nextSwingAt = now + 11000 + Math.random() * 11000;
       }
 
@@ -9095,6 +9099,6 @@ window.addEventListener('keydown', () => {
 initWorld();
 requestAnimationFrame(gameLoop);
 </script>
-<div class="version-badge">v0.1</div>
+<div class="version-badge">v1.1</div>
 </body>
 </html>
