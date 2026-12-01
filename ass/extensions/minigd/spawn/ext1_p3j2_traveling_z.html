@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Archipel MiniGD — P3J2 — Piliers Traveling-Z (ABA)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #070b14; color: #e6f4ff; font-family: system-ui, -apple-system, Segoe UI, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 8px; padding: 8px; overflow: hidden; }
+  .bar { width: min(512px, 96vw); display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #10192b; border: 1px solid #2b597a; padding: 7px 10px; border-radius: 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+  .bar-title { white-space: nowrap; font-weight: 700; color: #38d6ff; }
+  #stat { font-variant-numeric: tabular-nums; font-weight: 600; color: #e2f1ff; text-align: center; flex: 1; }
+  .bar-btns { display: flex; gap: 5px; }
+  button { background: #1a3350; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 7px; padding: 5px 9px; cursor: pointer; font-weight: 700; font-size: 12px; transition: background 0.12s, transform 0.08s; }
+  button:hover { background: #23466d; }
+  button:active { transform: scale(0.95); }
+  canvas { background: #050a12; border: 2px solid #38d6ff; border-radius: 12px; width: min(512px, 96vw); height: min(512px, 96vw); touch-action: none; cursor: pointer; box-shadow: 0 10px 34px rgba(0,0,0,0.65), 0 0 24px rgba(56,214,255,0.16); }
+  .hint { width: min(512px, 96vw); font-size: 11.5px; color: #8fb4d4; text-align: center; line-height: 1.35; }
+  .hint b { color: #bae6fd; }
+</style>
+<link rel="stylesheet" href="../bd_theme.css" />
+<link rel="stylesheet" href="../spawn_bd.css" />
+<script src="../spawn_bridge.js"></script>
+</head>
+<body>
+<script type="application/json" data-spawn-minigame>
+{
+  "id": "ext1_p3j2_traveling_z",
+  "name": "P3J2 — Piliers Traveling-Z (ABA)",
+  "family": "spawn_top",
+  "icon": "🏛️",
+  "controls": "Flèches ←/→ (ou Q/D) : diriger la bille • Espace / ↑ / W / Z : sauter (maintenir en vol = gravité réduite) • Souris / Tactile : maintenir et glisser horizontalement pour diriger (haut de l'écran ou relâchement = saut)",
+  "description": "Portage fidèle de yzl9.as (p3j2 par ABA / Kenta Cho) : des piliers surgissent en perspective Traveling-Z depuis l'horizon avec une dérive latérale oscillante. Atterrissez sur leurs sommets projetés en 2D — plus un pilier s'approche de la caméra, plus il rapporte de points avant de sortir du champ.",
+  "goal": "Atteindre 1500 points en surfant sur les piliers avant la fin des 60 secondes et sans perdre vos 3 boucliers.",
+  "fields": [
+    {
+      "key": "targetScore",
+      "label": "Score cible",
+      "type": "number",
+      "default": 1500
+    },
+    {
+      "key": "durationSec",
+      "label": "Durée (s)",
+      "type": "number",
+      "default": 60
+    }
+  ],
+  "layout": "framed",
+  "ownExit": false,
+  "showSummaryMode": "inherit",
+  "accentColor": "#ffd23f",
+  "tags": [
+    "minijeu",
+    "minigd",
+    "spawn",
+    "top",
+    "sideclavsimple"
+  ],
+  "hasAudio": true
+}
+</script>
+
+<div class="bar">
+  <span class="bar-title">🏛️ P3J2 Traveling-Z</span>
+  <span id="stat">Score 0/1500 • 🛡️ 3 • 60s</span>
+  <div class="bar-btns">
+    <button onclick="toggleSpawnHelp()" title="Explication du mini-jeu">?</button>
+    <button onclick="resetGame()" title="Recommencer">🔄</button>
+    <button onclick="sendResultAndExit(won, score)">✕ Retour</button>
+  </div>
+</div>
+
+<canvas id="cv" width="512" height="512"></canvas>
+<div class="hint">
+  <b>←/→ ou Glisser</b> : diriger • <b>Espace / ↑ / Clic</b> : sauter &amp; planer • Plus le pilier est proche, plus ça score !
+</div>
+
+<script>
+const GAME_ID = "ext1_p3j2_traveling_z";
+const SIZE = 512;
+const CENTER_X = SIZE * 0.5;
+const CENTER_Y = SIZE * 0.5;
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+
+let targetScore = 1500, durationSec = 60;
+let timeLeft = 60, score = 0, shields = 3, won = false, over = false;
+let ticks = 0, lastTs = 0, invuln = 0;
+
+let pillars = [];
+let pillarAddDist = 0;
+let scrollSpeed = 0.015;
+let scrollX = 0, targetScrollX = 0, scrollXChangeTicks = 0;
+let player = null;
+let particles = [];
+let pointerDown = false, pointerX = CENTER_X, pointerY = CENTER_Y;
+const keys = {};
+
+let audioCtx = null;
+function beep(freq, dur, vol = 0.06, type = "triangle") {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+
+function sendResultAndExit(didWin, finalScore) {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({
+      type: "spawn_minigame_result",
+      id: GAME_ID,
+      won: !!didWin,
+      score: Math.round(finalScore || 0),
+      resource_deltas: {}
+    }, "*");
+  }
+}
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "spawn_minigame_init") resetGame(e.data);
+});
+
+function spawnPillar(initialZ) {
+  const z = initialZ !== undefined ? initialZ : 3.0;
+  return {
+    x: (Math.random() - 0.5) * 900,
+    y: 58,
+    z,
+    w: 26 + Math.random() * 24,
+    h: 26 + Math.random() * 44,
+    sx: 0, sy: 0, sw: 0, sh: 0,
+    hue: 185 + Math.random() * 45
+  };
+}
+
+function updatePillarProj(p) {
+  p.sx = CENTER_X + p.x / p.z;
+  p.sy = CENTER_Y + p.y / p.z;
+  p.sw = p.w / p.z;
+  p.sh = p.h / p.z;
+}
+
+function resetGame(initData) {
+  const custom = (initData && initData.custom) || {};
+  targetScore = Number(custom.targetScore) || 1500;
+  durationSec = Number(custom.durationSec) || 60;
+  timeLeft = durationSec;
+  score = 0;
+  shields = 3;
+  won = false;
+  over = false;
+  ticks = 0;
+  invuln = 1.0;
+
+  pillars = [];
+  pillarAddDist = 0;
+  scrollSpeed = 0.012;
+  scrollX = 0;
+  targetScrollX = 0;
+  scrollXChangeTicks = 50;
+  particles = [];
+
+  for (let i = 0; i < 28; i++) {
+    const p = spawnPillar(3.0 - i * 0.095);
+    p.x *= 0.45;
+    updatePillarProj(p);
+    pillars.push(p);
+  }
+  // Ensure a safe starting pillar right beneath player
+  const startP = { x: 0, y: 58, z: 1.05, w: 62, h: 48, sx: 0, sy: 0, sw: 0, sh: 0, hue: 195 };
+  updatePillarProj(startP);
+  pillars.push(startP);
+
+  player = {
+    size: 11,
+    x: CENTER_X,
+    y: 120,
+    vy: 0,
+    pillar: null,
+    ox: 0,
+    trail: []
+  };
+  updateStat();
+}
+
+function spawnBurst(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 40 + Math.random() * 140;
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45 + Math.random() * 0.25, maxLife: 0.7, color });
+  }
+}
+
+function checkHitPillars(px, py, radius) {
+  let best = null;
+  for (let i = pillars.length - 1; i >= 0; i--) {
+    const p = pillars[i];
+    const topY = p.sy - p.sh;
+    if (Math.abs(px - p.sx) < p.sw * 0.5 + radius && Math.abs(py - (p.sy - p.sh * 0.5)) < p.sh * 0.5 + radius) {
+      if (!best || topY < best.sy - best.sh) best = p;
+    }
+  }
+  return best;
+}
+
+function updateStat() {
+  const st = document.getElementById("stat");
+  if (over) {
+    st.textContent = (won ? "✅ VICTOIRE" : "💥 FIN") + ` • ${Math.round(score)}/${targetScore} • ${Math.max(0, Math.ceil(timeLeft))}s`;
+  } else {
+    st.textContent = `Score ${Math.round(score)}/${targetScore} • 🛡️ ${shields} • ${Math.ceil(timeLeft)}s`;
+  }
+}
+
+function step(dt) {
+  if (over) return;
+  const fScale = dt * 30; // normalize to yzl9 30fps logic
+  ticks += fScale;
+  timeLeft -= dt;
+  if (invuln > 0) invuln -= dt;
+
+  // Scroll & camera drift from yzl9.as
+  scrollSpeed = 0.011 * (1 + Math.sqrt(ticks * 0.012));
+  pillarAddDist -= scrollSpeed * fScale;
+  while (pillarAddDist <= 0) {
+    pillars.push(spawnPillar(3.0));
+    pillarAddDist += 0.1 + Math.random() * 0.09;
+  }
+
+  scrollXChangeTicks -= fScale;
+  if (scrollXChangeTicks <= 0) {
+    scrollXChangeTicks = 55 + Math.random() * 65;
+    targetScrollX = (Math.random() * Math.sqrt(ticks * 0.012)) * (Math.random() < 0.5 ? -1 : 1) * 1.1;
+  }
+  scrollX += (targetScrollX - scrollX) * Math.min(1, 0.05 * fScale);
+
+  for (let i = pillars.length - 1; i >= 0; i--) {
+    const p = pillars[i];
+    p.x += scrollX * fScale;
+    p.z -= scrollSpeed * fScale;
+    updatePillarProj(p);
+    if (p.z < 0.12) {
+      if (player.pillar === p) {
+        player.pillar = null;
+        player.vy = -14;
+        beep(520, 0.09, 0.05);
+      }
+      pillars.splice(i, 1);
+    }
+  }
+
+  // Input
+  let stickX = 0;
+  if (keys["ArrowLeft"] || keys["KeyA"] || keys["KeyQ"]) stickX -= 1;
+  if (keys["ArrowRight"] || keys["KeyD"]) stickX += 1;
+  if (pointerDown) {
+    const dx = pointerX - player.x;
+    stickX = Math.max(-1, Math.min(1, dx / 42));
+  }
+  const jumpHeld = !!(keys["Space"] || keys["ArrowUp"] || keys["KeyW"] || keys["KeyZ"] || (pointerDown && pointerY < player.y - 35));
+
+  if (!player.pillar) {
+    player.y += player.vy * fScale * 0.85;
+    player.x = Math.max(player.size, Math.min(SIZE - player.size, player.x + stickX * 5.8 * fScale));
+    player.vy += (jumpHeld ? 0.95 : 1.95) * fScale;
+    if (player.vy > 0) {
+      const hit = checkHitPillars(player.x, player.y, player.size);
+      if (hit) {
+        player.pillar = hit;
+        player.ox = player.x - hit.sx;
+        player.vy = 0;
+        beep(260 + 220 / (1 + hit.z), 0.06, 0.04);
+        spawnBurst(player.x, hit.sy - hit.sh, "#38d6ff", 6);
+      }
+    }
+  }
+
+  if (player.pillar) {
+    const p = player.pillar;
+    const gain = (11.5 / (1 + p.z)) * fScale;
+    score += gain;
+    player.ox += stickX * 5.6 * fScale;
+    player.x = p.sx + player.ox;
+    player.y = p.sy - p.sh - player.size;
+
+    if (Math.abs(player.ox) > p.sw * 0.5 + player.size) {
+      player.pillar = null;
+    } else if (jumpHeld || player.x < player.size || player.x > SIZE - player.size) {
+      player.vy = -19;
+      player.pillar = null;
+      beep(460, 0.08, 0.05, "sine");
+      spawnBurst(player.x, player.y + player.size, "#fde047", 8);
+    }
+  }
+
+  player.trail.push({ x: player.x, y: player.y });
+  if (player.trail.length > 14) player.trail.shift();
+
+  // Particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.life -= dt;
+    if (pt.life <= 0) particles.splice(i, 1);
+  }
+
+  // Fall check
+  if (player.y > SIZE + player.size) {
+    if (invuln <= 0) {
+      shields--;
+      beep(150, 0.18, 0.08, "sawtooth");
+      spawnBurst(player.x, SIZE - 12, "#ff4d6d", 16);
+    }
+    if (shields <= 0) {
+      over = true;
+      won = score >= targetScore;
+      updateStat();
+      return;
+    }
+    // Respawn on a safe high drop
+    invuln = 1.4;
+    player.x = CENTER_X;
+    player.y = 65;
+    player.vy = 0;
+    player.pillar = null;
+    const safeP = { x: 0, y: 58, z: 1.15, w: 66, h: 48, sx: 0, sy: 0, sw: 0, sh: 0, hue: 195 };
+    updatePillarProj(safeP);
+    pillars.push(safeP);
+  }
+
+  if (score >= targetScore) {
+    score = Math.max(score, targetScore);
+    won = true;
+    over = true;
+    beep(660, 0.12, 0.07); setTimeout(() => beep(880, 0.18, 0.07), 90);
+  } else if (timeLeft <= 0) {
+    timeLeft = 0;
+    over = true;
+    won = score >= targetScore;
+  }
+  updateStat();
+}
+
+function draw() {
+  // Background + perspective horizon grid
+  ctx.fillStyle = "#050a12";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  const horizonGrad = ctx.createRadialGradient(CENTER_X, CENTER_Y, 10, CENTER_X, CENTER_Y, 320);
+  horizonGrad.addColorStop(0, "rgba(56, 214, 255, 0.14)");
+  horizonGrad.addColorStop(1, "rgba(5, 10, 18, 0)");
+  ctx.fillStyle = horizonGrad;
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  // Horizon floor lines
+  ctx.strokeStyle = "rgba(56, 214, 255, 0.12)";
+  ctx.lineWidth = 1;
+  for (let i = -6; i <= 6; i++) {
+    ctx.beginPath();
+    ctx.moveTo(CENTER_X, CENTER_Y);
+    ctx.lineTo(CENTER_X + i * 95, SIZE);
+    ctx.stroke();
+  }
+
+  // Sort pillars far-to-near
+  const sorted = pillars.slice().sort((a, b) => b.z - a.z);
+  for (const p of sorted) {
+    const x = p.sx - p.sw * 0.5;
+    const y = p.sy - p.sh;
+    const depthAlpha = Math.max(0.18, Math.min(1, 1.15 - p.z * 0.3));
+    const isCurrent = p === player.pillar;
+
+    ctx.save();
+    ctx.globalAlpha = depthAlpha;
+    ctx.fillStyle = isCurrent ? "rgba(250, 204, 21, 0.25)" : `hsla(${p.hue}, 85%, 42%, 0.24)`;
+    ctx.strokeStyle = isCurrent ? "#fde047" : `hsl(${p.hue}, 95%, 64%)`;
+    ctx.lineWidth = isCurrent ? 2.5 : Math.max(1, 2.2 / p.z);
+    ctx.fillRect(x, y, p.sw, p.sh);
+    ctx.strokeRect(x, y, p.sw, p.sh);
+
+    // Top landing cap highlight
+    ctx.fillStyle = isCurrent ? "#fde047" : "#38d6ff";
+    ctx.fillRect(x, y, p.sw, Math.max(2, 4 / p.z));
+    ctx.restore();
+  }
+
+  // Player trail
+  for (let i = 0; i < player.trail.length; i++) {
+    const t = player.trail[i];
+    const r = player.size * ((i + 1) / player.trail.length) * 0.8;
+    ctx.fillStyle = `rgba(56, 214, 255, ${(i / player.trail.length) * 0.35})`;
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Player orb
+  const blink = invuln > 0 && Math.floor(invuln * 14) % 2 === 0;
+  if (!blink) {
+    ctx.save();
+    ctx.shadowColor = player.pillar ? "#fde047" : "#38d6ff";
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = player.pillar ? "#fef08a" : "#e0f7ff";
+    ctx.strokeStyle = player.pillar ? "#facc15" : "#38d6ff";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Particles
+  for (const pt of particles) {
+    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+  }
+  ctx.globalAlpha = 1;
+
+  // Progress bar
+  const pct = Math.min(1, score / targetScore);
+  ctx.fillStyle = "rgba(16, 25, 43, 0.85)";
+  ctx.fillRect(14, 12, 160, 10);
+  ctx.fillStyle = won ? "#4ade80" : "#38d6ff";
+  ctx.fillRect(14, 12, 160 * pct, 10);
+  ctx.strokeStyle = "#2b597a";
+  ctx.strokeRect(14, 12, 160, 10);
+
+  if (over) {
+    ctx.fillStyle = "rgba(5, 10, 18, 0.82)";
+    ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.textAlign = "center";
+    ctx.fillStyle = won ? "#4ade80" : "#fb7185";
+    ctx.font = "bold 30px system-ui, sans-serif";
+    ctx.fillText(won ? "VICTOIRE !" : "PARTIE TERMINÉE", CENTER_X, 220);
+    ctx.fillStyle = "#e6f4ff";
+    ctx.font = "600 18px system-ui, sans-serif";
+    ctx.fillText(`Score : ${Math.round(score)} / ${targetScore}`, CENTER_X, 260);
+    ctx.fillStyle = "#93c5fd";
+    ctx.font = "14px system-ui, sans-serif";
+    ctx.fillText("Cliquez sur le canvas pour valider ou 🔄 pour rejouer", CENTER_X, 300);
+  }
+}
+
+function getPos(e) {
+  const rect = cv.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return { x: ((t.clientX - rect.left) / rect.width) * SIZE, y: ((t.clientY - rect.top) / rect.height) * SIZE };
+}
+
+cv.addEventListener("pointerdown", (e) => {
+  if (over) { sendResultAndExit(won, score); return; }
+  pointerDown = true;
+  const p = getPos(e);
+  pointerX = p.x; pointerY = p.y;
+  if (player && player.pillar) {
+    player.vy = -19;
+    player.pillar = null;
+    beep(460, 0.08, 0.05, "sine");
+  }
+});
+cv.addEventListener("pointermove", (e) => {
+  if (!pointerDown) return;
+  const p = getPos(e);
+  pointerX = p.x; pointerY = p.y;
+});
+window.addEventListener("pointerup", () => { pointerDown = false; });
+
+window.addEventListener("keydown", (e) => {
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+  keys[e.code] = true;
+});
+window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+resetGame();
+requestAnimationFrame(loop);
+</script>
+
+<!-- SPAWN_HELP_START -->
+<style>
+  #spawn-help-overlay { position: fixed; inset: 0; background: rgba(4,8,18,0.84); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
+  #spawn-help-overlay.open { display: flex; }
+  #spawn-help-card { width: min(440px, 94vw); background: #121a2b; border: 1.5px solid #38d6ff; border-radius: 12px; padding: 16px 18px; color: #e6f4ff; box-shadow: 0 12px 32px rgba(0,0,0,0.65); font-family: system-ui, sans-serif; line-height: 1.45; }
+  #spawn-help-card h3 { font-size: 16px; color: #38d6ff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #spawn-help-card .sh-tag { font-size: 11px; background: #1c3552; color: #aef0ff; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
+  #spawn-help-card .sh-sec { margin-top: 8px; font-size: 13px; }
+  #spawn-help-card .sh-sec b { color: #fde047; }
+  #spawn-help-card .sh-close { margin-top: 14px; width: 100%; padding: 8px; background: #1c3552; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+</style>
+<div id="spawn-help-overlay" onclick="if(event.target===this)toggleSpawnHelp(false)">
+  <div id="spawn-help-card">
+    <h3 id="sh-title"></h3>
+    <div class="sh-sec" id="sh-desc"></div>
+    <div class="sh-sec" id="sh-goal"></div>
+    <div class="sh-sec" id="sh-ctrl"></div>
+    <button class="sh-close" onclick="toggleSpawnHelp(false)">Fermer</button>
+  </div>
+</div>
+<script>
+(function(){
+  var populated = false;
+  function fillHelp(){
+    if (populated) return;
+    populated = true;
+    var el = document.querySelector("script[data-spawn-minigame]");
+    var m = {};
+    try { if (el) m = JSON.parse(el.textContent); } catch(e){}
+    document.getElementById("sh-title").innerHTML = "<span>" + (m.icon || "🕹️") + " " + (m.name || document.title) + "</span><span class='sh-tag'>" + (m.family || "spawn") + "</span>";
+    document.getElementById("sh-desc").innerHTML = m.description ? ("<b>Principe :</b> " + m.description) : "";
+    document.getElementById("sh-goal").innerHTML = m.goal ? ("<b>Objectif :</b> " + m.goal) : "";
+    document.getElementById("sh-ctrl").innerHTML = m.controls ? ("<b>Contrôles :</b> " + m.controls) : "";
+  }
+  window.toggleSpawnHelp = function(force){
+    fillHelp();
+    var ov = document.getElementById("spawn-help-overlay");
+    if (!ov) return;
+    var show = typeof force === "boolean" ? force : !ov.classList.contains("open");
+    ov.classList.toggle("open", show);
+  };
+  window.addEventListener("keydown", function(e){
+    if (e.key === "Escape") window.toggleSpawnHelp(false);
+  });
+})();
+</script>
+<!-- SPAWN_HELP_END -->
+</body>
+</html>

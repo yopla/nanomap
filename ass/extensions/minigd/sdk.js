@@ -105,6 +105,10 @@
         if (typeof opts.onAudioToggle === "function") {
           try { opts.onAudioToggle(audioEnabled); } catch (_e) {}
         }
+      } else if (d.type === "minigd_loot_granted") {
+        if (typeof opts.onLootGranted === "function") {
+          try { opts.onLootGranted(d.entries || [], d); } catch (_e) {}
+        }
       } else if (d.type === "minigd_destroy") {
         destroyed = true;
         paused = true;
@@ -129,6 +133,14 @@
       },
       sendStats(text, extra = {}) {
         postToHost(Object.assign({ type: "minigd_stats", text: String(text || "") }, extra));
+      },
+      reportActivity(weight = 20, extra = {}) {
+        postToHost({
+          type: "minigd_activity",
+          id: gameId,
+          weight: Number(weight) || 0,
+          meta: extra || {},
+        });
       },
       sendAudioState(enabled) {
         audioEnabled = Boolean(enabled);

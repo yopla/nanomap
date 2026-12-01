@@ -1,0 +1,568 @@
+{
+	"version": 1,
+	"id": "redecollage_grande_victoire",
+	"name": "🌟 Redécollage — Grande Victoire (Quête Principale, 4 Plans)",
+	"description": "Cinématique de fin de la quête principale purement visuelle : résonance du Cœur Stellaire, grand rassemblement des 4 peuples alliés, hyper-décollage et épilogue cosmique.",
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0,
+	"shots": [
+		{
+			"id": "gv_1_alignement",
+			"title": "Plan 1 — L'Harmonie Totale",
+			"note": "Le Cœur Stellaire s'élève et rayonne dans un astrolabe doré.",
+			"duration": 165,
+			"bgTop": "#0e1234",
+			"bgMid": "#241e59",
+			"bgBottom": "#352866",
+			"vignette": 0.18,
+			"transition": {"type": "crossfade", "duration": 16},
+			"cameraKeys": [
+				{"f": 0, "x": 0, "y": 10, "zoom": 0.95, "rot": 0, "shake": 0, "ease": "easeInOut"},
+				{"f": 165, "x": 0, "y": -10, "zoom": 1.1, "rot": 0, "shake": 0, "ease": "linear"}
+			],
+			"tracks": [
+				{
+					"id": "gv1_stars",
+					"name": "Ciel Étoilé",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 0.2,
+					"params": {"count": 100, "seed": 401, "twinkle": 1.4, "speedX": -1.3},
+					"keys": [{"f": 0, "x": 0, "y": -50, "alpha": 1, "ease": "linear"}]
+				},
+				{
+					"id": "gv1_aurora",
+					"name": "Aurores Royales",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 0.35,
+					"params": {"colors": ["#ffd32a", "#9c6bff", "#38e0d1"], "waves": 3, "yOffset": -135, "amplitude": 38, "speed": 0.85},
+					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 0.86, "ease": "linear"}]
+				},
+				{
+					"id": "gv1_orbit",
+					"name": "Astrolabe Doré",
+					"kind": "preset_vector",
+					"preset": "sacred_orbit",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 0.65,
+					"params": {"radius": 155, "rings": 3, "color": "#ffd32a", "accent": "#73fad1", "speed": 0.8},
+					"keys": [
+						{"f": 0, "x": 0, "y": 10, "sx": 0.78, "sy": 0.78, "alpha": 0.45, "ease": "easeOut"},
+						{"f": 100, "x": 0, "y": -10, "sx": 1.12, "sy": 1.12, "alpha": 0.85, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv1_rays",
+					"name": "Rayons Célestes",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 0.7,
+					"params": {"rays": 8, "color": "#ffd32a", "length": 500, "speed": 0.35, "spread": 0.12},
+					"keys": [{"f": 0, "x": 0, "y": -8, "alpha": 0.65, "ease": "linear"}]
+				},
+				{
+					"id": "gv1_ground",
+					"name": "Sol Plaines",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 0.95,
+					"params": {"groundY": 102, "crater": false},
+					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear"}]
+				},
+				{
+					"id": "gv1_shock",
+					"name": "Ondes de Résonance",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 20,
+					"endFrame": 165,
+					"parallax": 1.0,
+					"params": {"count": 3, "maxRadius": 220, "color": "#ffd32a", "accent": "#73fad1", "pulse": 0.02, "tilt": 1.0},
+					"keys": [{"f": 20, "x": 0, "y": -8, "alpha": 0.85, "ease": "linear"}]
+				},
+				{
+					"id": "gv1_coeur",
+					"name": "Cœur Stellaire Rayonnant",
+					"kind": "symbol",
+					"symbolId": "coeur_stellaire_pulse",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 1.0,
+					"keys": [
+						{"f": 0, "x": 0, "y": 28, "sx": 0.95, "sy": 0.95, "alpha": 0.92, "ease": "easeOut"},
+						{"f": 95, "x": 0, "y": -6, "sx": 1.55, "sy": 1.55, "alpha": 1.0, "ease": "easeInOut"},
+						{"f": 165, "x": 0, "y": -12, "sx": 1.72, "sy": 1.72, "alpha": 1.0, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv1_particles",
+					"name": "Poussière d'Or",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 0.8,
+					"params": {"mode": "rise", "count": 36, "colors": ["#ffd32a", "#73fad1", "#ff6bd6"], "seed": 401, "speed": 0.85},
+					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 0.9, "ease": "linear"}]
+				}
+			]
+		},
+		{
+			"id": "gv_2_rassemblement",
+			"title": "Plan 2 — Le Grand Rassemblement",
+			"note": "Rassemblement posé et solennel de tous les alliés de la campagne : Dinos, Fongiques, Ioniques, Polypodes et l'Alien.",
+			"duration": 225,
+			"bgTop": "#0c1936",
+			"bgMid": "#19355e",
+			"bgBottom": "#23526e",
+			"vignette": 0.16,
+			"transition": {"type": "crossfade", "duration": 16},
+			"cameraKeys": [
+				{"f": 0, "x": 0, "y": 4, "zoom": 1.05, "rot": 0, "shake": 0, "ease": "easeInOut"},
+				{"f": 120, "x": 0, "y": -4, "zoom": 0.96, "rot": 0, "shake": 0, "ease": "easeInOut"},
+				{"f": 225, "x": 0, "y": -8, "zoom": 0.92, "rot": 0, "shake": 0, "ease": "linear"}
+			],
+			"tracks": [
+				{
+					"id": "gv2_stars",
+					"name": "Ciel Étoilé",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 225,
+					"parallax": 0.2,
+					"params": {"count": 95, "seed": 402, "twinkle": 1.3, "speedX": -1.3},
+					"keys": [{"f": 0, "x": 0, "y": -55, "alpha": 0.95, "ease": "linear"}]
+				},
+				{
+					"id": "gv2_aurora",
+					"name": "Aurores d'Union",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 225,
+					"parallax": 0.35,
+					"params": {"colors": ["#ffd32a", "#38e0d1", "#ff6bd6"], "waves": 3, "yOffset": -135, "amplitude": 36, "speed": 0.8},
+					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 0.86, "ease": "linear"}]
+				},
+				{
+					"id": "gv2_rays",
+					"name": "Rayons d'Honneur",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 225,
+					"parallax": 0.55,
+					"params": {"rays": 8, "color": "#ffd32a", "length": 520, "speed": 0.3, "spread": 0.12},
+					"keys": [{"f": 0, "x": 0, "y": -30, "alpha": 0.52, "ease": "linear"}]
+				},
+				{
+					"id": "gv2_ground",
+					"name": "Sol Plaines",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 225,
+					"parallax": 0.95,
+					"params": {"groundY": 100, "crater": false},
+					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear"}]
+				},
+				{
+					"id": "gv2_telescope",
+					"name": "Télescope",
+					"kind": "visual",
+					"visualId": "telescope_dino_visuel",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 225,
+					"parallax": 1.0,
+					"keys": [{"f": 0, "x": -295, "y": 78, "sx": 1.15, "sy": 1.15, "alpha": 1, "ease": "linear"}]
+				},
+				{
+					"id": "gv2_dino",
+					"name": "Savant Dino",
+					"kind": "symbol",
+					"symbolId": "savant_dino_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 225,
+					"parallax": 1.0,
+					"keys": [
+						{"f": 0, "x": -225, "y": 76, "sx": 1.22, "sy": 1.22, "alpha": 1, "ease": "easeInOut"},
+						{"f": 120, "x": -215, "y": 74, "sx": 1.24, "sy": 1.24, "alpha": 1, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv2_fongique",
+					"name": "Éclaireur Fongique",
+					"kind": "symbol",
+					"symbolId": "eclaireur_fongique_anime",
+					"visible": true,
+					"startFrame": 12,
+					"endFrame": 225,
+					"parallax": 1.0,
+					"keys": [
+						{"f": 12, "x": -135, "y": 84, "sx": 1.0, "sy": 1.0, "alpha": 0.0, "ease": "easeOut"},
+						{"f": 55, "x": -115, "y": 76, "sx": 1.15, "sy": 1.15, "alpha": 1.0, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv2_ionique",
+					"name": "Technicien Ionique",
+					"kind": "symbol",
+					"symbolId": "technicien_ionique_anime",
+					"visible": true,
+					"startFrame": 18,
+					"endFrame": 225,
+					"parallax": 1.0,
+					"keys": [
+						{"f": 18, "x": 140, "y": 84, "sx": 1.0, "sy": 1.0, "alpha": 0.0, "ease": "easeOut"},
+						{"f": 62, "x": 115, "y": 76, "sx": 1.15, "sy": 1.15, "alpha": 1.0, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv2_polypode",
+					"name": "Émissaire Polypode",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 225,
+					"parallax": 1.0,
+					"keys": [
+						{"f": 0, "x": 230, "y": 74, "sx": 1.25, "sy": 1.25, "alpha": 1, "ease": "easeInOut"},
+						{"f": 120, "x": 220, "y": 72, "sx": 1.28, "sy": 1.28, "alpha": 1, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv2_radio",
+					"name": "Radio Spatiale",
+					"kind": "visual",
+					"visualId": "radio_spatiale_visuel",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 225,
+					"parallax": 1.0,
+					"keys": [{"f": 0, "x": 52, "y": 74, "sx": 1.12, "sy": 1.12, "alpha": 1, "ease": "linear"}]
+				},
+				{
+					"id": "gv2_alien",
+					"name": "Alien Héros",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "disco_victoire",
+					"clip": "danse_victoire",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 1.25,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 225,
+					"parallax": 1.0,
+					"keys": [
+						{"f": 0, "x": -18, "y": 82, "sx": 1.16, "sy": 1.16, "alpha": 1, "clip": "danse_victoire", "clipSpeed": 0.85, "ease": "easeInOut"},
+						{"f": 125, "x": -18, "y": 80, "sx": 1.2, "sy": 1.2, "alpha": 1, "clip": "salut_coucou", "clipSpeed": 0.9, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv2_coeur",
+					"name": "Cœur Stellaire en Voûte",
+					"kind": "symbol",
+					"symbolId": "coeur_stellaire_pulse",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 225,
+					"parallax": 1.0,
+					"keys": [
+						{"f": 0, "x": 0, "y": -54, "sx": 1.22, "sy": 1.22, "alpha": 0.95, "ease": "easeInOut"},
+						{"f": 120, "x": 0, "y": -64, "sx": 1.38, "sy": 1.38, "alpha": 1.0, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv2_confetti",
+					"name": "Confettis d'Union",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 225,
+					"parallax": 0.78,
+					"params": {"mode": "confetti", "count": 46, "colors": ["#ffd32a", "#38e0d1", "#ff6bd6", "#73fad1", "#9c6bff"], "seed": 402, "speed": 0.78},
+					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 0.9, "ease": "linear"}]
+				}
+			]
+		},
+		{
+			"id": "gv_3_hyper_decollage",
+			"title": "Plan 3 — Hyper-Décollage",
+			"note": "Charge dorée autour du vaisseau puis arrachement ample vers les étoiles.",
+			"duration": 210,
+			"bgTop": "#07122b",
+			"bgMid": "#163560",
+			"bgBottom": "#245a75",
+			"vignette": 0.18,
+			"transition": {"type": "flash_white", "duration": 16},
+			"cameraKeys": [
+				{"f": 0, "x": 0, "y": 4, "zoom": 1.04, "rot": 0, "shake": 0.8, "ease": "easeInOut"},
+				{"f": 75, "x": 0, "y": -6, "zoom": 1.1, "rot": 0, "shake": 4.2, "ease": "easeInOut"},
+				{"f": 145, "x": 0, "y": -26, "zoom": 1.02, "rot": 0, "shake": 6.5, "ease": "easeIn"},
+				{"f": 210, "x": 0, "y": -64, "zoom": 0.94, "rot": 0, "shake": 7.0, "ease": "linear"}
+			],
+			"tracks": [
+				{
+					"id": "gv3_stars",
+					"name": "Ciel Étoilé",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.2,
+					"params": {"count": 100, "seed": 403, "twinkle": 1.3, "speedX": -2.2},
+					"keys": [{"f": 0, "x": 0, "y": -60, "alpha": 1, "ease": "linear"}]
+				},
+				{
+					"id": "gv3_aurora",
+					"name": "Aurores Hyper-Vitesse",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.35,
+					"params": {"colors": ["#ffd32a", "#38e0d1", "#73fad1"], "waves": 3, "yOffset": -135, "amplitude": 36, "speed": 0.95},
+					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 0.85, "ease": "linear"}]
+				},
+				{
+					"id": "gv3_orbit",
+					"name": "Anneaux de Charge",
+					"kind": "preset_vector",
+					"preset": "sacred_orbit",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 140,
+					"parallax": 0.9,
+					"params": {"radius": 150, "rings": 4, "color": "#ffd32a", "accent": "#38e0d1", "speed": 1.25},
+					"keys": [
+						{"f": 0, "x": 0, "y": 50, "sx": 0.72, "sy": 0.28, "alpha": 0.55, "ease": "easeOut"},
+						{"f": 70, "x": 0, "y": 50, "sx": 1.18, "sy": 0.42, "alpha": 0.95, "ease": "easeInOut"},
+						{"f": 140, "x": 0, "y": 50, "sx": 1.45, "sy": 0.48, "alpha": 0.0, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv3_ground",
+					"name": "Sol Plaines",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.95,
+					"params": {"groundY": 104, "crater": false},
+					"keys": [
+						{"f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear"},
+						{"f": 125, "x": 0, "y": 0, "alpha": 1, "ease": "easeIn"},
+						{"f": 210, "x": 0, "y": 165, "alpha": 0.1, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv3_shock",
+					"name": "Onde Hyper-Choc",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 60,
+					"endFrame": 160,
+					"parallax": 1.0,
+					"params": {"count": 4, "maxRadius": 270, "color": "#ffd32a", "accent": "#38e0d1", "tilt": 0.28},
+					"keys": [
+						{"f": 60, "x": 0, "y": 100, "alpha": 0.98, "progress": 0.0, "ease": "easeOut"},
+						{"f": 160, "x": 0, "y": 100, "alpha": 0.0, "progress": 1.0, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv3_ship",
+					"name": "Vaisseau Légendaire",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 1.0,
+					"params": {"thruster": 0.4, "smoke": 0.0, "rampOpen": 0.0, "beam": 0.9, "cockpitAlien": true},
+					"keys": [
+						{"f": 0, "x": 0, "y": 50, "rot": 0, "sx": 1.3, "sy": 1.3, "alpha": 1, "thruster": 0.4, "beam": 0.65, "ease": "easeInOut"},
+						{"f": 68, "x": 0, "y": 40, "rot": 0, "sx": 1.3, "sy": 1.3, "alpha": 1, "thruster": 1.35, "beam": 1.15, "ease": "easeInOut"},
+						{"f": 125, "x": 0, "y": 6, "rot": -2, "sx": 1.28, "sy": 1.28, "alpha": 1, "thruster": 1.65, "beam": 0.7, "ease": "easeIn"},
+						{"f": 210, "x": 0, "y": -215, "rot": -5, "sx": 1.12, "sy": 1.12, "alpha": 1, "thruster": 1.9, "beam": 0.0, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv3_dust",
+					"name": "Onde de Poussière",
+					"kind": "preset_vector",
+					"preset": "dust_burst",
+					"visible": true,
+					"startFrame": 60,
+					"endFrame": 165,
+					"parallax": 1.0,
+					"params": {"progress": 0.0},
+					"keys": [
+						{"f": 60, "x": 0, "y": 100, "sx": 0.8, "sy": 0.8, "alpha": 0.95, "progress": 0.0, "ease": "easeOut"},
+						{"f": 165, "x": 0, "y": 100, "sx": 1.9, "sy": 1.9, "alpha": 0.0, "progress": 1.0, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv3_embers",
+					"name": "Pluie d'Or Ascendante",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 40,
+					"endFrame": 210,
+					"parallax": 0.85,
+					"params": {"mode": "rise", "count": 44, "colors": ["#ffd32a", "#73fad1", "#38e0d1"], "seed": 403, "speed": 1.15},
+					"keys": [
+						{"f": 40, "x": 0, "y": 0, "alpha": 0.0, "ease": "easeOut"},
+						{"f": 85, "x": 0, "y": 0, "alpha": 0.95, "ease": "linear"}
+					]
+				}
+			]
+		},
+		{
+			"id": "gv_4_epilogue",
+			"title": "Plan 4 — Épilogue Légendaire",
+			"note": "Le vaisseau glisse vers une couronne stellaire et un portail d'astrolabe au cœur de l'espace profond.",
+			"duration": 210,
+			"bgTop": "#050716",
+			"bgMid": "#121a45",
+			"bgBottom": "#202f66",
+			"vignette": 0.16,
+			"transition": {"type": "fade_black", "duration": 22},
+			"cameraKeys": [
+				{"f": 0, "x": 0, "y": 0, "zoom": 0.95, "rot": 0, "shake": 0, "ease": "easeInOut"},
+				{"f": 210, "x": 0, "y": -6, "zoom": 1.06, "rot": 0, "shake": 0, "ease": "linear"}
+			],
+			"tracks": [
+				{
+					"id": "gv4_stars",
+					"name": "Étoiles",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.25,
+					"params": {"count": 130, "seed": 404, "twinkle": 1.5, "speedX": -6.2},
+					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear"}]
+				},
+				{
+					"id": "gv4_aurora",
+					"name": "Aurore Cosmique",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.35,
+					"params": {"colors": ["#ffd32a", "#ff6bd6", "#38e0d1"], "waves": 3, "yOffset": -100, "amplitude": 42, "speed": 0.85},
+					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 0.82, "ease": "linear"}]
+				},
+				{
+					"id": "gv4_nebula",
+					"name": "Nébuleuse Dorée",
+					"kind": "preset_vector",
+					"preset": "space_nebula",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.45,
+					"params": {"planetX": -210, "planetY": 95, "planetR": 58},
+					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear"}]
+				},
+				{
+					"id": "gv4_const",
+					"name": "Couronne Stellaire",
+					"kind": "preset_vector",
+					"preset": "constellation_web",
+					"visible": true,
+					"startFrame": 10,
+					"endFrame": 210,
+					"parallax": 0.55,
+					"params": {"pattern": "crown", "color": "#73fad1", "accent": "#ffd32a", "scale": 1.2, "speed": 0.9},
+					"keys": [
+						{"f": 10, "x": 0, "y": -20, "alpha": 0.0, "ease": "easeOut"},
+						{"f": 65, "x": 0, "y": -20, "alpha": 0.92, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv4_portal",
+					"name": "Portail Astrolabe",
+					"kind": "preset_vector",
+					"preset": "sacred_orbit",
+					"visible": true,
+					"startFrame": 30,
+					"endFrame": 210,
+					"parallax": 0.85,
+					"params": {"radius": 110, "rings": 3, "color": "#ffd32a", "accent": "#38e0d1", "speed": 1.15},
+					"keys": [
+						{"f": 30, "x": 225, "y": -85, "sx": 0.4, "sy": 0.4, "alpha": 0.0, "ease": "easeOut"},
+						{"f": 95, "x": 225, "y": -85, "sx": 1.0, "sy": 1.0, "alpha": 0.85, "ease": "linear"}
+					]
+				},
+				{
+					"id": "gv4_warp",
+					"name": "Rayons d'Infini",
+					"kind": "preset_vector",
+					"preset": "warp_streaks",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.3,
+					"params": {"count": 36, "color": "#ffd32a", "accent": "#38e0d1", "speed": 0.85},
+					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 0.55, "ease": "linear"}]
+				},
+				{
+					"id": "gv4_ship",
+					"name": "Vaisseau en Hyper-Vol",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 1.0,
+					"params": {"thruster": 1.7, "smoke": 0.0, "rampOpen": 0.0, "beam": 0.0, "cockpitAlien": true},
+					"keys": [
+						{"f": 0, "x": -230, "y": 78, "rot": -14, "sx": 1.2, "sy": 1.2, "alpha": 1, "thruster": 1.65, "ease": "easeOut"},
+						{"f": 105, "x": 0, "y": -4, "rot": -8, "sx": 1.12, "sy": 1.12, "alpha": 1, "thruster": 1.7, "ease": "easeInOut"},
+						{"f": 210, "x": 225, "y": -85, "rot": -12, "sx": 0.72, "sy": 0.72, "alpha": 0.75, "thruster": 1.85, "ease": "linear"}
+					]
+				}
+			]
+		}
+	]
+}

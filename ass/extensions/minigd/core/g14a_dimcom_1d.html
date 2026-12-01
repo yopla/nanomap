@@ -85,15 +85,15 @@
 <script type="application/json" data-spawn-minigame>
 {
   "id": "g14a_dimcom_1d",
-  "name": "Combat 1D Lumineux (DimCom 1D)",
+  "name": "DimCom 1D",
   "family": "core",
   "icon": "➖",
   "layout": "framed",
   "ownExit": false,
-  "accentColor": "#38d6ff",
-  "controls": "Flèches Gauche/Droite ou Q/D (ou glisser horizontalement) : glisser sur l'axe • Espace / Z / Clic : tirer un pulse cyan, puis réappuyer pour le faire exploser !",
-  "description": "Portage de fmrf.as (DimCom 1D) : tout le combat se déroule sur une seule dimension lumineuse horizontale. Lancez un projectile cyan vers la droite, puis déclenchez sa détonation au bon moment : chaque ennemi rouge touché déclenche une explosion en chaîne dont le multiplicateur (+1, +2, +3...) augmente à chaque maillon. Attention : vos propres explosions peuvent aussi vous blesser !",
-  "goal": "Atteindre 90 points en moins de 55 secondes grâce aux réactions en chaîne sur la ligne 1D sans perdre vos 3 boucliers.",
+  "accentColor": "#22d3ee",
+  "controls": "◀ ▶ Glisser • 💥 Tirer puis Détoner",
+  "description": "Combat 1D avec explosions en chaîne.",
+  "goal": "⭐ 90 pts • 🛡️ 3 boucliers",
   "fields": [
     { "key": "targetScore", "label": "Score cible", "type": "number", "default": 90, "min": 15, "max": 500, "step": 5, "group": "Objectif" },
     { "key": "durationSec", "label": "Durée (s)", "type": "number", "default": 55, "min": 15, "max": 300, "step": 5, "group": "Objectif" },
@@ -111,15 +111,15 @@
   ],
   "texts": [
     { "key": "fireButtonLabel", "label": "Bouton Tirer", "type": "text", "default": "💥 TIRER" },
-    { "key": "detonateButtonLabel", "label": "Bouton Détoner", "type": "text", "default": "💥 DÉTONER !" },
-    { "key": "guideFireText", "label": "Guide : tirer", "type": "text", "default": "🎯 Espace / Clic pour tirer un pulse cyan" },
-    { "key": "guideDetonateText", "label": "Guide : détoner", "type": "text", "default": "💥 Réappuyez sur Espace / Clic pour DÉTONER !" },
-    { "key": "hitPopupText", "label": "Popup dégât subi", "type": "text", "default": "TOUCHE !" },
-    { "key": "chainPopupSuffix", "label": "Suffixe popup chaîne", "type": "text", "default": " CHAÎNE!" },
-    { "key": "victoryTitle", "label": "Titre de victoire", "type": "text", "default": "DIMENSION SÉCURISÉE !" },
-    { "key": "defeatTitle", "label": "Titre défaite boucliers", "type": "text", "default": "LIGNE BRISÉE" },
-    { "key": "timeoutTitle", "label": "Titre temps écoulé", "type": "text", "default": "CHRONO ÉCOULÉ" },
-    { "key": "endReturnHint", "label": "Indice de fin de partie", "type": "text", "default": "Cliquez pour revenir au jeu principal" }
+    { "key": "detonateButtonLabel", "label": "Bouton Détoner", "type": "text", "default": "💥 BOOM !" },
+    { "key": "guideFireText", "label": "Guide : tirer", "type": "text", "default": "" },
+    { "key": "guideDetonateText", "label": "Guide : détoner", "type": "text", "default": "💥 BOOM !" },
+    { "key": "hitPopupText", "label": "Popup dégât subi", "type": "text", "default": "AÏE !" },
+    { "key": "chainPopupSuffix", "label": "Suffixe popup chaîne", "type": "text", "default": "× !" },
+    { "key": "victoryTitle", "label": "Titre de victoire", "type": "text", "default": "VICTOIRE !" },
+    { "key": "defeatTitle", "label": "Titre défaite boucliers", "type": "text", "default": "PERDU !" },
+    { "key": "timeoutTitle", "label": "Titre temps écoulé", "type": "text", "default": "TEMPS ÉCOULÉ" },
+    { "key": "endReturnHint", "label": "Indice de fin de partie", "type": "text", "default": "Tap → Retour" }
   ]
 }
 </script>
@@ -158,15 +158,15 @@ const DEFAULT_PARAMS = {
 };
 const DEFAULT_TEXTS = {
   fireButtonLabel: "💥 TIRER",
-  detonateButtonLabel: "💥 DÉTONER !",
-  guideFireText: "🎯 Espace / Clic pour tirer un pulse cyan",
-  guideDetonateText: "💥 Réappuyez sur Espace / Clic pour DÉTONER !",
-  hitPopupText: "TOUCHE !",
-  chainPopupSuffix: " CHAÎNE!",
-  victoryTitle: "DIMENSION SÉCURISÉE !",
-  defeatTitle: "LIGNE BRISÉE",
-  timeoutTitle: "CHRONO ÉCOULÉ",
-  endReturnHint: "Cliquez pour revenir au jeu principal"
+  detonateButtonLabel: "💥 BOOM !",
+  guideFireText: "",
+  guideDetonateText: "💥 BOOM !",
+  hitPopupText: "AÏE !",
+  chainPopupSuffix: "× !",
+  victoryTitle: "VICTOIRE !",
+  defeatTitle: "PERDU !",
+  timeoutTitle: "TEMPS ÉCOULÉ",
+  endReturnHint: "Tap → Retour"
 };
 let activeParams = Object.assign({}, DEFAULT_PARAMS);
 let activeTexts = Object.assign({}, DEFAULT_TEXTS);

@@ -1,0 +1,457 @@
+// Rechargement à chaud des configurations, biomes, acteurs, visuels et extensions HTML en environnement dev local.
+(function () {
+  window.AssemblageRuntime = window.AssemblageRuntime || {};
+
+  window.AssemblageRuntime.createHotReloadManager = function createHotReloadManager(app) {
+    const { consts, data, state, world, api } = app;
+    const {
+      ASSET_BASE,
+      EXT_FETCH_CONCURRENCY = 4,
+      EXT_HTML_AUTO_CHECK_MAX = 8,
+      EXT_HTML_CHECK_COOLDOWN_MS = 12000,
+      HOT_REFRESH_COOLDOWN_MS = 3000,
+    } = consts;
+    const {
+      AssemblageVisuals,
+      chunks,
+      alien,
+      extensionStates,
+      activeExtensions,
+      loadedBiomeGenHtmlHash,
+      loadedBiomeGenDeps,
+      loadedExtensionHtmlHash,
+      loadedExtensionDeps,
+      loadedExtensionStyles,
+    } = world;
+
+    let lastHotRefreshAt = 0;
+    let hotRefreshInFlight = false;
+    let lastExtHtmlCheckAt = 0;
+
+    const snaps = data.lastRemoteSnaps || {};
+    let lastRemoteCfgSnap = snaps.cfg || "";
+    let lastRemoteElemsSnap = snaps.elems || "";
+    let lastRemoteExtsSnap = snaps.exts || "";
+    let lastRemoteAnchorsSnap = snaps.anchors || "";
+    let lastRemoteActorsSnap = snaps.actors || "";
+    let lastRemoteTagsSnap = snaps.tags || "";
+    let lastRemoteRewardsSnap = snaps.rewards || "";
+    let lastRemoteVisualsManifestSnap = snaps.visuals || "";
+
+    function isLocalDevEnvironment() {
+      if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return false;
+      const qs = String(window.location.search || "");
+      if (/[?&](hotreload|dev)=1\b/i.test(qs)) return true;
+      if (/[?&]hotreload=0\b/i.test(qs)) return false;
+      const host = String(window.location.hostname || "").toLowerCase();
+      if (!host || host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host.endsWith(".local")) return true;
+      if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)) return true;
+      return false;
+    }
+
+    async function hotRefreshRemoteData(force = false, opts = null) {
+      if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return false;
+      if (!force && !isLocalDevEnvironment()) return false;
+      const silent = Boolean(opts && typeof opts === "object" && opts.silent);
+      const deferChunkRefresh = Boolean(opts && typeof opts === "object" && opts.deferChunkRefresh);
+      const now = Date.now();
+      if (hotRefreshInFlight) return false;
+      if (!force && (now - lastHotRefreshAt) < HOT_REFRESH_COOLDOWN_MS) return false;
+      hotRefreshInFlight = true;
+      lastHotRefreshAt = now;
+
+      try {
+        let [remoteCfg, remoteElems, remoteExts, remoteAnchors, remoteActors, remoteTags, remoteRewards, remoteVisualsManifest, remoteScenarioMiniGD, remoteGlobalMiniGD] = await Promise.all([
+          api.fetchJsonNoCache("game_config.json"),
+          api.fetchJsonNoCache("config/elements/elements_data.json"),
+          api.fetchJsonNoCache("config/extensions.json"),
+          api.fetchJsonNoCache("config/anchors.json"),
+          api.fetchJsonNoCache("config/actors.json"),
+          api.fetchJsonNoCache("config/tags.json"),
+          api.fetchJsonNoCache("config/rewards.json"),
+          api.fetchJsonNoCache("config/visuals/manifest.json"),
+          api.fetchJsonNoCache("config/minigd_manifest.json"),
+          api.fetchJsonNoCache(`${ASSET_BASE}extensions/minigd/manifest.json`),
+        ]);
+        const remoteMiniGD = (remoteScenarioMiniGD && Array.isArray(remoteScenarioMiniGD.games)) ? remoteScenarioMiniGD : remoteGlobalMiniGD;
+        if (remoteMiniGD && Array.isArray(remoteMiniGD.games)) {
+          data.minigdManifest = remoteMiniGD;
+          window.AssemblageMiniGDManifest = remoteMiniGD;
+        }
+
+        // Fallback si les JSON séparés ne sont pas publiés (ex: seul index.html + extensions/ sur GitHub Pages)
+        if (!remoteCfg || !remoteElems || !remoteExts || !remoteAnchors || !remoteActors || !remoteTags || !remoteRewards || !remoteVisualsManifest) {
+          const embedded = await api.fetchEmbeddedDataFromHtml();
+          if (embedded) {
+            if (!remoteCfg && embedded.cfg) remoteCfg = embedded.cfg;
+            if (!remoteElems && embedded.elems) remoteElems = embedded.elems;
+            if (!remoteExts && embedded.exts) remoteExts = embedded.exts;
+            if (!remoteAnchors && embedded.anchors) remoteAnchors = embedded.anchors;
+            if (!remoteActors && embedded.actors) remoteActors = embedded.actors;
+            if (!remoteTags && embedded.tags) remoteTags = embedded.tags;
+            if (!remoteRewards && embedded.rewards) remoteRewards = embedded.rewards;
+            if (!remoteVisualsManifest && embedded.visualPacks) remoteVisualsManifest = embedded.visualPacks;
+          }
+        }
+
+        let uiChanged = false;
+        let baseElementsChanged = false;
+        let extManifestChanged = false;
+        let extHotReloaded = false;
+        let visualsChanged = false;
+
+        if (remoteCfg && typeof remoteCfg === "object") {
+          const snap = JSON.stringify(remoteCfg);
+          if (snap !== lastRemoteCfgSnap) {
+            lastRemoteCfgSnap = snap;
+            const prevBiomeKey = JSON.stringify(state.activeBiome || {});
+            for (const k of Object.keys(data.gameConfig)) delete data.gameConfig[k];
+            Object.assign(data.gameConfig, remoteCfg);
+            api.ensureBiomesSpriteSheetLoaded(true);
+            api.applyGameConfigParams();
+            const slotBiomeSeeds = state.slotBiomeSeeds;
+            if (slotBiomeSeeds && Object.keys(slotBiomeSeeds).length > 0) {
+              api.applySlotBiomeSeeds(slotBiomeSeeds);
+              api.applyActiveBiomeParams(state.activeBiomeId);
+            }
+            await api.ensureBiomeGeneratorLoaded(state.activeBiomeGeneratorId, false);
+            api.resolveAnchors();
+            const nextBiomeKey = JSON.stringify(state.activeBiome || {});
+            if (prevBiomeKey !== nextBiomeKey) {
+              if (deferChunkRefresh && !state.uiOpen) {
+                state.pendingChunkRefresh = true;
+              } else {
+                if (typeof api.clearAllChunkActors === "function") api.clearAllChunkActors();
+                chunks.clear();
+                state.lastCenterKey = "";
+                api.updateChunks(alien.x, alien.y);
+              }
+            }
+            uiChanged = true;
+          }
+        }
+
+        // Recharge à chaud le générateur de biome actif si son fichier HTML ou un de ses scripts a été modifié
+        const curGenId = state.activeBiomeGeneratorId;
+        if (force || loadedBiomeGenHtmlHash.has(curGenId)) {
+          try {
+            const genResp = await fetch(`${api.getBiomeGeneratorUrl(curGenId)}?_ts=${Date.now()}`, { cache: "no-store" });
+            if (genResp.ok) {
+              const genHtml = await genResp.text();
+              let combined = genHtml;
+              const genDeps = loadedBiomeGenDeps.get(curGenId) || [];
+              if (genDeps.length > 0) {
+                const depTexts = await Promise.all(genDeps.map(async (depUrl) => {
+                  try {
+                    const dr = await fetch(`${depUrl}?_ts=${Date.now()}`, { cache: "no-store" });
+                    return dr.ok ? await dr.text() : "";
+                  } catch (_de) {
+                    return "";
+                  }
+                }));
+                for (let di = 0; di < genDeps.length; di++) {
+                  combined += "\n/*DEP:" + genDeps[di] + "*/\n" + depTexts[di];
+                }
+              }
+              const genHash = api.hashBiomeGenHtml(combined);
+              if (loadedBiomeGenHtmlHash.get(curGenId) !== genHash) {
+                await api.ensureBiomeGeneratorLoaded(curGenId, true);
+                api.resolveAnchors();
+                if (deferChunkRefresh && !state.uiOpen) {
+                  state.pendingChunkRefresh = true;
+                } else {
+                  chunks.clear();
+                  state.lastCenterKey = "";
+                  api.updateChunks(alien.x, alien.y);
+                }
+                uiChanged = true;
+              }
+            }
+          } catch (_e) {}
+        }
+
+        // Recharge à chaud les scripts d'acteurs (config/actors/*.js) modifiés sur disque
+        if (typeof api.reloadModifiedActorScripts === "function" && await api.reloadModifiedActorScripts()) {
+          api.respawnAllLoadedChunkActors();
+          const curGen = api.getActiveBiomeGenerator();
+          if (curGen && Array.isArray(curGen.nativeActorIds) && curGen.nativeActorIds.length > 0) {
+            if (deferChunkRefresh && !state.uiOpen) {
+              state.pendingChunkRefresh = true;
+            } else {
+              chunks.clear();
+              state.lastCenterKey = "";
+              api.updateChunks(alien.x, alien.y);
+            }
+          }
+          uiChanged = true;
+        }
+
+        if (remoteElems && Array.isArray(remoteElems.elements)) {
+          const snap = JSON.stringify(remoteElems);
+          if (snap !== lastRemoteElemsSnap) {
+            lastRemoteElemsSnap = snap;
+            data.baseElementsData = remoteElems;
+            baseElementsChanged = true;
+            uiChanged = true;
+            api.ensureElementsSpriteSheetLoaded(true);
+          }
+        }
+
+        if (remoteTags && Array.isArray(remoteTags.tags)) {
+          const snap = JSON.stringify(remoteTags);
+          if (snap !== lastRemoteTagsSnap) {
+            lastRemoteTagsSnap = snap;
+            data.tagsData = remoteTags;
+            extManifestChanged = true;
+            uiChanged = true;
+          }
+        }
+
+        if (remoteRewards && typeof remoteRewards === "object") {
+          const snap = JSON.stringify(remoteRewards);
+          if (snap !== lastRemoteRewardsSnap) {
+            lastRemoteRewardsSnap = snap;
+            data.rewardsData = remoteRewards;
+            uiChanged = true;
+          }
+        }
+
+        if (remoteVisualsManifest && Array.isArray(remoteVisualsManifest.packs)) {
+          const snap = JSON.stringify(remoteVisualsManifest);
+          if (snap !== lastRemoteVisualsManifestSnap) {
+            lastRemoteVisualsManifestSnap = snap;
+            AssemblageVisuals.setManifest(remoteVisualsManifest);
+            visualsChanged = true;
+          }
+        }
+        if (await AssemblageVisuals.reloadLoadedPacks()) {
+          visualsChanged = true;
+        }
+        if (visualsChanged) {
+          uiChanged = true;
+        }
+
+        const prevCondSigs = new Map();
+        const prevDeactSigs = new Map();
+        const prevUiSigs = new Map();
+
+        if (remoteExts && Array.isArray(remoteExts.extensions)) {
+          const snap = JSON.stringify(remoteExts);
+          if (snap !== lastRemoteExtsSnap) {
+            const curExtsData = data.extensionsData;
+            const prevExtList = Array.isArray(curExtsData?.extensions) ? curExtsData.extensions : [];
+            for (const prevDef of prevExtList) {
+              const pkey = api.getExtKey(prevDef);
+              if (!pkey) continue;
+              if (extensionStates.has(pkey) || activeExtensions.has(pkey)) {
+                prevCondSigs.set(pkey, api.getExtensionConditionSignature(prevDef));
+                prevDeactSigs.set(pkey, api.getExtensionDeactivateSignature(prevDef));
+              }
+              if (activeExtensions.has(pkey)) {
+                prevUiSigs.set(pkey, JSON.stringify({
+                  name: prevDef.name || "",
+                  icon: prevDef.icon || "",
+                  accentColor: prevDef.accentColor || "",
+                  description: prevDef.description || "",
+                  ui: prevDef.ui || {},
+                }));
+              }
+            }
+            lastRemoteExtsSnap = snap;
+            data.extensionsData = remoteExts;
+            extManifestChanged = true;
+            uiChanged = true;
+          }
+        }
+
+        if (remoteAnchors && Array.isArray(remoteAnchors.anchors)) {
+          const snap = JSON.stringify(remoteAnchors);
+          if (snap !== lastRemoteAnchorsSnap) {
+            lastRemoteAnchorsSnap = snap;
+            data.anchorsData = remoteAnchors;
+            api.resolveAnchors();
+            extManifestChanged = true;
+          }
+        }
+
+        if (remoteActors && Array.isArray(remoteActors.actors)) {
+          const snap = JSON.stringify(remoteActors);
+          if (snap !== lastRemoteActorsSnap) {
+            lastRemoteActorsSnap = snap;
+            data.actorsData = remoteActors;
+            api.respawnAllLoadedChunkActors();
+            const curGen = api.getActiveBiomeGenerator();
+            if (curGen && Array.isArray(curGen.nativeActorIds) && curGen.nativeActorIds.length > 0) {
+              if (deferChunkRefresh && !state.uiOpen) {
+                state.pendingChunkRefresh = true;
+              } else {
+                if (typeof api.clearAllChunkActors === "function") api.clearAllChunkActors();
+                chunks.clear();
+                state.lastCenterKey = "";
+                api.updateChunks(alien.x, alien.y);
+              }
+            }
+            uiChanged = true;
+          }
+        }
+
+        const enabledByKey = new Map();
+        const curExtensionsData = data.extensionsData;
+        const extList = Array.isArray(curExtensionsData?.extensions) ? curExtensionsData.extensions : [];
+        if (extManifestChanged || activeExtensions.size > 0) {
+          for (const extDef of extList) {
+            const ekey = api.getExtKey(extDef);
+            if (ekey && extDef.enabled !== false) enabledByKey.set(ekey, extDef);
+          }
+        }
+        if (extManifestChanged) {
+          for (const ekey of Array.from(activeExtensions.keys())) {
+            if (!enabledByKey.has(ekey)) {
+              const rec = activeExtensions.get(ekey);
+              const fname = String(rec?.extDef?.filename || ekey);
+              api.deactivateExtension(ekey, { immediate: true });
+              const stillUsesFile = Array.from(activeExtensions.values()).some((r) => String(r?.extDef?.filename || "") === fname);
+              if (!stillUsesFile) {
+                delete window.AssemblageExtensions[fname];
+                loadedExtensionHtmlHash.delete(fname);
+                loadedExtensionDeps.delete(fname);
+                loadedExtensionStyles.delete(fname);
+              }
+              extHotReloaded = true;
+            }
+          }
+
+          if (api.revokeChangedExtensions(prevCondSigs, prevDeactSigs)) {
+            extHotReloaded = true;
+            api.saveCurrentSlot(true);
+          }
+
+          for (const ekey of Array.from(activeExtensions.keys())) {
+            const curDef = enabledByKey.get(ekey);
+            if (!curDef) continue;
+            const nextUiSig = JSON.stringify({
+              name: curDef.name || "",
+              icon: curDef.icon || "",
+              accentColor: curDef.accentColor || "",
+              description: curDef.description || "",
+              ui: curDef.ui || {},
+            });
+            if (prevUiSigs.has(ekey) && prevUiSigs.get(ekey) !== nextUiSig) {
+              api.deactivateExtension(ekey, { immediate: true });
+              await api.loadAndActivateExtension(curDef, false, false, true);
+              extHotReloaded = true;
+            }
+          }
+        }
+
+        const activeKeysByFile = new Map();
+        for (const ekey of activeExtensions.keys()) {
+          const curDef = enabledByKey.get(ekey);
+          if (!curDef) continue;
+          const fname = String(curDef.filename || "");
+          if (!fname) continue;
+          if (!activeKeysByFile.has(fname)) activeKeysByFile.set(fname, []);
+          activeKeysByFile.get(fname).push(ekey);
+        }
+        const filesToCheck = Array.from(activeKeysByFile.keys());
+        const shouldCheckExtHtml = filesToCheck.length > 0 && (
+          force ||
+          extManifestChanged ||
+          (filesToCheck.length <= EXT_HTML_AUTO_CHECK_MAX && (now - lastExtHtmlCheckAt) >= EXT_HTML_CHECK_COOLDOWN_MS)
+        );
+        if (shouldCheckExtHtml) {
+          lastExtHtmlCheckAt = now;
+          await api.runWithConcurrency(filesToCheck, EXT_FETCH_CONCURRENCY, async (fname) => {
+            try {
+              const resp = await fetch(`${ASSET_BASE}extensions/${encodeURIComponent(fname)}?_ts=${Date.now()}`, { cache: "no-store" });
+              const instanceKeys = activeKeysByFile.get(fname) || [];
+              if (resp.status === 404) {
+                for (const k of instanceKeys) api.deactivateExtension(k, { immediate: true });
+                delete window.AssemblageExtensions[fname];
+                loadedExtensionHtmlHash.delete(fname);
+                loadedExtensionDeps.delete(fname);
+                loadedExtensionStyles.delete(fname);
+                extHotReloaded = true;
+                return;
+              }
+              if (!resp.ok) return;
+              const newHtml = await resp.text();
+              let combined = newHtml;
+              const extDeps = loadedExtensionDeps.get(fname) || [];
+              if (extDeps.length > 0) {
+                const depTexts = await Promise.all(extDeps.map(async (depUrl) => {
+                  try {
+                    const dr = await fetch(`${depUrl}?_ts=${Date.now()}`, { cache: "no-store" });
+                    return dr.ok ? await dr.text() : "";
+                  } catch (_de) {
+                    return "";
+                  }
+                }));
+                for (let di = 0; di < extDeps.length; di++) {
+                  combined += "\n/*DEP:" + extDeps[di] + "*/\n" + depTexts[di];
+                }
+              }
+              const newHash = api.hashExtensionHtml(combined);
+              if (loadedExtensionHtmlHash.has(fname) && loadedExtensionHtmlHash.get(fname) !== newHash) {
+                for (const k of instanceKeys) api.deactivateExtension(k, { immediate: true });
+                delete window.AssemblageExtensions[fname];
+                loadedExtensionHtmlHash.delete(fname);
+                loadedExtensionDeps.delete(fname);
+                loadedExtensionStyles.delete(fname);
+                let first = true;
+                for (const k of instanceKeys) {
+                  const def = enabledByKey.get(k);
+                  if (def) {
+                    await api.loadAndActivateExtension(def, false, first, true);
+                    first = false;
+                  }
+                }
+                extHotReloaded = true;
+              }
+            } catch (_e) {}
+          });
+        }
+
+        await api.syncUnlockedExtensions(false);
+
+        let statePruned = false;
+        const shouldRefreshChunksNow = !(deferChunkRefresh && !state.uiOpen);
+        if (baseElementsChanged || extHotReloaded || extManifestChanged) {
+          statePruned = api.refreshWorldAndUiAfterElementsChange({ pruneState: true, refreshChunks: shouldRefreshChunksNow });
+          if (!shouldRefreshChunksNow) state.pendingChunkRefresh = true;
+        } else if (uiChanged && state.uiOpen) {
+          api.renderShipUI();
+        }
+        if (uiChanged || extHotReloaded) {
+          api.emitHostEvent("content:hot_reloaded", {
+            uiChanged,
+            baseElementsChanged,
+            extManifestChanged,
+            extHotReloaded,
+            visualsChanged,
+            statePruned,
+            deferredChunks: state.pendingChunkRefresh,
+          });
+          if (!silent) {
+            api.showToast(statePruned ? "🔄 Contenu mis à jour (inventaire synchronisé)" : "🔄 Contenu mis à jour");
+          }
+        }
+        return uiChanged || extHotReloaded;
+      } catch (_e) {
+        return false;
+      } finally {
+        hotRefreshInFlight = false;
+      }
+    }
+
+    async function tryRefreshExtensionsManifestFromDisk() {
+      return hotRefreshRemoteData(true);
+    }
+
+    return {
+      isLocalDevEnvironment,
+      hotRefreshRemoteData,
+      tryRefreshExtensionsManifestFromDisk,
+    };
+  };
+})();

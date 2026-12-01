@@ -20,6 +20,7 @@
     const CHUNK_SIZE = deps.CHUNK_SIZE || 512;
     const LANDING_CLEAR_RADIUS = deps.LANDING_CLEAR_RADIUS || 230;
     const addItem = deps.addItem;
+    const onMobKilledReward = deps.onMobKilledReward || null;
     const showToast = deps.showToast;
     const markAutosaveDirty = deps.markAutosaveDirty;
     const syncUnlockedExtensions = deps.syncUnlockedExtensions;
@@ -80,7 +81,9 @@
       getElementsByTag: (tagId) => getElementsList().filter((el) => itemMatchesTag(el, tagId)),
       getAnchorsByTag: (tagId) => {
         const anchorsData = getAnchorsData();
-        return Array.isArray(anchorsData?.anchors) ? anchorsData.anchors.filter((a) => itemMatchesTag(a, tagId)) : [];
+        return Array.isArray(anchorsData?.anchors)
+          ? anchorsData.anchors.filter((a) => a && a.enabled !== false && itemMatchesTag(a, tagId))
+          : [];
       },
       getActorsByTag: (tagId) => {
         const actorsData = getActorsData();
@@ -94,6 +97,9 @@
 
     // --- Services système intégrés (2.5D, caméra) ---
     let parallax25DActive = false;
+    let parallax25DProjector = null;
+    let parallax25DRendererMounted = false;
+    let parallax25DBiomeSyncHandler = null;
     const parallax25DBillboardSources = (typeof window !== "undefined" && window.Assemblage25DBillboardSources instanceof Map)
       ? window.Assemblage25DBillboardSources
       : new Map();
@@ -105,6 +111,25 @@
       setActive(val) {
         parallax25DActive = Boolean(val);
         if (typeof window !== "undefined") window.Assemblage25DActive = parallax25DActive;
+      },
+      isRendererMounted: () => parallax25DRendererMounted,
+      setRendererMounted(val) {
+        parallax25DRendererMounted = Boolean(val);
+      },
+      setBiomeSyncHandler(fn) {
+        parallax25DBiomeSyncHandler = typeof fn === "function" ? fn : null;
+      },
+      syncBiomeDefault(immediate = true) {
+        if (typeof parallax25DBiomeSyncHandler === "function") {
+          try { parallax25DBiomeSyncHandler(Boolean(immediate)); } catch (_e) {}
+        }
+      },
+      setProjector(fn) {
+        parallax25DProjector = typeof fn === "function" ? fn : null;
+      },
+      projectWorldToScreen(wx, wy, z = 0) {
+        if (!parallax25DActive || typeof parallax25DProjector !== "function") return null;
+        try { return parallax25DProjector(wx, wy, z); } catch (_e) { return null; }
       },
       registerSource(key, collectorFn) {
         if (!key || typeof collectorFn !== "function") return;
@@ -328,22 +353,26 @@
         y: Number(wy) || 0,
         tags,
       });
-      if (eff && !(opts && opts.skipLoot)) {
-        const lootRef = String(eff.lootElementId || "").trim();
-        const chance = Number(eff.lootChance ?? 0.5);
-        if (lootRef && Math.random() <= chance) {
-          const elementsById = getElementsById();
-          let dropId = "";
-          if (lootRef.startsWith("#")) {
-            const cands = hostTagsApi.getElementsByTag(lootRef.replace(/^#+/, ""));
-            if (cands.length > 0) dropId = cands[Math.floor(Math.random() * cands.length)].id;
-          } else if (elementsById.has(lootRef)) {
-            dropId = lootRef;
-          }
-          if (dropId) {
-            addItem(dropId, 1);
-            const el = elementsById.get(dropId);
-            if (el) showToast(`✨ Butin : +1 ${el.icon} ${el.name}`);
+      if (!(opts && opts.skipLoot)) {
+        if (typeof onMobKilledReward === "function") {
+          onMobKilledReward(aid, eff, { biomeId: opts?.biomeId || getActiveBiomeId(), x: wx, y: wy, tags });
+        } else if (eff) {
+          const lootRef = String(eff.lootElementId || "").trim();
+          const chance = Number(eff.lootChance ?? 0.5);
+          if (lootRef && Math.random() <= chance) {
+            const elementsById = getElementsById();
+            let dropId = "";
+            if (lootRef.startsWith("#")) {
+              const cands = hostTagsApi.getElementsByTag(lootRef.replace(/^#+/, ""));
+              if (cands.length > 0) dropId = cands[Math.floor(Math.random() * cands.length)].id;
+            } else if (elementsById.has(lootRef)) {
+              dropId = lootRef;
+            }
+            if (dropId) {
+              addItem(dropId, 1);
+              const el = elementsById.get(dropId);
+              if (el) showToast(`✨ Butin : +1 ${el.icon} ${el.name}`);
+            }
           }
         }
       }
@@ -703,12 +732,22 @@
 
       // Évite de dupliquer les acteurs déjà simulés nativement par le générateur du biome actif
       const activeGenObj = getActiveBiomeGenerator();
+      const envNow = getBiomeGeneratorEnv();
+      const shipX = Number(envNow?.shipX || 0);
+      const shipY = Number(envNow?.shipY || 0);
+      let effectiveBiomeId = activeBiomeId;
+      if (activeGenObj && typeof activeGenObj.getLocalBiomeIdAt === "function") {
+        effectiveBiomeId = activeGenObj.getLocalBiomeIdAt(ox + CHUNK_SIZE * 0.5, oy + CHUNK_SIZE * 0.5, envNow) || activeBiomeId;
+      }
+      const effectiveActors = (effectiveBiomeId === activeBiomeId)
+        ? biomeActors
+        : hostActorsApi.getForBiome(effectiveBiomeId);
       const nativeActorIds = Array.isArray(activeGenObj?.nativeActorIds)
         ? new Set(activeGenObj.nativeActorIds)
         : null;
       const worldSeed = getWorldSeed();
 
-      for (const eff of biomeActors) {
+      for (const eff of effectiveActors) {
         if (!eff || !eff.id || eff._enabled === false) continue;
         if (nativeActorIds && nativeActorIds.has(eff.id)) continue;
         if (eff.script && !getActorModule(eff.script)) {
@@ -722,7 +761,7 @@
         }
         const density = Math.max(0, Number(eff._density ?? 1.0));
         if (density <= 0.01) continue;
-        const rng = makeActorChunkRng(hashActorChunkSeed(worldSeed, cx, cy, `${activeBiomeId}:${eff.id}`));
+        const rng = makeActorChunkRng(hashActorChunkSeed(worldSeed, cx, cy, `${effectiveBiomeId}:${eff.id}`));
         const baseCount = Math.floor(density);
         const frac = density - baseCount;
         const targetCount = baseCount + (rng() < frac ? 1 : 0);
@@ -734,14 +773,14 @@
           for (let attempt = 0; attempt < 8; attempt++) {
             px = ox + pad + rng() * (CHUNK_SIZE - pad * 2);
             py = oy + pad + rng() * (CHUNK_SIZE - pad * 2);
-            if (Math.hypot(px, py) < LANDING_CLEAR_RADIUS + 44) continue;
+            if (Math.hypot(px - shipX, py - shipY) < LANDING_CLEAR_RADIUS + 44) continue;
             if (placed.some((p) => Math.hypot(px - p.x, py - p.y) < minSep)) continue;
             ok = true;
             break;
           }
           if (!ok) continue;
           placed.push({ x: px, y: py });
-          hostActorsApi.spawnFromArchetype(eff.id, px, py, { owner: ownerTag, biomeId: activeBiomeId });
+          hostActorsApi.spawnFromArchetype(eff.id, px, py, { owner: ownerTag, biomeId: effectiveBiomeId });
         }
       }
     }
@@ -872,8 +911,8 @@
       el.dataset.assemblageHudSlot = key;
       const baseStyle = "position:fixed;z-index:35;display:flex;flex-direction:column;gap:8px;pointer-events:none;";
       const posStyles = {
-        "top-left": "top:max(12px,env(safe-area-inset-top,12px));left:max(12px,env(safe-area-inset-left,12px));align-items:flex-start;",
-        "top-center": "top:max(12px,env(safe-area-inset-top,12px));left:50%;transform:translateX(-50%);align-items:center;",
+        "top-left": "top:var(--settings-safe-top,max(66px,calc(env(safe-area-inset-top,12px) + 54px)));left:var(--settings-btn-left,max(12px,env(safe-area-inset-left,12px)));align-items:flex-start;",
+        "top-center": "top:var(--settings-btn-top,max(12px,env(safe-area-inset-top,12px)));left:50%;transform:translateX(-50%);max-width:calc(100vw - 2 * var(--settings-safe-left,68px));align-items:center;",
         "bottom-left": "bottom:max(14px,env(safe-area-inset-bottom,14px));left:max(12px,env(safe-area-inset-left,12px));align-items:flex-start;",
         "bottom-center": "bottom:max(18px,env(safe-area-inset-bottom,18px));left:50%;transform:translateX(-50%);align-items:center;",
         "action-prompt": "bottom:max(72px,env(safe-area-inset-bottom,72px));left:50%;transform:translateX(-50%);align-items:center;",

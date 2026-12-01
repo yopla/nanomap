@@ -1,0 +1,1726 @@
+{
+	"version": 1,
+	"dialogues": [
+		{
+			"id": "dlg_emissaire_polypode",
+			"title": "Émissaire Polypode — Radio & Pacte",
+			"actorId": "",
+			"speakerName": "Émissaire Polypode",
+			"speakerIcon": "🐙",
+			"description": "Dialogue principal avec l'Émissaire Polypode : accord initial, lore Polypode, Habiller la Map, résumé Acte II, Talisman Polypode et 4 fins.",
+			"startNodeId": "start",
+			"tags": [
+				"narration",
+				"quete",
+				"polypode"
+			],
+			"nodes": [
+				{
+					"id": "start",
+					"speaker": "",
+					"text": "Gloup ! On a retrouvé votre 📻 Radio Spatiale.\nRapportez-nous un 🌟 Cœur Stellaire pour l'échanger !\n\nJ'ai aussi branché votre 📜 Journal : touchez votre Alien pour le lire.",
+					"onEnterEffects": [
+						{
+							"type": "set_flag",
+							"key": "emissaire_polypode_parle",
+							"value": "true",
+							"count": 1
+						}
+					],
+					"choices": [
+						{
+							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
+							"nextNodeId": "recompense_7_2",
+							"condition": {
+								"type": "flag",
+								"key": "recompense_7_2_prete",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:deliver_7_2_reward",
+									"value": "emissaire",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🌟 Échanger contre la Radio Spatiale",
+							"nextNodeId": "echange_ok",
+							"condition": {
+								"type": "has_item",
+								"key": "coeur_stellaire",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "consume_item",
+									"key": "coeur_stellaire",
+									"count": 1
+								},
+								{
+									"type": "add_item",
+									"key": "radio_spatiale",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "radio_recuperee",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "emit_event",
+									"key": "campaign:trigger_ending",
+									"value": "auto",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🐙 Remettre le Talisman Polypode",
+							"nextNodeId": "talisman_ok",
+							"condition": {
+								"type": "has_item",
+								"key": "talisman_polypode",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "consume_item",
+									"key": "talisman_polypode",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "talisman_polypode_livre",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🐙 Talisman Polypode livré !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🛸 Parler de la Boîte Noire",
+							"nextNodeId": "pivot_boite_noire",
+							"condition": {
+								"type": "flag",
+								"key": "enigme_pnc_ok",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "📡 Faire le point sur le Relais d'Onde",
+							"nextNodeId": "resume_acte2",
+							"condition": {
+								"type": "flag",
+								"key": "relais_onde_pret",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "polypode_acte3_ouvert",
+									"value": "true",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🧭 Où commencer mon exploration ?",
+							"nextNodeId": "infos_debut",
+							"condition": {
+								"type": "not_flag",
+								"key": "volcan_visite",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🗺️ Je peux décorer la planète ?",
+							"nextNodeId": "quete_habillage_info",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_habillage_map_acceptee",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🐙 Qui sont les Polypodes ?",
+							"nextNodeId": "qui_etes_vous",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "À bientôt !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "infos_debut",
+					"speaker": "",
+					"text": "Activez le « Joystick » dans ⚙️ Paramètres.\nÇa ouvre 🌋 Volcan et ❄️ Glace !\n\nRécoltez-y 🔥 Braise et 💎 Cristal pour vos premiers crafts.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Compris, merci !",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "qui_etes_vous",
+					"speaker": "",
+					"text": "Des collectionneurs d'étoiles à huit bras !\nOn garde les Plaines Astrales depuis des siècles.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Et les autres peuples ?",
+							"nextNodeId": "autres_peuples",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "autres_peuples",
+					"speaker": "",
+					"text": "Les 🍄 Fongiques tiennent la Jungle, les ⚡ Ioniques le Désert.\nEt les 🦖 Dinos observent le ciel plus loin.\n\nParlez-leur : chacun a ses secrets et ses missions !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "J'irai les voir !",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_habillage_info",
+					"speaker": "",
+					"text": "Oh oui, nos plaines adorent la déco !\nOuvrez 🌱, 🛰️ ou 🔍 dans Craft pour poser un décor sur la map.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "✅ J'accepte : Habiller la Map",
+							"nextNodeId": "quete_habillage_ok",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_habillage_map_acceptee",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "quete_habillage_map_acceptee",
+									"value": "true",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "Pas maintenant",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_habillage_ok",
+					"speaker": "",
+					"text": "Génial ! Gloup !\nMontrez-nous vos talents de décorateur.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "resume_acte2",
+					"speaker": "",
+					"text": "Alerte cosmique ! Un verrou orbital bloque la planète.\n\nExplorez Marais, Helldive et Jurassik Décalé.\nPuis forgez-nous un 🐙 Talisman Polypode !",
+					"onEnterEffects": [
+						{
+							"type": "set_flag",
+							"key": "polypode_acte3_ouvert",
+							"value": "true",
+							"count": 1
+						},
+						{
+							"type": "emit_event",
+							"key": "campaign:pivot_signal",
+							"value": "acte3_twist",
+							"count": 1
+						}
+					],
+					"choices": [
+						{
+							"label": "En route !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "pivot_boite_noire",
+					"speaker": "",
+					"text": "La Boîte Noire dit vrai !\nUn appel venu du 🌐 Monde Intégré a attiré votre vaisseau.\n\nForgeons le 🌟 Cœur Stellaire pour briser le verrou orbital !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Vers le Cœur Stellaire !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "talisman_ok",
+					"speaker": "",
+					"text": "Splendide ! Ce 🐙 Talisman scelle notre pacte.\nAidez aussi le 🔭 Savant Dino, puis visez le 🌟 Cœur Stellaire !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Parfait !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "echange_ok",
+					"speaker": "",
+					"text": "Par les tentacules cosmiques !\nVoici votre 📻 Radio Spatiale intacte !\n\nVous pourrez continuer à jouer après pour découvrir les autres fins.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🚀 Redécoller !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "recompense_7_2",
+					"speaker": "",
+					"text": "Gloup ! Toutes les épreuves sont réussies !\nVoici les 2 éléments Glorieux (🌀 Matrice Harmonique (Glorieuse), ☄️ Astrolabe Astral (Glorieux)) et la recette du 🌟 Cœur Stellaire.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🌟 Récupérer la récompense !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dlg_emissaire_polypode_autre_radio",
+			"title": "Émissaire Polypode — Autres Radios & 4 Victoires",
+			"actorId": "",
+			"speakerName": "Émissaire Polypode",
+			"speakerIcon": "🐙",
+			"description": "Dialogue de l'Émissaire Polypode après une première victoire : échange d'autres Cœurs Stellaires et accès aux 4 fins.",
+			"startNodeId": "start",
+			"tags": [
+				"narration",
+				"quete",
+				"polypode"
+			],
+			"nodes": [
+				{
+					"id": "start",
+					"speaker": "",
+					"text": "Gloup ! On a d'autres radios longue portée !\n\nRapportez un autre 🌟 Cœur Stellaire pour tenter les 4 fins : 🧿 Cheat, 🔧 Craft, 🏆 30/30 ou 🌟 Grande Victoire.",
+					"onEnterEffects": [
+						{
+							"type": "set_flag",
+							"key": "emissaire_polypode_parle",
+							"value": "true",
+							"count": 1
+						}
+					],
+					"choices": [
+						{
+							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
+							"nextNodeId": "recompense_7_2",
+							"condition": {
+								"type": "flag",
+								"key": "recompense_7_2_prete",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:deliver_7_2_reward",
+									"value": "emissaire_autre_radio",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🌟 Échanger contre une autre Radio Spatiale",
+							"nextNodeId": "echange_ok",
+							"condition": {
+								"type": "has_item",
+								"key": "coeur_stellaire",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "consume_item",
+									"key": "coeur_stellaire",
+									"count": 1
+								},
+								{
+									"type": "add_item",
+									"key": "radio_spatiale",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "radio_recuperee",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "emit_event",
+									"key": "campaign:trigger_ending",
+									"value": "auto",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🐙 Remettre le Talisman Polypode",
+							"nextNodeId": "talisman_ok",
+							"condition": {
+								"type": "has_item",
+								"key": "talisman_polypode",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "consume_item",
+									"key": "talisman_polypode",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "talisman_polypode_livre",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🐙 Talisman Polypode livré !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🛸 Parler de la Boîte Noire",
+							"nextNodeId": "pivot_boite_noire",
+							"condition": {
+								"type": "flag",
+								"key": "enigme_pnc_ok",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "📡 Faire le point sur le Relais d'Onde",
+							"nextNodeId": "resume_acte2",
+							"condition": {
+								"type": "flag",
+								"key": "relais_onde_pret",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "polypode_acte3_ouvert",
+									"value": "true",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🧭 Explorer Volcan & Glace ?",
+							"nextNodeId": "infos_debut",
+							"condition": {
+								"type": "not_flag",
+								"key": "volcan_visite",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🗺️ Je peux décorer la planète ?",
+							"nextNodeId": "quete_habillage_info",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_habillage_map_acceptee",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🏆 Bilan des 4 victoires",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:open_status_modal",
+									"value": "from_dialogue",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "À bientôt !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "infos_debut",
+					"speaker": "",
+					"text": "Activez le « Joystick » dans ⚙️ Paramètres.\nÇa ouvre 🌋 Volcan et ❄️ Glace !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Compris !",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_habillage_info",
+					"speaker": "",
+					"text": "Nos plaines adorent la déco !\nOuvrez 🌱, 🛰️ ou 🔍 dans Craft pour poser un décor sur la map.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "✅ J'accepte : Habiller la Map",
+							"nextNodeId": "quete_habillage_ok",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_habillage_map_acceptee",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "quete_habillage_map_acceptee",
+									"value": "true",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "Pas maintenant",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_habillage_ok",
+					"speaker": "",
+					"text": "Génial ! Gloup !\nMontrez-nous vos talents de décorateur.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "resume_acte2",
+					"speaker": "",
+					"text": "Alerte cosmique ! Un verrou orbital bloque encore la planète.\n\nExplorez Marais, Helldive et Jurassik Décalé.\nPuis forgez-nous un 🐙 Talisman Polypode !",
+					"onEnterEffects": [
+						{
+							"type": "set_flag",
+							"key": "polypode_acte3_ouvert",
+							"value": "true",
+							"count": 1
+						},
+						{
+							"type": "emit_event",
+							"key": "campaign:pivot_signal",
+							"value": "acte3_twist",
+							"count": 1
+						}
+					],
+					"choices": [
+						{
+							"label": "En route !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "pivot_boite_noire",
+					"speaker": "",
+					"text": "La Boîte Noire dit vrai !\nLe 🌐 Monde Intégré vous a appelé ici.\n\nUnissons les peuples avec le 🌟 Cœur Stellaire !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Vers le Cœur Stellaire !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "talisman_ok",
+					"speaker": "",
+					"text": "Splendide ! Ce 🐙 Talisman scelle notre pacte.\nAidez aussi le 🔭 Savant Dino, puis visez le 🌟 Cœur Stellaire !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Parfait !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "echange_ok",
+					"speaker": "",
+					"text": "Par les tentacules cosmiques !\nVoici une autre 📻 Radio longue portée !\n\nPrêt pour le redécollage ?",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🚀 Redécoller !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "recompense_7_2",
+					"speaker": "",
+					"text": "Gloup ! Toutes les épreuves sont réussies !\nVoici les 2 éléments Glorieux (🌀 Matrice Harmonique (Glorieuse), ☄️ Astrolabe Astral (Glorieux)) et la recette du 🌟 Cœur Stellaire.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🌟 Récupérer la récompense !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dlg_savant_dino",
+			"title": "Savant Dino — Télescope, Collection & Étoiles",
+			"actorId": "",
+			"speakerName": "Savant Dino",
+			"speakerIcon": "🔭",
+			"description": "Demande le Télescope Jurassique (6.2) et propose 2 quêtes secondaires par choix : Télescope des Anciens (×8) et Table complète (30/30).",
+			"startNodeId": "start",
+			"tags": [
+				"narration",
+				"dino",
+				"quete"
+			],
+			"nodes": [
+				{
+					"id": "start",
+					"speaker": "",
+					"text": "Grrr-bonjour ! Un visiteur venu du ciel !\nIl me manque un 🔭 Télescope Jurassique pour scruter les étoiles.",
+					"onEnterEffects": [
+						{
+							"type": "set_flag",
+							"key": "dino_demande_telescope",
+							"value": "true",
+							"count": 1
+						}
+					],
+					"choices": [
+						{
+							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
+							"nextNodeId": "recompense_7_2",
+							"condition": {
+								"type": "flag",
+								"key": "recompense_7_2_prete",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:deliver_7_2_reward",
+									"value": "dino",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🔭 Livrer le Télescope Jurassique",
+							"nextNodeId": "telescope_ok",
+							"condition": {
+								"type": "has_item",
+								"key": "telescope_dino",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "consume_item",
+									"key": "telescope_dino",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "telescope_dino_livre",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "talisman_polypode",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🔭 Télescope livré ! Recette du 🐙 Talisman Polypode débloquée !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🔭 Donner le Télescope des Anciens",
+							"nextNodeId": "vrac_ok",
+							"condition": {
+								"type": "has_item",
+								"key": "telescope_ancien_dino",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "consume_item",
+									"key": "telescope_ancien_dino",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "quete_dino_masse_ok",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "dino_vrac_valide",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🦖 Télescope des Anciens livré ! Quête secondaire Dino validée !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🔭 Tu as un autre projet d'optique ?",
+							"nextNodeId": "quete_dino_vrac_info",
+							"condition": {
+								"type": "not_flag",
+								"key": "dino_quete_aleatoire_active",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🏆 Tu collectionnes les crafts ?",
+							"nextNodeId": "quete_table_info",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_table_complete_acceptee",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🦕 Que vois-tu dans le ciel ?",
+							"nextNodeId": "ciel_jurassique",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "À bientôt !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "ciel_jurassique",
+					"speaker": "",
+					"text": "Des comètes, des satellites... et un drôle de verrou orbital !\nNous les Dinos, on garde toujours un œil sur les météorites.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Prudent, vu votre histoire !",
+							"nextNodeId": "ciel_humour",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "ciel_humour",
+					"speaker": "",
+					"text": "Grrr-haha ! Exactement !\nPlus jamais on ne se fera surprendre par un caillou volant !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_dino_vrac_info",
+					"speaker": "",
+					"text": "Oui ! Je rêve d'un 🔭 Télescope des Anciens !\nAssemblez ×8 d'un élément tiré au sort, puis fabriquez-le via l'☄️ Astrolabe Astral.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "✅ J'accepte : Télescope des Anciens",
+							"nextNodeId": "quete_dino_vrac_ok",
+							"condition": {
+								"type": "not_flag",
+								"key": "dino_quete_aleatoire_active",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "dino_quete_aleatoire_active",
+									"value": "true",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "Plus tard",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_dino_vrac_ok",
+					"speaker": "",
+					"text": "Grrr-super ! L'élément a été tiré au sort.\nConsultez votre ☄️ Astrolabe Astral dans Craft !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_table_info",
+					"speaker": "",
+					"text": "J'adore tout cataloguer !\nDécouvrez les 30 éléments de la table, puis forgez un 🌟 Cœur Stellaire légitime.\n\nÇa débloque la 🏆 Victoire Moyenne 2 !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "✅ J'accepte : Table des 30 Crafts",
+							"nextNodeId": "quete_table_ok",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_table_complete_acceptee",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "quete_table_complete_acceptee",
+									"value": "true",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "Plus tard",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_table_ok",
+					"speaker": "",
+					"text": "Grrr-formidable ! L'encyclopédie complète sera bientôt prête !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "telescope_ok",
+					"speaker": "",
+					"text": "Magnifique optique ! Merci !\nVoici la recette secrète du 🐙 Talisman Polypode.\n\n🎡 AstroPark, 🏝️ l'Archipel et ♻️ La Décharge s'ouvrent à vous !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Super !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "vrac_ok",
+					"speaker": "",
+					"text": "Extraordinaire ! Ce 🔭 Télescope des Anciens est une merveille !\nVotre défi Dino est validé !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "À la prochaine !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "recompense_7_2",
+					"speaker": "",
+					"text": "Grrr-formidable ! Les quatre peuples sont unis !\nVoici les 2 éléments Glorieux (🌀 Matrice Harmonique (Glorieuse), ☄️ Astrolabe Astral (Glorieux)) et la recette du 🌟 Cœur Stellaire !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🌟 Récupérer la récompense !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dlg_guide_champi",
+			"title": "Éclaireur Fongique — Chasse & Renforts",
+			"actorId": "",
+			"speakerName": "Éclaireur Fongique",
+			"speakerIcon": "🍄",
+			"description": "Conseils de combat et loot en Jungle Fongique, et propose la quête secondaire Allié JCLCN & Relais P2P.",
+			"startNodeId": "start",
+			"tags": [
+				"narration",
+				"quete",
+				"champi",
+				"combat"
+			],
+			"nodes": [
+				{
+					"id": "start",
+					"speaker": "",
+					"text": "Hé, explorateur ! Bienvenue dans la 🍄 Jungle Fongique.\nIci, les meilleures ressources tombent sur les mobs !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
+							"nextNodeId": "recompense_7_2",
+							"condition": {
+								"type": "flag",
+								"key": "recompense_7_2_prete",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:deliver_7_2_reward",
+									"value": "champi",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🔫 Comment chasser ici ?",
+							"nextNodeId": "infos_combat",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "📻 Et le Relais d'Onde ?",
+							"nextNodeId": "infos_relais",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🥋 Tu connais du renfort ?",
+							"nextNodeId": "quete_allies_info",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_allies_signal_acceptee",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🍄 La vie dans la Jungle ?",
+							"nextNodeId": "vie_jungle",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "À plus tard !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "infos_combat",
+					"speaker": "",
+					"text": "Sortez votre 🔫 Fusil : clic droit, Espace ou 2e doigt !\nVisez les 🍄 Rôdeurs ici et les 🐙 Poulpes au Désert Ionique.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Compris !",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "infos_relais",
+					"speaker": "",
+					"text": "Battez les mobs pour looter du bon matériel.\nVos nouvelles recettes se débloquent au fil des crafts, jusqu'au 📻 Relais d'Onde !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "À l'attaque !",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_allies_info",
+					"speaker": "",
+					"text": "Carrément ! 🥋 Jean-Claude (JCLCN) rôde dans cette jungle : il tape les mobs avec vous.\nEt il y a un 📡 Relais Coop P2P dans le Désert Ionique !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "✅ J'accepte : Allié JCLCN & Relais P2P",
+							"nextNodeId": "quete_allies_ok",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_allies_signal_acceptee",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "quete_allies_signal_acceptee",
+									"value": "true",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "Plus tard",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_allies_ok",
+					"speaker": "",
+					"text": "Top ! Passez le bonjour à 🥋 Jean-Claude de ma part !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "vie_jungle",
+					"speaker": "",
+					"text": "Humide, fluo et pleine de spores qui chuchotent !\nOn ne s'ennuie jamais ici.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "recompense_7_2",
+					"speaker": "",
+					"text": "Beau travail ! Nos spores vibrent à l'unisson !\nVoici les 2 éléments Glorieux (🌀 Matrice Harmonique (Glorieuse), ☄️ Astrolabe Astral (Glorieux)) et la recette du 🌟 Cœur Stellaire.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🌟 Récupérer la récompense !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dlg_guide_ion",
+			"title": "Technicien Ionique — Craft, Circuits & Failles",
+			"actorId": "",
+			"speakerName": "Technicien Ionique",
+			"speakerIcon": "⚡",
+			"description": "Conseils de craft au Désert Ionique, et propose 2 quêtes secondaires : Voie du Craft (Moyenne 1) et Voie Cheat (Raccourci de Faille).",
+			"startNodeId": "start",
+			"tags": [
+				"narration",
+				"quete",
+				"energie",
+				"combat"
+			],
+			"nodes": [
+				{
+					"id": "start",
+					"speaker": "",
+					"text": "Bzzzt ! Bienvenue dans le ⚡ Désert Ionique !\nTirez sur les 🐙 Poulpes Ioniques pour looter des ⚡ Charges et des recettes.",
+					"onEnterEffects": [
+						{
+							"type": "set_flag",
+							"key": "guide_ion_parle",
+							"value": "true",
+							"count": 1
+						}
+					],
+					"choices": [
+						{
+							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
+							"nextNodeId": "recompense_7_2",
+							"condition": {
+								"type": "flag",
+								"key": "recompense_7_2_prete",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:deliver_7_2_reward",
+									"value": "ion",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🔧 Tu as un défi de craft ?",
+							"nextNodeId": "quete_voie_craft_info",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_voie_craft_acceptee",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🧿 Des rumeurs de raccourci ?",
+							"nextNodeId": "quete_voie_cheat_info",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_voie_cheat_acceptee",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "⚡ Pourquoi ce désert crépite ?",
+							"nextNodeId": "bricolage_desert",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "À bientôt !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "infos_craft",
+					"speaker": "",
+					"text": "Bzzzt ! Je viens d'enregistrer la recette du 📻 Relais d'Onde N+1 dans ton menu Craft !\n\nAu vaisseau, assemblez :\n• Capteur Fongique (Mycélium + Spore)\n• Cellule Ionique (Charge + Cristal)\n\nCombinez les deux = 📻 Relais d'Onde !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Super clair, merci !",
+							"nextNodeId": "atelier_circuits",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour au début",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_voie_craft_info",
+					"speaker": "",
+					"text": "Un vrai défi d'ingénieur !\nForgez le 🌟 Cœur Stellaire 100 % par craft légitime, sans faille cheat.\n\nC'est la clé de la 🔧 Victoire Moyenne 1 !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "✅ J'accepte : Voie du Craft",
+							"nextNodeId": "quete_voie_craft_ok",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_voie_craft_acceptee",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "quete_voie_craft_acceptee",
+									"value": "true",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "Plus tard",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_voie_craft_ok",
+					"speaker": "",
+					"text": "Bzzzt ! J'adore cet état d'esprit.\nFaites chauffer l'établi !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_voie_cheat_info",
+					"speaker": "",
+					"text": "Chut... mes capteurs ont repéré une faille !\nAvec ×12 🧿 Boussoles de Faille, on peut siphonner 2 anomalies en 🌋 Volcan & ❄️ Glace.\n\nC'est rapide, ça mène à la Petite Victoire !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "✅ J'accepte : Voie Cheat (Faille)",
+							"nextNodeId": "quete_voie_cheat_ok",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_voie_cheat_acceptee",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "quete_voie_cheat_acceptee",
+									"value": "true",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "Je préfère éviter",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "quete_voie_cheat_ok",
+					"speaker": "",
+					"text": "Haha, un vrai bidouilleur !\nOuvrez la 🧿 Boussole de Faille dans Craft dès que vous en avez ×12.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "bricolage_desert",
+					"speaker": "",
+					"text": "Le sable est bourré d'électricité statique !\nPratique pour alimenter mon atelier et recharger nos batteries... moins pour ma coiffure.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🛠️ Tu bricoles quoi dans ton atelier ?",
+							"nextNodeId": "atelier_circuits",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🐙 Et les Poulpes Ioniques, ça ne les gêne pas ?",
+							"nextNodeId": "poulpes_statiques",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "poulpes_statiques",
+					"speaker": "",
+					"text": "Au contraire ! Ils adorent les orages secs.\nLeurs tentacules stockent des ⚡ Charges Ioniques comme de vrais condensateurs sur pattes.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "bricolage_desert",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "atelier_circuits",
+					"speaker": "",
+					"text": "Un peu de tout ! Des bobines de secours, des filtres anti-sable, et même de vieux plans de transmission longue portée...",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "📻 Tu aurais la recette du Relais d'Onde ?",
+							"nextNodeId": "infos_craft",
+							"condition": {
+								"type": "not_flag",
+								"key": "recette_relais_onde_donnee",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "unlock_recipe",
+									"key": "balise_relais",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "recette_relais_onde_donnee",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "📜 Recette débloquée dans Craft : 📻 Relais d'Onde N+1 !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "📻 Revoir la recette du Relais d'Onde",
+							"nextNodeId": "infos_craft",
+							"condition": {
+								"type": "flag",
+								"key": "recette_relais_onde_donnee",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "unlock_recipe",
+									"key": "balise_relais",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🧲 Comment tes circuits résistent au sable ?",
+							"nextNodeId": "circuits_sable",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "bricolage_desert",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "circuits_sable",
+					"speaker": "",
+					"text": "Un bon joint hermétique et un peu de gel conducteur !\nSans ça, le moindre grain ionisé ferait sauter tous mes fusibles.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "atelier_circuits",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "recompense_7_2",
+					"speaker": "",
+					"text": "Synchronisation à 100 % ! Les quatre peuples sont réunis !\nVoici les 2 éléments Glorieux (🌀 Matrice Harmonique (Glorieuse), ☄️ Astrolabe Astral (Glorieux)) et la recette du 🌟 Cœur Stellaire.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🌟 Récupérer la récompense !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				}
+			]
+		}
+	]
+}

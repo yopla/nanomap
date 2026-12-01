@@ -411,6 +411,118 @@
 			"parents": [
 				"visuel"
 			]
+		},
+		{
+			"color": "#ffb703",
+			"description": "Missions tactiques, monstres et stratagèmes du Cratère Helldive.",
+			"emoji": "☄️",
+			"id": "helldive",
+			"label": "Helldive",
+			"parents": [
+				"biome",
+				"combat"
+			]
+		},
+		{
+			"color": "#4ade80",
+			"description": "Dinosaures décalés, combats temps réel et pause tactique du biome Jurassik Décalé.",
+			"emoji": "🦖",
+			"id": "dinopok",
+			"label": "Dinopok",
+			"parents": [
+				"biome",
+				"combat"
+			]
+		},
+		{
+			"color": "#ff6b6b",
+			"description": "Enchaînement aléatoire de 20 micro-jeux jurassiques inspirés de Dumb Ways to Die.",
+			"emoji": "🦕",
+			"id": "dinodumb",
+			"label": "Dino Ways to Die",
+			"parents": [
+				"biome",
+				"minijeu"
+			]
+		},
+		{
+			"color": "#ff5c8a",
+			"description": "Aventure point & click en 3 tableaux autour du vaisseau crashé fumant et glitché.",
+			"emoji": "🛸",
+			"id": "epave_glitch",
+			"label": "Épave Glitchée",
+			"parents": [
+				"biome",
+				"vaisseau"
+			]
+		},
+		{
+			"color": "#ffb703",
+			"description": "Structures de parc, arbre technologique et visiteurs du biome AstroPark Tycoon.",
+			"emoji": "🎡",
+			"id": "astropark",
+			"label": "AstroPark",
+			"parents": [
+				"biome",
+				"gameplay"
+			]
+		},
+		{
+			"color": "#c084fc",
+			"description": "Galeries souterraines, pièces, conversions Settlers et 20 êtres du folklore international du Donjon du Folklore.",
+			"emoji": "🏰",
+			"id": "donjon_folklore",
+			"label": "Donjon du Folklore",
+			"parents": [
+				"biome",
+				"gameplay"
+			]
+		},
+		{
+			"color": "#38bdf8",
+			"description": "Citadelle FTL sur le dos d'un énorme Titanosaure, équipage de petits dinosaures et sauts de secteur.",
+			"emoji": "🦕",
+			"id": "titanosaure_ftl",
+			"label": "Titanosaure FTL",
+			"parents": [
+				"biome",
+				"combat",
+				"vaisseau"
+			]
+		},
+		{
+			"color": "#f59e0b",
+			"description": "Tactical au tour par tour HoMM × XCOM sur carte scrollable 20×20 avec les dinosaures et leurs pouvoirs.",
+			"emoji": "♟️",
+			"id": "jurassik_tactics",
+			"label": "Jurassik Tactics",
+			"parents": [
+				"biome",
+				"combat",
+				"gameplay"
+			]
+		},
+		{
+			"color": "#f59e0b",
+			"description": "La Décharge (Dump) : 40 types de zones mouse-toys interactives inspirées de Spawn, décors tactiles et commandes split-screen (joystick bas / interactions haut).",
+			"emoji": "♻️",
+			"id": "dump",
+			"label": "La Décharge (Dump)",
+			"parents": [
+				"biome",
+				"gameplay"
+			]
+		},
+		{
+			"color": "#f59e0b",
+			"description": "Biome et mini-jeu Reigns-like à 3 choix, 4 ressources, 5 conseillers et 50 questions éditables avec graphe de déblocages/blocages.",
+			"emoji": "👑",
+			"id": "3choix",
+			"label": "3 Choix",
+			"parents": [
+				"biome",
+				"minijeu"
+			]
 		}
 	],
 	"version": 1

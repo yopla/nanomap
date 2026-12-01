@@ -1,21 +1,14 @@
 {
-	"activeScenarioId": "decouverte_progressive",
+	"activeScenarioId": "la_totale_une",
 	"scenarios": [
 		{
-			"description": "Scénario principal migré depuis la configuration racine du projet.",
+			"description": "Campagne complète « La totale une » : crash & Radio des Polypodes, Boussole Bis, Puyos autour du vaisseau, Habillage de Map, Joystick -> Volcan/Glace (voie cheat Petite Victoire), Tir & Jungle Fongique + JCLCN/P2P, Marais/Helldive/Jurassik Décalé, Télescope & commande aléatoire Dino, Talisman Polypode, AstroPark, Archipel (Bateau/Nage + 5 Mini-jeux), La Décharge (Dump 500 m), Épave PnC (Boîte Noire), Donjon Folklore, 3 Choix, 4 PNJ importants -> pop du Cœur Stellaire, Déplacer le Vaisseau, Monde Intégré, Annexe Paramètres par éléments et 4 cinématiques de fin (sans FTL ni XCOM).",
 			"exported": true,
-			"icon": "🌌",
-			"id": "base",
-			"isBase": true,
-			"name": "Campagne de base"
-		},
-		{
-			"description": "Campagne évolutive en 13 étapes avec ancres largement espacées et guidage automatique par Boussole Bis longue portée : récolte, assemblage, ancres vectorielles & feuilles de sprites, personnalisation, tir, vue 2.5D, mini-jeux, caméra rotative, acteurs/faune, allié JCLCN et coop P2P.",
-			"exported": true,
-			"icon": "🧭",
-			"id": "decouverte_progressive",
+			"icon": "🌟",
+			"id": "la_totale_une",
+			"includeInExport": true,
 			"isBase": false,
-			"name": "Odyssée de Découverte"
+			"name": "La totale une"
 		}
 	],
 	"version": 1

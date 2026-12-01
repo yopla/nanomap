@@ -384,8 +384,11 @@
         const padX = 10;
         const boxW = tw + padX * 2;
         const boxH = 26;
-        const x = 14;
-        const y = 14;
+        const safe = (window.AssemblageRuntime && typeof window.AssemblageRuntime.getSettingsSafeZone === "function")
+          ? window.AssemblageRuntime.getSettingsSafeZone()
+          : { left: 12, clearTop: 66 };
+        const x = safe.left;
+        const y = safe.clearTop;
 
         drawRoundedRect(ctx, x, y, boxW, boxH, 8);
         ctx.fillStyle = "rgba(9, 15, 28, 0.78)";

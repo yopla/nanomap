@@ -12,6 +12,8 @@
   const AssemblageVisuals = (() => {
     const spriteCache = new Map();
     const sheetCache = new Map();
+    const visualDataUrlCache = new Map();
+    const packLoadedListeners = new Set();
     const spriteSheetCache = new Map();
     const spriteSheetLoading = new Map();
     const tintedSheetCache = new Map();
@@ -94,6 +96,10 @@
           loadedPackHashes.set(packId, nextHash);
           spriteCache.clear();
           sheetCache.clear();
+          visualDataUrlCache.clear();
+          for (const cb of Array.from(packLoadedListeners)) {
+            try { cb(packId); } catch (_cbErr) {}
+          }
           return data;
         } catch (_e) {
           failedPacks.set(packId, Date.now());
@@ -114,6 +120,7 @@
       loadedPacks.delete(packId);
       spriteCache.clear();
       sheetCache.clear();
+      visualDataUrlCache.clear();
     };
 
     const preloadCore = async () => {
@@ -401,6 +408,10 @@
     const getCachedSprite = (visualId, tint, dprVal) => {
       const key = `${visualId}|${tint}|${dprVal}`;
       if (spriteCache.has(key)) return spriteCache.get(key);
+      if (spriteCache.size >= 96) {
+        const oldestKey = spriteCache.keys().next().value;
+        if (oldestKey !== undefined) spriteCache.delete(oldestKey);
+      }
       const half = 110;
       const px = Math.min(MAX_SPRITE_PX, Math.ceil(half * 2 * dprVal));
       const off = document.createElement("canvas");
@@ -416,16 +427,21 @@
     };
 
     const getBakedSheet = (symbolId, tint, bakeFrames, dprVal) => {
-      const count = Math.max(2, Math.min(32, Math.round(bakeFrames)));
-      const key = `${symbolId}|${tint}|${count}|${dprVal}`;
+      const count = Math.max(2, Math.min(16, Math.round(bakeFrames)));
+      const effDpr = Math.min(Number(dprVal || 1), 1.5);
+      const key = `${symbolId}|${tint}|${count}|${effDpr}`;
       if (sheetCache.has(key)) return sheetCache.get(key);
       const syms = getAnimationsLibrary() && getAnimationsLibrary().symbols ? getAnimationsLibrary().symbols : {};
       const sym = syms[symbolId];
       if (!sym) return null;
+      if (sheetCache.size >= 48) {
+        const oldestKey = sheetCache.keys().next().value;
+        if (oldestKey !== undefined) sheetCache.delete(oldestKey);
+      }
       const dur = Math.max(1, Number(sym.duration || 60));
       const fps = Math.max(1, Number(sym.fps || 60));
       const half = 110;
-      const framePx = Math.min(256, Math.ceil(half * 2 * dprVal));
+      const framePx = Math.min(220, Math.ceil(half * 2 * effDpr));
       const off = document.createElement("canvas");
       off.width = framePx * count;
       off.height = framePx;
@@ -450,7 +466,14 @@
     const loadImageAsync = (url) => new Promise((resolve) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
-      img.onload = () => resolve(img);
+      img.decoding = "async";
+      img.onload = () => {
+        if (typeof img.decode === "function") {
+          img.decode().then(() => resolve(img), () => resolve(img));
+        } else {
+          resolve(img);
+        }
+      };
       img.onerror = () => resolve(null);
       img.src = url;
     });
@@ -465,18 +488,21 @@
       const prom = (async () => {
         try {
           const sep = jsonUrl.includes("?") ? "&" : "?";
-          const r = await fetch(`${jsonUrl}${sep}_ts=${Date.now()}`, { cache: "no-store" });
+          const fetchUrl = forceReload ? `${jsonUrl}${sep}_ts=${Date.now()}` : jsonUrl;
+          const r = await fetch(fetchUrl, forceReload ? { cache: "no-store" } : undefined);
           if (!r.ok) { failedSpriteSheets.set(sheetId, Date.now()); return null; }
           const meta = await r.json();
           if (!meta || !Array.isArray(meta.frames)) { failedSpriteSheets.set(sheetId, Date.now()); return null; }
           const imgFile = meta.image || `${sheetId}.png`;
-          const imgUrl = `${baseUrl}${imgFile}?_ts=${Date.now()}`;
+          const rawImgUrl = `${baseUrl}${imgFile}`;
+          const imgUrl = forceReload ? `${rawImgUrl}?_ts=${Date.now()}` : rawImgUrl;
           const img = await loadImageAsync(imgUrl);
           if (!img) { failedSpriteSheets.set(sheetId, Date.now()); return null; }
           failedSpriteSheets.delete(sheetId);
           let tintImg = null;
           if (meta.tintImage) {
-            tintImg = await loadImageAsync(`${baseUrl}${meta.tintImage}?_ts=${Date.now()}`);
+            const rawTintUrl = `${baseUrl}${meta.tintImage}`;
+            tintImg = await loadImageAsync(forceReload ? `${rawTintUrl}?_ts=${Date.now()}` : rawTintUrl);
           }
           const framesById = new Map();
           const frameIndexById = new Map();
@@ -536,6 +562,71 @@
       return out;
     };
 
+    const getVisualDataUrl = (visualId, tint = "#6be5b8") => {
+      const vid = String(visualId || "").trim();
+      if (!vid) return "";
+      const effTint = String(tint || "#6be5b8").trim() || "#6be5b8";
+      const key = `${vid}|${effTint}`;
+      if (visualDataUrlCache.has(key)) return visualDataUrlCache.get(key);
+      if (!getVisualsLibrary() || !getVisualsLibrary().visuals || !getVisualsLibrary().visuals[vid]) {
+        const pid = visualToPack.get(vid);
+        if (pid) loadPack(pid, false);
+        return "";
+      }
+      if (typeof document === "undefined") return "";
+      try {
+        const entry = getCachedSprite(vid, effTint, 1);
+        const src = entry && entry.canvas;
+        if (!src || !src.width || !src.height) return "";
+        const sw = src.width;
+        const sh = src.height;
+        const sctx = src.getContext("2d");
+        let minX = sw, minY = sh, maxX = -1, maxY = -1;
+        if (sctx) {
+          const data = sctx.getImageData(0, 0, sw, sh).data;
+          for (let y = 0; y < sh; y++) {
+            const row = y * sw * 4;
+            for (let x = 0; x < sw; x++) {
+              if (data[row + x * 4 + 3] > 10) {
+                if (x < minX) minX = x;
+                if (y < minY) minY = y;
+                if (x > maxX) maxX = x;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+        }
+        const outSize = 64;
+        const out = document.createElement("canvas");
+        out.width = outSize;
+        out.height = outSize;
+        const oc = out.getContext("2d");
+        if (!oc) return "";
+        if (maxX >= minX && maxY >= minY) {
+          const bw = maxX - minX + 1;
+          const bh = maxY - minY + 1;
+          const pad = Math.max(2, Math.ceil(Math.max(bw, bh) * 0.08));
+          const side = Math.max(bw, bh) + pad * 2;
+          const cx = minX + bw * 0.5;
+          const cy = minY + bh * 0.5;
+          const sx = cx - side * 0.5;
+          const sy = cy - side * 0.5;
+          oc.drawImage(src, sx, sy, side, side, 0, 0, outSize, outSize);
+        } else {
+          oc.drawImage(src, 0, 0, sw, sh, 0, 0, outSize, outSize);
+        }
+        const url = out.toDataURL("image/png");
+        if (visualDataUrlCache.size >= 128) {
+          const oldest = visualDataUrlCache.keys().next().value;
+          if (oldest !== undefined) visualDataUrlCache.delete(oldest);
+        }
+        visualDataUrlCache.set(key, url);
+        return url;
+      } catch (_e) {
+        return "";
+      }
+    };
+
     return {
       hasVisual: (id) => Boolean((getVisualsLibrary().visuals && getVisualsLibrary().visuals[id]) || visualToPack.has(id)),
       hasAnimation: (id) => Boolean((getAnimationsLibrary().symbols && getAnimationsLibrary().symbols[id]) || symbolToPack.has(id)),
@@ -573,7 +664,13 @@
           rebuildManifestIndex();
         }
       },
-      clearCache: () => { spriteCache.clear(); sheetCache.clear(); tintedSheetCache.clear(); },
+      clearCache: () => { spriteCache.clear(); sheetCache.clear(); tintedSheetCache.clear(); visualDataUrlCache.clear(); },
+      getVisualDataUrl,
+      onPackLoaded: (fn) => {
+        if (typeof fn !== "function") return () => {};
+        packLoadedListeners.add(fn);
+        return () => packLoadedListeners.delete(fn);
+      },
       ensureSpriteSheet: (sheetId) => loadSpriteSheet(sheetId, false).then((e) => Boolean(e)),
       reloadSpriteSheet: (sheetId) => loadSpriteSheet(sheetId, true),
       getSpriteSheet: (sheetId) => spriteSheetCache.get(sheetId) || null,
@@ -671,8 +768,10 @@
         c.translate(x, y);
         if (rot) c.rotate(rot);
         if (scale !== 1) c.scale(scale, scale);
-        if (opts.bakeFrames && Number(opts.bakeFrames) >= 2) {
-          const sheet = getBakedSheet(symbolId, tint, Number(opts.bakeFrames), Math.min(window.devicePixelRatio || 1, 2));
+        const useBaked = !opts.direct && opts.frame === undefined;
+        const bakeCount = opts.bakeFrames !== undefined ? Number(opts.bakeFrames) : (useBaked ? 16 : 0);
+        if (bakeCount >= 2) {
+          const sheet = getBakedSheet(symbolId, tint, bakeCount, Math.min(window.devicePixelRatio || 1, 1.5));
           if (sheet) {
             const f = (((timeSec * sheet.fps) % sheet.dur) + sheet.dur) % sheet.dur;
             const idx = Math.floor((f / sheet.dur) * sheet.count) % sheet.count;
@@ -727,6 +826,7 @@
         anchors: extractEmbeddedJsonFromHtml(htmlText, "ANCHORS_DATA_JSON"),
         actors: extractEmbeddedJsonFromHtml(htmlText, "ACTORS_DATA_JSON"),
         tags: extractEmbeddedJsonFromHtml(htmlText, "TAGS_DATA_JSON"),
+        rewards: extractEmbeddedJsonFromHtml(htmlText, "REWARDS_DATA_JSON"),
         visualPacks: extractEmbeddedJsonFromHtml(htmlText, "VISUAL_PACKS_MANIFEST_JSON"),
       };
     } catch (_e) {

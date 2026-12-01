@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>🛸 L'Atterrissage de l'Alien (3 Plans) — Lecteur Cinématique Vectoriel</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;background:#080c16;color:#e8f0ff;font:13px system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:16px;gap:12px}
+  h1{margin:0;font-size:17px;color:#5ef2c2}
+  .shell{width:min(1000px,98vw);background:#101726;border:2px solid #3ec5f0;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+  canvas{width:100%;height:auto;border-radius:10px;background:#050811;display:block}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button,select{background:#1a2640;color:#fff;border:1px solid #334a74;border-radius:8px;padding:6px 11px;cursor:pointer;font-weight:600}
+  button:hover{border-color:#3ec5f0} button.active{background:#1f5a73;border-color:#5ef2c2}
+  input[type=range]{flex:1;min-width:140px}
+  .tc{font-variant-numeric:tabular-nums;color:#9fd8ff;font-size:12px}
+</style>
+</head>
+<body>
+<h1>🎥 🛸 L'Atterrissage de l'Alien (3 Plans)</h1>
+<div class="shell" id="shell">
+  <canvas id="cv" width="960" height="540"></canvas>
+  <div class="bar">
+    <button id="btn-play">⏸ Pause</button>
+    <input id="scrub" type="range" min="0" max="100" step="0.5" value="0"/>
+    <span class="tc" id="tc">00:00.0</span>
+  </div>
+  <div class="bar" id="shots-bar">
+    <select id="sel-spd"><option value="0.5">0.5x</option><option value="1" selected>1.0x</option><option value="1.5">1.5x</option></select>
+    <label><input id="chk-sub" type="checkbox" checked/> Sous-titres</label>
+    <label><input id="chk-loop" type="checkbox" checked/> Boucle</label>
+    <button id="btn-fs">⛶ Plein écran</button>
+  </div>
+</div>
+<script>
+// Moteur vectoriel Web 100% Canvas 2D pour Rigs (IK, Look-At, Springs, Variantes, State Machine) et Cinématiques multi-plans.
+(function () {
+  const TAU = Math.PI * 2;
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+
+  function clamp(v, mn, mx) {
+    return v < mn ? mn : (v > mx ? mx : v);
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function wrapDeg(a) {
+    return ((((a + 180) % 360) + 360) % 360) - 180;
+  }
+
+  function lerpAngleDeg(a, b, t) {
+    return a + wrapDeg(b - a) * t;
+  }
+
+  function solveCubicBezier(t, cx1, cy1, cx2, cy2) {
+    const tc = clamp(t, 0, 1);
+    if (tc <= 0) return 0;
+    if (tc >= 1) return 1;
+    let lo = 0, hi = 1, u = tc;
+    for (let i = 0; i < 14; i++) {
+      const inv = 1 - u;
+      const x = 3 * inv * inv * u * cx1 + 3 * inv * u * u * cx2 + u * u * u;
+      if (Math.abs(x - tc) < 0.0005) break;
+      if (x < tc) lo = u;
+      else hi = u;
+      u = 0.5 * (lo + hi);
+    }
+    const invU = 1 - u;
+    return 3 * invU * invU * u * cy1 + 3 * invU * u * u * cy2 + u * u * u;
+  }
+
+  function evalEase(rawT, easeName, customBezier) {
+    const t = clamp(rawT, 0, 1);
+    switch (easeName) {
+      case "hold":
+        return t < 1 ? 0 : 1;
+      case "linear":
+        return t;
+      case "easeIn":
+        return t * t;
+      case "easeOut":
+        return 1 - (1 - t) * (1 - t);
+      case "easeInOut":
+        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) * 0.5;
+      case "overshoot":
+        return solveCubicBezier(t, 0.34, 1.56, 0.64, 1.0);
+      case "anticipate":
+        return solveCubicBezier(t, 0.68, -0.55, 0.27, 1.55);
+      case "bounce": {
+        const n1 = 7.5625, d1 = 2.75;
+        if (t < 1 / d1) return n1 * t * t;
+        if (t < 2 / d1) { const tb = t - 1.5 / d1; return n1 * tb * tb + 0.75; }
+        if (t < 2.5 / d1) { const tc = t - 2.25 / d1; return n1 * tc * tc + 0.9375; }
+        const td = t - 2.625 / d1;
+        return n1 * td * td + 0.984375;
+      }
+      case "elastic": {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        return Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (TAU / 3)) + 1;
+      }
+      default:
+        if (Array.isArray(customBezier) && customBezier.length >= 4) {
+          return solveCubicBezier(t, Number(customBezier[0]), Number(customBezier[1]), Number(customBezier[2]), Number(customBezier[3]));
+        }
+        return t;
+    }
+  }
+
+  function sampleTrackKeys(keys, frame, defaults) {
+    if (!Array.isArray(keys) || !keys.length) return Object.assign({}, defaults);
+    if (keys.length === 1) {
+      const out = Object.assign({}, defaults);
+      const k0 = keys[0] || {};
+      for (const k of Object.keys(defaults)) {
+        if (k0[k] !== undefined) out[k] = Number(k0[k]);
+      }
+      return out;
+    }
+    let prev = keys[0], next = keys[keys.length - 1];
+    if (frame <= Number(prev.f || 0)) next = prev;
+    else if (frame >= Number(next.f || 0)) prev = next;
+    else {
+      for (let i = 0; i < keys.length - 1; i++) {
+        const ka = keys[i], kb = keys[i + 1];
+        if (frame >= Number(ka.f || 0) && frame <= Number(kb.f || 0)) {
+          prev = ka; next = kb; break;
+        }
+      }
+    }
+    const fa = Number(prev.f || 0), fb = Number(next.f || 0);
+    const span = fb - fa;
+    const rawT = span > 0.0001 ? clamp((frame - fa) / span, 0, 1) : 0;
+    const t = evalEase(rawT, prev.ease || "easeInOut", prev.bezier);
+    const out = {};
+    for (const k of Object.keys(defaults)) {
+      const va = prev[k] !== undefined ? Number(prev[k]) : Number(defaults[k]);
+      const vb = next[k] !== undefined ? Number(next[k]) : Number(defaults[k]);
+      out[k] = k === "rot" ? lerpAngleDeg(va, vb, t) : lerp(va, vb, t);
+    }
+    return out;
+  }
+
+  // 2D Affine matrix helpers: [a, b, c, d, tx, ty]
+  function matMul(m1, m2) {
+    return [
+      m1[0] * m2[0] + m1[2] * m2[1],
+      m1[1] * m2[0] + m1[3] * m2[1],
+      m1[0] * m2[2] + m1[2] * m2[3],
+      m1[1] * m2[2] + m1[3] * m2[3],
+      m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
+      m1[1] * m2[4] + m1[3] * m2[5] + m1[5],
+    ];
+  }
+
+  function matFromTR(x, y, rotDeg, sx, sy) {
+    const r = rotDeg * DEG;
+    const cs = Math.cos(r), sn = Math.sin(r);
+    return [cs * sx, sn * sx, -sn * sy, cs * sy, x, y];
+  }
+
+  function matApply(m, px, py) {
+    return [m[0] * px + m[2] * py + m[4], m[1] * px + m[3] * py + m[5]];
+  }
+
+  function matInv(m) {
+    const det = m[0] * m[3] - m[1] * m[2];
+    if (Math.abs(det) < 1e-8) return [1, 0, 0, 1, 0, 0];
+    const id = 1 / det;
+    return [
+      m[3] * id, -m[1] * id,
+      -m[2] * id, m[0] * id,
+      (m[2] * m[5] - m[3] * m[4]) * id,
+      (m[1] * m[4] - m[0] * m[5]) * id,
+    ];
+  }
+
+  function roundedRectPts(w, h, r) {
+    const hw = w * 0.5, hh = h * 0.5;
+    const cr = Math.min(r, Math.min(hw, hh));
+    if (cr <= 0.5) return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]];
+    const pts = [];
+    const segs = 6;
+    const corners = [
+      [hw - cr, -hh + cr, -Math.PI * 0.5, 0],
+      [hw - cr, hh - cr, 0, Math.PI * 0.5],
+      [-hw + cr, hh - cr, Math.PI * 0.5, Math.PI],
+      [-hw + cr, -hh + cr, Math.PI, Math.PI * 1.5],
+    ];
+    for (const [cx, cy, a0, a1] of corners) {
+      for (let i = 0; i <= segs; i++) {
+        const a = a0 + (a1 - a0) * (i / segs);
+        pts.push([cx + Math.cos(a) * cr, cy + Math.sin(a) * cr]);
+      }
+    }
+    return pts;
+  }
+
+  function ellipsePts(rx, ry, segs = 28) {
+    const pts = [];
+    for (let i = 0; i < segs; i++) {
+      const a = (TAU * i) / segs;
+      pts.push([Math.cos(a) * rx, Math.sin(a) * ry]);
+    }
+    return pts;
+  }
+
+  function bezierPts(nodes, closed, segs = 12) {
+    const pts = [];
+    const n = Array.isArray(nodes) ? nodes.length : 0;
+    if (n < 2) return pts;
+    const count = closed ? n : n - 1;
+    for (let i = 0; i < count; i++) {
+      const a = nodes[i], b = nodes[(i + 1) % n];
+      const p0x = Number(a.x || 0), p0y = Number(a.y || 0);
+      const p1x = p0x + Number(a.outX || 0), p1y = p0y + Number(a.outY || 0);
+      const p3x = Number(b.x || 0), p3y = Number(b.y || 0);
+      const p2x = p3x + Number(b.inX || 0), p2y = p3y + Number(b.inY || 0);
+      for (let s = 0; s < segs; s++) {
+        const t = s / segs, u = 1 - t;
+        const u2 = u * u, t2 = t * t;
+        pts.push([
+          u2 * u * p0x + 3 * u2 * t * p1x + 3 * u * t2 * p2x + t2 * t * p3x,
+          u2 * u * p0y + 3 * u2 * t * p1y + 3 * u * t2 * p2y + t2 * t * p3y,
+        ]);
+      }
+    }
+    if (!closed) {
+      const last = nodes[n - 1];
+      pts.push([Number(last.x || 0), Number(last.y || 0)]);
+    }
+    return pts;
+  }
+
+  function resolveColorToken(str, palette) {
+    if (!str) return "";
+    if (str === "$tint") return palette.tint || "#6be5b8";
+    if (str === "$suit" || str === "$suitColor") return palette.suit || "#355070";
+    if (str === "$accent" || str === "$accentColor") return palette.accent || "#ffd32a";
+    return str;
+  }
+
+  function drawShape(c, sh, palette) {
+    const stype = sh.type || "rect";
+    let closed = true;
+    let pts = [];
+    if (stype === "rect") {
+      const w = Number(sh.w || 36), h = Number(sh.h || 36);
+      pts = roundedRectPts(w, h, Number(sh.rx || 0));
+    } else if (stype === "ellipse") {
+      pts = ellipsePts(Number(sh.rx || 18), Number(sh.ry || 18), 28);
+    } else if (stype === "capsule") {
+      const w = Number(sh.w || 16), h = Number(sh.h || 32);
+      pts = roundedRectPts(w, h, Math.min(w, h) * 0.5);
+    } else if (stype === "polygon") {
+      closed = sh.closed !== false;
+      pts = Array.isArray(sh.pts) ? sh.pts.map((p) => [Number(p[0] || 0), Number(p[1] || 0)]) : [];
+    } else if (stype === "bezier") {
+      closed = sh.closed !== false;
+      pts = bezierPts(sh.nodes || [], closed, 14);
+    }
+    if (pts.length < 2) return;
+    c.beginPath();
+    c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    if (closed && pts.length >= 3) c.closePath();
+    const fill = resolveColorToken(sh.fill || "", palette);
+    if (closed && pts.length >= 3 && fill) {
+      c.fillStyle = fill;
+      c.fill();
+    }
+    const stroke = resolveColorToken(sh.stroke || "", palette);
+    const strokeW = Number(sh.strokeW || 0);
+    if (stroke && strokeW > 0.1) {
+      c.strokeStyle = stroke;
+      c.lineWidth = strokeW;
+      c.lineJoin = "round";
+      c.lineCap = "round";
+      c.stroke();
+    }
+  }
+
+  function moodSlotDefaults(mood) {
+    switch (mood) {
+      case "heureux": return { slot_eyes: "happy_arc", slot_mouth: "smile" };
+      case "panique": return { slot_eyes: "wide_shock", slot_mouth: "panic_scream" };
+      case "malicieux": return { slot_eyes: "smug", slot_mouth: "smug_grin" };
+      case "etourdi": return { slot_eyes: "dizzy", slot_mouth: "tongue_silly" };
+      case "curieux": return { slot_eyes: "normal", slot_mouth: "surprised_o" };
+      default: return {};
+    }
+  }
+
+  function propagateBones(bones, boneLocal, boneWorld) {
+    for (const b of bones) {
+      if (!b || !b.id) continue;
+      const tr = boneLocal[b.id];
+      const lxf = matFromTR(tr.x, tr.y, tr.rot, tr.sx, tr.sy);
+      boneWorld[b.id] = b.parent && boneWorld[b.parent] ? matMul(boneWorld[b.parent], lxf) : lxf;
+    }
+  }
+
+  function boneTipLocal(bone, childByParent) {
+    if (bone.tipX !== undefined || bone.tipY !== undefined) {
+      return [Number(bone.tipX || 0), Number(bone.tipY || 0)];
+    }
+    const kids = childByParent[bone.id] || [];
+    if (kids.length === 1) {
+      const cx = Number(kids[0].x || 0), cy = Number(kids[0].y || 0);
+      if (Math.hypot(cx, cy) > 2) return [cx, cy];
+    }
+    return [0, Number(bone.length || 24)];
+  }
+
+  function evaluateRig(rig, state = {}) {
+    const variants = Array.isArray(rig.variants) ? rig.variants : [];
+    const variantDict = variants.find((v) => v && v.id === state.variantId) || variants[0] || {};
+    const basePal = rig.palette || {};
+    const varPal = variantDict.palette || {};
+    const rawTint = varPal.tint || basePal.tint || "#6be5b8";
+    const palette = {
+      tint: rawTint === "$tint" ? (state.tint || "#6be5b8") : (state.tintOverride || rawTint),
+      suit: varPal.suitColor || basePal.suitColor || "#355070",
+      accent: varPal.accentColor || basePal.accentColor || "#ffd32a",
+    };
+
+    const clips = rig.clips || {};
+    let clipId = state.clipId || "";
+    if (!clips[clipId]) clipId = Object.keys(clips)[0] || "";
+    const clip = clips[clipId] || {};
+    const clipDur = Math.max(1, Number(clip.duration || 60));
+    let frame = Number(state.frame || 0);
+    frame = clip.loop !== false ? (((frame % clipDur) + clipDur) % clipDur) : clamp(frame, 0, clipDur);
+
+    const blendClipId = state.blendClipId || "";
+    const blendWeight = clamp(Number(state.blendWeight || 0), 0, 1);
+    const blendClip = (blendWeight > 0.001 && blendClipId && clips[blendClipId]) ? clips[blendClipId] : null;
+    const blendFrame = blendClip ? (frame / clipDur) * Math.max(1, Number(blendClip.duration || 60)) : frame;
+
+    const boneScale = Number(variantDict.boneScale !== undefined ? variantDict.boneScale : 1);
+    const squash = clamp(Number(state.squash || 0), -0.5, 0.8);
+    const bones = Array.isArray(rig.bones) ? rig.bones : [];
+    const boneById = {};
+    const childByParent = {};
+    for (const b of bones) {
+      if (!b || !b.id) continue;
+      boneById[b.id] = b;
+      const p = b.parent || "";
+      if (!childByParent[p]) childByParent[p] = [];
+      childByParent[p].push(b);
+    }
+
+    const boneTracks = clip.boneTracks || {};
+    const blendTracks = blendClip ? (blendClip.boneTracks || {}) : {};
+    const boneLocal = {};
+
+    for (const b of bones) {
+      const defaults = {
+        x: Number(b.x || 0), y: Number(b.y || 0), rot: Number(b.rot || 0),
+        sx: b.sx !== undefined ? Number(b.sx) : 1,
+        sy: b.sy !== undefined ? Number(b.sy) : 1,
+      };
+      let tr = boneTracks[b.id] && Array.isArray(boneTracks[b.id].keys)
+        ? sampleTrackKeys(boneTracks[b.id].keys, frame, defaults)
+        : Object.assign({}, defaults);
+      if (blendClip) {
+        const trB = blendTracks[b.id] && Array.isArray(blendTracks[b.id].keys)
+          ? sampleTrackKeys(blendTracks[b.id].keys, blendFrame, defaults)
+          : Object.assign({}, defaults);
+        tr = {
+          x: lerp(tr.x, trB.x, blendWeight),
+          y: lerp(tr.y, trB.y, blendWeight),
+          rot: lerpAngleDeg(tr.rot, trB.rot, blendWeight),
+          sx: lerp(tr.sx, trB.sx, blendWeight),
+          sy: lerp(tr.sy, trB.sy, blendWeight),
+        };
+      }
+      if (b.id === "root") {
+        tr.sx *= boneScale;
+        tr.sy *= boneScale;
+      }
+      if (Math.abs(squash) > 0.001 && (b.id === "hips" || b.id === "torso" || b.id === "body")) {
+        tr.sx *= (1 + squash * 0.35);
+        tr.sy *= Math.max(0.45, 1 - squash * 0.30);
+      }
+      if (state.boneOverrides && state.boneOverrides[b.id]) {
+        Object.assign(tr, state.boneOverrides[b.id]);
+      }
+      boneLocal[b.id] = tr;
+    }
+
+    const boneWorld = {};
+    propagateBones(bones, boneLocal, boneWorld);
+
+    // 2-Bone Analytical IK
+    const ikChains = Array.isArray(rig.ikChains) ? rig.ikChains : [];
+    const ikKeysMap = clip.ikKeys || {};
+    const ikTargets = {};
+    for (const ch of ikChains) {
+      if (!ch || !Array.isArray(ch.bones) || ch.bones.length < 2) continue;
+      const upId = ch.bones[0], loId = ch.bones[1];
+      if (!boneById[upId] || !boneById[loId]) continue;
+      const upB = boneById[upId], loB = boneById[loId];
+      const upXf = boneWorld[upId], loXf = boneWorld[loId];
+      const effTip = boneTipLocal(loB, childByParent);
+      const fkEff = matApply(loXf, effTip[0], effTip[1]);
+      const def = { x: fkEff[0], y: fkEff[1], weight: Number(ch.weight || 0) };
+      const sample = Array.isArray(ikKeysMap[ch.id]) ? sampleTrackKeys(ikKeysMap[ch.id], frame, def) : def;
+      let tx = sample.x, ty = sample.y, weight = clamp(sample.weight, 0, 1);
+      if (state.ikOverrides && state.ikOverrides[ch.id]) {
+        const iov = state.ikOverrides[ch.id];
+        if (iov.x !== undefined && iov.y !== undefined) { tx = iov.x; ty = iov.y; }
+        if (iov.weight !== undefined) weight = clamp(iov.weight, 0, 1);
+      }
+      ikTargets[ch.id] = { x: tx, y: ty, weight, fkX: fkEff[0], fkY: fkEff[1] };
+      if (weight > 0.001) {
+        const p0x = upXf[4], p0y = upXf[5];
+        const l1 = Math.max(2, Math.hypot(boneLocal[loId].x, boneLocal[loId].y));
+        const l2 = Math.max(2, Math.hypot(effTip[0], effTip[1]));
+        const axis1 = Math.atan2(boneLocal[loId].y, boneLocal[loId].x);
+        const axis2 = Math.atan2(effTip[1], effTip[0]);
+        const minD = Math.abs(l1 - l2) + 0.05;
+        const maxD = Math.max(minD + 0.05, l1 + l2 - 0.05);
+        const dist = clamp(Math.hypot(tx - p0x, ty - p0y), minD, maxD);
+        const theta = Math.atan2(ty - p0y, tx - p0x);
+        const alpha = Math.acos(clamp((l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist), -1, 1));
+        const beta = Math.acos(clamp((l1 * l1 + l2 * l2 - dist * dist) / (2 * l1 * l2), -1, 1));
+        const bend = (ch.bendDir !== undefined ? Number(ch.bendDir) : 1) >= 0 ? 1 : -1;
+        const wd1 = theta + bend * alpha;
+        const wd2 = wd1 - bend * (Math.PI - beta);
+        const pXf = upB.parent && boneWorld[upB.parent] ? boneWorld[upB.parent] : [1, 0, 0, 1, 0, 0];
+        const pRot = Math.atan2(pXf[1], pXf[0]);
+        const ikRot1 = wrapDeg((wd1 - pRot - axis1) * RAD);
+        const ikRot2 = wrapDeg((wd2 - (pRot + ikRot1 * DEG) - axis2) * RAD);
+        boneLocal[upId].rot = lerpAngleDeg(boneLocal[upId].rot, ikRot1, weight);
+        boneLocal[loId].rot = lerpAngleDeg(boneLocal[loId].rot, ikRot2, weight);
+        propagateBones(bones, boneLocal, boneWorld);
+      }
+    }
+
+    // Look-At
+    const lookCfg = rig.lookAt || {};
+    const lookEnabled = state.lookEnabled !== undefined ? Boolean(state.lookEnabled) : Boolean(lookCfg.enabled);
+    const lookTarget = state.lookTarget || { x: 90, y: -70 };
+    if (lookEnabled) {
+      const headId = lookCfg.headBone || "head";
+      if (boneWorld[headId]) {
+        const hxf = boneWorld[headId];
+        const dx = lookTarget.x - hxf[4], dy = lookTarget.y - hxf[5];
+        const maxRot = Number(lookCfg.maxRot || 16);
+        boneLocal[headId].rot += clamp(dy * 0.09 + dx * 0.04, -maxRot, maxRot);
+        propagateBones(bones, boneLocal, boneWorld);
+        const inv = matInv(boneWorld[headId]);
+        const ldx = inv[0] * dx + inv[2] * dy;
+        const ldy = inv[1] * dx + inv[3] * dy;
+        const llen = Math.hypot(ldx, ldy);
+        const maxOff = Number(lookCfg.maxOffset || 3.5);
+        let ox = 0, oy = 0;
+        if (llen > 0.01) {
+          const mag = Math.min(llen * 0.035, maxOff);
+          ox = (ldx / llen) * mag;
+          oy = (ldy / llen) * mag;
+        }
+        for (const pid of (lookCfg.pupilBones || [])) {
+          if (boneLocal[pid]) {
+            boneLocal[pid].x += ox;
+            boneLocal[pid].y += oy;
+          }
+        }
+        propagateBones(bones, boneLocal, boneWorld);
+      }
+    }
+
+    // Springs
+    const springStrength = clamp(state.springStrength !== undefined ? Number(state.springStrength) : 1, 0, 2.5);
+    const springs = Array.isArray(rig.springs) ? rig.springs : [];
+    const dt = clamp(Number(state.dt || 0), 0, 0.05);
+    if (springStrength > 0.001 && springs.length) {
+      for (const sp of springs) {
+        if (!sp || !sp.bone || !boneLocal[sp.bone] || !boneWorld[sp.bone]) continue;
+        const wpos = boneWorld[sp.bone];
+        let extraDeg = 0;
+        if (state.springState && dt > 0.0001) {
+          if (!state.springState[sp.bone]) {
+            state.springState[sp.bone] = { angle: 0, vel: 0, lx: wpos[4], ly: wpos[5] };
+          }
+          const st = state.springState[sp.bone];
+          const vx = (wpos[4] - st.lx) / dt;
+          const vy = (wpos[5] - st.ly) / dt;
+          st.lx = wpos[4];
+          st.ly = wpos[5];
+          const drive = clamp(-vx * 0.16 - vy * 0.08, -280, 280);
+          const acc = -Number(sp.stiffness || 160) * st.angle - Number(sp.damping || 9) * st.vel + drive;
+          st.vel += acc * dt;
+          st.angle = clamp(st.angle + st.vel * dt, -38, 38);
+          extraDeg = st.angle * springStrength;
+        } else {
+          extraDeg = Math.sin(frame * 0.24 + sp.bone.length) * 5 * springStrength;
+        }
+        boneLocal[sp.bone].rot += extraDeg;
+      }
+      propagateBones(bones, boneLocal, boneWorld);
+    }
+
+    // Resolve Slots
+    const resolvedSlots = {};
+    const varSlots = variantDict.slots || {};
+    const clipSlotKeys = clip.slotKeys || {};
+    const moodMap = moodSlotDefaults(state.mood || "");
+    for (const sl of (rig.slots || [])) {
+      if (!sl || !sl.id) continue;
+      let att = sl.default || "";
+      if (varSlots[sl.id] !== undefined) att = varSlots[sl.id];
+      if (moodMap[sl.id] && sl.attachments && sl.attachments[moodMap[sl.id]] !== undefined) {
+        att = moodMap[sl.id];
+      }
+      if (Array.isArray(clipSlotKeys[sl.id]) && clipSlotKeys[sl.id].length) {
+        let bestF = -1e9, chosen = "";
+        for (const sk of clipSlotKeys[sl.id]) {
+          const kf = Number(sk.f || 0);
+          if (kf <= frame + 0.001 && kf >= bestF) { bestF = kf; chosen = sk.attachment || ""; }
+        }
+        if (chosen) att = chosen;
+      }
+      resolvedSlots[sl.id] = att;
+    }
+
+    return { boneLocal, boneWorld, ikTargets, lookTarget, lookEnabled, resolvedSlots, palette, variant: variantDict, clipId, frame };
+  }
+
+  function drawRigPose(c, rig, pose, x = 0, y = 0, opts = {}) {
+    const slots = (rig.slots || []).slice().sort((a, b) => Number(a.zIndex || 0) - Number(b.zIndex || 0));
+    const scale = opts.scale !== undefined ? Number(opts.scale) : 1;
+    const rot = Number(opts.rot || 0);
+    const alpha = opts.alpha !== undefined ? Number(opts.alpha) : 1;
+    const flipX = Boolean(opts.flipX);
+
+    c.save();
+    c.globalAlpha *= alpha;
+    c.translate(x, y);
+    if (rot) c.rotate(rot * DEG);
+    if (scale !== 1 || flipX) c.scale(flipX ? -scale : scale, scale);
+
+    for (const sl of slots) {
+      if (!sl || !sl.id) continue;
+      const m = pose.boneWorld[sl.bone];
+      if (!m) continue;
+      const attName = pose.resolvedSlots[sl.id] || sl.default || "";
+      if (!attName || attName === "none") continue;
+      const shapes = sl.attachments && sl.attachments[attName];
+      if (!Array.isArray(shapes)) continue;
+      c.save();
+      c.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
+      for (const sh of shapes) {
+        if (!sh || sh.visible === false) continue;
+        const sa = sh.alpha !== undefined ? Number(sh.alpha) : 1;
+        if (sa <= 0.005) continue;
+        c.save();
+        c.globalAlpha *= sa;
+        c.translate(Number(sh.x || 0), Number(sh.y || 0));
+        if (sh.rot) c.rotate(Number(sh.rot) * DEG);
+        const sx = sh.sx !== undefined ? Number(sh.sx) : 1;
+        const sy = sh.sy !== undefined ? Number(sh.sy) : 1;
+        if (sx !== 1 || sy !== 1) c.scale(sx, sy);
+        drawShape(c, sh, pose.palette);
+        c.restore();
+      }
+      c.restore();
+    }
+
+    if (opts.showBones) {
+      for (const b of (rig.bones || [])) {
+        const m = pose.boneWorld[b.id];
+        if (!m) continue;
+        const tip = [Number(b.tipX || 0), Number(b.tipY !== undefined ? b.tipY : (b.length || 24))];
+        const p1 = matApply(m, tip[0], tip[1]);
+        c.save();
+        c.strokeStyle = b.color || "#4dd2ff";
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(m[4], m[5]);
+        c.lineTo(p1[0], p1[1]);
+        c.stroke();
+        c.fillStyle = "#ffd32a";
+        c.beginPath();
+        c.arc(m[4], m[5], 3.5, 0, TAU);
+        c.fill();
+        c.restore();
+      }
+    }
+    c.restore();
+  }
+
+  // ============================================================
+  // CINEMATICS RUNTIME
+  // ============================================================
+  function totalDuration(cin) {
+    let t = 0;
+    for (const sh of (cin.shots || [])) t += Math.max(1, Number(sh.duration || 120));
+    return Math.max(1, t);
+  }
+
+  function resolveGlobalFrame(cin, globalFrame) {
+    const shots = Array.isArray(cin.shots) ? cin.shots : [];
+    if (!shots.length) return { shotIdx: -1, shot: null, localFrame: 0 };
+    const tot = totalDuration(cin);
+    const gf = ((globalFrame % tot) + tot) % tot;
+    let acc = 0;
+    for (let i = 0; i < shots.length; i++) {
+      const sh = shots[i];
+      const dur = Math.max(1, Number(sh.duration || 120));
+      if (gf < acc + dur || i === shots.length - 1) {
+        const lf = clamp(gf - acc, 0, dur);
+        const trans = sh.transition || {};
+        const ttype = trans.type || "cut";
+        const tdur = Math.max(0, Number(trans.duration || 0));
+        let outAlpha = 0;
+        if (ttype !== "cut" && tdur > 0.5 && lf >= dur - tdur) {
+          outAlpha = clamp((lf - (dur - tdur)) / tdur, 0, 1);
+        }
+        let inAlpha = 0, inType = "cut";
+        if (i > 0) {
+          const ptr = shots[i - 1].transition || {};
+          const ptt = ptr.type || "cut";
+          const ptd = Math.max(0, Number(ptr.duration || 0));
+          if ((ptt === "fade_black" || ptt === "flash_white") && ptd > 0.5 && lf < ptd * 0.7) {
+            inType = ptt;
+            inAlpha = 1 - clamp(lf / (ptd * 0.7), 0, 1);
+          }
+        }
+        return { shotIdx: i, shot: sh, localFrame: lf, shotStart: acc, outAlpha, outType: ttype, inAlpha, inType };
+      }
+      acc += dur;
+    }
+    return { shotIdx: 0, shot: shots[0], localFrame: 0, shotStart: 0, outAlpha: 0, outType: "cut", inAlpha: 0, inType: "cut" };
+  }
+
+  function sampleTrack(track, localFrame) {
+    const sf = Number(track.startFrame || 0), ef = Number(track.endFrame !== undefined ? track.endFrame : 99999);
+    const active = localFrame >= sf - 0.001 && localFrame <= ef + 0.001;
+    const keys = Array.isArray(track.keys) ? track.keys : [];
+    const out = sampleTrackKeys(keys, localFrame, {
+      x: 0, y: 0, rot: 0, sx: 1, sy: 1, alpha: 1, lookX: 100, lookY: -40, clipSpeed: 1,
+    });
+    out.active = active;
+    out.variant = track.variant || "";
+    out.clip = track.clip || "";
+    out.mood = track.mood || "";
+    out.flipX = Boolean(track.flipX);
+    let bestF = -1e9;
+    for (const k of keys) {
+      const kf = Number(k.f || 0);
+      if (kf <= localFrame + 0.001 && kf >= bestF) {
+        bestF = kf;
+        if (k.variant !== undefined) out.variant = k.variant;
+        if (k.clip !== undefined) out.clip = k.clip;
+        if (k.mood !== undefined) out.mood = k.mood;
+        if (k.flipX !== undefined) out.flipX = Boolean(k.flipX);
+      }
+    }
+    return out;
+  }
+
+  function sampleParam(params, keys, localFrame, name, defVal) {
+    const base = params[name] !== undefined ? Number(params[name]) : defVal;
+    if (!Array.isArray(keys) || !keys.some((k) => k && k[name] !== undefined)) return base;
+    return sampleTrackKeys(keys, localFrame, { [name]: base })[name];
+  }
+
+  function drawPoly(c, pts, fill, stroke, strokeW) {
+    if (!pts.length) return;
+    c.beginPath();
+    c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke && strokeW > 0.1) { c.strokeStyle = stroke; c.lineWidth = strokeW; c.lineJoin = "round"; c.stroke(); }
+  }
+
+  function drawPresetVector(c, track, lf, w, h) {
+    const preset = track.preset || "starfield";
+    const params = track.params || {};
+    const keys = track.keys || [];
+
+    if (preset === "starfield") {
+      const cnt = clamp(Math.round(params.count || 65), 8, 220);
+      const seed = Number(params.seed || 42);
+      const twk = Number(params.twinkle || 1);
+      const spx = Number(params.speedX !== undefined ? params.speedX : -6);
+      const sw = w * 1.4, sh = h * 1.3;
+      for (let i = 0; i < cnt; i++) {
+        const hx = (((((i * 73856093 + seed * 19349663) & 0xFFFF) / 65535) * sw + lf * spx * (0.2 + 0.8 * ((i % 5) / 5))) % sw + sw) % sw - sw * 0.5;
+        const hy = (((((i * 83492791 + seed * 2971) & 0xFFFF) / 65535) * sh) % sh + sh) % sh - sh * 0.5;
+        const r = 1 + (i % 4) * 0.7;
+        const tw = 0.55 + 0.45 * Math.sin(lf * 0.16 * twk + i * 1.7);
+        c.save();
+        c.globalAlpha *= tw;
+        c.fillStyle = i % 6 !== 0 ? "#dff9fb" : "#ffd32a";
+        c.beginPath();
+        c.arc(hx, hy, r, 0, TAU);
+        c.fill();
+        c.restore();
+      }
+      const shp = lf % 75;
+      if (shp < 18) {
+        const p0x = 280 - shp * 28, p0y = -180 + shp * 11;
+        c.save();
+        c.globalAlpha *= (1 - shp / 18);
+        c.strokeStyle = "#a6f2ff";
+        c.lineWidth = 2.4;
+        c.beginPath();
+        c.moveTo(p0x, p0y);
+        c.lineTo(p0x + 68, p0y - 26);
+        c.stroke();
+        c.restore();
+      }
+    } else if (preset === "space_nebula") {
+      const blobs = [[-190, -40, 170, "rgba(95,39,205,0.24)"], [-100, -10, 130, "rgba(0,210,211,0.18)"], [180, -75, 150, "rgba(255,107,129,0.14)"]];
+      for (const [bx, by, br, bc] of blobs) {
+        c.fillStyle = bc; c.beginPath(); c.arc(bx, by, br, 0, TAU); c.fill();
+      }
+      const px = Number(params.planetX || 210), py = Number(params.planetY || -110), pr = Number(params.planetR || 48);
+      c.fillStyle = "#341f97"; c.beginPath(); c.arc(px, py, pr, 0, TAU); c.fill();
+      c.fillStyle = "rgba(95,39,205,0.45)"; c.beginPath(); c.arc(px - pr * 0.22, py - pr * 0.22, pr * 0.65, 0, TAU); c.fill();
+      c.strokeStyle = "rgba(72,219,251,0.65)"; c.lineWidth = 3;
+      c.beginPath(); c.ellipse(px, py, pr * 1.9, pr * 0.42, 0, 0, TAU); c.stroke();
+    } else if (preset === "planet_horizon") {
+      const hr = Number(params.radius || 680), hy = Number(params.centerY || 790);
+      c.fillStyle = "rgba(62,197,240,0.22)"; c.beginPath(); c.arc(0, hy, hr + 20, 0, TAU); c.fill();
+      c.fillStyle = "#173b56"; c.beginPath(); c.arc(0, hy, hr, 0, TAU); c.fill();
+      c.strokeStyle = "rgba(94,242,194,0.7)"; c.lineWidth = 3.5;
+      c.beginPath(); c.arc(0, hy, hr, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+    } else if (preset === "astral_ground") {
+      const gy = Number(params.groundY || 105);
+      drawPoly(c, [[-750, gy + 10], [-560, gy - 58], [-340, gy - 22], [-120, gy - 72], [140, gy - 34], [390, gy - 68], [680, gy - 25], [750, gy + 10], [750, 380], [-750, 380]], "#172e47", "", 0);
+      c.fillStyle = "#1e445c"; c.fillRect(-750, gy, 1500, 380 - gy);
+      c.strokeStyle = "rgba(94,242,194,0.75)"; c.lineWidth = 3.5;
+      c.beginPath(); c.moveTo(-750, gy); c.lineTo(750, gy); c.stroke();
+      if (params.crater !== false) {
+        const cx = Number(params.craterX || -120), cy = gy + 28;
+        c.fillStyle = "rgba(16,38,56,0.9)"; c.strokeStyle = "rgba(62,197,240,0.55)"; c.lineWidth = 2.5;
+        c.beginPath(); c.ellipse(cx, cy, 115, 20, 0, 0, TAU); c.fill(); c.stroke();
+      }
+      const tufts = [-410, -290, -30, 95, 250, 410];
+      tufts.forEach((tx, idx) => {
+        const ty = gy + 18 + ((idx * 17) % 45);
+        const sway = Math.sin(lf * 0.1 + idx) * 4;
+        c.strokeStyle = "#4dd2ff"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx - 6 + sway, ty - 16); c.stroke();
+        c.strokeStyle = "#5ef2c2"; c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx + 5 + sway, ty - 20); c.stroke();
+        c.fillStyle = "#ffd32a"; c.beginPath(); c.arc(tx + 5 + sway, ty - 21, 3.5, 0, TAU); c.fill();
+      });
+    } else if (preset === "astral_crystal") {
+      const pulseS = sampleParam(params, keys, lf, "pulse", 1);
+      const awake = sampleParam(params, keys, lf, "awakened", 0);
+      const glowR = (58 + (0.5 + 0.5 * Math.sin(lf * 0.14)) * 14) * (1 + awake * 0.7) * Math.max(0.4, pulseS);
+      c.fillStyle = `rgba(77,210,255,${0.18 + awake * 0.25})`; c.beginPath(); c.arc(0, -38, glowR, 0, TAU); c.fill();
+      c.fillStyle = `rgba(255,211,42,${0.14 + awake * 0.28})`; c.beginPath(); c.arc(0, -38, glowR * 0.62, 0, TAU); c.fill();
+      if (awake > 0.15) {
+        c.strokeStyle = `rgba(255,211,42,${1 - awake * 0.5})`; c.lineWidth = 3;
+        c.beginPath(); c.arc(0, -38, 46 + awake * 95, 0, TAU); c.stroke();
+      }
+      drawPoly(c, [[-28, -42], [-12, -24], [-16, 4], [-34, 0]], "#2bc0e4", "", 0);
+      drawPoly(c, [[30, -36], [36, 2], [16, 4], [14, -22]], "#2bc0e4", "", 0);
+      drawPoly(c, [[0, -92], [26, -54], [18, 0], [-18, 0], [-26, -54]], "#5ef2c2", "#ffffff", 2.5);
+      drawPoly(c, [[0, -92], [26, -54], [18, 0], [0, -14]], "rgba(168,255,234,0.85)", "", 0);
+      for (let si = 0; si < 4; si++) {
+        const sa = lf * 0.09 + si * Math.PI * 0.5;
+        c.fillStyle = "#ffd32a";
+        c.beginPath();
+        c.arc(Math.cos(sa) * (36 + awake * 22), -46 + Math.sin(sa * 1.4) * 26, 3.2 + awake * 2, 0, TAU);
+        c.fill();
+      }
+    } else if (preset === "spaceship_hero") {
+      const thruster = sampleParam(params, keys, lf, "thruster", 0.7);
+      const smoke = sampleParam(params, keys, lf, "smoke", 0);
+      const rampOpen = sampleParam(params, keys, lf, "rampOpen", 0);
+      const beam = sampleParam(params, keys, lf, "beam", 0);
+      const cockpitAlien = params.cockpitAlien !== false;
+      const cockpitPanic = Boolean(params.cockpitPanic);
+
+      if (beam > 0.02) {
+        const bw = 48 * beam;
+        drawPoly(c, [[-18, 22], [18, 22], [bw + 24, 155], [-bw - 24, 155]], `rgba(62,217,255,${0.24 * beam})`, "", 0);
+      }
+      if (rampOpen > 0.02) {
+        const rh = 52 * rampOpen;
+        drawPoly(c, [[-16, 22], [16, 22], [24, 22 + rh], [-24, 22 + rh]], "#4a5c73", "#7ce8ff", 2.2);
+      }
+      for (const sxPos of [-34, 34]) {
+        if (thruster > 0.05) {
+          const flH = (18 + 14 * Math.sin(lf * 1.7 + sxPos)) * thruster;
+          drawPoly(c, [[sxPos - 8, 34], [sxPos + 8, 34], [sxPos, 34 + flH]], "rgba(255,159,67,0.9)", "", 0);
+          drawPoly(c, [[sxPos - 4, 34], [sxPos + 4, 34], [sxPos, 34 + flH * 0.65]], "#ffeaa7", "", 0);
+        }
+        if (smoke > 0.05) {
+          for (let pi = 0; pi < 5; pi++) {
+            const age = (((lf * 0.14 + pi * 0.22 + (sxPos > 0 ? 0.4 : 0)) % 1) + 1) % 1;
+            const smX = sxPos - age * 55;
+            const smY = 34 - age * 26 + Math.sin(age * 8) * 6;
+            const smR = (7 + age * 16) * smoke;
+            c.fillStyle = `rgba(191,204,219,${(1 - age) * 0.65 * smoke})`;
+            c.beginPath(); c.arc(smX, smY, smR, 0, TAU); c.fill();
+          }
+        }
+      }
+      for (const side of [-1, 1]) {
+        const rxP = side * 34;
+        drawPoly(c, [[rxP - 9, 10], [rxP + 9, 10], [rxP + 11, 34], [rxP - 11, 34]], "#576574", "#c8d6e5", 2);
+      }
+      c.fillStyle = "#2c3e50"; c.strokeStyle = "#48dbfb"; c.lineWidth = 3.2;
+      c.beginPath(); c.ellipse(0, 8, 68, 26, 0, 0, TAU); c.fill(); c.stroke();
+      for (let li = 0; li < 7; li++) {
+        const lx = -48 + li * 16, ly = 10 + Math.abs(lx) * 0.06;
+        const onL = (Math.floor(lf * 0.25) + li) % 2 === 0;
+        c.fillStyle = onL ? "#ffd32a" : "rgba(72,219,251,0.45)";
+        c.beginPath(); c.arc(lx, ly, 3.6, 0, TAU); c.fill();
+      }
+      c.fillStyle = "rgba(23,59,86,0.92)";
+      c.beginPath(); c.ellipse(0, -10, 32, 24, 0, 0, TAU); c.fill();
+      if (cockpitAlien) {
+        const jx = cockpitPanic ? Math.sin(lf * 1.9) * 2.2 : 0;
+        const jy = cockpitPanic ? Math.cos(lf * 2.4) * 1.5 : 0;
+        c.fillStyle = "#6be5b8"; c.beginPath(); c.arc(jx, -6 + jy, 11.5, 0, TAU); c.fill();
+        c.strokeStyle = "#4dd2ff"; c.lineWidth = 2.2;
+        c.beginPath(); c.moveTo(-4 + jx, -16 + jy); c.lineTo(-8 + jx, -24 + jy); c.stroke();
+        c.fillStyle = "#ffd32a"; c.beginPath(); c.arc(-8 + jx, -24 + jy, 2.8, 0, TAU); c.fill();
+        c.fillStyle = "#ffffff";
+        c.beginPath(); c.arc(-4.5 + jx, -7 + jy, cockpitPanic ? 3.2 : 2.4, 0, TAU); c.fill();
+        c.beginPath(); c.arc(4.5 + jx, -7 + jy, cockpitPanic ? 3.2 : 2.4, 0, TAU); c.fill();
+        c.fillStyle = "#101a2d";
+        c.beginPath(); c.arc(-4.5 + jx, -7 + jy, 1.4, 0, TAU); c.fill();
+        c.beginPath(); c.arc(4.5 + jx, -7 + jy, 1.4, 0, TAU); c.fill();
+        if (cockpitPanic) {
+          c.beginPath(); c.arc(jx, -1.5 + jy, 3.4, 0, TAU); c.fill();
+          c.strokeStyle = "#6be5b8"; c.lineWidth = 3;
+          c.beginPath(); c.moveTo(-10 + jx, -2 + jy); c.lineTo(-19, -11 + Math.sin(lf * 1.4) * 6); c.stroke();
+          c.beginPath(); c.moveTo(10 + jx, -2 + jy); c.lineTo(19, -11 - Math.sin(lf * 1.4) * 6); c.stroke();
+        }
+      }
+      c.fillStyle = "rgba(72,219,251,0.34)"; c.strokeStyle = "rgba(223,249,251,0.9)"; c.lineWidth = 2.5;
+      c.beginPath(); c.ellipse(0, -10, 32, 24, 0, 0, TAU); c.fill(); c.stroke();
+      c.strokeStyle = "rgba(255,255,255,0.65)"; c.lineWidth = 2.5;
+      c.beginPath(); c.arc(-9, -16, 11, Math.PI * 1.05, Math.PI * 1.55); c.stroke();
+    } else if (preset === "dust_burst") {
+      const prog = clamp(sampleParam(params, keys, lf, "progress", 0.5), 0, 1);
+      c.save();
+      c.globalAlpha *= (1 - prog * 0.85);
+      for (let i = 0; i < 10; i++) {
+        const a = Math.PI + (i / 9) * Math.PI;
+        const d = 18 + prog * (110 + ((i * 29) % 40));
+        c.fillStyle = "#b2bec3";
+        c.beginPath();
+        c.arc(Math.cos(a) * d * 1.45, Math.sin(a) * d * 0.42, (18 + (i % 3) * 8) * (0.6 + prog * 0.9), 0, TAU);
+        c.fill();
+      }
+      c.fillStyle = "#ffd32a";
+      c.beginPath();
+      c.arc(40 + prog * 140, -Math.abs(Math.sin(prog * Math.PI * 3)) * 55 * (1 - prog * 0.5), 5, 0, TAU);
+      c.fill();
+      c.restore();
+    } else if (preset === "speedlines") {
+      const cnt = clamp(Math.round(params.count || 18), 4, 48);
+      c.strokeStyle = params.color || "#7ce8ff";
+      c.lineWidth = 2;
+      c.save();
+      c.globalAlpha *= 0.45;
+      for (let i = 0; i < cnt; i++) {
+        const ly = -h * 0.45 + (i / cnt) * h * 0.9;
+        const lx = ((lf * 48 + i * 97) % (w * 1.3)) - w * 0.65;
+        const llen = 70 + ((i * 43) % 110);
+        c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + llen, ly); c.stroke();
+      }
+      c.restore();
+    } else if (preset === "tractor_beam") {
+      const bw = Number(params.width || 90), bh = Number(params.height || 220);
+      drawPoly(c, [[-20, 0], [20, 0], [bw, bh], [-bw, bh]], `rgba(77,210,255,${0.22 + 0.08 * Math.sin(lf * 0.25)})`, "", 0);
+    }
+  }
+
+  function drawCallout(c, track, lf) {
+    const style = track.style || "bubble";
+    const text = track.text || "Bip !";
+    const fsize = Number(track.fontSize || 16);
+    c.font = `bold ${fsize}px system-ui, -apple-system, sans-serif`;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    const bg = track.bgColor || "#ffffff";
+    const fg = track.textColor || "#101a2d";
+    const bd = track.borderColor || "#182438";
+    if (style === "sfx_burst") {
+      const spikes = 12;
+      const rx = Math.max(64, text.length * fsize * 0.46), ry = 34;
+      const j = 1 + 0.06 * Math.sin(lf * 0.8);
+      const pts = [];
+      for (let i = 0; i < spikes * 2; i++) {
+        const a = (TAU * i) / (spikes * 2);
+        const m = i % 2 === 0 ? 1.15 : 0.72;
+        pts.push([Math.cos(a) * rx * m * j, Math.sin(a) * ry * m * j]);
+      }
+      drawPoly(c, pts, bg, bd, 3);
+      c.fillStyle = fg; c.fillText(text, 0, 1);
+    } else if (style === "title_card") {
+      const bw = Math.max(260, text.length * fsize * 0.62), bh = 54;
+      drawPoly(c, roundedRectPts(bw, bh, 14), bg, bd, 2.5);
+      c.fillStyle = fg; c.fillText(text, 0, 1);
+    } else {
+      const bw = Math.max(130, text.length * fsize * 0.56 + 24), bh = 42;
+      drawPoly(c, roundedRectPts(bw, bh, 14), bg, bd, 2.5);
+      drawPoly(c, [[-12, bh * 0.5 - 2], [4, bh * 0.5 - 2], [-18, bh * 0.5 + 16]], bg, bd, 2.5);
+      c.fillStyle = fg; c.fillText(text, 0, 1);
+    }
+  }
+
+  function drawSubtitle(c, track, w, h, lbRatio) {
+    const text = track.text || "";
+    if (!text) return;
+    const fsize = Number(track.fontSize || 16);
+    const full = track.speaker ? `${track.speaker} : ${text}` : text;
+    c.font = `600 ${fsize}px system-ui, -apple-system, sans-serif`;
+    const tw = c.measureText(full).width;
+    const bw = Math.min(w - 60, Math.max(180, tw + 36));
+    const bh = 34;
+    const by = h * 0.5 - h * lbRatio - 26;
+    c.save();
+    c.translate(0, by);
+    drawPoly(c, roundedRectPts(bw, bh, 10), "rgba(10,15,30,0.84)", "rgba(77,210,255,0.65)", 1.5);
+    c.fillStyle = "#f2f7ff";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(full, 0, 1);
+    c.restore();
+  }
+
+  function drawCinematic(c, cin, globalFrame, ctx = {}) {
+    const res = resolveGlobalFrame(cin, globalFrame);
+    const shot = res.shot;
+    if (!shot) return res;
+    const lf = res.localFrame;
+    const w = Number(cin.width || 960), h = Number(cin.height || 540);
+    const hw = w * 0.5, hh = h * 0.5;
+    const fps = Math.max(1, Number(cin.fps || 30));
+    const showLetterbox = ctx.showLetterbox !== false;
+    const lbRatio = showLetterbox ? clamp(Number(cin.letterbox !== undefined ? cin.letterbox : 0.075), 0, 0.2) : 0;
+
+    c.save();
+    c.beginPath();
+    c.rect(-hw, -hh, w, h);
+    c.clip();
+
+    const grad = c.createLinearGradient(0, -hh, 0, hh);
+    grad.addColorStop(0, shot.bgTop || "#0a1024");
+    grad.addColorStop(0.5, shot.bgMid || "#142447");
+    grad.addColorStop(1, shot.bgBottom || "#1f3c63");
+    c.fillStyle = grad;
+    c.fillRect(-hw, -hh, w, h);
+
+    const cam = sampleTrackKeys(shot.cameraKeys || [], lf, { x: 0, y: 0, zoom: 1, rot: 0, shake: 0 });
+    const shAmt = Number(cam.shake || 0);
+    const shX = shAmt > 0.01 ? (Math.sin(lf * 2.7) * 0.6 + Math.cos(lf * 4.3) * 0.4) * shAmt : 0;
+    const shY = shAmt > 0.01 ? (Math.cos(lf * 3.1) * 0.6 + Math.sin(lf * 5.1) * 0.4) * shAmt : 0;
+    const camX = cam.x + shX, camY = cam.y + shY;
+    const camZoom = Math.max(0.15, cam.zoom);
+
+    const rigsMap = ctx.rigsMap || {};
+    const springCache = ctx.springStates || {};
+
+    for (let ti = 0; ti < (shot.tracks || []).length; ti++) {
+      const tr = shot.tracks[ti];
+      if (!tr || tr.visible === false) continue;
+      const st = sampleTrack(tr, lf);
+      if (!st.active || st.alpha <= 0.005) continue;
+      if (tr.kind === "subtitle" && ctx.showSubtitles === false) continue;
+
+      const par = tr.parallax !== undefined ? Number(tr.parallax) : 1;
+      const effZoom = lerp(1, camZoom, clamp(par, 0, 1.25));
+      c.save();
+      c.globalAlpha *= st.alpha;
+      if (tr.kind === "subtitle") {
+        c.translate(st.x, st.y);
+        drawSubtitle(c, tr, w, h, lbRatio);
+        c.restore();
+        continue;
+      }
+
+      c.scale(effZoom, effZoom);
+      if (cam.rot) c.rotate(-cam.rot * DEG);
+      c.translate(-camX * par + st.x, -camY * par + st.y);
+      if (st.rot) c.rotate(st.rot * DEG);
+      if (st.sx !== 1 || st.sy !== 1) c.scale(st.sx, st.sy);
+
+      if (tr.kind === "rig") {
+        const rig = rigsMap[tr.rigId] || (window.AssemblageRigs && window.AssemblageRigs.getRig(tr.rigId));
+        if (rig) {
+          const rigFps = Math.max(1, Number(rig.fps || 30));
+          const rigFrame = (lf / fps) * rigFps * Number(st.clipSpeed || 1);
+          const spKey = `${res.shotIdx}_${tr.id || ti}`;
+          if (!springCache[spKey]) springCache[spKey] = {};
+          const objXf = matFromTR(st.x, st.y, st.rot, st.sx * (st.flipX ? -1 : 1), st.sy);
+          const invObj = matInv(objXf);
+          const lk = matApply(invObj, st.lookX, st.lookY);
+          const pose = evaluateRig(rig, {
+            variantId: st.variant,
+            clipId: st.clip,
+            mood: st.mood,
+            frame: rigFrame,
+            lookEnabled: true,
+            lookTarget: { x: lk[0], y: lk[1] },
+            springStrength: tr.springStrength !== undefined ? Number(tr.springStrength) : 1,
+            springState: springCache[spKey],
+            dt: Number(ctx.dt || 0),
+          });
+          drawRigPose(c, rig, pose, 0, 0, { flipX: st.flipX });
+        }
+      } else if (tr.kind === "preset_vector") {
+        drawPresetVector(c, tr, lf, w, h);
+      } else if (tr.kind === "shape") {
+        drawShape(c, tr.shape || {}, { tint: "#6be5b8", suit: "#355070", accent: "#ffd32a" });
+      } else if (tr.kind === "callout") {
+        drawCallout(c, tr, lf);
+      } else if (tr.kind === "visual" && window.AssemblageVisuals) {
+        window.AssemblageVisuals.drawVisual(c, tr.visualId, 0, 0, { direct: true });
+      } else if (tr.kind === "symbol" && window.AssemblageVisuals) {
+        window.AssemblageVisuals.drawAnimation(c, tr.symbolId, 0, 0, lf / fps);
+      }
+      c.restore();
+    }
+
+    if (lbRatio > 0.005) {
+      const lbH = h * lbRatio;
+      c.fillStyle = "#05070c";
+      c.fillRect(-hw, -hh, w, lbH);
+      c.fillRect(-hw, hh - lbH, w, lbH);
+    }
+
+    const drawTrans = (ttype, a) => {
+      if (a <= 0.005) return;
+      if (ttype === "fade_black") { c.fillStyle = `rgba(5,7,14,${a})`; c.fillRect(-hw, -hh, w, h); }
+      else if (ttype === "flash_white") { c.fillStyle = `rgba(255,250,230,${a})`; c.fillRect(-hw, -hh, w, h); }
+      else if (ttype === "wipe_left") { const ww = w * a; c.fillStyle = "rgba(8,12,24,0.96)"; c.fillRect(hw - ww, -hh, ww, h); }
+      else if (ttype === "iris") {
+        const rHole = Math.max(0, (1 - a) * hw * 1.15);
+        c.fillStyle = "rgba(5,7,14,0.98)";
+        c.beginPath();
+        c.rect(-hw, -hh, w, h);
+        c.arc(0, 0, rHole, 0, TAU, true);
+        c.fill();
+      }
+    };
+    drawTrans(res.outType, res.outAlpha);
+    drawTrans(res.inType, res.inAlpha);
+
+    c.restore();
+    return res;
+  }
+
+  // ============================================================
+  // PUBLIC REGISTRIES & HELPERS
+  // ============================================================
+  const rigsRegistry = new Map();
+  const cinsRegistry = new Map();
+
+  function getAssetPrefix() {
+    const bd = window.__ASSEMBLAGE_BOOT_DATA;
+    return (bd && bd.scenarioMeta && bd.scenarioMeta.assetBase) ? bd.scenarioMeta.assetBase : "";
+  }
+
+  const AssemblageRigs = {
+    evalEase,
+    evaluateRig,
+    drawRigPose,
+    registerRig(rig) {
+      if (rig && rig.id) rigsRegistry.set(rig.id, rig);
+    },
+    getRig(id) {
+      return rigsRegistry.get(id) || null;
+    },
+    async loadRig(id) {
+      if (rigsRegistry.has(id)) return rigsRegistry.get(id);
+      const url = `${getAssetPrefix()}config/visuals/rigs/${id}.json?_ts=${Date.now()}`;
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        if (!r.ok) return null;
+        const data = await r.json();
+        if (data && data.id) rigsRegistry.set(data.id, data);
+        return data;
+      } catch (_e) { return null; }
+    },
+    drawRig(c, rigOrId, x, y, state = {}, opts = {}) {
+      const rig = typeof rigOrId === "string" ? rigsRegistry.get(rigOrId) : rigOrId;
+      if (!rig) {
+        if (typeof rigOrId === "string") AssemblageRigs.loadRig(rigOrId);
+        return false;
+      }
+      const pose = evaluateRig(rig, state);
+      drawRigPose(c, rig, pose, x, y, opts);
+      return true;
+    },
+    createController(rigOrId) {
+      const springState = {};
+      return {
+        state: {
+          variantId: "", clipId: "", blendClipId: "", blendWeight: 0,
+          mood: "curieux", frame: 0, lookEnabled: true,
+          lookTarget: { x: 90, y: -60 }, springStrength: 1.0, squash: 0.0, springState,
+        },
+        step(dt) {
+          const rig = typeof rigOrId === "string" ? rigsRegistry.get(rigOrId) : rigOrId;
+          if (!rig) return null;
+          const fps = Math.max(1, Number(rig.fps || 30));
+          this.state.frame += dt * fps;
+          this.state.dt = dt;
+          return evaluateRig(rig, this.state);
+        },
+        draw(c, x, y, opts = {}) {
+          const rig = typeof rigOrId === "string" ? rigsRegistry.get(rigOrId) : rigOrId;
+          if (!rig) return;
+          const pose = evaluateRig(rig, this.state);
+          drawRigPose(c, rig, pose, x, y, opts);
+        },
+      };
+    },
+  };
+
+  const AssemblageCinematics = {
+    totalDuration,
+    resolveGlobalFrame,
+    sampleTrack,
+    drawCinematic,
+    registerCinematic(cin) {
+      if (cin && cin.id) cinsRegistry.set(cin.id, cin);
+    },
+    getCinematic(id) {
+      return cinsRegistry.get(id) || null;
+    },
+    async loadCinematic(id) {
+      if (cinsRegistry.has(id)) return cinsRegistry.get(id);
+      const url = `${getAssetPrefix()}config/visuals/cinematics/${id}.json?_ts=${Date.now()}`;
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        if (!r.ok) return null;
+        const data = await r.json();
+        if (data && data.id) {
+          cinsRegistry.set(data.id, data);
+          for (const sh of (data.shots || [])) {
+            for (const tr of (sh.tracks || [])) {
+              if (tr && tr.kind === "rig" && tr.rigId) await AssemblageRigs.loadRig(tr.rigId);
+            }
+          }
+        }
+        return data;
+      } catch (_e) { return null; }
+    },
+    draw(c, cinOrId, x, y, globalFrame, ctx = {}) {
+      const cin = typeof cinOrId === "string" ? cinsRegistry.get(cinOrId) : cinOrId;
+      if (!cin) {
+        if (typeof cinOrId === "string") AssemblageCinematics.loadCinematic(cinOrId);
+        return null;
+      }
+      c.save();
+      c.translate(x, y);
+      if (ctx.scale && ctx.scale !== 1) c.scale(ctx.scale, ctx.scale);
+      const res = drawCinematic(c, cin, globalFrame, ctx);
+      c.restore();
+      return res;
+    },
+    async playOverlay(id, opts = {}) {
+      const cin = await AssemblageCinematics.loadCinematic(id);
+      if (!cin) return false;
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(4,7,15,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;";
+      const cv = document.createElement("canvas");
+      const w = Number(cin.width || 960), h = Number(cin.height || 540);
+      cv.width = w; cv.height = h;
+      cv.style.cssText = "max-width:96vw;max-height:80vh;border-radius:12px;border:2px solid #3ec5f0;background:#0a1024;";
+      const bar = document.createElement("div");
+      bar.style.cssText = "display:flex;gap:10px;align-items:center;color:#dfe8f6;font:13px system-ui,sans-serif;";
+      const btnClose = document.createElement("button");
+      btnClose.textContent = "Fermer (Échap)";
+      btnClose.style.cssText = "padding:6px 14px;border-radius:8px;border:1px solid #3ec5f0;background:#192842;color:#fff;cursor:pointer;";
+      bar.appendChild(btnClose);
+      wrap.appendChild(cv);
+      wrap.appendChild(bar);
+      document.body.appendChild(wrap);
+
+      const c2d = cv.getContext("2d");
+      const fps = Math.max(1, Number(cin.fps || 30));
+      const tot = totalDuration(cin);
+      const springStates = {};
+      let gf = 0, last = performance.now(), closed = false, raf = 0;
+
+      const close = () => {
+        if (closed) return;
+        closed = true;
+        cancelAnimationFrame(raf);
+        window.removeEventListener("keydown", onKey);
+        wrap.remove();
+        if (typeof opts.onComplete === "function") opts.onComplete();
+      };
+      const onKey = (e) => { if (e.key === "Escape") close(); };
+      window.addEventListener("keydown", onKey);
+      btnClose.onclick = close;
+
+      const tick = (now) => {
+        if (closed) return;
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        gf += dt * fps;
+        if (!opts.loop && gf >= tot) { close(); return; }
+        c2d.clearRect(0, 0, w, h);
+        c2d.save();
+        c2d.translate(w * 0.5, h * 0.5);
+        drawCinematic(c2d, cin, gf, { dt, springStates, showSubtitles: true });
+        c2d.restore();
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      return true;
+    },
+  };
+
+  window.AssemblageRigs = AssemblageRigs;
+  window.AssemblageCinematics = AssemblageCinematics;
+  if (window.AssemblageVisuals) {
+    window.AssemblageVisuals.ensureRig = (id) => AssemblageRigs.loadRig(id).then(Boolean);
+    window.AssemblageVisuals.drawRig = AssemblageRigs.drawRig;
+    window.AssemblageVisuals.ensureCinematic = (id) => AssemblageCinematics.loadCinematic(id).then(Boolean);
+    window.AssemblageVisuals.drawCinematic = AssemblageCinematics.draw;
+    window.AssemblageVisuals.playCinematicOverlay = AssemblageCinematics.playOverlay;
+  }
+})();
+
+</script>
+<script>
+const CIN = {"description":"Mini-dramaturgie en 3 plans : Approche en panique, atterrissage mouvementé et découverte du Cristal Astral.","fps":30,"height":540,"id":"arrivee_vaisseau_alien","letterbox":0.075,"name":"🛸 L'Atterrissage de l'Alien (3 Plans)","shots":[{"bgBottom":"#253b6e","bgMid":"#141d3b","bgTop":"#070b1a","cameraKeys":[{"ease":"easeInOut","f":0.0,"rot":0.0,"shake":0.0,"x":0.0,"y":0.0,"zoom":0.96},{"ease":"easeInOut","f":70.0,"rot":1.5,"shake":0.4,"x":20.0,"y":-10.0,"zoom":1.08},{"ease":"easeOut","f":76.0,"rot":-3.0,"shake":9.5,"x":30.0,"y":0.0,"zoom":1.18},{"ease":"easeIn","f":120.0,"rot":4.0,"shake":5.0,"x":40.0,"y":30.0,"zoom":1.24},{"ease":"linear","f":150.0,"rot":7.0,"shake":11.0,"x":60.0,"y":60.0,"zoom":1.38}],"duration":150,"id":"plan_1_approche","markers":[{"color":"#4dd2ff","f":0.0,"label":"Vol calme"},{"color":"#ff4757","f":72.0,"label":"Panne moteur !"},{"color":"#ffa502","f":115.0,"label":"Plongée"}],"note":"Le vaisseau file dans l'espace, toussote et plonge vers la planète.","title":"Plan 1 — Approche en Panique","tracks":[{"endFrame":150.0,"id":"p1_stars","keys":[{"alpha":1.0,"ease":"linear","f":0.0,"rot":0.0,"sx":1.0,"sy":1.0,"x":0.0,"y":0.0}],"kind":"preset_vector","locked":false,"name":"Étoiles Cosmos","parallax":0.25,"params":{"count":85.0,"seed":17.0,"speedX":-9.0,"twinkle":1.2},"preset":"starfield","startFrame":0.0,"visible":true},{"endFrame":150.0,"id":"p1_nebula","keys":[{"alpha":1.0,"ease":"linear","f":0.0,"rot":0.0,"sx":1.0,"sy":1.0,"x":0.0,"y":0.0}],"kind":"preset_vector","locked":false,"name":"Nébuleuse & Planète","parallax":0.45,"params":{"planetR":52.0,"planetX":230.0,"planetY":-115.0},"preset":"space_nebula","startFrame":0.0,"visible":true},{"endFrame":150.0,"id":"p1_horizon","keys":[{"alpha":0.9,"ease":"easeIn","f":0.0,"rot":0.0,"sx":1.0,"sy":1.0,"x":0.0,"y":140.0},{"alpha":1.0,"ease":"linear","f":150.0,"rot":0.0,"sx":1.15,"sy":1.15,"x":0.0,"y":-50.0}],"kind":"preset_vector","locked":false,"name":"Horizon Planète","parallax":0.7,"params":{"centerY":760.0,"radius":680.0},"preset":"planet_horizon","startFrame":0.0,"visible":true},{"endFrame":150.0,"id":"p1_speed","keys":[{"alpha":0.85,"ease":"linear","f":72.0,"rot":18.0,"sx":1.0,"sy":1.0,"x":0.0,"y":0.0}],"kind":"preset_vector","locked":false,"name":"Lignes de Vitesse","parallax":0.1,"params":{"color":"#ff9f43","count":20.0},"preset":"speedlines","startFrame":72.0,"visible":true},{"endFrame":150.0,"id":"p1_ship","keys":[{"alpha":1.0,"ease":"easeInOut","f":0.0,"rot":8.0,"smoke":0.0,"sx":0.85,"sy":0.85,"thruster":1.0,"x":-380.0,"y":-60.0},{"alpha":1.0,"ease":"anticipate","f":68.0,"rot":4.0,"smoke":0.0,"sx":1.05,"sy":1.05,"thruster":0.9,"x":-30.0,"y":-40.0},{"alpha":1.0,"ease":"easeOut","f":76.0,"rot":-16.0,"smoke":1.2,"sx":1.12,"sy":0.92,"thruster":0.15,"x":10.0,"y":-25.0},{"alpha":1.0,"ease":"easeIn","f":115.0,"rot":24.0,"smoke":1.4,"sx":1.0,"sy":1.0,"thruster":0.25,"x":110.0,"y":20.0},{"alpha":1.0,"ease":"linear","f":150.0,"rot":36.0,"smoke":1.5,"sx":0.72,"sy":0.72,"thruster":0.1,"x":240.0,"y":170.0}],"kind":"preset_vector","locked":false,"name":"Vaisseau Spatial","parallax":1.0,"params":{"beam":0.0,"cockpitAlien":true,"cockpitPanic":true,"rampOpen":0.0,"smoke":0.0,"thruster":1.0},"preset":"spaceship_hero","startFrame":0.0,"visible":true},{"bgColor":"#ffd32a","borderColor":"#ff4757","endFrame":108.0,"fontSize":18.0,"id":"p1_sfx","keys":[{"alpha":0.0,"ease":"overshoot","f":70.0,"rot":-10.0,"sx":0.2,"sy":0.2,"x":5.0,"y":-90.0},{"alpha":1.0,"ease":"easeOut","f":78.0,"rot":-6.0,"sx":1.1,"sy":1.1,"x":15.0,"y":-105.0},{"alpha":0.0,"ease":"linear","f":108.0,"rot":-4.0,"sx":0.85,"sy":0.85,"x":20.0,"y":-115.0}],"kind":"callout","locked":false,"name":"Onomatopée Panne","parallax":1.0,"startFrame":70.0,"style":"sfx_burst","text":"PFFFT-KRAK !","textColor":"#141d2e","visible":true},{"endFrame":68.0,"fontSize":15.0,"id":"p1_sub_1","keys":[{"alpha":1.0,"ease":"linear","f":6.0,"x":0.0,"y":0.0}],"kind":"subtitle","locked":false,"name":"Sous-titre 1 (Confiant)","parallax":0.0,"speaker":"ALIEN","startFrame":6.0,"text":"Bip-bop… Pilotage automatique : 99 % fiable !","visible":true},{"endFrame":146.0,"fontSize":16.0,"id":"p1_sub_2","keys":[{"alpha":1.0,"ease":"linear","f":76.0,"x":0.0,"y":0.0}],"kind":"subtitle","locked":false,"name":"Sous-titre 2 (Panique)","parallax":0.0,"speaker":"ALIEN","startFrame":76.0,"text":"…Erreur 404 : FREINS INTROUVABLES !!","visible":true}],"transition":{"duration":10.0,"type":"flash_white"},"vignette":0.28},{"bgBottom":"#25526b","bgMid":"#1a3554","bgTop":"#0e1a36","cameraKeys":[{"ease":"easeOut","f":0.0,"rot":0.0,"shake":0.0,"x":-30.0,"y":0.0,"zoom":0.98},{"ease":"easeOut","f":18.0,"rot":-2.5,"shake":13.0,"x":-40.0,"y":12.0,"zoom":1.06},{"ease":"easeInOut","f":48.0,"rot":0.0,"shake":0.0,"x":-30.0,"y":8.0,"zoom":1.02},{"ease":"easeInOut","f":110.0,"rot":0.0,"shake":0.0,"x":20.0,"y":24.0,"zoom":1.18},{"ease":"linear","f":150.0,"rot":0.0,"shake":0.0,"x":35.0,"y":28.0,"zoom":1.24}],"duration":150,"id":"plan_2_atterrissage","markers":[{"color":"#ff4757","f":18.0,"label":"CRASH BOOM !"},{"color":"#4dd2ff","f":55.0,"label":"Rampe ouverte"},{"color":"#5ef2c2","f":74.0,"label":"Sortie Alien"}],"note":"BOOM dans les Plaines Astrales ! La rampe s'ouvre et l'Alien sort en rebondissant.","title":"Plan 2 — Atterrissage Mouvementé","tracks":[{"endFrame":150.0,"id":"p2_stars","keys":[{"alpha":0.85,"ease":"linear","f":0.0,"rot":0.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-60.0}],"kind":"preset_vector","locked":false,"name":"Ciel Étoilé","parallax":0.2,"params":{"count":48.0,"seed":91.0,"speedX":-1.5,"twinkle":0.9},"preset":"starfield","startFrame":0.0,"visible":true},{"endFrame":150.0,"id":"p2_ground","keys":[{"alpha":1.0,"ease":"linear","f":0.0,"rot":0.0,"sx":1.0,"sy":1.0,"x":0.0,"y":0.0}],"kind":"preset_vector","locked":false,"name":"Sol Plaines Astrales","parallax":0.95,"params":{"crater":true,"craterX":-110.0,"groundY":95.0},"preset":"astral_ground","startFrame":0.0,"visible":true},{"endFrame":150.0,"id":"p2_ship","keys":[{"alpha":1.0,"beam":0.0,"ease":"easeIn","f":0.0,"rampOpen":0.0,"rot":22.0,"smoke":1.1,"sx":1.15,"sy":1.15,"thruster":0.5,"x":-220.0,"y":-230.0},{"alpha":1.0,"beam":0.0,"ease":"bounce","f":18.0,"rampOpen":0.0,"rot":-10.0,"smoke":1.2,"sx":1.32,"sy":0.88,"thruster":0.0,"x":-110.0,"y":62.0},{"alpha":1.0,"beam":0.0,"ease":"easeInOut","f":36.0,"rampOpen":0.0,"rot":-6.0,"smoke":0.7,"sx":1.2,"sy":1.2,"thruster":0.0,"x":-110.0,"y":54.0},{"alpha":1.0,"beam":0.9,"ease":"linear","f":68.0,"rampOpen":1.0,"rot":-6.0,"smoke":0.45,"sx":1.2,"sy":1.2,"thruster":0.0,"x":-110.0,"y":54.0}],"kind":"preset_vector","locked":false,"name":"Vaisseau (Crash + Rampe)","parallax":1.0,"params":{"beam":0.0,"cockpitAlien":false,"cockpitPanic":false,"rampOpen":0.0,"smoke":0.8,"thruster":0.0},"preset":"spaceship_hero","startFrame":0.0,"visible":true},{"endFrame":70.0,"id":"p2_dust","keys":[{"alpha":1.0,"ease":"easeOut","f":17.0,"progress":0.0,"sx":0.6,"sy":0.6,"x":-110.0,"y":100.0},{"alpha":0.0,"ease":"linear","f":68.0,"progress":1.0,"sx":1.25,"sy":1.25,"x":-110.0,"y":100.0}],"kind":"preset_vector","locked":false,"name":"Nuage de Poussière","parallax":1.0,"params":{"progress":0.0},"preset":"dust_burst","startFrame":17.0,"visible":true},{"bgColor":"#ff6b81","borderColor":"#141d2e","endFrame":48.0,"fontSize":22.0,"id":"p2_sfx_boom","keys":[{"alpha":0.0,"ease":"overshoot","f":16.0,"rot":8.0,"sx":0.25,"sy":0.25,"x":-105.0,"y":-10.0},{"alpha":1.0,"ease":"easeOut","f":24.0,"rot":6.0,"sx":1.15,"sy":1.15,"x":-100.0,"y":-32.0},{"alpha":0.0,"ease":"linear","f":48.0,"rot":4.0,"sx":0.9,"sy":0.9,"x":-95.0,"y":-44.0}],"kind":"callout","locked":false,"name":"Onomatopée BOOM","parallax":1.0,"startFrame":16.0,"style":"sfx_burst","text":"BOOM !","textColor":"#ffffff","visible":true},{"clip":"saut_boing","endFrame":150.0,"flipX":false,"id":"p2_alien","keys":[{"alpha":0.0,"clip":"saut_boing","ease":"overshoot","f":70.0,"lookX":80.0,"lookY":60.0,"mood":"panique","rot":-8.0,"sx":0.55,"sy":0.55,"variant":"panique_boss","x":-95.0,"y":82.0},{"alpha":1.0,"clip":"panique_surplace","ease":"easeInOut","f":92.0,"lookX":180.0,"lookY":40.0,"mood":"etourdi","rot":0.0,"sx":0.95,"sy":0.95,"variant":"panique_boss","x":15.0,"y":112.0},{"alpha":1.0,"clip":"idle_curieux","ease":"linear","f":118.0,"lookX":220.0,"lookY":55.0,"mood":"curieux","rot":0.0,"sx":0.98,"sy":0.98,"variant":"explorateur_classique","x":55.0,"y":114.0}],"kind":"rig","locked":false,"mood":"panique","name":"Alien Rigolo (Sortie)","parallax":1.0,"rigId":"alien_rigolo","springStrength":1.4,"startFrame":70.0,"variant":"panique_boss","visible":true},{"endFrame":148.0,"fontSize":15.0,"id":"p2_sub","keys":[{"alpha":1.0,"ease":"linear","f":90.0,"x":0.0,"y":0.0}],"kind":"subtitle","locked":false,"name":"Sous-titre Plan 2","parallax":0.0,"speaker":"ALIEN","startFrame":90.0,"text":"…Tout va bien ! C'était… prévu dans le protocole !","visible":true}],"transition":{"duration":12.0,"type":"iris"},"vignette":0.24},{"bgBottom":"#1f596b","bgMid":"#173654","bgTop":"#0b1730","cameraKeys":[{"ease":"easeInOut","f":0.0,"rot":0.0,"shake":0.0,"x":0.0,"y":0.0,"zoom":0.96},{"ease":"easeInOut","f":70.0,"rot":0.0,"shake":0.0,"x":45.0,"y":15.0,"zoom":1.12},{"ease":"linear","f":135.0,"rot":0.0,"shake":0.0,"x":30.0,"y":5.0,"zoom":1.24}],"duration":150,"id":"plan_3_decouverte","markers":[{"color":"#4dd2ff","f":0.0,"label":"Repérage cristal"},{"color":"#ffd32a","f":64.0,"label":"Éveil cristal !"},{"color":"#5ef2c2","f":96.0,"label":"Danse victoire"}],"note":"L'Alien repère un Cristal Astral, l'éveille et célèbre la victoire !","title":"Plan 3 — La Découverte Émerveillée","tracks":[{"endFrame":150.0,"id":"p3_stars","keys":[{"alpha":0.9,"ease":"linear","f":0.0,"rot":0.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-70.0}],"kind":"preset_vector","locked":false,"name":"Ciel Astral","parallax":0.2,"params":{"count":55.0,"seed":123.0,"speedX":-1.2,"twinkle":1.1},"preset":"starfield","startFrame":0.0,"visible":true},{"endFrame":150.0,"id":"p3_ground","keys":[{"alpha":1.0,"ease":"linear","f":0.0,"rot":0.0,"sx":1.0,"sy":1.0,"x":0.0,"y":0.0}],"kind":"preset_vector","locked":false,"name":"Plaine Astrale","parallax":0.95,"params":{"crater":false,"groundY":100.0},"preset":"astral_ground","startFrame":0.0,"visible":true},{"endFrame":150.0,"id":"p3_ship_bg","keys":[{"alpha":0.92,"ease":"linear","f":0.0,"rampOpen":1.0,"rot":-5.0,"smoke":0.35,"sx":0.62,"sy":0.62,"x":-270.0,"y":62.0}],"kind":"preset_vector","locked":false,"name":"Vaisseau au Loin","parallax":0.72,"params":{"beam":0.0,"cockpitAlien":false,"rampOpen":1.0,"smoke":0.35,"thruster":0.0},"preset":"spaceship_hero","startFrame":0.0,"visible":true},{"endFrame":150.0,"id":"p3_crystal","keys":[{"alpha":1.0,"awakened":0.0,"ease":"easeInOut","f":0.0,"pulse":0.9,"rot":0.0,"sx":0.95,"sy":0.95,"x":155.0,"y":115.0},{"alpha":1.0,"awakened":0.1,"ease":"overshoot","f":60.0,"pulse":1.1,"rot":0.0,"sx":1.0,"sy":1.0,"x":155.0,"y":115.0},{"alpha":1.0,"awakened":1.0,"ease":"easeOut","f":78.0,"pulse":1.5,"rot":0.0,"sx":1.18,"sy":1.18,"x":155.0,"y":115.0},{"alpha":1.0,"awakened":0.7,"ease":"linear","f":150.0,"pulse":1.3,"rot":0.0,"sx":1.1,"sy":1.1,"x":155.0,"y":115.0}],"kind":"preset_vector","locked":false,"name":"Cristal Astral","parallax":1.0,"params":{"awakened":0.0,"pulse":1.0},"preset":"astral_crystal","startFrame":0.0,"visible":true},{"clip":"course_rigolote","endFrame":150.0,"flipX":false,"id":"p3_alien","keys":[{"alpha":1.0,"clip":"course_rigolote","clipSpeed":1.1,"ease":"easeInOut","f":0.0,"lookX":155.0,"lookY":45.0,"mood":"curieux","rot":0.0,"sx":0.98,"sy":0.98,"variant":"explorateur_classique","x":-185.0,"y":110.0},{"alpha":1.0,"clip":"idle_curieux","clipSpeed":1.0,"ease":"easeInOut","f":50.0,"lookX":155.0,"lookY":40.0,"mood":"curieux","rot":0.0,"sx":1.04,"sy":1.04,"variant":"explorateur_classique","x":28.0,"y":112.0},{"alpha":1.0,"clip":"danse_victoire","clipSpeed":1.1,"ease":"easeInOut","f":72.0,"lookX":155.0,"lookY":30.0,"mood":"heureux","rot":0.0,"sx":1.06,"sy":1.06,"variant":"disco_victoire","x":38.0,"y":112.0},{"alpha":1.0,"clip":"salut_coucou","clipSpeed":1.0,"ease":"linear","f":114.0,"lookX":40.0,"lookY":-10.0,"mood":"heureux","rot":0.0,"sx":1.1,"sy":1.1,"variant":"disco_victoire","x":38.0,"y":112.0}],"kind":"rig","locked":false,"mood":"curieux","name":"Alien Explorateur","parallax":1.0,"rigId":"alien_rigolo","springStrength":1.2,"startFrame":0.0,"variant":"explorateur_classique","visible":true},{"bgColor":"#ffffff","borderColor":"#48dbfb","endFrame":88.0,"fontSize":14.0,"id":"p3_bubble","keys":[{"alpha":0.0,"ease":"overshoot","f":48.0,"rot":0.0,"sx":0.3,"sy":0.3,"x":-10.0,"y":-20.0},{"alpha":1.0,"ease":"easeOut","f":56.0,"rot":0.0,"sx":1.0,"sy":1.0,"x":-10.0,"y":-28.0},{"alpha":0.0,"ease":"linear","f":88.0,"rot":0.0,"sx":0.9,"sy":0.9,"x":-10.0,"y":-34.0}],"kind":"callout","locked":false,"name":"Bulle Émerveillement","parallax":1.0,"startFrame":48.0,"style":"bubble","text":"Ooh ! Un Cristal Astral !","textColor":"#101a2d","visible":true},{"bgColor":"#101a2d","borderColor":"#ffd32a","endFrame":150.0,"fontSize":16.0,"id":"p3_title","keys":[{"alpha":0.0,"ease":"overshoot","f":102.0,"rot":0.0,"sx":0.7,"sy":0.7,"x":0.0,"y":-145.0},{"alpha":1.0,"ease":"linear","f":116.0,"rot":0.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-145.0}],"kind":"callout","locked":false,"name":"Carton Titre Final","parallax":0.0,"startFrame":102.0,"style":"title_card","text":"ASSEMBLAGE — L'Exploration Commence !","textColor":"#5ef2c2","visible":true},{"endFrame":146.0,"fontSize":15.0,"id":"p3_sub","keys":[{"alpha":1.0,"ease":"linear","f":56.0,"x":0.0,"y":0.0}],"kind":"subtitle","locked":false,"name":"Sous-titre Plan 3","parallax":0.0,"speaker":"ALIEN","startFrame":56.0,"text":"Ohhh ! Un Cristal Astral ! Allez, au boulot !","visible":true}],"transition":{"duration":14.0,"type":"fade_black"},"vignette":0.2}],"version":1,"width":960};
+const RIGS = {"alien_rigolo":{"bones":[{"color":"#4dd2ff","id":"root","length":18.0,"name":"Racine (Sol)","parent":"","rot":0.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":-18.0,"x":0.0,"y":56.0},{"color":"#5ef2c2","id":"hips","length":14.0,"name":"Bassin","parent":"root","rot":0.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":-14.0,"x":0.0,"y":-34.0},{"color":"#a29bfe","id":"backpack","length":19.0,"name":"Jetpack","parent":"hips","rot":-5.0,"sx":1.0,"sy":1.0,"tipX":-6.0,"tipY":-18.0,"x":-18.0,"y":-20.0},{"color":"#6be5b8","id":"torso","length":34.0,"name":"Torse","parent":"hips","rot":0.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":-34.0,"x":0.0,"y":-10.0},{"color":"#ffd32a","id":"head","length":38.0,"name":"Tête","parent":"torso","rot":0.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":-38.0,"x":0.0,"y":-34.0},{"color":"#00d2d3","id":"antenna_l","length":19.0,"name":"Antenne G","parent":"head","rot":-10.0,"sx":1.0,"sy":1.0,"tipX":-6.0,"tipY":-18.0,"x":-13.0,"y":-34.0},{"color":"#ff9f43","id":"antenna_tip_l","length":10.0,"name":"Bulbe Antenne G","parent":"antenna_l","rot":0.0,"sx":1.0,"sy":1.0,"tipX":-3.0,"tipY":-10.0,"x":-6.0,"y":-18.0},{"color":"#00d2d3","id":"antenna_r","length":19.0,"name":"Antenne D","parent":"head","rot":10.0,"sx":1.0,"sy":1.0,"tipX":6.0,"tipY":-18.0,"x":13.0,"y":-34.0},{"color":"#ff9f43","id":"antenna_tip_r","length":10.0,"name":"Bulbe Antenne D","parent":"antenna_r","rot":0.0,"sx":1.0,"sy":1.0,"tipX":3.0,"tipY":-10.0,"x":6.0,"y":-18.0},{"color":"#74b9ff","id":"pupil_l","length":5.0,"name":"Pupille G","parent":"head","rot":0.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":-5.0,"x":-10.0,"y":-14.0},{"color":"#74b9ff","id":"pupil_r","length":5.0,"name":"Pupille D","parent":"head","rot":0.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":-5.0,"x":10.0,"y":-14.0},{"color":"#ff7675","id":"arm_l","length":18.0,"name":"Bras G","parent":"torso","rot":16.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":18.0,"x":-22.0,"y":-25.0},{"color":"#fd79a8","id":"forearm_l","length":16.0,"name":"Avant-bras G","parent":"arm_l","rot":-10.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":16.0,"x":0.0,"y":18.0},{"color":"#ff7675","id":"arm_r","length":18.0,"name":"Bras D","parent":"torso","rot":-16.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":18.0,"x":22.0,"y":-25.0},{"color":"#fd79a8","id":"forearm_r","length":16.0,"name":"Avant-bras D","parent":"arm_r","rot":10.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":16.0,"x":0.0,"y":18.0},{"color":"#54a0ff","id":"leg_l","length":16.0,"name":"Cuisse G","parent":"hips","rot":4.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":16.0,"x":-11.0,"y":2.0},{"color":"#2e86de","id":"shin_l","length":16.0,"name":"Botte G","parent":"leg_l","rot":-4.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":16.0,"x":0.0,"y":16.0},{"color":"#54a0ff","id":"leg_r","length":16.0,"name":"Cuisse D","parent":"hips","rot":-4.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":16.0,"x":11.0,"y":2.0},{"color":"#2e86de","id":"shin_r","length":16.0,"name":"Botte D","parent":"leg_r","rot":4.0,"sx":1.0,"sy":1.0,"tipX":0.0,"tipY":16.0,"x":0.0,"y":16.0}],"category":"characters","clips":{"course_rigolote":{"boneTracks":{"arm_l":{"keys":[{"ease":"easeInOut","f":0.0,"rot":55.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0},{"ease":"easeInOut","f":12.0,"rot":-55.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0},{"ease":"linear","f":24.0,"rot":55.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0}]},"arm_r":{"keys":[{"ease":"easeInOut","f":0.0,"rot":-55.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"easeInOut","f":12.0,"rot":55.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"linear","f":24.0,"rot":-55.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0}]},"forearm_l":{"keys":[{"ease":"linear","f":0.0,"rot":-55.0,"sx":1.0,"sy":1.0,"x":0.0,"y":18.0}]},"forearm_r":{"keys":[{"ease":"linear","f":0.0,"rot":-50.0,"sx":1.0,"sy":1.0,"x":0.0,"y":18.0}]},"head":{"keys":[{"ease":"easeInOut","f":0.0,"rot":-6.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0},{"ease":"easeInOut","f":6.0,"rot":4.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0},{"ease":"easeInOut","f":12.0,"rot":-6.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0},{"ease":"easeInOut","f":18.0,"rot":4.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0},{"ease":"linear","f":24.0,"rot":-6.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0}]},"hips":{"keys":[{"ease":"easeInOut","f":0.0,"rot":8.0,"sx":1.04,"sy":0.95,"x":0.0,"y":-36.0},{"ease":"easeInOut","f":6.0,"rot":10.0,"sx":0.96,"sy":1.05,"x":0.0,"y":-44.0},{"ease":"easeInOut","f":12.0,"rot":8.0,"sx":1.04,"sy":0.95,"x":0.0,"y":-36.0},{"ease":"easeInOut","f":18.0,"rot":10.0,"sx":0.96,"sy":1.05,"x":0.0,"y":-44.0},{"ease":"linear","f":24.0,"rot":8.0,"sx":1.04,"sy":0.95,"x":0.0,"y":-36.0}]},"leg_l":{"keys":[{"ease":"easeInOut","f":0.0,"rot":-48.0,"sx":1.0,"sy":1.0,"x":-11.0,"y":2.0},{"ease":"easeInOut","f":12.0,"rot":48.0,"sx":1.0,"sy":1.0,"x":-11.0,"y":2.0},{"ease":"linear","f":24.0,"rot":-48.0,"sx":1.0,"sy":1.0,"x":-11.0,"y":2.0}]},"leg_r":{"keys":[{"ease":"easeInOut","f":0.0,"rot":48.0,"sx":1.0,"sy":1.0,"x":11.0,"y":2.0},{"ease":"easeInOut","f":12.0,"rot":-48.0,"sx":1.0,"sy":1.0,"x":11.0,"y":2.0},{"ease":"linear","f":24.0,"rot":48.0,"sx":1.0,"sy":1.0,"x":11.0,"y":2.0}]},"shin_l":{"keys":[{"ease":"easeInOut","f":0.0,"rot":16.0,"sx":1.0,"sy":1.0,"x":0.0,"y":16.0},{"ease":"easeInOut","f":12.0,"rot":48.0,"sx":1.0,"sy":1.0,"x":0.0,"y":16.0},{"ease":"linear","f":24.0,"rot":16.0,"sx":1.0,"sy":1.0,"x":0.0,"y":16.0}]},"shin_r":{"keys":[{"ease":"easeInOut","f":0.0,"rot":48.0,"sx":1.0,"sy":1.0,"x":0.0,"y":16.0},{"ease":"easeInOut","f":12.0,"rot":16.0,"sx":1.0,"sy":1.0,"x":0.0,"y":16.0},{"ease":"linear","f":24.0,"rot":48.0,"sx":1.0,"sy":1.0,"x":0.0,"y":16.0}]}},"duration":24.0,"fps":30.0,"ikKeys":{},"loop":true,"name":"Course Rigolote (Cycle 24f)","slotKeys":{}},"danse_victoire":{"boneTracks":{"arm_l":{"keys":[{"ease":"overshoot","f":0.0,"rot":145.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0},{"ease":"overshoot","f":24.0,"rot":35.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0},{"ease":"linear","f":48.0,"rot":145.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0}]},"arm_r":{"keys":[{"ease":"overshoot","f":0.0,"rot":-35.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"overshoot","f":24.0,"rot":-145.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"linear","f":48.0,"rot":-35.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0}]},"head":{"keys":[{"ease":"easeInOut","f":0.0,"rot":10.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0},{"ease":"easeInOut","f":24.0,"rot":-10.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0},{"ease":"linear","f":48.0,"rot":10.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0}]},"hips":{"keys":[{"ease":"easeInOut","f":0.0,"rot":-12.0,"sx":1.06,"sy":0.94,"x":-8.0,"y":-32.0},{"ease":"easeInOut","f":12.0,"rot":0.0,"sx":0.95,"sy":1.06,"x":0.0,"y":-44.0},{"ease":"easeInOut","f":24.0,"rot":12.0,"sx":1.06,"sy":0.94,"x":8.0,"y":-32.0},{"ease":"easeInOut","f":36.0,"rot":0.0,"sx":0.95,"sy":1.06,"x":0.0,"y":-44.0},{"ease":"linear","f":48.0,"rot":-12.0,"sx":1.06,"sy":0.94,"x":-8.0,"y":-32.0}]}},"duration":48.0,"fps":30.0,"ikKeys":{},"loop":true,"name":"Danse Victoire (Groove)","slotKeys":{"slot_eyes":[{"attachment":"happy_arc","f":0.0}],"slot_mouth":[{"attachment":"tongue_silly","f":0.0}]}},"idle_curieux":{"boneTracks":{"arm_l":{"keys":[{"ease":"easeInOut","f":0.0,"rot":18.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0},{"ease":"easeInOut","f":30.0,"rot":26.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0},{"ease":"linear","f":60.0,"rot":18.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0}]},"arm_r":{"keys":[{"ease":"easeInOut","f":0.0,"rot":-18.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"easeInOut","f":30.0,"rot":-26.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"linear","f":60.0,"rot":-18.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0}]},"head":{"keys":[{"ease":"easeInOut","f":0.0,"rot":-4.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0},{"ease":"easeInOut","f":30.0,"rot":5.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-35.0},{"ease":"linear","f":60.0,"rot":-4.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0}]},"hips":{"keys":[{"ease":"easeInOut","f":0.0,"rot":0.0,"sx":1.02,"sy":0.98,"x":0.0,"y":-34.0},{"ease":"easeInOut","f":30.0,"rot":2.0,"sx":0.98,"sy":1.03,"x":0.0,"y":-38.0},{"ease":"linear","f":60.0,"rot":0.0,"sx":1.02,"sy":0.98,"x":0.0,"y":-34.0}]}},"duration":60.0,"fps":30.0,"ikKeys":{},"loop":true,"name":"Idle Curieux (Respiration)","slotKeys":{}},"panique_surplace":{"boneTracks":{"arm_l":{"keys":[{"ease":"easeInOut","f":0.0,"rot":148.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0},{"ease":"easeInOut","f":8.0,"rot":108.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0},{"ease":"easeInOut","f":15.0,"rot":152.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0},{"ease":"easeInOut","f":23.0,"rot":110.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0},{"ease":"linear","f":30.0,"rot":148.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0}]},"arm_r":{"keys":[{"ease":"easeInOut","f":0.0,"rot":-110.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"easeInOut","f":8.0,"rot":-152.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"easeInOut","f":15.0,"rot":-108.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"easeInOut","f":23.0,"rot":-148.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"linear","f":30.0,"rot":-110.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0}]},"hips":{"keys":[{"ease":"easeInOut","f":0.0,"rot":-7.0,"sx":0.96,"sy":1.06,"x":-4.0,"y":-38.0},{"ease":"easeInOut","f":8.0,"rot":7.0,"sx":1.04,"sy":0.96,"x":4.0,"y":-44.0},{"ease":"easeInOut","f":15.0,"rot":-7.0,"sx":0.96,"sy":1.06,"x":-4.0,"y":-38.0},{"ease":"easeInOut","f":23.0,"rot":7.0,"sx":1.04,"sy":0.96,"x":4.0,"y":-44.0},{"ease":"linear","f":30.0,"rot":-7.0,"sx":0.96,"sy":1.06,"x":-4.0,"y":-38.0}]},"leg_l":{"keys":[{"ease":"linear","f":0.0,"rot":-30.0,"sx":1.0,"sy":1.0,"x":-11.0,"y":2.0},{"ease":"linear","f":15.0,"rot":30.0,"sx":1.0,"sy":1.0,"x":-11.0,"y":2.0},{"ease":"linear","f":30.0,"rot":-30.0,"sx":1.0,"sy":1.0,"x":-11.0,"y":2.0}]},"leg_r":{"keys":[{"ease":"linear","f":0.0,"rot":30.0,"sx":1.0,"sy":1.0,"x":11.0,"y":2.0},{"ease":"linear","f":15.0,"rot":-30.0,"sx":1.0,"sy":1.0,"x":11.0,"y":2.0},{"ease":"linear","f":30.0,"rot":30.0,"sx":1.0,"sy":1.0,"x":11.0,"y":2.0}]}},"duration":30.0,"fps":30.0,"ikKeys":{},"loop":true,"name":"Panique Surplace (Comique)","slotKeys":{"slot_eyes":[{"attachment":"wide_shock","f":0.0}],"slot_mouth":[{"attachment":"panic_scream","f":0.0}]}},"salut_coucou":{"boneTracks":{"arm_r":{"keys":[{"ease":"overshoot","f":0.0,"rot":-135.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"easeInOut","f":12.0,"rot":-155.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"easeInOut","f":24.0,"rot":-125.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"easeInOut","f":36.0,"rot":-155.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"linear","f":48.0,"rot":-135.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0}]},"forearm_r":{"keys":[{"ease":"easeInOut","f":0.0,"rot":-28.0,"sx":1.0,"sy":1.0,"x":0.0,"y":18.0},{"ease":"easeInOut","f":12.0,"rot":24.0,"sx":1.0,"sy":1.0,"x":0.0,"y":18.0},{"ease":"easeInOut","f":24.0,"rot":-28.0,"sx":1.0,"sy":1.0,"x":0.0,"y":18.0},{"ease":"easeInOut","f":36.0,"rot":24.0,"sx":1.0,"sy":1.0,"x":0.0,"y":18.0},{"ease":"linear","f":48.0,"rot":-28.0,"sx":1.0,"sy":1.0,"x":0.0,"y":18.0}]},"hips":{"keys":[{"ease":"easeInOut","f":0.0,"rot":-3.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0},{"ease":"easeInOut","f":24.0,"rot":3.0,"sx":0.98,"sy":1.03,"x":0.0,"y":-38.0},{"ease":"linear","f":48.0,"rot":-3.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0}]}},"duration":48.0,"fps":30.0,"ikKeys":{},"loop":true,"name":"Salut Coucou Caméra","slotKeys":{"slot_eyes":[{"attachment":"happy_arc","f":0.0}],"slot_mouth":[{"attachment":"smile","f":0.0}]}},"saut_boing":{"boneTracks":{"arm_l":{"keys":[{"ease":"easeOut","f":0.0,"rot":20.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0},{"ease":"easeInOut","f":20.0,"rot":135.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0},{"ease":"linear","f":42.0,"rot":20.0,"sx":1.0,"sy":1.0,"x":-22.0,"y":-25.0}]},"arm_r":{"keys":[{"ease":"easeOut","f":0.0,"rot":-20.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"easeInOut","f":20.0,"rot":-135.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0},{"ease":"linear","f":42.0,"rot":-20.0,"sx":1.0,"sy":1.0,"x":22.0,"y":-25.0}]},"hips":{"keys":[{"ease":"easeInOut","f":0.0,"rot":0.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0},{"ease":"easeOut","f":8.0,"rot":0.0,"sx":1.24,"sy":0.76,"x":0.0,"y":-22.0},{"ease":"easeInOut","f":20.0,"rot":-5.0,"sx":0.84,"sy":1.22,"x":0.0,"y":-78.0},{"ease":"overshoot","f":32.0,"rot":0.0,"sx":1.26,"sy":0.74,"x":0.0,"y":-20.0},{"ease":"linear","f":42.0,"rot":0.0,"sx":1.0,"sy":1.0,"x":0.0,"y":-34.0}]}},"duration":42.0,"fps":30.0,"ikKeys":{},"loop":true,"name":"Saut Boing (Squash & Stretch)","slotKeys":{}}},"fps":30,"id":"alien_rigolo","ikChains":[{"bendDir":1.0,"bones":["arm_l","forearm_l"],"id":"ik_arm_l","name":"Main G (IK)","weight":0.0},{"bendDir":-1.0,"bones":["arm_r","forearm_r"],"id":"ik_arm_r","name":"Main D (IK)","weight":0.0},{"bendDir":-1.0,"bones":["leg_l","shin_l"],"id":"ik_leg_l","name":"Pied G (IK)","weight":0.0},{"bendDir":-1.0,"bones":["leg_r","shin_r"],"id":"ik_leg_r","name":"Pied D (IK)","weight":0.0}],"lookAt":{"enabled":true,"headBone":"head","maxOffset":3.4,"maxRot":16.0,"pupilBones":["pupil_l","pupil_r"]},"name":"👽 Alien Rigolo (Rig Complet)","palette":{"accentColor":"#ffd32a","suitColor":"#355070","tint":"#6be5b8"},"slots":[{"attachments":{"base":[{"alpha":0.45,"fill":"#070b14","rx":32.0,"ry":9.0,"type":"ellipse","x":0.0,"y":2.0}]},"bone":"root","default":"base","id":"slot_shadow","name":"Ombre Sol","zIndex":1.0},{"attachments":{"base":[{"fill":"#4a5c73","h":30.0,"rx":7.0,"stroke":"#141d2e","strokeW":2.5,"type":"rect","w":20.0,"x":0.0,"y":-4.0},{"fill":"$accent","h":7.0,"rx":3.0,"stroke":"#141d2e","strokeW":1.8,"type":"rect","w":10.0,"x":-2.0,"y":-10.0},{"fill":"#2f3e52","pts":[[-6.0,11.0],[6.0,11.0],[8.0,18.0],[-8.0,18.0]],"stroke":"#141d2e","strokeW":2.0,"type":"polygon","x":0.0,"y":0.0}]},"bone":"backpack","default":"base","id":"slot_backpack","name":"Jetpack","zIndex":5.0},{"attachments":{"base":[{"fill":"$tint","h":22.0,"stroke":"#141d2e","strokeW":2.5,"type":"capsule","w":11.0,"x":0.0,"y":9.0}]},"bone":"arm_l","default":"base","id":"slot_arm_l","name":"Bras Gauche","zIndex":8.0},{"attachments":{"base":[{"fill":"$tint","h":18.0,"stroke":"#141d2e","strokeW":2.5,"type":"capsule","w":10.0,"x":0.0,"y":7.0},{"fill":"#ffffff","rx":7.0,"ry":6.5,"stroke":"#141d2e","strokeW":2.2,"type":"ellipse","x":0.0,"y":16.0}]},"bone":"forearm_l","default":"base","id":"slot_forearm_l","name":"Main Gauche","zIndex":9.0},{"attachments":{"base":[{"fill":"$suit","h":20.0,"stroke":"#141d2e","strokeW":2.5,"type":"capsule","w":13.0,"x":0.0,"y":8.0}]},"bone":"leg_l","default":"base","id":"slot_leg_l","name":"Cuisse Gauche","zIndex":11.0},{"attachments":{"base":[{"fill":"$suit","h":16.0,"stroke":"#141d2e","strokeW":2.5,"type":"capsule","w":12.0,"x":0.0,"y":6.0},{"fill":"#2c3e50","h":11.0,"rx":5.5,"stroke":"#141d2e","strokeW":2.4,"type":"rect","w":19.0,"x":-2.0,"y":15.0},{"fill":"$accent","h":3.5,"rx":1.5,"type":"rect","w":16.0,"x":-2.0,"y":19.0}]},"bone":"shin_l","default":"base","id":"slot_shin_l","name":"Botte Gauche","zIndex":12.0},{"attachments":{"base":[{"fill":"$suit","h":20.0,"stroke":"#141d2e","strokeW":2.5,"type":"capsule","w":13.0,"x":0.0,"y":8.0}]},"bone":"leg_r","default":"base","id":"slot_leg_r","name":"Cuisse Droite","zIndex":13.0},{"attachments":{"base":[{"fill":"$suit","h":16.0,"stroke":"#141d2e","strokeW":2.5,"type":"capsule","w":12.0,"x":0.0,"y":6.0},{"fill":"#2c3e50","h":11.0,"rx":5.5,"stroke":"#141d2e","strokeW":2.4,"type":"rect","w":19.0,"x":2.0,"y":15.0},{"fill":"$accent","h":3.5,"rx":1.5,"type":"rect","w":16.0,"x":2.0,"y":19.0}]},"bone":"shin_r","default":"base","id":"slot_shin_r","name":"Botte Droite","zIndex":14.0},{"attachments":{"base":[{"fill":"$suit","h":42.0,"rx":18.0,"stroke":"#141d2e","strokeW":3.0,"type":"rect","w":44.0,"x":0.0,"y":-14.0},{"fill":"#1f2d40","h":8.0,"rx":4.0,"stroke":"#141d2e","strokeW":2.0,"type":"rect","w":42.0,"x":0.0,"y":1.0},{"fill":"$accent","h":9.0,"rx":3.0,"stroke":"#141d2e","strokeW":1.8,"type":"rect","w":12.0,"x":0.0,"y":1.0}]},"bone":"torso","default":"base","id":"slot_torso","name":"Torse / Combinaison","zIndex":16.0},{"attachments":{"disco_bow":[{"fill":"#ff4757","pts":[[0.0,-24.0],[-13.0,-31.0],[-13.0,-17.0]],"stroke":"#141d2e","strokeW":2.0,"type":"polygon","x":0.0,"y":0.0},{"fill":"#ff4757","pts":[[0.0,-24.0],[13.0,-31.0],[13.0,-17.0]],"stroke":"#141d2e","strokeW":2.0,"type":"polygon","x":0.0,"y":0.0},{"fill":"$accent","rx":4.5,"ry":4.5,"stroke":"#141d2e","strokeW":1.8,"type":"ellipse","x":0.0,"y":-24.0}],"explorer_badge":[{"fill":"#4dd2ff","rx":7.0,"ry":7.0,"stroke":"#ffffff","strokeW":2.0,"type":"ellipse","x":8.0,"y":-18.0},{"fill":"$accent","rx":3.0,"ry":3.0,"type":"ellipse","x":8.0,"y":-18.0}],"lab_coat":[{"fill":"#f5f6fa","pts":[[-20.0,-30.0],[-6.0,-30.0],[-11.0,2.0],[-22.0,2.0]],"stroke":"#141d2e","strokeW":2.0,"type":"polygon","x":0.0,"y":0.0},{"fill":"#f5f6fa","pts":[[6.0,-30.0],[20.0,-30.0],[22.0,2.0],[11.0,2.0]],"stroke":"#141d2e","strokeW":2.0,"type":"polygon","x":0.0,"y":0.0},{"fill":"#ff7675","h":12.0,"rx":2.0,"stroke":"#141d2e","strokeW":1.5,"type":"rect","w":10.0,"x":13.0,"y":-14.0}],"stealth_chest":[{"fill":"#00d2d3","pts":[[-16.0,-24.0],[0.0,-14.0],[16.0,-24.0],[0.0,-19.0]],"stroke":"#141d2e","strokeW":1.8,"type":"polygon","x":0.0,"y":0.0}]},"bone":"torso","default":"explorer_badge","id":"slot_suit_overlay","name":"Tenue / Badge","zIndex":17.0},{"attachments":{"base":[{"closed":false,"nodes":[{"inX":0.0,"inY":4.0,"outX":-2.0,"outY":-8.0,"x":0.0,"y":0.0},{"inX":3.0,"inY":6.0,"outX":-2.0,"outY":-4.0,"x":-6.0,"y":-18.0}],"stroke":"$tint","strokeW":4.5,"type":"bezier"}]},"bone":"antenna_l","default":"base","id":"slot_antenna_l","name":"Tige Antenne G","zIndex":19.0},{"attachments":{"base":[{"fill":"$accent","rx":6.5,"ry":6.5,"stroke":"#141d2e","strokeW":2.2,"type":"ellipse","x":0.0,"y":-2.0},{"fill":"#ffffff","rx":2.2,"ry":2.2,"type":"ellipse","x":-2.0,"y":-4.0}]},"bone":"antenna_tip_l","default":"base","id":"slot_antenna_tip_l","name":"Bulbe Antenne G","zIndex":21.0},{"attachments":{"base":[{"closed":false,"nodes":[{"inX":0.0,"inY":4.0,"outX":2.0,"outY":-8.0,"x":0.0,"y":0.0},{"inX":-3.0,"inY":6.0,"outX":2.0,"outY":-4.0,"x":6.0,"y":-18.0}],"stroke":"$tint","strokeW":4.5,"type":"bezier"}]},"bone":"antenna_r","default":"base","id":"slot_antenna_r","name":"Tige Antenne D","zIndex":19.0},{"attachments":{"base":[{"fill":"$accent","rx":6.5,"ry":6.5,"stroke":"#141d2e","strokeW":2.2,"type":"ellipse","x":0.0,"y":-2.0},{"fill":"#ffffff","rx":2.2,"ry":2.2,"type":"ellipse","x":-2.0,"y":-4.0}]},"bone":"antenna_tip_r","default":"base","id":"slot_antenna_tip_r","name":"Bulbe Antenne D","zIndex":21.0},{"attachments":{"base":[{"fill":"$tint","rx":31.0,"ry":26.0,"stroke":"#141d2e","strokeW":3.2,"type":"ellipse","x":0.0,"y":-15.0},{"alpha":0.25,"fill":"#ffffff","rot":-12.0,"rx":18.0,"ry":9.0,"type":"ellipse","x":-6.0,"y":-28.0},{"alpha":0.45,"fill":"#ff7675","rx":6.0,"ry":3.5,"type":"ellipse","x":-18.0,"y":-5.0},{"alpha":0.45,"fill":"#ff7675","rx":6.0,"ry":3.5,"type":"ellipse","x":18.0,"y":-5.0}]},"bone":"head","default":"base","id":"slot_head","name":"Tête Alien","zIndex":20.0},{"attachments":{"blink":[{"closed":false,"nodes":[{"inX":0.0,"inY":0.0,"outX":7.0,"outY":3.0,"x":-18.0,"y":-14.0},{"inX":-7.0,"inY":3.0,"outX":0.0,"outY":0.0,"x":-3.0,"y":-14.0}],"stroke":"#141d2e","strokeW":3.2,"type":"bezier"},{"closed":false,"nodes":[{"inX":0.0,"inY":0.0,"outX":7.0,"outY":3.0,"x":3.0,"y":-14.0},{"inX":-7.0,"inY":3.0,"outX":0.0,"outY":0.0,"x":18.0,"y":-14.0}],"stroke":"#141d2e","strokeW":3.2,"type":"bezier"}],"dizzy":[{"fill":"#ffffff","rx":9.5,"ry":9.5,"stroke":"#141d2e","strokeW":2.2,"type":"ellipse","x":-10.0,"y":-14.0},{"fill":"#ffffff","rx":9.5,"ry":9.5,"stroke":"#141d2e","strokeW":2.2,"type":"ellipse","x":10.0,"y":-14.0},{"fill":"","rx":5.0,"ry":5.0,"stroke":"#ff4757","strokeW":2.0,"type":"ellipse","x":-10.0,"y":-14.0},{"fill":"","rx":5.0,"ry":5.0,"stroke":"#ff4757","strokeW":2.0,"type":"ellipse","x":10.0,"y":-14.0}],"happy_arc":[{"closed":false,"nodes":[{"inX":0.0,"inY":0.0,"outX":4.0,"outY":-8.0,"x":-17.0,"y":-12.0},{"inX":-4.0,"inY":-8.0,"outX":0.0,"outY":0.0,"x":-4.0,"y":-12.0}],"stroke":"#141d2e","strokeW":3.4,"type":"bezier"},{"closed":false,"nodes":[{"inX":0.0,"inY":0.0,"outX":4.0,"outY":-8.0,"x":4.0,"y":-12.0},{"inX":-4.0,"inY":-8.0,"outX":0.0,"outY":0.0,"x":17.0,"y":-12.0}],"stroke":"#141d2e","strokeW":3.4,"type":"bezier"}],"normal":[{"fill":"#ffffff","rx":8.5,"ry":9.5,"stroke":"#141d2e","strokeW":2.2,"type":"ellipse","x":-10.0,"y":-14.0},{"fill":"#ffffff","rx":8.5,"ry":9.5,"stroke":"#141d2e","strokeW":2.2,"type":"ellipse","x":10.0,"y":-14.0}],"smug":[{"fill":"#ffffff","rx":8.5,"ry":7.5,"stroke":"#141d2e","strokeW":2.2,"type":"ellipse","x":-10.0,"y":-13.0},{"fill":"#ffffff","rx":8.5,"ry":7.5,"stroke":"#141d2e","strokeW":2.2,"type":"ellipse","x":10.0,"y":-13.0},{"fill":"$tint","h":5.0,"rx":2.0,"stroke":"#141d2e","strokeW":2.0,"type":"rect","w":19.0,"x":-10.0,"y":-19.0},{"fill":"$tint","h":5.0,"rx":2.0,"stroke":"#141d2e","strokeW":2.0,"type":"rect","w":19.0,"x":10.0,"y":-19.0}],"wide_shock":[{"fill":"#ffffff","rx":11.5,"ry":13.0,"stroke":"#141d2e","strokeW":2.4,"type":"ellipse","x":-11.0,"y":-15.0},{"fill":"#ffffff","rx":11.5,"ry":13.0,"stroke":"#141d2e","strokeW":2.4,"type":"ellipse","x":11.0,"y":-15.0}]},"bone":"head","default":"normal","id":"slot_eyes","name":"Yeux (Expression)","zIndex":22.0},{"attachments":{"base":[{"fill":"#101a2d","rx":3.6,"ry":4.2,"type":"ellipse","x":0.0,"y":0.0},{"fill":"#ffffff","rx":1.4,"ry":1.4,"type":"ellipse","x":-1.3,"y":-1.5}]},"bone":"pupil_l","default":"base","id":"slot_pupil_l","name":"Pupille Gauche","zIndex":23.0},{"attachments":{"base":[{"fill":"#101a2d","rx":3.6,"ry":4.2,"type":"ellipse","x":0.0,"y":0.0},{"fill":"#ffffff","rx":1.4,"ry":1.4,"type":"ellipse","x":-1.3,"y":-1.5}]},"bone":"pupil_r","default":"base","id":"slot_pupil_r","name":"Pupille Droite","zIndex":23.0},{"attachments":{"panic_scream":[{"fill":"#141d2e","h":13.0,"rx":6.0,"stroke":"#ffffff","strokeW":1.8,"type":"rect","w":18.0,"x":0.0,"y":1.0},{"fill":"#ff6b81","rx":6.0,"ry":3.0,"type":"ellipse","x":0.0,"y":4.5}],"smile":[{"closed":false,"nodes":[{"inX":0.0,"inY":0.0,"outX":4.0,"outY":6.0,"x":-9.0,"y":-1.0},{"inX":-4.0,"inY":6.0,"outX":0.0,"outY":0.0,"x":9.0,"y":-1.0}],"stroke":"#141d2e","strokeW":3.0,"type":"bezier"}],"smug_grin":[{"closed":false,"nodes":[{"inX":0.0,"inY":0.0,"outX":6.0,"outY":4.0,"x":-8.0,"y":0.0},{"inX":-4.0,"inY":3.0,"outX":0.0,"outY":0.0,"x":11.0,"y":-3.0}],"stroke":"#141d2e","strokeW":3.0,"type":"bezier"}],"surprised_o":[{"fill":"#141d2e","rx":5.5,"ry":6.5,"stroke":"#0b101c","strokeW":1.5,"type":"ellipse","x":0.0,"y":1.0},{"fill":"#ff7675","rx":2.5,"ry":2.0,"type":"ellipse","x":0.0,"y":4.0}],"tongue_silly":[{"closed":false,"nodes":[{"inX":0.0,"inY":0.0,"outX":6.0,"outY":6.0,"x":-10.0,"y":-1.0},{"inX":-6.0,"inY":6.0,"outX":0.0,"outY":0.0,"x":10.0,"y":-1.0}],"stroke":"#141d2e","strokeW":3.0,"type":"bezier"},{"fill":"#ff6b81","rx":4.8,"ry":6.0,"stroke":"#141d2e","strokeW":2.0,"type":"ellipse","x":3.0,"y":5.0}],"whistle":[{"fill":"#141d2e","rx":3.5,"ry":3.5,"type":"ellipse","x":3.0,"y":0.0}]},"bone":"head","default":"smile","id":"slot_mouth","name":"Bouche (Expression)","zIndex":24.0},{"attachments":{"goggles_lab":[{"fill":"#2f3542","h":5.0,"rx":2.0,"type":"rect","w":56.0,"x":0.0,"y":-14.0},{"alpha":0.42,"fill":"#70a1ff","rx":12.5,"ry":12.5,"stroke":"#2f3542","strokeW":3.5,"type":"ellipse","x":-11.0,"y":-14.0},{"alpha":0.42,"fill":"#70a1ff","rx":12.5,"ry":12.5,"stroke":"#2f3542","strokeW":3.5,"type":"ellipse","x":11.0,"y":-14.0}],"none":[],"star_shades":[{"fill":"#ffd32a","pts":[[-10.0,-24.0],[-7.0,-17.0],[0.0,-17.0],[-5.0,-12.0],[-3.0,-5.0],[-10.0,-9.0],[-17.0,-5.0],[-15.0,-12.0],[-20.0,-17.0],[-13.0,-17.0]],"stroke":"#141d2e","strokeW":2.0,"type":"polygon","x":0.0,"y":0.0},{"fill":"#ffd32a","pts":[[10.0,-24.0],[13.0,-17.0],[20.0,-17.0],[15.0,-12.0],[17.0,-5.0],[10.0,-9.0],[3.0,-5.0],[5.0,-12.0],[0.0,-17.0],[7.0,-17.0]],"stroke":"#141d2e","strokeW":2.0,"type":"polygon","x":0.0,"y":0.0},{"fill":"#141d2e","h":3.0,"rx":1.0,"type":"rect","w":8.0,"x":0.0,"y":-15.0}],"visor_tactical":[{"alpha":0.48,"fill":"#132238","h":19.0,"rx":9.0,"stroke":"#7ce8ff","strokeW":2.4,"type":"rect","w":46.0,"x":0.0,"y":-14.0}]},"bone":"head","default":"none","id":"slot_eyewear","name":"Lunettes / Visière","zIndex":25.0},{"attachments":{"bubble_helmet":[{"alpha":0.25,"fill":"#7ce8ff","rx":39.0,"ry":35.0,"stroke":"#dff9fb","strokeW":2.6,"type":"ellipse","x":0.0,"y":-17.0}],"gyro_alert":[{"fill":"#2f3542","h":6.0,"rx":2.0,"stroke":"#141d2e","strokeW":2.0,"type":"rect","w":16.0,"x":0.0,"y":-39.0},{"fill":"#ff4757","h":14.0,"rx":6.0,"stroke":"#ffffff","strokeW":2.0,"type":"rect","w":12.0,"x":0.0,"y":-48.0},{"alpha":0.28,"fill":"#ff4757","rx":16.0,"ry":12.0,"type":"ellipse","x":0.0,"y":-48.0}],"none":[],"party_hat":[{"fill":"#ff4757","pts":[[0.0,-64.0],[14.0,-36.0],[-14.0,-36.0]],"stroke":"#141d2e","strokeW":2.4,"type":"polygon","x":0.0,"y":0.0},{"fill":"$accent","rx":5.5,"ry":5.5,"stroke":"#141d2e","strokeW":1.8,"type":"ellipse","x":0.0,"y":-65.0}],"propeller_cap":[{"fill":"#ff6b81","rx":18.0,"ry":10.0,"stroke":"#141d2e","strokeW":2.2,"type":"ellipse","x":0.0,"y":-39.0},{"fill":"#1e90ff","h":5.0,"rx":2.5,"stroke":"#141d2e","strokeW":1.8,"type":"rect","w":22.0,"x":9.0,"y":-35.0},{"fill":"#141d2e","h":7.0,"rx":1.0,"type":"rect","w":3.0,"x":0.0,"y":-49.0},{"fill":"#ffd32a","h":4.0,"rx":2.0,"stroke":"#141d2e","strokeW":1.6,"type":"rect","w":26.0,"x":0.0,"y":-51.0}]},"bone":"head","default":"none","id":"slot_hat","name":"Chapeau / Casque","zIndex":26.0},{"attachments":{"base":[{"fill":"$tint","h":22.0,"stroke":"#141d2e","strokeW":2.5,"type":"capsule","w":11.0,"x":0.0,"y":9.0}]},"bone":"arm_r","default":"base","id":"slot_arm_r","name":"Bras Droit","zIndex":28.0},{"attachments":{"base":[{"fill":"$tint","h":18.0,"stroke":"#141d2e","strokeW":2.5,"type":"capsule","w":10.0,"x":0.0,"y":7.0},{"fill":"#ffffff","rx":7.0,"ry":6.5,"stroke":"#141d2e","strokeW":2.2,"type":"ellipse","x":0.0,"y":16.0}]},"bone":"forearm_r","default":"base","id":"slot_forearm_r","name":"Main Droite","zIndex":29.0},{"attachments":{"coffee_mug":[{"fill":"#ffffff","h":14.0,"rx":3.0,"stroke":"#141d2e","strokeW":2.0,"type":"rect","w":13.0,"x":8.0,"y":15.0},{"fill":"","rx":4.0,"ry":4.0,"stroke":"#ffffff","strokeW":2.2,"type":"ellipse","x":15.0,"y":15.0}],"glow_crystal":[{"fill":"#5ef2c2","pts":[[8.0,2.0],[15.0,11.0],[12.0,22.0],[4.0,22.0],[1.0,11.0]],"stroke":"#ffffff","strokeW":2.0,"type":"polygon","x":0.0,"y":0.0}],"none":[],"scanner":[{"fill":"#2c3e50","h":18.0,"rot":-25.0,"rx":3.0,"stroke":"#48dbfb","strokeW":2.0,"type":"rect","w":12.0,"x":6.0,"y":14.0},{"fill":"#5ef2c2","h":5.0,"rot":-25.0,"rx":1.0,"type":"rect","w":7.0,"x":6.0,"y":11.0}]},"bone":"forearm_r","default":"none","id":"slot_hand_prop","name":"Objet en Main","zIndex":30.0}],"springs":[{"bone":"antenna_l","damping":9.5,"stiffness":180.0},{"bone":"antenna_tip_l","damping":7.5,"stiffness":140.0},{"bone":"antenna_r","damping":9.5,"stiffness":180.0},{"bone":"antenna_tip_r","damping":7.5,"stiffness":140.0}],"stateMachine":{"inputs":{"lookFollow":true,"mood":"curieux","speed":0.0,"springStrength":1.1,"squash":0.0},"triggers":["jump","wave","panic","dance"]},"tags":["alien","rig","joueur","personnage"],"variants":[{"boneScale":1.0,"cropMode":"full","id":"explorateur_classique","name":"🚀 Explorateur Spatial","palette":{"accentColor":"#ffd32a","suitColor":"#355070","tint":"#6be5b8"},"slots":{"slot_eyes":"normal","slot_eyewear":"visor_tactical","slot_hand_prop":"scanner","slot_hat":"none","slot_mouth":"smile","slot_suit_overlay":"explorer_badge"},"usage":"Gameplay principal — exploration des biomes"},{"boneScale":1.0,"cropMode":"full","id":"savant_fou","name":"🧪 Savant Fou","palette":{"accentColor":"#ff6b81","suitColor":"#57606f","tint":"#7bed9f"},"slots":{"slot_eyes":"wide_shock","slot_eyewear":"goggles_lab","slot_hand_prop":"coffee_mug","slot_hat":"propeller_cap","slot_mouth":"smug_grin","slot_suit_overlay":"lab_coat"},"usage":"Écran d'atelier craft & laboratoire du vaisseau"},{"boneScale":1.0,"cropMode":"full","id":"panique_boss","name":"😱 Alerte Panique","palette":{"accentColor":"#ff4757","suitColor":"#2f3542","tint":"#a3cb38"},"slots":{"slot_eyes":"wide_shock","slot_eyewear":"none","slot_hand_prop":"none","slot_hat":"gyro_alert","slot_mouth":"panic_scream","slot_suit_overlay":"explorer_badge"},"usage":"Cinématique crash / rencontre boss / dégâts critiques"},{"boneScale":1.05,"cropMode":"full","id":"disco_victoire","name":"🕺 Disco Victoire","palette":{"accentColor":"#ffd32a","suitColor":"#5f27cd","tint":"#5ef2c2"},"slots":{"slot_eyes":"happy_arc","slot_eyewear":"star_shades","slot_hand_prop":"glow_crystal","slot_hat":"party_hat","slot_mouth":"tongue_silly","slot_suit_overlay":"disco_bow"},"usage":"Récompense découverte / fin de mini-jeu gagnée"},{"boneScale":1.0,"cropMode":"portrait","id":"mini_hud_portrait","name":"💬 Portrait HUD / Dialogue","palette":{"accentColor":"#48dbfb","suitColor":"#355070","tint":"#6be5b8"},"slots":{"slot_eyes":"normal","slot_eyewear":"none","slot_hand_prop":"none","slot_hat":"bubble_helmet","slot_mouth":"smile","slot_suit_overlay":"explorer_badge"},"usage":"Vignette UI de dialogue & HUD joueur"},{"boneScale":0.96,"cropMode":"full","id":"mode_furtif_chroma","name":"🥷 Caméléon Biome ($tint)","palette":{"accentColor":"#00d2d3","suitColor":"#1e272e","tint":"$tint"},"slots":{"slot_eyes":"smug","slot_eyewear":"visor_tactical","slot_hand_prop":"none","slot_hat":"none","slot_mouth":"whistle","slot_suit_overlay":"stealth_chest"},"usage":"Adaptation dynamique à la couleur du biome ($tint)"}],"version":1}};
+Object.values(RIGS).forEach(r => window.AssemblageRigs.registerRig(r));
+window.AssemblageCinematics.registerCinematic(CIN);
+
+const cv = document.getElementById("cv"), c = cv.getContext("2d");
+const scrub = document.getElementById("scrub"), tc = document.getElementById("tc");
+const btnPlay = document.getElementById("btn-play"), selSpd = document.getElementById("sel-spd");
+const chkSub = document.getElementById("chk-sub"), chkLoop = document.getElementById("chk-loop"), btnFs = document.getElementById("btn-fs");
+const shotsBar = document.getElementById("shots-bar");
+
+const fps = Math.max(1, Number(CIN.fps || 30));
+const tot = window.AssemblageCinematics.totalDuration(CIN);
+scrub.max = String(tot);
+
+let acc = 0;
+const shotBtns = [];
+(CIN.shots || []).forEach((sh, idx) => {
+  const b = document.createElement("button");
+  b.textContent = sh.title || ("Plan " + (idx + 1));
+  const startF = acc;
+  b.onclick = () => { gf = startF; };
+  shotsBar.insertBefore(b, selSpd);
+  shotBtns.push(b);
+  acc += Math.max(1, Number(sh.duration || 120));
+});
+
+let gf = 0, playing = true, last = performance.now();
+const springStates = {};
+btnPlay.onclick = () => { playing = !playing; btnPlay.textContent = playing ? "⏸ Pause" : "▶ Lire"; };
+scrub.oninput = () => { playing = false; btnPlay.textContent = "▶ Lire"; gf = Number(scrub.value); };
+btnFs.onclick = () => { const el = document.getElementById("shell"); if (el.requestFullscreen) el.requestFullscreen(); };
+
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (playing) {
+    gf += dt * fps * Number(selSpd.value || 1);
+    if (gf >= tot) {
+      if (chkLoop.checked) gf = gf % tot;
+      else { gf = tot - 0.01; playing = false; btnPlay.textContent = "▶ Lire"; }
+    }
+  }
+  scrub.value = String(gf);
+  c.clearRect(0, 0, cv.width, cv.height);
+  const res = window.AssemblageCinematics.draw(c, CIN, cv.width * 0.5, cv.height * 0.5, gf, { dt, springStates, showSubtitles: chkSub.checked });
+  const sec = gf / fps;
+  tc.textContent = sec.toFixed(1) + "s • Plan " + ((res ? res.shotIdx : 0) + 1) + " (" + Math.round(gf) + "/" + tot + ")";
+  shotBtns.forEach((b, i) => b.classList.toggle("active", res && res.shotIdx === i));
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

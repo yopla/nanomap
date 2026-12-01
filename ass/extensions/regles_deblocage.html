@@ -69,6 +69,7 @@
     "extension:locked",
     "ship:entered",
     "ship:exited",
+    "settings:joystick_changed",
   ];
 
   function parseIdList(rawVal) {
@@ -284,6 +285,48 @@
         }
       }
 
+      function extractAtomicConditions(cond) {
+        if (!cond || typeof cond !== "object") return [];
+        const out = [cond];
+        if (Array.isArray(cond.extra)) {
+          for (const ex of cond.extra) {
+            if (ex && typeof ex === "object") out.push(ex);
+          }
+        }
+        return out;
+      }
+
+      function conditionsMatchKey(a, b) {
+        if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+        const ta = String(a.type || "");
+        const tb = String(b.type || "");
+        if (!ta || ta !== tb) return false;
+        if (ta === "crafted_element") return Boolean(a.elementId) && String(a.elementId) === String(b.elementId || "");
+        if (ta === "biome_visited") return Boolean(a.biomeId) && String(a.biomeId) === String(b.biomeId || "");
+        if (ta === "anchor_near") return Boolean(a.anchorId) && String(a.anchorId) === String(b.anchorId || "");
+        if (ta === "flag_set") return Boolean(a.flagKey) && String(a.flagKey) === String(b.flagKey || "");
+        if (ta === "extension_unlocked") {
+          return Boolean(a.requiredExtension) && String(a.requiredExtension) === String(b.requiredExtension || "");
+        }
+        return false;
+      }
+
+      function triggerMatchingCondition(cond, silent = true) {
+        const targetClauses = extractAtomicConditions(cond);
+        if (!targetClauses.length) return 0;
+        let triggeredCount = 0;
+        for (const rule of rules) {
+          if (rule.onEvents.length > 0 || !rule.when) continue;
+          if (rule.once && state.triggered[rule.id]) continue;
+          const ruleClauses = extractAtomicConditions(rule.when);
+          const matched = ruleClauses.some((rc) => targetClauses.some((tc) => conditionsMatchKey(rc, tc)));
+          if (matched && executeRule(rule, silent)) {
+            triggeredCount++;
+          }
+        }
+        return triggeredCount;
+      }
+
       const pollId = window.setInterval(() => {
         evaluateConditionRules(false);
       }, 650);
@@ -291,6 +334,7 @@
       if (host.services && typeof host.services.provide === "function") {
         host.services.provide("regles_deblocage", {
           evaluateNow: (silent = false) => evaluateConditionRules(silent),
+          triggerMatchingCondition: (cond, silent = true) => triggerMatchingCondition(cond, silent),
           getState: () => ({ initialized: state.initialized, triggered: Object.assign({}, state.triggered) }),
           resetRules: () => {
             state.initialized = false;

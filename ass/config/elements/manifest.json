@@ -1,0 +1,96 @@
+{
+	"tables": [
+		{
+			"count": 20,
+			"description": "Table d'éléments-recettes servant d'arbre technologique pour le biome AstroPark Tycoon : construire une structure fabrique l'élément, et bâtir les 2 structures prérequises débloque automatiquement la suivante.",
+			"filename": "astropark_tech.json",
+			"id": "astropark_tech",
+			"name": "AstroPark Tycoon — Arbre Technologique (20 structures)"
+		},
+		{
+			"count": 116,
+			"description": "",
+			"filename": "cent_craft.json",
+			"id": "cent_craft",
+			"name": "cent_craft"
+		},
+		{
+			"count": 26,
+			"description": "Table d'éléments-recettes dédiée au biome Donjon du Folklore (Dungeon Keeper × The Settlers) : 6 ressources extraites sous terre, 8 raffinements, 8 fabrications avancées et 4 reliques mythiques.",
+			"filename": "donjon_folklore.json",
+			"id": "donjon_folklore",
+			"name": "Donjon du Folklore — Chaînes de Ressources (26 éléments)"
+		},
+		{
+			"count": 62,
+			"description": "",
+			"filename": "elements_data.json",
+			"id": "elements_data",
+			"name": "elements_data"
+		},
+		{
+			"count": 36,
+			"description": "Table de recettes thématique de « La totale une » : 30 éléments principaux sur 5 niveaux, 2 clones anomalies cheat, 2 éléments glorieux et la Radio Spatiale.",
+			"filename": "la_totale_une.json",
+			"id": "la_totale_une",
+			"name": "La totale une"
+		},
+		{
+			"count": 36,
+			"description": "",
+			"filename": "medieval_fantasy.json",
+			"id": "medieval_fantasy",
+			"name": "medieval_fantasy"
+		},
+		{
+			"count": 39,
+			"description": "Table thématique dédiée au scénario Odyssée de la Découverte : 14 ressources planétaires, 15 assemblages de niveau 2, 7 instruments avancés (dont 2 recettes génériques par #tags) et 3 reliques de l'Astrolabe.",
+			"filename": "odyssee_astrolabe.json",
+			"id": "odyssee_astrolabe",
+			"name": "Odyssée — Atlas de l'Astrolabe (39 éléments)"
+		},
+		{
+			"count": 42,
+			"description": "Table thématique dédiée au scénario Le Pacte des Puyos & des Dinos : 14 ressources, 15 assemblages de niveau 2, 8 recettes de niveau 3 (dont 2 par #tags), 4 reliques de niveau 4 et 1 Prisme de Réalité Absolue (niveau 5).",
+			"filename": "pacte_puyos_dinos.json",
+			"id": "pacte_puyos_dinos",
+			"name": "Pacte Puyos & Dinos — Alchimie de Réalité (42 éléments)"
+		},
+		{
+			"count": 100,
+			"description": "",
+			"filename": "table_n1_3.json",
+			"id": "table_n1_3",
+			"name": "table_n1_3"
+		},
+		{
+			"count": 100,
+			"description": "",
+			"filename": "table_n1_4.json",
+			"id": "table_n1_4",
+			"name": "table_n1_4"
+		},
+		{
+			"count": 110,
+			"description": "",
+			"filename": "table_n1_5.json",
+			"id": "table_n1_5",
+			"name": "table_n1_5"
+		},
+		{
+			"count": 100,
+			"description": "",
+			"filename": "table_n1_6.json",
+			"id": "table_n1_6",
+			"name": "table_n1_6"
+		},
+		{
+			"count": 100,
+			"description": "",
+			"filename": "table_n1_9.json",
+			"id": "table_n1_9",
+			"name": "table_n1_9"
+		}
+	],
+	"version": 1
+}

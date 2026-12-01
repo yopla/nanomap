@@ -142,6 +142,9 @@
               const push = (0.35 + alienSpd * 0.008) * prox * dt * 28;
               nd.vx += ((dx / d) * 0.65 + (alienVx / (alienSpd + 1)) * 0.35 + swirl * 0.25) * push;
               nd.vy += ((dy / d) * 0.45 + (alienVy / (alienSpd + 1)) * 0.35) * push;
+              if (typeof M._onVineFound === "function") {
+                M._onVineFound(v);
+              }
             }
           }
         }

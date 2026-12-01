@@ -130,7 +130,7 @@
     function toggleDebugPanel() {
       if (dbgEl) { dbgEl.remove(); dbgEl = null; return; }
       dbgEl = document.createElement("div");
-      dbgEl.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:9999;width:min(340px,calc(100vw - 28px));padding:12px;border-radius:12px;background:rgba(9,15,28,0.94);border:1px solid rgba(115,250,209,0.5);box-shadow:0 12px 32px rgba(0,0,0,0.65);color:#eefcff;font-family:system-ui,sans-serif;";
+      dbgEl.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:9999;width:min(340px,calc(100vw - 28px));max-height:calc(100dvh - var(--settings-safe-top, 68px) - 20px);overflow-y:auto;padding:12px;border-radius:12px;background:rgba(9,15,28,0.94);border:1px solid rgba(115,250,209,0.5);box-shadow:0 12px 32px rgba(0,0,0,0.65);color:#eefcff;font-family:system-ui,sans-serif;";
       document.body.appendChild(dbgEl);
       renderDebugPanel();
     }

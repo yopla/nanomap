@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Pack Astéroïde &amp; Pacte</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "toastText",
+      "label": "Toast d'activation",
+      "type": "text",
+      "default": "☄️ Pluie d'éclats d'astéroïde : +{count} éléments rares injectés à chaud !",
+      "hint": "Variables disponibles : {count}, {filename}, {name}"
+    }
+  ]
+}
+</script>
+<script>
+// Extension Assemblage : pack_pacte_asteroide.html
+// Injecte 3 éléments thématiques liés à l'Astéroïde et au Pacte des Puyos & Dinos.
+(function () {
+  const FILENAME = "pack_pacte_asteroide.html";
+
+  const EXTRA_ELEMENTS = [
+    {
+      id: "eclat_asteroide",
+      name: "Éclat d'Astéroïde",
+      level: 1,
+      biome: "plaine_astrale",
+      biomes: ["plaine_astrale", "caldeira_magma"],
+      icon: "☄️",
+      color: "#ff9f43",
+      tags: ["ressource", "asteroide", "cristal", "energie"],
+      description: "Fragment brûlant détaché de l'astéroïde en approche. Récoltable dans les Plaines Astrales et la Caldeira Volcanique.",
+      recipe: []
+    },
+    {
+      id: "deflecteur_stellaire",
+      name: "Déflecteur Stellaire",
+      level: 2,
+      biome: "",
+      icon: "🌠",
+      color: "#73fad1",
+      tags: ["asteroide", "vaisseau", "dino"],
+      description: "Plaque déflectrice forgée à partir d'un Éclat d'Astéroïde et de Ferraille de Coque.",
+      recipe: ["eclat_asteroide", "ferraille_coque"]
+    },
+    {
+      id: "couronne_pacte",
+      name: "Couronne du Pacte",
+      level: 3,
+      biome: "",
+      icon: "💫",
+      color: "#ffd32a",
+      tags: ["puyo", "dino", "realite"],
+      description: "Emblème diplomatique scellant l'alliance entre Puyos, Dinos et Alien, forgé avec un Éclat d'Astéroïde et un Radar Puyo.",
+      recipe: ["eclat_asteroide", "radar_puyo"]
+    }
+  ];
+
+  function formatToast(ext, count) {
+    const fname = (ext && ext.filename) || FILENAME;
+    const name = (ext && ext.name) || fname;
+    const custom = (ext && ext.ui && typeof ext.ui.custom === "object" && ext.ui.custom) ? ext.ui.custom : null;
+    const raw = (custom && Object.prototype.hasOwnProperty.call(custom, "toastText") && custom.toastText !== undefined && custom.toastText !== null)
+      ? String(custom.toastText)
+      : "☄️ Pluie d'éclats d'astéroïde : +{count} éléments rares injectés à chaud !";
+    return raw
+      .replaceAll("{count}", String(count))
+      .replaceAll("{filename}", fname)
+      .replaceAll("{name}", name);
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host, ext) {
+      const count = host.game.registerElements(EXTRA_ELEMENTS);
+      if (ext && ext.isFreshUnlock) {
+        const msg = formatToast(ext, count);
+        if (msg.trim()) host.ui.showToast(msg);
+      }
+    },
+    onDeactivate(host) {
+      if (host && host.game && typeof host.game.unregisterElements === "function") {
+        host.game.unregisterElements();
+      }
+    },
+  };
+
+  if (window.self !== window.top) {
+    window.addEventListener("message", (ev) => {
+      const msg = ev.data;
+      if (!msg || msg.channel !== "assemblage_host") return;
+      if (msg.event === "init") {
+        window.parent.postMessage({
+          channel: "assemblage_ext",
+          filename: FILENAME,
+          cmd: "register_elements",
+          elements: EXTRA_ELEMENTS,
+        }, "*");
+        if (msg.ext && msg.ext.isFreshUnlock) {
+          const text = formatToast(msg.ext, EXTRA_ELEMENTS.length);
+          if (text.trim()) {
+            window.parent.postMessage({
+              channel: "assemblage_ext",
+              filename: FILENAME,
+              cmd: "toast",
+              text,
+            }, "*");
+          }
+        }
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

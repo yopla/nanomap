@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : PNJ &amp; Dialogue sur Ancre</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "anchorId",
+      "label": "ID de l'ancre cible",
+      "type": "anchor",
+      "default": "ancre_eclaireur",
+      "hint": "Ancre où placer le PNJ ou la balise de dialogue."
+    },
+    {
+      "key": "dialogueId",
+      "label": "ID du dialogue (dialogues.json)",
+      "type": "text",
+      "default": "dlg_sonde_eclaireuse",
+      "hint": "Identifiant exact du dialogue à lancer dans config/dialogues.json."
+    },
+    {
+      "key": "npcName",
+      "label": "Nom affiché",
+      "type": "text",
+      "default": "Sonde Éclaireuse"
+    },
+    {
+      "key": "npcIcon",
+      "label": "Icône / Emoji",
+      "type": "text",
+      "default": "🛰️"
+    },
+    {
+      "key": "visualId",
+      "label": "ID du visuel (Dessin)",
+      "type": "visual",
+      "default": "sonde_eclaireuse"
+    },
+    {
+      "key": "animationId",
+      "label": "ID d'animation (optionnel)",
+      "type": "animation",
+      "default": ""
+    },
+    {
+      "key": "appearRadiusM",
+      "label": "Rayon d'apparition (m)",
+      "type": "number",
+      "default": 18,
+      "min": 4,
+      "max": 60,
+      "step": 1
+    },
+    {
+      "key": "interactRadiusM",
+      "label": "Rayon d'interaction (m)",
+      "type": "number",
+      "default": 5.0,
+      "min": 1.5,
+      "max": 20,
+      "step": 0.5
+    },
+    {
+      "key": "autoOpenOnce",
+      "label": "Ouvrir automatiquement au premier contact",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "tint",
+      "label": "Couleur $tint",
+      "type": "color",
+      "default": "#73fad1"
+    },
+    {
+      "key": "scale",
+      "label": "Échelle",
+      "type": "number",
+      "default": 1.0,
+      "min": 0.2,
+      "max": 3.5,
+      "step": 0.05
+    },
+    {
+      "key": "projectionMode",
+      "label": "Orientation en mode 2.5D",
+      "type": "select",
+      "default": "billboard",
+      "options": [
+        { "id": "billboard", "label": "Vertical face caméra (billboard 2.5D)" },
+        { "id": "ground", "label": "À plat sur le sol (suit l'inclinaison)" }
+      ]
+    },
+    {
+      "key": "heightZ",
+      "label": "Hauteur 2.5D (si vertical)",
+      "type": "number",
+      "default": 24,
+      "min": -40,
+      "max": 180,
+      "step": 2
+    }
+  ]
+}
+</script>
+<script>
+(() => {
+  const FILENAME = "dialogue_ancre.html";
+  const STYLE_ID = "assemblage-dialogue-ancre-style";
+
+  function ensureStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = `
+      .dlg-ancre-talk-btn {
+        position: fixed;
+        left: 50%;
+        bottom: max(84px, calc(env(safe-area-inset-bottom, 20px) + 64px));
+        transform: translateX(-50%);
+        z-index: 42;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        border: 1.5px solid rgba(115, 250, 209, 0.78);
+        background: rgba(12, 22, 38, 0.92);
+        color: #eefcff;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        cursor: pointer;
+        user-select: none;
+        transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+      }
+      .dlg-ancre-talk-btn:hover {
+        background: rgba(20, 38, 62, 0.96);
+        transform: translateX(-50%) translateY(-2px);
+      }
+      .dlg-ancre-talk-btn:active {
+        transform: translateX(-50%) scale(0.97);
+      }
+      .dlg-ancre-talk-btn.open {
+        display: flex;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function clamp01(v) {
+    return v < 0 ? 0 : (v > 1 ? 1 : v);
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host, extDef) {
+      ensureStyle();
+      const cfg = host.ui.getAllConfig();
+      const fallbackAnchor = (extDef && extDef.condition && extDef.condition.anchorId) ? extDef.condition.anchorId : "ancre_eclaireur";
+      const anchorId = String(cfg.anchorId || fallbackAnchor).trim();
+      const dialogueId = String(cfg.dialogueId || "").trim();
+      const npcName = String(cfg.npcName || extDef?.name || "Interlocuteur").trim();
+      const npcIcon = String(cfg.npcIcon || extDef?.icon || "💬").trim() || "💬";
+      const visualId = String(cfg.visualId || "").trim();
+      const animationId = String(cfg.animationId || "").trim();
+      const appearRadiusM = Math.max(4, Number(cfg.appearRadiusM ?? 18) || 18);
+      const interactRadiusM = Math.max(1.5, Number(cfg.interactRadiusM ?? 5.0) || 5.0);
+      const autoOpenOnce = Boolean(cfg.autoOpenOnce);
+      const tint = String(cfg.tint || extDef?.accentColor || "#73fad1").trim() || "#73fad1";
+      const baseScale = Math.max(0.2, Math.min(3.5, Number(cfg.scale ?? 1.0) || 1.0));
+      const projectionMode = String(cfg.projectionMode || "billboard").trim().toLowerCase() === "ground" ? "ground" : "billboard";
+      const billboardZ = Number.isFinite(Number(cfg.heightZ)) ? Number(cfg.heightZ) : 24;
+
+      const rawKey = String(host.instanceId || extDef?.id || anchorId || "npc");
+      const instKey = rawKey.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const btnId = `dialogue-ancre-btn-${instKey}`;
+
+      const saved = host.state.get() || {};
+      let talked = Boolean(saved.talked);
+      let autoOpened = Boolean(saved.autoOpened);
+      let fadeAlpha = 0;
+      let lastScreenX = -9999;
+      let lastScreenY = -9999;
+      let lastScreenScale = 0;
+      let lastLabelHalfW = 48;
+      let isHovering = false;
+      const canvas = host.game.canvas;
+
+      function persist() {
+        host.state.set({ talked, autoOpened }, true);
+      }
+
+      const av = window.AssemblageVisuals;
+      if (av) {
+        if (animationId) av.ensureAnimation(animationId);
+        if (visualId) av.ensureVisual(visualId);
+      }
+
+      const oldBtn = document.getElementById(btnId);
+      if (oldBtn) oldBtn.remove();
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = btnId;
+      btn.className = "dlg-ancre-talk-btn";
+      btn.style.borderColor = tint;
+      btn.textContent = `💬 Parler à ${npcName}`;
+      document.body.appendChild(btn);
+
+      function getDialogueService() {
+        return host.services && typeof host.services.get === "function"
+          ? host.services.get("dialogue")
+          : null;
+      }
+
+      function openNpcDialogue() {
+        const svc = getDialogueService();
+        if (!svc || typeof svc.start !== "function" || !dialogueId) return false;
+        if (svc.isOpen && svc.isOpen()) return false;
+        const ok = svc.start(dialogueId, {
+          visualId,
+          animationId,
+          tint,
+          speakerName: npcName,
+          speakerIcon: npcIcon,
+        });
+        if (ok) {
+          talked = true;
+          autoOpened = true;
+          persist();
+          if (isHovering && canvas) {
+            isHovering = false;
+            canvas.style.cursor = "";
+          }
+        }
+        return ok;
+      }
+
+      function canClickNpc() {
+        if (!dialogueId) return false;
+        if (fadeAlpha < 0.15 || lastScreenScale <= 0) return false;
+        const svc = getDialogueService();
+        if (!svc || typeof svc.start !== "function") return false;
+        if (svc.isOpen && svc.isOpen()) return false;
+        if (host.game.isAnyUIOpen && host.game.isAnyUIOpen()) return false;
+        if (host.ui && typeof host.ui.isTitleCardOpen === "function" && host.ui.isTitleCardOpen()) return false;
+        return true;
+      }
+
+      function isHitNpc(sx, sy) {
+        if (!canClickNpc()) return false;
+        const sc = lastScreenScale;
+        const bodyRadius = Math.max(30, 42 * sc);
+        if (Math.hypot(sx - lastScreenX, sy - lastScreenY) <= bodyRadius) return true;
+        const badgeY = lastScreenY - 54 * sc;
+        const badgeRadius = Math.max(20, 18 * sc);
+        if (Math.hypot(sx - lastScreenX, sy - badgeY) <= badgeRadius) return true;
+        const labelHalfW = Math.max(36, lastLabelHalfW);
+        const labelTop = lastScreenY + 34 * sc;
+        const labelBottom = labelTop + 24;
+        if (sx >= lastScreenX - labelHalfW && sx <= lastScreenX + labelHalfW && sy >= labelTop && sy <= labelBottom) {
+          return true;
+        }
+        return false;
+      }
+
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        openNpcDialogue();
+      });
+
+      host.registerCleanup(() => {
+        btn.remove();
+      });
+
+      if (canvas) {
+        let lastTouchMs = 0;
+
+        const onTouchStartCapture = (e) => {
+          lastTouchMs = performance.now();
+          if (!canClickNpc()) return;
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
+            const pos = host.game.getCanvasPos(t.clientX, t.clientY);
+            if (isHitNpc(pos.x, pos.y)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              if (typeof host.game.stopMovement === "function") host.game.stopMovement();
+              openNpcDialogue();
+              return;
+            }
+          }
+        };
+
+        const onMouseDownCapture = (e) => {
+          if (e.button !== 0) return;
+          if (performance.now() - lastTouchMs < 500) return;
+          if (!canClickNpc()) return;
+          const pos = host.game.getCanvasPos(e.clientX, e.clientY);
+          if (isHitNpc(pos.x, pos.y)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (typeof host.game.stopMovement === "function") host.game.stopMovement();
+            openNpcDialogue();
+          }
+        };
+
+        const onMouseMoveHover = (e) => {
+          if (performance.now() - lastTouchMs < 500) return;
+          if (!canClickNpc()) {
+            if (isHovering) {
+              isHovering = false;
+              canvas.style.cursor = "";
+            }
+            return;
+          }
+          const pos = host.game.getCanvasPos(e.clientX, e.clientY);
+          const hit = isHitNpc(pos.x, pos.y);
+          if (hit !== isHovering) {
+            isHovering = hit;
+            canvas.style.cursor = hit ? "pointer" : "";
+          }
+        };
+
+        canvas.addEventListener("touchstart", onTouchStartCapture, { capture: true, passive: false });
+        canvas.addEventListener("mousedown", onMouseDownCapture, true);
+        window.addEventListener("mousemove", onMouseMoveHover);
+
+        host.registerCleanup(() => {
+          canvas.removeEventListener("touchstart", onTouchStartCapture, true);
+          canvas.removeEventListener("mousedown", onMouseDownCapture, true);
+          window.removeEventListener("mousemove", onMouseMoveHover);
+          if (isHovering) {
+            isHovering = false;
+            canvas.style.cursor = "";
+          }
+        });
+      }
+
+      function drawNpcAt(ctx, x, y, sc, alpha, timeSec) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.25;
+        ctx.fillStyle = tint;
+        ctx.beginPath();
+        ctx.ellipse(x, y + 26 * sc, 28 * sc, 10 * sc, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        let drawn = false;
+        if (window.AssemblageVisuals) {
+          if (animationId) {
+            drawn = Boolean(window.AssemblageVisuals.drawAnimation(ctx, animationId, x, y, timeSec || 0, {
+              scale: sc,
+              tint,
+              alpha,
+            }));
+          }
+          if (!drawn && visualId) {
+            drawn = Boolean(window.AssemblageVisuals.drawVisual(ctx, visualId, x, y, {
+              scale: sc,
+              tint,
+              alpha,
+            }));
+          }
+        }
+
+        if (!drawn) {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(x, y, 22 * sc, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(18, 30, 50, 0.9)";
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = tint;
+          ctx.stroke();
+          ctx.font = `${Math.round(22 * sc)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(npcIcon, x, y + 1);
+          ctx.restore();
+        }
+
+        // Badge flottant 💬
+        const pulse = talked ? 0.8 : (0.92 + 0.12 * Math.sin((timeSec || 0) * 4.5));
+        const badgeY = y - 54 * sc - Math.sin((timeSec || 0) * 3.0) * 3.5;
+        ctx.save();
+        ctx.globalAlpha = alpha * (talked ? 0.68 : 0.98);
+        ctx.beginPath();
+        ctx.arc(x, badgeY, 13 * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = "#0e1a2e";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = talked ? "rgba(180,210,235,0.6)" : tint;
+        ctx.stroke();
+        ctx.font = '13px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("💬", x, badgeY + 0.5);
+
+        // Étiquette nom
+        ctx.font = "700 11.5px system-ui, -apple-system, sans-serif";
+        const label = `${npcIcon} ${npcName}`;
+        const tw = ctx.measureText(label).width;
+        const bw = tw + 14;
+        const bx = x - bw * 0.5;
+        const by = y + 36 * sc;
+        ctx.fillStyle = "rgba(8, 15, 28, 0.78)";
+        ctx.strokeStyle = tint;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === "function") {
+          ctx.roundRect(bx, by, bw, 20, 7);
+        } else {
+          ctx.rect(bx, by, bw, 20);
+        }
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#eefcff";
+        ctx.fillText(label, x, by + 10.5);
+        ctx.restore();
+        return bw * 0.5;
+      }
+
+      const p25dSvc = host.services.get("parallax25d");
+      const sourceKey = `dialogue_ancre:${instKey}`;
+      const collector = (pushBillboard) => {
+        if (fadeAlpha <= 0.01) return;
+        const anchor = host.game.getAnchor(anchorId);
+        if (!anchor) return;
+        if (projectionMode === "billboard") {
+          pushBillboard(anchor.y, (ctx, projectPoint, _blend, timeSec) => {
+            const bob = Math.sin((timeSec || 0) * 2.2) * 3.0;
+            const pt = projectPoint(anchor.x, anchor.y, billboardZ - bob);
+            const pop = baseScale * (0.72 + 0.28 * fadeAlpha) * pt.scale;
+            const halfW = drawNpcAt(ctx, pt.x, pt.y, pop, fadeAlpha, timeSec);
+            lastScreenX = pt.x;
+            lastScreenY = pt.y;
+            lastScreenScale = pop;
+            if (halfW > 0) lastLabelHalfW = halfW;
+          }, anchor.x);
+        } else {
+          pushBillboard(anchor.y, (_ctx, projectPoint) => {
+            const pt = projectPoint(anchor.x, anchor.y, 0);
+            const pop = baseScale * (0.72 + 0.28 * fadeAlpha) * pt.scale;
+            lastScreenX = pt.x;
+            lastScreenY = pt.y;
+            lastScreenScale = pop;
+          }, anchor.x);
+        }
+      };
+      if (p25dSvc && typeof p25dSvc.registerSource === "function") {
+        p25dSvc.registerSource(sourceKey, collector);
+        host.registerCleanup(() => p25dSvc.unregisterSource(sourceKey));
+      } else {
+        window.Assemblage25DBillboardSources = window.Assemblage25DBillboardSources || new Map();
+        window.Assemblage25DBillboardSources.set(sourceKey, collector);
+        host.registerCleanup(() => {
+          if (window.Assemblage25DBillboardSources) window.Assemblage25DBillboardSources.delete(sourceKey);
+        });
+      }
+
+      host.hooks.after("update", (_, dt) => {
+        const anchor = host.game.getAnchor(anchorId);
+        const distM = anchor ? host.game.getAnchorDistance(anchorId) : null;
+        const inAppear = Boolean(anchor && distM !== null && distM <= appearRadiusM);
+        const targetAlpha = inAppear ? 1 : 0;
+        const step = Math.max(0.016, Number(dt) || 0.016) * 3.6;
+        fadeAlpha = clamp01(fadeAlpha + (targetAlpha > fadeAlpha ? step : -step));
+
+        if (!anchor || fadeAlpha <= 0.01) {
+          lastScreenScale = 0;
+          if (isHovering && canvas) {
+            isHovering = false;
+            canvas.style.cursor = "";
+          }
+        }
+
+        const dlgSvc = getDialogueService();
+        const dlgOpen = Boolean(dlgSvc && dlgSvc.isOpen && dlgSvc.isOpen());
+        const anyUi = Boolean(host.game.isAnyUIOpen && host.game.isAnyUIOpen());
+        const inInteract = Boolean(anchor && distM !== null && distM <= interactRadiusM);
+
+        if (inInteract && autoOpenOnce && !autoOpened && !dlgOpen && !anyUi && !host.ui.isTitleCardOpen()) {
+          openNpcDialogue();
+        }
+
+        const showBtn = inInteract && !dlgOpen && !anyUi && !host.ui.isTitleCardOpen();
+        btn.classList.toggle("open", showBtn);
+      });
+
+      host.hooks.after("drawWorldAfter", (_, timeSec) => {
+        const is25D = Boolean((p25dSvc && p25dSvc.isActive()) || window.Assemblage25DActive);
+        if (projectionMode === "billboard" && is25D) return;
+        if (fadeAlpha <= 0.01) {
+          lastScreenScale = 0;
+          return;
+        }
+        const ctx = host.game.ctx;
+        const anchor = host.game.getAnchor(anchorId);
+        if (!ctx || !anchor) {
+          lastScreenScale = 0;
+          return;
+        }
+        const bobY = Math.sin((timeSec || 0) * 2.2) * 3.0;
+        const pop = baseScale * (0.72 + 0.28 * fadeAlpha);
+        const halfW = drawNpcAt(ctx, anchor.x, anchor.y + bobY, pop, fadeAlpha, timeSec);
+        if (!is25D) {
+          const sp = typeof host.game.worldToScreenPos === "function"
+            ? host.game.worldToScreenPos(anchor.x, anchor.y + bobY)
+            : null;
+          if (sp) {
+            const zoom = host.game.currentZoom || 1;
+            lastScreenX = sp.x;
+            lastScreenY = sp.y;
+            lastScreenScale = pop * zoom;
+            if (halfW > 0) lastLabelHalfW = halfW * zoom;
+          }
+        } else if (halfW > 0 && pop > 0 && lastScreenScale > 0) {
+          lastLabelHalfW = halfW * (lastScreenScale / pop);
+        }
+      });
+    },
+    onDeactivate() {},
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Compteur FPS</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "defaultEnabled",
+      "label": "Afficher par défaut",
+      "type": "bool",
+      "default": false,
+      "hint": "Affiche automatiquement le compteur FPS dès le démarrage (toujours basculable dans Paramètres)."
+    },
+    {
+      "key": "hudSlot",
+      "label": "Position à l'écran",
+      "type": "select",
+      "default": "above-version",
+      "options": [
+        { "id": "above-version", "label": "Au-dessus du numéro de version" },
+        { "id": "top-left", "label": "Haut gauche" },
+        { "id": "top-center", "label": "Haut centre" },
+        { "id": "bottom-left", "label": "Bas gauche" },
+        { "id": "bottom-center", "label": "Bas centre" }
+      ],
+      "hint": "Emplacement HUD dans lequel le badge FPS est monté."
+    },
+    {
+      "key": "refreshIntervalMs",
+      "label": "Rafraîchissement affichage (ms)",
+      "type": "number",
+      "default": 500,
+      "min": 200,
+      "max": 2000,
+      "step": 100,
+      "hint": "Intervalle entre deux mises à jour du texte (plus élevé = encore moins de coût CPU/DOM)."
+    },
+    {
+      "key": "windowFrames",
+      "label": "Fenêtre glissante (frames)",
+      "type": "number",
+      "default": 240,
+      "min": 60,
+      "max": 600,
+      "step": 60,
+      "hint": "Nombre de frames conservées dans le tampon circulaire pour calculer le 1% bas et le pire FPS."
+    },
+    {
+      "key": "showOnePercentLow",
+      "label": "Afficher le 1% bas",
+      "type": "bool",
+      "default": true,
+      "hint": "Affiche la moyenne des 1% pires frames de la fenêtre glissante (détecte les micro-saccades)."
+    },
+    {
+      "key": "showWorst",
+      "label": "Afficher le pire FPS (min)",
+      "type": "bool",
+      "default": true,
+      "hint": "Affiche la pire frame observée sur la fenêtre glissante (cliquer sur le badge pour réinitialiser)."
+    },
+    {
+      "key": "showFrameTime",
+      "label": "Afficher le temps de frame (ms)",
+      "type": "bool",
+      "default": false,
+      "hint": "Affiche également le temps moyen par frame en millisecondes."
+    },
+    {
+      "key": "toggleLabel",
+      "label": "Libellé interrupteur",
+      "type": "text",
+      "default": "Compteur FPS (estimation & pires)",
+      "hint": "Affiché dans le menu Paramètres."
+    },
+    {
+      "key": "toggleDesc",
+      "label": "Description interrupteur",
+      "type": "text",
+      "default": "Affiche une estimation ultra-légère des FPS, du 1% bas et du pire FPS (cliquer sur le badge pour réinitialiser ; 0 impact FPS si désactivé).",
+      "hint": "Variables disponibles : {filename}, {name}"
+    },
+    {
+      "key": "toastOn",
+      "label": "Toast activation",
+      "type": "text",
+      "default": "📊 Compteur FPS activé"
+    },
+    {
+      "key": "toastOff",
+      "label": "Toast désactivation",
+      "type": "text",
+      "default": "📊 Compteur FPS masqué (0 impact)"
+    }
+  ]
+}
+</script>
+<script>
+// Extension Assemblage : compteur_fps.html
+// Compteur FPS ultra-léger : estimation courante, 1% bas (micro-saccades) et pire FPS.
+// Conçu pour un surcoût quasi nul :
+// - Tampon circulaire Float32Array pré-alloué (0 allocation par frame, 0 pression GC)
+// - Aucune écriture DOM ou Canvas par frame : mise à jour texte throtlée (500 ms par défaut)
+// - Aucun backdrop-filter / ombre dynamique, isolation CSS `contain: layout style paint`
+// - 0 hook actif lorsque l'option est désactivée dans Paramètres (0 impact FPS)
+(function () {
+  const FILENAME = "compteur_fps.html";
+  const VALID_SLOTS = {
+    "above-version": true,
+    "top-left": true,
+    "top-center": true,
+    "bottom-left": true,
+    "bottom-center": true,
+  };
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function getCustomText(ext, key, fallback) {
+    const fname = (ext && ext.filename) || FILENAME;
+    const name = (ext && ext.name) || fname;
+    const custom = (ext && ext.ui && typeof ext.ui.custom === "object" && ext.ui.custom) ? ext.ui.custom : null;
+    const raw = (custom && Object.prototype.hasOwnProperty.call(custom, key) && custom[key] !== undefined && custom[key] !== null)
+      ? String(custom[key])
+      : fallback;
+    return raw.replaceAll("{filename}", fname).replaceAll("{name}", name);
+  }
+
+  function colorForFps(fps) {
+    if (fps >= 50) return "#6be5b8";
+    if (fps >= 30) return "#ffd166";
+    return "#ff6b6b";
+  }
+
+  function tierForFps(fps) {
+    if (fps >= 50) return 2;
+    if (fps >= 30) return 1;
+    return 0;
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host, ext) {
+      const savedState = host.state.get() || {};
+      const defaultEnabled = Boolean(host.ui.getConfig("defaultEnabled", false));
+      let enabledFps = (savedState && savedState.enabledFps !== undefined)
+        ? Boolean(savedState.enabledFps)
+        : defaultEnabled;
+
+      const rawSlot = String(host.ui.getConfig("hudSlot", "above-version") || "above-version").trim();
+      const hudSlot = VALID_SLOTS[rawSlot] ? rawSlot : "above-version";
+      const refreshIntervalMs = clamp(Number(host.ui.getConfig("refreshIntervalMs", 500)) || 500, 200, 2000);
+      const windowFrames = Math.round(clamp(Number(host.ui.getConfig("windowFrames", 240)) || 240, 60, 600));
+      const showOnePercentLow = host.ui.getConfig("showOnePercentLow", true) !== false;
+      const showWorst = host.ui.getConfig("showWorst", true) !== false;
+      const showFrameTime = Boolean(host.ui.getConfig("showFrameTime", false));
+
+      const toggleLabel = getCustomText(ext, "toggleLabel", "Compteur FPS (estimation & pires)");
+      const toggleDesc = getCustomText(
+        ext,
+        "toggleDesc",
+        "Affiche une estimation ultra-légère des FPS, du 1% bas et du pire FPS (cliquer sur le badge pour réinitialiser ; 0 impact FPS si désactivé)."
+      );
+      const toastOn = getCustomText(ext, "toastOn", "📊 Compteur FPS activé");
+      const toastOff = getCustomText(ext, "toastOff", "📊 Compteur FPS masqué (0 impact)");
+
+      // Tampons pré-alloués : 0 allocation pendant la boucle de jeu
+      const ring = new Float32Array(windowFrames);
+      const maxTopK = Math.max(1, Math.ceil(windowFrames * 0.01));
+      const topK = new Float32Array(maxTopK);
+
+      let writeIdx = 0;
+      let ringCount = 0;
+      let ringSumMs = 0;
+      let lastFrameMs = 0;
+      let lastPaintMs = 0;
+      let intervalFrames = 0;
+      let intervalMs = 0;
+      let sessionWorstMs = 0;
+
+      // Dernières valeurs calculées (pour API service + éviter écritures DOM redondantes)
+      const stats = {
+        fps: 0,
+        avgFps: 0,
+        low1PctFps: 0,
+        minFps: 0,
+        sessionWorstFps: 0,
+        frameMs: 0,
+      };
+      let lastFpsTxt = "";
+      let lastFpsTier = -1;
+      let lastLowTxt = "";
+      let lastLowTier = -1;
+      let lastMinTxt = "";
+      let lastMinTier = -1;
+      let lastMsTxt = "";
+
+      // Références DOM (créées uniquement si activé)
+      let badgeEl = null;
+      let unmountHud = null;
+      let fpsValEl = null;
+      let lowValEl = null;
+      let minValEl = null;
+      let msValEl = null;
+
+      let unhookFrame = null;
+      let visListenerAttached = false;
+
+      function resetCounters() {
+        ring.fill(0);
+        writeIdx = 0;
+        ringCount = 0;
+        ringSumMs = 0;
+        lastFrameMs = 0;
+        lastPaintMs = 0;
+        intervalFrames = 0;
+        intervalMs = 0;
+        sessionWorstMs = 0;
+        stats.fps = 0;
+        stats.avgFps = 0;
+        stats.low1PctFps = 0;
+        stats.minFps = 0;
+        stats.sessionWorstFps = 0;
+        stats.frameMs = 0;
+        lastFpsTxt = "";
+        lastFpsTier = -1;
+        lastLowTxt = "";
+        lastLowTier = -1;
+        lastMinTxt = "";
+        lastMinTier = -1;
+        lastMsTxt = "";
+        if (fpsValEl) {
+          fpsValEl.textContent = "--";
+          fpsValEl.style.color = "#eefcff";
+        }
+        if (lowValEl) {
+          lowValEl.textContent = "--";
+          lowValEl.style.color = "#c9d9ee";
+        }
+        if (minValEl) {
+          minValEl.textContent = "--";
+          minValEl.style.color = "#c9d9ee";
+        }
+        if (msValEl) {
+          msValEl.textContent = "";
+        }
+      }
+
+      function onVisibilityChange() {
+        // Évite d'enregistrer un faux pic de latence au retour d'un onglet en arrière-plan
+        lastFrameMs = 0;
+      }
+
+      function buildBadge() {
+        if (badgeEl) return;
+
+        const el = document.createElement("button");
+        el.type = "button";
+        el.dataset.extFpsBadge = FILENAME;
+        el.title = "FPS courant • 1% bas • Pire frame (cliquer pour réinitialiser)";
+        el.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "gap:8px",
+          "padding:4px 9px",
+          "border-radius:8px",
+          "border:1px solid rgba(115, 250, 209, 0.35)",
+          "background:rgba(9, 15, 28, 0.82)",
+          "color:#eefcff",
+          "font:600 11.5px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+          "font-variant-numeric:tabular-nums",
+          "letter-spacing:0.01em",
+          "cursor:pointer",
+          "user-select:none",
+          "-webkit-user-select:none",
+          "contain:layout style paint",
+          "white-space:nowrap",
+          "pointer-events:auto",
+          "margin:0",
+          "outline:none",
+        ].join(";");
+
+        const fpsWrap = document.createElement("span");
+        fpsValEl = document.createElement("span");
+        fpsValEl.textContent = "--";
+        fpsValEl.style.fontWeight = "700";
+        const fpsUnit = document.createElement("span");
+        fpsUnit.textContent = " FPS";
+        fpsUnit.style.cssText = "opacity:0.72;font-size:10px;";
+        fpsWrap.appendChild(fpsValEl);
+        fpsWrap.appendChild(fpsUnit);
+        el.appendChild(fpsWrap);
+
+        if (showOnePercentLow) {
+          const sep = document.createElement("span");
+          sep.textContent = "|";
+          sep.style.opacity = "0.28";
+          el.appendChild(sep);
+
+          const lowWrap = document.createElement("span");
+          const lowLbl = document.createElement("span");
+          lowLbl.textContent = "1% ";
+          lowLbl.style.cssText = "opacity:0.65;font-size:10px;";
+          lowValEl = document.createElement("span");
+          lowValEl.textContent = "--";
+          lowWrap.appendChild(lowLbl);
+          lowWrap.appendChild(lowValEl);
+          el.appendChild(lowWrap);
+        }
+
+        if (showWorst) {
+          const sep = document.createElement("span");
+          sep.textContent = "|";
+          sep.style.opacity = "0.28";
+          el.appendChild(sep);
+
+          const minWrap = document.createElement("span");
+          const minLbl = document.createElement("span");
+          minLbl.textContent = "Pire ";
+          minLbl.style.cssText = "opacity:0.65;font-size:10px;";
+          minValEl = document.createElement("span");
+          minValEl.textContent = "--";
+          minWrap.appendChild(minLbl);
+          minWrap.appendChild(minValEl);
+          el.appendChild(minWrap);
+        }
+
+        if (showFrameTime) {
+          msValEl = document.createElement("span");
+          msValEl.style.cssText = "opacity:0.68;font-size:10px;";
+          el.appendChild(msValEl);
+        }
+
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          resetCounters();
+        });
+
+        badgeEl = el;
+        if (hudSlot === "above-version") {
+          badgeEl.style.position = "fixed";
+          badgeEl.style.left = "max(10px, env(safe-area-inset-left, 10px))";
+          badgeEl.style.bottom = "calc(max(8px, env(safe-area-inset-bottom, 8px)) + 20px)";
+          badgeEl.style.zIndex = "35";
+          document.body.appendChild(badgeEl);
+          unmountHud = () => {
+            if (badgeEl && badgeEl.parentNode) badgeEl.parentNode.removeChild(badgeEl);
+          };
+        } else if (host.ui && typeof host.ui.mountHudSlot === "function") {
+          unmountHud = host.ui.mountHudSlot(hudSlot, badgeEl);
+        } else {
+          badgeEl.style.position = "fixed";
+          badgeEl.style.top = "var(--settings-safe-top, max(66px, calc(env(safe-area-inset-top, 12px) + 54px)))";
+          badgeEl.style.left = "var(--settings-btn-left, max(12px, env(safe-area-inset-left, 12px)))";
+          badgeEl.style.zIndex = "35";
+          document.body.appendChild(badgeEl);
+          unmountHud = () => {
+            if (badgeEl && badgeEl.parentNode) badgeEl.parentNode.removeChild(badgeEl);
+          };
+        }
+      }
+
+      function destroyBadge() {
+        if (unmountHud) {
+          unmountHud();
+          unmountHud = null;
+        }
+        badgeEl = null;
+        fpsValEl = null;
+        lowValEl = null;
+        minValEl = null;
+        msValEl = null;
+      }
+
+      // Calcul des métriques uniquement au rythme de refreshIntervalMs (ex. 2x/sec)
+      function updateDisplay() {
+        if (intervalFrames <= 0 || intervalMs <= 0 || ringCount <= 0) return;
+
+        const curFps = Math.round((intervalFrames * 1000) / intervalMs);
+        const avgFrameMs = ringSumMs / ringCount;
+        const avgFps = avgFrameMs > 0 ? Math.round(1000 / avgFrameMs) : curFps;
+
+        // Top-K des frames les plus longues sur la fenêtre glissante (O(N), 0 allocation)
+        const k = Math.max(1, Math.min(maxTopK, Math.ceil(ringCount * 0.01)));
+        for (let i = 0; i < k; i++) topK[i] = 0;
+
+        const lastK = k - 1;
+        for (let i = 0; i < ringCount; i++) {
+          const v = ring[i];
+          if (v > topK[lastK]) {
+            let j = lastK;
+            while (j > 0 && v > topK[j - 1]) {
+              topK[j] = topK[j - 1];
+              j--;
+            }
+            topK[j] = v;
+          }
+        }
+
+        let topSum = 0;
+        for (let i = 0; i < k; i++) topSum += topK[i];
+        const low1PctMs = topSum / k;
+        const worstWindowMs = topK[0];
+
+        const low1PctFps = low1PctMs > 0 ? Math.round(1000 / low1PctMs) : curFps;
+        const minFps = worstWindowMs > 0 ? Math.round(1000 / worstWindowMs) : curFps;
+        const sessionWorstFps = sessionWorstMs > 0 ? Math.round(1000 / sessionWorstMs) : minFps;
+
+        stats.fps = curFps;
+        stats.avgFps = avgFps;
+        stats.low1PctFps = low1PctFps;
+        stats.minFps = minFps;
+        stats.sessionWorstFps = sessionWorstFps;
+        stats.frameMs = avgFrameMs;
+
+        intervalFrames = 0;
+        intervalMs = 0;
+
+        // Mise à jour DOM minimale (seulement si la valeur affichée change)
+        if (fpsValEl) {
+          const txt = String(curFps);
+          if (txt !== lastFpsTxt) {
+            fpsValEl.textContent = txt;
+            lastFpsTxt = txt;
+          }
+          const tier = tierForFps(curFps);
+          if (tier !== lastFpsTier) {
+            fpsValEl.style.color = colorForFps(curFps);
+            lastFpsTier = tier;
+          }
+        }
+
+        if (lowValEl) {
+          const txt = String(low1PctFps);
+          if (txt !== lastLowTxt) {
+            lowValEl.textContent = txt;
+            lastLowTxt = txt;
+          }
+          const tier = tierForFps(low1PctFps);
+          if (tier !== lastLowTier) {
+            lowValEl.style.color = colorForFps(low1PctFps);
+            lastLowTier = tier;
+          }
+        }
+
+        if (minValEl) {
+          const txt = String(minFps);
+          if (txt !== lastMinTxt) {
+            minValEl.textContent = txt;
+            lastMinTxt = txt;
+          }
+          const tier = tierForFps(minFps);
+          if (tier !== lastMinTier) {
+            minValEl.style.color = colorForFps(minFps);
+            lastMinTier = tier;
+          }
+        }
+
+        if (msValEl) {
+          const txt = `(${avgFrameMs.toFixed(1)}ms)`;
+          if (txt !== lastMsTxt) {
+            msValEl.textContent = txt;
+            lastMsTxt = txt;
+          }
+        }
+      }
+
+      // Chemin chaud par frame : ~6 opérations arithmétiques, 0 allocation, 0 DOM, 0 Canvas
+      function onFrame() {
+        const now = performance.now();
+        if (lastFrameMs === 0) {
+          lastFrameMs = now;
+          lastPaintMs = now;
+          return;
+        }
+        const dtMs = now - lastFrameMs;
+        lastFrameMs = now;
+
+        // Ignore les sauts de pause / changement d'onglet (> 1000 ms)
+        if (dtMs <= 0.1 || dtMs > 1000) {
+          return;
+        }
+
+        const prev = ring[writeIdx];
+        ring[writeIdx] = dtMs;
+        ringSumMs += dtMs - prev;
+        writeIdx++;
+        if (writeIdx >= windowFrames) writeIdx = 0;
+        if (ringCount < windowFrames) ringCount++;
+
+        intervalFrames++;
+        intervalMs += dtMs;
+        if (dtMs > sessionWorstMs) sessionWorstMs = dtMs;
+
+        if (now - lastPaintMs >= refreshIntervalMs) {
+          lastPaintMs = now;
+          updateDisplay();
+        }
+      }
+
+      function attach() {
+        resetCounters();
+        buildBadge();
+        if (!visListenerAttached) {
+          document.addEventListener("visibilitychange", onVisibilityChange);
+          visListenerAttached = true;
+        }
+        if (!unhookFrame) {
+          unhookFrame = host.hooks.after("drawHudAfter", onFrame);
+        }
+      }
+
+      function detach() {
+        if (unhookFrame) {
+          unhookFrame();
+          unhookFrame = null;
+        }
+        if (visListenerAttached) {
+          document.removeEventListener("visibilitychange", onVisibilityChange);
+          visListenerAttached = false;
+        }
+        destroyBadge();
+      }
+
+      // Enregistre un service Host v2 optionnel pour les autres extensions / outils de debug
+      let settingInput = null;
+      if (host.services && typeof host.services.provide === "function") {
+        host.services.provide("fps", {
+          isActive: () => enabledFps,
+          setActive(val) {
+            const next = Boolean(val);
+            if (next === enabledFps) return;
+            enabledFps = next;
+            host.state.set({ enabledFps }, true);
+            if (settingInput) settingInput.checked = enabledFps;
+            if (enabledFps) attach();
+            else detach();
+          },
+          reset: resetCounters,
+          getStats: () => Object.assign({ active: enabledFps }, stats),
+        });
+      }
+
+      host.registerCleanup(detach);
+
+      if (enabledFps) {
+        attach();
+      }
+
+      settingInput = host.ui.addSettingToggle({
+        id: "compteur_fps",
+        label: toggleLabel,
+        desc: toggleDesc,
+        checked: enabledFps,
+        onChange(checked) {
+          enabledFps = Boolean(checked);
+          host.state.set({ enabledFps }, true);
+          if (enabledFps) {
+            attach();
+          } else {
+            detach();
+          }
+          const msg = enabledFps ? toastOn : toastOff;
+          if (msg.trim()) host.ui.showToast(msg);
+        },
+      });
+    },
+
+    onDeactivate() {
+      // Hooks, écouteurs, badge DOM et service sont nettoyés via registerCleanup(detach)
+    },
+  };
+})();
+</script>
+</body>
+</html>

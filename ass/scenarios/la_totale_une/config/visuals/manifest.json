@@ -1,0 +1,107 @@
+{
+	"packs": [
+		{
+			"file": "packs/plaine_astrale.json",
+			"id": "plaine_astrale",
+			"name": "🌿 Plaines Astrales",
+			"preload": false,
+			"symbolIds": [
+				"plante_ondule",
+				"cristal_pulse"
+			],
+			"visualIds": [
+				"plante_tentacule"
+			]
+		},
+		{
+			"file": "packs/la_totale_une.json",
+			"id": "la_totale_une",
+			"name": "🌟 La totale une",
+			"preload": false,
+			"symbolIds": [
+				"luciole_astrale_anime",
+				"spore_rodeur_anime",
+				"coeur_stellaire_pulse",
+				"savant_dino_anime",
+				"eclaireur_fongique_anime",
+				"technicien_ionique_anime",
+				"portail_minigd_pulse"
+			],
+			"visualIds": [
+				"luciole_astrale_visuel",
+				"spore_rodeur_visuel",
+				"telescope_dino_visuel",
+				"savant_dino_visuel",
+				"eclaireur_fongique_visuel",
+				"technicien_ionique_visuel",
+				"portail_minigd_visuel"
+			]
+		},
+		{
+			"file": "packs/pacte_puyos_dinos.json",
+			"id": "pacte_puyos_dinos",
+			"name": "☄️ Le Pacte des Puyos & des Dinos",
+			"preload": false,
+			"symbolIds": [
+				"bouclier_dino_balise",
+				"conseil_puyos_trone",
+				"relique_puyo_flotte"
+			],
+			"visualIds": [
+				"asteroide_menace",
+				"conseil_puyos_visuel",
+				"dino_emissaire_visuel",
+				"piece_hyper_coeur_brise",
+				"observatoire_dino_visuel"
+			]
+		},
+		{
+			"file": "packs/crash_polypodes.json",
+			"id": "crash_polypodes",
+			"name": "📡 Crash & Radio des Polypodes",
+			"preload": false,
+			"symbolIds": [
+				"emissaire_polypode_anime"
+			],
+			"visualIds": [
+				"radio_spatiale_visuel",
+				"emissaire_polypode_visuel"
+			]
+		},
+		{
+			"file": "packs/habillage_map.json",
+			"id": "habillage_map",
+			"name": "🗺️ Habillage de Map",
+			"preload": false,
+			"symbolIds": [],
+			"visualIds": [
+				"habillage_bosquet_biolum",
+				"habillage_esplanade_avant_poste",
+				"habillage_sanctuaire_cristal"
+			]
+		},
+		{
+			"file": "packs/jclcn.json",
+			"id": "jclcn",
+			"name": "🥋 JCLCN — Jean-Claude Lee Chan Norris",
+			"preload": false,
+			"symbolIds": [
+				"jclcn_tete",
+				"jclcn_idle",
+				"jclcn_run",
+				"jclcn_roundhouse_kick",
+				"jclcn_grand_ecart_kick",
+				"jclcn_rafale_poings",
+				"jclcn_nunchaku_furie",
+				"jclcn_uppercut_dragon",
+				"jclcn_balayage_tourbillon",
+				"jclcn_coup_de_tete_barbu"
+			],
+			"visualIds": [
+				"jclcn_skin",
+				"jclcn_medaillon_ancre"
+			]
+		}
+	],
+	"version": 1
+}

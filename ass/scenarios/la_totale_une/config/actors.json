@@ -1,0 +1,2114 @@
+{
+	"actors": [
+		{
+			"aggroRadius": 280.0,
+			"animationId": "",
+			"attackPower": 12.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "marais",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"marais"
+			],
+			"description": "Créature amphibie des marais qui patrouille et poursuit l'alien à vue. Personnalisable par biome (PV, teinte, vitesse, densité).",
+			"faction": "hostile",
+			"hp": 60,
+			"icon": "🐙",
+			"id": "poulpe_marcheur",
+			"lootChance": 0.6,
+			"lootElementId": "#ressource",
+			"minSeparation": 56.0,
+			"name": "Poulpe Marcheur",
+			"radius": 24.0,
+			"scale": 1.0,
+			"script": "poulpe_marcheur.js",
+			"speed": 95.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"hostile",
+				"marais"
+			],
+			"tint": "#9be564",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 320.0,
+			"animationId": "plante_ondule",
+			"attackPower": 8.0,
+			"attackRate": 1.0,
+			"behavior": "turret",
+			"biomeSpawns": [
+				{
+					"biome": "marais",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"marais"
+			],
+			"description": "Tourelle organique qui guette les intrus et crache des projectiles à distance.",
+			"faction": "hostile",
+			"hp": 45,
+			"icon": "🌿",
+			"id": "plante_tentacule",
+			"lootChance": 0.5,
+			"lootElementId": "#flore",
+			"minSeparation": 64.0,
+			"name": "Plante Tentacule",
+			"radius": 22.0,
+			"scale": 1.0,
+			"script": "plante_tentacule.js",
+			"speed": 0.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"hostile",
+				"flore"
+			],
+			"tint": "#5ce68a",
+			"visualId": "plante_tentacule"
+		},
+		{
+			"aggroRadius": 200.0,
+			"animationId": "",
+			"attackPower": 5.0,
+			"attackRate": 1.2,
+			"behavior": "swarm",
+			"biomeSpawns": [
+				{
+					"biome": "marais",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"marais"
+			],
+			"description": "Petites créatures gélatineuses rebondissantes qui se déplacent en essaim.",
+			"faction": "neutral",
+			"hp": 30,
+			"icon": "🫧",
+			"id": "troupe_puyos",
+			"lootChance": 0.35,
+			"lootElementId": "",
+			"minSeparation": 40.0,
+			"name": "Troupe de Puyos",
+			"radius": 16.0,
+			"scale": 0.85,
+			"script": "troupe_puyos.js",
+			"speed": 115.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre"
+			],
+			"tint": "#6be5ff",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 170.0,
+			"animationId": "luciole_astrale_anime",
+			"attackPower": 0.0,
+			"attackRate": 1.0,
+			"behavior": "flee",
+			"biomeSpawns": [
+				{
+					"biome": "plaine_astrale",
+					"density": 0.8,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"plaine_astrale"
+			],
+			"description": "Faune bioluminescente paisible qui erre dans les plaines astrales et fuit si on s'approche trop vite.",
+			"faction": "ambient",
+			"hp": 20,
+			"icon": "✨",
+			"id": "luciole_astrale",
+			"lootChance": 0.25,
+			"lootElementId": "#cristal",
+			"minSeparation": 48.0,
+			"name": "Luciole Astrale",
+			"radius": 12.0,
+			"scale": 0.75,
+			"script": "",
+			"speed": 130.0,
+			"tags": [
+				"acteur",
+				"faune",
+				"ambiance"
+			],
+			"tint": "#38e0d1",
+			"visualId": "luciole_astrale_visuel"
+		},
+		{
+			"aggroRadius": 340.0,
+			"animationId": "",
+			"attackPower": 9.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "cratere_helldive",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"cratere_helldive"
+			],
+			"description": "Patrouille et déclenche des renforts si non éliminé rapidement.",
+			"faction": "hostile",
+			"hp": 36,
+			"icon": "🪲",
+			"id": "hd_eclaireur",
+			"lootChance": 0.45,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Éclaireur Patrouilleur",
+			"radius": 16.0,
+			"scale": 1.0,
+			"script": "helldive_monstres.js",
+			"speed": 118.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"hostile",
+				"helldive"
+			],
+			"tint": "#ff8c42",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 380.0,
+			"animationId": "",
+			"attackPower": 16.0,
+			"attackRate": 1.2,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "cratere_helldive",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"cratere_helldive"
+			],
+			"description": "Prédateur furtif semi-invisible qui attaque par les flancs.",
+			"faction": "hostile",
+			"hp": 52,
+			"icon": "🦂",
+			"id": "hd_traqueur",
+			"lootChance": 0.45,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Traqueur Caméléon",
+			"radius": 18.0,
+			"scale": 1.0,
+			"script": "helldive_monstres.js",
+			"speed": 165.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"hostile",
+				"helldive"
+			],
+			"tint": "#c77dff",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 390.0,
+			"animationId": "",
+			"attackPower": 14.0,
+			"attackRate": 0.8,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "cratere_helldive",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"cratere_helldive"
+			],
+			"description": "Crache de l acide volcanique laissant des flaques brûlantes.",
+			"faction": "hostile",
+			"hp": 62,
+			"icon": "🦎",
+			"id": "hd_cracheur",
+			"lootChance": 0.45,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Cracheur de Magma",
+			"radius": 20.0,
+			"scale": 1.0,
+			"script": "helldive_monstres.js",
+			"speed": 86.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"hostile",
+				"helldive"
+			],
+			"tint": "#aacc00",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 420.0,
+			"animationId": "",
+			"attackPower": 26.0,
+			"attackRate": 0.6,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "cratere_helldive",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"cratere_helldive"
+			],
+			"description": "Carapace frontale blindée; charge en ligne droite après télégraphe.",
+			"faction": "hostile",
+			"hp": 145,
+			"icon": "🦏",
+			"id": "hd_chargeur",
+			"lootChance": 0.45,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Chargeur Blindé",
+			"radius": 28.0,
+			"scale": 1.0,
+			"script": "helldive_monstres.js",
+			"speed": 82.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"hostile",
+				"helldive"
+			],
+			"tint": "#8d99ae",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 360.0,
+			"animationId": "",
+			"attackPower": 6.0,
+			"attackRate": 1.6,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "cratere_helldive",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"cratere_helldive"
+			],
+			"description": "Petites créatures rapides qui attaquent en nuée agressive.",
+			"faction": "hostile",
+			"hp": 22,
+			"icon": "🐜",
+			"id": "hd_scarabee",
+			"lootChance": 0.45,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Essaim Cendreux",
+			"radius": 12.0,
+			"scale": 1.0,
+			"script": "helldive_monstres.js",
+			"speed": 158.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"hostile",
+				"helldive"
+			],
+			"tint": "#ff595e",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 520.0,
+			"animationId": "",
+			"attackPower": 24.0,
+			"attackRate": 0.5,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "cratere_helldive",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"cratere_helldive"
+			],
+			"description": "Tire des obus paraboliques de magma à longue portée.",
+			"faction": "hostile",
+			"hp": 95,
+			"icon": "🌋",
+			"id": "hd_mortier",
+			"lootChance": 0.45,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Artilleur Pyro-Mortier",
+			"radius": 24.0,
+			"scale": 1.0,
+			"script": "helldive_monstres.js",
+			"speed": 58.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"hostile",
+				"helldive"
+			],
+			"tint": "#ff6b35",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 430.0,
+			"animationId": "",
+			"attackPower": 11.0,
+			"attackRate": 0.9,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "cratere_helldive",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"cratere_helldive"
+			],
+			"description": "Drone automate armé d un viseur laser et de rafales plasma.",
+			"faction": "hostile",
+			"hp": 68,
+			"icon": "🤖",
+			"id": "hd_sentinelle",
+			"lootChance": 0.45,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Drone Sentinelle",
+			"radius": 18.0,
+			"scale": 1.0,
+			"script": "helldive_monstres.js",
+			"speed": 104.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"hostile",
+				"helldive"
+			],
+			"tint": "#ef233c",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 500.0,
+			"animationId": "",
+			"attackPower": 32.0,
+			"attackRate": 0.6,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "cratere_helldive",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"cratere_helldive"
+			],
+			"description": "Monstre élite massif avec blindage lourd et onde de choc sismique.",
+			"faction": "hostile",
+			"hp": 340,
+			"icon": "👹",
+			"id": "hd_titan",
+			"lootChance": 0.45,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Colossus de Caldeira",
+			"radius": 38.0,
+			"scale": 1.0,
+			"script": "helldive_monstres.js",
+			"speed": 66.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"hostile",
+				"helldive"
+			],
+			"tint": "#d90429",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 22.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "T-Rex chef cuistot avec mini-barbecue intégré dans le bidou.",
+			"faction": "neutral",
+			"hp": 112,
+			"icon": "🦖",
+			"id": "dp_grillorex",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Grillorex",
+			"radius": 22.0,
+			"scale": 1.05,
+			"script": "dinopok_dinos.js",
+			"speed": 122.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#e63946",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 19.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Diplodocus gonflable à bouée canard et long cou lance-incendie.",
+			"faction": "neutral",
+			"hp": 130,
+			"icon": "🦕",
+			"id": "dp_splashodocus",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Splashodocus",
+			"radius": 23.0,
+			"scale": 1.1,
+			"script": "dinopok_dinos.js",
+			"speed": 108.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#0096c7",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 21.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Vélociraptor hyper-vitaminé à crête brocoli et baskets rétro.",
+			"faction": "neutral",
+			"hp": 104,
+			"icon": "🥦",
+			"id": "dp_brocoraptor",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Brocoraptor",
+			"radius": 20.0,
+			"scale": 1.0,
+			"script": "dinopok_dinos.js",
+			"speed": 148.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#2d936c",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 20.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Stégosaure funky dont les plaques dorsales sont des boules à facettes.",
+			"faction": "neutral",
+			"hp": 122,
+			"icon": "🪩",
+			"id": "dp_discostego",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Discostégo",
+			"radius": 23.0,
+			"scale": 1.05,
+			"script": "dinopok_dinos.js",
+			"speed": 106.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#7209b7",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 21.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Tricératops connecté avec 3 antennes Wi-Fi et visière pixelisée.",
+			"faction": "neutral",
+			"hp": 126,
+			"icon": "📡",
+			"id": "dp_triceraweb",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Tricérabug",
+			"radius": 23.0,
+			"scale": 1.05,
+			"script": "dinopok_dinos.js",
+			"speed": 112.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#3a86ff",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 20.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Ankylosaure ultra-moelleux équipé d'une massue pouf en velours doré.",
+			"faction": "neutral",
+			"hp": 152,
+			"icon": "🛋️",
+			"id": "dp_ankylopuff",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Ankylopuff",
+			"radius": 25.0,
+			"scale": 1.1,
+			"script": "dinopok_dinos.js",
+			"speed": 88.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#bc6c25",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 23.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Ptérodactyle survitaminé qui survole les gouffres sans lâcher son café.",
+			"faction": "neutral",
+			"hp": 98,
+			"icon": "☕",
+			"id": "dp_ptero_espresso",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Ptérospresso",
+			"radius": 20.0,
+			"scale": 1.0,
+			"script": "dinopok_dinos.js",
+			"speed": 158.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#d94e34",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 23.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Spinosaure chill dont la voile dorsale est une planche de surf néon.",
+			"faction": "neutral",
+			"hp": 118,
+			"icon": "🏄",
+			"id": "dp_spinosurf",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Spinosurf",
+			"radius": 22.0,
+			"scale": 1.05,
+			"script": "dinopok_dinos.js",
+			"speed": 124.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#0077b6",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 18.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Parasaurolophus estival à crête-parasol rayée et trompette fleurie.",
+			"faction": "neutral",
+			"hp": 120,
+			"icon": "⛱️",
+			"id": "dp_parasolophus",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Parasolophus",
+			"radius": 21.0,
+			"scale": 1.0,
+			"script": "dinopok_dinos.js",
+			"speed": 118.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#52b788",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 24.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Pachycéphalosaure chef de chantier à casque jaune et gyrophare.",
+			"faction": "neutral",
+			"hp": 124,
+			"icon": "⛑️",
+			"id": "dp_pachycasque",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Pachycask",
+			"radius": 21.0,
+			"scale": 1.05,
+			"script": "dinopok_dinos.js",
+			"speed": 120.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#b5651d",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 19.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Brachiosaure en porcelaine fleurie servant un thé vert brûlant.",
+			"faction": "neutral",
+			"hp": 138,
+			"icon": "🫖",
+			"id": "dp_brachiothe",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Brachiothé",
+			"radius": 24.0,
+			"scale": 1.1,
+			"script": "dinopok_dinos.js",
+			"speed": 96.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#99d98c",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 24.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Minuscule Compsognathus ninja adepte des illusions et shurikens.",
+			"faction": "neutral",
+			"hp": 94,
+			"icon": "🥷",
+			"id": "dp_compy_ninja",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Compyninja",
+			"radius": 18.0,
+			"scale": 0.95,
+			"script": "dinopok_dinos.js",
+			"speed": 162.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#5a189a",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 20.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Plésiosaure-jukebox rétro crachant des basses aquatiques et vinyles.",
+			"faction": "neutral",
+			"hp": 124,
+			"icon": "📻",
+			"id": "dp_plesio_jukebox",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Plésiojuke",
+			"radius": 22.0,
+			"scale": 1.05,
+			"script": "dinopok_dinos.js",
+			"speed": 112.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#00b4d8",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 25.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Carnotaure irascible aux cornes piments Habanero incandescentes.",
+			"faction": "neutral",
+			"hp": 116,
+			"icon": "🌶️",
+			"id": "dp_carno_piment",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Carnopiment",
+			"radius": 22.0,
+			"scale": 1.05,
+			"script": "dinopok_dinos.js",
+			"speed": 130.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#c1121f",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 23.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Thérizinosaure visagiste dont les griffes géantes sont des ciseaux.",
+			"faction": "neutral",
+			"hp": 112,
+			"icon": "✂️",
+			"id": "dp_therizicoiff",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Thérizicoiff",
+			"radius": 21.0,
+			"scale": 1.05,
+			"script": "dinopok_dinos.js",
+			"speed": 128.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#9d4edd",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 21.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Dimétrodon écolo équipé d'une voile dorsale en panneau photovoltaïque.",
+			"faction": "neutral",
+			"hp": 120,
+			"icon": "🔆",
+			"id": "dp_dimetro_solaire",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Dimétrovolt",
+			"radius": 22.0,
+			"scale": 1.05,
+			"script": "dinopok_dinos.js",
+			"speed": 114.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#1d3557",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 21.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Iguanodon pizzaiolo faisant tourner une calzone sur ses pouces pointus.",
+			"faction": "neutral",
+			"hp": 118,
+			"icon": "🍕",
+			"id": "dp_iguanopizza",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Iguanopizz",
+			"radius": 21.0,
+			"scale": 1.0,
+			"script": "dinopok_dinos.js",
+			"speed": 120.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#e76f51",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 22.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Mosasaure terrestre glissant partout sur un tapis de mousse irisée.",
+			"faction": "neutral",
+			"hp": 120,
+			"icon": "🫧",
+			"id": "dp_mosasavon",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Mosasavon",
+			"radius": 22.0,
+			"scale": 1.05,
+			"script": "dinopok_dinos.js",
+			"speed": 132.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#48cae4",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 22.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Archéoptéryx à plumes fluo et gros casque audio qui survole les gouffres.",
+			"faction": "neutral",
+			"hp": 102,
+			"icon": "🎧",
+			"id": "dp_archeo_dj",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Archéo-DJ",
+			"radius": 20.0,
+			"scale": 1.0,
+			"script": "dinopok_dinos.js",
+			"speed": 152.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#7b2cbf",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 26.0,
+			"attackRate": 1.0,
+			"behavior": "chase",
+			"biomeSpawns": [
+				{
+					"biome": "jurassik_decale",
+					"density": 1.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jurassik_decale"
+			],
+			"description": "Giganotosaure géode rare recouvert de pointes d'améthyste et quartz d'or.",
+			"faction": "neutral",
+			"hp": 165,
+			"icon": "💎",
+			"id": "dp_giganoto_cristal",
+			"lootChance": 0.4,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Giganocristal",
+			"radius": 26.0,
+			"scale": 1.15,
+			"script": "dinopok_dinos.js",
+			"speed": 112.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"dinopok"
+			],
+			"tint": "#5e548e",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 220.0,
+			"animationId": "",
+			"attackPower": 14.0,
+			"attackRate": 1.0,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Allemagne — Mineur souterrain espiègle à lanterne qui creuse les veines d'or et de fer à toute allure.",
+			"faction": "neutral",
+			"hp": 85,
+			"icon": "⛏️",
+			"id": "df_etre_kobold",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Kobold",
+			"radius": 18.0,
+			"scale": 0.95,
+			"script": "donjon_folklore_etres.js",
+			"speed": 128.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#f59e0b",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 200.0,
+			"animationId": "",
+			"attackPower": 12.0,
+			"attackRate": 1.0,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Bretagne / Celte — Bâtisseuse nocturne des mégalithes qui taille les blocs de pierre et façonne les planches souterraines.",
+			"faction": "neutral",
+			"hp": 90,
+			"icon": "🪨",
+			"id": "df_etre_korrigane",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Korrigane",
+			"radius": 18.0,
+			"scale": 0.95,
+			"script": "donjon_folklore_etres.js",
+			"speed": 116.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#a78bfa",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 230.0,
+			"animationId": "",
+			"attackPower": 18.0,
+			"attackRate": 1.1,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Japon — Renard mystique à queues multiples entouré de feux follets, érudite de l'encre runique et des grimoires.",
+			"faction": "neutral",
+			"hp": 95,
+			"icon": "🦊",
+			"id": "df_etre_kitsune",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 46.0,
+			"name": "Kitsune",
+			"radius": 19.0,
+			"scale": 1.0,
+			"script": "donjon_folklore_etres.js",
+			"speed": 134.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#fb923c",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 180.0,
+			"animationId": "",
+			"attackPower": 8.0,
+			"attackRate": 1.0,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Japon — Esprit sylvestre luminescent qui veille sur les racines profondes et nourrit les cultures de champignons.",
+			"faction": "neutral",
+			"hp": 70,
+			"icon": "🌱",
+			"id": "df_etre_kodama",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 40.0,
+			"name": "Kodama",
+			"radius": 16.0,
+			"scale": 0.9,
+			"script": "donjon_folklore_etres.js",
+			"speed": 112.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#86efac",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 220.0,
+			"animationId": "",
+			"attackPower": 14.0,
+			"attackRate": 1.2,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Ghana / Ashanti — Tisseur rusé des légendes qui transporte deux fois plus de ressources à travers les galeries.",
+			"faction": "neutral",
+			"hp": 88,
+			"icon": "🕷️",
+			"id": "df_etre_anansi",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 46.0,
+			"name": "Anansi",
+			"radius": 19.0,
+			"scale": 1.0,
+			"script": "donjon_folklore_etres.js",
+			"speed": 146.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#facc15",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 250.0,
+			"animationId": "",
+			"attackPower": 24.0,
+			"attackRate": 1.1,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Monde arabe — Génie de feu sans fumée qui attise la fonderie pour forger lingots et armes runiques.",
+			"faction": "neutral",
+			"hp": 125,
+			"icon": "🧞",
+			"id": "df_etre_djinn",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Djinn",
+			"radius": 21.0,
+			"scale": 1.05,
+			"script": "donjon_folklore_etres.js",
+			"speed": 132.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#38bdf8",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 190.0,
+			"animationId": "",
+			"attackPower": 11.0,
+			"attackRate": 1.0,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Folklore slave — Esprit barbu protecteur du foyer qui aménage les couchettes de l'antre et maintient la paix.",
+			"faction": "neutral",
+			"hp": 96,
+			"icon": "🏠",
+			"id": "df_etre_domovoi",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Domovoï",
+			"radius": 18.0,
+			"scale": 0.95,
+			"script": "donjon_folklore_etres.js",
+			"speed": 114.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#d97706",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 240.0,
+			"animationId": "",
+			"attackPower": 22.0,
+			"attackRate": 0.9,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Folklore slave — Gardien cornu des forêts souterraines, récolteur de racines et protecteur du bois.",
+			"faction": "neutral",
+			"hp": 135,
+			"icon": "🦌",
+			"id": "df_etre_leshy",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 50.0,
+			"name": "Leshy",
+			"radius": 22.0,
+			"scale": 1.1,
+			"script": "donjon_folklore_etres.js",
+			"speed": 118.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#4ade80",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 15.0,
+			"attackRate": 1.0,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Norvège / Nordique — Fée des montagnes à queue de renard qui distille les essences thermales et apaise le donjon.",
+			"faction": "neutral",
+			"hp": 100,
+			"icon": "🌿",
+			"id": "df_etre_huldra",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 46.0,
+			"name": "Huldra",
+			"radius": 19.0,
+			"scale": 1.0,
+			"script": "donjon_folklore_etres.js",
+			"speed": 124.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#34d399",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 200.0,
+			"animationId": "",
+			"attackPower": 13.0,
+			"attackRate": 1.1,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Scandinavie — Lutin au bonnet rouge infatigable qui assemble rouages, pièges et automates dans l'atelier.",
+			"faction": "neutral",
+			"hp": 92,
+			"icon": "🎅",
+			"id": "df_etre_nisse",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Nisse",
+			"radius": 18.0,
+			"scale": 0.95,
+			"script": "donjon_folklore_etres.js",
+			"speed": 130.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#ef4444",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 210.0,
+			"animationId": "",
+			"attackPower": 14.0,
+			"attackRate": 1.1,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Irlande — Cordonnier malicieux et gardien d'or qui frappe les pièces et empile les coffres royaux.",
+			"faction": "neutral",
+			"hp": 90,
+			"icon": "🍀",
+			"id": "df_etre_leprechaun",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 44.0,
+			"name": "Leprechaun",
+			"radius": 18.0,
+			"scale": 0.95,
+			"script": "donjon_folklore_etres.js",
+			"speed": 136.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#22c55e",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 250.0,
+			"animationId": "",
+			"attackPower": 23.0,
+			"attackRate": 1.1,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Mésoamérique — Serpent à plumes émeraude et or, maître alchimiste des cristaux et élixirs mystiques.",
+			"faction": "neutral",
+			"hp": 140,
+			"icon": "🪶",
+			"id": "df_etre_quetzal",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 50.0,
+			"name": "Quetzalcoatl",
+			"radius": 22.0,
+			"scale": 1.1,
+			"script": "donjon_folklore_etres.js",
+			"speed": 134.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#10b981",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 240.0,
+			"animationId": "",
+			"attackPower": 22.0,
+			"attackRate": 1.0,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Chine — Chimère bienveillante dorée à crinière de jade, gardienne du sanctuaire et des cœurs arcaniques.",
+			"faction": "neutral",
+			"hp": 145,
+			"icon": "🐉",
+			"id": "df_etre_qilin",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 50.0,
+			"name": "Qilin",
+			"radius": 22.0,
+			"scale": 1.1,
+			"script": "donjon_folklore_etres.js",
+			"speed": 126.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#eab308",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 230.0,
+			"animationId": "",
+			"attackPower": 21.0,
+			"attackRate": 1.0,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Corée — Esprit farceur à massue magique qui anime la taverne et prépare les banquets légendaires.",
+			"faction": "neutral",
+			"hp": 118,
+			"icon": "👹",
+			"id": "df_etre_dokkaebi",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Dokkaebi",
+			"radius": 20.0,
+			"scale": 1.0,
+			"script": "donjon_folklore_etres.js",
+			"speed": 122.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#f43f5e",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 240.0,
+			"animationId": "",
+			"attackPower": 20.0,
+			"attackRate": 1.1,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Inde / Asie du Sud-Est — Serpent couronné des nappes souterraines, purificateur des eaux et thermes.",
+			"faction": "neutral",
+			"hp": 128,
+			"icon": "🐍",
+			"id": "df_etre_naga",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 48.0,
+			"name": "Naga",
+			"radius": 21.0,
+			"scale": 1.05,
+			"script": "donjon_folklore_etres.js",
+			"speed": 128.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#06b6d4",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 250.0,
+			"animationId": "",
+			"attackPower": 20.0,
+			"attackRate": 1.1,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Perse / Iran — Oiseau mythique irisé aux plumes millénaires, archiviste de la bibliothèque runique.",
+			"faction": "neutral",
+			"hp": 130,
+			"icon": "🦚",
+			"id": "df_etre_simurgh",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 50.0,
+			"name": "Simurgh",
+			"radius": 22.0,
+			"scale": 1.1,
+			"script": "donjon_folklore_etres.js",
+			"speed": 140.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#c084fc",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 250.0,
+			"animationId": "",
+			"attackPower": 26.0,
+			"attackRate": 0.9,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Maori / Nouvelle-Zélande — Dragon aquatique gardien des cavernes, champion redoutable de la caserne.",
+			"faction": "neutral",
+			"hp": 155,
+			"icon": "🐲",
+			"id": "df_etre_taniwha",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 52.0,
+			"name": "Taniwha",
+			"radius": 23.0,
+			"scale": 1.1,
+			"script": "donjon_folklore_etres.js",
+			"speed": 118.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#14b8a6",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 200.0,
+			"animationId": "",
+			"attackPower": 13.0,
+			"attackRate": 1.1,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Nahua / Mexique — Petit esprit chapeau-champignon des grottes qui repère les filons et creuse à vive allure.",
+			"faction": "neutral",
+			"hp": 80,
+			"icon": "🍄",
+			"id": "df_etre_chaneque",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 42.0,
+			"name": "Chaneque",
+			"radius": 17.0,
+			"scale": 0.9,
+			"script": "donjon_folklore_etres.js",
+			"speed": 138.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#a3e635",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 190.0,
+			"animationId": "",
+			"attackPower": 12.0,
+			"attackRate": 1.0,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Andes / Bolivie-Pérou — Esprit jovial de l'abondance chargé de vivres et trésors qui accélère toute la logistique.",
+			"faction": "neutral",
+			"hp": 110,
+			"icon": "🎒",
+			"id": "df_etre_ekeko",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 46.0,
+			"name": "Ekeko",
+			"radius": 20.0,
+			"scale": 1.0,
+			"script": "donjon_folklore_etres.js",
+			"speed": 120.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#fb7185",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 240.0,
+			"animationId": "",
+			"attackPower": 28.0,
+			"attackRate": 0.9,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "donjon_folklore",
+					"density": 0.0,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"donjon_folklore"
+			],
+			"description": "Aborigène / Australie — Gardien massif des bassins sombres qui protège le donjon et forge la couronne du gardien.",
+			"faction": "neutral",
+			"hp": 165,
+			"icon": "🐊",
+			"id": "df_etre_bunyip",
+			"lootChance": 0.35,
+			"lootElementId": "#ressource",
+			"minSeparation": 54.0,
+			"name": "Bunyip",
+			"radius": 24.0,
+			"scale": 1.1,
+			"script": "donjon_folklore_etres.js",
+			"speed": 106.0,
+			"tags": [
+				"acteur",
+				"créature",
+				"neutre",
+				"donjon_folklore"
+			],
+			"tint": "#818cf8",
+			"visualId": ""
+		},
+		{
+			"aggroRadius": 220.0,
+			"animationId": "spore_rodeur_anime",
+			"attackPower": 8.0,
+			"attackRate": 1.1,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "jungle_fongique",
+					"density": 0.9,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jungle_fongique"
+			],
+			"description": "Créature fongique territoriale qui patrouille sous les grands chapeaux lumineux.",
+			"faction": "hostile",
+			"hp": 28,
+			"icon": "🍄",
+			"id": "spore_rodeur",
+			"lootChance": 0.65,
+			"lootElementId": "mycelium_luisant",
+			"minSeparation": 54.0,
+			"name": "Rôdeur Fongique",
+			"radius": 18.0,
+			"scale": 1.0,
+			"script": "",
+			"speed": 95.0,
+			"tags": [
+				"acteur",
+				"champi",
+				"combat"
+			],
+			"tint": "#c084fc",
+			"visualId": "spore_rodeur_visuel"
+		},
+		{
+			"aggroRadius": 240.0,
+			"animationId": "",
+			"attackPower": 9.0,
+			"attackRate": 1.0,
+			"behavior": "wander",
+			"biomeSpawns": [
+				{
+					"biome": "jungle_fongique",
+					"density": 0.55,
+					"enabled": true,
+					"overrides": {}
+				},
+				{
+					"biome": "desert_ionique",
+					"density": 0.65,
+					"enabled": true,
+					"overrides": {}
+				}
+			],
+			"biomes": [
+				"jungle_fongique",
+				"desert_ionique"
+			],
+			"description": "Poulpe électrique errant entre les spores et les dunes ioniques.",
+			"faction": "hostile",
+			"hp": 34,
+			"icon": "🐙",
+			"id": "poulpe_fongique",
+			"lootChance": 0.65,
+			"lootElementId": "charge_ionique",
+			"minSeparation": 62.0,
+			"name": "Poulpe Ionique",
+			"radius": 18.0,
+			"scale": 0.95,
+			"script": "poulpe_marcheur.js",
+			"speed": 102.0,
+			"tags": [
+				"acteur",
+				"combat",
+				"energie"
+			],
+			"tint": "#ffd24c",
+			"visualId": ""
+		}
+	],
+	"version": 1
+}

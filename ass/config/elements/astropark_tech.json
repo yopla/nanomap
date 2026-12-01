@@ -1,0 +1,427 @@
+{
+	"version": 1,
+	"name": "AstroPark Tycoon — Arbre Technologique (20 structures)",
+	"description": "Table d'éléments-recettes servant d'arbre technologique pour le biome AstroPark Tycoon : construire une structure fabrique l'élément, et bâtir les 2 structures prérequises débloque automatiquement la suivante.",
+	"elements": [
+		{
+			"id": "parc_stand_frites",
+			"name": "Stand Cosmo-Frites",
+			"level": 1,
+			"icon": "🍟",
+			"color": "#ff9f1c",
+			"description": "Kiosque fumant de frites météoriques salées à la poussière d'étoiles. Attire les gourmands dès l'ouverture.",
+			"recipe": [],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "boutique",
+				"cost": 40,
+				"radius": 46,
+				"income": 12,
+				"capacity": 4,
+				"need": "food",
+				"appeal": 1.1,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_manege_etoile",
+			"name": "Carrousel Stellaire",
+			"level": 1,
+			"icon": "🎠",
+			"color": "#ff5c8a",
+			"description": "Manège rotatif à chevaux comètes lumineux qui fait tourner les têtes de tous les visiteurs.",
+			"recipe": [],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "attraction",
+				"cost": 55,
+				"radius": 54,
+				"income": 16,
+				"capacity": 5,
+				"need": "fun",
+				"appeal": 1.3,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_cabine_soin",
+			"name": "Cabine Infirmerie",
+			"level": 1,
+			"icon": "🏥",
+			"color": "#4cc9f0",
+			"description": "Dispensaire de secours inspiré de Theme Hospital pour remettre d'aplomb les visiteurs étourdis.",
+			"recipe": [],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "soin",
+				"cost": 50,
+				"radius": 48,
+				"income": 15,
+				"capacity": 3,
+				"need": "health",
+				"appeal": 1.1,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_atelier_bois",
+			"name": "Atelier des Colons",
+			"level": 1,
+			"icon": "🪵",
+			"color": "#d4a373",
+			"description": "Scierie et bancs d'artisanat à la Settlers : génère un revenu civique continu et offre un coin de repos.",
+			"recipe": [],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "infra",
+				"cost": 45,
+				"radius": 50,
+				"income": 10,
+				"capacity": 3,
+				"need": "rest",
+				"appeal": 1.0,
+				"passiveIncome": 3,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_bistrot_neon",
+			"name": "Bistrot Néon",
+			"level": 2,
+			"icon": "🍔",
+			"color": "#f72585",
+			"description": "Diner rétro-galactique néon où l'on déguste des astro-burgers devant les lumières des manèges.",
+			"recipe": ["parc_stand_frites", "parc_manege_etoile"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "boutique",
+				"cost": 90,
+				"radius": 54,
+				"income": 24,
+				"capacity": 5,
+				"need": "food",
+				"appeal": 1.5,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_bar_vitamines",
+			"name": "Bar à Élixirs",
+			"level": 2,
+			"icon": "🧪",
+			"color": "#48cae4",
+			"description": "Comptoir d'élixirs vitaminés et smoothies curatifs pour soigner la fatigue en un clin d'œil.",
+			"recipe": ["parc_stand_frites", "parc_cabine_soin"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "soin",
+				"cost": 95,
+				"radius": 50,
+				"income": 26,
+				"capacity": 4,
+				"need": "health",
+				"appeal": 1.4,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_moulin_vent",
+			"name": "Moulin à Énergie",
+			"level": 2,
+			"icon": "⚙️",
+			"color": "#e9c46a",
+			"description": "Moulin civique Settlers/SimCity : produit de l'énergie passive et +15% de synergie aux structures voisines.",
+			"recipe": ["parc_stand_frites", "parc_atelier_bois"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "infra",
+				"cost": 85,
+				"radius": 52,
+				"income": 20,
+				"capacity": 3,
+				"need": "rest",
+				"appeal": 1.3,
+				"passiveIncome": 6,
+				"auraBonus": 0.15
+			}
+		},
+		{
+			"id": "parc_salle_gonflette",
+			"name": "Clinique Tête-Enflée",
+			"level": 2,
+			"icon": "🎈",
+			"color": "#ff6b6b",
+			"description": "Clinique culte à la Theme Hospital équipée d'un dégonfleur de têtes à vapeur et pansements rigolos.",
+			"recipe": ["parc_manege_etoile", "parc_cabine_soin"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "soin",
+				"cost": 110,
+				"radius": 54,
+				"income": 30,
+				"capacity": 4,
+				"need": "health",
+				"appeal": 1.6,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_grande_roue",
+			"name": "Grande Roue Orbitale",
+			"level": 2,
+			"icon": "🎡",
+			"color": "#ffb703",
+			"description": "Roue panoramique à nacelles multicolores offrant une vue imprenable sur tout l'AstroPark.",
+			"recipe": ["parc_manege_etoile", "parc_atelier_bois"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "attraction",
+				"cost": 120,
+				"radius": 64,
+				"income": 34,
+				"capacity": 7,
+				"need": "fun",
+				"appeal": 1.9,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_fontaine_zen",
+			"name": "Thermes & Fontaine",
+			"level": 2,
+			"icon": "⛲",
+			"color": "#38e0d1",
+			"description": "Bassin thermal relaxant qui calme les visiteurs pressés et ajoute +15% de bonus d'aura autour de lui.",
+			"recipe": ["parc_cabine_soin", "parc_atelier_bois"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "infra",
+				"cost": 100,
+				"radius": 54,
+				"income": 24,
+				"capacity": 5,
+				"need": "rest",
+				"appeal": 1.6,
+				"passiveIncome": 0,
+				"auraBonus": 0.15
+			}
+		},
+		{
+			"id": "parc_montagne_russe",
+			"name": "Grand Huit Comète",
+			"level": 3,
+			"icon": "🎢",
+			"color": "#ff4d6d",
+			"description": "Circuit de montagnes russes à boucles rapides et wagonnets supersoniques très lucratifs.",
+			"recipe": ["parc_grande_roue", "parc_moulin_vent"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "attraction",
+				"cost": 210,
+				"radius": 74,
+				"income": 56,
+				"capacity": 8,
+				"need": "fun",
+				"appeal": 2.5,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_palais_glaces",
+			"name": "Palais des Glaces Holo",
+			"level": 3,
+			"icon": "🍦",
+			"color": "#a8dadc",
+			"description": "Glacier cristallin servant des sorbets à l'azote liquide sous une coupole givrée.",
+			"recipe": ["parc_bistrot_neon", "parc_fontaine_zen"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "boutique",
+				"cost": 180,
+				"radius": 58,
+				"income": 46,
+				"capacity": 6,
+				"need": "food",
+				"appeal": 2.1,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_labo_genie",
+			"name": "Labo Rayons-X Laser",
+			"level": 3,
+			"icon": "🔬",
+			"color": "#72efdd",
+			"description": "Centre de diagnostic laser dernier cri : détecte et soigne instantanément tous les maux.",
+			"recipe": ["parc_bar_vitamines", "parc_salle_gonflette"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "soin",
+				"cost": 220,
+				"radius": 60,
+				"income": 58,
+				"capacity": 5,
+				"need": "health",
+				"appeal": 2.2,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_centrale_solaire",
+			"name": "Centrale Solaire Civique",
+			"level": 3,
+			"icon": "⚡",
+			"color": "#ffd166",
+			"description": "Grille photovoltaïque SimCity : fournit un gros revenu passif et +30% de synergie aux bâtiments proches.",
+			"recipe": ["parc_moulin_vent", "parc_fontaine_zen"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "infra",
+				"cost": 195,
+				"radius": 62,
+				"income": 42,
+				"capacity": 4,
+				"need": "rest",
+				"appeal": 2.0,
+				"passiveIncome": 14,
+				"auraBonus": 0.30
+			}
+		},
+		{
+			"id": "parc_marche_colons",
+			"name": "Halle du Marché",
+			"level": 3,
+			"icon": "🏪",
+			"color": "#f4a261",
+			"description": "Grand marché animé des colons mêlant étals de vivres, souvenirs et taxes commerciales.",
+			"recipe": ["parc_bistrot_neon", "parc_atelier_bois"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "boutique",
+				"cost": 170,
+				"radius": 60,
+				"income": 44,
+				"capacity": 6,
+				"need": "food",
+				"appeal": 2.0,
+				"passiveIncome": 8,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_chateau_fantome",
+			"name": "Manoir Hanté Cosmique",
+			"level": 3,
+			"icon": "👻",
+			"color": "#b5179e",
+			"description": "Train fantôme gothique peuplé de spectres holographiques qui font frissonner de plaisir.",
+			"recipe": ["parc_grande_roue", "parc_salle_gonflette"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "attraction",
+				"cost": 230,
+				"radius": 66,
+				"income": 62,
+				"capacity": 7,
+				"need": "fun",
+				"appeal": 2.6,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_hyper_coaster",
+			"name": "Hyper-Coaster Galactique",
+			"level": 4,
+			"icon": "🚀",
+			"color": "#ff006e",
+			"description": "Merveille à propulsion magnétique : propulse les visiteurs à travers des anneaux orbitaux.",
+			"recipe": ["parc_montagne_russe", "parc_centrale_solaire"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "merveille",
+				"cost": 360,
+				"radius": 80,
+				"income": 95,
+				"capacity": 10,
+				"need": "wonder",
+				"appeal": 3.5,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_hopital_futur",
+			"name": "Méga-Clinique Quantique",
+			"level": 4,
+			"icon": "🩺",
+			"color": "#00f5d4",
+			"description": "Merveille médicale de pointe : régénère instantanément santé et joie de toute une foule.",
+			"recipe": ["parc_labo_genie", "parc_centrale_solaire"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "merveille",
+				"cost": 350,
+				"radius": 74,
+				"income": 90,
+				"capacity": 8,
+				"need": "health",
+				"appeal": 3.3,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		},
+		{
+			"id": "parc_cite_doree",
+			"name": "Citadelle des Bâtisseurs",
+			"level": 4,
+			"icon": "🏰",
+			"color": "#ffbe0b",
+			"description": "Merveille civique Settlers/SimCity : génère 22 🪙 passifs, +25% d'aura et émerveille les foules.",
+			"recipe": ["parc_marche_colons", "parc_palais_glaces"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "merveille",
+				"cost": 340,
+				"radius": 76,
+				"income": 88,
+				"capacity": 9,
+				"need": "wonder",
+				"appeal": 3.4,
+				"passiveIncome": 22,
+				"auraBonus": 0.25
+			}
+		},
+		{
+			"id": "parc_tour_astrale",
+			"name": "Tour Panoramique Suprême",
+			"level": 4,
+			"icon": "🗼",
+			"color": "#8338ec",
+			"description": "La merveille ultime du parc : phare cosmique rotatif visible à des kilomètres et jackpot assuré.",
+			"recipe": ["parc_chateau_fantome", "parc_montagne_russe"],
+			"tags": ["astropark", "craft"],
+			"park": {
+				"category": "merveille",
+				"cost": 420,
+				"radius": 78,
+				"income": 115,
+				"capacity": 12,
+				"need": "wonder",
+				"appeal": 4.0,
+				"passiveIncome": 0,
+				"auraBonus": 0
+			}
+		}
+	]
+}

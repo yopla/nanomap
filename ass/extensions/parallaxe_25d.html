@@ -150,8 +150,48 @@
   window.AssemblageExtensions = window.AssemblageExtensions || {};
   window.AssemblageExtensions[FILENAME] = {
     onActivate(host, ext) {
-      const savedState = host.state.get() || {};
-      let enabled25D = Boolean(savedState.enabled25D);
+      const isBiomeDefaultOnly = Boolean(ext && ext.__biomeDefaultOnly === true);
+      const savedState = (!isBiomeDefaultOnly && host.state && typeof host.state.get === "function")
+        ? (host.state.get() || {})
+        : {};
+      let globalEnabled25D = Boolean(savedState.enabled25D);
+      const biomeOverrides = (savedState.biomeOverrides && typeof savedState.biomeOverrides === "object")
+        ? Object.assign({}, savedState.biomeOverrides)
+        : {};
+
+      function getDefault25DBiomeKey() {
+        const bid = String((host.game && host.game.activeBiomeId) || "").trim();
+        const env = (host.game && typeof host.game.getBiomeGeneratorEnv === "function")
+          ? host.game.getBiomeGeneratorEnv()
+          : null;
+        const genId = String((env && env.generator) || "").trim();
+        const activeGen = (host.game && typeof host.game.getActiveBiomeGenerator === "function")
+          ? host.game.getActiveBiomeGenerator()
+          : null;
+        if (
+          (activeGen && activeGen.defaultParallax25D === true) ||
+          genId === "dinopok/biome_dinopok" ||
+          genId === "biome_dinopok" ||
+          bid === "jurassik_decale"
+        ) {
+          return bid || genId || "jurassik_decale";
+        }
+        return "";
+      }
+
+      function computeEffective25D() {
+        const defKey = getDefault25DBiomeKey();
+        if (defKey) {
+          if (!isBiomeDefaultOnly && Object.prototype.hasOwnProperty.call(biomeOverrides, defKey)) {
+            return Boolean(biomeOverrides[defKey]);
+          }
+          return true;
+        }
+        return globalEnabled25D;
+      }
+
+      let enabled25D = computeEffective25D();
+      let settingInputEl = null;
 
       const toggleLabel = getCustomText(ext, "toggleLabel", "Parallaxe 2.5D (Don't Starve)");
       const toggleDesc = getCustomText(ext, "toggleDesc", "Active la vue 2.5D en plans 2D multiplan qui suivent la caméra (0 impact FPS si désactivée).");
@@ -1253,8 +1293,12 @@
         }
 
         const p25dSvc = host.services.get("parallax25d");
-        if (p25dSvc) p25dSvc.setActive(true);
-        else window.Assemblage25DActive = true;
+        if (p25dSvc) {
+          p25dSvc.setActive(true);
+          if (typeof p25dSvc.setProjector === "function") p25dSvc.setProjector(projectPoint);
+        } else {
+          window.Assemblage25DActive = true;
+        }
         const eased = easeInOutCubic(clamp(blend, 0, 1));
         proj.blend = eased;
         proj.pitch = 1 + (pitch - 1) * eased;
@@ -1372,7 +1416,8 @@
           }
         }
 
-        if (Math.abs(cam.x) < halfW + 140 && Math.abs(cam.y) < halfH + 140) {
+        const hideShip25D = Boolean(activeGen25D && typeof activeGen25D.isSpaceshipHidden === "function" && activeGen25D.isSpaceshipHidden(env));
+        if (!hideShip25D && Math.abs(cam.x) < halfW + 140 && Math.abs(cam.y) < halfH + 140) {
           billboards.push({ y: depthOf(0, 0), kind: 5 });
         }
 
@@ -1441,15 +1486,15 @@
           const theme = env.theme || "astral";
           const fogKey = theme + "|" + fogH;
           if (!cachedFogGrad || cachedFogKey !== fogKey) {
-            const fogCol = theme === "volcanic"
-              ? "36, 16, 16"
-              : (theme === "glacial"
-                ? "24, 48, 72"
-                : (theme === "fungal"
-                  ? "18, 34, 28"
-                  : (theme === "marais"
-                    ? "20, 38, 28"
-                    : (theme === "archipel" ? "16, 52, 74" : "20, 18, 38"))));
+            const fogColors = {
+              volcanic: "36, 16, 16",
+              glacial: "24, 48, 72",
+              fungal: "18, 34, 28",
+              marais: "20, 38, 28",
+              dinopok: "24, 44, 34",
+              archipel: "16, 52, 74",
+            };
+            const fogCol = fogColors[theme] || "20, 18, 38";
             cachedFogGrad = ctx.createLinearGradient(0, 0, 0, fogH);
             cachedFogGrad.addColorStop(0, `rgba(${fogCol}, 0.42)`);
             cachedFogGrad.addColorStop(1, `rgba(${fogCol}, 0)`);
@@ -1502,6 +1547,14 @@
       }
 
       function attachHooks() {
+        const p25dSvc = host.services.get("parallax25d");
+        if (p25dSvc && typeof p25dSvc.setProjector === "function") {
+          p25dSvc.setProjector(projectPoint);
+        }
+        if (blend > 0.0001) {
+          if (p25dSvc) p25dSvc.setActive(true);
+          else window.Assemblage25DActive = true;
+        }
         if (!unhookWorld) {
           unhookWorld = host.hooks.wrap("drawWorld", renderWorld25D);
         }
@@ -1531,8 +1584,12 @@
 
       function detachHooks() {
         const p25dSvc = host.services.get("parallax25d");
-        if (p25dSvc) p25dSvc.setActive(false);
-        else window.Assemblage25DActive = false;
+        if (p25dSvc) {
+          p25dSvc.setActive(false);
+          if (typeof p25dSvc.setProjector === "function") p25dSvc.setProjector(null);
+        } else {
+          window.Assemblage25DActive = false;
+        }
         prevCamX = null;
         prevCamY = null;
         prevCamAngle = null;
@@ -1546,31 +1603,75 @@
         }
       }
 
-      host.registerCleanup(detachHooks);
-
-      if (enabled25D) {
-        attachHooks();
-      }
-
-      host.ui.addSettingToggle({
-        id: "parallaxe_25d",
-        label: toggleLabel,
-        desc: toggleDesc,
-        checked: enabled25D,
-        onChange(checked) {
-          enabled25D = Boolean(checked);
-          host.state.set({ enabled25D }, true);
-          targetBlend = enabled25D ? 1 : 0;
-          lastAnimTs = null;
-          if (targetBlend !== blend) {
+      function applyEffective25D(nextVal, immediate = false) {
+        enabled25D = Boolean(nextVal);
+        if (settingInputEl && settingInputEl.checked !== enabled25D) {
+          settingInputEl.checked = enabled25D;
+        }
+        targetBlend = enabled25D ? 1 : 0;
+        lastAnimTs = null;
+        if (immediate) {
+          blend = targetBlend;
+          if (enabled25D) {
             attachHooks();
-          } else if (targetBlend === 0) {
+          } else {
             detachHooks();
           }
-          const msg = enabled25D ? toastOn : toastOff;
-          if (msg.trim()) host.ui.showToast(msg);
-        },
+        } else if (targetBlend !== blend) {
+          attachHooks();
+        } else if (targetBlend === 0) {
+          detachHooks();
+        }
+      }
+
+      function syncEffective25D(immediate = true) {
+        applyEffective25D(computeEffective25D(), immediate);
+      }
+
+      const p25dInitSvc = host.services.get("parallax25d");
+      if (p25dInitSvc) {
+        if (typeof p25dInitSvc.setRendererMounted === "function") p25dInitSvc.setRendererMounted(true);
+        if (typeof p25dInitSvc.setBiomeSyncHandler === "function") {
+          p25dInitSvc.setBiomeSyncHandler((imm) => syncEffective25D(imm !== false));
+        }
+      }
+
+      host.registerCleanup(() => {
+        detachHooks();
+        const svc = host.services.get("parallax25d");
+        if (svc) {
+          if (typeof svc.setBiomeSyncHandler === "function") svc.setBiomeSyncHandler(null);
+          if (typeof svc.setRendererMounted === "function") svc.setRendererMounted(false);
+        }
       });
+
+      syncEffective25D(true);
+      host.events.on("biome:changed", () => syncEffective25D(true));
+
+      if (!isBiomeDefaultOnly) {
+        settingInputEl = host.ui.addSettingToggle({
+          id: "parallaxe_25d",
+          label: toggleLabel,
+          desc: toggleDesc,
+          checked: enabled25D,
+          onChange(checked) {
+            const next = Boolean(checked);
+            const defKey = getDefault25DBiomeKey();
+            if (defKey) {
+              biomeOverrides[defKey] = next;
+            } else {
+              globalEnabled25D = next;
+            }
+            host.state.set({
+              enabled25D: globalEnabled25D,
+              biomeOverrides: Object.assign({}, biomeOverrides),
+            }, true);
+            applyEffective25D(next, false);
+            const msg = next ? toastOn : toastOff;
+            if (msg.trim()) host.ui.showToast(msg);
+          },
+        });
+      }
     },
 
     onDeactivate() {

@@ -1,0 +1,667 @@
+{
+	"id": "crash_polypodes",
+	"name": "📡 Crash & Radio des Polypodes",
+	"symbols": {
+		"emissaire_polypode_anime": {
+			"category": "extensions",
+			"duration": 60.0,
+			"fps": 60.0,
+			"layers": [
+				{
+					"fill": "$tint",
+					"keys": [
+						{
+							"alpha": 0.28,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 29.0
+						},
+						{
+							"alpha": 0.18,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 0.0,
+							"sx": 0.85,
+							"sy": 0.85,
+							"x": 0.0,
+							"y": 29.0
+						},
+						{
+							"alpha": 0.28,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 29.0
+						}
+					],
+					"name": "Halo Sol",
+					"rx": 34.0,
+					"ry": 11.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"closed": true,
+					"fill": "#8c5eff",
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": -2.0,
+							"sx": 1.02,
+							"sy": 0.96,
+							"x": 0.0,
+							"y": 2.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 2.0,
+							"sx": 0.96,
+							"sy": 1.05,
+							"x": 0.0,
+							"y": -4.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": -2.0,
+							"sx": 1.02,
+							"sy": 0.96,
+							"x": 0.0,
+							"y": 2.0
+						}
+					],
+					"name": "Tentacules",
+					"pts": [
+						[
+							-28.0,
+							25.0
+						],
+						[
+							-18.0,
+							9.0
+						],
+						[
+							-9.0,
+							27.0
+						],
+						[
+							0.0,
+							12.0
+						],
+						[
+							9.0,
+							27.0
+						],
+						[
+							18.0,
+							9.0
+						],
+						[
+							28.0,
+							25.0
+						],
+						[
+							14.0,
+							18.0
+						],
+						[
+							0.0,
+							22.0
+						],
+						[
+							-14.0,
+							18.0
+						]
+					],
+					"stroke": "#e5dcff",
+					"strokeW": 2.0,
+					"type": "polygon",
+					"visible": true
+				},
+				{
+					"fill": "$tint",
+					"keys": [
+						{
+							"alpha": 0.96,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.05,
+							"sy": 0.94,
+							"x": 0.0,
+							"y": -2.0
+						},
+						{
+							"alpha": 0.98,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 0.0,
+							"sx": 0.95,
+							"sy": 1.08,
+							"x": 0.0,
+							"y": -10.0
+						},
+						{
+							"alpha": 0.96,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": 0.0,
+							"sx": 1.05,
+							"sy": 0.94,
+							"x": 0.0,
+							"y": -2.0
+						}
+					],
+					"name": "Dôme Polypode",
+					"rx": 24.0,
+					"ry": 21.0,
+					"stroke": "#ffffff",
+					"strokeW": 2.4,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"fill": "#ffffff",
+					"h": 8.0,
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": -3.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": -11.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": -3.0
+						}
+					],
+					"name": "Visière Yeux",
+					"rx": 4.0,
+					"stroke": "#1b2845",
+					"strokeW": 1.6,
+					"type": "rect",
+					"visible": true,
+					"w": 22.0
+				},
+				{
+					"fill": "#ffd32a",
+					"keys": [
+						{
+							"alpha": 0.7,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": 0.0,
+							"y": -28.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 0.0,
+							"sx": 1.3,
+							"sy": 1.3,
+							"x": 0.0,
+							"y": -36.0
+						},
+						{
+							"alpha": 0.7,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": 0.0,
+							"y": -28.0
+						}
+					],
+					"name": "Balise Antenne",
+					"rx": 4.5,
+					"ry": 4.5,
+					"stroke": "#ffffff",
+					"strokeW": 1.5,
+					"type": "ellipse",
+					"visible": true
+				}
+			],
+			"name": "Émissaire Polypode Ondulant"
+		}
+	},
+	"version": 1,
+	"visuals": {
+		"emissaire_polypode_visuel": {
+			"category": "extensions",
+			"layers": [
+				{
+					"alpha": 0.25,
+					"fill": "$tint",
+					"name": "Ombre Sol",
+					"rot": 0.0,
+					"rx": 32.0,
+					"ry": 11.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 0.0,
+					"y": 28.0
+				},
+				{
+					"alpha": 1.0,
+					"closed": true,
+					"fill": "#7c4dff",
+					"name": "Tentacule Gauche",
+					"pts": [
+						[
+							-16.0,
+							8.0
+						],
+						[
+							-32.0,
+							22.0
+						],
+						[
+							-22.0,
+							28.0
+						],
+						[
+							-8.0,
+							16.0
+						]
+					],
+					"rot": 0.0,
+					"stroke": "#e0d4ff",
+					"strokeW": 2.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "polygon",
+					"visible": true,
+					"x": 0.0,
+					"y": 0.0
+				},
+				{
+					"alpha": 1.0,
+					"closed": true,
+					"fill": "#9c6bff",
+					"name": "Tentacule Centre-G",
+					"pts": [
+						[
+							-8.0,
+							12.0
+						],
+						[
+							-15.0,
+							29.0
+						],
+						[
+							-4.0,
+							29.0
+						],
+						[
+							-1.0,
+							14.0
+						]
+					],
+					"rot": 0.0,
+					"stroke": "#e0d4ff",
+					"strokeW": 2.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "polygon",
+					"visible": true,
+					"x": 0.0,
+					"y": 0.0
+				},
+				{
+					"alpha": 1.0,
+					"closed": true,
+					"fill": "#9c6bff",
+					"name": "Tentacule Centre-D",
+					"pts": [
+						[
+							1.0,
+							14.0
+						],
+						[
+							4.0,
+							29.0
+						],
+						[
+							15.0,
+							29.0
+						],
+						[
+							8.0,
+							12.0
+						]
+					],
+					"rot": 0.0,
+					"stroke": "#e0d4ff",
+					"strokeW": 2.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "polygon",
+					"visible": true,
+					"x": 0.0,
+					"y": 0.0
+				},
+				{
+					"alpha": 1.0,
+					"closed": true,
+					"fill": "#7c4dff",
+					"name": "Tentacule Droit",
+					"pts": [
+						[
+							8.0,
+							16.0
+						],
+						[
+							22.0,
+							28.0
+						],
+						[
+							32.0,
+							22.0
+						],
+						[
+							16.0,
+							8.0
+						]
+					],
+					"rot": 0.0,
+					"stroke": "#e0d4ff",
+					"strokeW": 2.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "polygon",
+					"visible": true,
+					"x": 0.0,
+					"y": 0.0
+				},
+				{
+					"alpha": 0.96,
+					"fill": "$tint",
+					"name": "Dôme Polypode",
+					"rot": 0.0,
+					"rx": 24.0,
+					"ry": 22.0,
+					"stroke": "#ffffff",
+					"strokeW": 2.4,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 0.0,
+					"y": -4.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#ffffff",
+					"name": "Œil Gauche",
+					"rot": 0.0,
+					"rx": 5.5,
+					"ry": 6.5,
+					"stroke": "#1b2845",
+					"strokeW": 1.6,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": -8.0,
+					"y": -5.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#ffffff",
+					"name": "Œil Droit",
+					"rot": 0.0,
+					"rx": 5.5,
+					"ry": 6.5,
+					"stroke": "#1b2845",
+					"strokeW": 1.6,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 8.0,
+					"y": -5.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#141d2e",
+					"name": "Pupille G",
+					"rot": 0.0,
+					"rx": 2.4,
+					"ry": 2.8,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": -7.0,
+					"y": -5.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#141d2e",
+					"name": "Pupille D",
+					"rot": 0.0,
+					"rx": 2.4,
+					"ry": 2.8,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 7.0,
+					"y": -5.0
+				},
+				{
+					"alpha": 1.0,
+					"closed": false,
+					"fill": "",
+					"name": "Antenne Émettrice",
+					"pts": [
+						[
+							0.0,
+							-25.0
+						],
+						[
+							0.0,
+							-39.0
+						]
+					],
+					"rot": 0.0,
+					"stroke": "#38e0d1",
+					"strokeW": 2.5,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "polygon",
+					"visible": true,
+					"x": 0.0,
+					"y": 0.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#ffd32a",
+					"name": "Balise Antenne",
+					"rot": 0.0,
+					"rx": 4.2,
+					"ry": 4.2,
+					"stroke": "#ffffff",
+					"strokeW": 1.4,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 0.0,
+					"y": -41.0
+				}
+			],
+			"name": "Émissaire Polypode",
+			"tags": [
+				"polypode",
+				"narration",
+				"puyo"
+			]
+		},
+		"radio_spatiale_visuel": {
+			"category": "extensions",
+			"layers": [
+				{
+					"alpha": 0.45,
+					"fill": "",
+					"name": "Onde Radio",
+					"rot": 0.0,
+					"rx": 28.0,
+					"ry": 28.0,
+					"stroke": "#38e0d1",
+					"strokeW": 2.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 0.0,
+					"y": -10.0
+				},
+				{
+					"alpha": 1.0,
+					"closed": false,
+					"fill": "",
+					"name": "Antenne",
+					"pts": [
+						[
+							10.0,
+							-10.0
+						],
+						[
+							16.0,
+							-34.0
+						]
+					],
+					"rot": 0.0,
+					"stroke": "#c8fff4",
+					"strokeW": 3.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "polygon",
+					"visible": true,
+					"x": 0.0,
+					"y": 0.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#ffd32a",
+					"name": "Bout Antenne",
+					"rot": 0.0,
+					"rx": 4.5,
+					"ry": 4.5,
+					"stroke": "#ffffff",
+					"strokeW": 1.5,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 16.0,
+					"y": -35.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#1e324a",
+					"h": 26.0,
+					"name": "Boîtier Radio",
+					"rot": 0.0,
+					"rx": 6.0,
+					"stroke": "#38e0d1",
+					"strokeW": 2.4,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "rect",
+					"visible": true,
+					"w": 38.0,
+					"x": 0.0,
+					"y": 4.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#0d1b2a",
+					"h": 10.0,
+					"name": "Écran Fréquence",
+					"rot": 0.0,
+					"rx": 3.0,
+					"stroke": "#73fad1",
+					"strokeW": 1.5,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "rect",
+					"visible": true,
+					"w": 24.0,
+					"x": -3.0,
+					"y": 1.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#ff6bd6",
+					"name": "Voyant",
+					"rot": 0.0,
+					"rx": 3.5,
+					"ry": 3.5,
+					"stroke": "#ffffff",
+					"strokeW": 1.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 13.0,
+					"y": 9.0
+				}
+			],
+			"name": "Radio Spatiale",
+			"tags": [
+				"vaisseau",
+				"relique",
+				"polypode"
+			]
+		}
+	}
+}

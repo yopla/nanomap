@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Puyos Périodiques autour du Vaisseau</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "biomes",
+      "label": "Biomes autorisés",
+      "type": "text",
+      "default": "plaine_astrale",
+      "hint": "Liste d'IDs séparés par des virgules (ex: plaine_astrale)."
+    },
+    {
+      "key": "firstVisitDelaySec",
+      "label": "Délai avant 1ère apparition (s)",
+      "type": "number",
+      "default": 4,
+      "min": 1,
+      "max": 60,
+      "step": 1
+    },
+    {
+      "key": "minIntervalSec",
+      "label": "Intervalle min entre visites (s)",
+      "type": "number",
+      "default": 20,
+      "min": 5,
+      "max": 120,
+      "step": 1
+    },
+    {
+      "key": "maxIntervalSec",
+      "label": "Intervalle max entre visites (s)",
+      "type": "number",
+      "default": 36,
+      "min": 5,
+      "max": 180,
+      "step": 1
+    },
+    {
+      "key": "stayDurationSec",
+      "label": "Durée de présence (s)",
+      "type": "number",
+      "default": 18,
+      "min": 5,
+      "max": 90,
+      "step": 1
+    },
+    {
+      "key": "troopSizeMin",
+      "label": "Puyos min par visite",
+      "type": "number",
+      "default": 3,
+      "min": 1,
+      "max": 8,
+      "step": 1
+    },
+    {
+      "key": "troopSizeMax",
+      "label": "Puyos max par visite",
+      "type": "number",
+      "default": 5,
+      "min": 1,
+      "max": 10,
+      "step": 1
+    }
+  ]
+}
+</script>
+<script>
+// Extension Assemblage : puyos_vaisseau.html
+// Fait apparaître périodiquement une petite troupe de Puyos curieux autour du vaisseau (0, 0).
+(() => {
+  const FILENAME = "puyos_vaisseau.html";
+
+  function parseBiomes(raw) {
+    return new Set(
+      String(raw || "plaine_astrale")
+        .split(/[\s,;]+/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    );
+  }
+
+  function ensureTroupePuyosLoaded() {
+    const existing = window.AssemblageActors && window.AssemblageActors.troupe_puyos;
+    if (existing) return Promise.resolve(existing);
+    if (window.__assemblageLoadingTroupePuyos) return window.__assemblageLoadingTroupePuyos;
+
+    const meta = window.__ASSEMBLAGE_BOOT_DATA && window.__ASSEMBLAGE_BOOT_DATA.scenarioMeta;
+    const base = meta && meta.assetBase ? String(meta.assetBase) : "";
+    const src = `${base}config/actors/troupe_puyos.js`;
+
+    window.__assemblageLoadingTroupePuyos = new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve((window.AssemblageActors && window.AssemblageActors.troupe_puyos) || null);
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+    });
+    return window.__assemblageLoadingTroupePuyos;
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host) {
+      const allowedBiomes = parseBiomes(host.ui.getConfig("biomes", "plaine_astrale"));
+      const firstDelay = Math.max(1, Number(host.ui.getConfig("firstVisitDelaySec", 4)));
+      const minInterval = Math.max(4, Number(host.ui.getConfig("minIntervalSec", 20)));
+      const maxInterval = Math.max(minInterval, Number(host.ui.getConfig("maxIntervalSec", 36)));
+      const stayDuration = Math.max(4, Number(host.ui.getConfig("stayDurationSec", 18)));
+      const sizeMin = Math.max(1, Math.floor(Number(host.ui.getConfig("troopSizeMin", 3))));
+      const sizeMax = Math.max(sizeMin, Math.floor(Number(host.ui.getConfig("troopSizeMax", 5))));
+
+      let actorMod = (window.AssemblageActors && window.AssemblageActors.troupe_puyos) || null;
+      let active = true;
+      ensureTroupePuyosLoaded().then((mod) => {
+        if (active && mod) actorMod = mod;
+      });
+
+      const activePuyos = [];
+      let phase = "waiting"; // waiting | visiting
+      let timer = firstDelay;
+
+      function randInterval() {
+        return minInterval + Math.random() * (maxInterval - minInterval);
+      }
+
+      function spawnShipVisit() {
+        if (!actorMod || typeof actorMod.createPuyo !== "function") return;
+        activePuyos.length = 0;
+        const count = sizeMin + Math.floor(Math.random() * (sizeMax - sizeMin + 1));
+        const baseAngle = Math.random() * Math.PI * 2;
+        const troopR = 175 + Math.random() * 70;
+        const troopX = Math.cos(baseAngle) * troopR;
+        const troopY = Math.sin(baseAngle) * troopR;
+
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const r = 18 + Math.random() * 34;
+          const px = troopX + Math.cos(a) * r;
+          const py = troopY + Math.sin(a) * r;
+          const p = actorMod.createPuyo(px, py, troopX, troopY, Math.random, { hp: 30, scale: 0.92 });
+          p.z = 22;
+          p.vz = 120;
+          p.squash = -0.35;
+          activePuyos.push(p);
+        }
+        phase = "visiting";
+        timer = stayDuration;
+      }
+
+      function clearShipVisit() {
+        if (activePuyos.length > 0 && actorMod && typeof actorMod.applyDamageToOne === "function") {
+          for (const p of activePuyos) {
+            actorMod.applyDamageToOne(p, 0, 0, 0);
+          }
+        }
+        activePuyos.length = 0;
+        phase = "waiting";
+        timer = randInterval();
+      }
+
+      function isCurrentBiomeAllowed() {
+        const bid = String(host.game.activeBiomeId || "");
+        return allowedBiomes.has("all") || allowedBiomes.has(bid);
+      }
+
+      host.events.on("biome:changed", () => {
+        activePuyos.length = 0;
+        phase = "waiting";
+        timer = firstDelay;
+      });
+
+      host.hooks.after("update", (_res, dt) => {
+        if (!actorMod || host.game.isPaused()) return;
+        if (!isCurrentBiomeAllowed()) {
+          if (activePuyos.length > 0) activePuyos.length = 0;
+          return;
+        }
+        const safeDt = Math.min(0.05, Math.max(0, Number(dt) || 0));
+        timer -= safeDt;
+
+        if (phase === "waiting") {
+          if (timer <= 0) {
+            spawnShipVisit();
+          }
+          return;
+        }
+
+        const env = { alien: host.game.alien };
+        for (const p of activePuyos) {
+          actorMod.updateOne(p, safeDt, host.game.playTimeSec || 0, env);
+          // Garde les Puyos à proximité du vaisseau (0, 0)
+          const distShip = Math.hypot(p.x, p.y);
+          if (distShip > 340) {
+            const ang = Math.atan2(-p.y, -p.x);
+            p.vx += Math.cos(ang) * 140 * safeDt;
+            p.vy += Math.sin(ang) * 140 * safeDt;
+          } else if (distShip < 105) {
+            const ang = Math.atan2(p.y, p.x);
+            p.vx += Math.cos(ang) * 220 * safeDt;
+            p.vy += Math.sin(ang) * 220 * safeDt;
+          }
+        }
+        if (typeof actorMod.resolveCollisions === "function") {
+          actorMod.resolveCollisions(activePuyos);
+        }
+        if (typeof actorMod.updateEffects === "function") {
+          actorMod.updateEffects(safeDt);
+        }
+
+        if (timer <= 0) {
+          clearShipVisit();
+        }
+      });
+
+      const p25dSvc = host.services && typeof host.services.get === "function"
+        ? host.services.get("parallax25d")
+        : null;
+      const sourceKey = `${host.instanceId || FILENAME}:puyos_ship`;
+      const collector = (pushBillboard) => {
+        if (!actorMod || !isCurrentBiomeAllowed() || activePuyos.length === 0) return;
+        const env = { alien: host.game.alien };
+        for (const p of activePuyos) {
+          pushBillboard(p.y, (ctx, projectPoint) => {
+            if (typeof actorMod.drawPuyoBody === "function") {
+              actorMod.drawPuyoBody(ctx, p, env.alien, projectPoint);
+            }
+          }, p.x);
+        }
+      };
+      if (p25dSvc && typeof p25dSvc.registerSource === "function") {
+        p25dSvc.registerSource(sourceKey, collector);
+      } else {
+        window.Assemblage25DBillboardSources = window.Assemblage25DBillboardSources || new Map();
+        window.Assemblage25DBillboardSources.set(sourceKey, collector);
+      }
+
+      host.hooks.after("drawWorldAfter", () => {
+        if (!actorMod || !isCurrentBiomeAllowed() || activePuyos.length === 0) return;
+        if ((p25dSvc && p25dSvc.isActive()) || window.Assemblage25DActive) return;
+        const ctx = host.game.ctx;
+        if (!ctx) return;
+        const env = { alien: host.game.alien };
+        for (const p of activePuyos) {
+          if (typeof actorMod.drawPuyoBody === "function") {
+            actorMod.drawPuyoBody(ctx, p, env.alien, null);
+          }
+        }
+        if (typeof actorMod.drawEffects === "function") {
+          actorMod.drawEffects(ctx);
+        }
+      });
+
+      host.registerCleanup(() => {
+        active = false;
+        activePuyos.length = 0;
+        if (p25dSvc && typeof p25dSvc.unregisterSource === "function") {
+          p25dSvc.unregisterSource(sourceKey);
+        } else if (window.Assemblage25DBillboardSources) {
+          window.Assemblage25DBillboardSources.delete(sourceKey);
+        }
+      });
+    },
+    onDeactivate() {},
+  };
+})();
+</script>
+</body>
+</html>

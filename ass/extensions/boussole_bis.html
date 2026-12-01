@@ -16,6 +16,20 @@
       "hint": "Couleur de la première flèche secondaire (des couleurs contrastées sont attribuées si plusieurs points d'intérêt sont pointés)."
     },
     {
+      "key": "questArrowColor",
+      "label": "Couleur de la boussole de quête",
+      "type": "color",
+      "default": "#ffd166",
+      "hint": "Couleur de la flèche pointant vers la quête sélectionnée dans le journal."
+    },
+    {
+      "key": "questCompassDefault",
+      "label": "Boussole de quête activée par défaut",
+      "type": "bool",
+      "default": true,
+      "hint": "Active par défaut la flèche vers la quête suivie dans le journal."
+    },
+    {
       "key": "discoveryRadiusM",
       "label": "Rayon de découverte d'un point d'intérêt (m)",
       "type": "number",
@@ -163,206 +177,345 @@
       .bbis-wrap {
         display: flex;
         flex-direction: column;
-        gap: 11px;
+        gap: 14px;
+        align-items: stretch;
+        padding: 4px 2px 2px;
       }
-      .bbis-banner {
-        display: flex;
-        align-items: center;
-        gap: 11px;
-        padding: 10px 12px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, rgba(14, 34, 56, 0.92), rgba(17, 24, 44, 0.96));
-        border: 1px solid rgba(56, 224, 255, 0.42);
-      }
-      .bbis-banner-icon {
-        font-size: 26px;
-        line-height: 1;
-        flex: 0 0 auto;
-      }
-      .bbis-banner-title {
-        font-size: 13.5px;
-        font-weight: 800;
-        color: #9ff0ff;
-      }
-      .bbis-banner-sub {
-        font-size: 12px;
-        line-height: 1.38;
-        color: #c2dff2;
-        margin-top: 2px;
-      }
-      .bbis-pills {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 7px;
-      }
-      .bbis-pill {
-        font-size: 11.5px;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 999px;
-        background: rgba(56, 224, 255, 0.14);
-        border: 1px solid rgba(56, 224, 255, 0.38);
-        color: #b7f4ff;
-      }
-      .bbis-list {
+      .bbis-main {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        max-height: 270px;
-        overflow-y: auto;
-        padding-right: 2px;
+        gap: 14px;
+        align-items: center;
       }
-      .bbis-card {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
+      .bbis-radar-stage {
+        position: relative;
+        width: min(280px, 74vw);
+        aspect-ratio: 1;
+        flex: 0 0 auto;
+      }
+      .bbis-radar-svg {
         width: 100%;
-        text-align: left;
-        padding: 10px 12px;
-        border-radius: 12px;
-        border: 1.5px solid rgba(110, 165, 210, 0.28);
-        background: rgba(15, 25, 45, 0.86);
+        height: 100%;
+        display: block;
+        overflow: visible;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      @keyframes bbis-radar-spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      @keyframes bbis-pulse {
+        0%, 100% { opacity: 0.35; transform: scale(1); }
+        50% { opacity: 0.95; transform: scale(1.16); }
+      }
+      .bbis-sweep {
+        transform-origin: 120px 120px;
+        animation: bbis-radar-spin 8s linear infinite;
+        pointer-events: none;
+      }
+      .bbis-blip {
+        cursor: pointer;
+        outline: none;
+        transition: filter 0.14s ease;
+      }
+      .bbis-blip-inner {
+        transform-box: fill-box;
+        transform-origin: center;
+        transition: transform 0.14s ease;
+      }
+      .bbis-blip:hover .bbis-blip-inner,
+      .bbis-blip:focus-visible .bbis-blip-inner,
+      .bbis-blip.is-hovered .bbis-blip-inner {
+        transform: scale(1.14);
+      }
+      .bbis-blip-signal {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: bbis-pulse 1.9s ease-in-out infinite;
+        pointer-events: none;
+      }
+      .bbis-lock-chip {
+        position: absolute;
+        right: 2px;
+        bottom: 2px;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: var(--bbis-biome-bg-2, rgba(9, 18, 34, 0.92));
+        border: 1px solid var(--bbis-biome-border, rgba(120, 175, 220, 0.35));
+        color: var(--bbis-biome-text, #9ec4df);
+        pointer-events: auto;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+      }
+      .bbis-grid {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        gap: 10px;
+        max-height: 260px;
+        overflow-y: auto;
+        padding: 2px;
+      }
+      .bbis-tile {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        padding: 11px 8px 10px;
+        border-radius: 15px;
+        border: 1.5px solid var(--bbis-biome-border, rgba(110, 170, 215, 0.24));
+        background: var(--bbis-biome-bg-1, rgba(13, 24, 44, 0.86));
         color: #eef9ff;
         font-family: inherit;
         cursor: pointer;
-        transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+        transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
       }
-      .bbis-card:hover {
-        border-color: rgba(56, 224, 255, 0.65);
-        transform: translateY(-1px);
+      .bbis-tile:hover,
+      .bbis-tile.is-hovered {
+        transform: translateY(-2px);
+        border-color: var(--bbis-biome-hover, rgba(56, 224, 255, 0.65));
       }
-      .bbis-card.selected {
-        background: rgba(20, 44, 68, 0.94);
-        border-color: var(--bbis-accent, #38e0ff);
-        box-shadow: 0 0 0 1px rgba(56, 224, 255, 0.18) inset;
+      .bbis-tile:active {
+        transform: scale(0.97);
       }
-      .bbis-check {
-        width: 22px;
-        height: 22px;
-        border-radius: 7px;
-        border: 1.5px solid rgba(140, 195, 230, 0.55);
-        background: rgba(8, 15, 28, 0.85);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 13px;
-        font-weight: 800;
-        flex: 0 0 auto;
-        margin-top: 2px;
-        color: #0b1626;
+      .bbis-tile.selected {
+        background: linear-gradient(160deg, var(--bbis-biome-soft, rgba(20, 48, 76, 0.96)), var(--bbis-biome-bg-2, rgba(13, 28, 52, 0.96)));
+        border-color: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
+        box-shadow: 0 0 14px var(--bbis-glow, rgba(56, 224, 255, 0.28)), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
       }
-      .bbis-card.selected .bbis-check {
-        background: var(--bbis-accent, #38e0ff);
-        border-color: var(--bbis-accent, #38e0ff);
+      .bbis-tile-dot {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
+        box-shadow: 0 0 6px var(--bbis-glow, rgba(56, 224, 255, 0.55));
       }
-      .bbis-emoji {
-        font-size: 22px;
-        line-height: 1.1;
-        flex: 0 0 auto;
-        margin-top: 1px;
+      .bbis-tile-dot.signal {
+        background: var(--bbis-biome-accent, #38e0ff);
+        box-shadow: 0 0 8px var(--bbis-biome-glow, rgba(56, 224, 255, 0.85));
+        animation: bbis-pulse 1.9s ease-in-out infinite;
       }
-      .bbis-info {
-        flex: 1 1 auto;
-        min-width: 0;
-      }
-      .bbis-head {
+      .bbis-tile-ico {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 8px;
+        justify-content: center;
+        font-size: 24px;
+        line-height: 1;
+        background: var(--bbis-biome-bg-2, rgba(8, 16, 32, 0.85));
+        border: 1.5px solid var(--bbis-biome-border, rgba(120, 180, 225, 0.28));
+        transition: border-color 0.15s ease, background 0.15s ease;
       }
-      .bbis-title {
-        font-size: 13.5px;
+      .bbis-tile.selected .bbis-tile-ico {
+        border-color: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
+        background: var(--bbis-tint, rgba(56, 224, 255, 0.2));
+      }
+      .bbis-tile-name {
+        width: 100%;
+        font-size: 12px;
         font-weight: 700;
-        color: #ffffff;
+        text-align: center;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+        color: #eaf7ff;
       }
-      .bbis-dist {
-        font-size: 11.5px;
+      .bbis-tile-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 11px;
         font-weight: 700;
-        padding: 2px 7px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.08);
-        color: #aee9ff;
+        color: var(--bbis-biome-text, #8ec5e6);
+      }
+      .bbis-tile.selected .bbis-tile-meta {
+        color: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
+      }
+      .bbis-tile-arrow {
+        display: inline-block;
         flex: 0 0 auto;
       }
-      .bbis-desc {
-        font-size: 11.5px;
-        line-height: 1.38;
-        color: #9bc0da;
-        margin-top: 3px;
-      }
-      .bbis-signal-tag {
-        display: inline-block;
-        font-size: 10px;
-        font-weight: 700;
-        padding: 1px 6px;
-        border-radius: 999px;
-        margin-left: 6px;
-        vertical-align: middle;
-        background: rgba(56, 224, 255, 0.16);
-        border: 1px solid rgba(56, 224, 255, 0.42);
-        color: #8eeeff;
-      }
-      .bbis-color-dot {
-        display: inline-block;
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        margin-right: 5px;
-        vertical-align: middle;
-        border: 1px solid rgba(255, 255, 255, 0.6);
-      }
-      .bbis-empty {
-        padding: 14px 12px;
-        border-radius: 12px;
-        border: 1px dashed rgba(120, 180, 225, 0.38);
-        background: rgba(12, 21, 38, 0.78);
+      .bbis-empty-hint {
         font-size: 12.5px;
-        line-height: 1.48;
-        color: #b3d5eb;
+        color: var(--bbis-biome-text, #8fb8d6);
         text-align: center;
+        padding: 4px 6px;
       }
-      .bbis-locked-note {
-        font-size: 11.5px;
-        color: #88acc7;
-        text-align: center;
-        padding: 2px 4px;
-      }
-      .bbis-actions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: 8px;
-        padding-top: 8px;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-      }
-      .bbis-btn {
-        appearance: none;
-        -webkit-appearance: none;
-        font-family: inherit;
-        font-size: 12.5px;
-        font-weight: 700;
-        padding: 8px 13px;
-        border-radius: 10px;
-        border: 1px solid rgba(110, 175, 220, 0.45);
-        background: rgba(22, 36, 62, 0.9);
-        color: #e6f6ff;
-        cursor: pointer;
-      }
-      .bbis-btn:hover {
-        border-color: rgba(56, 224, 255, 0.8);
-      }
-      .bbis-btn.primary {
-        background: rgba(56, 224, 255, 0.2);
-        border-color: rgba(56, 224, 255, 0.75);
-        color: #b8f6ff;
-      }
-      .bbis-btn:disabled {
-        opacity: 0.45;
-        cursor: default;
+        .bbis-channels {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+        .bbis-channels-list {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+        .bbis-ch-card {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          padding: 10px 12px;
+          border-radius: 13px;
+          border: 1px solid var(--bbis-biome-border, rgba(110, 170, 215, 0.24));
+          background: var(--bbis-biome-bg-1, rgba(12, 22, 40, 0.88));
+          transition: border-color 0.14s ease, background 0.14s ease;
+        }
+        .bbis-ch-card.on {
+          border-color: var(--bbis-ch-accent, var(--bbis-biome-accent, rgba(56, 224, 255, 0.55)));
+          background: linear-gradient(155deg, var(--bbis-biome-soft, rgba(18, 36, 62, 0.94)), var(--bbis-biome-bg-2, rgba(11, 22, 42, 0.92)));
+        }
+        .bbis-ch-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .bbis-ch-ico {
+          width: 32px;
+          height: 32px;
+          border-radius: 9px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 18px;
+          background: var(--bbis-biome-bg-2, rgba(8, 16, 30, 0.86));
+          border: 1px solid var(--bbis-biome-border, rgba(120, 180, 225, 0.24));
+          flex: 0 0 auto;
+        }
+        .bbis-ch-info {
+          flex: 1 1 auto;
+          min-width: 0;
+        }
+        .bbis-ch-title {
+          font-size: 13.5px;
+          font-weight: 800;
+          color: #eef9ff;
+          line-height: 1.2;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .bbis-ch-sub {
+          font-size: 11.5px;
+          color: var(--bbis-biome-text, #93bedc);
+          margin-top: 2px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .bbis-ch-btn {
+          appearance: none;
+          -webkit-appearance: none;
+          font-family: inherit;
+          font-size: 11px;
+          font-weight: 700;
+          padding: 4px 9px;
+          border-radius: 999px;
+          border: 1px solid rgba(246, 198, 86, 0.45);
+          background: rgba(246, 198, 86, 0.14);
+          color: #ffe394;
+          cursor: pointer;
+          flex: 0 0 auto;
+        }
+        .bbis-ch-btn:hover {
+          background: rgba(246, 198, 86, 0.28);
+          border-color: rgba(246, 198, 86, 0.8);
+        }
+        .bbis-switch {
+          position: relative;
+          display: inline-block;
+          width: 38px;
+          height: 22px;
+          flex: 0 0 auto;
+          cursor: pointer;
+        }
+        .bbis-switch input {
+          opacity: 0;
+          width: 0;
+          height: 0;
+        }
+        .bbis-slider {
+          position: absolute;
+          inset: 0;
+          border-radius: 999px;
+          background: rgba(65, 88, 118, 0.6);
+          border: 1px solid rgba(130, 175, 215, 0.35);
+          transition: background 0.16s ease, border-color 0.16s ease;
+        }
+        .bbis-slider::before {
+          content: "";
+          position: absolute;
+          left: 2px;
+          top: 2px;
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          background: #dff3ff;
+          transition: transform 0.16s ease, background 0.16s ease;
+        }
+        .bbis-switch input:checked + .bbis-slider {
+          background: var(--bbis-ch-accent, #38e0ff);
+          border-color: rgba(255, 255, 255, 0.45);
+        }
+        .bbis-switch input:checked + .bbis-slider::before {
+          transform: translateX(16px);
+          background: #081322;
+        }
+        .bbis-subchips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 5px;
+          padding-left: 36px;
+        }
+        .bbis-subchip {
+          appearance: none;
+          -webkit-appearance: none;
+          font-family: inherit;
+          font-size: 11px;
+          font-weight: 700;
+          padding: 3px 8px;
+          border-radius: 999px;
+          border: 1px solid rgba(130, 175, 215, 0.28);
+          background: rgba(16, 28, 50, 0.9);
+          color: #bedcf2;
+          cursor: pointer;
+          transition: border-color 0.12s ease, background 0.12s ease;
+        }
+        .bbis-subchip.on {
+          border-color: rgba(255, 107, 214, 0.78);
+          background: rgba(255, 107, 214, 0.2);
+          color: #ffd9f4;
+        }
+        .bbis-subchip:disabled {
+          opacity: 0.5;
+          cursor: default;
+        }
+        .bbis-main.is-channel-off .bbis-tile.selected,
+        .bbis-main.is-channel-off .bbis-blip.selected {
+          opacity: 0.62;
+        }
+        @media (max-height: 520px) and (min-width: 520px) {
+        .bbis-main {
+          flex-direction: row;
+          align-items: stretch;
+        }
+        .bbis-radar-stage {
+          width: 210px;
+          align-self: center;
+        }
+        .bbis-grid {
+          flex: 1 1 auto;
+          max-height: 260px;
+          align-content: start;
+        }
       }
     `;
     document.head.appendChild(style);
@@ -378,6 +531,8 @@
       if (!canvas) return;
 
       const primaryColor = String(host.ui.getConfig("arrowColor", "#38e0ff") || "#38e0ff").trim();
+      const questArrowColor = String(host.ui.getConfig("questArrowColor", "#ffd166") || "#ffd166").trim();
+      const questCompassDefault = host.ui.getConfig("questCompassDefault", true) !== false;
       const discoveryRadiusM = clamp(Number(host.ui.getConfig("discoveryRadiusM", 14)) || 14, 4, 45);
       const arrivalRadiusM = clamp(Number(host.ui.getConfig("arrivalRadiusM", 4.5)) || 4.5, 1, 15);
       const showTipEmoji = host.ui.getConfig("showTipEmoji", true) !== false;
@@ -390,6 +545,21 @@
       host.registerCleanup(removeCss);
 
       const saved = host.state.get() || {};
+      const defaultChannels = {
+        ship: true,
+        quest: questCompassDefault,
+        poi: true,
+        faille: true,
+      };
+      const channelState = Object.assign(
+        {},
+        defaultChannels,
+        (saved.channels && typeof saved.channels === "object") ? saved.channels : {}
+      );
+      for (const k of Object.keys(channelState)) {
+        channelState[k] = Boolean(channelState[k]);
+      }
+
       const selectedByBiome = new Map();
       if (saved.selectedByBiome && typeof saved.selectedByBiome === "object") {
         for (const [bid, list] of Object.entries(saved.selectedByBiome)) {
@@ -422,6 +592,10 @@
       let alienScreenY = -9999;
       let alienScreenRadius = 0;
       let isHoveringAlien = false;
+      let bubbleOpen = false;
+      let bubbleOpenedAt = 0;
+      let isHoveringBubble = false;
+      let bubbleRect = null;
       let lastTouchMs = 0;
       let animClock = 0;
       let modalBodyEl = null;
@@ -449,8 +623,45 @@
           selectedByBiome: selObj,
           discoveredByBiome: discObj,
           signaledByBiome: sigObj,
+          channels: Object.assign({}, channelState),
         }, true);
       }
+
+      function isChannelEnabled(channelId) {
+        const key = String(channelId || "").trim();
+        if (!key) return true;
+        if (key === "ship" || key === "poi" || key === "faille") return true;
+        if (Object.prototype.hasOwnProperty.call(channelState, key)) {
+          return Boolean(channelState[key]);
+        }
+        return true;
+      }
+
+      function syncShipCompassVisibility() {
+        if (typeof host.game.setShipCompassVisible === "function") {
+          host.game.setShipCompassVisible(isChannelEnabled("ship"));
+        }
+      }
+
+      function setChannelEnabled(channelId, enabled) {
+        const key = String(channelId || "").trim();
+        if (!key) return;
+        channelState[key] = Boolean(enabled);
+        if (key === "ship") {
+          syncShipCompassVisibility();
+        }
+        persistState();
+        if (modalBodyEl && modalBodyEl.isConnected) {
+          renderPickerContent(modalBodyEl);
+        }
+      }
+
+      syncShipCompassVisibility();
+      host.registerCleanup(() => {
+        if (typeof host.game.setShipCompassVisible === "function") {
+          host.game.setShipCompassVisible(true);
+        }
+      });
 
       function getDiscoveredSetForBiome(biomeId) {
         const bid = String(biomeId || host.game.activeBiomeId || "").trim();
@@ -538,9 +749,185 @@
             x: Number(cp.x || 0),
             y: Number(cp.y || 0),
             isCustom: true,
+            channel: String(cp.channel || "").trim(),
+            channelLabel: String(cp.channelLabel || "").trim(),
+            channelIcon: String(cp.channelIcon || "").trim(),
+            channelColor: String(cp.channelColor || "").trim(),
           });
         }
         return list;
+      }
+
+      function getDynamicChannelPois() {
+        const pois = getBiomePois();
+        const groups = new Map();
+        for (const p of pois) {
+          if (!p.isCustom || !p.channel) continue;
+          if (!groups.has(p.channel)) {
+            groups.set(p.channel, {
+              id: p.channel,
+              label: p.channelLabel || p.title || p.channel,
+              icon: p.channelIcon || p.emoji || "🧭",
+              color: p.channelColor || primaryColor,
+              pois: [],
+            });
+          }
+          groups.get(p.channel).pois.push(p);
+        }
+        return groups;
+      }
+
+      function getMainShipTargetInfo() {
+        const activeGen = typeof host.game.getActiveBiomeGenerator === "function"
+          ? host.game.getActiveBiomeGenerator()
+          : null;
+        const env = typeof host.game.getBiomeGeneratorEnv === "function"
+          ? host.game.getBiomeGeneratorEnv()
+          : null;
+        const customTarget = (activeGen && typeof activeGen.getCompassTarget === "function")
+          ? activeGen.getCompassTarget(env)
+          : null;
+        if (customTarget && Number.isFinite(Number(customTarget.x)) && Number.isFinite(Number(customTarget.y))) {
+          return {
+            available: true,
+            isCustom: true,
+            icon: "🎯",
+            label: customTarget.label ? `Objectif (${customTarget.label})` : "Objectif du biome",
+            color: customTarget.color || "#ffb703",
+            x: Number(customTarget.x),
+            y: Number(customTarget.y),
+          };
+        }
+        const hidden = typeof host.game.isActiveSpaceshipHidden === "function"
+          ? host.game.isActiveSpaceshipHidden()
+          : false;
+        if (hidden) {
+          return { available: false, isCustom: false, icon: "🛸", label: "Vaisseau", color: "#ff943d", x: 0, y: 0 };
+        }
+        const shipPos = typeof host.game.getShipPosition === "function"
+          ? host.game.getShipPosition()
+          : { x: 0, y: 0 };
+        return {
+          available: true,
+          isCustom: false,
+          icon: "🛸",
+          label: "Vaisseau",
+          color: "#ff943d",
+          x: Number(shipPos.x || 0),
+          y: Number(shipPos.y || 0),
+        };
+      }
+
+      function collectRenderArrows() {
+        const bid = String(host.game.activeBiomeId || "").trim();
+        const pois = getBiomePois();
+        const poiMap = new Map(pois.map((p) => [p.id, p]));
+        const discSet = getDiscoveredSetForBiome(bid);
+        const signaledSet = getSignaledSetForBiome(bid);
+        const arrows = [];
+        const coveredAnchorIds = new Set();
+
+        // 1. Boussole de quête sélectionnée dans le journal
+        const questsSvc = host.services && typeof host.services.get === "function"
+          ? host.services.get("quests")
+          : null;
+        if (questsSvc && typeof questsSvc.getSelectedQuestTargets === "function" && isChannelEnabled("quest")) {
+          const qt = questsSvc.getSelectedQuestTargets();
+          const qTargets = (qt && Array.isArray(qt.targets)) ? qt.targets : [];
+          for (const t of qTargets) {
+            if (!t || !t.hasDirection || !Number.isFinite(Number(t.x)) || !Number.isFinite(Number(t.y))) continue;
+            if (t.anchorId) coveredAnchorIds.add(t.anchorId);
+            arrows.push({
+              id: String(t.id || `quest_${arrows.length}`),
+              anchorId: String(t.anchorId || ""),
+              emoji: String(t.emoji || (qt.quest && qt.quest.icon) || "📜"),
+              title: String(t.title || (qt.quest && qt.quest.title) || "Quête"),
+              shortLabel: String(t.shortLabel || ""),
+              x: Number(t.x),
+              y: Number(t.y),
+              color: questArrowColor,
+              priority: "quest",
+              channel: "quest",
+              inCurrentBiome: t.inCurrentBiome !== false,
+            });
+          }
+        }
+
+        // 2. Orientations de Faille (orientations_cheat)
+        const failleSvc = host.services && typeof host.services.get === "function"
+          ? host.services.get("orientations_cheat")
+          : null;
+        if (failleSvc && typeof failleSvc.getResolvedCompassTargets === "function" && isChannelEnabled("faille")) {
+          const fTargets = failleSvc.getResolvedCompassTargets();
+          if (Array.isArray(fTargets)) {
+            for (const ft of fTargets) {
+              if (!ft || !Number.isFinite(Number(ft.x)) || !Number.isFinite(Number(ft.y))) continue;
+              if (ft.anchorId) coveredAnchorIds.add(ft.anchorId);
+              arrows.push({
+                id: String(ft.id || `faille_${arrows.length}`),
+                anchorId: String(ft.anchorId || ""),
+                emoji: String(ft.emoji || "🧿"),
+                title: String(ft.title || "Faille"),
+                shortLabel: String(ft.shortLabel || ""),
+                x: Number(ft.x),
+                y: Number(ft.y),
+                color: String(ft.color || "#ff6bd6"),
+                priority: "faille",
+                channel: "faille",
+                inCurrentBiome: ft.inCurrentBiome !== false,
+              });
+            }
+          }
+        }
+
+        // 3. Canaux dynamiques propres au biome actif (ex: Dino le plus proche)
+        const dynGroups = getDynamicChannelPois();
+        for (const [chId, grp] of dynGroups.entries()) {
+          if (!isChannelEnabled(chId)) continue;
+          for (const p of grp.pois) {
+            arrows.push({
+              id: `dyn:${chId}:${p.id}`,
+              anchorId: p.id,
+              emoji: p.emoji,
+              title: p.title,
+              shortLabel: "",
+              x: p.x,
+              y: p.y,
+              color: p.channelColor || grp.color || primaryColor,
+              priority: "dynamic",
+              channel: chId,
+              inCurrentBiome: true,
+            });
+          }
+        }
+
+        // 4. Points d'intérêt sélectionnés (Boussole Bis)
+        if (isChannelEnabled("poi")) {
+          const selectedIds = getSelectedIds(bid);
+          let poiColorIdx = 0;
+          for (const id of selectedIds) {
+            const poi = poiMap.get(id);
+            if (!poi) continue;
+            if (poi.isCustom && poi.channel) continue;
+            if (!discoverAllInBiome && !discSet.has(id) && !signaledSet.has(id)) continue;
+            if (coveredAnchorIds.has(id)) continue;
+            arrows.push({
+              id: poi.id,
+              anchorId: poi.id,
+              emoji: poi.emoji,
+              title: poi.title,
+              shortLabel: "",
+              x: poi.x,
+              y: poi.y,
+              color: getPaletteColor(poiColorIdx++),
+              priority: "poi",
+              channel: "poi",
+              inCurrentBiome: true,
+            });
+          }
+        }
+
+        return arrows;
       }
 
       function getSelectedIds(biomeId = host.game.activeBiomeId) {
@@ -709,146 +1096,528 @@
         revealAnchors,
         pointAnchors,
         clearAnchors,
+        supportsCompassChannels: () => true,
+        hasQuestCompass: () => true,
+        isChannelEnabled,
+        setChannelEnabled,
+        hasActiveArrows: () => collectRenderArrows().length > 0,
       });
+
+      function getActiveBiomePalette() {
+        const al = host.game.alien;
+        let bid = String(host.game.activeBiomeId || "").trim();
+        const activeGen = typeof host.game.getActiveBiomeGenerator === "function"
+          ? host.game.getActiveBiomeGenerator()
+          : null;
+        const env = typeof host.game.getBiomeGeneratorEnv === "function"
+          ? host.game.getBiomeGeneratorEnv()
+          : null;
+        if (activeGen && typeof activeGen.getLocalBiomeIdAt === "function" && al) {
+          try {
+            const localId = activeGen.getLocalBiomeIdAt(al.x, al.y, env);
+            if (localId) bid = String(localId).trim();
+          } catch {}
+        }
+        const biomes = typeof host.game.getBiomes === "function" ? host.game.getBiomes() : [];
+        const biome = (Array.isArray(biomes) ? biomes : []).find((b) => b && b.id === bid)
+          || (Array.isArray(biomes) ? biomes : []).find((b) => b && b.id === host.game.activeBiomeId)
+          || null;
+        return {
+          accent: String((biome && biome.accentColor) || primaryColor || "#38e0ff").trim(),
+          groundA: String((biome && biome.groundColorA) || "#112848").trim(),
+          groundB: String((biome && biome.groundColorB) || "#0a162c").trim(),
+          groundC: String((biome && biome.groundColorC) || "#050c19").trim(),
+        };
+      }
+
+      function buildRadarSvg({ items, al, camAngle, sweepDelay, showShipOnRadar, poiChannelOn, questArrows, failleArrows, biomePalette }) {
+        const cx = 120;
+        const cy = 120;
+        const rings = [34, 64, 94];
+        const bAccent = (biomePalette && biomePalette.accent) || primaryColor;
+        const bGroundA = (biomePalette && biomePalette.groundA) || "#112848";
+        const bGroundB = (biomePalette && biomePalette.groundB) || "#0a162c";
+        const bGroundC = (biomePalette && biomePalette.groundC) || "#050c19";
+
+        const ticksSvg = Array.from({ length: 24 }, (_, i) => {
+          const a = (i / 24) * Math.PI * 2 + camAngle;
+          const isMajor = i % 6 === 0;
+          const r1 = isMajor ? 87 : 91;
+          const r2 = 95;
+          const x1 = (cx + Math.cos(a) * r1).toFixed(1);
+          const y1 = (cy + Math.sin(a) * r1).toFixed(1);
+          const x2 = (cx + Math.cos(a) * r2).toFixed(1);
+          const y2 = (cy + Math.sin(a) * r2).toFixed(1);
+          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${escapeHtml(hexToRgba(bAccent, isMajor ? 0.56 : 0.24))}" stroke-width="${isMajor ? "1.6" : "1"}" stroke-linecap="round"/>`;
+        }).join("");
+
+        const cardinals = ["N", "E", "S", "O"].map((lbl, i) => {
+          const a = -Math.PI * 0.5 + i * (Math.PI * 0.5) + camAngle;
+          const x = (cx + Math.cos(a) * 107).toFixed(1);
+          const y = (cy + Math.sin(a) * 107).toFixed(1);
+          return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="800" fill="${escapeHtml(i === 0 ? bAccent : hexToRgba(bAccent, 0.62))}">${lbl}</text>`;
+        }).join("");
+
+        // Positionnement des blips avec légère passe anti-collision
+        const maxDistM = Math.max(30, ...items.map((it) => it.distM));
+        const nodes = items.map((it) => {
+          const br = it.distM <= arrivalRadiusM
+            ? 28
+            : 34 + Math.sqrt(clamp(it.distM / maxDistM, 0, 1)) * 52;
+          return {
+            item: it,
+            x: cx + Math.cos(it.ang) * br,
+            y: cy + Math.sin(it.ang) * br,
+          };
+        });
+
+        for (let iter = 0; iter < 5; iter++) {
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              const dx = nodes[j].x - nodes[i].x;
+              const dy = nodes[j].y - nodes[i].y;
+              const d = Math.hypot(dx, dy);
+              const minSep = 28;
+              if (d < minSep) {
+                const angPush = d > 0.01 ? Math.atan2(dy, dx) : (i * 1.1 + j * 0.7);
+                const push = (minSep - d) * 0.5;
+                nodes[i].x -= Math.cos(angPush) * push;
+                nodes[i].y -= Math.sin(angPush) * push;
+                nodes[j].x += Math.cos(angPush) * push;
+                nodes[j].y += Math.sin(angPush) * push;
+              }
+            }
+          }
+          for (const n of nodes) {
+            const vx = n.x - cx;
+            const vy = n.y - cy;
+            const d = Math.hypot(vx, vy) || 1;
+            const clampedD = clamp(d, 26, 88);
+            n.x = cx + (vx / d) * clampedD;
+            n.y = cy + (vy / d) * clampedD;
+          }
+        }
+
+        // Repère du vaisseau / cible principale du biome
+        let shipSvg = "";
+        const mainShipInfo = getMainShipTargetInfo();
+        if (al && showShipOnRadar && mainShipInfo.available) {
+          const dxShip = mainShipInfo.x - al.x;
+          const dyShip = mainShipInfo.y - al.y;
+          const distShipPx = Math.hypot(dxShip, dyShip);
+          const nearShip = distShipPx < (mainShipInfo.isCustom ? 95 : 150);
+          if (nearShip) {
+            shipSvg = `<circle cx="${cx}" cy="${cy}" r="11" fill="rgba(71, 242, 199, 0.16)" stroke="rgba(71, 242, 199, 0.55)" stroke-width="1.2"/>`;
+          } else {
+            const shipAng = Math.atan2(dyShip, dxShip) + camAngle;
+            const sdx = Math.cos(shipAng);
+            const sdy = Math.sin(shipAng);
+            const spx = -sdy;
+            const spy = sdx;
+            const tipX = cx + sdx * 72;
+            const tipY = cy + sdy * 72;
+            const baseX = cx + sdx * 63;
+            const baseY = cy + sdy * 63;
+            const iconX = (cx + sdx * 97).toFixed(1);
+            const iconY = (cy + sdy * 97).toFixed(1);
+            const shipCol = escapeHtml(mainShipInfo.color || "#ff943d");
+            shipSvg = `
+              <g opacity="0.82" pointer-events="none">
+                <line x1="${cx}" y1="${cy}" x2="${baseX.toFixed(1)}" y2="${baseY.toFixed(1)}" stroke="${shipCol}" stroke-width="2" stroke-linecap="round"/>
+                <polygon points="${tipX.toFixed(1)},${tipY.toFixed(1)} ${(baseX + spx * 4).toFixed(1)},${(baseY + spy * 4).toFixed(1)} ${(baseX - spx * 4).toFixed(1)},${(baseY - spy * 4).toFixed(1)}" fill="${shipCol}"/>
+                <text x="${iconX}" y="${iconY}" text-anchor="middle" dominant-baseline="central" font-size="11">${escapeHtml(mainShipInfo.icon || "🛸")}</text>
+              </g>
+            `;
+          }
+        }
+
+        // Flèches lumineuses vers les blips sélectionnés (si canal POI actif)
+        const arrowsSvg = poiChannelOn ? nodes.map(({ item, x, y }) => {
+          if (!item.isSel) return "";
+          const vx = x - cx;
+          const vy = y - cy;
+          const len = Math.hypot(vx, vy);
+          if (len <= 18) return "";
+          const ux = vx / len;
+          const uy = vy / len;
+          const px = -uy;
+          const py = ux;
+          const tipLen = Math.max(12, len - 17);
+          const shaftLen = Math.max(6, tipLen - 7);
+          const tipX = (cx + ux * tipLen).toFixed(1);
+          const tipY = (cy + uy * tipLen).toFixed(1);
+          const shaftX = (cx + ux * shaftLen).toFixed(1);
+          const shaftY = (cy + uy * shaftLen).toFixed(1);
+          const w1x = (cx + ux * shaftLen + px * 4.6).toFixed(1);
+          const w1y = (cy + uy * shaftLen + py * 4.6).toFixed(1);
+          const w2x = (cx + ux * shaftLen - px * 4.6).toFixed(1);
+          const w2y = (cy + uy * shaftLen - py * 4.6).toFixed(1);
+          const col = escapeHtml(item.color);
+          return `
+            <g pointer-events="none">
+              <line x1="${cx}" y1="${cy}" x2="${shaftX}" y2="${shaftY}" stroke="${col}" stroke-width="6" stroke-opacity="0.24" stroke-linecap="round"/>
+              <line x1="${cx}" y1="${cy}" x2="${shaftX}" y2="${shaftY}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>
+              <polygon points="${tipX},${tipY} ${w1x},${w1y} ${w2x},${w2y}" fill="${col}"/>
+            </g>
+          `;
+        }).join("") : "";
+
+        // Aiguilles overlay sur le radar pour la quête suivie et les orientations de faille
+        const extraOverlayArrows = [...(questArrows || []), ...(failleArrows || [])];
+        const extraArrowsSvg = al ? extraOverlayArrows.map((ea) => {
+          const dxW = ea.x - al.x;
+          const dyW = ea.y - al.y;
+          if (Math.hypot(dxW, dyW) < 12) return "";
+          const ang = Math.atan2(dyW, dxW) + camAngle;
+          const ux = Math.cos(ang);
+          const uy = Math.sin(ang);
+          const px = -uy;
+          const py = ux;
+          const tipLen = 78;
+          const shaftLen = 68;
+          const tipX = (cx + ux * tipLen).toFixed(1);
+          const tipY = (cy + uy * tipLen).toFixed(1);
+          const shaftX = (cx + ux * shaftLen).toFixed(1);
+          const shaftY = (cy + uy * shaftLen).toFixed(1);
+          const w1x = (cx + ux * shaftLen + px * 4.5).toFixed(1);
+          const w1y = (cy + uy * shaftLen + py * 4.5).toFixed(1);
+          const w2x = (cx + ux * shaftLen - px * 4.5).toFixed(1);
+          const w2y = (cy + uy * shaftLen - py * 4.5).toFixed(1);
+          const col = escapeHtml(ea.color || questArrowColor);
+          const badgeX = (cx + ux * 89).toFixed(1);
+          const badgeY = (cy + uy * 89).toFixed(1);
+          return `
+            <g pointer-events="none">
+              <line x1="${cx}" y1="${cy}" x2="${shaftX}" y2="${shaftY}" stroke="${col}" stroke-width="5.5" stroke-opacity="0.24" stroke-linecap="round"/>
+              <line x1="${cx}" y1="${cy}" x2="${shaftX}" y2="${shaftY}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>
+              <polygon points="${tipX},${tipY} ${w1x},${w1y} ${w2x},${w2y}" fill="${col}"/>
+              <circle cx="${badgeX}" cy="${badgeY}" r="8.5" fill="rgba(9,16,30,0.92)" stroke="${col}" stroke-width="1.4"/>
+              <text x="${badgeX}" y="${(Number(badgeY) + 0.5).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="10">${escapeHtml(ea.emoji || "📜")}</text>
+            </g>
+          `;
+        }).join("") : "";
+
+        // Blips cliquables sur le cadran
+        const blipsSvg = nodes.map(({ item, x, y }) => {
+          const bx = x.toFixed(1);
+          const by = y.toFixed(1);
+          const col = escapeHtml(item.color);
+          const idEsc = escapeHtml(item.poi.id);
+          const r = item.isSel ? 15.5 : 13;
+          const fill = item.isSel ? hexToRgba(item.color, 0.24) : hexToRgba(bGroundC, 0.92);
+          const stroke = item.isSel ? col : escapeHtml(hexToRgba(bAccent, 0.48));
+          const sw = item.isSel ? "2.2" : "1.3";
+          const signalRing = item.isSignaledOnly
+            ? `<circle class="bbis-blip-signal" cx="${bx}" cy="${by}" r="${(r + 3.5).toFixed(1)}" fill="none" stroke="${escapeHtml(bAccent)}" stroke-width="1.3" stroke-dasharray="3 2.5"/>`
+            : "";
+          return `
+            <g class="bbis-blip${item.isSel ? " selected" : ""}" data-bbis-id="${idEsc}" data-bbis-blip="${idEsc}" role="button" tabindex="0" aria-label="${escapeHtml(item.poi.title)}">
+              <title>${escapeHtml(item.poi.title)} (${escapeHtml(item.distLabel)})</title>
+              <g class="bbis-blip-inner">
+                ${signalRing}
+                <circle cx="${bx}" cy="${by}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+                <text x="${bx}" y="${(y + 0.6).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${item.isSel ? "15" : "13"}">${escapeHtml(item.poi.emoji)}</text>
+              </g>
+            </g>
+          `;
+        }).join("");
+
+        // Secteur radar animé (45 deg)
+        const sweepRad = Math.PI * 0.25;
+        const sx2 = (cx + Math.cos(-Math.PI * 0.5 + sweepRad) * 94).toFixed(1);
+        const sy2 = (cy + Math.sin(-Math.PI * 0.5 + sweepRad) * 94).toFixed(1);
+
+        return `
+          <svg class="bbis-radar-svg" viewBox="0 0 240 240" aria-hidden="false">
+            <defs>
+              <radialGradient id="bbis-dial-bg" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="${escapeHtml(bGroundA)}" stop-opacity="0.96"/>
+                <stop offset="70%" stop-color="${escapeHtml(bGroundB)}" stop-opacity="0.98"/>
+                <stop offset="100%" stop-color="${escapeHtml(bGroundC)}" stop-opacity="1"/>
+              </radialGradient>
+              <linearGradient id="bbis-sweep-grad" gradientUnits="userSpaceOnUse" x1="${sx2}" y1="${sy2}" x2="${cx}" y2="${cy - 94}">
+                <stop offset="0%" stop-color="${escapeHtml(bAccent)}" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="${escapeHtml(bAccent)}" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <circle cx="${cx}" cy="${cy}" r="96" fill="url(#bbis-dial-bg)" stroke="${escapeHtml(hexToRgba(bAccent, 0.55))}" stroke-width="1.8"/>
+            <g class="bbis-sweep" style="animation-delay:${sweepDelay};">
+              <path d="M ${cx} ${cy} L ${cx} ${cy - 94} A 94 94 0 0 1 ${sx2} ${sy2} Z" fill="url(#bbis-sweep-grad)"/>
+            </g>
+            ${rings.map((rr) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${escapeHtml(hexToRgba(bAccent, 0.2))}" stroke-width="1"/>`).join("")}
+            <line x1="${cx - 94}" y1="${cy}" x2="${cx + 94}" y2="${cy}" stroke="${escapeHtml(hexToRgba(bAccent, 0.14))}" stroke-width="1"/>
+            <line x1="${cx}" y1="${cy - 94}" x2="${cx}" y2="${cy + 94}" stroke="${escapeHtml(hexToRgba(bAccent, 0.14))}" stroke-width="1"/>
+            ${ticksSvg}
+            ${cardinals}
+            ${shipSvg}
+            ${arrowsSvg}
+            ${extraArrowsSvg}
+            <circle cx="${cx}" cy="${cy}" r="5" fill="#ebf5ff"/>
+            <circle cx="${cx}" cy="${cy}" r="2.4" fill="#102033"/>
+            ${blipsSvg}
+          </svg>
+        `;
+      }
+
+      function buildChannelsHtml({ al }) {
+        const rows = [];
+
+        // 1. Boussole de Quête du journal
+        const questsSvc = host.services && typeof host.services.get === "function"
+          ? host.services.get("quests")
+          : null;
+        if (questsSvc && typeof questsSvc.all === "function" && questsSvc.all().length > 0) {
+          const questOn = isChannelEnabled("quest");
+          rows.push(`
+            <div class="bbis-ch-card${questOn ? " on" : ""}" style="--bbis-ch-accent:${escapeHtml(questArrowColor)};">
+              <div class="bbis-ch-row">
+                <span class="bbis-ch-ico">📜</span>
+                <div class="bbis-ch-info">
+                  <div class="bbis-ch-title">Quête</div>
+                </div>
+                <button type="button" class="bbis-ch-btn" data-bbis-open-journal="1">Journal</button>
+                <label class="bbis-switch" title="Activer/désactiver la boussole de quête">
+                  <input type="checkbox" data-bbis-ch="quest" ${questOn ? "checked" : ""} />
+                  <span class="bbis-slider"></span>
+                </label>
+              </div>
+            </div>
+          `);
+        }
+
+        // 2. Canaux dynamiques du biome courant (ex: Dino le plus proche)
+        const dynGroups = getDynamicChannelPois();
+        for (const [chId, grp] of dynGroups.entries()) {
+          const chOn = isChannelEnabled(chId);
+          const first = grp.pois[0];
+          const dM = (first && al) ? Math.round(Math.hypot(first.x - al.x, first.y - al.y) / PIXELS_PER_METER) : 0;
+          const chSub = first ? `${first.title} • ${dM} m` : "Actif dans ce biome";
+          rows.push(`
+            <div class="bbis-ch-card${chOn ? " on" : ""}" style="--bbis-ch-accent:${escapeHtml(grp.color || primaryColor)};">
+              <div class="bbis-ch-row">
+                <span class="bbis-ch-ico">${escapeHtml(grp.icon || "🧭")}</span>
+                <div class="bbis-ch-info">
+                  <div class="bbis-ch-title">${escapeHtml(grp.label)}</div>
+                  <div class="bbis-ch-sub">${escapeHtml(chSub)}</div>
+                </div>
+                <label class="bbis-switch" title="Activer/désactiver ${escapeHtml(grp.label)}">
+                  <input type="checkbox" data-bbis-ch="${escapeHtml(chId)}" ${chOn ? "checked" : ""} />
+                  <span class="bbis-slider"></span>
+                </label>
+              </div>
+            </div>
+          `);
+        }
+
+        if (rows.length === 0) return "";
+
+        return `
+          <div class="bbis-channels">
+            <div class="bbis-channels-list">${rows.join("")}</div>
+          </div>
+        `;
+      }
 
       function renderPickerContent(bodyEl) {
         if (!bodyEl) return;
         const bid = String(host.game.activeBiomeId || "").trim();
-        const pois = getBiomePois();
+        const pois = getBiomePois().filter((p) => !(p.isCustom && p.channel));
         const discSet = getDiscoveredSetForBiome(bid);
         const signaledSet = getSignaledSetForBiome(bid);
         const discoveredPois = discoverAllInBiome
           ? pois
           : pois.filter((p) => discSet.has(p.id) || signaledSet.has(p.id));
         const hiddenCount = Math.max(0, pois.length - discoveredPois.length);
-        const signaledOnlyCount = discoverAllInBiome
-          ? 0
-          : discoveredPois.filter((p) => !discSet.has(p.id) && signaledSet.has(p.id)).length;
 
         const validIds = new Set(discoveredPois.map((p) => p.id));
         const selected = getSelectedIds(bid).filter((id) => validIds.has(id));
         const al = host.game.alien;
+        const camAngle = host.game.cam ? (host.game.cam.angle || 0) : 0;
+        const poiChannelOn = isChannelEnabled("poi");
+        const showShipOnRadar = isChannelEnabled("ship");
 
+        // Tri stable par distance croissante pour éviter que les tuiles sautent au clic
         discoveredPois.sort((a, b) => {
-          const sa = selected.includes(a.id) ? 0 : 1;
-          const sb = selected.includes(b.id) ? 0 : 1;
-          if (sa !== sb) return sa - sb;
           const da = al ? Math.hypot(a.x - al.x, a.y - al.y) : 0;
           const db = al ? Math.hypot(b.x - al.x, b.y - al.y) : 0;
-          return da - db;
+          if (Math.abs(da - db) > 0.5) return da - db;
+          return a.id.localeCompare(b.id);
         });
 
-        let listHtml = "";
-        if (discoveredPois.length === 0) {
-          listHtml = `
-            <div class="bbis-empty">
-              Aucun point d'intérêt n'a encore été découvert dans ce biome.<br>
-              Explorez les alentours (à moins de ${Math.round(discoveryRadiusM)} m d'une ancre) pour l'enregistrer ici, puis cliquez à nouveau sur votre alien !
-            </div>
-          `;
+        const items = discoveredPois.map((poi) => {
+          const selIdx = selected.indexOf(poi.id);
+          const isSel = selIdx >= 0;
+          const isSignaledOnly = !discoverAllInBiome && !discSet.has(poi.id) && signaledSet.has(poi.id);
+          const color = isSel ? getPaletteColor(selIdx) : primaryColor;
+          const dxWorld = al ? (poi.x - al.x) : 0;
+          const dyWorld = al ? (poi.y - al.y) : 0;
+          const distM = al ? (Math.hypot(dxWorld, dyWorld) / PIXELS_PER_METER) : 0;
+          const distLabel = distM <= arrivalRadiusM ? "Ici" : `${Math.round(distM)}m`;
+          const ang = al ? (Math.atan2(dyWorld, dxWorld) + camAngle) : -Math.PI * 0.5;
+          return { poi, selIdx, isSel, isSignaledOnly, color, distM, distLabel, ang };
+        });
+
+        const allArrows = collectRenderArrows();
+        const questArrows = allArrows.filter((a) => a.channel === "quest");
+        const failleArrows = allArrows.filter((a) => a.channel === "faille");
+
+        const biomePalette = getActiveBiomePalette();
+        const wrapStyle = [
+          `--bbis-biome-accent:${escapeHtml(biomePalette.accent)}`,
+          `--bbis-biome-border:${escapeHtml(hexToRgba(biomePalette.accent, 0.34))}`,
+          `--bbis-biome-hover:${escapeHtml(hexToRgba(biomePalette.accent, 0.72))}`,
+          `--bbis-biome-glow:${escapeHtml(hexToRgba(biomePalette.accent, 0.5))}`,
+          `--bbis-biome-soft:${escapeHtml(hexToRgba(biomePalette.accent, 0.16))}`,
+          `--bbis-biome-text:${escapeHtml(hexToRgba(biomePalette.accent, 0.85))}`,
+          `--bbis-biome-bg-1:${escapeHtml(hexToRgba(biomePalette.groundA, 0.9))}`,
+          `--bbis-biome-bg-2:${escapeHtml(hexToRgba(biomePalette.groundC, 0.94))}`,
+        ].join(";");
+
+        const sweepDelay = `-${(animClock % 8).toFixed(2)}s`;
+        const radarSvg = buildRadarSvg({
+          items,
+          al,
+          camAngle,
+          sweepDelay,
+          showShipOnRadar,
+          poiChannelOn,
+          questArrows,
+          failleArrows,
+          biomePalette,
+        });
+        const lockChipHtml = hiddenCount > 0
+          ? `<span class="bbis-lock-chip" title="${hiddenCount} lieu(x) à découvrir">🔒 ${hiddenCount}</span>`
+          : "";
+
+        const channelsHtml = buildChannelsHtml({
+          al,
+          discoveredCount: items.length,
+          selectedCount: selected.length,
+        });
+
+        let lowerHtml = "";
+        if (items.length === 0) {
+          lowerHtml = `<div class="bbis-empty-hint">Explorez pour repérer des lieux</div>`;
         } else {
-          listHtml = `<div class="bbis-list">${discoveredPois.map((poi) => {
-            const selIdx = selected.indexOf(poi.id);
-            const isSel = selIdx >= 0;
-            const isSignaledOnly = !discoverAllInBiome && !discSet.has(poi.id) && signaledSet.has(poi.id);
-            const color = isSel ? getPaletteColor(selIdx) : primaryColor;
-            const distM = al ? (Math.hypot(poi.x - al.x, poi.y - al.y) / PIXELS_PER_METER) : 0;
-            const distLabel = distM <= arrivalRadiusM ? "Arrivé" : `${Math.round(distM)} m`;
-            const colorDot = isSel
-              ? `<span class="bbis-color-dot" style="background:${escapeHtml(color)};"></span>`
-              : "";
-            const signalTag = isSignaledOnly
-              ? `<span class="bbis-signal-tag">📡 Signal</span>`
-              : "";
-            const descLine = poi.description && poi.description !== poi.title
-              ? `<div class="bbis-desc">${escapeHtml(poi.description)}</div>`
-              : `<div class="bbis-desc">${escapeHtml(poi.id)}</div>`;
+          lowerHtml = `<div class="bbis-grid">${items.map((it) => {
+            const idEsc = escapeHtml(it.poi.id);
+            const colEsc = escapeHtml(it.color);
+            const deg = Math.round((it.ang * 180) / Math.PI + 90);
+            const dotHtml = it.isSel
+              ? `<span class="bbis-tile-dot"></span>`
+              : (it.isSignaledOnly ? `<span class="bbis-tile-dot signal"></span>` : "");
             return `
-              <button type="button" class="bbis-card${isSel ? " selected" : ""}" data-bbis-id="${escapeHtml(poi.id)}" style="--bbis-accent:${escapeHtml(color)};">
-                <span class="bbis-check">${isSel ? "✓" : ""}</span>
-                <span class="bbis-emoji">${escapeHtml(poi.emoji)}</span>
-                <span class="bbis-info">
-                  <span class="bbis-head">
-                    <span class="bbis-title">${colorDot}${escapeHtml(poi.title)}${signalTag}</span>
-                    <span class="bbis-dist">${escapeHtml(distLabel)}</span>
-                  </span>
-                  ${descLine}
+              <button
+                type="button"
+                class="bbis-tile${it.isSel ? " selected" : ""}"
+                data-bbis-id="${idEsc}"
+                data-bbis-tile="${idEsc}"
+                title="${escapeHtml(it.poi.title)}"
+                style="--bbis-accent:${colEsc};--bbis-tint:${escapeHtml(hexToRgba(it.color, 0.2))};--bbis-glow:${escapeHtml(hexToRgba(it.color, 0.34))};"
+              >
+                ${dotHtml}
+                <span class="bbis-tile-ico">${escapeHtml(it.poi.emoji)}</span>
+                <span class="bbis-tile-name">${escapeHtml(it.poi.title)}</span>
+                <span class="bbis-tile-meta">
+                  <svg class="bbis-tile-arrow" width="10" height="10" viewBox="0 0 12 12" style="transform:rotate(${deg}deg)" aria-hidden="true">
+                    <path d="M6 1L10.2 10.5L6 8.3L1.8 10.5Z" fill="currentColor"/>
+                  </svg>
+                  <span>${escapeHtml(it.distLabel)}</span>
                 </span>
               </button>
             `;
           }).join("")}</div>`;
         }
 
-        const lockedNoteHtml = hiddenCount > 0
-          ? `<div class="bbis-locked-note">🔒 ${hiddenCount} autre(s) point(s) d'intérêt encore à découvrir dans ce biome.</div>`
-          : "";
-        const signalPillHtml = signaledOnlyCount > 0
-          ? `<span class="bbis-pill">📡 ${signaledOnlyCount} signal(aux)</span>`
-          : "";
-
         bodyEl.innerHTML = `
-          <div class="bbis-wrap">
-            <div class="bbis-banner">
-              <div class="bbis-banner-icon">🧭</div>
-              <div>
-                <div class="bbis-banner-title">Choisir les cibles de la boussole bis</div>
-                <div class="bbis-banner-sub">Les flèches sélectionnées partent du même centre que l'aiguille du vaisseau.</div>
+          <div class="bbis-wrap" style="${wrapStyle}">
+            ${channelsHtml}
+            <div class="bbis-main${poiChannelOn ? "" : " is-channel-off"}">
+              <div class="bbis-radar-stage">
+                ${radarSvg}
+                ${lockChipHtml}
               </div>
-            </div>
-            <div class="bbis-pills">
-              <span class="bbis-pill">📍 ${discoveredPois.length} / ${pois.length} repéré(s)</span>
-              ${signalPillHtml}
-              <span class="bbis-pill">🎯 ${selected.length} pointé(s)</span>
-            </div>
-            ${listHtml}
-            ${lockedNoteHtml}
-            <div class="bbis-actions">
-              <button type="button" class="bbis-btn" data-bbis-all ${discoveredPois.length === 0 ? "disabled" : ""}>Tout pointer</button>
-              <button type="button" class="bbis-btn" data-bbis-none ${selected.length === 0 ? "disabled" : ""}>Tout masquer</button>
-              <button type="button" class="bbis-btn primary" data-bbis-close>Valider</button>
+              ${lowerHtml}
             </div>
           </div>
         `;
+        if (window.AssemblageElements && typeof window.AssemblageElements.enrichDom === "function") {
+          window.AssemblageElements.enrichDom(bodyEl, 18);
+        }
 
-        bodyEl.querySelectorAll("[data-bbis-id]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const pid = btn.getAttribute("data-bbis-id") || "";
-            const cur = getSelectedIds(bid).filter((id) => validIds.has(id));
-            const idx = cur.indexOf(pid);
-            if (idx >= 0) cur.splice(idx, 1);
-            else cur.push(pid);
-            setSelectedIds(cur, bid);
-            renderPickerContent(bodyEl);
+        bodyEl.querySelectorAll("input[data-bbis-ch]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const chId = String(inp.dataset.bbisCh || "");
+            const checked = Boolean(inp.checked);
+            setChannelEnabled(chId, checked);
           });
         });
 
-        const btnAll = bodyEl.querySelector("[data-bbis-all]");
-        if (btnAll) {
-          btnAll.addEventListener("click", () => {
-            setSelectedIds(discoveredPois.map((p) => p.id), bid);
-            renderPickerContent(bodyEl);
+        const openJournalBtn = bodyEl.querySelector("[data-bbis-open-journal]");
+        if (openJournalBtn) {
+          openJournalBtn.addEventListener("click", () => {
+            const questsSvc = host.services && typeof host.services.get === "function"
+              ? host.services.get("quests")
+              : null;
+            if (questsSvc && typeof questsSvc.toggleJournal === "function") {
+              host.ui.closeModal();
+              questsSvc.toggleJournal(true);
+            }
           });
         }
 
-        const btnNone = bodyEl.querySelector("[data-bbis-none]");
-        if (btnNone) {
-          btnNone.addEventListener("click", () => {
-            setSelectedIds([], bid);
-            renderPickerContent(bodyEl);
+        function togglePoi(pid) {
+          const cur = getSelectedIds(bid).filter((id) => validIds.has(id));
+          const idx = cur.indexOf(pid);
+          if (idx >= 0) cur.splice(idx, 1);
+          else {
+            cur.push(pid);
+            if (!isChannelEnabled("poi")) channelState.poi = true;
+          }
+          setSelectedIds(cur, bid);
+          renderPickerContent(bodyEl);
+        }
+
+        function setHovered(pid, active) {
+          bodyEl.querySelectorAll("[data-bbis-blip], [data-bbis-tile]").forEach((node) => {
+            const npid = node.getAttribute("data-bbis-blip") || node.getAttribute("data-bbis-tile") || "";
+            if (npid === pid) node.classList.toggle("is-hovered", active);
           });
         }
 
-        const btnClose = bodyEl.querySelector("[data-bbis-close]");
-        if (btnClose) {
-          btnClose.addEventListener("click", () => host.ui.closeModal());
+        bodyEl.querySelectorAll("[data-bbis-id]").forEach((el) => {
+          const pid = el.getAttribute("data-bbis-id") || "";
+          el.addEventListener("click", () => togglePoi(pid));
+          el.addEventListener("mouseenter", () => setHovered(pid, true));
+          el.addEventListener("mouseleave", () => setHovered(pid, false));
+          if (el.classList.contains("bbis-blip")) {
+            el.addEventListener("keydown", (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                togglePoi(pid);
+              }
+            });
+          }
+        });
+      }
+
+      const alienBubblesSvc = host.services.get("alien_bubbles");
+
+      function closeAlienBubble() {
+        bubbleOpen = false;
+        isHoveringBubble = false;
+        bubbleRect = null;
+        if (alienBubblesSvc && typeof alienBubblesSvc.close === "function") {
+          alienBubblesSvc.close();
         }
       }
 
       function openPickerModal() {
+        closeAlienBubble();
         syncDiscoveredFromHost();
         host.ui.showModal({
           icon: "🧭",
-          title: "Boussole Bis — Points d'intérêt",
+          title: "Boussole",
           html: `<div data-bbis-root></div>`,
           onMount(bodyEl) {
             modalBodyEl = bodyEl;
@@ -857,32 +1626,68 @@
         });
       }
 
-      host.ui.addSettingButton({
-        id: "boussole_bis_picker",
-        label: "Boussole Bis — Points d'intérêt",
-        desc: "Choisir quels points d'intérêt découverts pointer depuis le centre de la boussole (aussi accessible en cliquant sur l'alien).",
-        buttonText: "Choisir",
-        onClick: openPickerModal,
-      });
-
       function isHitAlien(sx, sy) {
         return alienScreenRadius > 0 && Math.hypot(sx - alienScreenX, sy - alienScreenY) <= alienScreenRadius;
       }
 
+      function isHitBubble(sx, sy) {
+        if (!bubbleOpen || !bubbleRect) return false;
+        const pad = 4;
+        return (
+          sx >= bubbleRect.x - pad &&
+          sx <= bubbleRect.x + bubbleRect.w + pad &&
+          sy >= bubbleRect.y - pad &&
+          sy <= bubbleRect.y + bubbleRect.h + pad
+        );
+      }
+
+      function isAlienTapDelegatedToBiome() {
+        const activeGen = typeof host.game.getActiveBiomeGenerator === "function"
+          ? host.game.getActiveBiomeGenerator()
+          : null;
+        return Boolean(activeGen && typeof activeGen.handlesAlienTap === "function" && activeGen.handlesAlienTap());
+      }
+
+      function handlePointerPress(pos, e) {
+        if (typeof host.game.isPointOnCompass === "function" && host.game.isPointOnCompass(pos.x, pos.y)) {
+          if (bubbleOpen) closeAlienBubble();
+          return false;
+        }
+        if (isHitBubble(pos.x, pos.y)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          host.game.stopMovement();
+          openPickerModal();
+          return true;
+        }
+        if (isHitAlien(pos.x, pos.y)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          host.game.stopMovement();
+          if (bubbleOpen) {
+            closeAlienBubble();
+          } else {
+            bubbleOpen = true;
+            bubbleOpenedAt = animClock;
+          }
+          return true;
+        }
+        if (bubbleOpen) {
+          closeAlienBubble();
+        }
+        return false;
+      }
+
       const onTouchStartCapture = (e) => {
         lastTouchMs = performance.now();
-        if (host.game.isAnyUIOpen()) return;
+        if (host.game.isAnyUIOpen() || isAlienTapDelegatedToBiome()) {
+          if (bubbleOpen) closeAlienBubble();
+          return;
+        }
         for (let i = 0; i < e.changedTouches.length; i++) {
           const t = e.changedTouches[i];
           const pos = host.game.getCanvasPos(t.clientX, t.clientY);
-          if (typeof host.game.isPointOnCompass === "function" && host.game.isPointOnCompass(pos.x, pos.y)) {
-            continue;
-          }
-          if (isHitAlien(pos.x, pos.y)) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            host.game.stopMovement();
-            openPickerModal();
+          if (handlePointerPress(pos, e)) {
             return;
           }
         }
@@ -891,46 +1696,68 @@
       const onMouseDownCapture = (e) => {
         if (e.button !== 0) return;
         if (performance.now() - lastTouchMs < 500) return;
-        if (host.game.isAnyUIOpen()) return;
-        const pos = host.game.getCanvasPos(e.clientX, e.clientY);
-        if (typeof host.game.isPointOnCompass === "function" && host.game.isPointOnCompass(pos.x, pos.y)) {
+        if (host.game.isAnyUIOpen() || isAlienTapDelegatedToBiome()) {
+          if (bubbleOpen) closeAlienBubble();
           return;
         }
-        if (isHitAlien(pos.x, pos.y)) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          host.game.stopMovement();
-          openPickerModal();
-        }
+        const pos = host.game.getCanvasPos(e.clientX, e.clientY);
+        handlePointerPress(pos, e);
       };
 
       const onMouseMoveHover = (e) => {
         if (performance.now() - lastTouchMs < 500) return;
-        if (host.game.isAnyUIOpen()) {
-          if (isHoveringAlien) {
+        if (host.game.isAnyUIOpen() || isAlienTapDelegatedToBiome()) {
+          if (isHoveringAlien || isHoveringBubble) {
             isHoveringAlien = false;
+            isHoveringBubble = false;
             canvas.style.cursor = "";
           }
           return;
         }
         const pos = host.game.getCanvasPos(e.clientX, e.clientY);
         const blockedByCompass = typeof host.game.isPointOnCompass === "function" && host.game.isPointOnCompass(pos.x, pos.y);
-        const hit = !blockedByCompass && isHitAlien(pos.x, pos.y);
-        if (hit !== isHoveringAlien) {
-          isHoveringAlien = hit;
-          canvas.style.cursor = hit ? "pointer" : "";
+        const hitBubble = !blockedByCompass && isHitBubble(pos.x, pos.y);
+        const hitAlien = !blockedByCompass && !hitBubble && isHitAlien(pos.x, pos.y);
+        const wasInteractive = isHoveringAlien || isHoveringBubble;
+        const isInteractive = hitAlien || hitBubble;
+        isHoveringAlien = hitAlien;
+        isHoveringBubble = hitBubble;
+        if (isInteractive !== wasInteractive) {
+          canvas.style.cursor = isInteractive ? "pointer" : "";
         }
       };
 
-      canvas.addEventListener("touchstart", onTouchStartCapture, { capture: true, passive: false });
-      canvas.addEventListener("mousedown", onMouseDownCapture, true);
-      window.addEventListener("mousemove", onMouseMoveHover);
-      host.registerCleanup(() => {
-        canvas.removeEventListener("touchstart", onTouchStartCapture, true);
-        canvas.removeEventListener("mousedown", onMouseDownCapture, true);
-        window.removeEventListener("mousemove", onMouseMoveHover);
-        if (isHoveringAlien) canvas.style.cursor = "";
-      });
+      const onKeyDown = (e) => {
+        if (e.key === "Escape" && bubbleOpen) {
+          closeAlienBubble();
+        }
+      };
+
+      if (alienBubblesSvc && typeof alienBubblesSvc.register === "function") {
+        alienBubblesSvc.register({
+          id: "boussole_bis",
+          icon: "🧭",
+          color: () => primaryColor,
+          order: 10,
+          onClick: openPickerModal,
+        });
+        host.registerCleanup(() => {
+          alienBubblesSvc.unregister("boussole_bis");
+        });
+      } else {
+        canvas.addEventListener("touchstart", onTouchStartCapture, { capture: true, passive: false });
+        canvas.addEventListener("mousedown", onMouseDownCapture, true);
+        window.addEventListener("mousemove", onMouseMoveHover);
+        window.addEventListener("keydown", onKeyDown);
+        host.registerCleanup(() => {
+          canvas.removeEventListener("touchstart", onTouchStartCapture, true);
+          canvas.removeEventListener("mousedown", onMouseDownCapture, true);
+          window.removeEventListener("mousemove", onMouseMoveHover);
+          window.removeEventListener("keydown", onKeyDown);
+          if (isHoveringAlien || isHoveringBubble) canvas.style.cursor = "";
+          closeAlienBubble();
+        });
+      }
 
       function drawHoverHint(ctx, sx, sy, scale) {
         if (!isHoveringAlien || host.game.isAnyUIOpen()) return;
@@ -943,39 +1770,141 @@
         ctx.arc(sx, sy, ringR, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.font = `${Math.round(13 * clamp(scale, 0.85, 1.35))}px system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
-        ctx.fillText("🧭", sx, sy - ringR - 3);
+        if (!bubbleOpen) {
+          ctx.font = `${Math.round(13 * clamp(scale, 0.85, 1.35))}px system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText("🧭", sx, sy - ringR - 3);
+        }
         ctx.restore();
       }
 
+      function traceSpeechBubblePath(ctx, x, y, w, h, radius, tailX, tailH, tailHalfW) {
+        const r = Math.min(radius, w * 0.5, h * 0.5);
+        const left = x;
+        const top = y;
+        const right = x + w;
+        const bottom = y + h;
+        const tx = clamp(tailX, left + r + tailHalfW + 2, right - r - tailHalfW - 2);
+
+        ctx.beginPath();
+        ctx.moveTo(left + r, top);
+        ctx.lineTo(right - r, top);
+        ctx.quadraticCurveTo(right, top, right, top + r);
+        ctx.lineTo(right, bottom - r);
+        ctx.quadraticCurveTo(right, bottom, right - r, bottom);
+        ctx.lineTo(tx + tailHalfW, bottom);
+        ctx.lineTo(tx, bottom + tailH);
+        ctx.lineTo(tx - tailHalfW, bottom);
+        ctx.lineTo(left + r, bottom);
+        ctx.quadraticCurveTo(left, bottom, left, bottom - r);
+        ctx.lineTo(left, top + r);
+        ctx.quadraticCurveTo(left, top, left + r, top);
+        ctx.closePath();
+      }
+
+      host.hooks.after("drawHudAfter", () => {
+        if (alienBubblesSvc) return;
+        if (!bubbleOpen) {
+          bubbleRect = null;
+          return;
+        }
+        if (host.game.isAnyUIOpen() || isAlienTapDelegatedToBiome() || alienScreenRadius <= 0) {
+          closeAlienBubble();
+          return;
+        }
+        const ctx = host.game.ctx;
+        if (!ctx) return;
+
+        const vw = host.game.viewW || window.innerWidth;
+        const w = 44;
+        const h = 38;
+        const radius = 14;
+        const tailH = 7;
+        const tailHalfW = 5;
+
+        ctx.save();
+        const bob = Math.sin(animClock * 3.5) * 2.0;
+        const tipY = alienScreenY - alienScreenRadius - 10 + bob;
+        const x = clamp(Math.round(alienScreenX - w * 0.5), 10, Math.max(10, vw - w - 10));
+        const y = Math.max(10, Math.round(tipY - h - tailH));
+        const tailX = clamp(alienScreenX, x + radius + tailHalfW, x + w - radius - tailHalfW);
+
+        bubbleRect = { x, y, w, h: h + tailH };
+
+        const t = clamp((animClock - bubbleOpenedAt) / 0.16, 0, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const popScale = 0.84 + 0.16 * ease + (isHoveringBubble ? 0.06 : 0);
+
+        const pivotX = tailX;
+        const pivotY = y + h + tailH;
+        ctx.globalAlpha = ease;
+        ctx.translate(pivotX, pivotY);
+        ctx.scale(popScale, popScale);
+        ctx.translate(-pivotX, -pivotY);
+
+        ctx.shadowColor = isHoveringBubble ? hexToRgba(primaryColor, 0.48) : "rgba(0, 0, 0, 0.48)";
+        ctx.shadowBlur = isHoveringBubble ? 18 : 14;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 4;
+
+        const bgGrad = ctx.createLinearGradient(x, y, x, y + h);
+        if (isHoveringBubble) {
+          bgGrad.addColorStop(0, "rgba(24, 52, 84, 0.98)");
+          bgGrad.addColorStop(1, "rgba(14, 30, 54, 0.98)");
+        } else {
+          bgGrad.addColorStop(0, "rgba(14, 34, 58, 0.95)");
+          bgGrad.addColorStop(1, "rgba(11, 21, 40, 0.96)");
+        }
+
+        traceSpeechBubblePath(ctx, x, y, w, h, radius, tailX, tailH, tailHalfW);
+        ctx.fillStyle = bgGrad;
+        ctx.fill();
+
+        ctx.shadowColor = "transparent";
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = isHoveringBubble ? primaryColor : hexToRgba(primaryColor, 0.78);
+        ctx.lineWidth = isHoveringBubble ? 2 : 1.5;
+        ctx.stroke();
+
+        ctx.font = "20px system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("🧭", x + w * 0.5, y + h * 0.5 + 1);
+
+        ctx.restore();
+      });
+
       const p25dSvc = host.services.get("parallax25d");
       const sourceKey = `${host.instanceId || FILENAME}:alien_hitbox`;
-      const billboardCollector = (pushBillboard) => {
-        const al = host.game.alien;
-        if (!al) return;
-        pushBillboard(al.y - 0.12, (ctx, projectPoint) => {
-          const pt = projectPoint(al.x, al.y, 16);
-          alienScreenX = pt.x;
-          alienScreenY = pt.y;
-          alienScreenRadius = Math.max(24, 32 * pt.scale);
-          drawHoverHint(ctx, pt.x, pt.y, pt.scale);
-        }, al.x);
-      };
-      if (p25dSvc) {
-        p25dSvc.registerSource(sourceKey, billboardCollector);
-      } else {
-        window.Assemblage25DBillboardSources = window.Assemblage25DBillboardSources || new Map();
-        window.Assemblage25DBillboardSources.set(sourceKey, billboardCollector);
-      }
-      host.registerCleanup(() => {
+      if (!alienBubblesSvc) {
+        const billboardCollector = (pushBillboard) => {
+          const al = host.game.alien;
+          if (!al) return;
+          pushBillboard(al.y - 0.12, (ctx, projectPoint) => {
+            const pt = projectPoint(al.x, al.y, 16);
+            alienScreenX = pt.x;
+            alienScreenY = pt.y;
+            alienScreenRadius = Math.max(24, 32 * pt.scale);
+            drawHoverHint(ctx, pt.x, pt.y, pt.scale);
+          }, al.x);
+        };
         if (p25dSvc) {
-          p25dSvc.unregisterSource(sourceKey);
-        } else if (window.Assemblage25DBillboardSources) {
-          window.Assemblage25DBillboardSources.delete(sourceKey);
+          p25dSvc.registerSource(sourceKey, billboardCollector);
+        } else {
+          window.Assemblage25DBillboardSources = window.Assemblage25DBillboardSources || new Map();
+          window.Assemblage25DBillboardSources.set(sourceKey, billboardCollector);
         }
-      });
+        host.registerCleanup(() => {
+          if (p25dSvc) {
+            p25dSvc.unregisterSource(sourceKey);
+          } else if (window.Assemblage25DBillboardSources) {
+            window.Assemblage25DBillboardSources.delete(sourceKey);
+          }
+        });
+      }
 
       function worldToScreenFallback(wx, wy) {
         if (typeof host.game.worldToScreenPos === "function") {
@@ -1000,6 +1929,7 @@
       }
 
       host.hooks.after("drawWorldAfter", () => {
+        if (alienBubblesSvc) return;
         if ((p25dSvc && p25dSvc.isActive()) || window.Assemblage25DActive) return;
         const al = host.game.alien;
         const ctx = host.game.ctx;
@@ -1042,7 +1972,18 @@
         }
         if (discoveredChanged) persistState();
 
-        // Met à jour l'angle lissé de chaque cible pointée et gère autoClearOnArrival
+        // Met à jour l'angle lissé de chaque cible active et gère autoClearOnArrival sur les POIs
+        const arrows = collectRenderArrows();
+        for (const arr of arrows) {
+          const dx = arr.x - al.x;
+          const dy = arr.y - al.y;
+          if (Math.hypot(dx, dy) > 4) {
+            const targetAngle = Math.atan2(dy, dx);
+            const prev = smoothedAngles.has(arr.id) ? smoothedAngles.get(arr.id) : targetAngle;
+            smoothedAngles.set(arr.id, lerpAngle(prev, targetAngle, clamp(safeDt * 10, 0, 1)));
+          }
+        }
+
         const selected = getSelectedIds(bid);
         if (!selected.length) return;
         const poiMap = new Map(pois.map((p) => [p.id, p]));
@@ -1064,11 +2005,6 @@
             continue;
           }
           kept.push(id);
-          if (Math.hypot(dx, dy) > 4) {
-            const targetAngle = Math.atan2(dy, dx);
-            const prev = smoothedAngles.has(id) ? smoothedAngles.get(id) : targetAngle;
-            smoothedAngles.set(id, lerpAngle(prev, targetAngle, clamp(safeDt * 10, 0, 1)));
-          }
         }
 
         if (selectionChanged) {
@@ -1094,26 +2030,24 @@
         };
       }
 
+      const refreshModalIfOpen = () => {
+        if (modalBodyEl && modalBodyEl.isConnected) {
+          renderPickerContent(modalBodyEl);
+        }
+      };
+      host.events.on("quest:selected", refreshModalIfOpen);
+      host.events.on("quest:updated", refreshModalIfOpen);
+      host.events.on("orientations_cheat:changed", refreshModalIfOpen);
+      host.events.on("biome:changed", refreshModalIfOpen);
+      host.events.on("extension:unlocked", refreshModalIfOpen);
+
       host.hooks.after("drawCompass", () => {
         if (host.game.showCompass === false || host.game.isAnyUIOpen()) return;
         const al = host.game.alien;
         const ctx = host.game.ctx;
         if (!al || !ctx) return;
 
-        const bid = String(host.game.activeBiomeId || "").trim();
-        const pois = getBiomePois();
-        const poiMap = new Map(pois.map((p) => [p.id, p]));
-        const discSet = getDiscoveredSetForBiome(bid);
-        const signaledSet = getSignaledSetForBiome(bid);
-
-        const activeTargets = [];
-        const selectedIds = getSelectedIds(bid);
-        for (const id of selectedIds) {
-          const poi = poiMap.get(id);
-          if (!poi) continue;
-          if (!discoverAllInBiome && !discSet.has(id) && !signaledSet.has(id)) continue;
-          activeTargets.push(poi);
-        }
+        const activeTargets = collectRenderArrows();
         if (!activeTargets.length) return;
 
         const { cx, cy, r } = getCompassLayoutFallback();
@@ -1122,8 +2056,8 @@
         ctx.save();
         const readouts = [];
 
-        activeTargets.forEach((poi, idx) => {
-          const color = getPaletteColor(idx);
+        activeTargets.forEach((poi) => {
+          const color = poi.color || primaryColor;
           const dxWorld = poi.x - al.x;
           const dyWorld = poi.y - al.y;
           const distM = Math.hypot(dxWorld, dyWorld) / PIXELS_PER_METER;
@@ -1138,7 +2072,7 @@
           const px = -dy;
           const py = dx;
 
-          const tipReach = r + 2;
+          const tipReach = r + (poi.priority === "quest" ? 4 : 2);
           const baseBack = r * 0.48;
           const headBack = tipReach - 11;
 
@@ -1158,7 +2092,7 @@
           // Flèche fine et nette depuis le centre commun (cx, cy)
           ctx.fillStyle = color;
           ctx.strokeStyle = "rgba(10, 16, 28, 0.78)";
-          ctx.lineWidth = 1.25;
+          ctx.lineWidth = poi.priority === "quest" ? 1.5 : 1.25;
           ctx.beginPath();
           ctx.moveTo(cx - dx * baseBack - px * 2.0, cy - dy * baseBack - py * 2.0);
           ctx.lineTo(cx + dx * headBack - px * 2.0, cy + dy * headBack - py * 2.0);
@@ -1194,7 +2128,7 @@
             ctx.arc(bx, by, 8.5, 0, Math.PI * 2);
             ctx.fill();
             ctx.strokeStyle = color;
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = poi.priority === "quest" ? 1.9 : 1.5;
             ctx.beginPath();
             ctx.arc(bx, by, 8.5, 0, Math.PI * 2);
             ctx.stroke();
@@ -1206,10 +2140,12 @@
             ctx.fillText(poi.emoji, bx, by + 0.5);
           }
 
+          const icon = poi.emoji || (poi.priority === "quest" ? "📜" : (poi.priority === "faille" ? "🧿" : "🧭"));
+          const labelBody = isNear ? `${icon} Arrivé` : `${icon} ${Math.round(distM)} m`;
           readouts.push({
-            emoji: poi.emoji,
+            emoji: icon,
             color,
-            text: isNear ? `${poi.emoji} Arrivé` : `${poi.emoji} ${Math.round(distM)} m`,
+            text: labelBody,
           });
         });
 
@@ -1227,23 +2163,13 @@
           ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "top";
-          const maxShow = Math.min(3, readouts.length);
-          let yOff = cy + r + 38;
-          for (let i = 0; i < maxShow; i++) {
-            const item = readouts[i];
-            ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-            ctx.fillText(item.text, cx + 1, yOff + 1);
-            ctx.fillStyle = item.color;
-            ctx.fillText(item.text, cx, yOff);
-            yOff += 14;
-          }
-          if (readouts.length > maxShow) {
-            const extraTxt = `+${readouts.length - maxShow} autre(s)`;
-            ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-            ctx.fillText(extraTxt, cx + 1, yOff + 1);
-            ctx.fillStyle = "#9ecce8";
-            ctx.fillText(extraTxt, cx, yOff);
-          }
+          const mainShipDrawn = isChannelEnabled("ship") && getMainShipTargetInfo().available;
+          const yOff = cy + r + (mainShipDrawn ? 22 : 5);
+          const item = readouts[0];
+          ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+          ctx.fillText(item.text, cx + 1, yOff + 1);
+          ctx.fillStyle = item.color;
+          ctx.fillText(item.text, cx, yOff);
         }
 
         ctx.restore();

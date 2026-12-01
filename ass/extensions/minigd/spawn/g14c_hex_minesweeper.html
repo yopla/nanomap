@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Archipel MiniGD — Démineur Hexagonal Fusionné (Hex Minesweeper)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #070b14; color: #e6f4ff; font-family: system-ui, -apple-system, Segoe UI, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 8px; padding: 8px; overflow: hidden; }
+  .bar { width: min(512px, 96vw); display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #10192b; border: 1px solid #2b597a; padding: 7px 10px; border-radius: 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+  .bar-title { white-space: nowrap; font-weight: 700; color: #38d6ff; }
+  #stat { font-variant-numeric: tabular-nums; font-weight: 600; color: #e2f1ff; text-align: center; flex: 1; }
+  .bar-btns { display: flex; gap: 5px; }
+  button { background: #1a3350; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 7px; padding: 5px 9px; cursor: pointer; font-weight: 700; font-size: 12px; transition: background 0.12s, transform 0.08s; }
+  button:hover { background: #23466d; }
+  button:active { transform: scale(0.95); }
+  button.active-mode { background: #7f1d1d; border-color: #f87171; color: #fecaca; }
+  canvas { background: #050a12; border: 2px solid #38d6ff; border-radius: 12px; width: min(512px, 96vw); height: min(512px, 96vw); touch-action: none; cursor: pointer; box-shadow: 0 10px 34px rgba(0,0,0,0.65), 0 0 24px rgba(56,214,255,0.16); }
+  .hint { width: min(512px, 96vw); font-size: 11.5px; color: #8fb4d4; text-align: center; line-height: 1.35; }
+  .hint b { color: #bae6fd; }
+</style>
+<link rel="stylesheet" href="../bd_theme.css" />
+<link rel="stylesheet" href="../spawn_bd.css" />
+<script src="../spawn_bridge.js"></script>
+</head>
+<body>
+<script type="application/json" data-spawn-minigame>
+{
+  "id": "g14c_hex_minesweeper",
+  "name": "Démineur Hexagonal (Hex Minesweeper)",
+  "family": "spawn_cool",
+  "icon": "💣",
+  "controls": "Clic gauche : sonder une case (ou découvrir les voisines d'un chiffre déjà satisfait) • Clic droit / Shift+Clic / bouton Drapeau / F : poser un drapeau • Flèches / ZQSD : déplacer le curseur • Espace / Entrée : sonder",
+  "description": "Fusion de hanf.as (grille hexagonale cubique, surbrillance des 6 voisins, drapeaux et mines étoilées), lVel.as (premier clic toujours sûr et ombrage progressif par densité de danger), 1jkP.as (reflet chromatique au survol, propagation en file animée et éclats de particules) et gkK2.as (compteur de mines, Shift+Clic et victoire par sondage complet ou marquage exact).",
+  "goal": "Dévoiler toutes les cases hexagonales sûres (ou marquer exactement toutes les mines) avant la fin du chronomètre.",
+  "fields": [
+    {
+      "key": "mineCount",
+      "label": "Nombre de mines",
+      "type": "number",
+      "default": 14
+    },
+    {
+      "key": "durationSec",
+      "label": "Durée (s)",
+      "type": "number",
+      "default": 100
+    }
+  ],
+  "layout": "framed",
+  "ownExit": false,
+  "showSummaryMode": "inherit",
+  "accentColor": "#a78bfa",
+  "tags": [
+    "minijeu",
+    "minigd",
+    "spawn",
+    "ok_cool",
+    "tactical"
+  ]
+}
+</script>
+
+<div class="bar">
+  <span class="bar-title">💣 Hex Mines</span>
+  <span id="stat">Mines 0/14 • Sûres 77 • 100s</span>
+  <div class="bar-btns">
+    <button id="flagBtn" onclick="toggleFlagMode()" title="Mode Drapeau (F)">🚩 Sonde</button>
+    <button onclick="toggleSpawnHelp()" title="Explication du mini-jeu">?</button>
+    <button onclick="resetGame()" title="Recommencer">🔄</button>
+    <button onclick="sendResultAndExit(won, score)">✕ Retour</button>
+  </div>
+</div>
+
+<canvas id="cv" width="512" height="512"></canvas>
+<div class="hint">
+  <b>Clic</b> : sonder (1er clic sûr <b>lVel</b>) • <b>Clic droit / Shift / F</b> : drapeau (<b>gkK2</b>) • Survol 6 voisins <b>hanf</b> &amp; particules <b>1jkP</b>
+</div>
+
+<script>
+const GAME_ID = "g14c_hex_minesweeper";
+const SIZE = 512;
+const MAP_RADIUS = 5;
+const EDGE_LEN = 22;
+const EDGE_W = EDGE_LEN * 1.5;
+const EDGE_H = EDGE_LEN * Math.sqrt(3) * 0.5;
+const NEIGHBORS = [
+  [+1, -1, 0], [+1, 0, -1], [0, +1, -1],
+  [-1, +1, 0], [-1, 0, +1], [0, -1, +1]
+];
+const NUM_COLORS = ["", "#38bdf8", "#4ade80", "#facc15", "#fb923c", "#f87171", "#e879f9"];
+
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+
+let mineCount = 14, durationSec = 100;
+let timeLeft = 100, score = 0, won = false, over = false;
+let started = false, flagMode = false;
+let cells = [], cellMap = new Map();
+let openQueue = [], particles = [];
+let hoverCell = null, cursorIdx = 0;
+let safeRemaining = 0, flaggedCount = 0;
+let lastTs = 0;
+
+function sendResultAndExit(didWin, finalScore) {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({
+      type: "spawn_minigame_result",
+      id: GAME_ID,
+      won: !!didWin,
+      score: Math.round(finalScore || 0),
+      resource_deltas: {}
+    }, "*");
+  }
+}
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "spawn_minigame_init") resetGame(e.data);
+});
+
+function keyOf(x, y, z) { return `${x},${y},${z}`; }
+
+function toggleFlagMode() {
+  flagMode = !flagMode;
+  const btn = document.getElementById("flagBtn");
+  btn.textContent = flagMode ? "🚩 Drapeau" : "🚩 Sonde";
+  btn.classList.toggle("active-mode", flagMode);
+}
+
+function initBoard() {
+  cells = [];
+  cellMap.clear();
+  openQueue = [];
+  particles = [];
+  started = false;
+  flaggedCount = 0;
+
+  for (let x = -MAP_RADIUS; x <= MAP_RADIUS; x++) {
+    for (let y = -MAP_RADIUS; y <= MAP_RADIUS; y++) {
+      for (let z = -MAP_RADIUS; z <= MAP_RADIUS; z++) {
+        if (x + y + z === 0) {
+          // hanf.as RGB gradient encoding across cube coords
+          const r = 40 + (MAP_RADIUS + y) * 14;
+          const g = 55 + (MAP_RADIUS + x) * 14;
+          const b = 75 + (MAP_RADIUS + z) * 14;
+          const c = {
+            _x: x, _y: y, _z: z,
+            px: SIZE * 0.5 + x * EDGE_W,
+            py: SIZE * 0.5 + (-y + z) * EDGE_H,
+            baseCol: `rgb(${r},${g},${b})`,
+            hoverHue: Math.floor(Math.random() * 360),
+            mine: false,
+            number: 0,
+            revealed: false,
+            flagged: false,
+            queued: false,
+            exploded: false
+          };
+          cells.push(c);
+          cellMap.set(keyOf(x, y, z), c);
+        }
+      }
+    }
+  }
+  mineCount = Math.min(cells.length - 7, Math.max(4, mineCount));
+  safeRemaining = cells.length - mineCount;
+  cursorIdx = Math.floor(cells.length / 2);
+}
+
+function placeMinesAvoiding(firstCell) {
+  started = true;
+  // lVel.as + 1jkP.as first-click guarantee (avoid clicked cell & neighbors if room)
+  const safeSet = new Set([keyOf(firstCell._x, firstCell._y, firstCell._z)]);
+  if (cells.length - mineCount >= 7) {
+    for (const [dx, dy, dz] of NEIGHBORS) {
+      safeSet.add(keyOf(firstCell._x + dx, firstCell._y + dy, firstCell._z + dz));
+    }
+  }
+  const pool = cells.filter(c => !safeSet.has(keyOf(c._x, c._y, c._z)));
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  for (let i = 0; i < Math.min(mineCount, pool.length); i++) {
+    pool[i].mine = true;
+  }
+
+  for (const c of cells) {
+    if (c.mine) continue;
+    let cnt = 0;
+    for (const [dx, dy, dz] of NEIGHBORS) {
+      const nb = cellMap.get(keyOf(c._x + dx, c._y + dy, c._z + dz));
+      if (nb && nb.mine) cnt++;
+    }
+    c.number = cnt;
+  }
+}
+
+// 1jkP.as outward pixel burst
+function spawnBurst(c, col) {
+  for (let i = 0; i < 18; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const spd = 35 + Math.random() * 95;
+    particles.push({
+      x: c.px + (Math.random() - 0.5) * 12,
+      y: c.py + (Math.random() - 0.5) * 12,
+      vx: Math.cos(a) * spd,
+      vy: Math.sin(a) * spd,
+      life: 0.45 + Math.random() * 0.25,
+      maxLife: 0.65,
+      col: col || `hsl(${c.hoverHue}, 90%, 65%)`
+    });
+  }
+}
+
+function revealCell(c) {
+  if (over || !c || c.revealed || c.flagged) return;
+  if (!started) placeMinesAvoiding(c);
+
+  c.revealed = true;
+  c.queued = false;
+
+  if (c.mine) {
+    c.exploded = true;
+    spawnBurst(c, "#ef4444");
+    for (const other of cells) {
+      if (other.mine) other.revealed = true;
+    }
+    won = false;
+    over = true;
+    updateStat();
+    return;
+  }
+
+  safeRemaining--;
+  score += 10 + c.number * 5;
+  spawnBurst(c);
+
+  if (c.number === 0) {
+    for (const [dx, dy, dz] of NEIGHBORS) {
+      const nb = cellMap.get(keyOf(c._x + dx, c._y + dy, c._z + dz));
+      if (nb && !nb.revealed && !nb.flagged && !nb.queued) {
+        nb.queued = true;
+        openQueue.push(nb);
+      }
+    }
+  }
+  checkWin();
+}
+
+function toggleFlag(c) {
+  if (over || !c || c.revealed) return;
+  c.flagged = !c.flagged;
+  flaggedCount += c.flagged ? 1 : -1;
+  checkWin();
+  updateStat();
+}
+
+// gkK2.as chording: clicking a revealed numbered cell opens unflagged neighbors if flag count matches
+function chordCell(c) {
+  if (over || !c || !c.revealed || c.number === 0) return;
+  let adjFlags = 0;
+  const toOpen = [];
+  for (const [dx, dy, dz] of NEIGHBORS) {
+    const nb = cellMap.get(keyOf(c._x + dx, c._y + dy, c._z + dz));
+    if (!nb) continue;
+    if (nb.flagged) adjFlags++;
+    else if (!nb.revealed) toOpen.push(nb);
+  }
+  if (adjFlags === c.number) {
+    for (const nb of toOpen) revealCell(nb);
+  }
+}
+
+function checkWin() {
+  if (over || !started) return;
+  const allSafeRevealed = safeRemaining <= 0;
+  const exactFlags = flaggedCount === mineCount && cells.every(c => !c.mine || c.flagged);
+  if (allSafeRevealed || exactFlags) {
+    won = true;
+    over = true;
+    score += Math.ceil(timeLeft) * 12 + mineCount * 25;
+  }
+}
+
+function resetGame(cfg) {
+  const custom = (cfg && cfg.custom) || cfg || {};
+  mineCount = Math.max(4, Number(custom.mineCount || 14));
+  durationSec = Math.max(25, Number(custom.durationSec || 100));
+  timeLeft = durationSec;
+  score = 0;
+  won = false;
+  over = false;
+  flagMode = false;
+  const btn = document.getElementById("flagBtn");
+  if (btn) {
+    btn.textContent = "🚩 Sonde";
+    btn.classList.remove("active-mode");
+  }
+  initBoard();
+  updateStat();
+}
+
+function updateStat() {
+  document.getElementById("stat").textContent =
+    `Mines ${flaggedCount}/${mineCount} • Sûres ${Math.max(0, safeRemaining)} • Score ${score} • ${Math.ceil(timeLeft)}s`;
+}
+
+function step(dt) {
+  if (!over) {
+    if (started) {
+      timeLeft = Math.max(0, timeLeft - dt);
+      if (timeLeft <= 0) {
+        won = false;
+        over = true;
+      }
+    }
+    // 1jkP.as animated flood-fill queue (batch up to 3 per frame for snappy ripple)
+    let budget = 3;
+    while (openQueue.length > 0 && budget > 0 && !over) {
+      const next = openQueue.shift();
+      if (!next.revealed && !next.flagged) {
+        revealCell(next);
+        budget--;
+      }
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.94;
+    p.vy *= 0.94;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  updateStat();
+}
+
+function drawHexPath(cx, cy, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i;
+    const x = cx + r * Math.cos(a);
+    const y = cy + r * Math.sin(a);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function draw() {
+  ctx.fillStyle = "#050a12";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  const cursorCell = cells[cursorIdx] || null;
+  const activeHover = hoverCell || cursorCell;
+  const neighborKeys = new Set();
+  if (activeHover) {
+    for (const [dx, dy, dz] of NEIGHBORS) {
+      neighborKeys.add(keyOf(activeHover._x + dx, activeHover._y + dy, activeHover._z + dz));
+    }
+  }
+
+  for (const c of cells) {
+    const isHover = c === hoverCell;
+    const isNeighbor = neighborKeys.has(keyOf(c._x, c._y, c._z));
+    const isCursor = c === cursorCell;
+
+    ctx.save();
+    drawHexPath(c.px, c.py, EDGE_LEN - 1);
+
+    if (!c.revealed) {
+      if (isHover) {
+        // 1jkP.as rainbow hover
+        ctx.fillStyle = `hsla(${c.hoverHue}, 85%, 52%, 0.72)`;
+      } else if (isNeighbor) {
+        ctx.fillStyle = "rgba(56, 214, 255, 0.28)";
+      } else {
+        ctx.fillStyle = c.baseCol;
+      }
+      ctx.fill();
+      ctx.strokeStyle = isCursor ? "#fde047" : (isNeighbor ? "#38d6ff" : "rgba(226,232,240,0.45)");
+      ctx.lineWidth = isCursor ? 2.2 : 1.1;
+      ctx.stroke();
+
+      if (c.flagged) {
+        // hanf.as flag graphic
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(c.px - 5, c.py - 8, 2.5, 16);
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.moveTo(c.px - 2.5, c.py - 8);
+        ctx.lineTo(c.px + 9, c.py - 4);
+        ctx.lineTo(c.px - 2.5, c.py + 1);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else {
+      if (c.mine) {
+        ctx.fillStyle = c.exploded ? "#dc2626" : "#450a0a";
+        ctx.fill();
+        ctx.strokeStyle = "#f87171";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // hanf.as spiked mine graphic
+        ctx.strokeStyle = "#fca5a5";
+        ctx.lineWidth = 1.8;
+        for (let k = 0; k < 4; k++) {
+          const a = (Math.PI / 4) * k;
+          ctx.beginPath();
+          ctx.moveTo(c.px - Math.cos(a) * 9, c.py - Math.sin(a) * 9);
+          ctx.lineTo(c.px + Math.cos(a) * 9, c.py + Math.sin(a) * 9);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#090d16";
+        ctx.beginPath();
+        ctx.arc(c.px, c.py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // lVel.as danger brightness shading (darker as danger increases)
+        const shade = Math.max(18, 42 - c.number * 4);
+        ctx.fillStyle = `rgb(${shade - 6}, ${shade + 4}, ${shade + 18})`;
+        ctx.fill();
+        ctx.strokeStyle = isCursor ? "#fde047" : (isNeighbor ? "#38d6ff" : "#1e293b");
+        ctx.lineWidth = isCursor ? 2 : 1;
+        ctx.stroke();
+
+        if (c.number > 0) {
+          ctx.fillStyle = NUM_COLORS[c.number] || "#f8fafc";
+          ctx.font = "bold 15px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(c.number), c.px, c.py + 1);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  // 1jkP.as pixel burst particles
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.col;
+    ctx.fillRect(p.x - 1.8, p.y - 1.8, 3.6, 3.6);
+  }
+  ctx.globalAlpha = 1;
+
+  if (over) {
+    ctx.fillStyle = "rgba(5, 8, 18, 0.86)";
+    ctx.fillRect(0, 176, SIZE, 160);
+    ctx.fillStyle = won ? "#4ade80" : "#f87171";
+    ctx.font = "bold 24px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(won ? "SECTEUR DÉMINÉ !" : (timeLeft <= 0 ? "CHRONO ÉCOULÉ" : "MINE DÉCLENCHÉE !"), 256, 232);
+    ctx.fillStyle = "#e6f4ff";
+    ctx.font = "15px sans-serif";
+    ctx.fillText(`Mines ${flaggedCount}/${mineCount} • Score ${score}`, 256, 266);
+    ctx.fillStyle = "#7dd3fc";
+    ctx.font = "13px sans-serif";
+    ctx.fillText("Cliquez sur le canvas pour revenir au vaisseau", 256, 300);
+  }
+}
+
+function getPos(e) {
+  const rect = cv.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return {
+    x: ((t.clientX - rect.left) / rect.width) * SIZE,
+    y: ((t.clientY - rect.top) / rect.height) * SIZE
+  };
+}
+
+function findCellAt(px, py) {
+  let best = null, bestD = EDGE_LEN * 0.96;
+  for (const c of cells) {
+    const d = Math.hypot(px - c.px, py - c.py);
+    if (d < bestD) { bestD = d; best = c; }
+  }
+  return best;
+}
+
+cv.addEventListener("pointermove", (e) => {
+  const p = getPos(e);
+  const c = findCellAt(p.x, p.y);
+  if (c && c !== hoverCell) c.hoverHue = Math.floor(Math.random() * 360);
+  hoverCell = c;
+});
+cv.addEventListener("pointerleave", () => { hoverCell = null; });
+
+cv.addEventListener("pointerdown", (e) => {
+  if (over) { sendResultAndExit(won, score); return; }
+  const p = getPos(e);
+  const c = findCellAt(p.x, p.y);
+  if (!c) return;
+  cursorIdx = cells.indexOf(c);
+  if (e.button === 2 || e.shiftKey || flagMode) {
+    if (!c.revealed) toggleFlag(c);
+    else chordCell(c);
+  } else {
+    if (c.revealed) chordCell(c);
+    else revealCell(c);
+  }
+});
+cv.addEventListener("contextmenu", (e) => e.preventDefault());
+
+window.addEventListener("keydown", (e) => {
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+  if (e.code === "KeyF") { toggleFlagMode(); return; }
+  if (over || !cells.length) return;
+  const cur = cells[cursorIdx] || cells[0];
+  let dx = 0, dy = 0;
+  if (e.code === "ArrowRight" || e.code === "KeyD") dx = 1;
+  else if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "KeyQ") dx = -1;
+  else if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "KeyZ") dy = -1;
+  else if (e.code === "ArrowDown" || e.code === "KeyS") dy = 1;
+
+  if (dx !== 0 || dy !== 0) {
+    const tx = cur.px + dx * EDGE_W;
+    const ty = cur.py + dy * EDGE_H * 2;
+    let best = cur, bestD = Infinity;
+    for (const c of cells) {
+      if (c === cur) continue;
+      const d = Math.hypot(c.px - tx, c.py - ty);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    cursorIdx = cells.indexOf(best);
+  } else if (e.code === "Space" || e.code === "Enter") {
+    if (e.shiftKey || flagMode) toggleFlag(cur);
+    else if (cur.revealed) chordCell(cur);
+    else revealCell(cur);
+  }
+});
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+resetGame();
+requestAnimationFrame(loop);
+</script>
+
+<!-- SPAWN_HELP_START -->
+<style>
+  #spawn-help-overlay { position: fixed; inset: 0; background: rgba(4,8,18,0.84); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
+  #spawn-help-overlay.open { display: flex; }
+  #spawn-help-card { width: min(440px, 94vw); background: #121a2b; border: 1.5px solid #38d6ff; border-radius: 12px; padding: 16px 18px; color: #e6f4ff; box-shadow: 0 12px 32px rgba(0,0,0,0.65); font-family: system-ui, sans-serif; line-height: 1.45; }
+  #spawn-help-card h3 { font-size: 16px; color: #38d6ff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #spawn-help-card .sh-tag { font-size: 11px; background: #1c3552; color: #aef0ff; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
+  #spawn-help-card .sh-sec { margin-top: 8px; font-size: 13px; }
+  #spawn-help-card .sh-sec b { color: #fde047; }
+  #spawn-help-card .sh-close { margin-top: 14px; width: 100%; padding: 8px; background: #1c3552; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+</style>
+<div id="spawn-help-overlay" onclick="if(event.target===this)toggleSpawnHelp(false)">
+  <div id="spawn-help-card">
+    <h3 id="sh-title"></h3>
+    <div class="sh-sec" id="sh-desc"></div>
+    <div class="sh-sec" id="sh-goal"></div>
+    <div class="sh-sec" id="sh-ctrl"></div>
+    <button class="sh-close" onclick="toggleSpawnHelp(false)">Fermer</button>
+  </div>
+</div>
+<script>
+(function(){
+  var populated = false;
+  function fillHelp(){
+    if (populated) return;
+    populated = true;
+    var el = document.querySelector("script[data-spawn-minigame]");
+    var m = {};
+    try { if (el) m = JSON.parse(el.textContent); } catch(e){}
+    document.getElementById("sh-title").innerHTML = "<span>" + (m.icon || "🕹️") + " " + (m.name || document.title) + "</span><span class='sh-tag'>" + (m.family || "spawn") + "</span>";
+    document.getElementById("sh-desc").innerHTML = m.description ? ("<b>Principe :</b> " + m.description) : "";
+    document.getElementById("sh-goal").innerHTML = m.goal ? ("<b>Objectif :</b> " + m.goal) : "";
+    document.getElementById("sh-ctrl").innerHTML = m.controls ? ("<b>Contrôles :</b> " + m.controls) : "";
+  }
+  window.toggleSpawnHelp = function(force){
+    fillHelp();
+    var ov = document.getElementById("spawn-help-overlay");
+    if (!ov) return;
+    var show = typeof force === "boolean" ? force : !ov.classList.contains("open");
+    ov.classList.toggle("open", show);
+  };
+  window.addEventListener("keydown", function(e){
+    if (e.key === "Escape") window.toggleSpawnHelp(false);
+  });
+})();
+</script>
+<!-- SPAWN_HELP_END -->
+</body>
+</html>

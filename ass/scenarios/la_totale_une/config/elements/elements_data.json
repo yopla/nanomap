@@ -1,0 +1,774 @@
+{
+	"description": "Table de recettes thématique de « La totale une » : 30 éléments principaux sur 5 niveaux, 2 clones anomalies cheat, 2 éléments glorieux et la Radio Spatiale.",
+	"elements": [
+		{
+			"biome": "plaine_astrale",
+			"biomeSpawns": [
+				{
+					"biome": "plaine_astrale",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"biomes": [
+				"plaine_astrale"
+			],
+			"color": "#9ea8c2",
+			"description": "Alliage léger tombé du vaisseau après le crash.",
+			"icon": "🔩",
+			"id": "ferraille_epave",
+			"level": 1,
+			"name": "Ferraille d'Épave",
+			"recipe": [],
+			"tags": [
+				"ressource",
+				"metal",
+				"vaisseau"
+			]
+		},
+		{
+			"biome": "plaine_astrale",
+			"biomeSpawns": [
+				{
+					"biome": "plaine_astrale",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "jungle_fongique",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"biomes": [
+				"plaine_astrale",
+				"jungle_fongique"
+			],
+			"color": "#52e585",
+			"description": "Flore phosphorescente des Plaines Astrales.",
+			"icon": "🌿",
+			"id": "spores_astrales",
+			"level": 1,
+			"name": "Spore Astrale",
+			"recipe": [],
+			"tags": [
+				"ressource",
+				"flore"
+			]
+		},
+		{
+			"biome": "plaine_astrale",
+			"biomeSpawns": [
+				{
+					"biome": "plaine_astrale",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "marais",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"biomes": [
+				"plaine_astrale",
+				"marais"
+			],
+			"color": "#5cb8ff",
+			"description": "Fluide condensé dans les mousses astrales et marais.",
+			"icon": "💧",
+			"id": "gel_stellaire",
+			"level": 1,
+			"name": "Gel Stellaire",
+			"recipe": [],
+			"tags": [
+				"ressource",
+				"fluide"
+			]
+		},
+		{
+			"biome": "caldeira_magma",
+			"biomeSpawns": [
+				{
+					"biome": "caldeira_magma",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "cratere_helldive",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"biomes": [
+				"caldeira_magma",
+				"cratere_helldive"
+			],
+			"color": "#ff7a45",
+			"description": "Noyau incandescent récolté sur les terres volcaniques.",
+			"icon": "🔥",
+			"id": "braise_basalte",
+			"level": 1,
+			"name": "Braise de Basalte",
+			"recipe": [],
+			"tags": [
+				"ressource",
+				"feu",
+				"volcan"
+			]
+		},
+		{
+			"biome": "toundra_glaciaire",
+			"biomeSpawns": [
+				{
+					"biome": "toundra_glaciaire",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"biomes": [
+				"toundra_glaciaire"
+			],
+			"color": "#7be3ff",
+			"description": "Gemme cryogénique des glaciers.",
+			"icon": "💎",
+			"id": "cristal_givre",
+			"level": 1,
+			"name": "Cristal de Givre",
+			"recipe": [],
+			"tags": [
+				"ressource",
+				"givre",
+				"cristal"
+			]
+		},
+		{
+			"biome": "jungle_fongique",
+			"biomeSpawns": [
+				{
+					"biome": "jungle_fongique",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"biomes": [
+				"jungle_fongique"
+			],
+			"color": "#c084fc",
+			"description": "Filament fongique bioluminescent récolté dans la Jungle Fongique.",
+			"icon": "🍄",
+			"id": "mycelium_luisant",
+			"level": 1,
+			"name": "Mycélium Luisant",
+			"recipe": [],
+			"tags": [
+				"ressource",
+				"champi",
+				"flore"
+			]
+		},
+		{
+			"biome": "desert_ionique",
+			"biomeSpawns": [
+				{
+					"biome": "desert_ionique",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"biomes": [
+				"desert_ionique"
+			],
+			"color": "#ffd24c",
+			"description": "Condensat électrique récolté dans les dunes du Désert Ionique.",
+			"icon": "⚡",
+			"id": "charge_ionique",
+			"level": 1,
+			"name": "Charge Ionique",
+			"recipe": [],
+			"tags": [
+				"ressource",
+				"energie",
+				"signal"
+			]
+		},
+		{
+			"biome": "marais",
+			"biomeSpawns": [
+				{
+					"biome": "marais",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"biomes": [
+				"marais"
+			],
+			"color": "#9be564",
+			"description": "Limon organique précieux puisé dans Les Marais.",
+			"icon": "🪷",
+			"id": "limon_vivant",
+			"level": 1,
+			"name": "Limon Vivant",
+			"recipe": [],
+			"tags": [
+				"ressource",
+				"marais",
+				"fluide"
+			]
+		},
+		{
+			"biome": "archipel_corallien",
+			"biomeSpawns": [
+				{
+					"biome": "archipel_corallien",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"biomes": [
+				"archipel_corallien"
+			],
+			"color": "#48e5c2",
+			"description": "Éclat marin de l'Archipel Corallien.",
+			"icon": "🐚",
+			"id": "corail_marin",
+			"level": 1,
+			"name": "Corail Arc-en-Ciel",
+			"recipe": [],
+			"tags": [
+				"ressource",
+				"marin"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#ff6bd6",
+			"description": "Boussole de niveau 2. Assemblez-en ×12 puis ouvrez cet élément dans Craft pour construire l'accès au menu Orientations de Faille (Volcan et Glace).",
+			"icon": "🧿",
+			"id": "boussole_faille",
+			"level": 2,
+			"name": "Boussole de Faille",
+			"recipe": [
+				"ferraille_epave",
+				"gel_stellaire"
+			],
+			"tags": [
+				"navigation",
+				"cheat",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#6be5b8",
+			"description": "Couvert végétal lumineux. Peut être utilisé dans Craft pour poser un Habillage de Map.",
+			"icon": "🌱",
+			"id": "tapis_biolum",
+			"level": 2,
+			"name": "Tapis Bioluminescent",
+			"recipe": [
+				"spores_astrales",
+				"gel_stellaire"
+			],
+			"tags": [
+				"flore",
+				"habillage",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#93c5fd",
+			"description": "Dalle composite récupérée. Peut être utilisée dans Craft pour poser un Habillage de Map.",
+			"icon": "🛰️",
+			"id": "dalle_epave",
+			"level": 2,
+			"name": "Dalle d'Avant-Poste",
+			"recipe": [
+				"ferraille_epave",
+				"spores_astrales"
+			],
+			"tags": [
+				"metal",
+				"habillage",
+				"vaisseau",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#fbbf24",
+			"description": "Lentille née du choc chaud/froid. Peut aussi poser un Habillage de Map et mène au Télescope Dino.",
+			"icon": "🔍",
+			"id": "verre_thermique",
+			"level": 2,
+			"name": "Verre Thermique",
+			"recipe": [
+				"braise_basalte",
+				"cristal_givre"
+			],
+			"tags": [
+				"cristal",
+				"habillage",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#fb7185",
+			"description": "Bobine d'énergie focalisée pour armement et moteurs.",
+			"icon": "🔫",
+			"id": "bobine_plasma",
+			"level": 2,
+			"name": "Bobine Plasma",
+			"recipe": [
+				"ferraille_epave",
+				"braise_basalte"
+			],
+			"tags": [
+				"energie",
+				"combat",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#a855f7",
+			"description": "Récepteur organique amplifié par les spores bioluminescentes.",
+			"icon": "📡",
+			"id": "capteur_fongique",
+			"level": 2,
+			"name": "Capteur Fongique",
+			"recipe": [
+				"mycelium_luisant",
+				"spores_astrales"
+			],
+			"tags": [
+				"signal",
+				"champi",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#fde047",
+			"description": "Batterie haute densité stabilisée par cristal de givre.",
+			"icon": "🔋",
+			"id": "cellule_ion",
+			"level": 2,
+			"name": "Cellule Ionique",
+			"recipe": [
+				"charge_ionique",
+				"cristal_givre"
+			],
+			"tags": [
+				"energie",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#4ade80",
+			"description": "Sérum symbiotique distillant la vitalité du marais.",
+			"icon": "🧪",
+			"id": "essence_marais",
+			"level": 2,
+			"name": "Essence des Marais",
+			"recipe": [
+				"limon_vivant",
+				"mycelium_luisant"
+			],
+			"tags": [
+				"fluide",
+				"marais",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#38e0d1",
+			"description": "Esquif léger assemblé avec du corail. Ouvrez-le dans Craft pour activer le Mode Bateau / Nage !",
+			"icon": "⛵",
+			"id": "coque_flottante",
+			"level": 2,
+			"name": "Coque Flottante",
+			"recipe": [
+				"corail_marin",
+				"ferraille_epave"
+			],
+			"tags": [
+				"marin",
+				"bateau",
+				"navigation",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#f59e0b",
+			"description": "Instrument d'observation réclamé par le Savant Dino. Sert aussi à débloquer la Caméra Rotative dans ⚙️ Paramètres (×7).",
+			"icon": "🔭",
+			"id": "telescope_dino",
+			"level": 3,
+			"name": "Télescope Jurassique",
+			"recipe": [
+				"verre_thermique",
+				"bobine_plasma"
+			],
+			"tags": [
+				"dino",
+				"relique",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#38bdf8",
+			"description": "Relais haute fréquence calibrant les appels des peuples voisins. Sert aussi à débloquer le Compteur FPS dans ⚙️ Paramètres.",
+			"icon": "📻",
+			"id": "balise_relais",
+			"level": 3,
+			"name": "Relais d'Onde N+1",
+			"recipe": [
+				"capteur_fongique",
+				"cellule_ion"
+			],
+			"tags": [
+				"signal",
+				"polypode",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#60a5fa",
+			"description": "Propulseur auxiliaire. Ouvrez-le dans Craft pour débloquer l'outil « Déplacer le Vaisseau » !",
+			"icon": "🚀",
+			"id": "moteur_saut_vaisseau",
+			"level": 3,
+			"name": "Moteur de Saut Orbital",
+			"recipe": [
+				"bobine_plasma",
+				"cellule_ion"
+			],
+			"tags": [
+				"vaisseau",
+				"navigation",
+				"energie",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#34d399",
+			"description": "Catalyseur biologique unissant la flore astrale et l'essence des marais. Sert aussi à débloquer l'Affichage des Chunks dans ⚙️ Paramètres.",
+			"icon": "🧬",
+			"id": "filtre_symbiotique",
+			"level": 3,
+			"name": "Filtre Symbiotique",
+			"recipe": [
+				"essence_marais",
+				"tapis_biolum"
+			],
+			"tags": [
+				"flore",
+				"marais",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#2dd4bf",
+			"description": "Compas marin calibré sur les courants de faille. Sert aussi à débloquer le sélecteur Mini-jeux (MiniGD) dans ⚙️ Paramètres.",
+			"icon": "⚓",
+			"id": "compas_archipel",
+			"level": 3,
+			"name": "Compas d'Archipel",
+			"recipe": [
+				"coque_flottante",
+				"boussole_faille"
+			],
+			"tags": [
+				"navigation",
+				"marin",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#a5f3fc",
+			"description": "Prisme parfait unissant le givre éternel et le verre thermique. Sert à débloquer la Parallaxe 2.5D dans ⚙️ Paramètres (×7).",
+			"icon": "💠",
+			"id": "prisme_glace_feu",
+			"level": 3,
+			"name": "Prisme Thermocristal",
+			"recipe": [
+				"verre_thermique",
+				"cristal_givre"
+			],
+			"tags": [
+				"cristal",
+				"givre",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#ff7eb6",
+			"description": "Cœur gélatineux vibrant apprécié des Polypodes et Puyos. Sert aussi à débloquer Skin & Noir/Blanc dans ⚙️ Paramètres.",
+			"icon": "🫧",
+			"id": "noyau_puyo",
+			"level": 3,
+			"name": "Noyau Gel-Puyo",
+			"recipe": [
+				"essence_marais",
+				"gel_stellaire"
+			],
+			"tags": [
+				"puyo",
+				"polypode",
+				"fluide",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#38e0d1",
+			"description": "Composant A du Cœur Stellaire (Niv. 5). S'assemble avec l'Astrolabe Astral.",
+			"icon": "🌀",
+			"id": "matrice_harmonique",
+			"level": 4,
+			"name": "Matrice Harmonique",
+			"recipe": [
+				"balise_relais",
+				"filtre_symbiotique"
+			],
+			"tags": [
+				"final_part_a",
+				"signal",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#fbbf24",
+			"description": "Composant B du Cœur Stellaire (Niv. 5). S'assemble avec la Matrice Harmonique. Ouvrez-le dans Craft pour accéder à l'Atelier Télescope Dino (quête secondaire ×8) !",
+			"icon": "☄️",
+			"id": "astrolabe_astral",
+			"level": 4,
+			"name": "Astrolabe Astral",
+			"recipe": [
+				"telescope_dino",
+				"prisme_glace_feu"
+			],
+			"tags": [
+				"final_part_b",
+				"dino",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#a855f7",
+			"description": "Artefact complexe façonné pour les Polypodes.",
+			"icon": "🐙",
+			"id": "talisman_polypode",
+			"level": 4,
+			"name": "Talisman Polypode",
+			"recipe": [
+				"noyau_puyo",
+				"balise_relais"
+			],
+			"tags": [
+				"polypode",
+				"relique",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#5cebc9",
+			"description": "Clé dimensionnelle ouvrant le Biome Croisé (Monde Intégré) !",
+			"icon": "🌐",
+			"id": "ancre_monde_croise",
+			"level": 4,
+			"name": "Sextant du Monde Croisé",
+			"recipe": [
+				"compas_archipel",
+				"moteur_saut_vaisseau"
+			],
+			"tags": [
+				"navigation",
+				"croise",
+				"vaisseau",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#fde047",
+			"description": "Élément du niveau le plus haut de la table ! Exigé par l'Émissaire Polypode contre la Radio Spatiale.",
+			"icon": "🌟",
+			"id": "coeur_stellaire",
+			"level": 5,
+			"name": "Cœur Stellaire",
+			"recipe": [
+				"#final_part_a",
+				"#final_part_b"
+			],
+			"tags": [
+				"relique",
+				"vaisseau",
+				"polypode",
+				"craft"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#52ff9b",
+			"description": "Clone anomalie de la Matrice Harmonique trouvé en Caldeira Volcanique. S'assemble avec Astrolabe Astral (Faille) pour la Petite Victoire.",
+			"icon": "🌀",
+			"id": "matrice_harmonique_cheat",
+			"level": 4,
+			"name": "Matrice Harmonique (Faille)",
+			"recipe": [],
+			"tags": [
+				"cheat",
+				"anomalie",
+				"final_part_a"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#ff9f43",
+			"description": "Clone anomalie de l'Astrolabe Astral trouvé en Toundra Glaciaire. S'assemble avec Matrice Harmonique (Faille) pour la Petite Victoire.",
+			"icon": "☄️",
+			"id": "astrolabe_astral_cheat",
+			"level": 4,
+			"name": "Astrolabe Astral (Faille)",
+			"recipe": [],
+			"tags": [
+				"cheat",
+				"anomalie",
+				"final_part_b"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#ffd166",
+			"description": "Version glorieuse de la Matrice Harmonique offerte par les peuples à l'issue de la quête principale. S'assemble avec Astrolabe Astral (Glorieux) pour forger le Cœur Stellaire et décrocher la Grande Victoire.",
+			"icon": "🌀",
+			"id": "matrice_harmonique_glorieuse",
+			"level": 4,
+			"name": "Matrice Harmonique (Glorieuse)",
+			"recipe": [],
+			"tags": [
+				"glorieux",
+				"relique",
+				"final_part_a"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#fde047",
+			"description": "Version glorieuse de l'Astrolabe Astral offerte par les peuples à l'issue de la quête principale. S'assemble avec Matrice Harmonique (Glorieuse) pour forger le Cœur Stellaire et décrocher la Grande Victoire.",
+			"icon": "☄️",
+			"id": "astrolabe_astral_glorieux",
+			"level": 4,
+			"name": "Astrolabe Astral (Glorieux)",
+			"recipe": [],
+			"tags": [
+				"glorieux",
+				"relique",
+				"final_part_b"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#38e0d1",
+			"description": "Votre radio de bord restituée par l'Émissaire Polypode en échange du Cœur Stellaire !",
+			"icon": "📻",
+			"id": "radio_spatiale",
+			"level": 5,
+			"name": "Radio Spatiale",
+			"recipe": [],
+			"tags": [
+				"relique",
+				"polypode",
+				"vaisseau"
+			]
+		},
+		{
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"color": "#fbbf24",
+			"description": "Télescope monumental assemblé depuis le menu de l'Astrolabe Astral après avoir réuni ×8 de l'élément aléatoire. Apportez-le au Savant Dino pour valider sa quête secondaire.",
+			"icon": "🔭",
+			"id": "telescope_ancien_dino",
+			"level": 4,
+			"name": "Télescope des Anciens",
+			"recipe": [],
+			"tags": [
+				"dino",
+				"relique"
+			]
+		}
+	],
+	"name": "La totale une",
+	"spriteSheet": "elements_totale_une",
+	"version": 1
+}

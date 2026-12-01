@@ -2,6 +2,123 @@
 	"id": "plaine_astrale",
 	"name": "🌿 Plaines Astrales",
 	"symbols": {
+		"cristal_pulse": {
+			"category": "elements",
+			"duration": 60.0,
+			"fps": 60.0,
+			"layers": [
+				{
+					"fill": "#48dbfb",
+					"keys": [
+						{
+							"alpha": 0.16,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"alpha": 0.34,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 0.0,
+							"sx": 1.25,
+							"sy": 1.25,
+							"x": 0.0,
+							"y": -6.0
+						},
+						{
+							"alpha": 0.16,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": 0.0,
+							"y": 0.0
+						}
+					],
+					"name": "Halo",
+					"rx": 36.0,
+					"ry": 36.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"closed": true,
+					"fill": "#48dbfb",
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 2.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 3.0,
+							"sx": 1.04,
+							"sy": 1.04,
+							"x": 0.0,
+							"y": -8.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 2.0
+						}
+					],
+					"name": "Cristal",
+					"pts": [
+						[
+							0.0,
+							-48.0
+						],
+						[
+							24.0,
+							-14.0
+						],
+						[
+							18.0,
+							34.0
+						],
+						[
+							0.0,
+							44.0
+						],
+						[
+							-18.0,
+							34.0
+						],
+						[
+							-24.0,
+							-14.0
+						]
+					],
+					"stroke": "#dff9fb",
+					"strokeW": 3.0,
+					"type": "polygon",
+					"visible": true
+				}
+			],
+			"name": "Cristal Pulsant"
+		},
 		"plante_ondule": {
 			"category": "biomes",
 			"duration": 60.0,

@@ -714,6 +714,7 @@
   }
 
   // --- Init ---
+  document.body.classList.toggle("is-embedded", Boolean(SP.state.isEmbedded));
   SP.applyVisualTheme();
   SP.emitAudioState();
   SP.modes.pick.buildPips();

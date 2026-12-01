@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Archipel MiniGD — Artillerie &amp; Terrain Destructible (Crater Siege)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #070b14; color: #e6f4ff; font-family: system-ui, -apple-system, Segoe UI, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 8px; padding: 8px; overflow: hidden; }
+  .bar { width: min(512px, 96vw); display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #10192b; border: 1px solid #2b597a; padding: 7px 10px; border-radius: 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+  .bar-title { white-space: nowrap; font-weight: 700; color: #38d6ff; }
+  #stat { font-variant-numeric: tabular-nums; font-weight: 600; color: #e2f1ff; text-align: center; flex: 1; }
+  .bar-btns { display: flex; gap: 5px; }
+  button { background: #1a3350; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 7px; padding: 5px 9px; cursor: pointer; font-weight: 700; font-size: 12px; transition: background 0.12s, transform 0.08s; }
+  button:hover { background: #23466d; }
+  button:active { transform: scale(0.95); }
+  canvas { background: #050a12; border: 2px solid #38d6ff; border-radius: 12px; width: min(512px, 96vw); height: min(512px, 96vw); touch-action: none; cursor: crosshair; box-shadow: 0 10px 34px rgba(0,0,0,0.65), 0 0 24px rgba(56,214,255,0.16); }
+  .hint { width: min(512px, 96vw); font-size: 11.5px; color: #8fb4d4; text-align: center; line-height: 1.35; }
+  .hint b { color: #bae6fd; }
+</style>
+<link rel="stylesheet" href="../bd_theme.css" />
+<link rel="stylesheet" href="../spawn_bd.css" />
+<script src="../spawn_bridge.js"></script>
+</head>
+<body>
+<script type="application/json" data-spawn-minigame>
+{
+  "id": "artillery_crater_siege",
+  "name": "Artillerie & Terrain Destructible (Crater Siege)",
+  "family": "spawn_cool",
+  "icon": "💥",
+  "controls": "Pointer / Glisser ou Flèches/ZQSD : viser avec le canon (uubm/AtCs) • Clic / Espace : tirer (Obus / Rafale Sable oMbJ / Bouclier Quadtree hPEM) • Touches 1/2/3 ou Clic droit : changer de mode",
+  "description": "Fusion de AtCs.as (tourelles sur terrain destructible + visée parabolique), uubm.as (canon balistique), oMbJ.as (rafale & éboulement cellulaire du sable), 9WHW.as (sol stratifié pixel-perfect + débris), CZr2.as (blobs creuseurs + vagues marines), uQED.as (fragmentation quadtree récursive), hPEM.as (ajout/rebouchage quadtree) et kjOp.as (éclatement en dalles 3D).",
+  "goal": "Détruire 10 tourelles et blobs creuseurs en moins de 70 secondes (par impact direct ou chute dans la mer CZr2) sans perdre vos 3 boucliers.",
+  "fields": [
+    {
+      "key": "targetEnemies",
+      "label": "Ennemis à détruire",
+      "type": "number",
+      "default": 10
+    },
+    {
+      "key": "durationSec",
+      "label": "Durée (s)",
+      "type": "number",
+      "default": 70
+    }
+  ],
+  "layout": "framed",
+  "ownExit": false,
+  "showSummaryMode": "inherit",
+  "accentColor": "#a78bfa",
+  "tags": [
+    "minijeu",
+    "minigd",
+    "spawn",
+    "ok_cool",
+    "tactical"
+  ]
+}
+</script>
+
+<div class="bar">
+  <span class="bar-title">💥 Crater Siege</span>
+  <span id="stat">Cibles 0/10 • 🛡️ 3 • 70s</span>
+  <div class="bar-btns">
+    <button id="modeBtn" onclick="cycleMode()" title="Changer d'arme (1/2/3)">💣 Obus</button>
+    <button onclick="toggleSpawnHelp()" title="Explication du mini-jeu">?</button>
+    <button onclick="resetGame()" title="Recommencer">🔄</button>
+    <button onclick="sendResultAndExit(won, score)">✕ Retour</button>
+  </div>
+</div>
+
+<canvas id="cv" width="512" height="512"></canvas>
+<div class="hint">
+  <b>Clic / Espace</b> : Tirer • <b>1/2/3 ou Clic droit</b> : 💣 Obus (<b>AtCs/kjOp</b>) / 🏜️ Rafale Sable (<b>oMbJ</b>) / 🧱 Quadtree (<b>hPEM</b>)
+</div>
+
+<script>
+const GAME_ID = "artillery_crater_siege";
+const SIZE = 512;
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+
+let targetEnemies = 10, durationSec = 70;
+let kills = 0, shields = 3, timeLeft = 70, score = 0, won = false, over = false;
+let mode = 0; // 0=Obus (AtCs/kjOp), 1=Rafale Sable (oMbJ), 2=Bouclier Quadtree (hPEM)
+const MODE_LABELS = ["💣 Obus", "🏜️ Rafale", "🧱 Bouclier"];
+
+// Offscreen stratified terrain buffer (9WHW.as + oMbJ.as)
+const tCv = document.createElement("canvas");
+tCv.width = SIZE; tCv.height = SIZE;
+const tCtx = tCv.getContext("2d", { willReadFrequently: true });
+let tImg = null, tData = null;
+
+// Quadtree bunker structures (uQED.as + hPEM.as)
+let qtRoot = null;
+const QT_MAX_DEPTH = 4;
+
+// Entities
+let cannon = { x: 64, y: 280, ang: -0.7, power: 0.7 };
+let ptr = { x: 280, y: 200, down: false };
+let shells = [];      // player & enemy projectiles
+let debris = [];      // 9WHW pixel-perfect bouncing debris
+let shards3D = [];    // kjOp 3D-tilting falling block shards
+let enemies = [];     // AtCs turrets & CZr2 blobs
+let enemyShots = [];
+let spawnTimer = 0, sandStep = 0, gt = 0, lastTs = 0;
+let keys = {};
+
+function sendResultAndExit(didWin, finalScore) {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({
+      type: "spawn_minigame_result",
+      id: GAME_ID,
+      won: !!didWin,
+      score: Math.round(finalScore || 0),
+      resource_deltas: {}
+    }, "*");
+  }
+}
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "spawn_minigame_init") resetGame(e.data);
+});
+
+function setMode(m) {
+  mode = ((m % 3) + 3) % 3;
+  document.getElementById("modeBtn").textContent = MODE_LABELS[mode];
+}
+function cycleMode() { setMode(mode + 1); }
+
+// 9WHW.as stratified terrain generation
+function generateTerrain() {
+  tImg = tCtx.createImageData(SIZE, SIZE);
+  tData = tImg.data;
+  let curY = SIZE * 0.56;
+  let speedClimb = 0, speedTarget = 0, timer = 0;
+  for (let x = 0; x < SIZE; x++) {
+    // Keep left ledge flatter for player cannon
+    if (x < 92) {
+      curY += (SIZE * 0.62 - curY) * 0.12;
+    } else {
+      curY += speedClimb;
+      speedClimb += (speedTarget - speedClimb) / 22;
+      if (curY < SIZE * 0.36) { curY = SIZE * 0.36; speedTarget = Math.abs(speedTarget); speedClimb = Math.abs(speedClimb); }
+      if (curY > SIZE * 0.78) { curY = SIZE * 0.78; speedTarget = -Math.abs(speedTarget); speedClimb = -Math.abs(speedClimb); }
+      if (timer <= 0) {
+        speedTarget = (Math.random() - 0.5) * 6.5;
+        timer = 4 + Math.floor(Math.random() * 6);
+      } else timer--;
+    }
+    const startY = Math.floor(curY);
+    const depth = SIZE - startY;
+    for (let y = startY; y < SIZE; y++) {
+      const dp = (y - startY) / Math.max(1, depth);
+      let r, g, b;
+      if (dp < 0.025) { r = 80; g = 230; b = 95; }
+      else if (dp < 0.06) { r = 34; g = 165; b = 70; }
+      else if (dp < 0.25) { r = 130; g = 74; b = 32; }
+      else if (dp < 0.45) { r = 92; g = 52; b = 26; }
+      else if (dp < 0.68) { r = 95; g = 105; b = 120; }
+      else if (dp < 0.84) { r = 64; g = 70; b = 82; }
+      else { r = 210; g = 70; b = 30; }
+      const idx = (y * SIZE + x) * 4;
+      tData[idx] = r; tData[idx + 1] = g; tData[idx + 2] = b; tData[idx + 3] = 255;
+    }
+  }
+  tCtx.putImageData(tImg, 0, 0);
+}
+
+function isPixelWall(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  if (ix < 0 || ix >= SIZE || iy < 0) return false;
+  if (iy >= SIZE) return true;
+  return tData[(iy * SIZE + ix) * 4 + 3] > 128;
+}
+
+// Quadtree node (uQED.as + hPEM.as)
+function makeQT(cx, cy, cw, ch, depth, solid) {
+  return { cx, cy, cw, ch, depth, solid, child: null };
+}
+function qtDistRect(n, ax, ay) {
+  const ix = ax < n.cx ? n.cx : (ax > n.cx + n.cw ? n.cx + n.cw : ax);
+  const iy = ay < n.cy ? n.cy : (ay > n.cy + n.ch ? n.cy + n.ch : ay);
+  return Math.hypot(ix - ax, iy - ay);
+}
+function qtSubdivide(n) {
+  if (n.depth >= QT_MAX_DEPTH || n.child) return;
+  const sw = n.cw * 0.5, sh = n.ch * 0.5;
+  n.solid = false;
+  n.child = [
+    makeQT(n.cx, n.cy, sw, sh, n.depth + 1, true),
+    makeQT(n.cx + sw, n.cy, sw, sh, n.depth + 1, true),
+    makeQT(n.cx, n.cy + sh, sw, sh, n.depth + 1, true),
+    makeQT(n.cx + sw, n.cy + sh, sw, sh, n.depth + 1, true)
+  ];
+}
+function qtRemove(n, ax, ay, r, spawnShards) {
+  if (qtDistRect(n, ax, ay) > r) return false;
+  let hit = false;
+  if (n.solid) {
+    hit = true;
+    if (n.depth >= QT_MAX_DEPTH) {
+      n.solid = false;
+      if (spawnShards) {
+        shards3D.push({
+          x: n.cx + n.cw * 0.5, y: n.cy + n.ch * 0.5, s: n.cw,
+          vx: (Math.random() - 0.5) * 3, vy: -(Math.random() * 2.5 + 1.5),
+          vz: (Math.random() - 0.5) * 0.08, rot: 0, zScale: 1,
+          color: "#38bdf8"
+        });
+      }
+      return true;
+    }
+    qtSubdivide(n);
+  }
+  if (n.child) {
+    for (let i = 0; i < 4; i++) {
+      if (qtRemove(n.child[i], ax, ay, r, spawnShards)) hit = true;
+    }
+  }
+  return hit;
+}
+function qtAdd(n, ax, ay, r) {
+  if (qtDistRect(n, ax, ay) > r) return;
+  if (!n.child) {
+    if (n.depth < QT_MAX_DEPTH && n.cw > 18) {
+      qtSubdivide(n);
+      for (let i = 0; i < 4; i++) n.child[i].solid = false;
+    } else {
+      n.solid = true;
+      return;
+    }
+  }
+  if (n.child) {
+    let allSolid = true;
+    for (let i = 0; i < 4; i++) {
+      qtAdd(n.child[i], ax, ay, r);
+      if (!n.child[i].solid) allSolid = false;
+    }
+    if (allSolid) { n.solid = true; n.child = null; }
+  }
+}
+function qtHitTest(n, x, y) {
+  if (x < n.cx || x > n.cx + n.cw || y < n.cy || y > n.cy + n.ch) return false;
+  if (n.solid) return true;
+  if (n.child) {
+    for (let i = 0; i < 4; i++) if (qtHitTest(n.child[i], x, y)) return true;
+  }
+  return false;
+}
+function drawQT(n) {
+  if (n.solid) {
+    ctx.fillStyle = `rgba(56, 189, 248, ${0.22 + 0.1 * n.depth})`;
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.7)";
+    ctx.lineWidth = 1;
+    ctx.fillRect(n.cx, n.cy, n.cw, n.ch);
+    ctx.strokeRect(n.cx, n.cy, n.cw, n.ch);
+    return;
+  }
+  if (n.child) for (let i = 0; i < 4; i++) drawQT(n.child[i]);
+}
+
+function isWall(x, y) {
+  return isPixelWall(x, y) || (qtRoot && qtHitTest(qtRoot, x, y));
+}
+
+function carveCrater(cx, cy, r) {
+  const x0 = Math.max(0, Math.floor(cx - r));
+  const x1 = Math.min(SIZE - 1, Math.ceil(cx + r));
+  const y0 = Math.max(0, Math.floor(cy - r));
+  const y1 = Math.min(SIZE - 1, Math.ceil(cy + r));
+  const r2 = r * r;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const dx = x - cx, dy = y - cy;
+      if (dx * dx + dy * dy <= r2) {
+        const idx = (y * SIZE + x) * 4;
+        if (tData[idx + 3] > 0) {
+          tData[idx + 3] = 0;
+        }
+      }
+    }
+  }
+  tCtx.putImageData(tImg, 0, 0);
+  if (qtRoot) qtRemove(qtRoot, cx, cy, r * 1.15, true);
+
+  // kjOp 3D falling tile shards
+  const count = Math.min(10, Math.max(3, Math.floor(r / 4)));
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 1 + Math.random() * 2.5;
+    shards3D.push({
+      x: cx + Math.cos(a) * r * 0.4, y: cy + Math.sin(a) * r * 0.4,
+      s: 7 + Math.random() * 7,
+      vx: Math.cos(a) * sp, vy: -(Math.random() * 3.2 + 1.5),
+      vz: (Math.random() - 0.5) * 0.1, rot: Math.random() * 6, zScale: 1,
+      color: i % 2 === 0 ? "#b45309" : "#64748b"
+    });
+  }
+  // 9WHW pixel-perfect bouncing sparks
+  for (let i = 0; i < 12; i++) {
+    debris.push({
+      x: cx, y: cy, px: cx, py: cy,
+      vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 6 - 1,
+      life: 1.4 + Math.random() * 0.6
+    });
+  }
+}
+
+// oMbJ.as sand pixel avalanche pass (sparse scan for smooth 60fps)
+function updateSandAvalanche() {
+  sandStep = (sandStep + 1) % 3;
+  let dirty = false;
+  for (let y = SIZE - 2; y >= 150; y--) {
+    for (let x = sandStep; x < SIZE; x += 3) {
+      const idx = (y * SIZE + x) * 4;
+      if (tData[idx + 3] === 0) continue;
+      // Only sand/soil top strata avalanche easily, or any pixel unsupported
+      const below = ((y + 1) * SIZE + x) * 4;
+      if (tData[below + 3] === 0) {
+        tData[below] = tData[idx];
+        tData[below + 1] = tData[idx + 1];
+        tData[below + 2] = tData[idx + 2];
+        tData[below + 3] = 255;
+        tData[idx + 3] = 0;
+        dirty = true;
+      } else if (x > 2 && x < SIZE - 3) {
+        const nx = x + (Math.random() < 0.5 ? -1 : 1);
+        const sideBelow = ((y + 1) * SIZE + nx) * 4;
+        const above = ((y - 1) * SIZE + x) * 4;
+        if (tData[above + 3] === 0 && tData[sideBelow + 3] === 0 && Math.random() < 0.35) {
+          tData[sideBelow] = tData[idx];
+          tData[sideBelow + 1] = tData[idx + 1];
+          tData[sideBelow + 2] = tData[idx + 2];
+          tData[sideBelow + 3] = 255;
+          tData[idx + 3] = 0;
+          dirty = true;
+        }
+      }
+    }
+  }
+  if (dirty) tCtx.putImageData(tImg, 0, 0);
+}
+
+function getWaveY(x) {
+  const ang = gt * 0.08 + x * 0.025;
+  const wa = gt * 0.05 + x * 0.04;
+  return 474 + (Math.sin(ang * 2) + Math.sin(wa * 2)) * 5;
+}
+
+function spawnEnemy() {
+  const isBlob = Math.random() < 0.42;
+  const ex = 150 + Math.random() * (SIZE - 175);
+  let ey = 120;
+  for (let k = 0; k < 340; k++) {
+    if (isWall(ex, ey + 1)) break;
+    ey += 1;
+  }
+  if (ey >= 460) ey = 150;
+  enemies.push({
+    type: isBlob ? "blob" : "turret",
+    x: ex, y: ey - 6, vx: 0, vy: 0,
+    ang: -Math.PI * 0.75,
+    fireCd: 2.2 + Math.random() * 2.2,
+    hp: isBlob ? 1 : 1
+  });
+}
+
+function buildInitialBunkers() {
+  // Root quadtree covering bunker region on mid-right
+  qtRoot = makeQT(160, 180, 256, 128, 0, false);
+  qtSubdivide(qtRoot);
+  for (let i = 0; i < 4; i++) qtRoot.child[i].solid = false;
+  // Build two tactical quadtree shields
+  qtAdd(qtRoot, 220, 260, 24);
+  qtAdd(qtRoot, 330, 230, 24);
+}
+
+function resetGame(cfg) {
+  const custom = (cfg && cfg.custom) || cfg || {};
+  targetEnemies = Math.max(4, Number(custom.targetEnemies || 10));
+  durationSec = Math.max(25, Number(custom.durationSec || 70));
+  kills = 0; shields = 3; timeLeft = durationSec; score = 0;
+  won = false; over = false;
+  mode = 0; setMode(0);
+  shells = []; debris = []; shards3D = []; enemies = []; enemyShots = [];
+  spawnTimer = 0.5; gt = 0;
+  generateTerrain();
+  buildInitialBunkers();
+
+  // Place player cannon on left ridge
+  cannon.x = 46; cannon.y = 200;
+  for (let k = 0; k < 320; k++) {
+    if (isWall(cannon.x, cannon.y + 1)) break;
+    cannon.y++;
+  }
+  for (let i = 0; i < 4; i++) spawnEnemy();
+  updateStat();
+}
+
+function fireWeapon() {
+  if (over) return;
+  if (mode === 2) {
+    // hPEM add quadtree block
+    if (!qtRoot) qtRoot = makeQT(64, 128, 384, 256, 0, false);
+    qtAdd(qtRoot, ptr.x, ptr.y, 18);
+    return;
+  }
+  const speed = mode === 0 ? (4.5 + cannon.power * 7.5) : 9.5;
+  shells.push({
+    x: cannon.x + Math.cos(cannon.ang) * 18,
+    y: cannon.y - 6 + Math.sin(cannon.ang) * 18,
+    vx: Math.cos(cannon.ang) * speed,
+    vy: Math.sin(cannon.ang) * speed,
+    r: mode === 0 ? 26 : 11,
+    isRapid: mode === 1
+  });
+}
+
+let rapidCd = 0;
+function step(dt) {
+  if (over) return;
+  gt += dt * 60;
+  timeLeft = Math.max(0, timeLeft - dt);
+  if (timeLeft <= 0) {
+    over = true;
+    won = kills >= targetEnemies;
+    updateStat();
+    return;
+  }
+
+  // Keyboard aim adjustments
+  if (keys["ArrowLeft"] || keys["KeyA"] || keys["KeyQ"]) ptr.x = Math.max(cannon.x + 20, ptr.x - 240 * dt);
+  if (keys["ArrowRight"] || keys["KeyD"]) ptr.x = Math.min(SIZE, ptr.x + 240 * dt);
+  if (keys["ArrowUp"] || keys["KeyW"] || keys["KeyZ"]) ptr.y = Math.max(10, ptr.y - 240 * dt);
+  if (keys["ArrowDown"] || keys["KeyS"]) ptr.y = Math.min(SIZE - 20, ptr.y + 240 * dt);
+
+  // Cannon terrain drop & aim (AtCs + uubm)
+  for (let k = 0; k < 6; k++) {
+    if (!isWall(cannon.x, cannon.y + 1) && cannon.y < 465) cannon.y++;
+    else break;
+  }
+  cannon.ang = Math.atan2(ptr.y - (cannon.y - 6), ptr.x - cannon.x);
+  const dist = Math.hypot(ptr.x - cannon.x, ptr.y - (cannon.y - 6));
+  cannon.power = Math.max(0.2, Math.min(1, dist / 240));
+
+  rapidCd -= dt;
+  if (ptr.down && mode === 1 && rapidCd <= 0) {
+    rapidCd = 0.08;
+    fireWeapon();
+  }
+
+  updateSandAvalanche();
+
+  // Player shells
+  for (let i = shells.length - 1; i >= 0; i--) {
+    const s = shells[i];
+    const sub = 3;
+    let exploded = false;
+    for (let k = 0; k < sub; k++) {
+      s.vy += (s.isRapid ? 0.08 : 0.22) * (dt * 60 / sub);
+      s.x += s.vx * (dt * 60 / sub);
+      s.y += s.vy * (dt * 60 / sub);
+
+      // Direct enemy hit
+      for (let j = enemies.length - 1; j >= 0; j--) {
+        const en = enemies[j];
+        if (Math.hypot(s.x - en.x, s.y - en.y) < 15) {
+          carveCrater(s.x, s.y, s.r);
+          enemies.splice(j, 1);
+          kills++; score += 60;
+          exploded = true;
+          break;
+        }
+      }
+      if (exploded) break;
+
+      if (isWall(s.x, s.y)) {
+        carveCrater(s.x, s.y, s.r);
+        // Splash damage
+        for (let j = enemies.length - 1; j >= 0; j--) {
+          if (Math.hypot(s.x - enemies[j].x, s.y - enemies[j].y) < s.r + 10) {
+            enemies.splice(j, 1);
+            kills++; score += 50;
+          }
+        }
+        exploded = true;
+        break;
+      }
+    }
+    if (exploded || s.x < -10 || s.x > SIZE + 10 || s.y > SIZE + 10) {
+      shells.splice(i, 1);
+    }
+  }
+
+  // Enemy updates (AtCs turrets & CZr2 terrain-eater blobs)
+  spawnTimer -= dt;
+  if (spawnTimer <= 0 && enemies.length < 5 && kills + enemies.length < targetEnemies + 3) {
+    spawnEnemy();
+    spawnTimer = 2.6;
+  }
+
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const en = enemies[i];
+    if (en.type === "turret") {
+      en.vy = Math.min(4, en.vy + 0.18 * dt * 60);
+      if (!isWall(en.x, en.y + 6)) {
+        en.y += en.vy * dt * 60;
+      } else {
+        en.vy = 0;
+        while (isWall(en.x, en.y + 5) && en.y > 20) en.y--;
+      }
+      en.ang = Math.atan2((cannon.y - 6) - en.y, cannon.x - en.x);
+      en.fireCd -= dt;
+      if (en.fireCd <= 0) {
+        en.fireCd = 3.2 + Math.random() * 1.8;
+        const dx = cannon.x - en.x, dy = (cannon.y - 10) - en.y;
+        const flight = 65;
+        enemyShots.push({
+          x: en.x, y: en.y - 4,
+          vx: dx / flight + (Math.random() - 0.5) * 0.7,
+          vy: (dy - 0.5 * 0.16 * flight * flight) / flight
+        });
+      }
+    } else {
+      // CZr2 jumping terrain-eater blob
+      if (Math.random() < 0.035 && en.vy === 0) {
+        en.vy = -3.4;
+        en.vx = (cannon.x < en.x ? -1 : 1) * (1.2 + Math.random() * 1.8);
+      }
+      en.vy = Math.min(3.5, en.vy + 0.16 * dt * 60);
+      if (isWall(en.x - 7, en.y) && en.vx < 0) {
+        if (en.vx < -1.5) carveCrater(en.x - 6, en.y, 9);
+        en.vx *= -0.5;
+      }
+      if (isWall(en.x + 7, en.y) && en.vx > 0) {
+        if (en.vx > 1.5) carveCrater(en.x + 6, en.y, 9);
+        en.vx *= -0.5;
+      }
+      if (isWall(en.x, en.y + 7) && en.vy > 0) {
+        if (en.vy > 2.2) carveCrater(en.x, en.y + 6, 8);
+        en.vy = 0;
+      }
+      if (!isWall(en.x + en.vx, en.y)) en.x += en.vx * dt * 60;
+      else en.vx = 0;
+      if (!isWall(en.x, en.y + en.vy)) en.y += en.vy * dt * 60;
+      else en.vy = 0;
+      en.x = Math.max(12, Math.min(SIZE - 12, en.x));
+      if (Math.hypot(en.x - cannon.x, en.y - cannon.y) < 18) {
+        enemies.splice(i, 1);
+        shields--;
+        if (shields <= 0) { over = true; won = false; }
+        continue;
+      }
+    }
+
+    // Drown in CZr2 waves
+    if (en.y > getWaveY(en.x)) {
+      enemies.splice(i, 1);
+      kills++; score += 55;
+    }
+  }
+
+  // Enemy shots
+  for (let i = enemyShots.length - 1; i >= 0; i--) {
+    const es = enemyShots[i];
+    es.vy += 0.16 * dt * 60;
+    es.x += es.vx * dt * 60;
+    es.y += es.vy * dt * 60;
+    if (Math.hypot(es.x - cannon.x, es.y - (cannon.y - 4)) < 14) {
+      enemyShots.splice(i, 1);
+      shields--;
+      carveCrater(cannon.x, cannon.y, 10);
+      if (shields <= 0) { over = true; won = false; }
+      continue;
+    }
+    if (isWall(es.x, es.y)) {
+      carveCrater(es.x, es.y, 12);
+      enemyShots.splice(i, 1);
+      continue;
+    }
+    if (es.x < 0 || es.x > SIZE || es.y > SIZE) enemyShots.splice(i, 1);
+  }
+
+  // 9WHW pixel-perfect bouncing debris
+  for (let i = debris.length - 1; i >= 0; i--) {
+    const d = debris[i];
+    d.life -= dt;
+    d.px = d.x; d.py = d.y;
+    d.vy += 0.25 * dt * 60;
+    d.vx *= 0.985; d.vy *= 0.985;
+    d.x += d.vx * dt * 60;
+    d.y += d.vy * dt * 60;
+    if (isWall(d.x, d.y)) {
+      let fx = 0, fy = 0;
+      if (isWall(d.x - 2, d.y)) fx = 1; else if (isWall(d.x + 2, d.y)) fx = -1;
+      if (isWall(d.x, d.y - 2)) fy = 1; else if (isWall(d.x, d.y + 2)) fy = -1;
+      const spd = Math.hypot(d.vx, d.vy) * 0.65;
+      const a = Math.atan2(fy || -1, fx);
+      d.vx = Math.cos(a) * spd;
+      d.vy = Math.sin(a) * spd;
+      d.x = d.px; d.y = d.py;
+    }
+    if (d.life <= 0 || d.y > SIZE) debris.splice(i, 1);
+  }
+
+  // kjOp 3D-rotating shards
+  for (let i = shards3D.length - 1; i >= 0; i--) {
+    const sh = shards3D[i];
+    sh.vx *= 0.99;
+    sh.vy += 0.22 * dt * 60;
+    sh.x += sh.vx * dt * 60;
+    sh.y += sh.vy * dt * 60;
+    sh.rot += sh.vx * 0.08 * dt * 60;
+    sh.zScale = Math.cos(sh.rot * 1.4);
+    if (sh.y > SIZE + 20) shards3D.splice(i, 1);
+  }
+
+  if (kills >= targetEnemies && !over) {
+    over = true; won = true;
+    score += Math.round(timeLeft * 10 + shields * 50);
+  }
+  updateStat();
+}
+
+function updateStat() {
+  document.getElementById("stat").textContent =
+    `Cibles ${kills}/${targetEnemies} • 🛡️ ${shields} • ${Math.ceil(timeLeft)}s`;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  // Sky gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, SIZE);
+  grad.addColorStop(0, "#081224");
+  grad.addColorStop(1, "#12233d");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  // Terrain bitmap
+  ctx.drawImage(tCv, 0, 0);
+
+  // Quadtree overlay
+  if (qtRoot) drawQT(qtRoot);
+
+  // CZr2 animated sea waves
+  ctx.fillStyle = "rgba(30, 80, 220, 0.55)";
+  ctx.beginPath();
+  ctx.moveTo(0, SIZE);
+  for (let x = 0; x <= SIZE; x += 8) ctx.lineTo(x, getWaveY(x));
+  ctx.lineTo(SIZE, SIZE);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#60a5fa";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x = 0; x <= SIZE; x += 8) {
+    const wy = getWaveY(x);
+    if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+  }
+  ctx.stroke();
+
+  // Parabolic aim preview (AtCs)
+  if (!over && mode !== 2) {
+    const speed = mode === 0 ? (4.5 + cannon.power * 7.5) : 9.5;
+    let ax = cannon.x + Math.cos(cannon.ang) * 18;
+    let ay = cannon.y - 6 + Math.sin(cannon.ang) * 18;
+    let vx = Math.cos(cannon.ang) * speed;
+    let vy = Math.sin(cannon.ang) * speed;
+    ctx.fillStyle = mode === 0 ? "rgba(250, 204, 21, 0.75)" : "rgba(56, 214, 255, 0.75)";
+    for (let i = 0; i < 45; i++) {
+      ax += vx; ay += vy; vy += mode === 0 ? 0.22 : 0.08;
+      if (isWall(ax, ay) || ax < 0 || ax > SIZE || ay > SIZE) break;
+      if (i % 2 === 0) {
+        ctx.beginPath(); ctx.arc(ax, ay, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  } else if (!over && mode === 2) {
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 18, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Player cannon
+  ctx.save();
+  ctx.translate(cannon.x, cannon.y - 4);
+  ctx.fillStyle = "#38d6ff";
+  ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#e0f2fe";
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.lineTo(Math.cos(cannon.ang) * 18, Math.sin(cannon.ang) * 18);
+  ctx.stroke();
+  ctx.restore();
+
+  // Enemies
+  for (const en of enemies) {
+    if (en.type === "turret") {
+      ctx.fillStyle = "#fb7185";
+      ctx.beginPath(); ctx.arc(en.x, en.y, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fecdd3"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(en.x, en.y);
+      ctx.lineTo(en.x + Math.cos(en.ang) * 13, en.y + Math.sin(en.ang) * 13);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath(); ctx.arc(en.x, en.y, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(en.x - 3, en.y - 2, 2, 2);
+      ctx.fillRect(en.x + 1, en.y - 2, 2, 2);
+    }
+  }
+
+  // Shells & Enemy shots
+  ctx.fillStyle = "#fde047";
+  for (const s of shells) {
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.isRapid ? 3 : 5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = "#ff4d6d";
+  for (const es of enemyShots) {
+    ctx.beginPath(); ctx.arc(es.x, es.y, 4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Debris & 3D shards
+  ctx.fillStyle = "#fb923c";
+  for (const d of debris) ctx.fillRect(d.x - 1.5, d.y - 1.5, 3, 3);
+  for (const sh of shards3D) {
+    ctx.save();
+    ctx.translate(sh.x, sh.y);
+    ctx.rotate(sh.rot);
+    ctx.scale(1, Math.max(0.2, Math.abs(sh.zScale)));
+    ctx.fillStyle = sh.color;
+    ctx.fillRect(-sh.s * 0.5, -sh.s * 0.5, sh.s, sh.s);
+    ctx.restore();
+  }
+
+  if (over) {
+    ctx.fillStyle = "rgba(4, 9, 18, 0.82)";
+    ctx.fillRect(46, 175, 420, 160);
+    ctx.strokeStyle = won ? "#4ade80" : "#fb7185";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(46, 175, 420, 160);
+    ctx.fillStyle = won ? "#4ade80" : "#fb7185";
+    ctx.font = "bold 26px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(won ? "SIEGE REMPORTÉ !" : "COQUE DÉTRUITE", SIZE / 2, 224);
+    ctx.fillStyle = "#e2f1ff";
+    ctx.font = "16px system-ui, sans-serif";
+    ctx.fillText(`Cibles : ${kills}/${targetEnemies} • Score : ${score}`, SIZE / 2, 260);
+    ctx.fillStyle = "#93c5fd";
+    ctx.font = "13px system-ui, sans-serif";
+    ctx.fillText("Cliquer ou Entrée pour valider et quitter", SIZE / 2, 302);
+  }
+}
+
+function getPos(e) {
+  const r = cv.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return { x: ((t.clientX - r.left) / r.width) * SIZE, y: ((t.clientY - r.top) / r.height) * SIZE };
+}
+
+cv.addEventListener("pointerdown", (e) => {
+  if (over) { sendResultAndExit(won, score); return; }
+  const p = getPos(e);
+  ptr.x = p.x; ptr.y = p.y;
+  if (e.button === 2) { cycleMode(); return; }
+  ptr.down = true;
+  fireWeapon();
+});
+cv.addEventListener("pointermove", (e) => {
+  const p = getPos(e);
+  ptr.x = p.x; ptr.y = p.y;
+});
+window.addEventListener("pointerup", () => { ptr.down = false; });
+cv.addEventListener("contextmenu", (e) => e.preventDefault());
+
+window.addEventListener("keydown", (e) => {
+  keys[e.code] = true;
+  if (e.code === "Digit1") setMode(0);
+  if (e.code === "Digit2") setMode(1);
+  if (e.code === "Digit3") setMode(2);
+  if (e.code === "Space") { e.preventDefault(); fireWeapon(); }
+  if (e.code === "Enter" && over) sendResultAndExit(won, score);
+});
+window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+resetGame();
+requestAnimationFrame(loop);
+</script>
+
+<!-- SPAWN_HELP_START -->
+<style>
+  #spawn-help-overlay { position: fixed; inset: 0; background: rgba(4,8,18,0.84); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
+  #spawn-help-overlay.open { display: flex; }
+  #spawn-help-card { width: min(440px, 94vw); background: #121a2b; border: 1.5px solid #38d6ff; border-radius: 12px; padding: 16px 18px; color: #e6f4ff; box-shadow: 0 12px 32px rgba(0,0,0,0.65); font-family: system-ui, sans-serif; line-height: 1.45; }
+  #spawn-help-card h3 { font-size: 16px; color: #38d6ff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #spawn-help-card .sh-tag { font-size: 11px; background: #1c3552; color: #aef0ff; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
+  #spawn-help-card .sh-sec { margin-top: 8px; font-size: 13px; }
+  #spawn-help-card .sh-sec b { color: #fde047; }
+  #spawn-help-card .sh-close { margin-top: 14px; width: 100%; padding: 8px; background: #1c3552; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+</style>
+<div id="spawn-help-overlay" onclick="if(event.target===this)toggleSpawnHelp(false)">
+  <div id="spawn-help-card">
+    <h3 id="sh-title"></h3>
+    <div class="sh-sec" id="sh-desc"></div>
+    <div class="sh-sec" id="sh-goal"></div>
+    <div class="sh-sec" id="sh-ctrl"></div>
+    <button class="sh-close" onclick="toggleSpawnHelp(false)">Fermer</button>
+  </div>
+</div>
+<script>
+(function(){
+  var populated = false;
+  function fillHelp(){
+    if (populated) return;
+    populated = true;
+    var el = document.querySelector("script[data-spawn-minigame]");
+    var m = {};
+    try { if (el) m = JSON.parse(el.textContent); } catch(e){}
+    document.getElementById("sh-title").innerHTML = "<span>" + (m.icon || "🕹️") + " " + (m.name || document.title) + "</span><span class='sh-tag'>" + (m.family || "spawn") + "</span>";
+    document.getElementById("sh-desc").innerHTML = m.description ? ("<b>Principe :</b> " + m.description) : "";
+    document.getElementById("sh-goal").innerHTML = m.goal ? ("<b>Objectif :</b> " + m.goal) : "";
+    document.getElementById("sh-ctrl").innerHTML = m.controls ? ("<b>Contrôles :</b> " + m.controls) : "";
+  }
+  window.toggleSpawnHelp = function(force){
+    fillHelp();
+    var ov = document.getElementById("spawn-help-overlay");
+    if (!ov) return;
+    var show = typeof force === "boolean" ? force : !ov.classList.contains("open");
+    ov.classList.toggle("open", show);
+  };
+  window.addEventListener("keydown", function(e){
+    if (e.key === "Escape") window.toggleSpawnHelp(false);
+  });
+})();
+</script>
+<!-- SPAWN_HELP_END -->
+</body>
+</html>

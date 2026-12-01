@@ -411,11 +411,13 @@
   }
 
   function isWalkable(wx, wy, env) {
+    if (window.AssemblageBoatSwimActive) return true;
     if (sampleIslandHeight(wx, wy, env) >= LAND_THRESHOLD - 0.03) return true;
     return pointOnBridge(wx, wy, env, 4);
   }
 
   function resolveTerrainConstraint(alien, prevX, prevY, env) {
+    if (window.AssemblageBoatSwimActive) return;
     if (!alien) return;
     if (isWalkable(alien.x, alien.y, env)) return;
     // Glissement fluide le long des côtes ou des rambardes de pont
@@ -1058,7 +1060,58 @@
     return prof;
   }
 
+  let archipelLootTracker = null;
+  let archipelLastAx = null;
+  let archipelLastAy = null;
+  const archipelVisitedIslands = new Set(["0,0"]);
+
+  function ensureArchipelLootTracker(env) {
+    if (!archipelLootTracker && env && typeof env.createActivityLootTracker === "function") {
+      archipelLootTracker = env.createActivityLootTracker({
+        source: "archipel_explore",
+        sourceId: GENERATOR_ID,
+        biomeId: "archipel_corallien",
+        timeRate: 1.5,
+        minIntervalSec: 30,
+        idleTimeoutSec: 25,
+        dropOnMap: true,
+      });
+    }
+    return archipelLootTracker;
+  }
+
+  function updateArchipelActivityLoot(dt, env) {
+    const tr = ensureArchipelLootTracker(env);
+    if (!tr || !env || !env.alien) return;
+    const ax = Number(env.alien.x) || 0;
+    const ay = Number(env.alien.y) || 0;
+    const moved = archipelLastAx !== null && Math.hypot(ax - archipelLastAx, ay - archipelLastAy) > 2;
+    archipelLastAx = ax;
+    archipelLastAy = ay;
+
+    if (moved) {
+      const info = sampleIslandInfo(ax, ay, env);
+      if (info && info.island && info.h >= LAND_THRESHOLD) {
+        const key = `${info.gx},${info.gy}`;
+        if (!archipelVisitedIslands.has(key)) {
+          archipelVisitedIslands.add(key);
+          tr.recordAction(35, { x: ax, y: ay });
+        }
+      }
+    }
+    tr.tick(dt, { paused: false, moved, x: ax, y: ay });
+  }
+
+  function reset() {
+    archipelLootTracker = null;
+    archipelLastAx = null;
+    archipelLastAy = null;
+    archipelVisitedIslands.clear();
+    archipelVisitedIslands.add("0,0");
+  }
+
   function update(dt, timeSec, env) {
+    updateArchipelActivityLoot(dt, env);
     const prof = resolveWeatherProfile(timeSec, env);
     if (!prof) {
       weatherRuntime.lightningAlpha = 0;
@@ -1212,7 +1265,10 @@
     const badgeText = `${prof.icon} ${prof.label}`;
     const badgeCanvas = getCachedBadge(badgeText);
     if (badgeCanvas) {
-      ctx.drawImage(badgeCanvas, 12, 12, weatherRuntime.badgeW, weatherRuntime.badgeH);
+      const safe = (window.AssemblageRuntime && typeof window.AssemblageRuntime.getSettingsSafeZone === "function")
+        ? window.AssemblageRuntime.getSettingsSafeZone()
+        : { top: 12, clearLeft: 66 };
+      ctx.drawImage(badgeCanvas, Math.max(66, safe.clearLeft), Math.max(20, safe.top + 8), weatherRuntime.badgeW, weatherRuntime.badgeH);
     }
 
     ctx.restore();
@@ -1227,6 +1283,9 @@
     sampleElev,
     sampleDetail,
     sampleGroundColor,
+    sampleIslandHeight,
+    pointOnBridge,
+    LAND_THRESHOLD,
     isWalkable,
     isAnchorValid,
     findNearestValidAnchorPos,
@@ -1235,6 +1294,8 @@
     drawChunk,
     update,
     drawOverlay,
+    reset,
+    onUnload: reset,
   };
 })();
 </script>

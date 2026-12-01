@@ -39,6 +39,14 @@
       "min": 250,
       "max": 1400,
       "step": 20
+    },
+    {
+      "key": "disabledBiomes",
+      "label": "Tir disponible par biome",
+      "type": "biomes_toggles",
+      "storeMode": "disabled",
+      "default": [],
+      "hint": "Active ou désactive la disponibilité du tir de l'alien dans chaque biome (synchronisé avec le menu Biomes)."
     }
   ]
 }
@@ -105,14 +113,205 @@
       const shotInterval = 1 / fireRate;
       const projectileSpeed = clamp(Number(host.ui.getConfig("projectileSpeed", 680)) || 680, 250, 1400);
 
+      function parseDisabledBiomes() {
+        const raw = host.ui.getConfig("disabledBiomes", []);
+        const out = new Set();
+        if (Array.isArray(raw)) {
+          for (const item of raw) {
+            const s = String(item || "").trim();
+            if (s) out.add(s);
+          }
+        } else if (typeof raw === "string" && raw.trim()) {
+          for (const part of raw.split(",")) {
+            const s = part.trim();
+            if (s) out.add(s);
+          }
+        }
+        return out;
+      }
+
+      function isShotAvailableInCurrentBiome() {
+        const activeId = String(host.game.activeBiomeId || "").trim();
+        if (!activeId) return true;
+        const disabledSet = parseDisabledBiomes();
+        if (disabledSet.has(activeId)) return false;
+        if (typeof host.game.getBiomes === "function") {
+          const biomes = host.game.getBiomes();
+          if (Array.isArray(biomes)) {
+            const activeBiome = biomes.find((b) => b && String(b.id || "").trim() === activeId);
+            if (activeBiome && activeBiome.alienShotEnabled === false) return false;
+          }
+        }
+        return true;
+      }
+
       const FIRE_JOY_MAX_RADIUS = 56;
       const FIRE_JOY_DEADZONE = 8;
       const MUZZLE_OFFSET = 22;
+      const AIM_MODE_STORAGE_KEY = "assemblage_tir_alien_joystick_aim_mode";
+
+      function normalizeAimMode(val) {
+        return val === "map" ? "map" : "joystick";
+      }
+
+      function loadInitialAimMode() {
+        try {
+          if (host.state && typeof host.state.get === "function") {
+            const saved = host.state.get();
+            if (saved && (saved.joystickAimMode === "joystick" || saved.joystickAimMode === "map")) {
+              return saved.joystickAimMode;
+            }
+          }
+        } catch (_) {}
+        try {
+          const raw = localStorage.getItem(AIM_MODE_STORAGE_KEY);
+          if (raw === "joystick" || raw === "map") return raw;
+        } catch (_) {}
+        return "joystick";
+      }
+
+      let joystickAimMode = loadInitialAimMode();
+
+      // --- Paramètre de visée du 2e doigt (affiché sous « Joystick de direction » quand actif) ---
+      let aimSettingRowEl = null;
+      let aimSettingStyleEl = null;
+      const aimModeButtons = new Map();
+
+      function updateAimSettingButtons() {
+        for (const [mode, btn] of aimModeButtons.entries()) {
+          const isActive = mode === joystickAimMode;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        }
+      }
+
+      function syncAimSettingVisibility() {
+        if (!aimSettingRowEl) return;
+        const visible = Boolean(host.game.useJoystick) && isShotAvailableInCurrentBiome();
+        aimSettingRowEl.style.display = visible ? "" : "none";
+      }
+
+      function setJoystickAimMode(mode, persist = true) {
+        joystickAimMode = normalizeAimMode(mode);
+        if (persist) {
+          try {
+            if (host.state && typeof host.state.set === "function") {
+              host.state.set({ joystickAimMode }, true);
+            }
+          } catch (_) {}
+          try {
+            localStorage.setItem(AIM_MODE_STORAGE_KEY, joystickAimMode);
+          } catch (_) {}
+        }
+        updateAimSettingButtons();
+      }
+
+      function mountAimModeSetting() {
+        const joyToggle = document.getElementById("joystick-toggle");
+        const joyRow = joyToggle ? joyToggle.closest(".setting-row") : null;
+        if (!joyRow || !joyRow.parentNode) return;
+
+        const existingRow = document.getElementById("tir-alien-joystick-aim-row");
+        if (existingRow) existingRow.remove();
+        const existingStyle = document.getElementById("tir-alien-joystick-aim-style");
+        if (existingStyle) existingStyle.remove();
+
+        const style = document.createElement("style");
+        style.id = "tir-alien-joystick-aim-style";
+        style.textContent = `
+          #tir-alien-joystick-aim-row {
+            margin-left: 12px;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 9px;
+            cursor: default;
+            border-left: 3px solid rgba(255, 154, 60, 0.85);
+            background: rgba(20, 32, 56, 0.9);
+          }
+          #tir-alien-joystick-aim-row .tir-aim-segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+          }
+          #tir-alien-joystick-aim-row .tir-aim-btn {
+            appearance: none;
+            background: rgba(14, 24, 44, 0.88);
+            color: rgba(214, 232, 250, 0.88);
+            border: 1px solid rgba(92, 160, 206, 0.45);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
+          }
+          #tir-alien-joystick-aim-row .tir-aim-btn:hover {
+            border-color: rgba(135, 224, 255, 0.85);
+            color: #f4fbff;
+          }
+          #tir-alien-joystick-aim-row .tir-aim-btn:active {
+            transform: scale(0.97);
+          }
+          #tir-alien-joystick-aim-row .tir-aim-btn.active {
+            background: rgba(255, 154, 60, 0.24);
+            border-color: rgba(255, 178, 96, 0.96);
+            color: #fff6e8;
+            box-shadow: 0 0 12px rgba(255, 154, 60, 0.28);
+          }
+        `;
+        document.head.appendChild(style);
+        aimSettingStyleEl = style;
+
+        const row = document.createElement("div");
+        row.id = "tir-alien-joystick-aim-row";
+        row.className = "setting-row action-row";
+
+        const info = document.createElement("div");
+        info.className = "setting-info";
+        const lbl = document.createElement("div");
+        lbl.className = "setting-label";
+        lbl.textContent = "🔫 Visée du tir (2e doigt)";
+        info.appendChild(lbl);
+
+        const group = document.createElement("div");
+        group.className = "tir-aim-segmented";
+        group.setAttribute("role", "group");
+        group.setAttribute("aria-label", "Mode de visée du tir au deuxième doigt");
+
+        const options = [
+          { mode: "joystick", label: "🕹️ Joystick" },
+          { mode: "map", label: "🎯 Cible map" },
+        ];
+        for (const opt of options) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tir-aim-btn";
+          btn.textContent = opt.label;
+          btn.dataset.aimMode = opt.mode;
+          btn.addEventListener("click", () => {
+            setJoystickAimMode(opt.mode, true);
+          });
+          aimModeButtons.set(opt.mode, btn);
+          group.appendChild(btn);
+        }
+
+        row.appendChild(info);
+        row.appendChild(group);
+        joyRow.insertAdjacentElement("afterend", row);
+        aimSettingRowEl = row;
+
+        updateAimSettingButtons();
+        syncAimSettingVisibility();
+      }
+
+      mountAimModeSetting();
 
       // État du tir actif
       let fireActive = false;
-      let fireTouchId = null;     // identifiant tactile du 2e doigt (null si clic droit desktop)
+      let fireTouchId = null;     // identifiant tactile du 2e doigt (null si souris/clavier desktop)
       let fireIsMouse = false;
+      let fireMouseButton = null; // 0 ou 2
+      let fireIsKey = false;      // tir maintenu via Espace
       let fireMode = "normal";    // "normal" ou "joystick"
       let fireOriginX = 0;
       let fireOriginY = 0;
@@ -126,6 +325,22 @@
       let fireCooldown = 0;
       let fireHoldTime = 0;
       let muzzlePulse = 0;
+      let lastMouseScreenX = 0;
+      let lastMouseScreenY = 0;
+      let hasMousePos = false;
+      let lastMouseMoveMs = 0;
+      const moveKeysDown = new Set();
+      const MOVE_KEY_SET = new Set(["arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s", "q", "z"]);
+
+      function isEditableTarget(el) {
+        if (!el || typeof el !== "object") return false;
+        const tag = String(el.tagName || "").toUpperCase();
+        return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || Boolean(el.isContentEditable);
+      }
+
+      function shouldKeyFireAimAtMouse() {
+        return hasMousePos && (performance.now() - lastMouseMoveMs < 3500);
+      }
 
       // Entités visuelles (monde)
       const projectiles = [];
@@ -347,11 +562,16 @@
         }
       });
 
-      function beginFire(screenX, screenY, touchId, isMouse) {
+      function beginFire(screenX, screenY, touchId, isMouse, opts = null) {
         fireActive = true;
         fireTouchId = touchId;
         fireIsMouse = Boolean(isMouse);
-        fireMode = (fireIsMouse || !host.game.useJoystick) ? "normal" : "joystick";
+        fireMouseButton = (isMouse && opts && typeof opts.mouseButton === "number")
+          ? opts.mouseButton
+          : (isMouse ? 2 : null);
+        fireIsKey = Boolean(opts && opts.isKey);
+        const useTouchAimJoystick = !fireIsMouse && !fireIsKey && Boolean(host.game.useJoystick) && joystickAimMode === "joystick";
+        fireMode = useTouchAimJoystick ? "joystick" : "normal";
         fireOriginX = screenX;
         fireOriginY = screenY;
         fireScreenX = screenX;
@@ -361,17 +581,17 @@
         fireStickMoved = false;
         fireHoldTime = 0;
 
-        if (!isMouse && touchId !== null) {
+        if (!isMouse && !fireIsKey && touchId !== null) {
           host.game.claimTouch(touchId);
         }
 
         const al = host.game.alien;
-        if (fireMode === "joystick") {
+        if (fireMode === "joystick" || (fireIsKey && !shouldKeyFireAimAtMouse())) {
           // Commence dans la direction actuelle de l'alien
           aimAngle = al.facing;
           targetAimAngle = al.facing;
         } else {
-          // Mode normal : vise directement le deuxième doigt posé
+          // Mode normal : vise directement le pointeur / deuxième doigt posé
           const w = host.game.screenToWorld(screenX, screenY);
           const dx = w.x - al.x;
           const dy = w.y - al.y;
@@ -411,6 +631,8 @@
         fireActive = false;
         fireTouchId = null;
         fireIsMouse = false;
+        fireMouseButton = null;
+        fireIsKey = false;
         fireStickMoved = false;
         if (shouldFinish) {
           spawnFinisherBlast(releaseAngle);
@@ -420,6 +642,7 @@
       // --- Écouteurs tactiles (2e doigt) ---
       const onTouchStart = (e) => {
         if (host.game.isAnyUIOpen()) return;
+        if (!isShotAvailableInCurrentBiome()) return;
         if (fireActive) return;
         // Le tir ne se déclenche que lorsqu'un premier doigt est en cours de déplacement
         if (!host.game.isMoveActive()) return;
@@ -471,7 +694,7 @@
         if (ended) endFire(false);
       };
 
-      // --- Souris : clic droit pour tirer à tout moment (immobile ou en déplacement) ---
+      // --- Souris & clavier desktop : clic droit (ou Ctrl+clic), clic gauche pendant déplacement clavier, ou Espace ---
       const onContextMenu = (e) => {
         if (fireIsMouse || e.target === canvas || !host.game.isAnyUIOpen()) {
           e.preventDefault();
@@ -479,23 +702,83 @@
       };
 
       const onMouseDown = (e) => {
-        if (e.button !== 2) return;
-        e.preventDefault();
+        if (!isShotAvailableInCurrentBiome()) return;
         if (host.game.isAnyUIOpen() || fireActive) return;
+        const isRightClick = (e.button === 2);
+        const isCtrlLeftClick = (e.button === 0 && e.ctrlKey);
+        const isMoveLeftClick = (e.button === 0 && !e.ctrlKey && moveKeysDown.size > 0);
+        if (!isRightClick && !isCtrlLeftClick && !isMoveLeftClick) return;
+
         const pos = host.game.getCanvasPos(e.clientX, e.clientY);
-        beginFire(pos.x, pos.y, null, true);
+        lastMouseScreenX = pos.x;
+        lastMouseScreenY = pos.y;
+        hasMousePos = true;
+        lastMouseMoveMs = performance.now();
+
+        if (isMoveLeftClick) {
+          if ((typeof host.game.isPointOnCompass === "function" && host.game.isPointOnCompass(pos.x, pos.y)) || host.game.isHoveredShip) {
+            return;
+          }
+        }
+
+        e.preventDefault();
+        if (e.button === 0) {
+          e.stopImmediatePropagation();
+        }
+        beginFire(pos.x, pos.y, null, true, { mouseButton: e.button });
       };
 
       const onMouseMove = (e) => {
-        if (!fireActive || !fireIsMouse) return;
         const pos = host.game.getCanvasPos(e.clientX, e.clientY);
+        lastMouseScreenX = pos.x;
+        lastMouseScreenY = pos.y;
+        hasMousePos = true;
+        lastMouseMoveMs = performance.now();
+        if (!fireActive || (!fireIsMouse && !fireIsKey)) return;
         updateFirePointer(pos.x, pos.y);
       };
 
       const onMouseUp = (e) => {
-        if (e.button !== 2) return;
         if (!fireActive || !fireIsMouse) return;
+        if (fireMouseButton !== null && e.button !== fireMouseButton) return;
         endFire(true);
+      };
+
+      const onKeyDown = (e) => {
+        if (isEditableTarget(e.target)) return;
+        const k = String(e.key || "").toLowerCase();
+        if (MOVE_KEY_SET.has(k)) {
+          if (!host.game.isAnyUIOpen()) {
+            moveKeysDown.add(k);
+          }
+          return;
+        }
+        if (e.code === "Space" || e.key === " ") {
+          if (host.game.isAnyUIOpen() || !isShotAvailableInCurrentBiome()) return;
+          e.preventDefault();
+          if (e.repeat || fireActive) return;
+          const sx = hasMousePos ? lastMouseScreenX : ((Number(host.game.viewW) || 0) * 0.5);
+          const sy = hasMousePos ? lastMouseScreenY : ((Number(host.game.viewH) || 0) * 0.5);
+          beginFire(sx, sy, null, false, { isKey: true });
+        }
+      };
+
+      const onKeyUp = (e) => {
+        const k = String(e.key || "").toLowerCase();
+        if (MOVE_KEY_SET.has(k)) {
+          moveKeysDown.delete(k);
+          return;
+        }
+        if ((e.code === "Space" || e.key === " ") && fireActive && fireIsKey) {
+          endFire(true);
+        }
+      };
+
+      const onWindowBlur = () => {
+        moveKeysDown.clear();
+        if (fireActive && (fireIsMouse || fireIsKey)) {
+          endFire(false);
+        }
       };
 
       canvas.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -503,25 +786,53 @@
       window.addEventListener("touchend", onTouchEnd, { passive: true });
       window.addEventListener("touchcancel", onTouchCancel, { passive: true });
       window.addEventListener("contextmenu", onContextMenu, true);
-      canvas.addEventListener("mousedown", onMouseDown);
+      canvas.addEventListener("mousedown", onMouseDown, true);
       window.addEventListener("mousemove", onMouseMove);
       window.addEventListener("mouseup", onMouseUp);
+      window.addEventListener("keydown", onKeyDown);
+      window.addEventListener("keyup", onKeyUp);
+      window.addEventListener("blur", onWindowBlur);
 
       host.registerCleanup(() => {
         endFire(false);
+        moveKeysDown.clear();
+        if (aimSettingRowEl) {
+          aimSettingRowEl.remove();
+          aimSettingRowEl = null;
+        }
+        if (aimSettingStyleEl) {
+          aimSettingStyleEl.remove();
+          aimSettingStyleEl = null;
+        }
+        aimModeButtons.clear();
         canvas.removeEventListener("touchstart", onTouchStart);
         window.removeEventListener("touchmove", onTouchMove);
         window.removeEventListener("touchend", onTouchEnd);
         window.removeEventListener("touchcancel", onTouchCancel);
         window.removeEventListener("contextmenu", onContextMenu, true);
-        canvas.removeEventListener("mousedown", onMouseDown);
+        canvas.removeEventListener("mousedown", onMouseDown, true);
         window.removeEventListener("mousemove", onMouseMove);
         window.removeEventListener("mouseup", onMouseUp);
+        window.removeEventListener("keydown", onKeyDown);
+        window.removeEventListener("keyup", onKeyUp);
+        window.removeEventListener("blur", onWindowBlur);
+      });
+
+      host.events.on("settings:joystick_changed", () => {
+        syncAimSettingVisibility();
+      });
+
+      host.events.on("biome:changed", () => {
+        syncAimSettingVisibility();
+        if (fireActive && !isShotAvailableInCurrentBiome()) {
+          endFire(false);
+        }
       });
 
       // --- Boucle de mise à jour ---
       host.hooks.after("update", (_, dt) => {
-        if (host.game.isAnyUIOpen()) {
+        if (host.game.isAnyUIOpen() || !isShotAvailableInCurrentBiome()) {
+          moveKeysDown.clear();
           if (fireActive) endFire(false);
         }
 
@@ -534,11 +845,17 @@
           const al = host.game.alien;
 
           if (fireMode === "normal") {
-            const w = host.game.screenToWorld(fireScreenX, fireScreenY);
-            const dx = w.x - al.x;
-            const dy = w.y - al.y;
-            if (Math.hypot(dx, dy) > 4) {
-              aimAngle = Math.atan2(dy, dx);
+            if (fireIsKey && !shouldKeyFireAimAtMouse()) {
+              aimAngle = al.facing;
+            } else {
+              const sx = fireIsKey ? lastMouseScreenX : fireScreenX;
+              const sy = fireIsKey ? lastMouseScreenY : fireScreenY;
+              const w = host.game.screenToWorld(sx, sy);
+              const dx = w.x - al.x;
+              const dy = w.y - al.y;
+              if (Math.hypot(dx, dy) > 4) {
+                aimAngle = Math.atan2(dy, dx);
+              }
             }
           } else if (fireMode === "joystick") {
             if (fireStickMoved) {
@@ -647,8 +964,10 @@
           const m = getMuzzlePos(aimAngle);
 
           ctx.save();
-          if (fireMode === "normal") {
-            const w = host.game.screenToWorld(fireScreenX, fireScreenY);
+          if (fireMode === "normal" && (!fireIsKey || shouldKeyFireAimAtMouse())) {
+            const sx = fireIsKey ? lastMouseScreenX : fireScreenX;
+            const sy = fireIsKey ? lastMouseScreenY : fireScreenY;
+            const w = host.game.screenToWorld(sx, sy);
             // Ligne de visée discrète
             ctx.strokeStyle = rgbaStr(shotRgb, 0.28);
             ctx.lineWidth = 1.6;

@@ -1,0 +1,873 @@
+{
+	"version": 1,
+	"name": "Odyssée — Atlas de l'Astrolabe (39 éléments)",
+	"description": "Table thématique dédiée au scénario Odyssée de la Découverte : 14 ressources planétaires, 15 assemblages de niveau 2, 7 instruments avancés (dont 2 recettes génériques par #tags) et 3 reliques de l'Astrolabe.",
+	"spriteSheet": "",
+	"elements": [
+		{
+			"id": "poussiere_etoile",
+			"name": "Poussière d'Étoile",
+			"level": 1,
+			"biome": "plaine_astrale",
+			"biomes": [
+				"plaine_astrale",
+				"desert_ionique"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "plaine_astrale",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "desert_ionique",
+					"showInBiomeMenu": true,
+					"weight": 25.0
+				}
+			],
+			"icon": "✨",
+			"color": "#a8d8ff",
+			"tags": [
+				"ressource",
+				"minéral",
+				"astral",
+				"signal"
+			],
+			"description": "Poudre lumineuse déposée par les météores dans les cratères des Plaines Astrales. Réagit aux signaux de navigation.",
+			"recipe": []
+		},
+		{
+			"id": "rosee_nebuleuse",
+			"name": "Rosée Nébuleuse",
+			"level": 1,
+			"biome": "plaine_astrale",
+			"biomes": [
+				"plaine_astrale",
+				"archipel_corallien"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "plaine_astrale",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "archipel_corallien",
+					"showInBiomeMenu": true,
+					"weight": 25.0
+				}
+			],
+			"icon": "💧",
+			"color": "#5cb8ff",
+			"tags": [
+				"ressource",
+				"fluide",
+				"astral"
+			],
+			"description": "Condensation nacrée récoltée sur les mousses astrales. Sert de solvant pur pour les premiers assemblages.",
+			"recipe": []
+		},
+		{
+			"id": "graine_lueur",
+			"name": "Graine de Lueur",
+			"level": 1,
+			"biome": "plaine_astrale",
+			"biomes": [
+				"plaine_astrale",
+				"jungle_fongique"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "plaine_astrale",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "jungle_fongique",
+					"showInBiomeMenu": true,
+					"weight": 25.0
+				}
+			],
+			"icon": "🌿",
+			"color": "#52e585",
+			"tags": [
+				"ressource",
+				"flore",
+				"astral"
+			],
+			"description": "Germe bioluminescent des plaines violettes. Ses pigments vivants réagissent à la lumière.",
+			"recipe": []
+		},
+		{
+			"id": "braise_coeur",
+			"name": "Braise de Cœur",
+			"level": 1,
+			"biome": "caldeira_magma",
+			"biomes": [
+				"caldeira_magma"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "caldeira_magma",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "🔥",
+			"color": "#ff7a45",
+			"tags": [
+				"ressource",
+				"energie",
+				"volcan"
+			],
+			"description": "Noyau thermique incadescent extrait des fumerolles de la Caldeira Volcanique.",
+			"recipe": []
+		},
+		{
+			"id": "obsidianite",
+			"name": "Obsidianite",
+			"level": 1,
+			"biome": "caldeira_magma",
+			"biomes": [
+				"caldeira_magma",
+				"desert_ionique"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "caldeira_magma",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "desert_ionique",
+					"showInBiomeMenu": true,
+					"weight": 20.0
+				}
+			],
+			"icon": "🪨",
+			"color": "#a89890",
+			"tags": [
+				"ressource",
+				"minéral",
+				"metal",
+				"volcan"
+			],
+			"description": "Roche métallique noire trempée dans le magma. Indispensable aux charpentes et socles durables.",
+			"recipe": []
+		},
+		{
+			"id": "quartz_ardent",
+			"name": "Quartz Ardent",
+			"level": 1,
+			"biome": "caldeira_magma",
+			"biomes": [
+				"caldeira_magma"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "caldeira_magma",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "💎",
+			"color": "#ff9f43",
+			"tags": [
+				"ressource",
+				"cristal",
+				"signal",
+				"volcan"
+			],
+			"description": "Cristal piézo-électrique formé sous haute pression volcanique. Vibre à l'unisson des balises d'ancres.",
+			"recipe": []
+		},
+		{
+			"id": "corail_prisme",
+			"name": "Corail Prisme",
+			"level": 1,
+			"biome": "archipel_corallien",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "archipel_corallien",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "🪸",
+			"color": "#48e5c2",
+			"tags": [
+				"ressource",
+				"cristal",
+				"flore",
+				"archipel"
+			],
+			"description": "Concrétion corallienne translucide qui décompose la lumière du soleil tropical en arc-en-ciel.",
+			"recipe": []
+		},
+		{
+			"id": "ambre_vent",
+			"name": "Ambre des Alizés",
+			"level": 1,
+			"biome": "archipel_corallien",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "archipel_corallien",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "🌀",
+			"color": "#6be5ff",
+			"tags": [
+				"ressource",
+				"fluide",
+				"energie",
+				"archipel"
+			],
+			"description": "Essence aérienne tourbillonnante piégée dans des gouttes d'ambre doré sur les îlots de l'Archipel.",
+			"recipe": []
+		},
+		{
+			"id": "givre_miroir",
+			"name": "Givre Miroir",
+			"level": 1,
+			"biome": "toundra_glaciaire",
+			"biomes": [
+				"toundra_glaciaire"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "toundra_glaciaire",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "🧊",
+			"color": "#9ee7ff",
+			"tags": [
+				"ressource",
+				"cristal",
+				"givre"
+			],
+			"description": "Éclat de glace parfaite taillé par les vents polaires. Réfléchit la moindre lueur stellaire.",
+			"recipe": []
+		},
+		{
+			"id": "souffle_boreal",
+			"name": "Souffle Boréal",
+			"level": 1,
+			"biome": "toundra_glaciaire",
+			"biomes": [
+				"toundra_glaciaire"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "toundra_glaciaire",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "❄️",
+			"color": "#dff6ff",
+			"tags": [
+				"ressource",
+				"fluide",
+				"givre",
+				"signal"
+			],
+			"description": "Vapeur cryogénique chantante qui résonne dans les aurores de la Toundra Glaciaire.",
+			"recipe": []
+		},
+		{
+			"id": "seve_vivante",
+			"name": "Sève Vivante",
+			"level": 1,
+			"biome": "marais",
+			"biomes": [
+				"marais",
+				"jungle_fongique"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "marais",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "jungle_fongique",
+					"showInBiomeMenu": true,
+					"weight": 25.0
+				}
+			],
+			"icon": "🪷",
+			"color": "#9be564",
+			"tags": [
+				"ressource",
+				"flore",
+				"marais"
+			],
+			"description": "Nectar végétal régénérant récolté parmi les lianes et nénuphars des Marais.",
+			"recipe": []
+		},
+		{
+			"id": "perle_vase",
+			"name": "Perle de Vase",
+			"level": 1,
+			"biome": "marais",
+			"biomes": [
+				"marais"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "marais",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "🫧",
+			"color": "#6de8c8",
+			"tags": [
+				"ressource",
+				"fluide",
+				"marais"
+			],
+			"description": "Sphère gélatineuse irisée née dans les flaques profondes du Marais.",
+			"recipe": []
+		},
+		{
+			"id": "spore_echo",
+			"name": "Spore d'Écho",
+			"level": 1,
+			"biome": "jungle_fongique",
+			"biomes": [
+				"jungle_fongique"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "jungle_fongique",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "🍄",
+			"color": "#d977ff",
+			"tags": [
+				"ressource",
+				"flore",
+				"signal",
+				"fongique"
+			],
+			"description": "Spore télépathique capable de relayer les signaux de l'Astrolabe à travers toute la canopée.",
+			"recipe": []
+		},
+		{
+			"id": "foudre_sable",
+			"name": "Fulminite Dorée",
+			"level": 1,
+			"biome": "desert_ionique",
+			"biomes": [
+				"desert_ionique"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "desert_ionique",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "⚡",
+			"color": "#ffd24c",
+			"tags": [
+				"ressource",
+				"energie",
+				"minéral",
+				"ionique"
+			],
+			"description": "Tube de sable vitrifié par les éclairs du Désert Ionique, chargé d'électricité pure.",
+			"recipe": []
+		},
+		{
+			"id": "boussole_echo",
+			"name": "Noyau de Boussole",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🧭",
+			"color": "#38e0ff",
+			"tags": [
+				"navigation",
+				"instrument"
+			],
+			"description": "Cœur magnétique liquide activant la Boussole Bis longue portée pour capter les ancres lointaines.",
+			"recipe": [
+				"poussiere_etoile",
+				"rosee_nebuleuse"
+			]
+		},
+		{
+			"id": "prisme_cameleon",
+			"name": "Prisme Caméléon",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🎨",
+			"color": "#ff8ce6",
+			"tags": [
+				"optique",
+				"avatar",
+				"visuel"
+			],
+			"description": "Pigment prismatique vivant qui ouvre l'Atelier Chroma dans le Vaisseau pour recolorer votre avatar.",
+			"recipe": [
+				"poussiere_etoile",
+				"graine_lueur"
+			]
+		},
+		{
+			"id": "elixir_vital",
+			"name": "Élixir de Lueur",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🧪",
+			"color": "#5ef2a8",
+			"tags": [
+				"alchimie",
+				"flore"
+			],
+			"description": "Culture symbiotique stabilisée nourrissant l'équipage lors des longues traversées.",
+			"recipe": [
+				"graine_lueur",
+				"rosee_nebuleuse"
+			]
+		},
+		{
+			"id": "lentille_pyro",
+			"name": "Lentille Pyro-Optique",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🔭",
+			"color": "#ffd166",
+			"tags": [
+				"optique",
+				"navigation"
+			],
+			"description": "Silice stellaire vitrifiée à la Braise de Cœur : révèle la route maritime de l'Archipel Corallien.",
+			"recipe": [
+				"poussiere_etoile",
+				"braise_coeur"
+			]
+		},
+		{
+			"id": "chassis_basalte",
+			"name": "Châssis d'Obsidianite",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🛡️",
+			"color": "#c98b63",
+			"tags": [
+				"structure",
+				"metal"
+			],
+			"description": "Armature blindée résistante aux chaleurs volcaniques et aux pressions atmosphériques.",
+			"recipe": [
+				"obsidianite",
+				"braise_coeur"
+			]
+		},
+		{
+			"id": "cellule_plasma",
+			"name": "Cellule Radiante",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🔋",
+			"color": "#ff9e44",
+			"tags": [
+				"energie",
+				"instrument"
+			],
+			"description": "Accumulateur haute capacité dopé au Quartz Ardent pour alimenter les réacteurs auxiliaires.",
+			"recipe": [
+				"quartz_ardent",
+				"obsidianite"
+			]
+		},
+		{
+			"id": "balise_harmonie",
+			"name": "Résonateur de Quartz",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "📡",
+			"color": "#52fff2",
+			"tags": [
+				"signal",
+				"instrument"
+			],
+			"description": "Émetteur d'ondes harmoniques amplifiant les fréquences de l'Astrolabe.",
+			"recipe": [
+				"quartz_ardent",
+				"poussiere_etoile"
+			]
+		},
+		{
+			"id": "voile_corail",
+			"name": "Voile Solaire Corallienne",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "⛵",
+			"color": "#48e5c2",
+			"tags": [
+				"navigation",
+				"energie"
+			],
+			"description": "Membrane légère tissée d'ambre et de corail, idéale pour planer entre les îlots tropicaux.",
+			"recipe": [
+				"corail_prisme",
+				"ambre_vent"
+			]
+		},
+		{
+			"id": "boussole_vents",
+			"name": "Girouette des Alizés",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🌬️",
+			"color": "#7ce8ff",
+			"tags": [
+				"navigation",
+				"instrument"
+			],
+			"description": "Instrument météorologique mesurant les courants d'altitude dans l'Archipel.",
+			"recipe": [
+				"ambre_vent",
+				"rosee_nebuleuse"
+			]
+		},
+		{
+			"id": "miroir_astral",
+			"name": "Miroir Boréal",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🪞",
+			"color": "#b5f0ff",
+			"tags": [
+				"optique",
+				"givre"
+			],
+			"description": "Surface optique ultra-froide focalisant les rayons astraux sans aucune distorsion.",
+			"recipe": [
+				"givre_miroir",
+				"souffle_boreal"
+			]
+		},
+		{
+			"id": "socle_sanctuaire",
+			"name": "Socle de Sanctuaire",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🏛️",
+			"color": "#80b8d9",
+			"tags": [
+				"structure",
+				"habillage"
+			],
+			"description": "Dalle d'obsidianite givrée utilisée par l'Habillage de Map pour ancrer des sanctuaires pérennes.",
+			"recipe": [
+				"obsidianite",
+				"givre_miroir"
+			]
+		},
+		{
+			"id": "baume_marais",
+			"name": "Onguent des Marais",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🧴",
+			"color": "#88f29e",
+			"tags": [
+				"alchimie",
+				"marais"
+			],
+			"description": "Baume apaisant neutralisant les toxines et morsures de tentacules.",
+			"recipe": [
+				"seve_vivante",
+				"perle_vase"
+			]
+		},
+		{
+			"id": "lien_martial",
+			"name": "Talisman du Combattant",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🥋",
+			"color": "#f7c924",
+			"tags": [
+				"combat",
+				"marais"
+			],
+			"description": "Emblème ardent respecté par les maîtres martiaux comme Jean-Claude Lee Chan Norris.",
+			"recipe": [
+				"seve_vivante",
+				"braise_coeur"
+			]
+		},
+		{
+			"id": "lanterne_fongique",
+			"name": "Lanterne d'Écho",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🏮",
+			"color": "#ff9ee0",
+			"tags": [
+				"signal",
+				"fongique"
+			],
+			"description": "Phare biologique doux dissipant les brumes épaisses de la Jungle Fongique.",
+			"recipe": [
+				"spore_echo",
+				"corail_prisme"
+			]
+		},
+		{
+			"id": "bobine_ionique",
+			"name": "Bobine Ionique",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🧲",
+			"color": "#ffe066",
+			"tags": [
+				"energie",
+				"ionique"
+			],
+			"description": "Inducteur haute tension forgé dans le Désert Ionique.",
+			"recipe": [
+				"foudre_sable",
+				"obsidianite"
+			]
+		},
+		{
+			"id": "sextant_solaire",
+			"name": "Sextant Solaire",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "☀️",
+			"color": "#ffe066",
+			"tags": [
+				"navigation",
+				"astrolabe"
+			],
+			"description": "Sextant de précision unissant la Lentille Pyro-Optique au Noyau de Boussole.",
+			"recipe": [
+				"lentille_pyro",
+				"boussole_echo"
+			]
+		},
+		{
+			"id": "noyau_harmonique",
+			"name": "Noyau Harmonique",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "💠",
+			"color": "#6be8ff",
+			"tags": [
+				"energie",
+				"astrolabe"
+			],
+			"description": "Cœur énergétique stabilisé combinant Cellule Radiante et Résonateur de Quartz.",
+			"recipe": [
+				"cellule_plasma",
+				"balise_harmonie"
+			]
+		},
+		{
+			"id": "carte_vivante",
+			"name": "Carte Vivante",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🗺️",
+			"color": "#73fad1",
+			"tags": [
+				"navigation",
+				"astrolabe"
+			],
+			"description": "Planisphère dynamique projeté à travers le Miroir Boréal et une Voile Corallienne.",
+			"recipe": [
+				"voile_corail",
+				"miroir_astral"
+			]
+		},
+		{
+			"id": "bouclier_symbiotique",
+			"name": "Égide Symbiotique",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🧬",
+			"color": "#64f5c8",
+			"tags": [
+				"alchimie",
+				"combat"
+			],
+			"description": "Symbiote protecteur né de l'Élixir de Lueur et de l'Onguent des Marais.",
+			"recipe": [
+				"elixir_vital",
+				"baume_marais"
+			]
+		},
+		{
+			"id": "relais_orbital",
+			"name": "Relais Orbital",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🛰️",
+			"color": "#ffd166",
+			"tags": [
+				"signal",
+				"structure"
+			],
+			"description": "Balise longue portée amplifiant les liaisons inter-mondes et la télémétrie P2P.",
+			"recipe": [
+				"chassis_basalte",
+				"bobine_ionique"
+			]
+		},
+		{
+			"id": "catalyseur_universel",
+			"name": "Catalyseur Universel",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "⚗️",
+			"color": "#b97bff",
+			"tags": [
+				"alchimie",
+				"astrolabe"
+			],
+			"description": "Recette par #tags : combinez N'IMPORTE QUEL #cristal (Quartz Ardent, Corail Prisme, Givre Miroir…) avec N'IMPORTE QUEL #fluide (Rosée Nébuleuse, Ambre des Alizés…) !",
+			"recipe": [
+				"#cristal",
+				"#fluide"
+			]
+		},
+		{
+			"id": "diapason_ancre",
+			"name": "Diapason d'Ancre",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🔔",
+			"color": "#ff9f43",
+			"tags": [
+				"signal",
+				"astrolabe"
+			],
+			"description": "Recette par #tags : combinez N'IMPORTE QUEL #signal (Poussière d'Étoile, Quartz Ardent, Spore d'Écho…) avec N'IMPORTE QUELLE #energie (Braise de Cœur, Ambre des Alizés, Fulminite…) !",
+			"recipe": [
+				"#signal",
+				"#energie"
+			]
+		},
+		{
+			"id": "astrolabe_harmonique",
+			"name": "Astrolabe Harmonique",
+			"level": 4,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🌟",
+			"color": "#ffd32a",
+			"tags": [
+				"astrolabe",
+				"relique"
+			],
+			"description": "Relique majeure restaurée à partir du Sextant Solaire et du Catalyseur Universel. Dissipe définitivement le Grand Brouillage.",
+			"recipe": [
+				"sextant_solaire",
+				"catalyseur_universel"
+			]
+		},
+		{
+			"id": "atlas_monde_integre",
+			"name": "Atlas du Monde Intégré",
+			"level": 4,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🌐",
+			"color": "#5cebc9",
+			"tags": [
+				"astrolabe",
+				"relique",
+				"monde_integre"
+			],
+			"description": "Cartographie complète unifiant tous les biomes dans le Monde Intégré.",
+			"recipe": [
+				"carte_vivante",
+				"noyau_harmonique"
+			]
+		},
+		{
+			"id": "coeur_odyssee",
+			"name": "Cœur de l'Odyssée",
+			"level": 4,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "👑",
+			"color": "#ff8ce6",
+			"tags": [
+				"astrolabe",
+				"relique"
+			],
+			"description": "Chef-d'œuvre ultime fusionnant l'Astrolabe Harmonique et le Diapason d'Ancre.",
+			"recipe": [
+				"astrolabe_harmonique",
+				"diapason_ancre"
+			]
+		}
+	]
+}

@@ -1,0 +1,834 @@
+// Orchestrateur du biome Jurassik Décalé (config/biomes/dinopok/biome_dinopok.html)
+(function () {
+  const GENERATOR_ID = "dinopok/biome_dinopok";
+  const D = window.DinopokBiome;
+
+  const state = D.map.createInitialState();
+  let latestEnv = null;
+  let ui = null;
+  let keyboardAttached = false;
+  let p25dAttached = false;
+
+  const P25D_KEY = "dinopok_biome_25d";
+  const DINO_COMPASS_POI_ID = "dinopok_nearest_dino";
+  let dinoPoiAutoSelected = false;
+  let fallbackDinoCompassAngle = null;
+  let lootTracker = null;
+  let lastAlienX = null;
+  let lastAlienY = null;
+  let lastCapturesCount = 0;
+  let wasCombatActive = false;
+
+  function ensureLootTracker(env) {
+    const e = env || latestEnv;
+    if (!lootTracker && e && typeof e.createActivityLootTracker === "function") {
+      lootTracker = e.createActivityLootTracker({
+        source: "jurassik_decale",
+        sourceId: GENERATOR_ID,
+        biomeId: "jurassik_decale",
+        timeRate: 2.0,
+        minIntervalSec: 22,
+        idleTimeoutSec: 28,
+        dropOnMap: true,
+      });
+    }
+    return lootTracker;
+  }
+
+  function resetLootSnapshots() {
+    lootTracker = null;
+    lastAlienX = null;
+    lastAlienY = null;
+    lastCapturesCount = (state && state.stats && Number(state.stats.captures)) || 0;
+    wasCombatActive = Boolean(state && state.combat && state.combat.active);
+  }
+  const ambientSpores = [];
+  for (let i = 0; i < 36; i++) {
+    ambientSpores.push({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.025,
+      vy: -0.015 - Math.random() * 0.02,
+      r: 1.4 + Math.random() * 2.2,
+      a: 0.25 + Math.random() * 0.45,
+    });
+  }
+
+  function syncPauseState(env) {
+    const e = env || latestEnv;
+    if (!e || typeof e.setGamePaused !== "function") return;
+    e.setGamePaused("dinopok_starter", Boolean(state.starterOpen));
+    e.setGamePaused("dinopok_pause", Boolean(state.pauseTarget));
+    e.setGamePaused("dinopok_bubbles", Boolean(state.bubbleTarget));
+    e.setGamePaused("dinopok_modal", Boolean(state.dinodexOpen));
+  }
+
+  function findHitTarget(wx, wy, env) {
+    const e = env || latestEnv;
+    for (let i = state.deployedDinos.length - 1; i >= 0; i--) {
+      const d = state.deployedDinos[i];
+      if (Math.hypot(wx - d.x, wy - d.y) <= (d.radius || 22) + 18) {
+        return { kind: "ally", uid: d.uid };
+      }
+    }
+    const alien = e && e.alien;
+    if (alien && Math.hypot(wx - alien.x, wy - alien.y) <= 42) {
+      return { kind: "alien" };
+    }
+    for (let i = state.wildDinos.length - 1; i >= 0; i--) {
+      const w = state.wildDinos[i];
+      if (w.defeated) continue;
+      if (Math.hypot(wx - w.x, wy - w.y) <= (w.radius || 22) + 18) {
+        return { kind: "wild", uid: w.uid };
+      }
+    }
+    return null;
+  }
+
+  function openBubblesFor(uid) {
+    if (!state.started || state.defeatTransition) return;
+    ensureUI();
+    state.dinodexOpen = false;
+    state.pauseTarget = null;
+    state.bubbleTarget = { uid };
+    D.playSound("pause");
+    syncPauseState();
+    if (ui) {
+      ui.renderPauseModal(state, latestEnv ? latestEnv.timeSec : 0);
+      ui.renderDinoBubbles(state, latestEnv);
+    }
+  }
+
+  function closeBubbles() {
+    if (!state.bubbleTarget) return;
+    state.bubbleTarget = null;
+    D.playSound("resume");
+    syncPauseState();
+    if (ui) ui.renderDinoBubbles(state, latestEnv);
+  }
+
+  function openPauseFor(target) {
+    if (!state.started || state.defeatTransition) return;
+    ensureUI();
+    state.dinodexOpen = false;
+    state.bubbleTarget = null;
+    state.pauseTarget = target;
+    D.playSound("pause");
+    syncPauseState();
+    if (ui) {
+      ui.renderDinoBubbles(state, latestEnv);
+      ui.renderPauseModal(state, latestEnv ? latestEnv.timeSec : 0);
+    }
+  }
+
+  function resume() {
+    state.pauseTarget = null;
+    state.bubbleTarget = null;
+    D.playSound("resume");
+    syncPauseState();
+    if (ui) {
+      ui.renderDinoBubbles(state, latestEnv);
+      ui.renderPauseModal(state, latestEnv ? latestEnv.timeSec : 0);
+    }
+  }
+
+  function ensureUI() {
+    if (!ui && D.ui && typeof document !== "undefined") {
+      ui = D.ui.createUI({
+        pickStarter: (speciesId) => {
+          D.combat.pickStarter(state, speciesId, latestEnv);
+          syncPauseState();
+          if (ui) {
+            ui.renderStarterModal(state, latestEnv ? latestEnv.timeSec : 0);
+            ui.sync(state, latestEnv);
+          }
+        },
+        openPauseFor,
+        openBubblesFor,
+        closeBubbles,
+        resume,
+        handlePauseBackdropClick: (clientX, clientY) => {
+          if (latestEnv && latestEnv.canvas && typeof latestEnv.screenToWorld === "function") {
+            const rect = latestEnv.canvas.getBoundingClientRect();
+            const w = latestEnv.screenToWorld(clientX - rect.left, clientY - rect.top);
+            const hit = findHitTarget(w.x, w.y, latestEnv);
+            if (hit) {
+              if (hit.kind === "ally") openBubblesFor(hit.uid);
+              else openPauseFor(hit);
+              return;
+            }
+          }
+          resume();
+        },
+        handleBubblesBackdropClick: (clientX, clientY) => {
+          if (latestEnv && latestEnv.canvas && typeof latestEnv.screenToWorld === "function") {
+            const rect = latestEnv.canvas.getBoundingClientRect();
+            const w = latestEnv.screenToWorld(clientX - rect.left, clientY - rect.top);
+            const hit = findHitTarget(w.x, w.y, latestEnv);
+            if (hit) {
+              if (hit.kind === "ally") {
+                if (state.bubbleTarget && state.bubbleTarget.uid === hit.uid) {
+                  resume();
+                } else {
+                  openBubblesFor(hit.uid);
+                }
+              } else {
+                openPauseFor(hit);
+              }
+              return;
+            }
+          }
+          resume();
+        },
+        deployDino: (uid) => {
+          D.combat.deployDino(state, uid, latestEnv);
+          const tr = ensureLootTracker(latestEnv);
+          if (tr) tr.recordAction(18);
+          if (ui) ui.renderPauseModal(state, latestEnv ? latestEnv.timeSec : 0);
+        },
+        recallToAlien: (uid) => {
+          D.combat.recallDino(state, uid, latestEnv);
+          if (state.pauseTarget && state.pauseTarget.kind === "ally") {
+            state.pauseTarget = { kind: "alien" };
+          }
+          if (ui) ui.renderPauseModal(state, latestEnv ? latestEnv.timeSec : 0);
+        },
+        selectMove: (uid, idx) => {
+          D.combat.setDinoMove(state, uid, idx, latestEnv);
+          const tr = ensureLootTracker(latestEnv);
+          if (tr) tr.recordAction(18);
+          resume();
+        },
+        throwCapsule: (wildUid) => {
+          D.combat.throwCaptureCapsule(state, wildUid, latestEnv);
+          const tr = ensureLootTracker(latestEnv);
+          if (tr) tr.recordAction(22);
+          resume();
+        },
+        engageWild: (wildUid) => {
+          const w = state.wildDinos.find((x) => x.uid === wildUid);
+          if (w) D.combat.startEncounter(state, w, latestEnv);
+          resume();
+        },
+        fleeCombat: () => {
+          D.combat.fleeCombat(state, latestEnv);
+          syncPauseState();
+          if (ui) ui.renderPauseModal(state, latestEnv ? latestEnv.timeSec : 0);
+        },
+        openDinodex: () => {
+          state.dinodexOpen = true;
+          syncPauseState();
+          if (ui) ui.renderDinodex(state, latestEnv ? latestEnv.timeSec : 0);
+        },
+        closeDinodex: () => {
+          state.dinodexOpen = false;
+          syncPauseState();
+          if (ui) ui.renderDinodex(state, latestEnv ? latestEnv.timeSec : 0);
+        },
+        swapFromBox: (boxUid) => {
+          const bIdx = state.box.findIndex((b) => b.uid === boxUid);
+          if (bIdx < 0 || state.team.length === 0) return;
+          const slotIdx = state.team.length >= 6 ? 5 : state.team.length;
+          if (slotIdx < state.team.length) {
+            const removed = state.team[slotIdx];
+            if (removed.deployed) D.combat.recallDino(state, removed.uid, latestEnv, true);
+            const incoming = state.box.splice(bIdx, 1)[0];
+            state.box.push(removed);
+            state.team[slotIdx] = incoming;
+          } else {
+            state.team.push(state.box.splice(bIdx, 1)[0]);
+          }
+          if (ui) ui.renderDinodex(state, latestEnv ? latestEnv.timeSec : 0);
+        },
+        acceptRecruit: () => {
+          D.combat.recruitPromptAccept(state, latestEnv);
+          const tr = ensureLootTracker(latestEnv);
+          if (tr) tr.recordAction(18);
+          if (ui) ui.sync(state, latestEnv);
+        },
+        dismissRecruit: () => {
+          state.recruitPrompt = null;
+          if (ui) ui.sync(state, latestEnv);
+        },
+        exitBiome: () => {
+          resume();
+          if (latestEnv && typeof latestEnv.returnToPreviousBiome === "function") {
+            latestEnv.returnToPreviousBiome();
+          } else if (latestEnv && typeof latestEnv.openShipUI === "function") {
+            latestEnv.openShipUI("biomes");
+          }
+        },
+      });
+      ui.ensureDom();
+    }
+    return ui;
+  }
+
+  function onKeyDown(e) {
+    if (!state.started || state.defeatTransition) return;
+    if (e.key === "Escape") {
+      if (state.dinodexOpen) {
+        state.dinodexOpen = false;
+        syncPauseState();
+        if (ui) ui.renderDinodex(state, 0);
+      } else if (state.pauseTarget || state.bubbleTarget) {
+        resume();
+      }
+      return;
+    }
+    if (e.key === " ") {
+      e.preventDefault();
+      if (state.pauseTarget || state.bubbleTarget) {
+        resume();
+      } else if (state.deployedDinos.length > 0) {
+        openBubblesFor(state.deployedDinos[0].uid);
+      } else {
+        openPauseFor({ kind: "alien" });
+      }
+      return;
+    }
+    const activeAllyUid = (state.pauseTarget && state.pauseTarget.kind === "ally")
+      ? state.pauseTarget.uid
+      : (state.bubbleTarget ? state.bubbleTarget.uid : null);
+    if (activeAllyUid !== null) {
+      if (e.key === "1" || e.key === "2" || e.key === "3") {
+        D.combat.setDinoMove(state, activeAllyUid, Number(e.key) - 1, latestEnv);
+        resume();
+      } else if (e.key === "?" && state.bubbleTarget) {
+        openPauseFor({ kind: "ally", uid: activeAllyUid });
+      } else if ((e.key === "r" || e.key === "R") && state.pauseTarget && state.pauseTarget.kind === "ally") {
+        D.combat.recallDino(state, activeAllyUid, latestEnv);
+        state.pauseTarget = { kind: "alien" };
+        if (ui) ui.renderPauseModal(state, 0);
+      }
+    }
+  }
+
+  function attachListeners() {
+    if (typeof window === "undefined" || keyboardAttached) return;
+    keyboardAttached = true;
+    window.addEventListener("keydown", onKeyDown);
+  }
+
+  function detachListeners() {
+    if (typeof window === "undefined" || !keyboardAttached) return;
+    keyboardAttached = false;
+    window.removeEventListener("keydown", onKeyDown);
+  }
+
+  function is25DActive() {
+    const p25d = window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+    return Boolean((p25d && p25d.isActive()) || window.Assemblage25DActive);
+  }
+
+  function attach25D() {
+    if (p25dAttached || typeof window === "undefined") return;
+    const p25d = window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+    const actorsMod = window.AssemblageActors && window.AssemblageActors["dinopok_dinos"];
+    if (!p25d || typeof p25d.registerSource !== "function" || !actorsMod) return;
+    p25dAttached = true;
+    p25d.registerSource(P25D_KEY, (push) => {
+      const e = latestEnv || {};
+      const cam = e.cam || { x: 0, y: 0 };
+      const zoom = Math.max(0.35, Number(e.currentZoom || 1));
+      const padX = ((e.viewW || 1200) * 0.65) / zoom + 240;
+      const padY = ((e.viewH || 800) * 0.95) / zoom + 260;
+      const minX = cam.x - padX;
+      const maxX = cam.x + padX;
+      const minY = cam.y - padY;
+      const maxY = cam.y + padY;
+
+      if (state.world) {
+        for (const pr of state.world.props) {
+          if (pr.x < minX || pr.x > maxX || pr.y < minY || pr.y > maxY) continue;
+          push(pr.y, (ctx, projectPoint, eased, timeSec) => D.map.drawProp25D(ctx, pr, projectPoint, eased, timeSec), pr.x);
+        }
+        for (const blk of state.world.blocks) {
+          if (blk.x + blk.w < minX || blk.x > maxX || blk.y + blk.h < minY || blk.y > maxY) continue;
+          push(blk.y + blk.h * 0.85, (ctx, projectPoint, eased) => D.map.drawBlock25D(ctx, blk, projectPoint, eased), blk.x + blk.w * 0.5);
+        }
+      }
+
+      const trappedUids = new Set();
+      for (const c of state.capsules) {
+        if (c.t >= 1) trappedUids.add(c.wildUid);
+      }
+      for (const w of state.wildDinos) {
+        if (trappedUids.has(w.uid)) continue;
+        if (w.x < minX || w.x > maxX || w.y < minY || w.y > maxY) continue;
+        push(w.y, (ctx, projectPoint, eased, timeSec) => actorsMod.drawDino25D(ctx, w, projectPoint, eased, timeSec), w.x);
+      }
+      for (const d of state.deployedDinos) {
+        if (d.x < minX || d.x > maxX || d.y < minY || d.y > maxY) continue;
+        push(d.y, (ctx, projectPoint, eased, timeSec) => actorsMod.drawDino25D(ctx, d, projectPoint, eased, timeSec), d.x);
+      }
+      if (D.combat && typeof D.combat.collect25DEffects === "function") {
+        D.combat.collect25DEffects(push, state);
+      }
+    });
+  }
+
+  function detach25D() {
+    if (!p25dAttached || typeof window === "undefined") return;
+    const p25d = window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+    if (p25d && typeof p25d.unregisterSource === "function") {
+      p25d.unregisterSource(P25D_KEY);
+    }
+    p25dAttached = false;
+  }
+
+  function isShipOverlayOpen() {
+    if (typeof document === "undefined") return false;
+    const shipEl = document.getElementById("ship-overlay");
+    return Boolean(shipEl && shipEl.classList.contains("open"));
+  }
+
+  function ensureWorldReady(env) {
+    if (state.unloaded) return;
+    if (!state.world) {
+      const seed = (env && env.worldSeed) || 202607;
+      state.seed = seed;
+      const rockDens = env ? Number(env.rockDensity ?? 1.0) : 1.0;
+      state.world = D.map.generateWorld(seed, rockDens);
+      D.map.spawnInitialWildDinos(state);
+    }
+    if (!state.started && !state.starterOpen && !isShipOverlayOpen()) {
+      state.starterOpen = true;
+      ensureUI();
+      if (ui) ui.renderStarterModal(state, env ? env.timeSec : 0);
+      syncPauseState(env);
+    }
+  }
+
+  function reset() {
+    const fresh = D.map.createInitialState();
+    Object.assign(state, fresh);
+    state.unloaded = false;
+    resetLootSnapshots();
+    syncPauseState();
+  }
+
+  function onUnload() {
+    if (D.loading && typeof D.loading.hide === "function") D.loading.hide();
+    clearDinoCompassBis(latestEnv);
+    detachListeners();
+    detach25D();
+    if (latestEnv && typeof latestEnv.setGamePaused === "function") {
+      latestEnv.setGamePaused("dinopok_starter", false);
+      latestEnv.setGamePaused("dinopok_pause", false);
+      latestEnv.setGamePaused("dinopok_bubbles", false);
+      latestEnv.setGamePaused("dinopok_modal", false);
+    }
+    if (ui) {
+      ui.destroy();
+      ui = null;
+    }
+    reset();
+    state.unloaded = true;
+  }
+
+  function onPointerDown(wx, wy, _sx, _sy, _touchId, env) {
+    latestEnv = env;
+    if (!state.started || state.defeatTransition) return true;
+    const hit = findHitTarget(wx, wy, env);
+    if (hit) {
+      if (hit.kind === "ally") {
+        openBubblesFor(hit.uid);
+      } else {
+        openPauseFor(hit);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function update(dt, timeSec, env) {
+    latestEnv = env;
+    if (state.unloaded) return;
+    ensureUI();
+    attachListeners();
+    attach25D();
+    ensureWorldReady(env);
+
+    for (const sp of ambientSpores) {
+      sp.x = (sp.x + sp.vx * dt + 1) % 1;
+      sp.y = (sp.y + sp.vy * dt + 1) % 1;
+    }
+
+    D.combat.update(state, dt, timeSec, env);
+    syncDinoCompassBis(dt, env);
+
+    const tr = ensureLootTracker(env);
+    if (tr && state.started && !state.starterOpen && !state.dinodexOpen && !state.defeatTransition) {
+      const al = env && env.alien;
+      const ax = al ? Number(al.x) || 0 : 0;
+      const ay = al ? Number(al.y) || 0 : 0;
+      const moved = lastAlienX !== null && Math.hypot(ax - lastAlienX, ay - lastAlienY) > 2;
+      lastAlienX = ax;
+      lastAlienY = ay;
+
+      const curCaptures = (state.stats && Number(state.stats.captures)) || 0;
+      if (curCaptures > lastCapturesCount) {
+        const delta = curCaptures - lastCapturesCount;
+        lastCapturesCount = curCaptures;
+        tr.recordAction(delta * 45, { x: ax, y: ay });
+      } else {
+        lastCapturesCount = curCaptures;
+      }
+
+      const combatActive = Boolean(state.combat && state.combat.active);
+      if (combatActive && !wasCombatActive) {
+        tr.recordAction(20, { x: ax, y: ay });
+      }
+      wasCombatActive = combatActive;
+
+      const isPaused = Boolean(state.pauseTarget || state.bubbleTarget);
+      tr.tick(dt, { paused: isPaused, moved, x: ax, y: ay });
+    }
+
+    if (ui) ui.sync(state, env);
+  }
+
+  function drawWorldBefore(ctx, timeSec, env) {
+    latestEnv = env;
+    ensureWorldReady(env);
+    if (state.shakeTimer > 0) {
+      const s = state.shakeIntensity * (state.shakeTimer / 0.2);
+      ctx.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
+    }
+    D.map.drawWorldGround(ctx, timeSec, state);
+    if (is25DActive() && D.combat && typeof D.combat.drawCombatGround === "function") {
+      D.combat.drawCombatGround(ctx, timeSec, state);
+    }
+  }
+
+  function drawWorldAfter(ctx, timeSec, env) {
+    latestEnv = env;
+    if (is25DActive()) return;
+    D.map.drawWorldProps(ctx, timeSec, state);
+    D.combat.drawCombatWorld(ctx, timeSec, state);
+  }
+
+  function drawOverlay(ctx, viewW, viewH, _timeSec, env) {
+    latestEnv = env;
+    const wInt = env && env.biome && env.biome.weatherIntensity !== undefined ? Number(env.biome.weatherIntensity) : 0.75;
+    if (wInt > 0.05) {
+      ctx.save();
+      ctx.fillStyle = "rgba(134, 239, 172, 0.55)";
+      for (const sp of ambientSpores) {
+        ctx.globalAlpha = sp.a * D.clamp(wInt, 0.2, 1);
+        ctx.beginPath();
+        ctx.arc(sp.x * viewW, sp.y * viewH, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Bannière de rencontre ou pause visuelle légère
+    if (state.combat && state.combat.active && state.combat.bannerTimer > 0) {
+      const a = D.clamp(state.combat.bannerTimer, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "rgba(12, 18, 20, 0.85)";
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      const bw = Math.min(440, viewW - 40);
+      const safeTop = (window.AssemblageRuntime && typeof window.AssemblageRuntime.getSettingsSafeZone === "function")
+        ? window.AssemblageRuntime.getSettingsSafeZone().clearTop
+        : 66;
+      const by = Math.max(64, safeTop);
+      ctx.beginPath();
+      ctx.roundRect(viewW * 0.5 - bw * 0.5, by, bw, 36, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = "bold 14px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fef08a";
+      ctx.fillText(state.combat.bannerText, viewW * 0.5, by + 23);
+      ctx.restore();
+    }
+
+    drawFallbackDinoCompassBis(ctx, viewW, viewH, env);
+  }
+
+  function getCreatures() {
+    return state.wildDinos
+      .filter((w) => !w.defeated)
+      .map((w, idx) => ({
+        kind: w.actorId,
+        actorId: w.actorId,
+        ref: w,
+        idx,
+        x: w.x,
+        y: w.y,
+        r: w.radius,
+        hp: w.hp,
+        maxHp: w.maxHp,
+        hostile: true,
+      }));
+  }
+
+  function damageCreature(creature, dmg, knockX = 0, knockY = 0) {
+    if (!creature || !creature.ref || creature.ref.defeated) return { hit: false, killed: false };
+    const before = creature.ref.hp;
+    D.combat.applyDamage(state, creature.ref, dmg, "psy", knockX, knockY, latestEnv);
+    return { hit: true, killed: before > 0 && creature.ref.hp <= 0 };
+  }
+
+  function onProjectileHit(wx, wy, radius, env, opts = null) {
+    const dmg = Number(opts && opts.damage) > 0 ? Number(opts.damage) : 18;
+    for (let i = state.wildDinos.length - 1; i >= 0; i--) {
+      const w = state.wildDinos[i];
+      if (w.defeated) continue;
+      if (Math.hypot(wx - w.x, wy - w.y) <= w.radius + radius) {
+        D.combat.applyDamage(state, w, dmg, "electro", 0, 0, env);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function getBoussoleBisService(env) {
+    const e = env || latestEnv;
+    return e && typeof e.getService === "function" ? e.getService("boussole_bis") : null;
+  }
+
+  function findNearestWildDino(env) {
+    if (!state.wildDinos.length) return null;
+    const e = env || latestEnv;
+    const alien = (e && e.alien) || { x: 0, y: 0 };
+    let best = null;
+    let bestD = Infinity;
+    for (const w of state.wildDinos) {
+      if (w.defeated) continue;
+      const d = Math.hypot(w.x - alien.x, w.y - alien.y);
+      if (d < bestD) { bestD = d; best = w; }
+    }
+    if (!best) return null;
+    const mod = window.AssemblageActors && window.AssemblageActors["dinopok_dinos"];
+    const sp = mod && mod.DINO_BY_ID[best.speciesId];
+    return { wild: best, sp, distPx: bestD };
+  }
+
+  function syncDinoCompassBis(dt, env) {
+    const nearest = findNearestWildDino(env);
+    const e = env || latestEnv;
+    const alien = (e && e.alien) || { x: 0, y: 0 };
+
+    if (nearest) {
+      const targetAng = Math.atan2(nearest.wild.y - alien.y, nearest.wild.x - alien.x);
+      if (fallbackDinoCompassAngle === null) {
+        fallbackDinoCompassAngle = targetAng;
+      } else {
+        let diff = ((targetAng - fallbackDinoCompassAngle + Math.PI) % (Math.PI * 2));
+        if (diff < 0) diff += Math.PI * 2;
+        diff -= Math.PI;
+        fallbackDinoCompassAngle += diff * D.clamp((dt || 0.016) * 10, 0, 1);
+      }
+    } else {
+      fallbackDinoCompassAngle = null;
+    }
+
+    const boussole = getBoussoleBisService(e);
+    if (!boussole) return;
+    const bid = String((e && e.biomeId) || "jurassik_decale").trim();
+
+    if (nearest && typeof boussole.registerPoi === "function") {
+      const sp = nearest.sp;
+      boussole.registerPoi({
+        id: DINO_COMPASS_POI_ID,
+        biomeId: bid,
+        emoji: sp ? sp.icon : "🦖",
+        title: sp ? `${sp.name} (dino proche)` : "Dino le plus proche",
+        description: "Dinosaure sauvage le plus proche.",
+        x: nearest.wild.x,
+        y: nearest.wild.y,
+        discovered: true,
+        channel: "biome_dino",
+        channelLabel: "Dino le plus proche",
+        channelIcon: "🦖",
+        channelColor: state.capturedIds.has(nearest.wild.speciesId) ? "#4ade80" : "#38e0ff",
+      });
+      const supportsChannels = typeof boussole.supportsCompassChannels === "function" && boussole.supportsCompassChannels();
+      if (!supportsChannels && !dinoPoiAutoSelected && typeof boussole.getSelectedIds === "function" && typeof boussole.setSelectedIds === "function") {
+        const cur = boussole.getSelectedIds();
+        if (!cur.includes(DINO_COMPASS_POI_ID)) {
+          boussole.setSelectedIds([...cur, DINO_COMPASS_POI_ID], { markFlag: false });
+        }
+        dinoPoiAutoSelected = true;
+      }
+    } else if (!nearest && typeof boussole.unregisterPoi === "function") {
+      boussole.unregisterPoi(DINO_COMPASS_POI_ID);
+    }
+  }
+
+  function clearDinoCompassBis(env) {
+    const e = env || latestEnv;
+    const boussole = getBoussoleBisService(e);
+    const bid = String((e && e.biomeId) || "jurassik_decale").trim();
+    if (boussole) {
+      if (typeof boussole.unregisterPoi === "function") {
+        boussole.unregisterPoi(DINO_COMPASS_POI_ID);
+      }
+      if (typeof boussole.clearAnchors === "function") {
+        boussole.clearAnchors([DINO_COMPASS_POI_ID], { biomeId: bid });
+      }
+    }
+    dinoPoiAutoSelected = false;
+    fallbackDinoCompassAngle = null;
+  }
+
+  function drawFallbackDinoCompassBis(ctx, viewW, viewH, env) {
+    // Si l'extension boussole_bis est active, elle dessine déjà la flèche secondaire
+    if (getBoussoleBisService(env)) return;
+    if (!state.started || state.starterOpen || state.pauseTarget || state.bubbleTarget || state.dinodexOpen || state.defeatTransition || isShipOverlayOpen()) return;
+    if (state.combat && state.combat.active) return;
+
+    const nearest = findNearestWildDino(env);
+    if (!nearest) return;
+
+    const e = env || latestEnv;
+    const alien = (e && e.alien) || { x: 0, y: 0 };
+    const camAngle = (e && e.cam && e.cam.angle) || 0;
+    const isNarrowPortrait = viewH > viewW && viewW <= 500;
+    const r = isNarrowPortrait ? 30 : 34;
+    const cx = viewW - (isNarrowPortrait ? 46 : 58);
+    const cy = isNarrowPortrait ? 52 : 56;
+
+    const baseAng = fallbackDinoCompassAngle !== null
+      ? fallbackDinoCompassAngle
+      : Math.atan2(nearest.wild.y - alien.y, nearest.wild.x - alien.x);
+    const screenAngle = baseAng + camAngle;
+    const dx = Math.cos(screenAngle);
+    const dy = Math.sin(screenAngle);
+    const px = -dy;
+    const py = dx;
+
+    const color = state.capturedIds.has(nearest.wild.speciesId) ? "#4ade80" : "#38e0ff";
+    const emoji = nearest.sp ? nearest.sp.icon : "🦖";
+    const distM = Math.round(nearest.distPx / 18);
+    const tipReach = r + 2;
+    const baseBack = r * 0.48;
+    const headBack = tipReach - 11;
+
+    ctx.save();
+    // Ombre portée
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.beginPath();
+    ctx.moveTo(cx + 1.5 - dx * baseBack - px * 2.2, cy + 2.5 - dy * baseBack - py * 2.2);
+    ctx.lineTo(cx + 1.5 + dx * headBack - px * 2.2, cy + 2.5 + dy * headBack - py * 2.2);
+    ctx.lineTo(cx + 1.5 + dx * headBack - px * 6.4, cy + 2.5 + dy * headBack - py * 6.4);
+    ctx.lineTo(cx + 1.5 + dx * tipReach, cy + 2.5 + dy * tipReach);
+    ctx.lineTo(cx + 1.5 + dx * headBack + px * 6.4, cy + 2.5 + dy * headBack + py * 6.4);
+    ctx.lineTo(cx + 1.5 + dx * headBack + px * 2.2, cy + 2.5 + dy * headBack + py * 2.2);
+    ctx.lineTo(cx + 1.5 - dx * baseBack + px * 2.2, cy + 2.5 - dy * baseBack + py * 2.2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Flèche boussole bis
+    ctx.fillStyle = color;
+    ctx.strokeStyle = "rgba(10, 16, 28, 0.78)";
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(cx - dx * baseBack - px * 2.0, cy - dy * baseBack - py * 2.0);
+    ctx.lineTo(cx + dx * headBack - px * 2.0, cy + dy * headBack - py * 2.0);
+    ctx.lineTo(cx + dx * headBack - px * 6.2, cy + dy * headBack - py * 6.2);
+    ctx.lineTo(cx + dx * tipReach, cy + dy * tipReach);
+    ctx.lineTo(cx + dx * headBack + px * 6.2, cy + dy * headBack + py * 6.2);
+    ctx.lineTo(cx + dx * headBack + px * 2.0, cy + dy * headBack + py * 2.0);
+    ctx.lineTo(cx - dx * baseBack + px * 2.0, cy - dy * baseBack + py * 2.0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Pastille emoji à la pointe
+    let bx = cx + dx * (tipReach + 8.5);
+    let by = cy + dy * (tipReach + 8.5);
+    if (dy > 0.72) {
+      const side = dx >= 0 ? 1 : -1;
+      bx = cx + dx * (tipReach - 5) + px * (10 * side);
+      by = cy + dy * (tipReach - 5) + py * (10 * side);
+    }
+    ctx.fillStyle = "rgba(10, 16, 28, 0.9)";
+    ctx.beginPath();
+    ctx.arc(bx, by, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.font = "10.5px system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(emoji, bx, by + 0.5);
+
+    // Distance sous la boussole du vaisseau
+    const txt = `${emoji} ${distM} m`;
+    const yOff = cy + r + 22;
+    ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+    ctx.fillText(txt, cx + 1, yOff + 1);
+    ctx.fillStyle = color;
+    ctx.fillText(txt, cx, yOff);
+    ctx.restore();
+  }
+
+  // La boussole principale indique toujours le vaisseau (null => comportement vaisseau par défaut)
+  function getCompassTarget() {
+    return null;
+  }
+
+  const actorsMod = window.AssemblageActors && window.AssemblageActors["dinopok_dinos"];
+  const nativeIds = actorsMod ? actorsMod.DINO_SPECIES.map((s) => s.id) : [];
+
+  const generatorObj = {
+    id: GENERATOR_ID,
+    name: "Jurassik Décalé (Dinopok Temps Réel)",
+    description: "Biome inspiré de Pokémon avec 20 dinosaures décalés, choix de 3 starters, carte à trous et blocs, combats en temps réel et pause tactique sur l'alien ou les dinos.",
+    defaultParallax25D: true,
+    nativeActorIds: nativeIds,
+    paramsSchema: D.PARAMS_SCHEMA,
+    handlesAlienTap: () => true,
+    isSpaceshipHidden: () => Boolean(state.combat && state.combat.active),
+    getCompassTarget,
+    sampleElev: (wx, wy) => D.map.sampleElev(wx, wy, state),
+    sampleBiome: (wx, wy) => D.map.sampleBiome(wx, wy, state),
+    sampleDetail: (wx, wy) => D.map.sampleDetail(wx, wy, state),
+    sampleGroundColor: (wx, wy) => D.map.sampleGroundColor(wx, wy, state),
+    isWalkable: (wx, wy) => D.map.isWalkable(wx, wy, state),
+    resolveTerrainConstraint: (alien, prevX, prevY) => D.map.resolveTerrainConstraint(alien, prevX, prevY, state),
+    generateChunk: (cx, cy, env) => D.map.generateChunk(cx, cy, env, state),
+    drawChunk: D.map.drawChunk,
+    drawWorldBefore,
+    drawWorldAfter,
+    update,
+    drawOverlay,
+    onPointerDown,
+    onPointerMove: () => false,
+    onPointerUp: () => false,
+    onProjectileHit,
+    getCreatures,
+    damageCreature,
+    deflectProjectilesAt: () => 0,
+    reset,
+    onUnload,
+    showLoading: (biomeObj, statusText) => (D.loading ? D.loading.show(biomeObj, statusText) : Promise.resolve()),
+    updateLoading: (statusText) => { if (D.loading) D.loading.update(statusText); },
+    hideLoading: () => { if (D.loading) D.loading.hide(); },
+    waitLoadingFrame: () => (D.loading ? D.loading.waitFrame() : Promise.resolve()),
+    _getState: () => state,
+    _pickStarter: (sid) => {
+      D.combat.pickStarter(state, sid, latestEnv);
+      syncPauseState();
+      if (ui) ui.renderStarterModal(state, 0);
+    },
+    _openPauseFor: openPauseFor,
+    _resume: resume,
+  };
+
+  window.AssemblageBiomeGenerators = window.AssemblageBiomeGenerators || {};
+  window.AssemblageBiomeGenerators[GENERATOR_ID] = generatorObj;
+  window.AssemblageBiomeGenerators["biome_dinopok"] = generatorObj;
+})();

@@ -119,6 +119,9 @@
 }
 </script>
 <style>
+  .ext-setting-hidden-by-anchor {
+    display: none !important;
+  }
   .p2p-wrap {
     display: flex;
     flex-direction: column;
@@ -467,8 +470,12 @@
 
       const saved = host.state.get() || {};
       let playerName = String(saved.playerName || "").trim() || randomGuestName();
+      let anchorFound = Boolean(saved.anchorFound);
+      function persistP2PState(persist = true) {
+        host.state.set({ playerName, anchorFound }, persist);
+      }
       if (!saved.playerName) {
-        host.state.set({ playerName }, false);
+        persistP2PState(false);
       }
 
       // --- État global P2P ---
@@ -596,6 +603,37 @@
           else openLobbyModal();
         },
       });
+
+      function syncP2PSettingsVisibility() {
+        const row = settingBtn ? settingBtn.closest(".setting-row") : null;
+        if (!row) return;
+        // Si parametres_par_elements.html gère p2p_coop.html via ses Règles Éléments, lui laisser la main
+        if (row.dataset.ppeManaged === "1") {
+          row.classList.remove("ext-setting-hidden-by-anchor");
+          return;
+        }
+        row.classList.toggle("ext-setting-hidden-by-anchor", !anchorFound);
+      }
+
+      function markAnchorFound() {
+        if (anchorFound) return;
+        anchorFound = true;
+        persistP2PState(true);
+        syncP2PSettingsVisibility();
+      }
+
+      syncP2PSettingsVisibility();
+      if (host.events && typeof host.events.on === "function") {
+        host.events.on("anchor:discovered", (p) => {
+          if (p && p.anchorId === anchorId) markAnchorFound();
+        });
+      }
+      const settingsBtnDom = document.getElementById("settings-btn");
+      if (settingsBtnDom) {
+        const onSettingsOpenP2P = () => setTimeout(syncP2PSettingsVisibility, 0);
+        settingsBtnDom.addEventListener("click", onSettingsOpenP2P);
+        host.registerCleanup(() => settingsBtnDom.removeEventListener("click", onSettingsOpenP2P));
+      }
 
       function updateSettingsUiSummary() {
         const row = settingBtn ? settingBtn.closest(".setting-row") : null;
@@ -1393,7 +1431,7 @@
             const cleaned = nameInp.value.trim().slice(0, 24);
             if (cleaned) {
               playerName = cleaned;
-              host.state.set({ playerName }, true);
+              persistP2PState(true);
             }
           });
         }
@@ -1610,9 +1648,10 @@
         const safeDt = Math.max(0.001, Math.min(dt || 0.016, 0.05));
         animClock += safeDt;
 
-        // Proximité ancre dédiée P2P
+        // Proximité ancre dédiée P2P (uniquement dans un biome contenant anchorId)
         const distM = host.game.getAnchorDistance(anchorId);
         if (distM !== null && distM <= appearRadiusM) {
+          if (!anchorFound) markAnchorFound();
           beaconAppearT = Math.min(1, beaconAppearT + safeDt * 3.0);
         } else {
           beaconAppearT = Math.max(0, beaconAppearT - safeDt * 3.0);

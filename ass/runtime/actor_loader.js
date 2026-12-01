@@ -169,6 +169,7 @@
     }
 
     function hashScript(str) {
+      if (typeof RT.hashFnv1a === "function") return RT.hashFnv1a(str);
       let h = 2166136261 >>> 0;
       const s = String(str || "");
       for (let i = 0; i < s.length; i++) {

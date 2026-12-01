@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Mode Bateau &amp; Nage</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "triggerElementId",
+      "label": "Élément déclencheur (Craft)",
+      "type": "element",
+      "default": "coque_flottante",
+      "hint": "Élément du menu Craft dont l'ouverture permet d'activer le mode Bateau ou Nage."
+    },
+    {
+      "key": "buttonText",
+      "label": "Libellé du bouton dans Craft",
+      "type": "text",
+      "default": "⛵ Mode Bateau / Nage"
+    },
+    {
+      "key": "boatSpeedBonus",
+      "label": "Multiplicateur de vitesse en Bateau (sur l'eau)",
+      "type": "number",
+      "default": 1.18,
+      "min": 0.6,
+      "max": 2.0,
+      "step": 0.05
+    },
+    {
+      "key": "swimSpeedFactor",
+      "label": "Multiplicateur de vitesse en Nage (sur l'eau)",
+      "type": "number",
+      "default": 0.92,
+      "min": 0.5,
+      "max": 1.6,
+      "step": 0.05
+    }
+  ]
+}
+</script>
+<style>
+  .mbn-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mbn-intro {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.48;
+    color: rgba(212, 236, 255, 0.92);
+  }
+  .mbn-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .mbn-choice {
+    appearance: none;
+    border: 1.5px solid rgba(90, 195, 245, 0.35);
+    background: rgba(16, 28, 48, 0.92);
+    color: #e9f6ff;
+    border-radius: 12px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .mbn-choice:hover {
+    border-color: rgba(72, 229, 194, 0.72);
+    background: rgba(22, 42, 68, 0.95);
+  }
+  .mbn-choice.active {
+    border-color: #48e5c2;
+    background: rgba(22, 62, 68, 0.95);
+    box-shadow: 0 0 16px rgba(72, 229, 194, 0.22);
+  }
+  .mbn-ico {
+    font-size: 26px;
+    line-height: 1.1;
+  }
+  .mbn-lbl {
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .mbn-sub {
+    font-size: 11px;
+    color: rgba(188, 220, 242, 0.84);
+    line-height: 1.3;
+  }
+  .mbn-status {
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(10, 20, 36, 0.85);
+    border: 1px solid rgba(72, 229, 194, 0.3);
+    font-size: 12.5px;
+    color: #bff5ea;
+  }
+</style>
+<script>
+// Extension Assemblage : mode_bateau_nage.html
+// Permet de traverser l'eau (Archipel Corallien et zones aquatiques) en mode Bateau ou Nage.
+(() => {
+  const FILENAME = "mode_bateau_nage.html";
+  const STYLE_ID = "assemblage-mbn-style";
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function injectStyle() {
+    const old = document.getElementById(STYLE_ID);
+    if (old) old.remove();
+    const srcStyle = document.querySelector("style");
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    if (srcStyle) style.textContent = srcStyle.textContent;
+    document.head.appendChild(style);
+    return () => {
+      if (style.parentNode) style.remove();
+    };
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host, ext) {
+      const removeStyle = injectStyle();
+      host.registerCleanup(removeStyle);
+
+      const triggerElementId = String(host.ui.getConfig("triggerElementId", "coque_flottante") || "coque_flottante").trim();
+      const buttonText = String(host.ui.getConfig("buttonText", "⛵ Mode Bateau / Nage") || "⛵ Mode Bateau / Nage").trim();
+      const boatSpeedBonus = Math.max(0.6, Math.min(2.0, Number(host.ui.getConfig("boatSpeedBonus", 1.18)) || 1.18));
+      const swimSpeedFactor = Math.max(0.5, Math.min(1.6, Number(host.ui.getConfig("swimSpeedFactor", 0.92)) || 0.92));
+
+      const saved = host.state.get() || {};
+      const state = {
+        mode: (saved.mode === "boat" || saved.mode === "swim") ? saved.mode : "foot",
+      };
+      let modeBeforeGod = null;
+
+      function isGodParamModeActive() {
+        const godSvc = host.services && typeof host.services.get === "function"
+          ? host.services.get("god_param_mode")
+          : null;
+        return Boolean(godSvc && typeof godSvc.isActive === "function" && godSvc.isActive());
+      }
+
+      function syncGlobalFlag() {
+        window.AssemblageBoatSwimActive = (state.mode === "boat" || state.mode === "swim");
+        window.AssemblageBoatSwimMode = state.mode;
+      }
+      syncGlobalFlag();
+
+      function persist() {
+        host.state.set({ mode: state.mode }, true);
+        syncGlobalFlag();
+      }
+
+      function setMode(nextMode, announce = true) {
+        const m = (nextMode === "boat" || nextMode === "swim") ? nextMode : "foot";
+        state.mode = m;
+        persist();
+        if (m !== "foot" && host.progress && typeof host.progress.setFlag === "function") {
+          host.progress.setFlag("mode_bateau_nage_active", true, true);
+        }
+        if (host.events && typeof host.events.emit === "function") {
+          host.events.emit("boat_swim:mode_changed", { mode: m });
+        }
+        if (announce) {
+          const msg = m === "boat"
+            ? "⛵ Mode Bateau activé : naviguez librement sur l'océan !"
+            : (m === "swim" ? "🏊 Mode Nage activé : plongez entre les îles !" : "🚶 Retour au mode À pied.");
+          host.ui.showToast(msg);
+        }
+      }
+
+      function isAlienOnWater() {
+        const al = host.game.alien;
+        if (!al) return false;
+        const bid = String(host.game.activeBiomeId || "");
+        const gen = typeof host.game.getActiveBiomeGenerator === "function" ? host.game.getActiveBiomeGenerator() : null;
+        const env = typeof host.game.getBiomeGeneratorEnv === "function" ? host.game.getBiomeGeneratorEnv() : {};
+
+        if (bid === "archipel_corallien" && gen && typeof gen.sampleIslandHeight === "function") {
+          const h = gen.sampleIslandHeight(al.x, al.y, env);
+          const onBridge = typeof gen.pointOnBridge === "function" ? gen.pointOnBridge(al.x, al.y, env, 4) : false;
+          const thr = Number(gen.LAND_THRESHOLD ?? 0.0);
+          return !onBridge && h < thr - 0.02;
+        }
+        if (gen && typeof gen.sampleTerritory === "function") {
+          const terr = gen.sampleTerritory(al.x, al.y, env);
+          if (terr && terr.biomeId === "archipel_corallien") {
+            const archGen = window.AssemblageBiomeGenerators && window.AssemblageBiomeGenerators["biome_archipel"];
+            if (archGen && typeof archGen.sampleIslandHeight === "function") {
+              const h = archGen.sampleIslandHeight(al.x, al.y, env);
+              const onBridge = typeof archGen.pointOnBridge === "function" ? archGen.pointOnBridge(al.x, al.y, env, 4) : false;
+              const thr = Number(archGen.LAND_THRESHOLD ?? 0.0);
+              return !onBridge && h < thr - 0.02;
+            }
+          }
+        }
+        return false;
+      }
+
+      // Bonus/ajustement fluide de vitesse sur l'eau
+      host.hooks.after("update", (_res, dt) => {
+        if (state.mode === "foot" || host.game.isPaused()) return;
+        const al = host.game.alien;
+        if (!al || !isAlienOnWater()) return;
+        const safeDt = Math.min(0.05, Math.max(0, Number(dt) || 0));
+        const factor = state.mode === "boat" ? (boatSpeedBonus - 1.0) : (swimSpeedFactor - 1.0);
+        if (Math.abs(factor) < 0.005) return;
+        al.x += al.vx * factor * safeDt;
+        al.y += al.vy * factor * safeDt;
+      });
+
+      function drawBoat2D(ctx, x, y, facing, scale, timeSec) {
+        ctx.save();
+        ctx.translate(x, y + 4 * scale);
+        ctx.rotate(facing || 0);
+
+        // Sillage sur l'eau
+        const wave = Math.sin(timeSec * 6) * 2.5 * scale;
+        ctx.strokeStyle = "rgba(180, 245, 255, 0.52)";
+        ctx.lineWidth = Math.max(1.2, 2.0 * scale);
+        ctx.beginPath();
+        ctx.moveTo(-18 * scale, -7 * scale);
+        ctx.quadraticCurveTo(-30 * scale, -12 * scale + wave, -42 * scale, -15 * scale);
+        ctx.moveTo(-18 * scale, 7 * scale);
+        ctx.quadraticCurveTo(-30 * scale, 12 * scale - wave, -42 * scale, 15 * scale);
+        ctx.stroke();
+
+        // Coque spatiale flottante
+        ctx.fillStyle = "#1f4e68";
+        ctx.strokeStyle = "#6bf2e0";
+        ctx.lineWidth = Math.max(1.5, 2.2 * scale);
+        ctx.beginPath();
+        ctx.moveTo(26 * scale, 0);
+        ctx.quadraticCurveTo(10 * scale, 15 * scale, -22 * scale, 12 * scale);
+        ctx.lineTo(-26 * scale, 0);
+        ctx.lineTo(-22 * scale, -12 * scale);
+        ctx.quadraticCurveTo(10 * scale, -15 * scale, 26 * scale, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Pont bois/lumière
+        ctx.fillStyle = "rgba(255, 209, 102, 0.85)";
+        ctx.beginPath();
+        ctx.ellipse(-2 * scale, 0, 12 * scale, 6.5 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawSwim2D(ctx, x, y, scale, timeSec) {
+        ctx.save();
+        const r1 = (18 + Math.sin(timeSec * 4.5) * 3.5) * scale;
+        const r2 = (26 + Math.cos(timeSec * 3.8) * 3.0) * scale;
+        ctx.strokeStyle = "rgba(155, 244, 255, 0.65)";
+        ctx.lineWidth = Math.max(1.2, 2.0 * scale);
+        ctx.beginPath();
+        ctx.ellipse(x, y + 5 * scale, r1, r1 * 0.62, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(155, 244, 255, 0.34)";
+        ctx.beginPath();
+        ctx.ellipse(x, y + 5 * scale, r2, r2 * 0.62, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const p25dSvc = host.services && typeof host.services.get === "function"
+        ? host.services.get("parallax25d")
+        : null;
+
+      // Rendu 2D sous l'alien
+      host.hooks.before("drawAlien", (timeSec) => {
+        if ((p25dSvc && p25dSvc.isActive()) || window.Assemblage25DActive) return;
+        if (state.mode === "foot" || !isAlienOnWater()) return;
+        const ctx = host.game.ctx;
+        const al = host.game.alien;
+        if (!ctx || !al) return;
+        const t = Number(timeSec || host.game.playTimeSec || 0);
+        if (state.mode === "boat") {
+          drawBoat2D(ctx, al.x, al.y, al.facing, 1, t);
+        } else {
+          drawSwim2D(ctx, al.x, al.y, 1, t);
+        }
+      });
+
+      // Rendu 2.5D sous l'alien
+      const sourceKey = `${host.instanceId || FILENAME}:water_craft`;
+      const collector = (pushBillboard, _bounds, timeSec) => {
+        if (state.mode === "foot" || !isAlienOnWater()) return;
+        const al = host.game.alien;
+        if (!al) return;
+        const t = Number(timeSec || host.game.playTimeSec || 0);
+        pushBillboard(al.y - 0.5, (ctx, projectPoint) => {
+          const pt = projectPoint(al.x, al.y, 2);
+          if (state.mode === "boat") {
+            drawBoat2D(ctx, pt.x, pt.y, al.facing, pt.scale, t);
+          } else {
+            drawSwim2D(ctx, pt.x, pt.y, pt.scale, t);
+          }
+        }, al.x);
+      };
+      if (p25dSvc && typeof p25dSvc.registerSource === "function") {
+        p25dSvc.registerSource(sourceKey, collector);
+      } else {
+        window.Assemblage25DBillboardSources = window.Assemblage25DBillboardSources || new Map();
+        window.Assemblage25DBillboardSources.set(sourceKey, collector);
+      }
+
+      function openModeModal() {
+        const render = (bodyEl) => {
+          const modes = [
+            { id: "foot", icon: "🚶", title: "À pied", sub: "Marche classique sur terre et ponts" },
+            { id: "boat", icon: "⛵", title: "Bateau", sub: "Traverse les mers rapidement (+18 %)" },
+            { id: "swim", icon: "🏊", title: "Nage", sub: "Nage libre entre toutes les îles" },
+          ];
+          const cards = modes.map((m) => `
+            <button type="button" class="mbn-choice ${state.mode === m.id ? "active" : ""}" data-mbn-mode="${m.id}">
+              <span class="mbn-ico">${m.icon}</span>
+              <span class="mbn-lbl">${escapeHtml(m.title)}</span>
+              <span class="mbn-sub">${escapeHtml(m.sub)}</span>
+            </button>
+          `).join("");
+
+          const statusTxt = state.mode === "boat"
+            ? "⛵ Mode actuel : Bateau — naviguez sur l'océan de l'Archipel !"
+            : (state.mode === "swim"
+              ? "🏊 Mode actuel : Nage — plongez librement entre les îles !"
+              : "🚶 Mode actuel : À pied — activez Bateau ou Nage pour traverser la mer.");
+
+          bodyEl.innerHTML = `
+            <div class="mbn-wrap">
+              <p class="mbn-intro">
+                Grâce à votre <strong>Coque Flottante</strong>, naviguez librement sur les eaux de l'Archipel Corallien et atteignez tous les mini-jeux !
+              </p>
+              <div class="mbn-grid">${cards}</div>
+              <div class="mbn-status">${escapeHtml(statusTxt)}</div>
+            </div>
+          `;
+
+          bodyEl.querySelectorAll("button[data-mbn-mode]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              modeBeforeGod = null;
+              setMode(String(btn.dataset.mbnMode || "foot"), true);
+              render(bodyEl);
+            });
+          });
+        };
+
+        host.ui.showModal({
+          icon: "⛵",
+          title: "Navigation Maritime — Bateau & Nage",
+          html: "<div id=\"mbn-modal-root\"></div>",
+          onMount(bodyEl) {
+            render(bodyEl);
+          },
+        });
+      }
+
+      if (triggerElementId) {
+        host.ui.addElementAction({
+          id: "mode_bateau_nage_open",
+          elementId: triggerElementId,
+          icon: "⛵",
+          buttonText,
+          accentColor: ext.accentColor || "#48e5c2",
+          onClick() {
+            openModeModal();
+          },
+        });
+      }
+
+      function syncFromGodParamMode(godActive) {
+        if (godActive) {
+          if (state.mode !== "boat") {
+            modeBeforeGod = state.mode;
+            setMode("boat", false);
+          }
+        } else if (modeBeforeGod !== null) {
+          const restoreMode = modeBeforeGod;
+          modeBeforeGod = null;
+          if (state.mode === "boat" && restoreMode !== "boat") {
+            setMode(restoreMode, false);
+          }
+        }
+      }
+
+      if (host.events && typeof host.events.on === "function") {
+        host.events.on("god_param_mode:changed", (payload) => {
+          syncFromGodParamMode(Boolean(payload && payload.active));
+        });
+      }
+
+      if (isGodParamModeActive()) {
+        syncFromGodParamMode(true);
+      }
+
+      host.services.provide("mode_bateau_nage", {
+        getMode: () => state.mode,
+        setMode: (m, announce = true) => setMode(m, announce),
+        isAquatic: () => state.mode !== "foot",
+      });
+
+      host.registerCleanup(() => {
+        window.AssemblageBoatSwimActive = false;
+        window.AssemblageBoatSwimMode = "foot";
+        if (p25dSvc && typeof p25dSvc.unregisterSource === "function") {
+          p25dSvc.unregisterSource(sourceKey);
+        } else if (window.Assemblage25DBillboardSources) {
+          window.Assemblage25DBillboardSources.delete(sourceKey);
+        }
+      });
+    },
+    onDeactivate() {},
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+	"version": 1,
+	"cinematics": [
+		{
+			"id": "arrivee_vaisseau_alien",
+			"name": "🛸 L'Atterrissage de l'Alien (3 Plans)",
+			"description": "Mini-dramaturgie en 3 plans : Approche en panique, atterrissage mouvementé et découverte du Cristal Astral."
+		},
+		{
+			"id": "crash_piece_puyos",
+			"name": "💥 Le Crash, la Pièce Brisée & les Puyos (4 Plans)",
+			"description": "Dramaturgie en 4 plans : frôlement de l'astéroïde et rupture du Cœur d'Hyper-Propulsion, crash dans les Plaines Astrales, piste du Conseil de Réalité des Puyos, et pacte d'alerte des Dinos."
+		},
+		{
+			"id": "climax_bouclier_asteroide",
+			"name": "🛡️ L'Astéroïde & le Pacte Triomphant (3 Plans)",
+			"description": "Climax en 3 plans : alerte d'impact atmosphérique, déviation de l'astéroïde grâce au Bouclier Dino et au Cœur d'Hyper-Propulsion, et célébration commune des Puyos et Dinos."
+		},
+		{
+			"id": "crash_radio_polypodes",
+			"name": "💥 Le Crash & la Radio des Polypodes (3 Plans)",
+			"description": "Cinématique d'ouverture : panne en orbite, crash dans les Plaines Astrales et récupération de la Radio Spatiale par les Polypodes."
+		},
+		{
+			"id": "redecollage_petite_victoire",
+			"name": "🚀 Redécollage — Petite Victoire (Voie Cheat, 3 Plans)",
+			"description": "Cinématique de fin Petite Victoire : voie cheat par anomalies de faille, échange de la Radio Spatiale et redécollage."
+		},
+		{
+			"id": "redecollage_victoire_moyenne_1",
+			"name": "🔧 Redécollage — Victoire Moyenne 1 (Craft, 3 Plans)",
+			"description": "Cinématique de fin Victoire Moyenne 1 : loot et craft légitime du Cœur Stellaire puis envolée vers l'horizon astral."
+		},
+		{
+			"id": "redecollage_victoire_moyenne_2",
+			"name": "🏆 Redécollage — Victoire Moyenne 2 (Table 30/30, 3 Plans)",
+			"description": "Cinématique de fin Victoire Moyenne 2 : table des 30 crafts complète et apothéose du Maître-Artisan."
+		},
+		{
+			"id": "redecollage_grande_victoire",
+			"name": "🌟 Redécollage — Grande Victoire (Quête Principale, 4 Plans)",
+			"description": "Cinématique de fin de la quête principale : grand rassemblement des peuples alliés et envolée légendaire."
+		},
+		{
+			"id": "danse_polypodes_7_1",
+			"name": "🐙 La Danse des Polypodes (3 Plans)",
+			"description": "Cinématique de récompense de l'étape 7.1 : troupe de Polypodes multicolores et danse de victoire avec l'Alien."
+		}
+	]
+}

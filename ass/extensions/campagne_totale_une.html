@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Orchestrateur Campagne — La totale une</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "finalElementId",
+      "label": "Élément final (Niv. 5)",
+      "type": "element",
+      "default": "coeur_stellaire"
+    },
+    {
+      "key": "coreElementIdsJson",
+      "label": "IDs des 30 éléments principaux (JSON)",
+      "type": "textarea",
+      "default": "[]"
+    },
+    {
+      "key": "dinoRandomPoolJson",
+      "label": "Pool d'éléments pour la quête aléatoire Dino (JSON)",
+      "type": "textarea",
+      "default": "[]"
+    },
+    {
+      "key": "dinoRandomCount",
+      "label": "Quantité demandée par les Dinos",
+      "type": "number",
+      "default": 8,
+      "min": 2,
+      "max": 30,
+      "step": 1
+    },
+    {
+      "key": "dinoWorkshopElementId",
+      "label": "Élément hôte du menu Atelier Télescope Dino",
+      "type": "element",
+      "default": "prisme_glace_feu"
+    },
+    {
+      "key": "dinoSideTelescopeElementId",
+      "label": "Élément Télescope construit (quête secondaire)",
+      "type": "element",
+      "default": "telescope_ancien_dino"
+    },
+    {
+      "key": "endingCinematicsJson",
+      "label": "Cinématiques de fin { petite, moyenne_1, moyenne_2, grande }",
+      "type": "textarea",
+      "default": "{\"petite\":\"redecollage_petite_victoire\",\"moyenne_1\":\"redecollage_victoire_moyenne_1\",\"moyenne_2\":\"redecollage_victoire_moyenne_2\",\"grande\":\"redecollage_grande_victoire\"}"
+    }
+  ]
+}
+</script>
+<style>
+  .ctu-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .ctu-card {
+    padding: 16px 18px;
+    border-radius: 15px;
+    background: rgba(16, 26, 44, 0.94);
+    border: 2px solid rgba(90, 195, 245, 0.36);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ctu-card.done {
+    border-color: rgba(115, 250, 209, 0.6);
+    background: rgba(16, 42, 46, 0.92);
+  }
+  .ctu-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 17px;
+    font-weight: 800;
+    color: #eefcff;
+    gap: 10px;
+  }
+  .ctu-pill {
+    font-size: 13.5px;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 193, 7, 0.16);
+    border: 1px solid rgba(255, 193, 7, 0.45);
+    color: #ffe082;
+    white-space: nowrap;
+  }
+  .ctu-pill.done {
+    background: rgba(115, 250, 209, 0.16);
+    border-color: rgba(115, 250, 209, 0.5);
+    color: #73fad1;
+  }
+  .ctu-desc {
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgba(212, 234, 252, 0.92);
+  }
+  .ctu-bar {
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(8, 14, 26, 0.9);
+    overflow: hidden;
+    border: 1px solid rgba(56, 224, 209, 0.25);
+  }
+  .ctu-bar > span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #38e0d1, #ffd166);
+  }
+  .ctu-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 14.5px;
+    color: rgba(220, 238, 252, 0.94);
+  }
+  .ctu-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ctu-step.done {
+    color: #73fad1;
+  }
+  .ctu-btn {
+    margin-top: 8px;
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 209, 102, 0.65);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(56, 224, 209, 0.88));
+    color: #091321;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  .ctu-btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  .ctu-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    background: rgba(30, 44, 68, 0.85);
+    border-color: rgba(120, 150, 185, 0.35);
+    color: rgba(200, 220, 240, 0.78);
+  }
+  .ctu-vic-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .ctu-vic-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 12px;
+    border-radius: 14px;
+    background: rgba(10, 18, 32, 0.78);
+    border: 2px solid rgba(90, 195, 245, 0.28);
+    font-size: 14px;
+  }
+  .ctu-vic-row.done {
+    background: rgba(16, 46, 48, 0.8);
+    border-color: rgba(115, 250, 209, 0.55);
+  }
+  .ctu-vic-row.current {
+    border-color: rgba(255, 209, 102, 0.85);
+    box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.3);
+  }
+  .ctu-vic-emblem {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    background: rgba(20, 32, 56, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    line-height: 1;
+  }
+  .ctu-vic-row.done .ctu-vic-emblem {
+    border-color: rgba(115, 250, 209, 0.65);
+    background: rgba(18, 58, 54, 0.92);
+  }
+  .ctu-vic-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    align-items: center;
+  }
+  .ctu-vic-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #eefcff;
+  }
+  .ctu-vic-sub {
+    font-size: 14px;
+    line-height: 1.4;
+    color: rgba(204, 226, 246, 0.88);
+  }
+  .ctu-vic-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .ctu-mini-btn {
+    padding: 6px 12px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(90, 210, 255, 0.55);
+    background: rgba(30, 56, 90, 0.9);
+    color: #e6f6ff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ctu-mini-btn:hover {
+    filter: brightness(1.14);
+  }
+</style>
+<script>
+// Extension Assemblage : campagne_totale_une.html
+// Suit la progression des biomes spéciaux, gère la quête aléatoire Dino ×8,
+// surveille l'achèvement 30/30 de la table des recettes et déclenche les 4 cinématiques de fin.
+(() => {
+  const FILENAME = "campagne_totale_une.html";
+  const STYLE_ID = "assemblage-ctu-style";
+  const PX_PER_M = 18;
+  const DUMP_TARGET_M = 500;
+  const DUMP_TARGET_ITEMS = 10;
+  const CHEAT_ELEMENT_IDS = new Set(["matrice_harmonique_cheat", "astrolabe_astral_cheat"]);
+  const GLORIOUS_ELEMENT_IDS = new Set(["matrice_harmonique_glorieuse", "astrolabe_astral_glorieux"]);
+  const VICTORY_ORDER = ["petite", "moyenne_1", "moyenne_2", "grande"];
+  const VICTORY_FLAGS = {
+    petite: "petite_victoire_atteinte",
+    moyenne_1: "moyenne_1_victoire_atteinte",
+    moyenne_2: "moyenne_2_victoire_atteinte",
+    grande: "grande_victoire_atteinte",
+  };
+  const ARCHIPEL_COMPASS_POI_ID = "archipel_nearest_minigd";
+  const ARCHIPEL_MINIGD_ANCHORS = [
+    "ancre_mg_course",
+    "ancre_mg_curl",
+    "ancre_mg_dimcom",
+    "ancre_mg_stratpick",
+    "ancre_mg_dinodumb",
+  ];
+  const IMPORTANT_NPCS = [
+    { id: "emissaire", label: "Émissaire Polypode 🐙", dialogues: ["dlg_emissaire_polypode", "dlg_emissaire_polypode_autre_radio"] },
+    { id: "dino", label: "Savant Dino 🔭", dialogues: ["dlg_savant_dino"] },
+    { id: "champi", label: "Éclaireur Fongique 🍄", dialogues: ["dlg_guide_champi"] },
+    { id: "ion", label: "Technicien Ionique ⚡", dialogues: ["dlg_guide_ion"] },
+  ];
+  const NON_DROP_BIOMES = new Set(["epave_glitch", "3choix", "donjon_folklore", "astropark", "cratere_helldive"]);
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function parseJsonSafe(raw, fallback) {
+    if (Array.isArray(raw) || (raw && typeof raw === "object")) return raw;
+    const txt = String(raw ?? "").trim();
+    if (!txt) return fallback;
+    try {
+      return JSON.parse(txt);
+    } catch (_e) {
+      return fallback;
+    }
+  }
+
+  function injectStyle() {
+    const old = document.getElementById(STYLE_ID);
+    if (old) old.remove();
+    const srcStyle = document.querySelector("style");
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    if (srcStyle) style.textContent = srcStyle.textContent;
+    document.head.appendChild(style);
+    return () => {
+      if (style.parentNode) style.remove();
+    };
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host) {
+      const removeStyle = injectStyle();
+      host.registerCleanup(removeStyle);
+
+      const finalElementId = String(host.ui.getConfig("finalElementId", "coeur_stellaire") || "coeur_stellaire").trim();
+      const rawCoreIds = parseJsonSafe(host.ui.getConfig("coreElementIdsJson", "[]"), []);
+      const coreElementIds = Array.isArray(rawCoreIds)
+        ? rawCoreIds.map((x) => String(x || "").trim()).filter(Boolean)
+        : [];
+      const rawPool = parseJsonSafe(host.ui.getConfig("dinoRandomPoolJson", "[]"), []);
+      const dinoRandomPool = (Array.isArray(rawPool) && rawPool.length > 0)
+        ? rawPool.map((x) => String(x || "").trim()).filter(Boolean)
+        : ["tapis_biolum", "dalle_epave", "verre_thermique", "bobine_plasma", "capteur_fongique", "cellule_ion", "essence_marais"];
+      const dinoRandomTarget = Math.max(2, Math.floor(Number(host.ui.getConfig("dinoRandomCount", 8)) || 8));
+      const dinoWorkshopElementId = String(host.ui.getConfig("dinoWorkshopElementId", "prisme_glace_feu") || "prisme_glace_feu").trim();
+      const dinoSideTelescopeElementId = String(host.ui.getConfig("dinoSideTelescopeElementId", "telescope_ancien_dino") || "telescope_ancien_dino").trim();
+      const rawEndingCinematics = parseJsonSafe(host.ui.getConfig("endingCinematicsJson", "{}"), {});
+      const endingCinematics = Object.assign(
+        {
+          petite: "redecollage_petite_victoire",
+          moyenne_1: String(rawEndingCinematics.moyenne_1 || rawEndingCinematics.moyenne || "redecollage_victoire_moyenne_1"),
+          moyenne_2: "redecollage_victoire_moyenne_2",
+          grande: "redecollage_grande_victoire",
+        },
+        rawEndingCinematics
+      );
+      if (!endingCinematics.moyenne_1 || endingCinematics.moyenne_1 === "redecollage_victoire_moyenne") {
+        endingCinematics.moyenne_1 = "redecollage_victoire_moyenne_1";
+      }
+      if (!endingCinematics.moyenne_2) {
+        endingCinematics.moyenne_2 = "redecollage_victoire_moyenne_2";
+      }
+
+      const saved = host.state.get() || {};
+      let chosenRandomId = String(saved.dinoRandomElementId || "").trim();
+      if (!chosenRandomId || !dinoRandomPool.includes(chosenRandomId)) {
+        chosenRandomId = dinoRandomPool[Math.floor(Math.random() * dinoRandomPool.length)] || "tapis_biolum";
+      }
+
+      const savedVic = (saved.victoriesUnlocked && typeof saved.victoriesUnlocked === "object")
+        ? saved.victoriesUnlocked
+        : {};
+      const state = {
+        dinoRandomElementId: chosenRandomId,
+        dinoRandomCraftedCount: Math.max(0, Math.floor(Number(saved.dinoRandomCraftedCount || 0))),
+        dinoTelescopeBuilt: Boolean(saved.dinoTelescopeBuilt),
+        dinoLimitNotified: Boolean(saved.dinoLimitNotified),
+        killsChampi: Math.max(0, Math.floor(Number(saved.killsChampi || 0))),
+        killsMarais: Math.max(0, Math.floor(Number(saved.killsMarais || 0))),
+        archipelPlayed: Array.isArray(saved.archipelPlayed) ? saved.archipelPlayed.slice() : [],
+        dumpDistancePx: Math.max(0, Number(saved.dumpDistancePx || 0)),
+        dumpPlayedItems: Array.isArray(saved.dumpPlayedItems) ? saved.dumpPlayedItems.slice() : [],
+        importantNpcsVisited: Array.isArray(saved.importantNpcsVisited) ? saved.importantNpcsVisited.slice() : [],
+        reward72Popped: Boolean(saved.reward72Popped),
+        pending72RewardPop: Boolean(saved.pending72RewardPop),
+        reward72ReadyNotified: Boolean(saved.reward72ReadyNotified),
+        endingShownTier: String(saved.endingShownTier || ""),
+        lastFinalCraftMethod: String(saved.lastFinalCraftMethod || ""),
+        cheatFinalStock: Math.max(0, Math.floor(Number(saved.cheatFinalStock || 0))),
+        gloriousFinalStock: Math.max(0, Math.floor(Number(saved.gloriousFinalStock || 0))),
+        legitFinalStock: Math.max(0, Math.floor(Number(saved.legitFinalStock || 0))),
+        victoriesUnlocked: {
+          petite: Boolean(savedVic.petite),
+          moyenne_1: Boolean(savedVic.moyenne_1),
+          moyenne_2: Boolean(savedVic.moyenne_2),
+          grande: Boolean(savedVic.grande),
+        },
+      };
+
+      function persist() {
+        host.state.set({
+          dinoRandomElementId: state.dinoRandomElementId,
+          dinoRandomCraftedCount: state.dinoRandomCraftedCount,
+          dinoTelescopeBuilt: state.dinoTelescopeBuilt,
+          dinoLimitNotified: state.dinoLimitNotified,
+          killsChampi: state.killsChampi,
+          killsMarais: state.killsMarais,
+          archipelPlayed: state.archipelPlayed.slice(),
+          dumpDistancePx: state.dumpDistancePx,
+          dumpPlayedItems: state.dumpPlayedItems.slice(),
+          importantNpcsVisited: state.importantNpcsVisited.slice(),
+          reward72Popped: state.reward72Popped,
+          pending72RewardPop: state.pending72RewardPop,
+          reward72ReadyNotified: state.reward72ReadyNotified,
+          endingShownTier: state.endingShownTier,
+          lastFinalCraftMethod: state.lastFinalCraftMethod,
+          cheatFinalStock: state.cheatFinalStock,
+          gloriousFinalStock: state.gloriousFinalStock,
+          legitFinalStock: state.legitFinalStock,
+          victoriesUnlocked: Object.assign({}, state.victoriesUnlocked),
+        }, true);
+      }
+
+      if (host.progress && typeof host.progress.getFlag === "function") {
+        if (host.progress.getFlag("petite_victoire_atteinte", false)) state.victoriesUnlocked.petite = true;
+        if (host.progress.getFlag("moyenne_1_victoire_atteinte", false) || host.progress.getFlag("moyenne_victoire_atteinte", false)) {
+          state.victoriesUnlocked.moyenne_1 = true;
+          if (!host.progress.getFlag("moyenne_1_victoire_atteinte", false) && typeof host.progress.setFlag === "function") {
+            host.progress.setFlag("moyenne_1_victoire_atteinte", true, true);
+          }
+        }
+        if (host.progress.getFlag("moyenne_2_victoire_atteinte", false)) state.victoriesUnlocked.moyenne_2 = true;
+        if (host.progress.getFlag("grande_victoire_atteinte", false)) state.victoriesUnlocked.grande = true;
+        if (VICTORY_ORDER.some((t) => state.victoriesUnlocked[t]) && !host.progress.getFlag("premiere_victoire_atteinte", false) && typeof host.progress.setFlag === "function") {
+          host.progress.setFlag("premiere_victoire_atteinte", true, true);
+        }
+      }
+      if (host.game.crafted) {
+        if (host.game.crafted.has("matrice_harmonique") && host.progress && !host.progress.getFlag("matrice_harmonique_craftee", false)) {
+          host.progress.setFlag("matrice_harmonique_craftee", true, true);
+        }
+        if (host.game.crafted.has("astrolabe_astral") && host.progress && !host.progress.getFlag("astrolabe_astral_crafte", false)) {
+          host.progress.setFlag("astrolabe_astral_crafte", true, true);
+        }
+      }
+      persist();
+
+      function getElLabel(eid) {
+        const el = host.game.elementsById ? host.game.elementsById.get(eid) : null;
+        return el ? `${el.icon || ""} ${el.name || eid}`.trim() : eid;
+      }
+
+      function setFlagOnce(flagKey, toastText = "") {
+        if (!host.progress || typeof host.progress.setFlag !== "function") return false;
+        if (host.progress.getFlag(flagKey, false)) return false;
+        host.progress.setFlag(flagKey, true, true);
+        if (toastText) host.ui.showToast(toastText);
+        return true;
+      }
+
+      function syncStat(statKey, value) {
+        if (!host.progress || typeof host.progress.setStat !== "function" || typeof host.progress.getStat !== "function") return;
+        const clean = Math.max(0, Math.floor(Number(value || 0)));
+        if (Number(host.progress.getStat(statKey) || 0) !== clean) {
+          host.progress.setStat(statKey, clean, true);
+        }
+      }
+      syncStat("champi_kills", state.killsChampi);
+      syncStat("marais_kills", state.killsMarais);
+      syncStat("archipel_minijeux_count", state.archipelPlayed.length);
+      syncStat("dump_distance_m", Math.floor(state.dumpDistancePx / PX_PER_M));
+      syncStat("dump_played_count", state.dumpPlayedItems.length);
+      syncStat("pnj_importants_count", state.importantNpcsVisited.length);
+
+      function syncMaraisCompletion() {
+        if (!host.progress || typeof host.progress.getFlag !== "function") return;
+        const tOk = Boolean(host.progress.getFlag("marais_tentacule_ok", false));
+        const bOk = Boolean(host.progress.getFlag("marais_blob_ok", false));
+        const vOk = Boolean(host.progress.getFlag("marais_liane_ok", false));
+        const doneCount = (tOk ? 1 : 0) + (bOk ? 1 : 0) + (vOk ? 1 : 0);
+        syncStat("marais_tasks_done", doneCount);
+        if (tOk && bOk && vOk) {
+          setFlagOnce("chasse_marais_ok", "🪷 Épreuve du Marais accomplie (tentacule, blob & liane) !");
+        }
+      }
+      syncMaraisCompletion();
+
+      function getRandomProgress() {
+        const stockQty = Number(host.game.getQty(state.dinoRandomElementId) || 0);
+        const current = Math.max(stockQty, state.dinoRandomCraftedCount);
+        const telescopeQty = Number(host.game.getQty(dinoSideTelescopeElementId) || 0);
+        const limitReached = current >= dinoRandomTarget;
+        const telescopeBuilt = Boolean(
+          state.dinoTelescopeBuilt ||
+          telescopeQty > 0 ||
+          (host.progress && host.progress.getFlag("dino_telescope_secondaire_construit", false))
+        );
+        const delivered = Boolean(
+          host.progress && (
+            host.progress.getFlag("quete_dino_masse_ok", false) ||
+            host.progress.getFlag("dino_vrac_valide", false)
+          )
+        );
+        return {
+          elementId: state.dinoRandomElementId,
+          label: getElLabel(state.dinoRandomElementId),
+          workshopElementId: dinoWorkshopElementId,
+          workshopLabel: getElLabel(dinoWorkshopElementId),
+          telescopeElementId: dinoSideTelescopeElementId,
+          telescopeLabel: getElLabel(dinoSideTelescopeElementId),
+          telescopeQty,
+          current,
+          target: dinoRandomTarget,
+          limitReached,
+          telescopeBuilt,
+          delivered,
+          done: delivered,
+        };
+      }
+
+      function buildDinoSideTelescope() {
+        const rp = getRandomProgress();
+        if (rp.delivered) {
+          host.ui.showToast("✅ La quête secondaire du Savant Dino est déjà validée !");
+          return false;
+        }
+        if (rp.telescopeBuilt) {
+          if (rp.telescopeQty <= 0) {
+            host.game.addItem(dinoSideTelescopeElementId, 1);
+            host.ui.showToast(`🔭 ${rp.telescopeLabel} récupéré ! Apportez-le au Savant Dino.`);
+            return true;
+          }
+          host.ui.showToast(`🔭 Vous avez déjà ${rp.telescopeLabel} ! Donnez-le au Savant Dino.`);
+          return false;
+        }
+        if (!rp.limitReached) {
+          host.ui.showToast(`⏳ Assemblez encore ${rp.target - rp.current} × ${rp.label} (${rp.current}/${rp.target}).`);
+          return false;
+        }
+        const stockQty = Number(host.game.getQty(state.dinoRandomElementId) || 0);
+        const toConsume = Math.min(stockQty, dinoRandomTarget);
+        if (toConsume > 0 && typeof host.game.consumeItem === "function") {
+          host.game.consumeItem(state.dinoRandomElementId, toConsume);
+        }
+        host.game.addItem(dinoSideTelescopeElementId, 1);
+        state.dinoTelescopeBuilt = true;
+        persist();
+        setFlagOnce(
+          "dino_telescope_secondaire_construit",
+          `🔭 ${rp.telescopeLabel} construit ! Apportez-le au Savant Dino pour valider la quête secondaire !`
+        );
+        return true;
+      }
+
+      function getTableProgress() {
+        if (coreElementIds.length === 0) return { discovered: 0, total: 0, done: false };
+        let count = 0;
+        for (const eid of coreElementIds) {
+          if (host.game.discovered && host.game.discovered.has(eid)) count++;
+        }
+        return {
+          discovered: count,
+          total: coreElementIds.length,
+          done: count >= coreElementIds.length,
+        };
+      }
+
+      function checkTableAndRandomQuests() {
+        const rp = getRandomProgress();
+        if (rp.limitReached && !rp.telescopeBuilt && !rp.delivered && !state.dinoLimitNotified) {
+          state.dinoLimitNotified = true;
+          persist();
+          host.ui.showToast(
+            `🔭 Limite ×${rp.target} ${rp.label} atteinte ! Ouvrez ${rp.workshopLabel} dans Craft pour construire le Télescope !`
+          );
+        }
+        const tp = getTableProgress();
+        if (tp.total > 0) {
+          syncStat("table_crafts_discovered", tp.discovered);
+          if (tp.discovered >= tp.total) {
+            setFlagOnce("table_crafts_complete", `🏆 Table des recettes 100 % complète (${tp.discovered}/${tp.total}) !`);
+          }
+        }
+      }
+      checkTableAndRandomQuests();
+
+      function getGenState(genKey) {
+        const gens = window.AssemblageBiomeGenerators;
+        const g = gens && gens[genKey];
+        if (g && typeof g._getState === "function") {
+          try {
+            return g._getState() || null;
+          } catch (_e) {
+            return null;
+          }
+        }
+        return null;
+      }
+
+      function pollSpecialBiomes() {
+        const bid = String(host.game.activeBiomeId || "");
+        const al = host.game.alien;
+
+        // Les Marais : battre un tentacule, cogner un blob, trouver une liane
+        const mr = getGenState("marais/biome_marais");
+        if (mr) {
+          if (Number(mr.tentaclesKilled || 0) >= 1) {
+            setFlagOnce("marais_tentacule_ok", "🌿 Tentacule du Marais vaincu !");
+          }
+          if (Number(mr.blobsBumped || 0) >= 1) {
+            setFlagOnce("marais_blob_ok", "🫧 Blob du Marais cogné !");
+          }
+          if (Number(mr.vinesFound || 0) >= 1) {
+            setFlagOnce("marais_liane_ok", "🪢 Liane du Marais trouvée !");
+          }
+          syncMaraisCompletion();
+        }
+
+        // La Décharge (Dump) : jouer sur 10 choses différentes
+        const dm = getGenState("dump/biome_dump");
+        if (dm && Array.isArray(dm.playedItems) && dm.playedItems.length > 0) {
+          let added = false;
+          for (const itemKey of dm.playedItems) {
+            const k = String(itemKey || "").trim();
+            if (k && !state.dumpPlayedItems.includes(k)) {
+              state.dumpPlayedItems.push(k);
+              added = true;
+            }
+          }
+          if (added) {
+            persist();
+            syncStat("dump_played_count", state.dumpPlayedItems.length);
+            if (state.dumpPlayedItems.length >= DUMP_TARGET_ITEMS) {
+              setFlagOnce("dump_10_items_ok", "🕹️ 10 choses différentes testées dans La Décharge (Dump) !");
+            }
+          }
+        }
+
+        // Cratère Helldive : victoire ou extraction
+        const hd = getGenState("helldive/biome_helldive");
+        if (hd && hd.combat && (hd.combat.phase === "victory" || hd.combat.phase === "liftoff")) {
+          setFlagOnce("mission_helldive_ok", "☄️ Mission Cratère Helldive réussie !");
+        }
+
+        // Jurassik Décalé : au moins 2 dinos capturés (hors starter) ou >= 2 dans Dinodex
+        const dp = getGenState("dinopok/biome_dinopok");
+        if (dp && dp.capturedIds && typeof dp.capturedIds.size === "number") {
+          syncStat("dino_captured_count", dp.capturedIds.size);
+          if (dp.capturedIds.size >= 2) {
+            setFlagOnce("dino_capture_ok", "🦖 Dinos capturés dans Jurassik Décalé !");
+          }
+        }
+
+        // AstroPark : au moins 3 structures posées
+        const ap = getGenState("astropark/biome_astropark");
+        if (ap && Array.isArray(ap.placements)) {
+          syncStat("astropark_placements", ap.placements.length);
+          if (ap.placements.length >= 3) {
+            setFlagOnce("parc_amenage_ok", "🎡 Parc AstroPark aménagé !");
+          }
+        }
+
+        // Dino Ways to Die (fusionné dans Caldeira Volcanique)
+        const dd = getGenState("dinodumb/biome_dinodumb");
+        if (dd && (dd.hasAutoLaunched || dd.rescuesAttempted > 0 || dd.rescuesWon > 0)) {
+          setFlagOnce("dinodumb_joue_ok");
+        }
+
+        // Épave Glitchée (Boîte Noire PnC)
+        const pnc = getGenState("crash_pnc/biome_crash_pnc");
+        if (pnc && pnc.solved === true) {
+          if (setFlagOnce("enigme_pnc_ok", "🛸 Boîte Noire de l'Épave Glitchée décodée !")) {
+            if (host.events && typeof host.events.emit === "function") {
+              host.events.emit("campaign:pivot_boite_noire", { source: "epave_glitch" });
+            }
+          }
+        }
+
+        // Allié JCLCN & Relais P2P (Acte II)
+        if (typeof host.game.isAnchorDiscovered === "function") {
+          if (host.game.isAnchorDiscovered("ancre_jclcn", "jungle_fongique")) {
+            setFlagOnce("allie_jclcn_recrute", "🥋 Allié JCLCN recruté !");
+          }
+          if (host.game.isAnchorDiscovered("ancre_p2p", "desert_ionique")) {
+            setFlagOnce("relais_p2p_visite", "📡 Relais Coop P2P visité !");
+          }
+        }
+        if (al && (bid === "jungle_fongique" || bid === "desert_ionique")) {
+          if (bid === "jungle_fongique") {
+            const ancJ = host.game.getAnchor("ancre_jclcn");
+            if (ancJ && Math.hypot(al.x - ancJ.x, al.y - ancJ.y) <= 12.0 * PX_PER_M) {
+              setFlagOnce("allie_jclcn_recrute", "🥋 Allié JCLCN recruté !");
+            }
+          }
+          if (bid === "desert_ionique") {
+            const ancP = host.game.getAnchor("ancre_p2p");
+            if (ancP && Math.hypot(al.x - ancP.x, al.y - ancP.y) <= 12.0 * PX_PER_M) {
+              setFlagOnce("relais_p2p_visite", "📡 Relais Coop P2P visité !");
+            }
+          }
+        }
+
+        // Donjon du Folklore : creusé >= 6 cases ou bâti une pièce
+        const df = getGenState("donjon_folklore/biome_donjon_folklore");
+        if (df) {
+          const dug = Number(df.digCount || 0);
+          const rooms = df.roomCounts ? Object.values(df.roomCounts).reduce((a, b) => a + Number(b || 0), 0) : 0;
+          syncStat("donjon_dig_count", rooms >= 1 ? 6 : dug);
+          if (dug >= 6 || rooms >= 1) {
+            setFlagOnce("donjon_creuse_ok", "🏰 Galeries du Donjon creusées !");
+          }
+        }
+
+        // 3 Choix
+        const tc = getGenState("3choix/biome_3choix");
+        if (tc && tc.hasAutoLaunched) {
+          setFlagOnce("trois_choix_ok");
+        }
+
+        // Ancres MiniGD approchées dans Archipel Corallien
+        if (bid === "archipel_corallien" && al) {
+          let changed = false;
+          for (const aid of ARCHIPEL_MINIGD_ANCHORS) {
+            if (state.archipelPlayed.includes(aid)) continue;
+            const anc = host.game.getAnchor(aid);
+            if (!anc) continue;
+            if (Math.hypot(al.x - anc.x, al.y - anc.y) <= 9.5 * PX_PER_M) {
+              state.archipelPlayed.push(aid);
+              changed = true;
+            }
+          }
+          if (changed) {
+            persist();
+            syncStat("archipel_minijeux_count", state.archipelPlayed.length);
+          }
+          if (state.archipelPlayed.length >= 2) {
+            setFlagOnce("archipel_minijeux_ok", "🏝️ Mini-jeux de l'Archipel explorés !");
+          }
+        }
+
+        checkTableAndRandomQuests();
+        syncMission72ReadyFlag(true);
+      }
+
+      let lastDumpX = null;
+      let lastDumpY = null;
+      let lastPersistedDumpM = Math.floor(state.dumpDistancePx / PX_PER_M);
+      let archipelCompassRegistered = false;
+
+      function syncArchipelNearestCompass() {
+        const boussole = host.services && typeof host.services.get === "function"
+          ? host.services.get("boussole_bis")
+          : null;
+        if (!boussole) return;
+        const bid = String(host.game.activeBiomeId || "");
+        const al = host.game.alien;
+        if (bid !== "archipel_corallien" || !al) {
+          if (archipelCompassRegistered && typeof boussole.unregisterPoi === "function") {
+            boussole.unregisterPoi(ARCHIPEL_COMPASS_POI_ID);
+            archipelCompassRegistered = false;
+          }
+          return;
+        }
+        let best = null;
+        let bestD = Infinity;
+        for (const aid of ARCHIPEL_MINIGD_ANCHORS) {
+          const anc = host.game.getAnchor(aid);
+          if (!anc || !Number.isFinite(Number(anc.x)) || !Number.isFinite(Number(anc.y))) continue;
+          const d = Math.hypot(Number(anc.x) - al.x, Number(anc.y) - al.y);
+          if (d < bestD) {
+            bestD = d;
+            best = { id: aid, anc };
+          }
+        }
+        if (best && typeof boussole.registerPoi === "function") {
+          const rawDesc = String(best.anc.description || best.anc.title || best.id)
+            .replace(/^Portail MiniGD\s*[—–-]\s*/i, "")
+            .replace(/\.$/, "")
+            .trim();
+          const alreadyVisited = state.archipelPlayed.includes(best.id);
+          boussole.registerPoi({
+            id: ARCHIPEL_COMPASS_POI_ID,
+            biomeId: "archipel_corallien",
+            emoji: String(best.anc.emoji || "🕹️"),
+            title: rawDesc ? `${rawDesc} (mini-jeu proche)` : "Mini-jeu le plus proche",
+            description: "Mini-jeu le plus proche dans l'Archipel Corallien.",
+            x: Number(best.anc.x),
+            y: Number(best.anc.y),
+            discovered: true,
+            channel: "biome_archipel_minigd",
+            channelLabel: "Mini-jeu le plus proche",
+            channelIcon: "🕹️",
+            channelColor: alreadyVisited ? "#4ade80" : "#38e0ff",
+          });
+          archipelCompassRegistered = true;
+        } else if (archipelCompassRegistered && typeof boussole.unregisterPoi === "function") {
+          boussole.unregisterPoi(ARCHIPEL_COMPASS_POI_ID);
+          archipelCompassRegistered = false;
+        }
+      }
+
+      host.registerCleanup(() => {
+        const boussole = host.services && typeof host.services.get === "function"
+          ? host.services.get("boussole_bis")
+          : null;
+        if (boussole && typeof boussole.unregisterPoi === "function") {
+          boussole.unregisterPoi(ARCHIPEL_COMPASS_POI_ID);
+        }
+        archipelCompassRegistered = false;
+      });
+
+      host.hooks.after("update", () => {
+        syncArchipelNearestCompass();
+        const bid = String(host.game.activeBiomeId || "");
+        const al = host.game.alien;
+        if (bid !== "dump" || !al || host.game.isAnyUIOpen()) {
+          if (bid !== "dump") {
+            lastDumpX = null;
+            lastDumpY = null;
+          } else if (al) {
+            lastDumpX = al.x;
+            lastDumpY = al.y;
+          }
+          return;
+        }
+        if (lastDumpX !== null && lastDumpY !== null) {
+          const stepPx = Math.hypot(al.x - lastDumpX, al.y - lastDumpY);
+          if (stepPx > 0.25 && stepPx < 180) {
+            state.dumpDistancePx += stepPx;
+            const meters = Math.floor(state.dumpDistancePx / PX_PER_M);
+            syncStat("dump_distance_m", meters);
+            if (meters >= DUMP_TARGET_M) {
+              if (setFlagOnce("dump_500m_ok", "♻️ 500 m parcourus dans La Décharge (Dump) !")) {
+                persist();
+                lastPersistedDumpM = meters;
+              } else if (meters - lastPersistedDumpM >= 25) {
+                lastPersistedDumpM = meters;
+                persist();
+              }
+            } else if (meters - lastPersistedDumpM >= 10) {
+              lastPersistedDumpM = meters;
+              persist();
+            }
+          }
+        }
+        lastDumpX = al.x;
+        lastDumpY = al.y;
+      });
+
+      host.hooks.after("drawCompass", () => {
+        if (String(host.game.activeBiomeId || "") !== "dump") return;
+        if (host.game.showCompass === false || host.game.isAnyUIOpen()) return;
+        const ctx = host.game.ctx;
+        const layout = typeof host.game.getCompassLayout === "function" ? host.game.getCompassLayout() : null;
+        if (!ctx || !layout) return;
+
+        const { cx, cy, r } = layout;
+        const viewW = Number(host.game.viewW || window.innerWidth || 800);
+        const meters = Math.floor(state.dumpDistancePx / PX_PER_M);
+        const distDone = meters >= DUMP_TARGET_M || Boolean(host.progress && host.progress.getFlag("dump_500m_ok", false));
+        const itemsCount = state.dumpPlayedItems.length;
+        const itemsDone = itemsCount >= DUMP_TARGET_ITEMS || Boolean(host.progress && host.progress.getFlag("dump_10_items_ok", false));
+        const allDone = distDone && itemsDone;
+        const distPart = distDone ? `✅ ${meters} m` : `♻️ ${meters}/${DUMP_TARGET_M} m`;
+        const itemsPart = itemsDone ? `✅ ${itemsCount}/${DUMP_TARGET_ITEMS}` : `🕹️ ${itemsCount}/${DUMP_TARGET_ITEMS}`;
+        const text = `${distPart} • ${itemsPart}`;
+
+        ctx.save();
+        ctx.font = "700 11.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        const w = Math.ceil(ctx.measureText(text).width + 16);
+        const h = 22;
+        const px = Math.max(8, Math.min(viewW - w - 8, Math.round(cx - w * 0.5)));
+        const py = Math.round(cy + r + 24);
+
+        ctx.fillStyle = "rgba(12, 18, 30, 0.84)";
+        ctx.strokeStyle = allDone ? "#4ade80" : "#f59e0b";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === "function") {
+          ctx.roundRect(px, py, w, h, 11);
+        } else {
+          ctx.rect(px, py, w, h);
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = allDone ? "#73fad1" : "#fef3c7";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, px + w * 0.5, py + h * 0.5 + 0.5);
+        ctx.restore();
+      });
+
+      let pending72DialogueDelivery = false;
+
+      function isMission72Complete() {
+        if (!host.progress || typeof host.progress.getFlag !== "function") return false;
+        return Boolean(
+          host.progress.getFlag("enigme_pnc_ok", false) &&
+          host.progress.getFlag("donjon_creuse_ok", false) &&
+          host.progress.getFlag("trois_choix_ok", false) &&
+          host.progress.getFlag("tous_pnj_importants_parles", false)
+        );
+      }
+
+      function syncMission72ReadyFlag(notify = true) {
+        if (!host.progress || typeof host.progress.setFlag !== "function") return false;
+        const ready = isMission72Complete() && !state.reward72Popped;
+        const cur = Boolean(host.progress.getFlag("recompense_7_2_prete", false));
+        if (cur !== ready) {
+          host.progress.setFlag("recompense_7_2_prete", ready, true);
+        }
+        if (ready && notify && !state.reward72ReadyNotified) {
+          state.reward72ReadyNotified = true;
+          persist();
+          host.ui.showToast("🌟 Épreuves 7.2 terminées ! Parlez à l'un des 4 PNJ importants (ex. 🐙 Émissaire Polypode) pour recevoir les 2 éléments Glorieux et la recette du 🌟 Cœur Stellaire !");
+        }
+        return ready;
+      }
+
+      function deliver72RewardsFromDialogue() {
+        if (state.reward72Popped || !isMission72Complete()) return false;
+        const bid = String(host.game.activeBiomeId || "");
+
+        state.reward72Popped = true;
+        state.pending72RewardPop = false;
+        state.reward72ReadyNotified = true;
+        persist();
+        if (host.progress && typeof host.progress.setFlag === "function") {
+          host.progress.setFlag("recompense_7_2_prete", false, true);
+        }
+        setFlagOnce("recompenses_7_2_poppees");
+
+        const rewardsSvc = host.services && typeof host.services.get === "function"
+          ? host.services.get("rewards")
+          : null;
+        const al = host.game.alien;
+        const ox = al ? Number(al.x) || 0 : 0;
+        const oy = al ? Number(al.y) || 0 : 0;
+        const alreadyCraftedFinal = Boolean(host.game.crafted && host.game.crafted.has(finalElementId));
+
+        const drops = [
+          { elementId: "matrice_harmonique_glorieuse", forceItem: true },
+          { elementId: "astrolabe_astral_glorieux", forceItem: true },
+        ];
+        if (!alreadyCraftedFinal) {
+          drops.push({ elementId: finalElementId, forceItem: false });
+        }
+
+        if (!NON_DROP_BIOMES.has(bid) && rewardsSvc && typeof rewardsSvc.spawnRewardDrop === "function") {
+          const baseAngle = Math.random() * Math.PI * 2;
+          drops.forEach((d, i) => {
+            const el = host.game.elementsById ? host.game.elementsById.get(d.elementId) : null;
+            if (!el) return;
+            rewardsSvc.spawnRewardDrop(el, {
+              x: ox,
+              y: oy,
+              qty: 1,
+              forceItem: d.forceItem,
+              emitCollected: true,
+              dropIndex: i,
+              dropTotal: drops.length,
+              baseAngle,
+              source: "mission_7_2_complete",
+              sourceId: "etape_7_2_epreuves",
+              biomeId: bid,
+              silent: false,
+            });
+          });
+          if (alreadyCraftedFinal && typeof host.game.unlockRecipe === "function") {
+            host.game.unlockRecipe(finalElementId);
+          }
+          host.ui.showToast("🌟 Récompense 7.2 remise ! 🌀 Matrice Harmonique (Glorieuse), ☄️ Astrolabe Astral (Glorieux) et la recette 📜 🌟 Cœur Stellaire apparaissent autour de vous !");
+        } else {
+          host.game.addItem("matrice_harmonique_glorieuse", 1);
+          host.game.addItem("astrolabe_astral_glorieux", 1);
+          if (typeof host.game.unlockRecipe === "function") {
+            host.game.unlockRecipe(finalElementId);
+          }
+          host.ui.showToast("🌟 Récompense 7.2 remise ! 🌀 Matrice Harmonique (Glorieuse), ☄️ Astrolabe Astral (Glorieux) et la recette 📜 🌟 Cœur Stellaire ajoutés !");
+        }
+
+        return true;
+      }
+
+      syncMission72ReadyFlag(false);
+
+      // Écoute kills en Jungle Fongique (5.1) et Marais (6.1)
+      host.events.on("actor:killed", (payload) => {
+        const bid = String(host.game.activeBiomeId || "");
+        const actorId = String(payload?.actorId || "").trim();
+        if (bid === "jungle_fongique") {
+          state.killsChampi++;
+          persist();
+          syncStat("champi_kills", state.killsChampi);
+          if (state.killsChampi >= 3) {
+            setFlagOnce("champi_chasse_ok", "🍄 Menace fongique repoussée !");
+          }
+        } else if (bid === "marais") {
+          state.killsMarais++;
+          persist();
+          syncStat("marais_kills", state.killsMarais);
+          if (actorId === "plante_tentacule") {
+            setFlagOnce("marais_tentacule_ok", "🌿 Tentacule du Marais vaincu !");
+            syncMaraisCompletion();
+          }
+        }
+      });
+
+      host.events.on("minigd:result", (p) => {
+        const key = `${String(p?.target || "")} ${String(p?.basePath || "")}`.toLowerCase();
+        if (key.includes("dinodumb")) {
+          setFlagOnce("dinodumb_joue_ok", "🦕 Micro-jeux Dino Ways to Die terminés !");
+        }
+        if (key.includes("3choix")) {
+          setFlagOnce("trois_choix_ok", "👑 Conseil des 3 Choix consulté !");
+        }
+        if (key) {
+          const mgKey = `mg:${key.trim()}`;
+          if (!state.archipelPlayed.includes(mgKey)) {
+            state.archipelPlayed.push(mgKey);
+            persist();
+            syncStat("archipel_minijeux_count", state.archipelPlayed.length);
+          }
+          if (String(host.game.activeBiomeId || "") === "archipel_corallien" && state.archipelPlayed.length >= 2) {
+            setFlagOnce("archipel_minijeux_ok", "🏝️ Mini-jeux de l'Archipel joués !");
+          }
+        }
+      });
+
+      function isCheatIngredient(eid) {
+        const id = String(eid || "").trim();
+        if (!id) return false;
+        if (CHEAT_ELEMENT_IDS.has(id)) return true;
+        const el = host.game.elementsById ? host.game.elementsById.get(id) : null;
+        return Boolean(el && Array.isArray(el.tags) && el.tags.some((t) => String(t || "").toLowerCase() === "cheat"));
+      }
+
+      function isGloriousIngredient(eid) {
+        const id = String(eid || "").trim();
+        if (!id) return false;
+        if (GLORIOUS_ELEMENT_IDS.has(id)) return true;
+        const el = host.game.elementsById ? host.game.elementsById.get(id) : null;
+        return Boolean(el && Array.isArray(el.tags) && el.tags.some((t) => String(t || "").toLowerCase() === "glorieux"));
+      }
+
+      host.events.on("element:crafted", (p) => {
+        if (p && p.id === state.dinoRandomElementId) {
+          state.dinoRandomCraftedCount += 1;
+          persist();
+        }
+        if (p && p.id === "matrice_harmonique") {
+          setFlagOnce("matrice_harmonique_craftee");
+        } else if (p && p.id === "astrolabe_astral") {
+          setFlagOnce("astrolabe_astral_crafte");
+        }
+        if (p && p.id === finalElementId) {
+          const usedCheat = isCheatIngredient(p.slotA) || isCheatIngredient(p.slotB);
+          const usedGlorious = isGloriousIngredient(p.slotA) || isGloriousIngredient(p.slotB);
+          if (usedCheat) {
+            state.lastFinalCraftMethod = "cheat";
+            state.cheatFinalStock += 1;
+            setFlagOnce("craft_final_cheate");
+          } else if (usedGlorious) {
+            state.lastFinalCraftMethod = "glorieux";
+            state.gloriousFinalStock += 1;
+            setFlagOnce("craft_final_glorieux");
+          } else {
+            state.lastFinalCraftMethod = "legit";
+            state.legitFinalStock += 1;
+            setFlagOnce("craft_final_legit");
+          }
+          persist();
+        }
+        checkTableAndRandomQuests();
+      });
+
+      host.events.on("element:collected", () => {
+        checkTableAndRandomQuests();
+      });
+
+      host.events.on("anchor:discovered", (p) => {
+        const aid = String(p?.anchorId || p?.id || "").trim();
+        if (aid === "ancre_jclcn") {
+          setFlagOnce("allie_jclcn_recrute", "🥋 Allié JCLCN recruté !");
+        } else if (aid === "ancre_p2p") {
+          setFlagOnce("relais_p2p_visite", "📡 Relais Coop P2P visité !");
+        }
+      });
+
+      host.events.on("progress:flag", (p) => {
+        if (p && p.key === "dino_quete_aleatoire_active" && p.value) {
+          const rp = getRandomProgress();
+          host.ui.showToast(`🦖 Quête Dino : assemblez ×${rp.target} ${rp.label}, puis ouvrez ${rp.workshopLabel} !`);
+        }
+      });
+
+      function registerImportantNpcDialogue(dlgId) {
+        if (!dlgId) return null;
+        const npc = IMPORTANT_NPCS.find((n) => n.dialogues.includes(dlgId));
+        if (!npc) return null;
+        if (!host.progress || !host.progress.getFlag("acte_4_ouvert", false)) return npc;
+
+        if (!state.importantNpcsVisited.includes(npc.id)) {
+          state.importantNpcsVisited.push(npc.id);
+          persist();
+          syncStat("pnj_importants_count", state.importantNpcsVisited.length);
+          if (state.importantNpcsVisited.length >= IMPORTANT_NPCS.length) {
+            setFlagOnce("tous_pnj_importants_parles", "💬 Tous les PNJ importants (4/4) ont été consultés !");
+          } else {
+            const remainingLabels = IMPORTANT_NPCS
+              .filter((n) => !state.importantNpcsVisited.includes(n.id))
+              .map((n) => n.label)
+              .join(", ");
+            host.ui.showToast(
+              `💬 PNJ important consulté (${state.importantNpcsVisited.length}/${IMPORTANT_NPCS.length}) : ${npc.label} — Restants : ${remainingLabels}`
+            );
+          }
+        }
+        syncMission72ReadyFlag(false);
+        return npc;
+      }
+
+      host.events.on("dialogue:started", (payload) => {
+        const dlgId = String(payload?.dialogueId || "").trim();
+        registerImportantNpcDialogue(dlgId);
+      });
+
+      host.events.on("campaign:deliver_7_2_reward", () => {
+        if (state.reward72Popped || !isMission72Complete()) return;
+        pending72DialogueDelivery = true;
+        if (host.progress && typeof host.progress.setFlag === "function") {
+          host.progress.setFlag("recompense_7_2_prete", false, true);
+        }
+      });
+
+      let pendingEndingTier = "";
+      let pendingOpenStatusModal = false;
+
+      host.events.on("dialogue:ended", (payload) => {
+        const dlgId = String(payload?.dialogueId || "").trim();
+        const npc = registerImportantNpcDialogue(dlgId);
+        if (pending72DialogueDelivery) {
+          pending72DialogueDelivery = false;
+          deliver72RewardsFromDialogue();
+        } else if (npc && isMission72Complete() && !state.reward72Popped) {
+          syncMission72ReadyFlag(false);
+          host.ui.showToast("🎁 Sélectionnez l'option de récompense 7.2 dans le dialogue d'un des 4 PNJ importants pour recevoir les 2 éléments Glorieux et la recette du 🌟 Cœur Stellaire !");
+        }
+        if (pendingEndingTier) {
+          const tier = pendingEndingTier;
+          pendingEndingTier = "";
+          triggerEnding(tier);
+        } else if (pendingOpenStatusModal) {
+          pendingOpenStatusModal = false;
+          openStatusModal();
+        }
+      });
+
+      function openBoiteNoirePivotModal() {
+        if (!setFlagOnce("pivot_boite_noire_vu")) return;
+        host.ui.showModal({
+          icon: "🛸",
+          title: "Boîte Noire — Origine du Crash",
+          html: `
+            <div class="ctu-wrap">
+              <div class="ctu-card done">
+                <div class="ctu-head"><span>📡 Signal intercepté dans l'épave</span><span class="ctu-pill done">DÉCODÉ</span></div>
+                <div class="ctu-desc">
+                  Les journaux de bord révèlent la vérité : votre crash n'était pas un accident. Un appel harmonique émis depuis le cœur de la planète (<strong>🌐 Monde Intégré</strong>) a attiré votre vaisseau pour réunir les peuples fragmentés.<br/><br/>
+                  Ralliez les épreuves et forgez le <strong>🌟 Cœur Stellaire</strong> pour briser le verrou orbital !
+                </div>
+              </div>
+            </div>
+          `,
+        });
+      }
+
+      // Hooks de pivots narratifs (prêts pour branchement de futures cinématiques)
+      host.events.on("campaign:pivot_signal", () => {
+        // TODO cinématique future : pivot du verrou orbital (fin d'Acte II)
+      });
+
+      host.events.on("campaign:pivot_boite_noire", () => {
+        // TODO cinématique future : révélation de la Boîte Noire (Épave Glitchée)
+        openBoiteNoirePivotModal();
+      });
+
+      function isMainQuestReady() {
+        if (!host.progress || typeof host.progress.getFlag !== "function") return false;
+        return Boolean(
+          host.progress.getFlag("talisman_polypode_livre", false) &&
+          host.progress.getFlag("telescope_dino_livre", false) &&
+          isMission72Complete() &&
+          host.progress.getFlag("recompenses_7_2_poppees", false)
+        );
+      }
+
+      function getCurrentExchangeMethod() {
+        if (state.lastFinalCraftMethod === "cheat" && state.cheatFinalStock > 0) return "cheat";
+        if (state.lastFinalCraftMethod === "glorieux" && state.gloriousFinalStock > 0) return "glorieux";
+        if (state.lastFinalCraftMethod === "legit" && state.legitFinalStock > 0) return "legit";
+        if (state.gloriousFinalStock > 0 && state.cheatFinalStock <= 0 && state.legitFinalStock <= 0) return "glorieux";
+        if (state.cheatFinalStock > 0 && state.gloriousFinalStock <= 0 && state.legitFinalStock <= 0) return "cheat";
+        if (state.gloriousFinalStock > 0) return "glorieux";
+        if (state.legitFinalStock > 0) return "legit";
+        if (state.cheatFinalStock > 0) return "cheat";
+        if (host.progress && typeof host.progress.getFlag === "function") {
+          const hasGlorious = Boolean(host.progress.getFlag("craft_final_glorieux", false));
+          const hasCheat = Boolean(host.progress.getFlag("craft_final_cheate", false));
+          const hasLegit = Boolean(host.progress.getFlag("craft_final_legit", false));
+          if (hasGlorious && !hasLegit && !hasCheat) return "glorieux";
+          if (hasCheat && !hasLegit && !hasGlorious) return "cheat";
+        }
+        return "legit";
+      }
+
+      function getVictoryStatuses() {
+        const tp = getTableProgress();
+        const fullTableDone = tp.done || Boolean(host.progress && host.progress.getFlag("table_crafts_complete", false));
+        const mainReady = isMainQuestReady();
+        const cheatCrafted = Boolean(host.progress && host.progress.getFlag("craft_final_cheate", false));
+        const gloriousCrafted = Boolean(host.progress && host.progress.getFlag("craft_final_glorieux", false));
+        const legitCrafted = Boolean(host.progress && host.progress.getFlag("craft_final_legit", false));
+        const grandeReady = gloriousCrafted || (mainReady && legitCrafted);
+        return [
+          {
+            tier: "petite",
+            icon: "🧿",
+            label: "Petite Victoire — Voie Cheat",
+            badge: "PETITE",
+            unlocked: Boolean(state.victoriesUnlocked.petite),
+            ready: cheatCrafted,
+            conditionText: "Forger 🌟 Cœur Stellaire via les 2 anomalies cheat (Volcan & Glace) puis l'échanger.",
+            progressText: state.victoriesUnlocked.petite
+              ? "✅ Obtenue"
+              : (cheatCrafted ? "✨ Prêt à échanger" : "Quête Voie Cheat"),
+          },
+          {
+            tier: "moyenne_1",
+            icon: "🔧",
+            label: "Victoire Moyenne 1 — Voie Craft",
+            badge: "MOYENNE 1",
+            unlocked: Boolean(state.victoriesUnlocked.moyenne_1),
+            ready: legitCrafted,
+            conditionText: "Looter et crafter 🌟 Cœur Stellaire légitimement (sans anomalie cheat) puis l'échanger.",
+            progressText: state.victoriesUnlocked.moyenne_1
+              ? "✅ Obtenue"
+              : (legitCrafted ? "✨ Prêt à échanger" : "Craft légitime"),
+          },
+          {
+            tier: "moyenne_2",
+            icon: "🏆",
+            label: "Victoire Moyenne 2 — Total des Crafts",
+            badge: "MOYENNE 2",
+            unlocked: Boolean(state.victoriesUnlocked.moyenne_2),
+            ready: legitCrafted && fullTableDone,
+            conditionText: `Terminer la quête secondaire Table des Crafts (${tp.discovered}/${tp.total}) et échanger 🌟 Cœur Stellaire légitime.`,
+            progressText: state.victoriesUnlocked.moyenne_2
+              ? "✅ Obtenue"
+              : `${tp.discovered}/${tp.total} crafts`,
+          },
+          {
+            tier: "grande",
+            icon: "🌟",
+            label: "Grande Victoire — Quête Principale",
+            badge: "GRANDE",
+            unlocked: Boolean(state.victoriesUnlocked.grande),
+            ready: grandeReady,
+            conditionText: "Achever la quête principale (épreuves 7.2), forger 🌟 Cœur Stellaire avec les 2 éléments Glorieux (ou légitimes) puis l'échanger.",
+            progressText: state.victoriesUnlocked.grande
+              ? "✅ Obtenue"
+              : (grandeReady ? "✨ Prêt à échanger" : (mainReady ? "✨ Quête prête" : "Quête principale")),
+          },
+        ];
+      }
+
+      function resolveEndingTier(requestedTier) {
+        const req = String(requestedTier || "").trim();
+        if (VICTORY_ORDER.includes(req)) return req;
+        const method = getCurrentExchangeMethod();
+        if (method === "cheat") return "petite";
+        if (method === "glorieux") return "grande";
+
+        const tp = getTableProgress();
+        const fullTableDone = tp.done || Boolean(host.progress && host.progress.getFlag("table_crafts_complete", false));
+        const mainReady = isMainQuestReady();
+        const u = state.victoriesUnlocked;
+
+        if (mainReady && !u.grande) return "grande";
+        if (fullTableDone && !u.moyenne_2) return "moyenne_2";
+        if (!mainReady && !fullTableDone && !u.moyenne_1) return "moyenne_1";
+        if (!u.moyenne_1) return "moyenne_1";
+        if (mainReady) return "grande";
+        if (fullTableDone) return "moyenne_2";
+        return "moyenne_1";
+      }
+
+      function replayEndingCinematic(tier, opts = {}) {
+        const safeTier = VICTORY_ORDER.includes(tier) ? tier : "petite";
+        const cinId = String(endingCinematics[safeTier] || endingCinematics.petite || "redecollage_petite_victoire");
+        if (typeof host.ui.closeModal === "function") host.ui.closeModal();
+        if (window.AssemblageCinematics && typeof window.AssemblageCinematics.playOverlay === "function") {
+          window.AssemblageCinematics.playOverlay(cinId, {
+            onComplete() {
+              if (typeof opts.onComplete === "function") opts.onComplete();
+              else openStatusModal();
+            },
+          });
+        } else {
+          host.ui.showToast("⚠️ Lecteur de cinématiques indisponible.");
+          if (typeof opts.onComplete === "function") opts.onComplete();
+        }
+      }
+
+      function buildVictoriesChecklistHtml(opts = {}) {
+        const allowReplay = Boolean(opts.allowReplay);
+        const currentTier = String(opts.currentTier || "");
+        const statuses = getVictoryStatuses();
+        const unlockedCount = statuses.filter((s) => s.unlocked).length;
+        const rowsHtml = statuses.map((s) => {
+          const isCur = currentTier && currentTier === s.tier;
+          const rowCls = `ctu-vic-row${s.unlocked ? " done" : ""}${isCur ? " current" : ""}`;
+          const rightBtn = (allowReplay && s.unlocked)
+            ? `<button type="button" class="ctu-mini-btn" data-ctu-replay="${escapeHtml(s.tier)}">🎬 Revoir</button>`
+            : "";
+          return `
+            <div class="${rowCls}">
+              <div class="ctu-vic-emblem">${escapeHtml(s.icon)}</div>
+              <div class="ctu-vic-info">
+                <div class="ctu-vic-title">${s.unlocked ? "✅" : "🔒"} ${escapeHtml(s.label)}</div>
+                <div class="ctu-vic-sub">${escapeHtml(s.conditionText)}</div>
+              </div>
+              <div class="ctu-vic-right">
+                <span class="ctu-pill ${s.unlocked ? "done" : ""}">${escapeHtml(s.progressText)}</span>
+                ${rightBtn}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="ctu-card ${unlockedCount >= VICTORY_ORDER.length ? "done" : ""}">
+            <div class="ctu-head">
+              <span>🏅 Les 4 Conditions de Victoire</span>
+              <span class="ctu-pill ${unlockedCount >= VICTORY_ORDER.length ? "done" : ""}">${unlockedCount}/${VICTORY_ORDER.length} obtenues</span>
+            </div>
+            <div class="ctu-vic-list">${rowsHtml}</div>
+          </div>
+        `;
+      }
+
+      function bindVictoryModalActions(bodyEl, opts = {}) {
+        bodyEl.querySelectorAll("[data-ctu-replay]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tier = String(btn.getAttribute("data-ctu-replay") || "");
+            replayEndingCinematic(tier, {
+              onComplete() {
+                if (opts.reopenVictoryTier) openVictoryModal(opts.reopenVictoryTier);
+                else openStatusModal();
+              },
+            });
+          });
+        });
+        const continueBtn = bodyEl.querySelector("#ctu-continue-btn");
+        if (continueBtn) {
+          continueBtn.addEventListener("click", () => {
+            if (typeof host.ui.closeModal === "function") host.ui.closeModal();
+          });
+        }
+      }
+
+      function openVictoryModal(tier) {
+        const tp = getTableProgress();
+        const statuses = getVictoryStatuses();
+        const unlockedCount = statuses.filter((s) => s.unlocked).length;
+        const remainingCount = VICTORY_ORDER.length - unlockedCount;
+
+        let icon = "🚀";
+        let title = "Petite Victoire — Voie Cheat !";
+        let headLeft = "🧿 Raccourci de Faille validé";
+        let badge = "PETITE";
+        let bodyText = "Vous avez redécollé grâce aux anomalies cheat ! Vous pouvez continuer à jouer dans cette même partie pour obtenir les autres victoires (Moyenne 1, Moyenne 2 et Grande).";
+
+        if (tier === "grande") {
+          icon = "🌟";
+          title = "Grande Victoire — Quête Principale Accomplie !";
+          headLeft = "🌟 Quête principale terminée";
+          badge = "GRANDE";
+          bodyText = "Vous avez rallié tous les peuples, surmonté les épreuves 7.2 et échangé votre Cœur Stellaire glorieux contre la Radio Spatiale longue portée !";
+        } else if (tier === "moyenne_2") {
+          icon = "🏆";
+          title = "Victoire Moyenne 2 — Table des Crafts Complète !";
+          headLeft = `📖 Table des crafts (${tp.discovered}/${tp.total})`;
+          badge = "MOYENNE 2";
+          bodyText = `Vous avez looté, complété l'ensemble des ${tp.total} recettes principales et échangé le Cœur Stellaire légitime !`;
+        } else if (tier === "moyenne_1") {
+          icon = "🔧";
+          title = "Victoire Moyenne 1 — Maîtrise du Craft !";
+          headLeft = "🛠️ Cœur Stellaire assemblé par craft";
+          badge = "MOYENNE 1";
+          bodyText = "Vous avez looté les ressources des biomes et assemblé le Cœur Stellaire sans anomalie cheat !";
+        }
+
+        const continueLabel = remainingCount > 0
+          ? `▶️ Continuer à jouer (${remainingCount} victoire${remainingCount > 1 ? "s" : ""} restante${remainingCount > 1 ? "s" : ""})`
+          : "▶️ Continuer en exploration libre (4/4 victoires !)";
+
+        const nextHint = remainingCount > 0
+          ? `<div class="ctu-desc">💡 L'Émissaire Polypode propose toujours une autre Radio Spatiale dans cette partie : forgez un autre <strong>🌟 Cœur Stellaire</strong> (cheat ou légitime) pour déclencher les fins restantes.</div>`
+          : `<div class="ctu-desc">🎉 Félicitations ! Vous avez débloqué les 4 conditions de victoire et leurs cinématiques dans cette partie.</div>`;
+
+        host.ui.showModal({
+          icon,
+          title,
+          html: `
+            <div class="ctu-wrap">
+              <div class="ctu-card done">
+                <div class="ctu-head"><span>${escapeHtml(headLeft)}</span><span class="ctu-pill done">${escapeHtml(badge)}</span></div>
+                <div class="ctu-desc">${escapeHtml(bodyText)}</div>
+              </div>
+              ${buildVictoriesChecklistHtml({ allowReplay: true, currentTier: tier })}
+              ${nextHint}
+              <button type="button" class="ctu-btn" id="ctu-continue-btn">${escapeHtml(continueLabel)}</button>
+            </div>
+          `,
+          onMount(bodyEl) {
+            bindVictoryModalActions(bodyEl, { reopenVictoryTier: tier });
+          },
+        });
+      }
+
+      function triggerEnding(requestedTier) {
+        const tier = resolveEndingTier(requestedTier);
+        state.endingShownTier = tier;
+        state.victoriesUnlocked[tier] = true;
+        if (tier === "petite") {
+          if (state.cheatFinalStock > 0) state.cheatFinalStock -= 1;
+        } else if (tier === "grande" && state.gloriousFinalStock > 0) {
+          state.gloriousFinalStock -= 1;
+        } else if (state.legitFinalStock > 0) {
+          state.legitFinalStock -= 1;
+        }
+        if (Number(host.game.getQty(finalElementId) || 0) <= 0) {
+          state.cheatFinalStock = 0;
+          state.gloriousFinalStock = 0;
+          state.legitFinalStock = 0;
+          state.lastFinalCraftMethod = "";
+        }
+        persist();
+        if (host.progress && typeof host.progress.setFlag === "function") {
+          const flagKey = VICTORY_FLAGS[tier] || "petite_victoire_atteinte";
+          host.progress.setFlag(flagKey, true, true);
+          host.progress.setFlag("premiere_victoire_atteinte", true, true);
+        }
+        const cinId = String(endingCinematics[tier] || endingCinematics.petite || "redecollage_petite_victoire");
+        if (window.AssemblageCinematics && typeof window.AssemblageCinematics.playOverlay === "function") {
+          window.AssemblageCinematics.playOverlay(cinId, {
+            onComplete() {
+              openVictoryModal(tier);
+            },
+          });
+        } else {
+          openVictoryModal(tier);
+        }
+      }
+
+      host.events.on("campaign:trigger_ending", (payload) => {
+        const rawTier = payload && payload.value ? String(payload.value) : "";
+        const resolvedTier = resolveEndingTier(rawTier);
+        const dlgSvc = host.services && typeof host.services.get === "function" ? host.services.get("dialogue") : null;
+        if (dlgSvc && typeof dlgSvc.isOpen === "function" && dlgSvc.isOpen()) {
+          pendingEndingTier = resolvedTier;
+          return;
+        }
+        triggerEnding(resolvedTier);
+      });
+
+      host.events.on("campaign:open_status_modal", () => {
+        const dlgSvc = host.services && typeof host.services.get === "function" ? host.services.get("dialogue") : null;
+        if (dlgSvc && typeof dlgSvc.isOpen === "function" && dlgSvc.isOpen()) {
+          pendingOpenStatusModal = true;
+          return;
+        }
+        openStatusModal();
+      });
+
+      function openDinoTelescopeWorkshopModal() {
+        checkTableAndRandomQuests();
+
+        const renderWorkshop = (bodyEl) => {
+          const root = bodyEl.querySelector("#ctu-workshop-root") || bodyEl;
+          const rp = getRandomProgress();
+          const randPct = Math.min(100, Math.round((rp.current / rp.target) * 100));
+
+          let pillText = `${Math.min(rp.current, rp.target)}/${rp.target}`;
+          let pillDone = false;
+          if (rp.delivered) {
+            pillText = "✅ Validée";
+            pillDone = true;
+          } else if (rp.telescopeBuilt) {
+            pillText = "🔭 Télescope prêt";
+            pillDone = true;
+          } else if (rp.limitReached) {
+            pillText = "✨ Prêt à construire";
+          }
+
+          let actionHtml = "";
+          if (rp.delivered) {
+            actionHtml = `
+              <div class="ctu-desc">
+                Vous avez remis le <strong>${escapeHtml(rp.telescopeLabel)}</strong> au Savant Dino ! La quête secondaire bonus est validée.
+              </div>
+            `;
+          } else if (rp.telescopeBuilt) {
+            actionHtml = `
+              <div class="ctu-desc">
+                Le <strong>${escapeHtml(rp.telescopeLabel)}</strong> est construit ! Apportez-le maintenant à l'<strong>ancien Savant Dino</strong> (observatoire des Plaines Astrales / Jurassik) pour valider la quête secondaire.
+              </div>
+              ${rp.telescopeQty <= 0 ? `<button type="button" class="ctu-btn" id="ctu-build-telescope-btn">🔭 Récupérer ${escapeHtml(rp.telescopeLabel)}</button>` : ""}
+            `;
+          } else if (rp.limitReached) {
+            actionHtml = `
+              <div class="ctu-desc">
+                Limite atteinte (${Math.min(rp.current, rp.target)}/${rp.target}) ! Cliquez ci-dessous pour assembler le <strong>${escapeHtml(rp.telescopeLabel)}</strong>.
+              </div>
+              <button type="button" class="ctu-btn" id="ctu-build-telescope-btn">🔭 Construire le Télescope</button>
+            `;
+          } else {
+            const missing = Math.max(0, rp.target - rp.current);
+            actionHtml = `
+              <div class="ctu-desc">
+                Assemblez encore <strong>${missing} × ${escapeHtml(rp.label)}</strong> pour débloquer la construction du <strong>${escapeHtml(rp.telescopeLabel)}</strong>.
+              </div>
+              <button type="button" class="ctu-btn" id="ctu-build-telescope-btn" disabled>🔒 Construire le Télescope (${rp.current}/${rp.target})</button>
+            `;
+          }
+
+          root.innerHTML = `
+            <div class="ctu-wrap">
+              <div class="ctu-card ${rp.delivered || rp.telescopeBuilt ? "done" : ""}">
+                <div class="ctu-head">
+                  <span>🦖 Quête secondaire — Commande aléatoire</span>
+                  <span class="ctu-pill ${pillDone ? "done" : ""}">${escapeHtml(pillText)}</span>
+                </div>
+                <div class="ctu-desc">
+                  Élément tiré au hasard pour cette partie : <strong>${escapeHtml(rp.label)}</strong> (objectif ×${rp.target}).
+                </div>
+                <div class="ctu-bar"><span style="width:${randPct}%"></span></div>
+                <div class="ctu-steps">
+                  <div class="ctu-step ${rp.limitReached || rp.telescopeBuilt || rp.delivered ? "done" : ""}">
+                    <span>${rp.limitReached || rp.telescopeBuilt || rp.delivered ? "✅" : "1️⃣"}</span>
+                    <span>Réunir ×${rp.target} ${escapeHtml(rp.label)} (${Math.min(rp.current, rp.target)}/${rp.target})</span>
+                  </div>
+                  <div class="ctu-step ${rp.telescopeBuilt || rp.delivered ? "done" : ""}">
+                    <span>${rp.telescopeBuilt || rp.delivered ? "✅" : "2️⃣"}</span>
+                    <span>Construire le ${escapeHtml(rp.telescopeLabel)} dans ce menu</span>
+                  </div>
+                  <div class="ctu-step ${rp.delivered ? "done" : ""}">
+                    <span>${rp.delivered ? "✅" : "3️⃣"}</span>
+                    <span>Donner le ${escapeHtml(rp.telescopeLabel)} au Savant Dino</span>
+                  </div>
+                </div>
+                ${actionHtml}
+              </div>
+            </div>
+          `;
+
+          if (window.AssemblageElements && typeof window.AssemblageElements.enrichDom === "function") {
+            window.AssemblageElements.enrichDom(root, 18);
+          }
+
+          const btn = root.querySelector("#ctu-build-telescope-btn");
+          if (btn && !btn.disabled) {
+            btn.addEventListener("click", () => {
+              buildDinoSideTelescope();
+              renderWorkshop(bodyEl);
+            });
+          }
+        };
+
+        host.ui.showModal({
+          icon: "🔭",
+          title: "Atelier Télescope — Savant Dino",
+          html: '<div id="ctu-workshop-root"></div>',
+          onMount(bodyEl) {
+            renderWorkshop(bodyEl);
+          },
+        });
+      }
+
+      function openStatusModal() {
+        checkTableAndRandomQuests();
+        const rp = getRandomProgress();
+        const tp = getTableProgress();
+        const tablePct = tp.total > 0 ? Math.min(100, Math.round((tp.discovered / tp.total) * 100)) : 0;
+        const randPct = Math.min(100, Math.round((rp.current / rp.target) * 100));
+        const hasFinalInStock = Number(host.game.getQty(finalElementId) || 0) > 0;
+        const nextPreviewTier = hasFinalInStock ? resolveEndingTier("auto") : "";
+        const nextPreviewObj = nextPreviewTier
+          ? getVictoryStatuses().find((s) => s.tier === nextPreviewTier)
+          : null;
+
+        let dinoPill = `${Math.min(rp.current, rp.target)}/${rp.target}`;
+        let dinoDesc = `Élément choisi pour cette partie : <strong>${escapeHtml(rp.label)}</strong> (×${rp.target}), puis ouvrez <strong>${escapeHtml(rp.workshopLabel)}</strong> pour construire le ${escapeHtml(rp.telescopeLabel)} et le donner au Savant Dino.`;
+        if (rp.delivered) {
+          dinoPill = "✅ Validée";
+          dinoDesc = `Vous avez construit le <strong>${escapeHtml(rp.telescopeLabel)}</strong> (${escapeHtml(rp.label)} ×${rp.target}) et l'avez remis au Savant Dino !`;
+        } else if (rp.telescopeBuilt) {
+          dinoPill = "🔭 À livrer";
+          dinoDesc = `<strong>${escapeHtml(rp.telescopeLabel)}</strong> construit ! Donnez-le au Savant Dino pour valider la quête secondaire.`;
+        } else if (rp.limitReached) {
+          dinoPill = "✨ Prêt (Atelier)";
+          dinoDesc = `×${rp.target} <strong>${escapeHtml(rp.label)}</strong> atteints ! Ouvrez <strong>${escapeHtml(rp.workshopLabel)}</strong> dans Craft pour cliquer sur « Construire le Télescope ».`;
+        }
+
+        const stockBanner = nextPreviewObj
+          ? `<div class="ctu-card done"><div class="ctu-head"><span>🌟 Cœur Stellaire prêt en stock</span><span class="ctu-pill done">${escapeHtml(nextPreviewObj.badge)}</span></div><div class="ctu-desc">Votre prochain échange auprès de l'Émissaire Polypode déclenchera : <strong>${escapeHtml(nextPreviewObj.label)}</strong>.</div></div>`
+          : "";
+
+        host.ui.showModal({
+          icon: "🌟",
+          title: "La totale une — Bilan des 4 Victoires",
+          html: `
+            <div class="ctu-wrap">
+              ${stockBanner}
+              ${buildVictoriesChecklistHtml({ allowReplay: true })}
+              <div class="ctu-card ${tp.done ? "done" : ""}">
+                <div class="ctu-head">
+                  <span>📖 Table des recettes complète (Moyenne 2)</span>
+                  <span class="ctu-pill ${tp.done ? "done" : ""}">${tp.done ? "✅ 100 %" : `${tp.discovered}/${tp.total}`}</span>
+                </div>
+                <div class="ctu-desc">
+                  Découvrez et assemblez les ${tp.total} éléments principaux (Niv. 1 à 5) puis échangez un 🌟 Cœur Stellaire légitime.
+                </div>
+                <div class="ctu-bar"><span style="width:${tablePct}%"></span></div>
+              </div>
+              <div class="ctu-card ${rp.delivered ? "done" : ""}">
+                <div class="ctu-head">
+                  <span>🦖 Quête bonus Dino (Télescope ×8)</span>
+                  <span class="ctu-pill ${rp.delivered ? "done" : ""}">${escapeHtml(dinoPill)}</span>
+                </div>
+                <div class="ctu-desc">
+                  ${dinoDesc}
+                </div>
+                <div class="ctu-bar"><span style="width:${randPct}%"></span></div>
+              </div>
+            </div>
+          `,
+          onMount(bodyEl) {
+            bindVictoryModalActions(bodyEl, {});
+          },
+        });
+      }
+
+      // Menu dédié sur un élément de la table (ex: ☄️ Astrolabe Astral) pour construire le Télescope de la quête secondaire ×8
+      if (dinoWorkshopElementId) {
+        host.ui.addElementAction({
+          id: "ctu_dino_telescope_workshop",
+          elementId: dinoWorkshopElementId,
+          icon: "🔭",
+          buttonText: "🔭 Atelier Télescope Dino",
+          accentColor: "#f59e0b",
+          onClick() {
+            openDinoTelescopeWorkshopModal();
+          },
+        });
+      }
+
+      // Bouton contextuel dans Craft associé uniquement au dernier élément de la table des recettes (finalElementId)
+      if (finalElementId) {
+        host.ui.addElementAction({
+          id: "ctu_dino_random_info",
+          elementId: finalElementId,
+          icon: "🌟",
+          buttonText: "🌟 Bilan & 4 Victoires",
+          accentColor: "#ffd166",
+          onClick() {
+            openStatusModal();
+          },
+        });
+      }
+
+      function getElementBiomes(el) {
+        if (!el) return [];
+        const out = [];
+        if (Array.isArray(el.biomes)) {
+          for (const b of el.biomes) {
+            const clean = String(b || "").trim();
+            if (clean && clean !== "all" && !out.includes(clean)) out.push(clean);
+          }
+        }
+        if (out.length === 0 && el.biome) {
+          const clean = String(el.biome || "").trim();
+          if (clean && clean !== "all") out.push(clean);
+        }
+        return out;
+      }
+
+      function hasIngredientStock(ing, neededQty = 1) {
+        const key = String(ing || "").trim();
+        if (!key) return false;
+        if (key.startsWith("#")) {
+          const tag = key.slice(1).toLowerCase();
+          if (!host.game.elementsById) return false;
+          for (const el of host.game.elementsById.values()) {
+            if (!el || !Array.isArray(el.tags)) continue;
+            if (el.tags.some((t) => String(t || "").toLowerCase() === tag)) {
+              if (Number(host.game.getQty(el.id) || 0) >= neededQty) return true;
+            }
+          }
+          return false;
+        }
+        return Number(host.game.getQty(key) || 0) >= neededQty;
+      }
+
+      function canCraftDirect(el) {
+        if (!el || !Array.isArray(el.recipe) || el.recipe.length < 2) return false;
+        const [a, b] = el.recipe;
+        if (String(a) === String(b)) return hasIngredientStock(a, 2);
+        return hasIngredientStock(a, 1) && hasIngredientStock(b, 1);
+      }
+
+      function findCraftingGuidance(targetElementId, visited = new Set()) {
+        const eid = String(targetElementId || "").trim();
+        if (!eid || visited.has(eid) || !host.game.elementsById) return null;
+        visited.add(eid);
+        const el = host.game.elementsById.get(eid);
+        if (!el) return null;
+
+        const recipe = Array.isArray(el.recipe) ? el.recipe : [];
+        if (recipe.length < 2) {
+          return {
+            readyToCraft: false,
+            missingBaseEl: el,
+            biomes: getElementBiomes(el),
+          };
+        }
+
+        if (canCraftDirect(el)) {
+          return {
+            readyToCraft: true,
+            craftEl: el,
+          };
+        }
+
+        const [a, b] = recipe;
+        const same = String(a) === String(b);
+        const missingIngs = [];
+        if (same) {
+          if (!hasIngredientStock(a, 2)) missingIngs.push(a);
+        } else {
+          if (!hasIngredientStock(a, 1)) missingIngs.push(a);
+          if (!hasIngredientStock(b, 1)) missingIngs.push(b);
+        }
+
+        let firstMissingBase = null;
+        for (const ing of missingIngs) {
+          let key = String(ing || "").trim();
+          if (!key) continue;
+          if (key.startsWith("#")) {
+            const tag = key.slice(1).toLowerCase();
+            const matchId = coreElementIds.find((cid) => {
+              const cand = host.game.elementsById.get(cid);
+              return cand && Array.isArray(cand.tags) && cand.tags.some((t) => String(t || "").toLowerCase() === tag);
+            });
+            if (!matchId) continue;
+            key = matchId;
+          }
+          const sub = findCraftingGuidance(key, new Set(visited));
+          if (!sub) continue;
+          if (sub.readyToCraft) return sub;
+          if (!firstMissingBase && sub.missingBaseEl) firstMissingBase = sub;
+        }
+        return firstMissingBase;
+      }
+
+      function formatBiomeHeader(biomes, helpers) {
+        const firstBid = Array.isArray(biomes) && biomes.length > 0 ? biomes[0] : "";
+        const meta = firstBid && helpers && typeof helpers.getBiomeMeta === "function"
+          ? helpers.getBiomeMeta(firstBid)
+          : null;
+        return {
+          icon: String(meta?.icon || "🌌"),
+          name: String(meta?.name || firstBid || "Biome"),
+        };
+      }
+
+      function registerSideQuestCompassResolvers() {
+        const questsSvc = host.services && typeof host.services.get === "function"
+          ? host.services.get("quests")
+          : null;
+        if (!questsSvc || typeof questsSvc.registerTargetResolver !== "function") return [];
+
+        const registeredIds = [];
+        const reg = (qid, fn) => {
+          if (questsSvc.registerTargetResolver(qid, fn)) registeredIds.push(qid);
+        };
+
+        // 1. Secondaire — Habiller la Map (🗺️)
+        reg("q_habillage_map", (entry, helpers) => {
+          if (!entry || entry.stage !== 10) return null;
+          const candidates = ["tapis_biolum", "dalle_epave", "verre_thermique"];
+          for (const cid of candidates) {
+            const hasDisc = Boolean(host.game.discovered && host.game.discovered.has(cid));
+            const qty = Number(host.game.getQty(cid) || 0);
+            if (hasDisc || qty > 0) {
+              const el = host.game.elementsById ? host.game.elementsById.get(cid) : null;
+              const ico = el ? (el.icon || "🗺️") : "🗺️";
+              const name = el ? (el.name || cid) : cid;
+              return helpers.buildShipTarget({
+                emoji: "🗺️",
+                title: `Vaisseau → Habiller (${ico})`,
+                shortLabel: `🛸 Craft ${ico}→🗺️`,
+                summaryText: `🛸 Vaisseau → Ouvrir ${ico} ${name} dans Craft → « 🗺️ Habiller la Map »`,
+              });
+            }
+          }
+          for (const cid of ["tapis_biolum", "dalle_epave"]) {
+            const g = findCraftingGuidance(cid);
+            if (g && g.readyToCraft && g.craftEl) {
+              const c = g.craftEl;
+              return helpers.buildShipTarget({
+                emoji: c.icon || "🗺️",
+                title: `Vaisseau → Craft ${c.icon || ""} ${c.name || cid}`,
+                shortLabel: `🛸 Craft ${c.icon || "🗺️"}`,
+                summaryText: `🛸 Vaisseau → Assembler ${c.icon || ""} ${c.name || cid} puis « 🗺️ Habiller la Map »`,
+              });
+            }
+            if (g && g.missingBaseEl && g.biomes && g.biomes.length > 0) {
+              const m = g.missingBaseEl;
+              const bh = formatBiomeHeader(g.biomes, helpers);
+              return helpers.buildBiomeTarget(g.biomes, {
+                shortLabel: `🛸 → ${bh.icon} (${m.icon || "🔹"})`,
+                summaryText: `🛸 Via Vaisseau → ${bh.icon} ${bh.name} (récolter ${m.icon || ""} ${m.name || m.id})`,
+                inBiomeSummaryText: `📍 Récoltez ${m.icon || ""} ${m.name || m.id} ici puis 🛸 Vaisseau (🗺️ Habiller)`,
+              });
+            }
+          }
+          return helpers.buildShipTarget({
+            emoji: "🗺️",
+            title: "Vaisseau → Habiller la Map",
+            shortLabel: "🛸 Craft 🗺️",
+            summaryText: "🛸 Vaisseau → Ouvrir Craft et cliquer « 🗺️ Habiller la Map »",
+          });
+        });
+
+        // 2. Secondaire — Voie Cheat (Raccourci de Faille) (🧿)
+        reg("q_voie_cheat", (entry, helpers) => {
+          if (!entry) return null;
+          const reqCount = 12;
+          if (entry.stage === 10) {
+            const unlocked = Boolean(host.progress && host.progress.getFlag("orientations_cheat_debloquees", false));
+            if (unlocked) {
+              return helpers.buildShipTarget({
+                emoji: "🧭",
+                title: "Activer Orientations de Faille",
+                shortLabel: "🛸 🧭 Faille",
+                summaryText: "🛸 Vaisseau (ou Boussole) → Activer les Orientations de Faille 🧿",
+              });
+            }
+            const statCount = Number((host.progress && host.progress.getStat("boussole_faille_count")) || 0);
+            const qtyCount = Number(host.game.getQty("boussole_faille") || 0);
+            const count = Math.max(statCount, qtyCount);
+            if (count >= reqCount) {
+              return helpers.buildShipTarget({
+                emoji: "🧿",
+                title: "Vaisseau → Débloquer Faille",
+                shortLabel: "🛸 Ouvrir 🧿",
+                summaryText: "🛸 Vaisseau → Ouvrir 🧿 Boussole de Faille dans Craft pour débloquer l'accès",
+              });
+            }
+            const g = findCraftingGuidance("boussole_faille");
+            if (g && g.readyToCraft) {
+              return helpers.buildShipTarget({
+                emoji: "🧿",
+                title: `Vaisseau → Craft 🧿 (${count}/${reqCount})`,
+                shortLabel: `🛸 🧿 ${count}/${reqCount}`,
+                summaryText: `🛸 Vaisseau → Assembler 🧿 Boussole de Faille (${count}/${reqCount})`,
+              });
+            }
+            if (g && g.missingBaseEl && g.biomes && g.biomes.length > 0) {
+              const m = g.missingBaseEl;
+              const bh = formatBiomeHeader(g.biomes, helpers);
+              return helpers.buildBiomeTarget(g.biomes, {
+                shortLabel: `🛸 → ${bh.icon} (${m.icon || "🔹"})`,
+                summaryText: `🛸 Via Vaisseau → ${bh.icon} ${bh.name} (manque ${m.icon || ""} ${m.name || m.id} • 🧿 ${count}/${reqCount})`,
+                inBiomeSummaryText: `📍 Récoltez ${m.icon || ""} ${m.name || m.id} ici (🧿 ${count}/${reqCount})`,
+              });
+            }
+            return helpers.buildShipTarget({
+              emoji: "🧿",
+              title: `Vaisseau → Craft 🧿 (${count}/${reqCount})`,
+              shortLabel: `🛸 🧿 ${count}/${reqCount}`,
+              summaryText: `🛸 Vaisseau → Assembler 🧿 Boussole de Faille (${count}/${reqCount})`,
+            });
+          }
+          if (entry.stage === 20) {
+            const vOk = Boolean(host.progress && host.progress.getFlag("cheat_volcan_recupere", false));
+            const gOk = Boolean(host.progress && host.progress.getFlag("cheat_glace_recuperee", false));
+            if (vOk && gOk) {
+              return helpers.buildShipTarget({
+                emoji: "🌟",
+                title: "Vaisseau → Cœur Stellaire",
+                shortLabel: "🛸 Craft 🌟",
+                summaryText: "🛸 Vaisseau → Assembler 🌟 Cœur Stellaire avec les 2 anomalies",
+              });
+            }
+          }
+          return null;
+        });
+
+        // 2b. Secondaire — Voie du Craft (Victoire Moyenne 1) (🔧)
+        reg("q_voie_craft", (entry, helpers) => {
+          if (!entry || entry.stage !== 10 || !host.game.elementsById) return null;
+          const mQty = Number(host.game.getQty("matrice_harmonique") || 0);
+          const aQty = Number(host.game.getQty("astrolabe_astral") || 0);
+          if (mQty > 0 && aQty > 0) {
+            return helpers.buildShipTarget({
+              emoji: "🌟",
+              title: "Vaisseau → Craft 🌟 Cœur Stellaire",
+              shortLabel: "🛸 Craft 🌟",
+              summaryText: "🛸 Vaisseau → Assembler 🌀 Matrice + ☄️ Astrolabe = 🌟 Cœur Stellaire",
+            });
+          }
+          const targets = mQty <= 0 ? ["matrice_harmonique", "astrolabe_astral"] : ["astrolabe_astral", "matrice_harmonique"];
+          for (const cid of targets) {
+            if (Number(host.game.getQty(cid) || 0) > 0) continue;
+            const g = findCraftingGuidance(cid);
+            if (g && g.readyToCraft && g.craftEl) {
+              const c = g.craftEl;
+              return helpers.buildShipTarget({
+                emoji: c.icon || "🔧",
+                title: `Vaisseau → Craft ${c.icon || ""} ${c.name || c.id}`,
+                shortLabel: `🛸 Craft ${c.icon || "🔧"}`,
+                summaryText: `🛸 Vaisseau → Assembler ${c.icon || ""} ${c.name || c.id} pour 🌟 Cœur Stellaire`,
+              });
+            }
+            if (g && g.missingBaseEl && g.biomes && g.biomes.length > 0) {
+              const m = g.missingBaseEl;
+              const bh = formatBiomeHeader(g.biomes, helpers);
+              return helpers.buildBiomeTarget(g.biomes, {
+                shortLabel: `🛸 → ${bh.icon} (${m.icon || "🔹"})`,
+                summaryText: `🛸 Via Vaisseau → ${bh.icon} ${bh.name} (récolter ${m.icon || ""} ${m.name || m.id})`,
+                inBiomeSummaryText: `📍 Récoltez ${m.icon || ""} ${m.name || m.id} ici pour 🌟 Cœur Stellaire`,
+              });
+            }
+          }
+          return helpers.buildShipTarget({
+            emoji: "🔧",
+            title: "Vaisseau → Voie du Craft",
+            shortLabel: "🛸 Craft 🔧",
+            summaryText: "🛸 Vaisseau → Forger 🌀 Matrice, ☄️ Astrolabe & 🌟 Cœur Stellaire",
+          });
+        });
+
+        // 3. Secondaire — Télescope des Anciens (×8 aléatoire) (🔭)
+        reg("q_dino_vrac", (entry, helpers) => {
+          if (!entry || entry.stage !== 10) return null;
+          const rp = getRandomProgress();
+          if (rp.limitReached) {
+            return helpers.buildShipTarget({
+              emoji: "🔭",
+              title: "Vaisseau → Atelier Télescope",
+              shortLabel: "🛸 Atelier 🔭",
+              summaryText: `🛸 Vaisseau → Ouvrir ${rp.workshopLabel} dans Craft (Construire le Télescope)`,
+            });
+          }
+          const g = findCraftingGuidance(rp.elementId);
+          if (g && g.readyToCraft && g.craftEl) {
+            const c = g.craftEl;
+            return helpers.buildShipTarget({
+              emoji: c.icon || "🔭",
+              title: `Vaisseau → Craft ${c.icon || ""} (${rp.current}/${rp.target})`,
+              shortLabel: `🛸 ${c.icon || "🔭"} ${rp.current}/${rp.target}`,
+              summaryText: `🛸 Vaisseau → Assembler ${c.icon || ""} ${c.name || c.id} (${rp.label} ${rp.current}/${rp.target})`,
+            });
+          }
+          if (g && g.missingBaseEl && g.biomes && g.biomes.length > 0) {
+            const m = g.missingBaseEl;
+            const bh = formatBiomeHeader(g.biomes, helpers);
+            return helpers.buildBiomeTarget(g.biomes, {
+              shortLabel: `🛸 → ${bh.icon} (${m.icon || "🔹"})`,
+              summaryText: `🛸 Via Vaisseau → ${bh.icon} ${bh.name} (manque ${m.icon || ""} ${m.name || m.id} • ${rp.label} ${rp.current}/${rp.target})`,
+              inBiomeSummaryText: `📍 Récoltez ${m.icon || ""} ${m.name || m.id} ici (${rp.label} ${rp.current}/${rp.target})`,
+            });
+          }
+          return helpers.buildShipTarget({
+            emoji: "🔭",
+            title: `Vaisseau → ${rp.label} (${rp.current}/${rp.target})`,
+            shortLabel: `🛸 🔭 ${rp.current}/${rp.target}`,
+            summaryText: `🛸 Vaisseau → Réunir ${rp.label} (${rp.current}/${rp.target})`,
+          });
+        });
+
+        // 4. Secondaire — Table des Crafts Complète (🏆)
+        reg("q_table_complete", (entry, helpers) => {
+          if (!entry || entry.stage !== 10 || !host.game.elementsById) return null;
+          const tp = getTableProgress();
+          const missingEls = [];
+          for (const eid of coreElementIds) {
+            if (host.game.discovered && host.game.discovered.has(eid)) continue;
+            const el = host.game.elementsById.get(eid);
+            if (el) missingEls.push(el);
+          }
+          if (missingEls.length === 0) return null;
+          missingEls.sort((a, b) => Number(a.level || 1) - Number(b.level || 1));
+
+          // Priorité 1 : ressource de base (Niv. 1) jamais découverte
+          const missingBase = missingEls.find((el) => Number(el.level || 1) <= 1 || !Array.isArray(el.recipe) || el.recipe.length < 2);
+          if (missingBase) {
+            const biomes = getElementBiomes(missingBase);
+            if (biomes.length > 0) {
+              const bh = formatBiomeHeader(biomes, helpers);
+              return helpers.buildBiomeTarget(biomes, {
+                shortLabel: `🛸 → ${bh.icon} (${missingBase.icon || "🔹"})`,
+                summaryText: `🛸 Via Vaisseau → ${bh.icon} ${bh.name} (manque ${missingBase.icon || ""} ${missingBase.name || missingBase.id} • ${tp.discovered}/${tp.total})`,
+                inBiomeSummaryText: `📍 Récoltez ${missingBase.icon || ""} ${missingBase.name || missingBase.id} ici (${tp.discovered}/${tp.total})`,
+              });
+            }
+          }
+
+          // Priorité 2 : un élément manquant directement assemblable maintenant au Vaisseau
+          const readyDirect = missingEls.find((el) => canCraftDirect(el));
+          if (readyDirect) {
+            return helpers.buildShipTarget({
+              emoji: readyDirect.icon || "🏆",
+              title: `Vaisseau → Craft ${readyDirect.icon || ""} (${tp.discovered}/${tp.total})`,
+              shortLabel: `🛸 Craft ${readyDirect.icon || "🏆"}`,
+              summaryText: `🛸 Vaisseau → Assembler ${readyDirect.icon || ""} ${readyDirect.name || readyDirect.id} (${tp.discovered}/${tp.total})`,
+            });
+          }
+
+          // Priorité 3 : remonter la recette du premier élément manquant
+          const nextEl = missingEls[0];
+          const g = findCraftingGuidance(nextEl.id);
+          if (g && g.readyToCraft && g.craftEl) {
+            const c = g.craftEl;
+            return helpers.buildShipTarget({
+              emoji: c.icon || "🏆",
+              title: `Vaisseau → Craft ${c.icon || ""} (${tp.discovered}/${tp.total})`,
+              shortLabel: `🛸 Craft ${c.icon || "🏆"}`,
+              summaryText: `🛸 Vaisseau → Assembler ${c.icon || ""} ${c.name || c.id} pour ${nextEl.icon || ""} ${nextEl.name || nextEl.id} (${tp.discovered}/${tp.total})`,
+            });
+          }
+          if (g && g.missingBaseEl && g.biomes && g.biomes.length > 0) {
+            const m = g.missingBaseEl;
+            const bh = formatBiomeHeader(g.biomes, helpers);
+            return helpers.buildBiomeTarget(g.biomes, {
+              shortLabel: `🛸 → ${bh.icon} (${m.icon || "🔹"})`,
+              summaryText: `🛸 Via Vaisseau → ${bh.icon} ${bh.name} (manque ${m.icon || ""} ${m.name || m.id} pour ${nextEl.icon || ""} ${nextEl.name || nextEl.id} • ${tp.discovered}/${tp.total})`,
+              inBiomeSummaryText: `📍 Récoltez ${m.icon || ""} ${m.name || m.id} ici pour ${nextEl.icon || ""} ${nextEl.name || nextEl.id} (${tp.discovered}/${tp.total})`,
+            });
+          }
+
+          return helpers.buildShipTarget({
+            emoji: "🏆",
+            title: `Vaisseau → Craft (${tp.discovered}/${tp.total})`,
+            shortLabel: `🛸 🏆 ${tp.discovered}/${tp.total}`,
+            summaryText: `🛸 Vaisseau → Poursuivre la Table des Crafts (${tp.discovered}/${tp.total})`,
+          });
+        });
+
+        return registeredIds;
+      }
+
+      const registeredResolverIds = registerSideQuestCompassResolvers();
+
+      const pollId = window.setInterval(pollSpecialBiomes, 500);
+      host.registerCleanup(() => {
+        window.clearInterval(pollId);
+        const questsSvc = host.services && typeof host.services.get === "function"
+          ? host.services.get("quests")
+          : null;
+        if (questsSvc && typeof questsSvc.unregisterTargetResolver === "function") {
+          for (const qid of registeredResolverIds) {
+            questsSvc.unregisterTargetResolver(qid);
+          }
+        }
+      });
+
+      host.services.provide("campagne_totale_une", {
+        getSummary: () => ({
+          dinoRandom: getRandomProgress(),
+          table: getTableProgress(),
+          endingShownTier: state.endingShownTier,
+          victoriesUnlocked: Object.assign({}, state.victoriesUnlocked),
+        }),
+        getVictoryStatuses,
+        replayEndingCinematic,
+        triggerEnding,
+        openStatusModal,
+        openDinoTelescopeWorkshopModal,
+        buildDinoSideTelescope,
+      });
+    },
+    onDeactivate() {},
+  };
+})();
+</script>
+</body>
+</html>

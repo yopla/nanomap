@@ -8,6 +8,21 @@
   const fireflies = [];
   let mistSprite = null;
   let latestEnv = null;
+  const progressState = {
+    tentaclesKilled: 0,
+    blobsBumped: 0,
+    vinesFound: 0,
+  };
+
+  M._onBlobBump = () => {
+    progressState.blobsBumped += 1;
+  };
+  M._onVineFound = (vine) => {
+    if (vine && !vine._discoveredByAlien) {
+      vine._discoveredByAlien = true;
+      progressState.vinesFound += 1;
+    }
+  };
 
   function ensureAtmosphere() {
     if (!mistSprite && typeof document !== "undefined") {
@@ -52,6 +67,9 @@
 
   function reset() {
     chunkStates.clear();
+    progressState.tentaclesKilled = 0;
+    progressState.blobsBumped = 0;
+    progressState.vinesFound = 0;
     if (M.puddles && typeof M.puddles.reset === "function") M.puddles.reset();
     if (M.melon && typeof M.melon.reset === "function") M.melon.reset();
     if (M.puyos && typeof M.puyos.reset === "function") M.puyos.reset();
@@ -214,6 +232,22 @@
     M.puyos.updatePuyos(dt, timeSec, env, chunkStates);
     M.vines.updateVines(dt, timeSec, env, chunkStates, params);
 
+    // Contact direct de l'alien avec un Puyo gélatineux (compte aussi comme "cogner un blob")
+    const alien = env && env.alien;
+    if (alien) {
+      for (const st of chunkStates.values()) {
+        if (!Array.isArray(st.puyos)) continue;
+        for (const p of st.puyos) {
+          if (p._bumpCd > 0) p._bumpCd = Math.max(0, p._bumpCd - dt);
+          const dist = Math.hypot(alien.x - p.x, alien.y - p.y);
+          if (dist < (p.r || 16) + 22 && !(p._bumpCd > 0)) {
+            p._bumpCd = 0.5;
+            progressState.blobsBumped += 1;
+          }
+        }
+      }
+    }
+
     const wind = params.maraisWindStrength;
     for (const m of mistBands) {
       m.x += dt * m.spd * (0.45 + wind * 0.55);
@@ -298,6 +332,13 @@
 
   function notifyCreatureDamaged(env, kind, actorId, x, y, dmg, kx, ky, killed, remote = false) {
     const e = env || latestEnv;
+    if (!remote) {
+      if (kind === "tentacle" && killed) {
+        progressState.tentaclesKilled += 1;
+      } else if (kind === "puyo") {
+        progressState.blobsBumped += 1;
+      }
+    }
     if (e && typeof e.emitActorDamaged === "function") {
       e.emitActorDamaged({ kind, actorId, x, y, dmg, kx: kx || 0, ky: ky || 0, killed: Boolean(killed), remote: Boolean(remote) });
     }
@@ -475,6 +516,11 @@
     hideLoading: () => { if (M.loading) M.loading.hide(); },
     waitLoadingFrame: () => (M.loading ? M.loading.waitFrame() : Promise.resolve()),
     getChunkStates: () => chunkStates,
+    _getState: () => ({
+      tentaclesKilled: progressState.tentaclesKilled,
+      blobsBumped: progressState.blobsBumped,
+      vinesFound: progressState.vinesFound,
+    }),
   };
 
   window.AssemblageBiomeGenerators = window.AssemblageBiomeGenerators || {};

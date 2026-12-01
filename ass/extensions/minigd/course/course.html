@@ -447,8 +447,8 @@
   "ownExit": false,
   "accentColor": "#38d6ff",
   "controls": "Flèches / ZQSD ou commandes tactiles : piloter • Espace : déraper • Shift / E / Bouton Boost : turbo ⚡ • ⚙️ : véhicule, contrôles, circuit",
-  "description": "Course 2D vue de dessus avec physique de drift, turbo rechargeable, 7 véhicules configurables, 9 modes de pilotage tactiles (joystick, volant, D-pad, split-touch, suivi du doigt, slider, N-directions, élastique) et éditeur de circuit.",
-  "goal": "Boucler 3 tours du circuit en moins de 75 secondes en maîtrisant les dérapages et le boost turbo pour maximiser votre score.",
+  "description": "Course 2D avec drift et turbo.",
+  "goal": "🏁 3 tours • ⚡ Turbo",
   "fields": [
     { "key": "targetLaps", "label": "Tours à boucler", "type": "number", "default": 3, "min": 1, "max": 20, "step": 1, "group": "Course" },
     { "key": "durationSec", "label": "Temps limite (s)", "type": "number", "default": 75, "min": 20, "max": 300, "step": 5, "group": "Course" },
@@ -522,13 +522,13 @@
     { "key": "boostCooldownSec", "label": "Recharge du turbo (s)", "type": "number", "default": 3.5, "min": 0.5, "max": 10.0, "step": 0.5, "group": "Turbo" }
   ],
   "texts": [
-    { "key": "boostReadyLabel", "label": "Bouton Boost prêt", "type": "text", "default": "⚡ BOOST TURBO" },
-    { "key": "boostActiveLabel", "label": "Bouton Boost actif", "type": "text", "default": "🔥 BOOST ACTIF !" },
+    { "key": "boostReadyLabel", "label": "Bouton Boost prêt", "type": "text", "default": "⚡ TURBO" },
+    { "key": "boostActiveLabel", "label": "Bouton Boost actif", "type": "text", "default": "🔥 TURBO !" },
     { "key": "driftBadgeText", "label": "Badge DRIFT (minimap)", "type": "text", "default": "DRIFT" },
     { "key": "turboBadgeText", "label": "Badge TURBO (minimap)", "type": "text", "default": "TURBO" },
-    { "key": "victoryTitle", "label": "Titre de victoire", "type": "text", "default": "COURSE REMPORTÉE !" },
-    { "key": "timeoutTitle", "label": "Titre temps écoulé", "type": "text", "default": "CHRONO ÉCOULÉ" },
-    { "key": "endReturnHint", "label": "Indice de fin de partie", "type": "text", "default": "Cliquez pour revenir au jeu principal" }
+    { "key": "victoryTitle", "label": "Titre de victoire", "type": "text", "default": "VICTOIRE !" },
+    { "key": "timeoutTitle", "label": "Titre temps écoulé", "type": "text", "default": "TEMPS ÉCOULÉ" },
+    { "key": "endReturnHint", "label": "Indice de fin de partie", "type": "text", "default": "Tap → Retour" }
   ]
 }
 </script>
@@ -1029,13 +1029,13 @@ const DEFAULT_EXT_PARAMS = {
   boostCooldownSec: 3.5
 };
 const DEFAULT_TEXTS = {
-  boostReadyLabel: "⚡ BOOST TURBO",
-  boostActiveLabel: "🔥 BOOST ACTIF !",
+  boostReadyLabel: "⚡ TURBO",
+  boostActiveLabel: "🔥 TURBO !",
   driftBadgeText: "DRIFT",
   turboBadgeText: "TURBO",
-  victoryTitle: "COURSE REMPORTÉE !",
-  timeoutTitle: "CHRONO ÉCOULÉ",
-  endReturnHint: "Cliquez pour revenir au jeu principal"
+  victoryTitle: "VICTOIRE !",
+  timeoutTitle: "TEMPS ÉCOULÉ",
+  endReturnHint: "Tap → Retour"
 };
 let activeParams = Object.assign({}, DEFAULT_EXT_PARAMS);
 let activeTexts = Object.assign({}, DEFAULT_TEXTS);

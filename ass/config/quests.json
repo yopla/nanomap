@@ -1,0 +1,47 @@
+{
+	"version": 1,
+	"quests": [
+		{
+			"id": "q_signal_plaines",
+			"title": "Le Signal des Plaines",
+			"icon": "📡",
+			"category": "main",
+			"description": "Un éclaireur a repéré une anomalie près des ancres. Parle-lui pour obtenir les coordonnées.",
+			"autoStart": true,
+			"startFlag": "",
+			"giverActorId": "",
+			"tags": [
+				"campagne",
+				"exploration"
+			],
+			"stages": [
+				{
+					"stage": 10,
+					"text": "Recueillir les informations de l'Éclaireur (flag : eclaireur_rencontre).",
+					"status": "active",
+					"markerAnchorId": "",
+					"setFlag": "",
+					"rewardElementId": "",
+					"rewardCount": 1
+				},
+				{
+					"stage": 100,
+					"text": "Vous avez obtenu les renseignements de l'Éclaireur sur les gisements.",
+					"status": "completed",
+					"markerAnchorId": "",
+					"setFlag": "q_signal_plaines_done",
+					"rewardElementId": "",
+					"rewardCount": 1
+				}
+			],
+			"autoTriggers": [
+				{
+					"onEvent": "flag_set",
+					"key": "eclaireur_rencontre",
+					"fromStage": 10,
+					"setStage": 100
+				}
+			]
+		}
+	]
+}

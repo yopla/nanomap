@@ -34,6 +34,13 @@
       "label": "Texte d'introduction",
       "type": "textarea",
       "default": "Choisissez une gamme de couleurs pour reskinner votre avatar :"
+    },
+    {
+      "key": "showInSettings",
+      "label": "Afficher dans Paramètres",
+      "type": "bool",
+      "default": false,
+      "hint": "Ajoute un bouton Atelier Chroma dans le menu Paramètres."
     }
   ]
 }
@@ -441,6 +448,19 @@
           buttonText,
           accentColor: ext.accentColor || "#ff8ce6",
           onClick: openReskinModal,
+        });
+      }
+
+      if (Boolean(host.ui.getConfig("showInSettings", false)) && typeof host.ui.addSettingButton === "function") {
+        host.ui.addSettingButton({
+          id: "avatar_reskin_open",
+          label: "🎨 Skin de l'Alien (Atelier Chroma)",
+          desc: "Changez la palette de couleurs de votre alien.",
+          buttonText: "🎨 Choisir",
+          onClick: () => {
+            if (host.game && typeof host.game.closeSettingsUI === "function") host.game.closeSettingsUI();
+            openReskinModal();
+          },
         });
       }
     },

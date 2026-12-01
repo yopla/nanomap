@@ -1,0 +1,376 @@
+{
+	"anchors": [
+		{
+			"biomes": [
+				"plaine_astrale"
+			],
+			"description": "Émissaire Polypode — Détient la Radio Spatiale éjectée lors du crash.",
+			"emoji": "🐙",
+			"enabled": true,
+			"id": "ancre_emissaire_polypode",
+			"maxAngle": 65.0,
+			"maxDistance": 70.0,
+			"minAngle": 25.0,
+			"minDistance": 70.0,
+			"minSeparation": 22.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"narration",
+				"quete",
+				"polypode"
+			],
+			"useAngleRange": true,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"caldeira_magma"
+			],
+			"description": "Anomalie de Faille (Volcan) — Clone de la Matrice Harmonique.",
+			"emoji": "🌀",
+			"enabled": true,
+			"id": "ancre_cheat_volcan",
+			"maxAngle": 360.0,
+			"maxDistance": 460.0,
+			"minAngle": 0.0,
+			"minDistance": 380.0,
+			"minSeparation": 28.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"cheat",
+				"anomalie",
+				"volcan"
+			],
+			"useAngleRange": false,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"toundra_glaciaire"
+			],
+			"description": "Anomalie de Faille (Glace) — Clone de l'Astrolabe Astral.",
+			"emoji": "☄️",
+			"enabled": true,
+			"id": "ancre_cheat_glace",
+			"maxAngle": 360.0,
+			"maxDistance": 460.0,
+			"minAngle": 0.0,
+			"minDistance": 380.0,
+			"minSeparation": 28.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"cheat",
+				"anomalie",
+				"givre"
+			],
+			"useAngleRange": false,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"jungle_fongique"
+			],
+			"description": "Campement de Jean-Claude Lee Chan Norris (Allié martial).",
+			"emoji": "🥋",
+			"enabled": true,
+			"id": "ancre_jclcn",
+			"maxAngle": 110.0,
+			"maxDistance": 85.0,
+			"minAngle": 20.0,
+			"minDistance": 55.0,
+			"minSeparation": 24.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"combat",
+				"allie"
+			],
+			"useAngleRange": true,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"desert_ionique"
+			],
+			"description": "Relais Coop P2P WebRTC — Connexion multijoueur dans le Désert Ionique.",
+			"emoji": "📡",
+			"enabled": true,
+			"id": "ancre_p2p",
+			"maxAngle": 290.0,
+			"maxDistance": 85.0,
+			"minAngle": 200.0,
+			"minDistance": 55.0,
+			"minSeparation": 24.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"multijoueur",
+				"p2p"
+			],
+			"useAngleRange": true,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"plaine_astrale",
+				"jurassik_decale"
+			],
+			"description": "Observatoire du Savant Dino — Demande le Télescope Jurassique et confie la commande aléatoire.",
+			"emoji": "🔭",
+			"enabled": true,
+			"id": "ancre_savant_dino",
+			"maxAngle": 185.0,
+			"maxDistance": 38.0,
+			"minAngle": 135.0,
+			"minDistance": 28.0,
+			"minSeparation": 24.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"narration",
+				"dino",
+				"quete"
+			],
+			"useAngleRange": true,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"archipel_corallien"
+			],
+			"description": "Portail MiniGD — Course 2D Top-Down.",
+			"emoji": "🏎️",
+			"enabled": true,
+			"id": "ancre_mg_course",
+			"maxAngle": 55.0,
+			"maxDistance": 135.0,
+			"minAngle": 10.0,
+			"minDistance": 85.0,
+			"minSeparation": 26.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"useAngleRange": true,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"archipel_corallien"
+			],
+			"description": "Portail MiniGD — Curl Smoke.",
+			"emoji": "🌫️",
+			"enabled": true,
+			"id": "ancre_mg_curl",
+			"maxAngle": 120.0,
+			"maxDistance": 185.0,
+			"minAngle": 70.0,
+			"minDistance": 125.0,
+			"minSeparation": 26.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"useAngleRange": true,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"archipel_corallien"
+			],
+			"description": "Portail MiniGD — Combat 1D DimCom.",
+			"emoji": "➖",
+			"enabled": true,
+			"id": "ancre_mg_dimcom",
+			"maxAngle": 185.0,
+			"maxDistance": 215.0,
+			"minAngle": 135.0,
+			"minDistance": 150.0,
+			"minSeparation": 26.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"useAngleRange": true,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"archipel_corallien"
+			],
+			"description": "Portail MiniGD — StratPick 5 Modes.",
+			"emoji": "🤏",
+			"enabled": true,
+			"id": "ancre_mg_stratpick",
+			"maxAngle": 245.0,
+			"maxDistance": 245.0,
+			"minAngle": 195.0,
+			"minDistance": 175.0,
+			"minSeparation": 26.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"useAngleRange": true,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"archipel_corallien"
+			],
+			"description": "Portail MiniGD — Dino Ways to Die.",
+			"emoji": "🦕",
+			"enabled": true,
+			"id": "ancre_mg_dinodumb",
+			"maxAngle": 305.0,
+			"maxDistance": 275.0,
+			"minAngle": 255.0,
+			"minDistance": 195.0,
+			"minSeparation": 26.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"useAngleRange": true,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"jungle_fongique"
+			],
+			"description": "Éclaireur Fongique — Explique qu'il faut taper/battre les mobs pour looter des ressources et recettes en Jungle Fongique et au Désert Ionique.",
+			"emoji": "🍄",
+			"enabled": true,
+			"id": "ancre_guide_champi",
+			"maxAngle": 260.0,
+			"maxDistance": 28.0,
+			"minAngle": 200.0,
+			"minDistance": 18.0,
+			"minSeparation": 20.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"narration",
+				"quete",
+				"champi"
+			],
+			"useAngleRange": true,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"desert_ionique"
+			],
+			"description": "Technicien Ionique — Explique qu'il faut taper/battre les mobs pour looter des ressources et recettes au Désert Ionique et en Jungle Fongique.",
+			"emoji": "⚡",
+			"enabled": true,
+			"id": "ancre_guide_ion",
+			"maxAngle": 100.0,
+			"maxDistance": 28.0,
+			"minAngle": 40.0,
+			"minDistance": 18.0,
+			"minSeparation": 20.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"narration",
+				"quete",
+				"energie"
+			],
+			"useAngleRange": true,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"biomes": [
+				"plaine_astrale"
+			],
+			"description": "Plante de Roche (Feuille de Sprite) — Affleurement rocheux qui pousse à l'approche et se replante dans le sol à l'éloignement.",
+			"emoji": "🪨",
+			"enabled": true,
+			"id": "ancre_plante_roche",
+			"maxAngle": 310.0,
+			"maxDistance": 20.0,
+			"minAngle": 240.0,
+			"minDistance": 20.0,
+			"minSeparation": 14.0,
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"flore",
+				"visuel"
+			],
+			"useAngleRange": true,
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		}
+	],
+	"version": 1
+}

@@ -210,6 +210,9 @@
       maxLife: 0.55,
       col: SKIN_VARIANTS[z.variantIdx].glow,
     });
+    if (typeof M._onBlobBump === "function") {
+      M._onBlobBump(z, "melon_touch");
+    }
     return true;
   }
 
@@ -320,6 +323,9 @@
                 maxLife: 0.52,
                 col: pal.glow,
               });
+              if (typeof M._onBlobBump === "function") {
+                M._onBlobBump(z, "melon_bounce");
+              }
             }
           }
         }

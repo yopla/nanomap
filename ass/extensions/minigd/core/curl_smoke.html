@@ -85,15 +85,15 @@
 <script type="application/json" data-spawn-minigame>
 {
   "id": "curl_smoke",
-  "name": "Fumée Thermique & Curl-Noise 3D (Curl Smoke)",
+  "name": "Braises",
   "family": "core",
   "icon": "🌫️",
   "layout": "framed",
   "ownExit": false,
-  "accentColor": "#38d6ff",
-  "controls": "Déplacer / glisser le curseur pour souffler la fumée et activer le sillage d'aspiration retardé • Clic ou Espace pour régénérer le champ curl-noise • ZQSD déplace le curseur",
-  "description": "Adapté de Smoke.as (Curl-noise 3D sans divergence) : panaches de fumée et braises ascendantes soumis à la double interaction du curseur — souffle radial répulsif immédiat et sillage d'aspiration retardé (vacuumPos).",
-  "goal": "Guider 35 braises dorées dans les 2 cheminées vertes en moins de 65 secondes tout en évitant 12 surchauffes sur les capteurs rouges.",
+  "accentColor": "#f59e0b",
+  "controls": "Glisser • 🌀 Nouveau flux",
+  "description": "Guidez les braises dorées vers le vert.",
+  "goal": "🔥 35 braises • ⚠️ Évitez le rouge",
   "fields": [
     { "key": "targetEmbers", "label": "Braises à capturer", "type": "number", "default": 35, "min": 5, "max": 150, "step": 1, "group": "Objectif" },
     { "key": "durationSec", "label": "Durée (s)", "type": "number", "default": 65, "min": 15, "max": 300, "step": 5, "group": "Objectif" },
@@ -110,13 +110,13 @@
     { "key": "bgColor", "label": "Couleur de fond", "type": "color", "default": "#060914", "group": "Visuel" }
   ],
   "texts": [
-    { "key": "actionLabel", "label": "Bouton d'action externe", "type": "text", "default": "🌀 CURL-NOISE", "hint": "Texte affiché sur le gros bouton d'action sous le cadre." },
-    { "key": "chimneyLabel", "label": "Libellé des cheminées", "type": "text", "default": "CHEMINÉE" },
-    { "key": "sensorLabel", "label": "Libellé des capteurs", "type": "text", "default": "CAPTEUR" },
-    { "key": "victoryTitle", "label": "Titre de victoire", "type": "text", "default": "PANACHE CANALISÉ !" },
-    { "key": "defeatTitle", "label": "Titre défaite capteurs", "type": "text", "default": "CAPTEURS SATURÉS !" },
-    { "key": "timeoutTitle", "label": "Titre temps écoulé", "type": "text", "default": "CHRONO ÉCOULÉ" },
-    { "key": "endReturnHint", "label": "Indice de fin de partie", "type": "text", "default": "Cliquez pour revenir au jeu principal" }
+    { "key": "actionLabel", "label": "Bouton d'action externe", "type": "text", "default": "🌀 SOUFFLE", "hint": "Texte affiché sur le gros bouton d'action sous le cadre." },
+    { "key": "chimneyLabel", "label": "Libellé des cheminées", "type": "text", "default": "🔥" },
+    { "key": "sensorLabel", "label": "Libellé des capteurs", "type": "text", "default": "⚠️" },
+    { "key": "victoryTitle", "label": "Titre de victoire", "type": "text", "default": "VICTOIRE !" },
+    { "key": "defeatTitle", "label": "Titre défaite capteurs", "type": "text", "default": "SURCHAUFFE !" },
+    { "key": "timeoutTitle", "label": "Titre temps écoulé", "type": "text", "default": "TEMPS ÉCOULÉ" },
+    { "key": "endReturnHint", "label": "Indice de fin de partie", "type": "text", "default": "Tap → Retour" }
   ]
 }
 </script>
@@ -154,13 +154,13 @@ const DEFAULT_PARAMS = {
   bgColor: "#060914"
 };
 const DEFAULT_TEXTS = {
-  actionLabel: "🌀 CURL-NOISE",
-  chimneyLabel: "CHEMINÉE",
-  sensorLabel: "CAPTEUR",
-  victoryTitle: "PANACHE CANALISÉ !",
-  defeatTitle: "CAPTEURS SATURÉS !",
-  timeoutTitle: "CHRONO ÉCOULÉ",
-  endReturnHint: "Cliquez pour revenir au jeu principal"
+  actionLabel: "🌀 SOUFFLE",
+  chimneyLabel: "🔥",
+  sensorLabel: "⚠️",
+  victoryTitle: "VICTOIRE !",
+  defeatTitle: "SURCHAUFFE !",
+  timeoutTitle: "TEMPS ÉCOULÉ",
+  endReturnHint: "Tap → Retour"
 };
 let activeParams = Object.assign({}, DEFAULT_PARAMS);
 let activeTexts = Object.assign({}, DEFAULT_TEXTS);
@@ -371,7 +371,7 @@ function resetGame(cfg) {
 }
 
 function updateHud() {
-  const txt = `Braises ${captured}/${targetEmbers} • Alertes ${alerts}/${maxAlerts} • ${Math.ceil(timeLeft)}s`;
+  const txt = `🔥 ${captured}/${targetEmbers} • ⚠️ ${alerts}/${maxAlerts} • ${Math.ceil(timeLeft)}s`;
   const statEl = document.getElementById("stat");
   if (statEl) statEl.textContent = txt;
   if (isEmbedded && window.parent && window.parent !== window) {

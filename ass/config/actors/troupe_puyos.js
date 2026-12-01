@@ -215,7 +215,7 @@
   }
 
   function updateOne(p, dt, timeSec, env) {
-    const alien = actualEnv && actualEnv.alien;
+    const alien = env && env.alien;
     const g = 340;
     const dtFrame = U.clamp(dt * 60, 0.25, 2.2);
 
@@ -498,7 +498,7 @@
   }
 
   function drawPuyos(ctx, timeSec, env, chunkStates) {
-    const alien = actualEnv && actualEnv.alien;
+    const alien = env && env.alien;
     const bounds = U.getViewBounds ? U.getViewBounds(env, 120) : null;
     const chunkSize = (env && env.CHUNK_SIZE) || 512;
     const list = [];
