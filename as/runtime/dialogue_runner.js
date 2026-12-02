@@ -639,6 +639,40 @@
       return null;
     }
 
+    function isEmptyHubTarget(targetId, fromNodeId, seen = new Set()) {
+      const tid = String(targetId || "").trim();
+      if (!tid || !tid.startsWith("hub_") || !activeState) return false;
+      if (seen.has(tid)) return true;
+      const targetNode = activeState.nodesById.get(tid);
+      if (!targetNode) return false;
+      if (Array.isArray(targetNode.onEnterEffects) && targetNode.onEnterEffects.length > 0) return false;
+      seen.add(tid);
+      const startId = activeState.dialogue?.startNodeId || "start";
+      const choices = Array.isArray(targetNode.choices) ? targetNode.choices : [];
+      for (const c of choices) {
+        if (!c || !evalCondition(c.condition)) continue;
+        if (Array.isArray(c.effects) && c.effects.length > 0) return false;
+        const nxt = String(c.nextNodeId || "").trim();
+        if (!nxt) continue;
+        if (nxt === fromNodeId || nxt === startId || activeState.history.includes(nxt)) continue;
+        if (nxt.startsWith("hub_")) {
+          if (!isEmptyHubTarget(nxt, tid, seen)) return false;
+          continue;
+        }
+        return false;
+      }
+      return true;
+    }
+
+    function shouldShowChoice(ch, currentNodeId) {
+      if (!ch || !evalCondition(ch.condition)) return false;
+      if (Array.isArray(ch.effects) && ch.effects.length > 0) return true;
+      const nxt = String(ch.nextNodeId || "").trim();
+      if (!nxt || !nxt.startsWith("hub_")) return true;
+      if (activeState && activeState.history && activeState.history.includes(nxt)) return true;
+      return !isEmptyHubTarget(nxt, currentNodeId);
+    }
+
     function renderNodePage() {
       if (!activeState || !activeState.currentNode) return;
       const dlg = activeState.dialogue;
@@ -674,7 +708,7 @@
       }
 
       const allChoices = Array.isArray(node.choices) ? node.choices : [];
-      const visibleChoices = allChoices.filter((c) => evalCondition(c.condition));
+      const visibleChoices = allChoices.filter((c) => shouldShowChoice(c, node.id));
       if (visibleChoices.length === 0) {
         visibleChoices.push({ label: "Fermer", nextNodeId: "", effects: [] });
       }
