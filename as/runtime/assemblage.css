@@ -2133,6 +2133,90 @@
     margin-top: 2px;
   }
 
+  #quit-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100020;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(5, 8, 18, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  #quit-confirm-overlay.open { display: flex; }
+
+  #quit-confirm-card {
+    width: min(370px, 92vw);
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    background: linear-gradient(155deg, rgba(18, 25, 43, 0.98), rgba(10, 15, 28, 0.99));
+    border: 2px solid rgba(72, 214, 245, 0.78);
+    border-radius: 18px;
+    padding: 22px 20px 18px;
+    text-align: center;
+    color: #e6f4ff;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72), 0 0 32px rgba(72, 214, 245, 0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .quit-confirm-icon {
+    font-size: 34px;
+    line-height: 1;
+    filter: drop-shadow(0 0 10px rgba(72, 214, 245, 0.4));
+  }
+  .quit-confirm-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: #7ee8ff;
+  }
+  .quit-confirm-desc {
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(210, 230, 250, 0.86);
+    margin-bottom: 4px;
+  }
+  .quit-confirm-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    margin-top: 2px;
+  }
+  .quit-confirm-btn {
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid rgba(115, 210, 255, 0.55);
+    color: #f0f9ff;
+    transition: transform 0.12s ease, filter 0.15s ease;
+    touch-action: manipulation;
+  }
+  .quit-confirm-btn:hover { filter: brightness(1.1); }
+  .quit-confirm-btn:active { transform: scale(0.97); }
+  .quit-confirm-btn.primary {
+    background: linear-gradient(135deg, rgba(24, 128, 112, 0.94), rgba(20, 96, 110, 0.96));
+    border-color: rgba(115, 250, 209, 0.85);
+  }
+  .quit-confirm-btn.secondary {
+    background: rgba(24, 52, 82, 0.92);
+    border-color: rgba(115, 210, 255, 0.65);
+  }
+  .quit-confirm-btn.danger {
+    background: rgba(116, 34, 44, 0.92);
+    border-color: rgba(255, 118, 118, 0.78);
+  }
+
   #settings-overlay {
     position: fixed;
     inset: 0;

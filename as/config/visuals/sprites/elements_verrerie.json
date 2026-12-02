@@ -1,0 +1,288 @@
+{
+	"version": 1,
+	"id": "elements_verrerie",
+	"name": "Éléments — La Planète Carillon",
+	"category": "elements",
+	"tags": [
+		"elements",
+		"recettes",
+		"spritesheet",
+		"planete_carillon"
+	],
+	"image": "elements_verrerie.webp",
+	"tintImage": "",
+	"tintStrength": 0.0,
+	"frames": [
+		{
+			"id": "eclat_verre",
+			"x": 0,
+			"y": 0,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "rosee_sonore",
+			"x": 128,
+			"y": 0,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "ressort_cuivre",
+			"x": 256,
+			"y": 0,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "pollen_horloge",
+			"x": 384,
+			"y": 0,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "laine_cumulus",
+			"x": 512,
+			"y": 0,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "souffle_aurore",
+			"x": 640,
+			"y": 0,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "papier_stellaire",
+			"x": 0,
+			"y": 128,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "encre_sable",
+			"x": 128,
+			"y": 128,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "perle_reflet",
+			"x": 256,
+			"y": 128,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "flamme_bocal",
+			"x": 384,
+			"y": 128,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "poussiere_astre",
+			"x": 512,
+			"y": 128,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "boussole_carillon",
+			"x": 640,
+			"y": 128,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "clochette_vent",
+			"x": 0,
+			"y": 256,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "montre_fleurie",
+			"x": 128,
+			"y": 256,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "ballon_etoile",
+			"x": 256,
+			"y": 256,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "grue_papier",
+			"x": 384,
+			"y": 256,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "prisme_lagon",
+			"x": 512,
+			"y": 256,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "lanterne_douce",
+			"x": 640,
+			"y": 256,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "fil_constellation",
+			"x": 0,
+			"y": 384,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "valve_bricolecho",
+			"x": 128,
+			"y": 384,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "accord_rosee",
+			"x": 256,
+			"y": 384,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "accord_aurore",
+			"x": 384,
+			"y": 384,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "accord_miroir",
+			"x": 512,
+			"y": 384,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "phare_poche",
+			"x": 640,
+			"y": 384,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "nacelle_express",
+			"x": 0,
+			"y": 512,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "clef_harmonie",
+			"x": 128,
+			"y": 512,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "astre_chantant",
+			"x": 256,
+			"y": 512,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "partition_etoiles",
+			"x": 384,
+			"y": 512,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "diapason_phare",
+			"x": 512,
+			"y": 512,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		},
+		{
+			"id": "coeur_symphonie",
+			"x": 640,
+			"y": 512,
+			"w": 128,
+			"h": 128,
+			"pivotX": 64,
+			"pivotY": 64
+		}
+	],
+	"clips": {}
+}

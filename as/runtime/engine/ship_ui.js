@@ -870,6 +870,9 @@
       renderWorkbench();
       renderGrid();
       renderDescriptionPanel();
+      if (state.inspectedId && typeof api.syncHistoryGuard === "function") {
+        api.syncHistoryGuard();
+      }
     }
 
     function spawnCraftSparkles(cx, cy, accentColor, count = 8) {
@@ -1159,6 +1162,9 @@
       } else if (isIntegratorMap) {
         imapView.needsAutoFit = true;
         renderIntegratorMapView();
+      }
+      if (!opts || !opts.fromBack) {
+        if (typeof api.syncHistoryGuard === "function") api.syncHistoryGuard();
       }
     }
 
@@ -1778,6 +1784,7 @@
       }
       api.emitHostEvent("ship:entered", { biomeId: state.activeBiomeId });
       api.hotRefreshRemoteData(false, { fromShip: true });
+      if (typeof api.syncHistoryGuard === "function") api.syncHistoryGuard();
     }
 
     function closeShipUI() {
@@ -2114,6 +2121,11 @@
       return true;
     }
 
+    function getShipViewDepth() {
+      if (!state.uiOpen) return 0;
+      return Math.max(1, shipViewStack.length) + (state.shipViewMode === "craft" && state.inspectedId ? 1 : 0);
+    }
+
     function stepBackShipUI() {
       if (!state.uiOpen) return false;
       if (state.shipViewMode === "craft" && closeShipDescPanel()) {
@@ -2224,6 +2236,7 @@
       openShipUI,
       closeShipUI,
       closeShipDescPanel,
+      getShipViewDepth,
       stepBackShipUI,
     };
   };

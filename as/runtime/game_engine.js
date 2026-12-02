@@ -4197,6 +4197,7 @@
     if (typeof enrichDomEmojis === "function") {
       try { enrichDomEmojis(extModalBodyEl, 18); } catch (_e) {}
     }
+    if (typeof app.api.syncHistoryGuard === "function") app.api.syncHistoryGuard();
     return extModalBodyEl;
   }
 
@@ -4222,6 +4223,7 @@
       biomeAudio.setExternalFrameActive(true);
     }
     extFrameOverlayEl.classList.add("open");
+    if (typeof app.api.syncHistoryGuard === "function") app.api.syncHistoryGuard();
     extFrameIframeEl.onload = () => {
       try {
         extFrameIframeEl.contentWindow.postMessage({
@@ -4844,6 +4846,7 @@
     : null;
   if (backNavigation) {
     Object.assign(app.api, {
+      syncHistoryGuard: backNavigation.syncHistoryGuard,
       disableBackGuardForNavigation: backNavigation.disableBackGuardForNavigation,
       ensureHistoryGuard: backNavigation.ensureHistoryGuard,
     });
@@ -4886,6 +4889,7 @@
     applySaveObject,
     showToast,
   });
+  app.api.notifyOpenerState = notifyOpenerState;
   setBootLoadingStatus("Chargement du biome…");
   if (app.state.activeBiomeGeneratorId !== "biome_base") {
     await ensureBiomeGeneratorLoaded("biome_base", false, null);

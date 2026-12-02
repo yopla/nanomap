@@ -1,0 +1,81 @@
+{
+	"version": 1,
+	"id": "biomes_verrerie",
+	"name": "Biomes — La Planète Carillon",
+	"category": "biomes",
+	"tags": [
+		"biomes",
+		"icons",
+		"spritesheet",
+		"planete_carillon"
+	],
+	"image": "biomes_verrerie.webp",
+	"tintImage": "",
+	"tintStrength": 0.0,
+	"frames": [
+		{
+			"id": "prairie_verre",
+			"x": 0,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "jardin_pendules",
+			"x": 160,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "mer_nuages",
+			"x": 320,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "dunes_origami",
+			"x": 480,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "lagon_miroir",
+			"x": 0,
+			"y": 160,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "abysse_lanternes",
+			"x": 160,
+			"y": 160,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "observatoire_doux",
+			"x": 320,
+			"y": 160,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		}
+	],
+	"clips": {}
+}

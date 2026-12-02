@@ -57,6 +57,13 @@
 			"name": "Pacte Puyos & Dinos — Alchimie de Réalité (42 éléments)"
 		},
 		{
+			"count": 30,
+			"description": "Table harmonique dédiée au scénario « La Planète Carillon » : 11 ressources des 7 biomes, 9 éléments Niv. 2 (dont la Valve de Bricol'Écho), 5 éléments Niv. 3 (dont la Nacelle Express), 3 reliques Niv. 4 et 2 cœurs finaux Niv. 5.",
+			"filename": "planete_carillon.json",
+			"id": "planete_carillon",
+			"name": "La Planète Carillon — Table Harmonique (30 éléments)"
+		},
+		{
 			"count": 100,
 			"description": "",
 			"filename": "table_n1_3.json",

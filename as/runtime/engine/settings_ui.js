@@ -165,6 +165,7 @@
       resetSettingsRestartConfirm();
       pendingScenarioTarget = targetScenario;
       settingsScenarioConfirmEl.classList.add("open");
+      if (typeof api.syncHistoryGuard === "function") api.syncHistoryGuard();
       try { settingsScenarioConfirmEl.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (_) {}
     }
 
@@ -284,6 +285,7 @@
       syncAudioMuteButtons();
       const haOpen = getHostAudio();
       if (haOpen && typeof haOpen.playSfx === "function") haOpen.playSfx("ui_open");
+      if (typeof api.syncHistoryGuard === "function") api.syncHistoryGuard();
     }
 
     function filterScenarioCinematics(list) {
@@ -781,6 +783,7 @@
         resetSettingsScenarioConfirm();
         if (settingsRestartConfirmEl) settingsRestartConfirmEl.classList.add("open");
         settingsRestartBtnEl.style.display = "none";
+        if (typeof api.syncHistoryGuard === "function") api.syncHistoryGuard();
         if (settingsRestartConfirmEl) {
           try { settingsRestartConfirmEl.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (_) {}
         }
