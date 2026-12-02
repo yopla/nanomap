@@ -217,9 +217,11 @@
       }
 
       const p25dSvc = host.services.get("parallax25d");
+      const depth2dSvc = host.services.get("depth2d") || (window.AssemblageRuntime && window.AssemblageRuntime.depth2d);
+      const sourceKey = `${host.instanceId || FILENAME}:${anchorId}:${sheetId}`;
+
       // Enregistrement pour le tri en profondeur Y en mode 2.5D
       if (projectionMode === "billboard") {
-        const sourceKey = `${host.instanceId || FILENAME}:${anchorId}:${sheetId}`;
         const billboardCollector = (pushBillboard) => {
           if (!window.AssemblageVisuals) return;
           const anchor = host.game.getAnchor(anchorId);
@@ -243,6 +245,32 @@
           }
         });
       }
+
+      // Enregistrement pour le tri en profondeur Y en mode 2D (cohérent avec les petites plantes, l'alien et le vaisseau)
+      let depth2dRegistered = false;
+      const depth2dCollector = (push2D) => {
+        if (!window.AssemblageVisuals) return;
+        const anchor = host.game.getAnchor(anchorId);
+        if (!anchor) return;
+        push2D(anchor.y, (ctx, timeSec) => {
+          drawPlant(ctx, anchor.x, anchor.y, baseScale, timeSec);
+        }, anchor.x);
+      };
+      if (depth2dSvc && typeof depth2dSvc.registerSource === "function") {
+        depth2dSvc.registerSource(sourceKey, depth2dCollector);
+        depth2dRegistered = true;
+      } else if (typeof window !== "undefined") {
+        window.Assemblage2DDepthSources = window.Assemblage2DDepthSources || new Map();
+        window.Assemblage2DDepthSources.set(sourceKey, depth2dCollector);
+        depth2dRegistered = true;
+      }
+      host.registerCleanup(() => {
+        if (depth2dSvc && typeof depth2dSvc.unregisterSource === "function") {
+          depth2dSvc.unregisterSource(sourceKey);
+        } else if (window.Assemblage2DDepthSources) {
+          window.Assemblage2DDepthSources.delete(sourceKey);
+        }
+      });
 
       host.hooks.after("update", (_, dt) => {
         const safeDt = clamp(dt || 0.016, 0, 0.05);
@@ -287,7 +315,9 @@
       });
 
       host.hooks.after("drawWorldAfter", (_, timeSec) => {
-        if (projectionMode === "billboard" && ((p25dSvc && p25dSvc.isActive()) || window.Assemblage25DActive)) return;
+        const is25d = Boolean((p25dSvc && p25dSvc.isActive()) || window.Assemblage25DActive);
+        if (is25d && projectionMode === "billboard") return;
+        if (!is25d && depth2dRegistered) return;
         const ctx = host.game.ctx;
         if (!ctx || !window.AssemblageVisuals) return;
         const anchor = host.game.getAnchor(anchorId);

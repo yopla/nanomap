@@ -1,4 +1,4 @@
-// Orchestrateur du biome AstroPark Tycoon (config/biomes/astropark/biome_astropark.html)
+// Orchestrateur du biome AstroPark (config/biomes/astropark/biome_astropark.html)
 (function () {
   const GENERATOR_ID = "astropark/biome_astropark";
   const A = window.AstroParkBiome;
@@ -295,10 +295,10 @@
       A.tech.playSound("unlock");
       const names = newlyUnlocked.map((s) => `${s.icon} ${s.name}`).join(", ");
       state.unlockBanner = {
-        text: `🎉 Nouvelle(s) structure(s) débloquée(s) : ${names} !`,
+        text: `🔓 Débloqué : ${names}`,
         timer: 5.5,
       };
-      notify(`🎉 Débloqué dans l'arbre tech : ${names}`, "unlock");
+      notify(`🔓 ${names}`, "unlock");
     } else {
       notify(`🏗️ ${def.icon} ${def.name} construit !`, "info");
     }
@@ -451,6 +451,11 @@
     if (!techLoaded) {
       techLoaded = true;
       const assetBase = env && typeof env.getAssetBase === "function" ? env.getAssetBase() : "";
+      if (A.map && typeof A.map.ensureSprites === "function") {
+        A.map.ensureSprites(assetBase).then((ok) => {
+          if (ok && ui && state.modalOpen) ui.renderModal(state, latestEnv ? latestEnv.timeSec : 0);
+        });
+      }
       A.tech.loadTechTable(assetBase).then(() => {
         hydrateState(seed);
         A.tech.recomputeUnlocks(state.tech, false);
@@ -466,12 +471,6 @@
     const tr = ensureLootTracker(env);
     if (tr) tr.touch();
     if (state.modalOpen || state.minimapOpen) return true;
-
-    const alien = env && env.alien;
-    if (alien && Math.hypot(wx - alien.x, wy - alien.y) <= 52) {
-      openModal("build");
-      return true;
-    }
 
     for (let i = state.placements.length - 1; i >= 0; i--) {
       const p = state.placements[i];
@@ -654,35 +653,6 @@
       ctx.fillText(pop.text, pop.x, pop.y);
       ctx.restore();
     }
-
-    // Indicateur autour de l'alien pour inviter à cliquer dessus
-    const alien = env && env.alien;
-    if (alien && !state.modalOpen && !state.minimapOpen) {
-      ctx.save();
-      const pulse = 0.55 + 0.35 * Math.sin(timeSec * 3.5);
-      ctx.strokeStyle = `rgba(255, 183, 3, ${pulse.toFixed(2)})`;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 5]);
-      ctx.beginPath();
-      ctx.arc(alien.x, alien.y, 34, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      if (state.placements.length < 2) {
-        ctx.fillStyle = "rgba(12, 20, 34, 0.88)";
-        ctx.strokeStyle = "#ffb703";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(alien.x - 95, alien.y - 62, 190, 24, 10);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#fde68a";
-        ctx.font = "800 11.5px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("🏗️ Touche l'alien pour construire", alien.x, alien.y - 50);
-      }
-      ctx.restore();
-    }
   }
 
   function drawOverlay(ctx, viewW, _viewH, _timeSec, _env) {
@@ -758,9 +728,9 @@
 
   const generatorObj = {
     id: GENERATOR_ID,
-    name: "AstroPark Tycoon (Parc & Arbre Tech)",
-    description: "Jeu de gestion dérivé de Theme Park / Theme Hospital / SimCity / Settlers avec 20 structures, arbre technologique par table d'éléments-recettes, mini-map de pose et tous les acteurs comme visiteurs.",
-    handlesAlienTap: () => true,
+    name: "AstroPark (Parc & Arbre Tech)",
+    description: "Une clairière stellaire où les voyageurs de toute la galaxie viennent rire, rêver et s'émerveiller sous les grandes roues dorées et les lanternes cosmiques.",
+    handlesAlienTap: () => false,
     isSpaceshipHidden: () => false,
     getCompassTarget,
     sampleElev: (wx, wy) => A.map.sampleElev(wx, wy, state),

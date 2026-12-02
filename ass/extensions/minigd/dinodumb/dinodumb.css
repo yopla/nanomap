@@ -13,7 +13,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #231942;
+  background: #1c1211;
   color: #fff8f0;
   font-family: "Fredoka", "Nunito", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
@@ -70,9 +70,9 @@ body.is-embedded .top-hud {
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(30, 27, 46, 0.88);
-  border: 2.5px solid #1e1b2e;
-  box-shadow: 0 3px 0 #1e1b2e, 0 6px 14px rgba(0, 0, 0, 0.35);
+  background: rgba(38, 22, 20, 0.92);
+  border: 2.5px solid #180d10;
+  box-shadow: 0 3px 0 #180d10, 0 6px 14px rgba(0, 0, 0, 0.42);
   color: #fff8f0;
   font-weight: 800;
   font-size: 14px;
@@ -80,8 +80,8 @@ body.is-embedded .top-hud {
 }
 
 .lives-pill {
-  background: rgba(255, 245, 238, 0.95);
-  color: #1e1b2e;
+  background: #fff1dc;
+  color: #180d10;
   padding: 5px 10px;
 }
 
@@ -98,19 +98,19 @@ body.is-embedded .top-hud {
 }
 
 .score-pill {
-  background: #fde047;
-  color: #1e1b2e;
+  background: #ffc73d;
+  color: #180d10;
 }
 
 .speed-pill {
-  background: #38bdf8;
-  color: #082f49;
+  background: #ff6a2b;
+  color: #fff8f0;
   transition: transform 0.2s ease, background 0.2s ease;
 }
 
 .speed-pill.pulse {
-  background: #fb7185;
-  color: #fff;
+  background: #fa3d38;
+  color: #fff8f0;
   transform: scale(1.14);
 }
 
@@ -118,16 +118,16 @@ body.is-embedded .top-hud {
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  border: 2.5px solid #1e1b2e;
-  background: rgba(255, 248, 240, 0.94);
-  color: #1e1b2e;
+  border: 2.5px solid #180d10;
+  background: #fff1dc;
+  color: #180d10;
   font-size: 17px;
   font-weight: 900;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 3px 0 #1e1b2e, 0 5px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 3px 0 #180d10, 0 5px 12px rgba(0, 0, 0, 0.35);
   transition: transform 0.1s ease, background 0.12s ease;
 }
 
@@ -138,16 +138,16 @@ body.is-embedded .top-hud {
 
 .hud-btn:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #1e1b2e;
+  box-shadow: 0 1px 0 #180d10;
 }
 
 .hud-btn.exit {
-  background: #ff6b6b;
-  color: #fff;
+  background: #ef4444;
+  color: #fff8f0;
 }
 
 .hud-btn.exit:hover {
-  background: #ff5252;
+  background: #dc2626;
 }
 
 /* Verb banner & gesture hint */
@@ -177,10 +177,10 @@ body.is-embedded .top-hud {
   font-weight: 900;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: #fffbeb;
-  -webkit-text-stroke: 2px #1e1b2e;
+  color: #fff8f0;
+  -webkit-text-stroke: 2px #180d10;
   paint-order: stroke fill;
-  text-shadow: 0 4px 0 #1e1b2e, 0 8px 18px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 4px 0 #180d10, 0 0 18px rgba(255, 106, 43, 0.55);
   line-height: 1.08;
 }
 
@@ -190,13 +190,13 @@ body.is-embedded .top-hud {
   gap: 6px;
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(30, 27, 46, 0.85);
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  color: #fef08a;
+  background: rgba(38, 22, 20, 0.90);
+  border: 2px solid rgba(255, 106, 43, 0.65);
+  color: #fed7aa;
   font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.4px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
 
 /* Bottom fuse / meteor countdown bar */
@@ -226,9 +226,9 @@ body.is-embedded .top-hud {
   flex: 1;
   height: 16px;
   border-radius: 999px;
-  background: rgba(30, 27, 46, 0.88);
-  border: 2.5px solid #1e1b2e;
-  box-shadow: 0 3px 0 #1e1b2e;
+  background: rgba(38, 22, 20, 0.92);
+  border: 2.5px solid #180d10;
+  box-shadow: 0 3px 0 #180d10;
   overflow: hidden;
   padding: 2px;
 }
@@ -250,7 +250,7 @@ body.is-embedded .top-hud {
   align-items: center;
   justify-content: center;
   padding: 18px;
-  background: rgba(18, 13, 34, 0.72);
+  background: rgba(24, 12, 10, 0.78);
   backdrop-filter: blur(8px);
 }
 
@@ -264,10 +264,10 @@ body.is-embedded .top-hud {
   overflow-y: auto;
   border-radius: 24px;
   padding: 22px 22px 20px;
-  background: #fff8ee;
-  color: #1e1b2e;
-  border: 4px solid #1e1b2e;
-  box-shadow: 0 10px 0 #1e1b2e, 0 22px 48px rgba(0, 0, 0, 0.55);
+  background: #261614;
+  color: #fff8f0;
+  border: 4px solid #ff6a2b;
+  box-shadow: 0 10px 0 #180d10, 0 22px 48px rgba(0, 0, 0, 0.65);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -277,7 +277,7 @@ body.is-embedded .top-hud {
 .card-title {
   font-size: clamp(24px, 5vw, 32px);
   font-weight: 900;
-  color: #ef4444;
+  color: #ff6a2b;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -285,7 +285,7 @@ body.is-embedded .top-hud {
 .card-subtitle {
   font-size: 14px;
   font-weight: 700;
-  color: #475569;
+  color: #fed7aa;
   line-height: 1.4;
 }
 
@@ -296,17 +296,17 @@ body.is-embedded .top-hud {
 }
 
 .stat-box {
-  background: #fef3c7;
-  border: 2.5px solid #1e1b2e;
+  background: #3d1e14;
+  border: 2.5px solid #ff6a2b;
   border-radius: 14px;
   padding: 8px 6px;
-  box-shadow: 0 3px 0 #1e1b2e;
+  box-shadow: 0 3px 0 #180d10;
 }
 
 .stat-val {
   font-size: 22px;
   font-weight: 900;
-  color: #1e1b2e;
+  color: #ffc73d;
   font-variant-numeric: tabular-nums;
 }
 
@@ -314,17 +314,17 @@ body.is-embedded .top-hud {
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
-  color: #64748b;
+  color: #fed7aa;
 }
 
 .death-quote {
-  background: #fee2e2;
-  border: 2px dashed #ef4444;
+  background: #3d1616;
+  border: 2px dashed #fa3d38;
   border-radius: 12px;
   padding: 8px 12px;
   font-size: 13.5px;
   font-weight: 700;
-  color: #991b1b;
+  color: #fecaca;
 }
 
 .run-badges {
@@ -345,17 +345,17 @@ body.is-embedded .top-hud {
   border-radius: 999px;
   font-size: 11.5px;
   font-weight: 800;
-  border: 2px solid #1e1b2e;
+  border: 2px solid #180d10;
 }
 
 .run-badge.won {
-  background: #dcfce7;
-  color: #166534;
+  background: #14532d;
+  color: #bbf7d0;
 }
 
 .run-badge.lost {
-  background: #fee2e2;
-  color: #991b1b;
+  background: #7f1d1d;
+  color: #fecaca;
 }
 
 .card-actions {
@@ -370,27 +370,27 @@ body.is-embedded .top-hud {
   flex: 1 1 180px;
   padding: 12px 16px;
   border-radius: 16px;
-  border: 3px solid #1e1b2e;
+  border: 3px solid #180d10;
   font-size: 15px;
   font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 4px 0 #1e1b2e;
+  box-shadow: 0 4px 0 #180d10;
   transition: transform 0.1s ease;
 }
 
 .btn-primary {
-  background: #4ade80;
-  color: #052e16;
+  background: #ff6a2b;
+  color: #fff8f0;
 }
 
 .btn-secondary {
-  background: #38bdf8;
-  color: #082f49;
+  background: #ffc73d;
+  color: #180d10;
 }
 
 .btn-primary:active, .btn-secondary:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 #1e1b2e;
+  box-shadow: 0 1px 0 #180d10;
 }
 
 @media (max-width: 480px) {
@@ -412,7 +412,7 @@ body.is-embedded .top-hud {
 }
 
 /* =========================================================================
-   Harmonisation Cartoon / BD — Dino Ways Archipel
+   Harmonisation Cartoon / BD — Caldeira Volcanique (Dino Ways)
    ========================================================================= */
 body.is-embedded #btnExit {
   display: none !important;
@@ -427,21 +427,23 @@ body.is-embedded .top-hud {
   width: 42px;
   height: 42px;
   border-radius: 14px;
-  border: 3px solid var(--bd-ink, #161326);
-  box-shadow: 0 4px 0 var(--bd-ink, #161326), 0 6px 14px rgba(0, 0, 0, 0.3);
+  border: 3px solid #180d10;
+  box-shadow: 0 4px 0 #180d10, 0 6px 14px rgba(0, 0, 0, 0.35);
 }
 
 #btnAudio {
-  background: #7dd3fc;
+  background: #fb923c;
+  color: #180d10;
 }
 
 #btnRestart {
-  background: #ffd23f;
+  background: #ffc73d;
+  color: #180d10;
 }
 
 #btnExit {
-  background: #ff5e6c;
-  color: #ffffff;
+  background: #ef4444;
+  color: #fff8f0;
 }
 
 .death-quote {

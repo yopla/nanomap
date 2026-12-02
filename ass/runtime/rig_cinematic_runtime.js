@@ -1730,6 +1730,339 @@
   }
 
   // ============================================================
+  // GENERATIVE CINEMATIC MUSIC (WebAudio)
+  // ============================================================
+  function startCinematicGenerativeMusic(musicCfg) {
+    if (!musicCfg || typeof window === "undefined") return null;
+    try {
+      if (localStorage.getItem("assemblage_audio_muted") === "1") return null;
+    } catch (_e) {}
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    let ac = null;
+    try {
+      ac = new AC();
+    } catch (_e) {
+      return null;
+    }
+    if (ac.state === "suspended") {
+      try { ac.resume().catch(() => {}); } catch (_e) {}
+    }
+
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.knee.value = 18;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.005;
+    comp.release.value = 0.16;
+
+    const master = ac.createGain();
+    master.gain.setValueAtTime(0.28, ac.currentTime);
+    comp.connect(master);
+    master.connect(ac.destination);
+
+    // Pre-build 0.4s white noise buffer for swing ride/brush percussion
+    const noiseLen = Math.floor(ac.sampleRate * 0.4);
+    const noiseBuf = ac.createBuffer(1, noiseLen, ac.sampleRate);
+    const nData = noiseBuf.getChannelData(0);
+    for (let i = 0; i < noiseLen; i++) nData[i] = Math.random() * 2 - 1;
+
+    const bpm = Math.max(60, Math.min(200, Number(musicCfg.bpm || 133.333)));
+    const beatDur = 60 / bpm; // 0.45s at 133.333 BPM -> 20 beats = 9.00s
+    const swing = clamp(Number(musicCfg.swing !== undefined ? musicCfg.swing : 0.64), 0.5, 0.72);
+    const totalBeats = Math.max(4, Math.round(Number(musicCfg.durationSec || 9.0) / beatDur));
+
+    // D Dorian #4 (Mystic Klezmer-Swing): D, E, F, G#, A, B, C
+    const SCALE_HZ = [
+      146.83, 164.81, 174.61, 207.65, 220.00, 246.94, 261.63, // oct 3 (0..6)
+      293.66, 329.63, 349.23, 415.30, 440.00, 493.88, 523.25, // oct 4 (7..13)
+      587.33, 659.25, 698.46, 830.61, 880.00, 987.77, 1046.50 // oct 5 (14..20)
+    ];
+
+    // 20-beat chord & walking bass blueprint aligned to the 7 shots
+    const BASS_HZ = [
+      73.42, 110.00, 87.31,   // Beats 0..2  (Plan 1: Dm6)
+      73.42, 87.31, 103.83,   // Beats 3..5  (Plan 2: Dm6 -> E7)
+      98.00, 116.54,          // Beats 6..7  (Plan 3: Gm7 / C7 break)
+      73.42, 110.00, 116.54,  // Beats 8..10 (Plan 4: Dm -> Bb7)
+      110.00, 138.59, 98.00,  // Beats 11..13 (Plan 5: A7#9 -> Dm)
+      82.41, 103.83, 110.00,  // Beats 14..16 (Plan 6: E7 -> A7)
+      73.42, 110.00, 73.42,   // Beats 17..19 (Plan 7: Dm6/9 finale)
+    ];
+    const CHORD_SETS = [
+      [293.66, 349.23, 440.00, 493.88], // Dm6
+      [329.63, 415.30, 493.88, 587.33], // E7
+      [293.66, 349.23, 392.00, 523.25], // Gm7/C
+      [293.66, 349.23, 415.30, 587.33], // Mystic Dm#4
+      [220.00, 277.18, 392.00, 523.25], // A7#9
+      [329.63, 415.30, 440.00, 523.25], // E7 -> A7
+      [293.66, 349.23, 440.00, 493.88, 659.25], // Dm6/9
+    ];
+    const SHOT_START_BEATS = new Set([0, 3, 6, 8, 11, 14, 17]);
+
+    let stopped = false;
+    let nextBeat = 0;
+    const t0 = ac.currentTime + 0.02;
+
+    function playKick(t, gainVal = 0.34) {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(128, t);
+      osc.frequency.exponentialRampToValueAtTime(44, t + 0.11);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gainVal, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.14);
+      osc.connect(g); g.connect(comp);
+      osc.start(t); osc.stop(t + 0.16);
+    }
+
+    function playRide(t, accent = 1.0, dur = 0.09) {
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      const hp = ac.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(6400, t);
+      const bp = ac.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(9200, t);
+      bp.Q.value = 1.8;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.085 * accent, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+      src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(comp);
+      src.start(t); src.stop(t + dur + 0.02);
+    }
+
+    function playBrushSnare(t, gainVal = 0.12) {
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      const bp = ac.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(2200, t);
+      bp.Q.value = 0.9;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gainVal, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0006, t + 0.11);
+      src.connect(bp); bp.connect(g); g.connect(comp);
+      src.start(t); src.stop(t + 0.13);
+    }
+
+    function playBass(t, freq, dur = 0.28, gainVal = 0.26) {
+      const osc = ac.createOscillator();
+      const flt = ac.createBiquadFilter();
+      const g = ac.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(720, t);
+      flt.frequency.exponentialRampToValueAtTime(220, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gainVal, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      osc.connect(flt); flt.connect(g); g.connect(comp);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    }
+
+    function playVibeChord(t, freqs, dur = 0.22, gainVal = 0.065) {
+      freqs.forEach((f, idx) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = idx % 2 === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(gainVal / Math.sqrt(freqs.length), t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+        osc.connect(g); g.connect(comp);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      });
+    }
+
+    function playLead(t, freq, dur = 0.18, slideTo = 0, gainVal = 0.125, wave = "triangle") {
+      const osc = ac.createOscillator();
+      const flt = ac.createBiquadFilter();
+      const g = ac.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(Math.max(60, freq), t);
+      if (slideTo > 0) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(60, slideTo), t + Math.min(dur * 0.7, 0.12));
+      }
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(2400, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gainVal, t + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0006, t + dur);
+      osc.connect(flt); flt.connect(g); g.connect(comp);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    }
+
+    function playGloup(t, baseHz, endHz, dur = 0.085, gainVal = 0.11) {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(Math.max(80, baseHz), t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(80, endHz), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gainVal, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+      osc.connect(g); g.connect(comp);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    }
+
+    function pickDegree(minIdx, maxIdx) {
+      return minIdx + Math.floor(Math.random() * (maxIdx - minIdx + 1));
+    }
+
+    function scheduleBeat(bIdx) {
+      const localBeat = bIdx % totalBeats;
+      const t = t0 + bIdx * beatDur;
+      const tSwing = t + beatDur * swing;
+      const tTrip = t + beatDur * 0.34;
+      const isLastLoopBeat = localBeat === totalBeats - 1;
+
+      // Shot section index (0..6)
+      let shotSec = 0;
+      if (localBeat >= 17) shotSec = 6;
+      else if (localBeat >= 14) shotSec = 5;
+      else if (localBeat >= 11) shotSec = 4;
+      else if (localBeat >= 8) shotSec = 3;
+      else if (localBeat >= 6) shotSec = 2;
+      else if (localBeat >= 3) shotSec = 1;
+
+      // 1. Drums: Swing "Chabada" + Kick + Snare on 2 & 4 + cut accents
+      playKick(t, SHOT_START_BEATS.has(localBeat) ? 0.38 : 0.28);
+      playRide(t, localBeat % 2 === 0 ? 1.1 : 0.85, 0.11);
+      if (localBeat % 2 === 1) {
+        playBrushSnare(t, 0.13);
+        playRide(tSwing, 1.05, 0.075);
+      } else if (Math.random() < 0.72) {
+        playRide(tSwing, 0.65, 0.055);
+      }
+      if (SHOT_START_BEATS.has(localBeat) && localBeat > 0) {
+        playVibeChord(t, CHORD_SETS[shotSec], 0.32, 0.09);
+      }
+
+      // 2. Walking Bass + swung ghost pickup
+      const bassF = BASS_HZ[localBeat % BASS_HZ.length];
+      playBass(t, bassF, beatDur * 0.78, 0.27);
+      if (!isLastLoopBeat && (localBeat % 3 === 2 || Math.random() < 0.45)) {
+        const nextBass = BASS_HZ[(localBeat + 1) % BASS_HZ.length];
+        playBass(tSwing, (bassF + nextBass) * 0.52, beatDur * 0.34, 0.16);
+      }
+
+      // 3. Off-beat Mystic Vibraphone comping
+      if (localBeat !== 19 && (localBeat % 2 === 0 || Math.random() < 0.6)) {
+        playVibeChord(tSwing, CHORD_SETS[shotSec], 0.19, 0.068);
+      }
+
+      // 4. Generative Quirky Mystic-Swing Lead & Shot-Specific Comedy SFX
+      if (shotSec === 0) {
+        // Plan 1: Rising mystical fanfare in D Dorian #4
+        const riseNotes = [SCALE_HZ[7], SCALE_HZ[10], SCALE_HZ[14]];
+        playLead(t, riseNotes[localBeat], beatDur * 0.65, riseNotes[localBeat] * 1.03, 0.12, "triangle");
+        playLead(tSwing, SCALE_HZ[11 + localBeat], beatDur * 0.32, 0, 0.085, "sine");
+      } else if (shotSec === 1) {
+        // Plan 2: Upbeat swing melody over wide troop
+        const d1 = pickDegree(7, 13);
+        const d2 = d1 + (Math.random() < 0.5 ? 2 : -1);
+        playLead(t, SCALE_HZ[d1], beatDur * 0.52, 0, 0.125, "square");
+        playLead(tSwing, SCALE_HZ[clamp(d2, 7, 16)], beatDur * 0.34, 0, 0.105, "triangle");
+      } else if (shotSec === 2) {
+        // Plan 3 (Extreme Close-Up Tentacles): Suction-cup tap-dance percussion!
+        playGloup(t, 260, 620, 0.075, 0.14);
+        playGloup(tTrip, 420, 210, 0.065, 0.11);
+        playGloup(tSwing, 340, 790, 0.075, 0.14);
+      } else if (shotSec === 3) {
+        // Plan 4 (Top-down Kaleidoscope): Swirling mystical arpeggio
+        const arp = [7, 9, 10, 12, 14, 17];
+        const a0 = arp[(localBeat * 2) % arp.length];
+        const a1 = arp[(localBeat * 2 + 1) % arp.length];
+        playLead(t, SCALE_HZ[a0], beatDur * 0.45, 0, 0.11, "sine");
+        playLead(tTrip, SCALE_HZ[a1], beatDur * 0.35, 0, 0.095, "triangle");
+        playLead(tSwing, SCALE_HZ[a0 + 2], beatDur * 0.35, 0, 0.10, "sine");
+      } else if (shotSec === 4) {
+        // Plan 5 (Close-up Funny Face): Comedic whistle & cheeky boings!
+        if (localBeat === 11) {
+          playGloup(t, 380, 960, 0.16, 0.13);
+          playLead(tSwing, SCALE_HZ[15], beatDur * 0.35, SCALE_HZ[14], 0.11, "sine");
+        } else if (localBeat === 12) {
+          playLead(t, SCALE_HZ[14], beatDur * 0.4, SCALE_HZ[17], 0.12, "sine");
+          playGloup(tSwing, 520, 240, 0.11, 0.12);
+        } else {
+          playLead(t, SCALE_HZ[13], beatDur * 0.38, SCALE_HZ[14], 0.12, "triangle");
+          playGloup(tSwing, 310, 690, 0.09, 0.12);
+        }
+      } else if (shotSec === 5) {
+        // Plan 6 (Travelling Acrobatic Duo): High-energy swing chase
+        const d1 = pickDegree(10, 16);
+        const d2 = clamp(d1 + (localBeat === 16 ? 2 : 1), 10, 18);
+        playLead(t, SCALE_HZ[d1], beatDur * 0.46, 0, 0.13, "triangle");
+        playLead(tTrip, SCALE_HZ[clamp(d1 - 1, 7, 17)], beatDur * 0.25, 0, 0.08, "sine");
+        playLead(tSwing, SCALE_HZ[d2], beatDur * 0.36, 0, 0.115, "square");
+      } else {
+        // Plan 7 (Finale & Final Pose): Triumphant swing climax + comedic final "ba-da-boing!"
+        if (localBeat === 17) {
+          playLead(t, SCALE_HZ[14], beatDur * 0.55, 0, 0.14, "triangle");
+          playLead(tSwing, SCALE_HZ[16], beatDur * 0.35, 0, 0.13, "triangle");
+        } else if (localBeat === 18) {
+          playLead(t, SCALE_HZ[17], beatDur * 0.48, SCALE_HZ[18], 0.14, "triangle");
+          playVibeChord(tSwing, [293.66, 440.00, 587.33, 659.25], 0.65, 0.12);
+          playGloup(tSwing, 220, 640, 0.12, 0.13);
+        } else {
+          // Beat 19: crisp final sting & funny pop!
+          playKick(t, 0.42);
+          playBrushSnare(t, 0.16);
+          playVibeChord(t, CHORD_SETS[6], beatDur * 0.85, 0.13);
+          playGloup(t + beatDur * 0.36, 360, 880, 0.11, 0.13);
+        }
+      }
+    }
+
+    const timerId = window.setInterval(() => {
+      if (stopped) return;
+      const horizon = ac.currentTime + 0.45;
+      while (t0 + nextBeat * beatDur <= horizon) {
+        if (!musicCfg.loop && nextBeat >= totalBeats) break;
+        scheduleBeat(nextBeat);
+        nextBeat++;
+      }
+    }, 100);
+
+    // Schedule first beats immediately for zero-latency start
+    const initHorizon = ac.currentTime + 0.45;
+    while (t0 + nextBeat * beatDur <= initHorizon && nextBeat < totalBeats) {
+      scheduleBeat(nextBeat);
+      nextBeat++;
+    }
+
+    return {
+      resume() {
+        if (!stopped && ac.state === "suspended") {
+          try { ac.resume().catch(() => {}); } catch (_e) {}
+        }
+      },
+      stop() {
+        if (stopped) return;
+        stopped = true;
+        window.clearInterval(timerId);
+        try {
+          const now = ac.currentTime;
+          master.gain.cancelScheduledValues(now);
+          master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+          window.setTimeout(() => {
+            try { ac.close().catch(() => {}); } catch (_e) {}
+          }, 110);
+        } catch (_e) {
+          try { ac.close().catch(() => {}); } catch (_e2) {}
+        }
+      },
+    };
+  }
+
+  // ============================================================
   // PUBLIC REGISTRIES & HELPERS
   // ============================================================
   const rigsRegistry = new Map();
@@ -1802,6 +2135,7 @@
     resolveGlobalFrame,
     sampleTrack,
     drawCinematic,
+    startGenerativeMusic: startCinematicGenerativeMusic,
     registerCinematic(cin) {
       if (cin && cin.id) cinsRegistry.set(cin.id, cin);
     },
@@ -1867,16 +2201,24 @@
       c.restore();
       return res;
     },
+    isPlaying() {
+      return typeof document !== "undefined" && Boolean(document.getElementById("assemblage-cinematic-overlay"));
+    },
     async playOverlay(id, opts = {}) {
       const cin = await AssemblageCinematics.loadCinematic(id);
       if (!cin) return false;
 
       const wrap = document.createElement("div");
+      wrap.id = "assemblage-cinematic-overlay";
       wrap.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:99999;margin:0;padding:0;overflow:hidden;background:#050814;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;";
       const cv = document.createElement("canvas");
       cv.style.cssText = "display:block;width:100%;height:100%;border:none;border-radius:0;background:#050814;";
       wrap.appendChild(cv);
       document.body.appendChild(wrap);
+
+      const musicHandle = (cin.music && opts.muted !== true)
+        ? startCinematicGenerativeMusic(Object.assign({}, cin.music, { loop: Boolean(opts.loop) }))
+        : null;
 
       const designW = Number(cin.width || 960);
       const designH = Number(cin.height || 540);
@@ -1931,7 +2273,8 @@
         if (closed) return;
         closed = true;
         cancelAnimationFrame(raf);
-        window.removeEventListener("keydown", onKey);
+        if (musicHandle && typeof musicHandle.stop === "function") musicHandle.stop();
+        window.removeEventListener("keydown", onKey, true);
         window.removeEventListener("resize", fitCanvas);
         window.removeEventListener("orientationchange", fitCanvas);
         window.removeEventListener("blur", cancelHold);
@@ -1958,10 +2301,22 @@
       };
 
       const onVisibility = () => { if (document.hidden) cancelHold(); };
-      const onKey = (e) => { if (e.key === "Escape") close(); };
+      const onKey = (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+          close();
+        } else if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+          if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+        }
+      };
 
       const onPointerDown = (e) => {
         e.stopPropagation();
+        if (musicHandle && typeof musicHandle.resume === "function") musicHandle.resume();
         if (e.pointerType === "mouse" && e.button !== 0) return;
         if (skipTriggered) return;
         const now = performance.now();
@@ -1998,7 +2353,7 @@
       };
       const onContextMenu = (e) => { e.preventDefault(); e.stopPropagation(); };
 
-      window.addEventListener("keydown", onKey);
+      window.addEventListener("keydown", onKey, true);
       window.addEventListener("resize", fitCanvas);
       window.addEventListener("orientationchange", fitCanvas);
       window.addEventListener("blur", cancelHold);

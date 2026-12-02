@@ -13,6 +13,7 @@
     const spriteCache = new Map();
     const sheetCache = new Map();
     const visualDataUrlCache = new Map();
+    const visualIconCanvasCache = new Map();
     const packLoadedListeners = new Set();
     const spriteSheetCache = new Map();
     const spriteSheetLoading = new Map();
@@ -97,6 +98,7 @@
           spriteCache.clear();
           sheetCache.clear();
           visualDataUrlCache.clear();
+          visualIconCanvasCache.clear();
           for (const cb of Array.from(packLoadedListeners)) {
             try { cb(packId); } catch (_cbErr) {}
           }
@@ -121,11 +123,14 @@
       spriteCache.clear();
       sheetCache.clear();
       visualDataUrlCache.clear();
+      visualIconCanvasCache.clear();
     };
 
     const preloadCore = async () => {
       const packs = getManifest() && Array.isArray(getManifest().packs) ? getManifest().packs : [];
-      const tasks = packs.filter((p) => p && p.preload).map((p) => loadPack(p.id, false));
+      const toLoad = packs.filter((p) => p && p.preload).map((p) => p.id);
+      if (!toLoad.includes("core")) toLoad.unshift("core");
+      const tasks = toLoad.map((pid) => loadPack(pid, false));
       await Promise.all(tasks);
     };
 
@@ -463,9 +468,11 @@
       return entry;
     };
 
-    const loadImageAsync = (url) => new Promise((resolve) => {
+    const loadImageAsync = (url, useCors = true) => new Promise((resolve) => {
       const img = new Image();
-      img.crossOrigin = "anonymous";
+      if (useCors && !String(url || "").startsWith("blob:") && !String(url || "").startsWith("data:")) {
+        img.crossOrigin = "anonymous";
+      }
       img.decoding = "async";
       img.onload = () => {
         if (typeof img.decode === "function") {
@@ -477,6 +484,25 @@
       img.onerror = () => resolve(null);
       img.src = url;
     });
+
+    const loadImageWithBlobAsync = async (url, forceReload = false) => {
+      if (typeof fetch === "function" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+        try {
+          const r = await fetch(url, forceReload ? { cache: "no-store" } : undefined);
+          if (r && r.ok) {
+            const blob = await r.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const img = await loadImageAsync(blobUrl, false);
+            if (img) return { img, displayUrl: blobUrl, blobUrl };
+            try { URL.revokeObjectURL(blobUrl); } catch (_e) {}
+          }
+        } catch (_e) {
+          // Fallback to direct <img> loading (e.g. file:// protocol)
+        }
+      }
+      const img = await loadImageAsync(url, true);
+      return img ? { img, displayUrl: url, blobUrl: "" } : null;
+    };
 
     const loadSpriteSheet = async (sheetId, forceReload = false) => {
       if (!sheetId) return null;
@@ -493,17 +519,19 @@
           if (!r.ok) { failedSpriteSheets.set(sheetId, Date.now()); return null; }
           const meta = await r.json();
           if (!meta || !Array.isArray(meta.frames)) { failedSpriteSheets.set(sheetId, Date.now()); return null; }
-          const imgFile = meta.image || `${sheetId}.png`;
+          const imgFile = meta.image || `${sheetId}.webp`;
           const rawImgUrl = `${baseUrl}${imgFile}`;
-          const imgUrl = forceReload ? `${rawImgUrl}?_ts=${Date.now()}` : rawImgUrl;
-          const img = await loadImageAsync(imgUrl);
-          if (!img) { failedSpriteSheets.set(sheetId, Date.now()); return null; }
+          const ts = forceReload ? Date.now() : 0;
+          const imgUrl = ts ? `${rawImgUrl}?_ts=${ts}` : rawImgUrl;
+          const tintPromise = meta.tintImage
+            ? loadImageAsync(ts ? `${baseUrl}${meta.tintImage}?_ts=${ts}` : `${baseUrl}${meta.tintImage}`, true)
+            : Promise.resolve(null);
+          const [imgRes, tintImg] = await Promise.all([
+            loadImageWithBlobAsync(imgUrl, forceReload),
+            tintPromise,
+          ]);
+          if (!imgRes || !imgRes.img) { failedSpriteSheets.set(sheetId, Date.now()); return null; }
           failedSpriteSheets.delete(sheetId);
-          let tintImg = null;
-          if (meta.tintImage) {
-            const rawTintUrl = `${baseUrl}${meta.tintImage}`;
-            tintImg = await loadImageAsync(forceReload ? `${rawTintUrl}?_ts=${Date.now()}` : rawTintUrl);
-          }
           const framesById = new Map();
           const frameIndexById = new Map();
           meta.frames.forEach((fr, idx) => {
@@ -515,7 +543,21 @@
               }
             }
           });
-          const entry = { id: sheetId, meta, img, imgUrl, tintImg, framesById, frameIndexById };
+          const prevEntry = spriteSheetCache.get(sheetId);
+          if (prevEntry && prevEntry.blobUrl && prevEntry.blobUrl !== imgRes.blobUrl) {
+            try { URL.revokeObjectURL(prevEntry.blobUrl); } catch (_e) {}
+          }
+          const entry = {
+            id: sheetId,
+            meta,
+            img: imgRes.img,
+            imgUrl: imgRes.displayUrl,
+            rawImgUrl,
+            blobUrl: imgRes.blobUrl,
+            tintImg,
+            framesById,
+            frameIndexById,
+          };
           spriteSheetCache.set(sheetId, entry);
           for (const k of Array.from(tintedSheetCache.keys())) {
             if (k.startsWith(`${sheetId}|`)) tintedSheetCache.delete(k);
@@ -562,22 +604,22 @@
       return out;
     };
 
-    const getVisualDataUrl = (visualId, tint = "#6be5b8") => {
+    const getVisualIconCanvas = (visualId, tint = "#6be5b8") => {
       const vid = String(visualId || "").trim();
-      if (!vid) return "";
+      if (!vid) return null;
       const effTint = String(tint || "#6be5b8").trim() || "#6be5b8";
       const key = `${vid}|${effTint}`;
-      if (visualDataUrlCache.has(key)) return visualDataUrlCache.get(key);
+      if (visualIconCanvasCache.has(key)) return visualIconCanvasCache.get(key);
       if (!getVisualsLibrary() || !getVisualsLibrary().visuals || !getVisualsLibrary().visuals[vid]) {
         const pid = visualToPack.get(vid);
         if (pid) loadPack(pid, false);
-        return "";
+        return null;
       }
-      if (typeof document === "undefined") return "";
+      if (typeof document === "undefined") return null;
       try {
         const entry = getCachedSprite(vid, effTint, 1);
         const src = entry && entry.canvas;
-        if (!src || !src.width || !src.height) return "";
+        if (!src || !src.width || !src.height) return null;
         const sw = src.width;
         const sh = src.height;
         const sctx = src.getContext("2d");
@@ -601,7 +643,7 @@
         out.width = outSize;
         out.height = outSize;
         const oc = out.getContext("2d");
-        if (!oc) return "";
+        if (!oc) return null;
         if (maxX >= minX && maxY >= minY) {
           const bw = maxX - minX + 1;
           const bh = maxY - minY + 1;
@@ -615,6 +657,26 @@
         } else {
           oc.drawImage(src, 0, 0, sw, sh, 0, 0, outSize, outSize);
         }
+        if (visualIconCanvasCache.size >= 128) {
+          const oldest = visualIconCanvasCache.keys().next().value;
+          if (oldest !== undefined) visualIconCanvasCache.delete(oldest);
+        }
+        visualIconCanvasCache.set(key, out);
+        return out;
+      } catch (_e) {
+        return null;
+      }
+    };
+
+    const getVisualDataUrl = (visualId, tint = "#6be5b8") => {
+      const vid = String(visualId || "").trim();
+      if (!vid) return "";
+      const effTint = String(tint || "#6be5b8").trim() || "#6be5b8";
+      const key = `${vid}|${effTint}`;
+      if (visualDataUrlCache.has(key)) return visualDataUrlCache.get(key);
+      const out = getVisualIconCanvas(vid, effTint);
+      if (!out) return "";
+      try {
         const url = out.toDataURL("image/png");
         if (visualDataUrlCache.size >= 128) {
           const oldest = visualDataUrlCache.keys().next().value;
@@ -664,7 +726,8 @@
           rebuildManifestIndex();
         }
       },
-      clearCache: () => { spriteCache.clear(); sheetCache.clear(); tintedSheetCache.clear(); visualDataUrlCache.clear(); },
+      clearCache: () => { spriteCache.clear(); sheetCache.clear(); tintedSheetCache.clear(); visualDataUrlCache.clear(); visualIconCanvasCache.clear(); },
+      getVisualIconCanvas,
       getVisualDataUrl,
       onPackLoaded: (fn) => {
         if (typeof fn !== "function") return () => {};

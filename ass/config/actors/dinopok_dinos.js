@@ -1,4 +1,4 @@
-// Catalogue & rendu procédural de 20 dinosaures originaux et décalés pour "Jurassik Décalé"
+// Catalogue & rendu procédural de 20 dinosaures originaux et décalés pour "Dino Capture"
 // (config/actors/dinopok_dinos.js)
 (function () {
   const A = (window.AssemblageActors = window.AssemblageActors || {});

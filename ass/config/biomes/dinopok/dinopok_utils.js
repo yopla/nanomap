@@ -1,4 +1,4 @@
-// Utilitaires déterministes, bruit, couleurs et SFX WebAudio pour Jurassik Décalé
+// Utilitaires déterministes, bruit, couleurs et SFX WebAudio pour Dino Capture
 // (config/biomes/dinopok/dinopok_utils.js)
 (function () {
   const D = (window.DinopokBiome = window.DinopokBiome || {});

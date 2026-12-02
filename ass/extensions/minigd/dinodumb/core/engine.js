@@ -53,6 +53,7 @@
     dy: 0,
     rubEnergy: 0,
     swipeUp: false,
+    swipeDown: false,
     _prevX: 300,
     _prevY: 300,
     _downY: 300,
@@ -261,7 +262,7 @@
   }
 
   function spawnConfetti() {
-    const cols = ["#fde047", "#4ade80", "#38bdf8", "#f472b6", "#fb923c"];
+    const cols = ["#ffc73d", "#ff6a2b", "#4ade80", "#fed7aa", "#f472b6"];
     state.confetti = [];
     for (let i = 0; i < 36; i++) {
       state.confetti.push({
@@ -581,6 +582,9 @@
     if (input.down && !input._swipedThisPress && input._downY - input.y > 38) {
       input.swipeUp = true;
       input._swipedThisPress = true;
+    } else if (input.down && !input._swipedThisPress && input.y - input._downY > 38) {
+      input.swipeDown = true;
+      input._swipedThisPress = true;
     }
 
     if (!sdk.isPaused()) {
@@ -632,6 +636,7 @@
     input.justDown = false;
     input.justUp = false;
     input.swipeUp = false;
+    input.swipeDown = false;
     input.justKeys = { left: false, right: false, up: false, down: false, action: false };
   }
 
@@ -660,14 +665,22 @@
 
   function drawIntermission() {
     const grad = ctx.createLinearGradient(0, 0, 0, viewH);
-    grad.addColorStop(0, "#312e81");
-    grad.addColorStop(1, "#4c1d95");
+    grad.addColorStop(0, "#1c1118");
+    grad.addColorStop(0.55, "#521c18");
+    grad.addColorStop(1, "#9a3412");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, viewW, viewH);
 
     ctx.save();
     ctx.translate(stageOx, stageOy);
     ctx.scale(stageScale, stageScale);
+
+    // Décor Armageddon en arrière-plan
+    ArtMod.drawBackground(ctx, STAGE_SIZE, STAGE_SIZE, "#1c1118", "#9a3412", "#261614", 512, {
+      time: state.time,
+      meteorSky: true,
+      emberCount: 18,
+    });
 
     // Dinos de la parade en bas
     const species = ["trex", "triceratops", "stego", "raptor", "bronto"];
@@ -694,8 +707,8 @@
         300,
         44,
         `🆘 SAUVETAGE ${Math.min(state.rescueTarget, state.survived + 1)}/${state.rescueTarget} • ${state.rescueLootIcon} ${state.rescueLootName}`,
-        "#ef4444",
-        "#ffffff"
+        "#fa3d38",
+        "#fff8f0"
       );
     } else {
       for (let i = 0; i < 3; i++) {
@@ -712,7 +725,7 @@
       }
 
       if (state.speedUpBanner) {
-        ArtMod.drawSpeechBubble(ctx, 300, 44, sdk.texts.speedUpLabel || "⚡ PLUS VITE !", "#fb7185", "#ffffff");
+        ArtMod.drawSpeechBubble(ctx, 300, 44, sdk.texts.speedUpLabel || "⚡ PLUS VITE !", "#ff6a2b", "#fff8f0");
       }
     }
 
@@ -723,14 +736,14 @@
       const cardX = (STAGE_SIZE - cardW) * 0.5;
       const cardY = (state.speedUpBanner || state.rescueMode) ? 96 : 82;
 
-      // Ombre et carte de présentation
-      ctx.fillStyle = "rgba(15, 10, 30, 0.55)";
+      // Ombre et carte de présentation Caldeira
+      ctx.fillStyle = "rgba(18, 8, 8, 0.65)";
       ctx.beginPath();
       ctx.roundRect(cardX, cardY + 8, cardW, cardH, 24);
       ctx.fill();
 
-      ctx.fillStyle = "#fff8ee";
-      ctx.strokeStyle = ArtMod.OUTLINE;
+      ctx.fillStyle = "#2b1715";
+      ctx.strokeStyle = "#ff6a2b";
       ctx.lineWidth = 4.5;
       ctx.beginPath();
       ctx.roundRect(cardX, cardY, cardW, cardH, 24);
@@ -743,8 +756,8 @@
         300,
         cardY,
         `PROCHAIN : ${game.title.toUpperCase()}`,
-        "#fde047",
-        "#1e1b2e"
+        "#ffc73d",
+        "#180d10"
       );
 
       // Verbe d'action principal (auto-ajusté en taille)
@@ -755,21 +768,21 @@
         verbFontSize -= 2;
         ctx.font = `900 ${verbFontSize}px system-ui, sans-serif`;
       }
-      ctx.fillStyle = "#1e1b2e";
+      ctx.fillStyle = "#fff8f0";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(verbText, 300, cardY + 62);
 
       // Pastille d'interaction (geste / contrôle)
       if (game.hint) {
-        ArtMod.drawSpeechBubble(ctx, 300, cardY + 114, game.hint, "#1e1b2e", "#fef08a");
+        ArtMod.drawSpeechBubble(ctx, 300, cardY + 114, game.hint, "#3d1e14", "#ffc73d");
       }
 
       // Explication concise de l'interaction avant le lancement
       const howText = game.how || "";
       if (howText) {
         ctx.font = "700 17px system-ui, sans-serif";
-        ctx.fillStyle = "#334155";
+        ctx.fillStyle = "#fed7aa";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         const lines = wrapCanvasText(howText, cardW - 56).slice(0, 2);
@@ -787,7 +800,7 @@
       const barX = cardX + 32;
       const barY = cardY + cardH - 34;
 
-      ctx.fillStyle = "#e2e8f0";
+      ctx.fillStyle = "#1c1211";
       ctx.strokeStyle = ArtMod.OUTLINE;
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -796,7 +809,7 @@
       ctx.stroke();
 
       if (remFrac > 0.01) {
-        ctx.fillStyle = remFrac > 0.45 ? "#4ade80" : (remFrac > 0.2 ? "#fde047" : "#fb7185");
+        ctx.fillStyle = remFrac > 0.45 ? "#4ade80" : (remFrac > 0.2 ? "#ffc73d" : "#fa3d38");
         ctx.beginPath();
         ctx.roundRect(barX + 2, barY + 2, Math.max(8, (barW - 4) * remFrac), barH - 4, 999);
         ctx.fill();
@@ -812,7 +825,7 @@
       return;
     }
 
-    const bg = (state.currentGame && state.currentGame.bg) || ["#7dd3fc", "#fef08a", "#4ade80"];
+    const bg = (state.currentGame && state.currentGame.bg) || ["#1f1116", "#7c2d12", "#261614"];
     const fullGrad = ctx.createLinearGradient(0, 0, 0, viewH);
     fullGrad.addColorStop(0, bg[0]);
     fullGrad.addColorStop(0.75, bg[1]);

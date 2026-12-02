@@ -1,11 +1,11 @@
-// Écran de pré-chargement du biome Caldeira Volcanique — Dino Ways (config/biomes/dinodumb/dinodumb_loading.js)
+// Écran de pré-chargement du biome Lave Volcanique (config/biomes/dinodumb/dinodumb_loading.js)
 (function () {
   const D = (window.DinoDumbBiome = window.DinoDumbBiome || {});
   D.loading = window.AssemblageRuntime.registerBiomePreloader({
     id: "dinodumb",
     keys: ["dinodumb/biome_dinodumb", "biome_dinodumb"],
     icon: "🌋",
-    title: "Caldeira Volcanique — Dino Ways",
+    title: "Lave Volcanique",
     message: "Préparation du volcan et des sauvetages Dino Ways…",
     defaultStatus: "Chargement…",
     accent: "#ff6a2b",

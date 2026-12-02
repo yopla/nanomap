@@ -1,7 +1,7 @@
 {
 	"version": 1,
-	"name": "AstroPark Tycoon — Arbre Technologique (20 structures)",
-	"description": "Table d'éléments-recettes servant d'arbre technologique pour le biome AstroPark Tycoon : construire une structure fabrique l'élément, et bâtir les 2 structures prérequises débloque automatiquement la suivante.",
+	"name": "AstroPark — Arbre Technologique (20 structures)",
+	"description": "Table d'éléments-recettes servant d'arbre technologique pour le biome AstroPark : construire une structure fabrique l'élément, et bâtir les 2 structures prérequises débloque automatiquement la suivante.",
 	"elements": [
 		{
 			"id": "parc_stand_frites",
@@ -14,8 +14,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "boutique",
+				"size": "S",
 				"cost": 40,
-				"radius": 46,
+				"radius": 36,
 				"income": 12,
 				"capacity": 4,
 				"need": "food",
@@ -35,8 +36,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "attraction",
+				"size": "M",
 				"cost": 55,
-				"radius": 54,
+				"radius": 52,
 				"income": 16,
 				"capacity": 5,
 				"need": "fun",
@@ -56,8 +58,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "soin",
+				"size": "S",
 				"cost": 50,
-				"radius": 48,
+				"radius": 38,
 				"income": 15,
 				"capacity": 3,
 				"need": "health",
@@ -77,8 +80,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "infra",
+				"size": "S",
 				"cost": 45,
-				"radius": 50,
+				"radius": 44,
 				"income": 10,
 				"capacity": 3,
 				"need": "rest",
@@ -98,6 +102,7 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "boutique",
+				"size": "M",
 				"cost": 90,
 				"radius": 54,
 				"income": 24,
@@ -119,8 +124,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "soin",
+				"size": "S",
 				"cost": 95,
-				"radius": 50,
+				"radius": 40,
 				"income": 26,
 				"capacity": 4,
 				"need": "health",
@@ -140,8 +146,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "infra",
+				"size": "M",
 				"cost": 85,
-				"radius": 52,
+				"radius": 50,
 				"income": 20,
 				"capacity": 3,
 				"need": "rest",
@@ -161,8 +168,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "soin",
+				"size": "M",
 				"cost": 110,
-				"radius": 54,
+				"radius": 56,
 				"income": 30,
 				"capacity": 4,
 				"need": "health",
@@ -182,8 +190,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "attraction",
+				"size": "L",
 				"cost": 120,
-				"radius": 64,
+				"radius": 74,
 				"income": 34,
 				"capacity": 7,
 				"need": "fun",
@@ -203,6 +212,7 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "infra",
+				"size": "M",
 				"cost": 100,
 				"radius": 54,
 				"income": 24,
@@ -224,8 +234,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "attraction",
+				"size": "L",
 				"cost": 210,
-				"radius": 74,
+				"radius": 86,
 				"income": 56,
 				"capacity": 8,
 				"need": "fun",
@@ -245,6 +256,7 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "boutique",
+				"size": "M",
 				"cost": 180,
 				"radius": 58,
 				"income": 46,
@@ -266,8 +278,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "soin",
+				"size": "M",
 				"cost": 220,
-				"radius": 60,
+				"radius": 62,
 				"income": 58,
 				"capacity": 5,
 				"need": "health",
@@ -287,8 +300,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "infra",
+				"size": "L",
 				"cost": 195,
-				"radius": 62,
+				"radius": 72,
 				"income": 42,
 				"capacity": 4,
 				"need": "rest",
@@ -308,8 +322,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "boutique",
+				"size": "L",
 				"cost": 170,
-				"radius": 60,
+				"radius": 66,
 				"income": 44,
 				"capacity": 6,
 				"need": "food",
@@ -329,8 +344,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "attraction",
+				"size": "L",
 				"cost": 230,
-				"radius": 66,
+				"radius": 78,
 				"income": 62,
 				"capacity": 7,
 				"need": "fun",
@@ -350,8 +366,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "merveille",
+				"size": "XL",
 				"cost": 360,
-				"radius": 80,
+				"radius": 108,
 				"income": 95,
 				"capacity": 10,
 				"need": "wonder",
@@ -371,8 +388,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "merveille",
+				"size": "XL",
 				"cost": 350,
-				"radius": 74,
+				"radius": 94,
 				"income": 90,
 				"capacity": 8,
 				"need": "health",
@@ -392,8 +410,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "merveille",
+				"size": "XL",
 				"cost": 340,
-				"radius": 76,
+				"radius": 100,
 				"income": 88,
 				"capacity": 9,
 				"need": "wonder",
@@ -413,8 +432,9 @@
 			"tags": ["astropark", "craft"],
 			"park": {
 				"category": "merveille",
+				"size": "XL",
 				"cost": 420,
-				"radius": 78,
+				"radius": 90,
 				"income": 115,
 				"capacity": 12,
 				"need": "wonder",

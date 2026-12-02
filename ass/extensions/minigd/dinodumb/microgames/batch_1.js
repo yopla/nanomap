@@ -1,8 +1,8 @@
-// Micro-jeux 1 à 5 pour Dino Ways to Die
+// Micro-jeux 1 à 5 pour Dino Ways — Ambiance Caldeira & Armageddon
 (function () {
   const games = (window.DinoDumbGames = window.DinoDumbGames || []);
 
-  // 1. Queue en Feu ! (Frotte le dino pour éteindre les flammes)
+  // 1. Queue en Feu ! (Frotte le dino pour éteindre les braises volcaniques)
   games.push({
     id: "fire_hair",
     title: "Queue en Feu !",
@@ -11,8 +11,8 @@
     how: "Frotte vite l'écran (ou tapote / Espace) pour éteindre la queue.",
     duration: 4.8,
     defaultWin: false,
-    bg: ["#fca5a5", "#fed7aa", "#d9f99d"],
-    deathLine: "A voulu griller des guimauves avec sa propre queue.",
+    bg: ["#221118", "#8c2d19", "#261614"],
+    deathLine: "Une étincelle du volcan lui a transformé la queue en torche olympique.",
     init() {
       return {
         heat: 100,
@@ -48,7 +48,11 @@
     },
     draw(ctx, s, api) {
       const { drawBackground, drawBeanDino, drawFlame, drawSpeechBubble, OUTLINE } = api.art;
-      drawBackground(ctx, api.W, api.H, "#fca5a5", "#fed7aa", "#a3e635", 440);
+      drawBackground(ctx, api.W, api.H, "#221118", "#8c2d19", "#261614", 440, {
+        time: api.time,
+        emberCount: 18,
+      });
+
       const mood = api.outcome === "win" ? "cool" : (api.outcome === "fail" ? "crispy" : "panic");
       drawBeanDino(ctx, s.dinoX, 390, {
         species: "trex",
@@ -67,7 +71,7 @@
       for (const p of s.puffs) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.a);
-        ctx.fillStyle = "#e0f2fe";
+        ctx.fillStyle = "#fed7aa";
         ctx.strokeStyle = OUTLINE;
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -77,11 +81,14 @@
         ctx.restore();
       }
       // Jauge chaleur
-      ctx.fillStyle = "rgba(30,27,46,0.85)";
+      ctx.fillStyle = "#1c1211";
+      ctx.strokeStyle = OUTLINE;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.roundRect(170, 490, 260, 22, 11);
       ctx.fill();
-      ctx.fillStyle = s.heat > 50 ? "#ef4444" : "#38bdf8";
+      ctx.stroke();
+      ctx.fillStyle = s.heat > 50 ? "#fa3d38" : "#ffc73d";
       ctx.beginPath();
       ctx.roundRect(174, 494, Math.max(0, 252 * (s.heat / 100)), 14, 7);
       ctx.fill();
@@ -89,17 +96,17 @@
     },
   });
 
-  // 2. Bouton Météorite (Ne pas appuyer !)
+  // 2. Détonateur Armageddon (Ne pas appuyer !)
   games.push({
     id: "dont_press_meteor",
-    title: "Bouton Rouge",
+    title: "Détonateur Armageddon",
     verb: "NE TOUCHE À RIEN !",
     hint: "✋ BAS LES PATTES",
     how: "Ne clique pas et n'appuie sur aucune touche jusqu'à la fin !",
     duration: 4.0,
     defaultWin: true,
-    bg: ["#c4b5fd", "#fbcfe8", "#fde68a"],
-    deathLine: "Il était écrit « NE PAS APPUYER ». Il a appuyé.",
+    bg: ["#1c1122", "#7c222a", "#2b1715"],
+    deathLine: "Il était écrit « NE PAS APPELER L'ASTÉROÏDE ». Il a appuyé.",
     init() {
       return {
         pressed: false,
@@ -126,10 +133,13 @@
     },
     draw(ctx, s, api) {
       const { drawBackground, drawBeanDino, drawMeteor, drawExplosion, drawSpeechBubble, OUTLINE } = api.art;
-      drawBackground(ctx, api.W, api.H, "#c4b5fd", "#fbcfe8", "#fde047", 455);
+      drawBackground(ctx, api.W, api.H, "#1c1122", "#7c222a", "#2b1715", 455, {
+        time: api.time,
+        meteorSky: true,
+      });
 
-      // Socle du gros bouton rouge
-      ctx.fillStyle = "#64748b";
+      // Socle basalte du gros bouton magma
+      ctx.fillStyle = "#3d2622";
       ctx.strokeStyle = OUTLINE;
       ctx.lineWidth = 4.5;
       ctx.beginPath();
@@ -139,13 +149,13 @@
 
       // Bouton rouge tentant
       const btnH = s.pressed ? 16 : 36 + Math.sin(s.pulse) * 2.5;
-      ctx.fillStyle = "#ef4444";
+      ctx.fillStyle = "#fa3d38";
       ctx.beginPath();
       ctx.roundRect(232, 395 - btnH, 136, btnH + 8, 22);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#fff8f0";
       ctx.font = "900 15px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("NE PAS APPUYER", 300, 395 - btnH + 22);
@@ -169,22 +179,22 @@
       } else if (api.outcome === "win") {
         drawSpeechBubble(ctx, 300, 230, "BIEN RÉSISTÉ ! 😇", "#dcfce7");
       } else {
-        drawSpeechBubble(ctx, 300, 260, "JAMAIS... ?", "#fef08a");
+        drawSpeechBubble(ctx, 300, 260, "JAMAIS... ?", "#ffc73d");
       }
     },
   });
 
-  // 3. Brosse les dents du T-Rex (Tapoter les 3 caries entre les claquements de mâchoire)
+  // 3. Braises dans la Gueule ! (Tapoter les 3 roches de magma entre les claquements de mâchoire)
   games.push({
     id: "trex_teeth",
-    title: "Dentiste T-Rex",
-    verb: "NETTOIE 3 CARIES !",
+    title: "Braises en Gueule",
+    verb: "ENLÈVE 3 BRAISES !",
     hint: "👆 TAPOTE QUAND OUVERT",
-    how: "Tapote les 3 caries vertes quand la mâchoire est ouverte (ou Espace).",
+    how: "Tapote les 3 braises ardentes quand la mâchoire est ouverte (ou Espace).",
     duration: 5.2,
     defaultWin: false,
-    bg: ["#fecdd3", "#fda4af", "#fb7185"],
-    deathLine: "A pris la mâchoire d'un T-Rex pour un salon de massage.",
+    bg: ["#261214", "#6b1d1a", "#2b1715"],
+    deathLine: "A voulu retirer une pierre volcanique de la gueule d'un T-Rex fermé.",
     init() {
       return {
         germs: [
@@ -232,23 +242,25 @@
           s.cleaned += 1;
           api.audio.playPop();
           if (s.cleaned >= 3) {
-            api.win("Sourire étincelant !");
+            api.win("Gueule rafraîchie !");
           }
         }
       }
     },
     draw(ctx, s, api) {
       const { drawBackground, drawSpeechBubble, OUTLINE } = api.art;
-      drawBackground(ctx, api.W, api.H, "#fecdd3", "#fda4af", "#991b1b", 520);
+      drawBackground(ctx, api.W, api.H, "#261214", "#6b1d1a", "#2b1715", 520, {
+        time: api.time,
+      });
 
       // Fond bouche sombre
-      ctx.fillStyle = "#450a0a";
+      ctx.fillStyle = "#2b090b";
       ctx.fillRect(90, 150, 420, 320);
 
       const jawOffset = s.snapState === "open" ? 0 : (s.snapState === "warn" ? 28 + Math.sin(api.time * 40) * 6 : 112);
 
       // Dents du bas
-      ctx.fillStyle = "#fef9c3";
+      ctx.fillStyle = "#fef3c7";
       ctx.strokeStyle = OUTLINE;
       ctx.lineWidth = 4;
       for (let i = 0; i < 6; i++) {
@@ -263,31 +275,33 @@
         ctx.stroke();
       }
 
-      // Caries vertes à nettoyer
+      // Roches de magma ardentes à retirer
       for (const g of s.germs) {
         if (!g.alive) continue;
         ctx.save();
         ctx.translate(g.x, g.y + Math.sin(api.time * 8 + g.x) * 4);
-        ctx.fillStyle = "#84cc16";
+        ctx.fillStyle = "rgba(255, 106, 43, 0.35)";
+        ctx.beginPath();
+        ctx.arc(0, 0, g.r + 10 + Math.sin(api.time * 12) * 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ff6a2b";
         ctx.strokeStyle = OUTLINE;
         ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.arc(0, 0, g.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#1e1b2e";
+
+        ctx.fillStyle = "#ffc73d";
         ctx.beginPath();
-        ctx.arc(-7, -4, 4, 0, Math.PI * 2);
-        ctx.arc(7, -4, 4, 0, Math.PI * 2);
+        ctx.arc(-5, -5, g.r * 0.45, 0, Math.PI * 2);
         ctx.fill();
-        ctx.beginPath();
-        ctx.arc(0, 8, 7, 0, Math.PI);
-        ctx.stroke();
         ctx.restore();
       }
 
-      // Mâchoire supérieure + dents
-      ctx.fillStyle = "#22c55e";
+      // Mâchoire supérieure + dents (T-Rex sombre/écarlate caldeira)
+      ctx.fillStyle = "#dc2626";
       ctx.strokeStyle = OUTLINE;
       ctx.lineWidth = 5;
       ctx.beginPath();
@@ -295,7 +309,7 @@
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#fef9c3";
+      ctx.fillStyle = "#fef3c7";
       for (let i = 0; i < 6; i++) {
         const tx = 135 + i * 64;
         const ty = 210 + jawOffset;
@@ -309,21 +323,21 @@
       }
 
       // Mâchoire inférieure
-      ctx.fillStyle = "#22c55e";
+      ctx.fillStyle = "#dc2626";
       ctx.beginPath();
       ctx.roundRect(70, 425 - jawOffset * 0.55, 460, 120, 30);
       ctx.fill();
       ctx.stroke();
 
       if (s.snapState === "warn") {
-        drawSpeechBubble(ctx, 300, 130, "⚠️ ATTENTION !", "#fef08a");
+        drawSpeechBubble(ctx, 300, 130, "⚠️ ATTENTION !", "#ffc73d");
       } else if (api.outcome === "win") {
-        drawSpeechBubble(ctx, 300, 310, "DENTS PROPRES ! ✨", "#dcfce7");
+        drawSpeechBubble(ctx, 300, 310, "SAUVÉ DES BRAISES ! ✨", "#dcfce7");
       }
     },
   });
 
-  // 4. Pont de Lave (Équilibre du Brontosaure)
+  // 4. Pont de Lave (Équilibre du Brontosaure au-dessus du magma)
   games.push({
     id: "lava_bridge",
     title: "Équilibre Magma",
@@ -332,8 +346,8 @@
     how: "Maintiens à gauche ou à droite (ou flèches ◀️ ▶️) pour ne pas tomber.",
     duration: 4.5,
     defaultWin: true,
-    bg: ["#fed7aa", "#fdba74", "#f97316"],
-    deathLine: "A tenté le moonwalk sur un rondin au-dessus d'un volcan.",
+    bg: ["#1f1014", "#8a2c17", "#7c1d12"],
+    deathLine: "A tenté le moonwalk sur un tronc calciné au-dessus de la caldeira.",
     init() {
       return {
         tilt: (Math.random() < 0.5 ? -1 : 1) * 0.14,
@@ -362,40 +376,31 @@
       }
     },
     draw(ctx, s, api) {
-      const { drawBackground, drawBeanDino, drawSpeechBubble, OUTLINE } = api.art;
-      drawBackground(ctx, api.W, api.H, "#fdba74", "#fb923c", "#ef4444", 445);
+      const { drawBackground, drawLavaSurface, drawBeanDino, drawSpeechBubble, OUTLINE } = api.art;
+      drawBackground(ctx, api.W, api.H, "#1f1014", "#8a2c17", "#3d1e14", 445, {
+        time: api.time,
+        lavaCracks: false,
+      });
+      drawLavaSurface(ctx, api.W, api.H, 445, api.time);
 
-      // Bulles de lave
-      for (let i = 0; i < 6; i++) {
-        const bx = 70 + i * 95;
-        const by = 490 + Math.sin(api.time * 5 + i) * 10;
-        ctx.fillStyle = "#fde047";
-        ctx.strokeStyle = OUTLINE;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(bx, by, 14 + Math.sin(api.time * 4 + i) * 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      // Rocher pivot
-      ctx.fillStyle = "#57534e";
+      // Rocher pivot obsidienne
+      ctx.fillStyle = "#33201d";
       ctx.strokeStyle = OUTLINE;
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(255, 455);
+      ctx.moveTo(255, 458);
       ctx.lineTo(300, 385);
-      ctx.lineTo(345, 455);
+      ctx.lineTo(345, 458);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Rondin oscillant + Bronto
+      // Rondin calciné oscillant + Bronto
       ctx.save();
       const fallOffset = api.outcome === "fail" ? Math.min(180, api.resultTime * 420) : 0;
       ctx.translate(300, 385 + fallOffset);
       ctx.rotate(s.tilt);
-      ctx.fillStyle = "#92400e";
+      ctx.fillStyle = "#451a14";
       ctx.strokeStyle = OUTLINE;
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -416,23 +421,23 @@
 
       // Indicateurs gauche/droite
       if (api.outcome === "playing") {
-        drawSpeechBubble(ctx, 110, 520, "◀️ APPUIE", "rgba(255,255,255,0.85)");
-        drawSpeechBubble(ctx, 490, 520, "APPUIE ▶️", "rgba(255,255,255,0.85)");
+        drawSpeechBubble(ctx, 110, 520, "◀️ APPUIE", "#fff1dc");
+        drawSpeechBubble(ctx, 490, 520, "APPUIE ▶️", "#fff1dc");
       }
     },
   });
 
-  // 5. Pluie de Météorites (Esquive)
+  // 5. Pluie d'Astéroïdes (Esquive Armageddon)
   games.push({
     id: "meteor_dodge",
-    title: "Pluie de Météorites",
-    verb: "ESQUIVE LES MÉTÉORITES !",
+    title: "Pluie d'Astéroïdes",
+    verb: "ESQUIVE LES ASTÉROÏDES !",
     hint: "↔️ GLISSE POUR BOUGER",
     how: "Glisse le doigt / souris (ou flèches ◀️ ▶️) pour éviter les impacts.",
     duration: 4.8,
     defaultWin: true,
-    bg: ["#a5b4fc", "#fbcfe8", "#bbf7d0"],
-    deathLine: "Croyait que c'était une étoile filante à vœu.",
+    bg: ["#191122", "#9a2c17", "#261614"],
+    deathLine: "Croyait que l'astéroïde était une étoile filante à vœu.",
     init() {
       return {
         playerX: 300,
@@ -465,7 +470,7 @@
           if (Math.hypot(m.x - s.playerX, m.y - 395) < m.r + 28) {
             api.audio.playBoom();
             api.shake(16);
-            api.fail("SPROTCH ! Météorite sur le crâne !");
+            api.fail("SPROTCH ! Astéroïde sur le crâne !");
             return;
           }
         }
@@ -474,26 +479,29 @@
     },
     draw(ctx, s, api) {
       const { drawBackground, drawBeanDino, drawMeteor, drawExplosion, OUTLINE } = api.art;
-      drawBackground(ctx, api.W, api.H, "#818cf8", "#fbcfe8", "#4ade80", 445);
+      drawBackground(ctx, api.W, api.H, "#191122", "#9a2c17", "#261614", 445, {
+        time: api.time,
+        meteorSky: true,
+      });
 
       for (const m of s.meteors) {
         if (m.warn > 0) {
           ctx.save();
-          ctx.strokeStyle = "#ef4444";
+          ctx.strokeStyle = "#ffc73d";
           ctx.lineWidth = 4;
           ctx.setLineDash([8, 8]);
           ctx.beginPath();
           ctx.moveTo(m.x, 80);
           ctx.lineTo(m.x, 445);
           ctx.stroke();
-          ctx.fillStyle = "#ef4444";
+          ctx.fillStyle = "#fa3d38";
           ctx.strokeStyle = OUTLINE;
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.arc(m.x, 110, 16, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = "#fff";
+          ctx.fillStyle = "#fff8f0";
           ctx.font = "900 18px system-ui, sans-serif";
           ctx.textAlign = "center";
           ctx.fillText("!", m.x, 116);

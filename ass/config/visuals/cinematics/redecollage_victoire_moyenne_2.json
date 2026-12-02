@@ -1,8 +1,8 @@
 {
 	"version": 1,
 	"id": "redecollage_victoire_moyenne_2",
-	"name": "🏆 Redécollage — Victoire Moyenne 2 (Table 30/30, 3 Plans)",
-	"description": "Cinématique de fin Victoire Moyenne 2 purement visuelle : apothéose de la table des 30 crafts complète, résonance dorée du Cœur Stellaire et envolée du Maître-Artisan.",
+	"name": "🏆 Redécollage — Grande Victoire (Table 30/30, 3 Plans)",
+	"description": "Cinématique de fin Grande Victoire purement visuelle : apothéose de la table des 30 assemblages complète, résonance dorée du Cœur Stellaire et envolée du Maître-Artisan.",
 	"fps": 30,
 	"width": 960,
 	"height": 540,
@@ -10,7 +10,7 @@
 	"shots": [
 		{
 			"id": "vm2_1_apotheose_table",
-			"title": "Plan 1 — L'Apothéose des 30 Crafts",
+			"title": "Plan 1 — L'Apothéose des 30 Assemblages",
 			"note": "Toutes les reliques et créations rayonnent en demi-cercle autour du Cœur Stellaire et de l'Alien.",
 			"duration": 190,
 			"bgTop": "#0e1336",
@@ -357,7 +357,7 @@
 		},
 		{
 			"id": "vm2_3_constellation_maitre",
-			"title": "Plan 3 — Couronne des 30 Crafts",
+			"title": "Plan 3 — Couronne des 30 Assemblages",
 			"note": "Hyper-croisière devant une nébuleuse dorée sous la couronne stellaire.",
 			"duration": 210,
 			"bgTop": "#05091b",
@@ -408,7 +408,7 @@
 				},
 				{
 					"id": "vm2_3_const",
-					"name": "Couronne des 30 Crafts",
+					"name": "Couronne des 30 Assemblages",
 					"kind": "preset_vector",
 					"preset": "constellation_web",
 					"visible": true,

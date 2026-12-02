@@ -1,11 +1,11 @@
-// Écran de pré-chargement du biome Point & Click Épave Glitchée (config/biomes/crash_pnc/crash_pnc_loading.js)
+// Écran de pré-chargement du biome Point & Click Épave (config/biomes/crash_pnc/crash_pnc_loading.js)
 (function () {
   const C = (window.CrashPncBiome = window.CrashPncBiome || {});
   C.loading = window.AssemblageRuntime.registerBiomePreloader({
     id: "crash-pnc",
     keys: ["crash_pnc/biome_crash_pnc", "biome_crash_pnc"],
     icon: "🛸",
-    title: "Épave Glitchée",
+    title: "Épave",
     message: "Initialisation des 3 caméras et stabilisation du signal…",
     defaultStatus: "Chargement…",
     accent: "#ff5c8a",

@@ -1,4 +1,4 @@
-// Terrain de La Décharge (Dump) + décors interactifs tactiles (TV CRT, bidons, néons, ressorts, flaques d'huile).
+// Terrain de Bric-Broc + décors interactifs tactiles (TV CRT, bidons, néons, ressorts, flaques d'huile).
 (function () {
   const D = (window.DumpBiome = window.DumpBiome || {});
   const U = D.utils;
@@ -80,7 +80,8 @@
       if (Math.hypot(x, y) < 165 + r) return false;
       if (Array.isArray(toyZones)) {
         for (const z of toyZones) {
-          if (Math.hypot(x - z.x, y - z.y) < z.radius + r + 26) return false;
+          const zr = (z.shape && z.shape.maxR) ? z.shape.maxR : z.radius;
+          if (Math.hypot(x - z.x, y - z.y) < zr + r + 26) return false;
         }
       }
       for (const p of props) {

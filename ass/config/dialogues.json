@@ -55,7 +55,7 @@
 				{
 					"id": "info_cristaux",
 					"speaker": "",
-					"text": "Les gisements pulsent plus fort près des ancres. Prends note, ça pourrait te servir.",
+					"text": "Les gisements pulsent plus fort près des balises. Prends note, ça pourrait te servir.",
 					"onEnterEffects": [
 						{
 							"type": "set_flag",

@@ -1,4 +1,4 @@
-// Générateur de carte variée pour Jurassik Décalé :
+// Générateur de carte variée pour Dino Capture :
 // 4 zones (Prairie, Badlands Ambre, Lagune, Ruines Fossiles), trous/gouffres, blocs solides,
 // ponts de bois, hautes herbes, Camp Soin et peuplement des 20 espèces de dinosaures.
 (function () {

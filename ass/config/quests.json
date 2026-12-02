@@ -6,7 +6,7 @@
 			"title": "Le Signal des Plaines",
 			"icon": "📡",
 			"category": "main",
-			"description": "Un éclaireur a repéré une anomalie près des ancres. Parle-lui pour obtenir les coordonnées.",
+			"description": "Un éclaireur a repéré une anomalie près des balises. Parle-lui pour obtenir les coordonnées.",
 			"autoStart": true,
 			"startFlag": "",
 			"giverActorId": "",

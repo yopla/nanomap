@@ -1,0 +1,3360 @@
+{
+	"version": 1,
+	"id": "danse_talisman_polypodes",
+	"name": "🐙 La Danse Mystique du Talisman (7 Plans)",
+	"description": "Cinématique de danse de 9 secondes en 7 plans sans fondu enchaîné (plan moyen contre-plongée, très grand plan large, très gros plan tentacules, plongée rosace, gros plan visage, travelling duo et apothéose) avec musique swing mystique générative.",
+	"category": "story",
+	"chapter": "Acte III — Pacte du Talisman",
+	"tags": [
+		"polypode",
+		"danse",
+		"talisman",
+		"musique"
+	],
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0.05,
+	"music": {
+		"preset": "polypode_mystic_swing",
+		"bpm": 133.333,
+		"swing": 0.64,
+		"durationSec": 9.0
+	},
+	"shots": [
+		{
+			"id": "dp_talisman_1_eveil",
+			"title": "Plan 1 — L'Éveil du Talisman (Contre-plongée)",
+			"note": "Plan moyen contre-plongée : l'Alien tend le Talisman Polypode qui s'élève devant l'Émissaire Royal.",
+			"duration": 40,
+			"bgTop": "#0b0c2a",
+			"bgMid": "#221652",
+			"bgBottom": "#1b3a66",
+			"vignette": 0.22,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -10,
+					"y": 54,
+					"zoom": 1.24,
+					"rot": -3.5,
+					"shake": 0.0,
+					"ease": "easeOut"
+				},
+				{
+					"f": 20,
+					"x": 4,
+					"y": 46,
+					"zoom": 1.38,
+					"rot": -1.0,
+					"shake": 0.6,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 40,
+					"x": 8,
+					"y": 40,
+					"zoom": 1.5,
+					"rot": 0.5,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s1_stars",
+					"name": "Ciel Étoilé",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 0.2,
+					"params": {
+						"count": 90,
+						"seed": 811,
+						"twinkle": 1.5,
+						"speedX": -2.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -50,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_aurora",
+					"name": "Aurore Mystique",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 0.35,
+					"params": {
+						"colors": [
+							"#9c6bff",
+							"#38e0d1",
+							"#ffd32a"
+						],
+						"waves": 3,
+						"yOffset": -100,
+						"amplitude": 36,
+						"speed": 1.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.8,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_orbit",
+					"name": "Orbite Sacrée",
+					"kind": "preset_vector",
+					"preset": "sacred_orbit",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 0.75,
+					"params": {
+						"radius": 95,
+						"rings": 3,
+						"color": "#38e0d1",
+						"accent": "#ffd32a",
+						"speed": 1.8
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 45,
+							"sx": 0.4,
+							"sy": 0.4,
+							"alpha": 0.2,
+							"ease": "overshoot"
+						},
+						{
+							"f": 24,
+							"x": 0,
+							"y": 24,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 0.85,
+							"ease": "easeOut"
+						},
+						{
+							"f": 40,
+							"x": 0,
+							"y": 20,
+							"sx": 1.25,
+							"sy": 1.25,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_ground",
+					"name": "Sol Plaines Astrales",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 0.95,
+					"params": {
+						"groundY": 134,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_shock",
+					"name": "Onde d'Éveil",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"params": {
+						"count": 3,
+						"maxRadius": 170,
+						"color": "#ffd32a",
+						"accent": "#38e0d1",
+						"tilt": 0.85
+					},
+					"keys": [
+						{
+							"f": 10,
+							"x": 0,
+							"y": 26,
+							"alpha": 0.95,
+							"progress": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 40,
+							"x": 0,
+							"y": 26,
+							"alpha": 0.0,
+							"progress": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_alien",
+					"name": "Alien Porteur",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "disco_victoire",
+					"clip": "salut_coucou",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -118,
+							"y": 90,
+							"rot": -4,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 35,
+							"clipSpeed": 1.25,
+							"ease": "overshoot"
+						},
+						{
+							"f": 20,
+							"x": -105,
+							"y": 82,
+							"rot": 4,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 22,
+							"clip": "danse_victoire",
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": -100,
+							"y": 86,
+							"rot": -2,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 10,
+							"lookY": 18,
+							"clip": "danse_victoire",
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_emissaire",
+					"name": "Émissaire Royal",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "emissaire_royal",
+					"clip": "invocation_swing",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 88,
+							"y": 84,
+							"rot": 4,
+							"sx": 1.18,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": -20,
+							"lookY": 40,
+							"clipSpeed": 1.15,
+							"ease": "overshoot"
+						},
+						{
+							"f": 20,
+							"x": 86,
+							"y": 74,
+							"rot": -6,
+							"sx": 1.24,
+							"sy": 1.28,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 24,
+							"clipSpeed": 1.25,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": 88,
+							"y": 78,
+							"rot": 3,
+							"sx": 1.26,
+							"sy": 1.22,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 20,
+							"clipSpeed": 1.25,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_talisman",
+					"name": "Talisman Polypode",
+					"kind": "symbol",
+					"symbolId": "talisman_polypode_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -62,
+							"y": 64,
+							"rot": -16,
+							"sx": 0.72,
+							"sy": 0.72,
+							"alpha": 1,
+							"ease": "overshoot"
+						},
+						{
+							"f": 22,
+							"x": -2,
+							"y": 24,
+							"rot": 10,
+							"sx": 1.36,
+							"sy": 1.36,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": 2,
+							"y": 18,
+							"rot": -4,
+							"sx": 1.52,
+							"sy": 1.52,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dp_talisman_2_tres_large",
+			"title": "Plan 2 — Très Grand Plan Large (Troupe de 7 Polypodes)",
+			"note": "Très grand plan large : la troupe entière des 7 Polypodes multicolores danse en charleston autour du Talisman.",
+			"duration": 41,
+			"bgTop": "#090b28",
+			"bgMid": "#221454",
+			"bgBottom": "#173c61",
+			"vignette": 0.14,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": -14,
+					"zoom": 0.57,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 21,
+					"x": 0,
+					"y": -8,
+					"zoom": 0.61,
+					"rot": 0.6,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 41,
+					"x": 0,
+					"y": -4,
+					"zoom": 0.65,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s2_stars",
+					"name": "Ciel Panoramique",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.2,
+					"params": {
+						"count": 135,
+						"seed": 812,
+						"twinkle": 1.8,
+						"speedX": -4.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -120,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_nebula",
+					"name": "Nébuleuse Cosmique",
+					"kind": "preset_vector",
+					"preset": "space_nebula",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.28,
+					"params": {
+						"planetX": 350,
+						"planetY": -215,
+						"planetR": 68
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -60,
+							"alpha": 0.92,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_aurora",
+					"name": "Aurores Géantes",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.35,
+					"params": {
+						"colors": [
+							"#ff6bd6",
+							"#38e0d1",
+							"#ffd32a",
+							"#9c6bff"
+						],
+						"waves": 4,
+						"yOffset": -200,
+						"amplitude": 54,
+						"speed": 1.3
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_beam_l",
+					"name": "Spot Gauche",
+					"kind": "preset_vector",
+					"preset": "tractor_beam",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.5,
+					"params": {
+						"width": 160,
+						"height": 580,
+						"color": "#ff6bd6"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -380,
+							"y": -340,
+							"rot": -28,
+							"alpha": 0.65,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": -380,
+							"y": -340,
+							"rot": 6,
+							"alpha": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 41,
+							"x": -380,
+							"y": -340,
+							"rot": -18,
+							"alpha": 0.72,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_beam_r",
+					"name": "Spot Droite",
+					"kind": "preset_vector",
+					"preset": "tractor_beam",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.5,
+					"params": {
+						"width": 160,
+						"height": 580,
+						"color": "#38e0d1"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 380,
+							"y": -340,
+							"rot": 28,
+							"alpha": 0.65,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": 380,
+							"y": -340,
+							"rot": -6,
+							"alpha": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 41,
+							"x": 380,
+							"y": -340,
+							"rot": 18,
+							"alpha": 0.72,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_orbit",
+					"name": "Grand Astrolabe",
+					"kind": "preset_vector",
+					"preset": "sacred_orbit",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.75,
+					"params": {
+						"radius": 240,
+						"rings": 4,
+						"color": "#ffd32a",
+						"accent": "#38e0d1",
+						"speed": 1.35
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -55,
+							"alpha": 0.72,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_ground",
+					"name": "Grande Plaine Astrale",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.95,
+					"params": {
+						"groundY": 108,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_talisman",
+					"name": "Talisman Lévitant",
+					"kind": "symbol",
+					"symbolId": "talisman_polypode_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -58,
+							"rot": -8,
+							"sx": 1.65,
+							"sy": 1.65,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": 0,
+							"y": -74,
+							"rot": 8,
+							"sx": 1.82,
+							"sy": 1.82,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 41,
+							"x": 0,
+							"y": -58,
+							"rot": -4,
+							"sx": 1.68,
+							"sy": 1.68,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_p1",
+					"name": "Polypode Corail",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_corail",
+					"clip": "charleston_tentaculaire",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -455,
+							"y": 84,
+							"rot": -5,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 10,
+							"x": -455,
+							"y": 60,
+							"rot": 6,
+							"sx": 1.0752000000000002,
+							"sy": 1.2096000000000002,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -65,
+							"clipSpeed": 1.35,
+							"ease": "bounce"
+						},
+						{
+							"f": 41,
+							"x": -455,
+							"y": 84,
+							"rot": -3,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_p2",
+					"name": "Polypode Rose",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_rose",
+					"clip": "charleston_tentaculaire",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -305,
+							"y": 74,
+							"rot": -5,
+							"sx": 1.16,
+							"sy": 1.16,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 14,
+							"x": -305,
+							"y": 50,
+							"rot": 6,
+							"sx": 1.1136,
+							"sy": 1.2528,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -65,
+							"clipSpeed": 1.35,
+							"ease": "bounce"
+						},
+						{
+							"f": 41,
+							"x": -305,
+							"y": 74,
+							"rot": -3,
+							"sx": 1.16,
+							"sy": 1.16,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_p3",
+					"name": "Polypode Turquoise",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_turquoise",
+					"clip": "charleston_tentaculaire",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -155,
+							"y": 68,
+							"rot": -5,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 18,
+							"x": -155,
+							"y": 44,
+							"rot": 6,
+							"sx": 1.1327999999999998,
+							"sy": 1.2744,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -65,
+							"clipSpeed": 1.35,
+							"ease": "bounce"
+						},
+						{
+							"f": 41,
+							"x": -155,
+							"y": 68,
+							"rot": -3,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_p4",
+					"name": "Émissaire Royal",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "emissaire_royal",
+					"clip": "charleston_tentaculaire",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 62,
+							"rot": -5,
+							"sx": 1.34,
+							"sy": 1.34,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 22,
+							"x": 0,
+							"y": 38,
+							"rot": 6,
+							"sx": 1.2864,
+							"sy": 1.4472000000000003,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -65,
+							"clipSpeed": 1.35,
+							"ease": "bounce"
+						},
+						{
+							"f": 41,
+							"x": 0,
+							"y": 62,
+							"rot": -3,
+							"sx": 1.34,
+							"sy": 1.34,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_p5",
+					"name": "Polypode Or",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_or",
+					"clip": "charleston_tentaculaire",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 155,
+							"y": 68,
+							"rot": -5,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 26,
+							"x": 155,
+							"y": 44,
+							"rot": 6,
+							"sx": 1.1327999999999998,
+							"sy": 1.2744,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -65,
+							"clipSpeed": 1.35,
+							"ease": "bounce"
+						},
+						{
+							"f": 41,
+							"x": 155,
+							"y": 68,
+							"rot": -3,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_p6",
+					"name": "Polypode Émeraude",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_emeraude",
+					"clip": "charleston_tentaculaire",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 305,
+							"y": 74,
+							"rot": -5,
+							"sx": 1.16,
+							"sy": 1.16,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 30,
+							"x": 305,
+							"y": 50,
+							"rot": 6,
+							"sx": 1.1136,
+							"sy": 1.2528,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -65,
+							"clipSpeed": 1.35,
+							"ease": "bounce"
+						},
+						{
+							"f": 41,
+							"x": 305,
+							"y": 74,
+							"rot": -3,
+							"sx": 1.16,
+							"sy": 1.16,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_p7",
+					"name": "Polypode Corail D",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_corail",
+					"clip": "charleston_tentaculaire",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 455,
+							"y": 84,
+							"rot": -5,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 32,
+							"x": 455,
+							"y": 60,
+							"rot": 6,
+							"sx": 1.0752000000000002,
+							"sy": 1.2096000000000002,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -65,
+							"clipSpeed": 1.35,
+							"ease": "bounce"
+						},
+						{
+							"f": 41,
+							"x": 455,
+							"y": 84,
+							"rot": -3,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -55,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_alien",
+					"name": "Alien Avant-Scène",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "disco_victoire",
+					"clip": "danse_victoire",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 144,
+							"rot": -4,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -60,
+							"clipSpeed": 1.4,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": 14,
+							"y": 136,
+							"rot": 5,
+							"sx": 1.22,
+							"sy": 1.22,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -60,
+							"clipSpeed": 1.4,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 41,
+							"x": 0,
+							"y": 144,
+							"rot": 0,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -60,
+							"clipSpeed": 1.4,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dp_talisman_3_tres_gros_plan_tentacules",
+			"title": "Plan 3 — Très Gros Plan Tentacules (Claquettes)",
+			"note": "Très gros plan dynamique au ras du sol sur le jeu complexe de tentacules et ventouses.",
+			"duration": 27,
+			"bgTop": "#100c34",
+			"bgMid": "#281960",
+			"bgBottom": "#1c4a6b",
+			"vignette": 0.25,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -12,
+					"y": 88,
+					"zoom": 2.65,
+					"rot": -7.5,
+					"shake": 0.8,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 14,
+					"x": 4,
+					"y": 84,
+					"zoom": 2.92,
+					"rot": 4.5,
+					"shake": 1.1,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 27,
+					"x": 14,
+					"y": 86,
+					"zoom": 2.78,
+					"rot": 7.0,
+					"shake": 0.6,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s3_stars",
+					"name": "Étoiles",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 27,
+					"parallax": 0.2,
+					"params": {
+						"count": 60,
+						"seed": 813,
+						"twinkle": 1.6,
+						"speedX": -5.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_ground",
+					"name": "Sol Ras du Sol",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 27,
+					"parallax": 0.98,
+					"params": {
+						"groundY": 114,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_shock_l",
+					"name": "Onde Ventouses G",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 27,
+					"parallax": 1.0,
+					"params": {
+						"count": 3,
+						"maxRadius": 85,
+						"color": "#38e0d1",
+						"accent": "#ffd32a",
+						"tilt": 0.24
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -22,
+							"y": 112,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_shock_r",
+					"name": "Onde Ventouses D",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 27,
+					"parallax": 1.0,
+					"params": {
+						"count": 3,
+						"maxRadius": 85,
+						"color": "#ff6bd6",
+						"accent": "#73fad1",
+						"tilt": 0.24
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 62,
+							"y": 112,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_poly_bg",
+					"name": "Polypode Arrière-Plan",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "emissaire_royal",
+					"clip": "claquettes_ventouses",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 27,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 64,
+							"y": 54,
+							"rot": -5,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 0.95,
+							"clipSpeed": 1.35,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 14,
+							"x": 58,
+							"y": 48,
+							"rot": 6,
+							"sx": 1.22,
+							"sy": 1.14,
+							"alpha": 0.95,
+							"clipSpeed": 1.4,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 27,
+							"x": 62,
+							"y": 52,
+							"rot": -4,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 0.95,
+							"clipSpeed": 1.35,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_poly_hero",
+					"name": "Polypode Premier Plan (Tentacules)",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_turquoise",
+					"clip": "claquettes_ventouses",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 27,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -20,
+							"y": 46,
+							"rot": 4,
+							"sx": 1.34,
+							"sy": 1.34,
+							"alpha": 1.0,
+							"clipSpeed": 1.35,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 13,
+							"x": -12,
+							"y": 38,
+							"rot": -6,
+							"sx": 1.38,
+							"sy": 1.3,
+							"alpha": 1.0,
+							"clipSpeed": 1.45,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 27,
+							"x": -4,
+							"y": 44,
+							"rot": 5,
+							"sx": 1.35,
+							"sy": 1.35,
+							"alpha": 1.0,
+							"clipSpeed": 1.35,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_sparks",
+					"name": "Étincelles Rythmiques",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 27,
+					"parallax": 1.0,
+					"params": {
+						"mode": "embers",
+						"count": 48,
+						"colors": [
+							"#ffd32a",
+							"#38e0d1",
+							"#ff6bd6"
+						],
+						"seed": 813,
+						"speed": 1.7
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 60,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dp_talisman_4_plongee_rosace",
+			"title": "Plan 4 — Plongée Kaléidoscope (Rosace à 48 Tentacules)",
+			"note": "Plongée zénithale tournoyante sur 6 Polypodes en rosace sacrée autour du Talisman.",
+			"duration": 40,
+			"bgTop": "#080724",
+			"bgMid": "#1e1046",
+			"bgBottom": "#112b49",
+			"vignette": 0.22,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 0.88,
+					"rot": -16.0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 20,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.04,
+					"rot": 6.0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 40,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.2,
+					"rot": 26.0,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s4_stars",
+					"name": "Abysse Étoilé",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 0.25,
+					"params": {
+						"count": 120,
+						"seed": 814,
+						"twinkle": 1.7,
+						"speedX": 0.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_mandala_poly",
+					"name": "Mandala Octogonal",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"closed": true,
+						"pts": [
+							[
+								240.0,
+								0.0
+							],
+							[
+								169.7,
+								169.7
+							],
+							[
+								0.0,
+								240.0
+							],
+							[
+								-169.7,
+								169.7
+							],
+							[
+								-240.0,
+								0.0
+							],
+							[
+								-169.7,
+								-169.7
+							],
+							[
+								-0.0,
+								-240.0
+							],
+							[
+								169.7,
+								-169.7
+							]
+						],
+						"fill": "#131740",
+						"stroke": "#38e0d1",
+						"strokeW": 3.2,
+						"alpha": 0.65
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 0.85,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"alpha": 0.72,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": 0,
+							"y": 0,
+							"rot": 45,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_orbit",
+					"name": "Orbite Kaléidoscope",
+					"kind": "preset_vector",
+					"preset": "sacred_orbit",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 0.9,
+					"params": {
+						"radius": 210,
+						"rings": 5,
+						"color": "#ff6bd6",
+						"accent": "#ffd32a",
+						"speed": 2.1
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.88,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_rays",
+					"name": "Rayons Zénithaux",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 0.8,
+					"params": {
+						"rays": 12,
+						"color": "#73fad1",
+						"length": 440,
+						"speed": 1.1,
+						"spread": 0.11
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.65,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_poly_1",
+					"name": "Rosace 1",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "emissaire_royal",
+					"clip": "vrille_mystique",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 152.0,
+							"y": 0.0,
+							"rot": 90,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": 102.5,
+							"y": 50.0,
+							"rot": 116,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.35,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": 83.7,
+							"y": 107.2,
+							"rot": 142,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_poly_2",
+					"name": "Rosace 2",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_rose",
+					"clip": "vrille_mystique",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 76.0,
+							"y": 131.6,
+							"rot": 150,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": 8.0,
+							"y": 113.7,
+							"rot": 176,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.35,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": -50.9,
+							"y": 126.1,
+							"rot": 202,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_poly_3",
+					"name": "Rosace 3",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_turquoise",
+					"clip": "vrille_mystique",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -76.0,
+							"y": 131.6,
+							"rot": 210,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": -94.5,
+							"y": 63.7,
+							"rot": 236,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.35,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": -134.7,
+							"y": 18.9,
+							"rot": 262,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_poly_4",
+					"name": "Rosace 4",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_or",
+					"clip": "vrille_mystique",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -152.0,
+							"y": 0.0,
+							"rot": 270,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": -102.5,
+							"y": -50.0,
+							"rot": 296,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.35,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": -83.7,
+							"y": -107.2,
+							"rot": 322,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_poly_5",
+					"name": "Rosace 5",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_emeraude",
+					"clip": "vrille_mystique",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -76.0,
+							"y": -131.6,
+							"rot": 330,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": -8.0,
+							"y": -113.7,
+							"rot": 356,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.35,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": 50.9,
+							"y": -126.1,
+							"rot": 382,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_poly_6",
+					"name": "Rosace 6",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_corail",
+					"clip": "vrille_mystique",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 76.0,
+							"y": -131.6,
+							"rot": 390,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": 94.5,
+							"y": -63.7,
+							"rot": 416,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.35,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": 134.7,
+							"y": -18.9,
+							"rot": 442,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 0,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_talisman",
+					"name": "Talisman Cœur Mandala",
+					"kind": "symbol",
+					"symbolId": "talisman_polypode_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 1.4,
+							"sy": 1.4,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": 0,
+							"y": 0,
+							"rot": 180,
+							"sx": 1.65,
+							"sy": 1.65,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": 0,
+							"y": 0,
+							"rot": 360,
+							"sx": 1.5,
+							"sy": 1.5,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dp_talisman_5_gros_plan_visage",
+			"title": "Plan 5 — Gros Plan Portrait Rigolo & Mystique",
+			"note": "Gros plan expressif sur le visage de l'Émissaire qui cligne de l'œil, louche sur le Talisman et fait les jazz hands.",
+			"duration": 41,
+			"bgTop": "#160a38",
+			"bgMid": "#341566",
+			"bgBottom": "#1d4269",
+			"vignette": 0.24,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 8,
+					"y": 32,
+					"zoom": 2.15,
+					"rot": 5.5,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 20,
+					"x": 0,
+					"y": 28,
+					"zoom": 2.38,
+					"rot": -2.5,
+					"shake": 0.4,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 41,
+					"x": -6,
+					"y": 30,
+					"zoom": 2.26,
+					"rot": -5.5,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s5_stars",
+					"name": "Ciel Scénique",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.2,
+					"params": {
+						"count": 75,
+						"seed": 815,
+						"twinkle": 1.6,
+						"speedX": -2.5
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_eq",
+					"name": "Égaliseur Portrait",
+					"kind": "preset_vector",
+					"preset": "dance_equalizer",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.7,
+					"params": {
+						"bars": 20,
+						"radius": 112,
+						"colors": [
+							"#ffd32a",
+							"#ff6bd6",
+							"#38e0d1",
+							"#9c6bff"
+						],
+						"speed": 1.35
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 34,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_particles",
+					"name": "Étoiles Flottantes",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.85,
+					"params": {
+						"mode": "float",
+						"count": 32,
+						"colors": [
+							"#ffd32a",
+							"#73fad1",
+							"#ff6bd6"
+						],
+						"seed": 815,
+						"speed": 1.4
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 24,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_emissaire",
+					"name": "Émissaire Gros Plan",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "emissaire_royal",
+					"clip": "groove_visage_rigolo",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -16,
+							"y": 42,
+							"rot": -6,
+							"sx": 1.32,
+							"sy": 1.32,
+							"alpha": 1,
+							"lookX": 65,
+							"lookY": 24,
+							"clipSpeed": 1.15,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 14,
+							"x": -14,
+							"y": 38,
+							"rot": 5,
+							"sx": 1.36,
+							"sy": 1.3,
+							"alpha": 1,
+							"lookX": -40,
+							"lookY": 10,
+							"clipSpeed": 1.25,
+							"ease": "overshoot"
+						},
+						{
+							"f": 28,
+							"x": -16,
+							"y": 40,
+							"rot": -4,
+							"sx": 1.34,
+							"sy": 1.34,
+							"alpha": 1,
+							"lookX": 72,
+							"lookY": 26,
+							"clipSpeed": 1.2,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 41,
+							"x": -14,
+							"y": 40,
+							"rot": 4,
+							"sx": 1.34,
+							"sy": 1.34,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 24,
+							"clipSpeed": 1.15,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_talisman",
+					"name": "Talisman Facétieux",
+					"kind": "symbol",
+					"symbolId": "talisman_polypode_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 66,
+							"y": 34,
+							"rot": -12,
+							"sx": 0.92,
+							"sy": 0.92,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": 62,
+							"y": 20,
+							"rot": 14,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"ease": "overshoot"
+						},
+						{
+							"f": 41,
+							"x": 68,
+							"y": 28,
+							"rot": -6,
+							"sx": 0.98,
+							"sy": 0.98,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dp_talisman_6_duo_travelling",
+			"title": "Plan 6 — Travelling Duo Acrobatique",
+			"note": "Plan américain en travelling latéral rapide : pirouette de l'Émissaire et groove de l'Alien entourés des danseurs.",
+			"duration": 40,
+			"bgTop": "#100c36",
+			"bgMid": "#2f1564",
+			"bgBottom": "#1b4b6b",
+			"vignette": 0.18,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -52,
+					"y": 50,
+					"zoom": 1.36,
+					"rot": -6.5,
+					"shake": 0.4,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 20,
+					"x": 0,
+					"y": 42,
+					"zoom": 1.24,
+					"rot": 0.0,
+					"shake": 0.8,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 40,
+					"x": 50,
+					"y": 46,
+					"zoom": 1.18,
+					"rot": 5.5,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s6_stars",
+					"name": "Étoiles",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 0.2,
+					"params": {
+						"count": 90,
+						"seed": 816,
+						"twinkle": 1.5,
+						"speedX": -10.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -40,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s6_speed",
+					"name": "Lignes Vitesse",
+					"kind": "preset_vector",
+					"preset": "speedlines",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 0.5,
+					"params": {
+						"count": 26,
+						"color": "#ff6bd6"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 20,
+							"alpha": 0.72,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s6_ground",
+					"name": "Piste Travelling",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 0.95,
+					"params": {
+						"groundY": 110,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s6_poly_l",
+					"name": "Polypode Sauteur G",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_rose",
+					"clip": "charleston_tentaculaire",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -185,
+							"y": 72,
+							"rot": -10,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1,
+							"clipSpeed": 1.35,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": -175,
+							"y": 44,
+							"rot": 8,
+							"sx": 1.04,
+							"sy": 1.18,
+							"alpha": 1,
+							"clipSpeed": 1.35,
+							"ease": "bounce"
+						},
+						{
+							"f": 40,
+							"x": -180,
+							"y": 70,
+							"rot": -6,
+							"sx": 1.12,
+							"sy": 1.08,
+							"alpha": 1,
+							"clipSpeed": 1.35,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s6_poly_r",
+					"name": "Polypode Sauteur D",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_or",
+					"clip": "charleston_tentaculaire",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 190,
+							"y": 72,
+							"rot": 10,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1,
+							"clipSpeed": 1.35,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": 180,
+							"y": 44,
+							"rot": -8,
+							"sx": 1.04,
+							"sy": 1.18,
+							"alpha": 1,
+							"clipSpeed": 1.35,
+							"ease": "bounce"
+						},
+						{
+							"f": 40,
+							"x": 185,
+							"y": 70,
+							"rot": 6,
+							"sx": 1.12,
+							"sy": 1.08,
+							"alpha": 1,
+							"clipSpeed": 1.35,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s6_alien",
+					"name": "Alien Groove",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "disco_victoire",
+					"clip": "danse_victoire",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -105,
+							"y": 66,
+							"rot": -6,
+							"sx": 1.16,
+							"sy": 1.16,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 10,
+							"clipSpeed": 1.45,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": -48,
+							"y": 54,
+							"rot": 6,
+							"sx": 1.2,
+							"sy": 1.2,
+							"alpha": 1,
+							"lookX": 45,
+							"lookY": 10,
+							"clipSpeed": 1.45,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": -12,
+							"y": 64,
+							"rot": -4,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1,
+							"lookX": 70,
+							"lookY": 15,
+							"clipSpeed": 1.45,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s6_emissaire",
+					"name": "Émissaire Pirouette",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "emissaire_royal",
+					"clip": "acrobatie_duo",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 45,
+							"y": 64,
+							"rot": 0,
+							"sx": 1.22,
+							"sy": 1.22,
+							"alpha": 1,
+							"clipSpeed": 1.3,
+							"ease": "easeOut"
+						},
+						{
+							"f": 18,
+							"x": 62,
+							"y": 14,
+							"rot": 180,
+							"sx": 1.16,
+							"sy": 1.28,
+							"alpha": 1,
+							"clipSpeed": 1.35,
+							"ease": "linear"
+						},
+						{
+							"f": 32,
+							"x": 80,
+							"y": 58,
+							"rot": 360,
+							"sx": 1.28,
+							"sy": 1.14,
+							"alpha": 1,
+							"clipSpeed": 1.3,
+							"ease": "bounce"
+						},
+						{
+							"f": 40,
+							"x": 82,
+							"y": 62,
+							"rot": 360,
+							"sx": 1.22,
+							"sy": 1.22,
+							"alpha": 1,
+							"clipSpeed": 1.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s6_talisman",
+					"name": "Talisman Orbite Duo",
+					"kind": "symbol",
+					"symbolId": "talisman_polypode_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 40,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -25,
+							"y": 24,
+							"rot": -10,
+							"sx": 1.25,
+							"sy": 1.25,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 20,
+							"x": 20,
+							"y": -6,
+							"rot": 14,
+							"sx": 1.4,
+							"sy": 1.4,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": 38,
+							"y": 18,
+							"rot": -4,
+							"sx": 1.32,
+							"sy": 1.32,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dp_talisman_7_apotheose_swing",
+			"title": "Plan 7 — Plan Large Apothéose & Pose Finale",
+			"note": "Grand punch-out final sur toute la troupe des 7 Polypodes et l'Alien autour du Talisman rayonnant.",
+			"duration": 41,
+			"bgTop": "#0d0f36",
+			"bgMid": "#281c66",
+			"bgBottom": "#1b4d6e",
+			"vignette": 0.14,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 20,
+					"zoom": 1.16,
+					"rot": 0.0,
+					"shake": 1.8,
+					"ease": "easeOut"
+				},
+				{
+					"f": 18,
+					"x": 0,
+					"y": -2,
+					"zoom": 0.79,
+					"rot": 0.0,
+					"shake": 0.4,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 41,
+					"x": 0,
+					"y": -6,
+					"zoom": 0.76,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s7_stars",
+					"name": "Ciel Festif",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.2,
+					"params": {
+						"count": 130,
+						"seed": 817,
+						"twinkle": 1.9,
+						"speedX": -2.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -60,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_aurora",
+					"name": "Aurores d'Apothéose",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.3,
+					"params": {
+						"colors": [
+							"#ffd32a",
+							"#ff6bd6",
+							"#38e0d1"
+						],
+						"waves": 3,
+						"yOffset": -145,
+						"amplitude": 46,
+						"speed": 1.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.92,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_orbit",
+					"name": "Astrolabe Doré",
+					"kind": "preset_vector",
+					"preset": "sacred_orbit",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.55,
+					"params": {
+						"radius": 210,
+						"rings": 4,
+						"color": "#ffd32a",
+						"accent": "#73fad1",
+						"speed": 1.1
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -14,
+							"alpha": 0.82,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_rays",
+					"name": "Rayons Triomphe",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.6,
+					"params": {
+						"rays": 10,
+						"color": "#ffd32a",
+						"length": 560,
+						"speed": 0.7,
+						"spread": 0.13
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 10,
+							"alpha": 0.78,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_eq",
+					"name": "Égaliseur Final",
+					"kind": "preset_vector",
+					"preset": "dance_equalizer",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.75,
+					"params": {
+						"bars": 28,
+						"radius": 205,
+						"colors": [
+							"#ffd32a",
+							"#ff6bd6",
+							"#38e0d1",
+							"#9c6bff"
+						],
+						"speed": 1.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 18,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_ground",
+					"name": "Sol Plaines",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.95,
+					"params": {
+						"groundY": 108,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_shock",
+					"name": "Onde Finale",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"params": {
+						"count": 4,
+						"maxRadius": 280,
+						"color": "#ffd32a",
+						"accent": "#73fad1",
+						"tilt": 1.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -10,
+							"alpha": 0.95,
+							"progress": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 32,
+							"x": 0,
+							"y": -10,
+							"alpha": 0.0,
+							"progress": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_p1",
+					"name": "Polypode Corail G",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_corail",
+					"clip": "apotheose_finale",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -284.75,
+							"y": 90,
+							"rot": 0,
+							"sx": 1.083,
+							"sy": 1.254,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.1,
+							"ease": "overshoot"
+						},
+						{
+							"f": 20,
+							"x": -335,
+							"y": 66,
+							"rot": -5,
+							"sx": 1.2312,
+							"sy": 1.2312,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 41,
+							"x": -335,
+							"y": 72,
+							"rot": 0,
+							"sx": 1.2084,
+							"sy": 1.2084,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_p2",
+					"name": "Polypode Rose",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_rose",
+					"clip": "apotheose_finale",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -191.25,
+							"y": 76,
+							"rot": 0,
+							"sx": 1.121,
+							"sy": 1.298,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.1,
+							"ease": "overshoot"
+						},
+						{
+							"f": 20,
+							"x": -225,
+							"y": 52,
+							"rot": -5,
+							"sx": 1.2744,
+							"sy": 1.2744,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 41,
+							"x": -225,
+							"y": 58,
+							"rot": 0,
+							"sx": 1.2508,
+							"sy": 1.2508,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_p3",
+					"name": "Polypode Turquoise",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_turquoise",
+					"clip": "apotheose_finale",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -97.75,
+							"y": 60,
+							"rot": 0,
+							"sx": 1.14,
+							"sy": 1.32,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.1,
+							"ease": "overshoot"
+						},
+						{
+							"f": 20,
+							"x": -115,
+							"y": 36,
+							"rot": -5,
+							"sx": 1.296,
+							"sy": 1.296,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 41,
+							"x": -115,
+							"y": 42,
+							"rot": 0,
+							"sx": 1.272,
+							"sy": 1.272,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_p4",
+					"name": "Émissaire Sommet",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "emissaire_royal",
+					"clip": "apotheose_finale",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0.0,
+							"y": -38,
+							"rot": 0,
+							"sx": 1.2825,
+							"sy": 1.4850000000000003,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.1,
+							"ease": "overshoot"
+						},
+						{
+							"f": 20,
+							"x": 0,
+							"y": -62,
+							"rot": 0,
+							"sx": 1.4580000000000002,
+							"sy": 1.4580000000000002,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 41,
+							"x": 0,
+							"y": -56,
+							"rot": 0,
+							"sx": 1.4310000000000003,
+							"sy": 1.4310000000000003,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_p5",
+					"name": "Polypode Or",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_or",
+					"clip": "apotheose_finale",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 97.75,
+							"y": 60,
+							"rot": 0,
+							"sx": 1.14,
+							"sy": 1.32,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.1,
+							"ease": "overshoot"
+						},
+						{
+							"f": 20,
+							"x": 115,
+							"y": 36,
+							"rot": 5,
+							"sx": 1.296,
+							"sy": 1.296,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 41,
+							"x": 115,
+							"y": 42,
+							"rot": 0,
+							"sx": 1.272,
+							"sy": 1.272,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_p6",
+					"name": "Polypode Émeraude",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_emeraude",
+					"clip": "apotheose_finale",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 191.25,
+							"y": 76,
+							"rot": 0,
+							"sx": 1.121,
+							"sy": 1.298,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.1,
+							"ease": "overshoot"
+						},
+						{
+							"f": 20,
+							"x": 225,
+							"y": 52,
+							"rot": 5,
+							"sx": 1.2744,
+							"sy": 1.2744,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 41,
+							"x": 225,
+							"y": 58,
+							"rot": 0,
+							"sx": 1.2508,
+							"sy": 1.2508,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_p7",
+					"name": "Polypode Corail D",
+					"kind": "rig",
+					"rigId": "polypode_danseur",
+					"variant": "swing_corail",
+					"clip": "apotheose_finale",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 284.75,
+							"y": 90,
+							"rot": 0,
+							"sx": 1.083,
+							"sy": 1.254,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.1,
+							"ease": "overshoot"
+						},
+						{
+							"f": 20,
+							"x": 335,
+							"y": 66,
+							"rot": 5,
+							"sx": 1.2312,
+							"sy": 1.2312,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 41,
+							"x": 335,
+							"y": 72,
+							"rot": 0,
+							"sx": 1.2084,
+							"sy": 1.2084,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -25,
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_talisman",
+					"name": "Talisman Rayonnant",
+					"kind": "symbol",
+					"symbolId": "talisman_polypode_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -20,
+							"rot": -10,
+							"sx": 1.35,
+							"sy": 1.35,
+							"alpha": 1,
+							"ease": "overshoot"
+						},
+						{
+							"f": 20,
+							"x": 0,
+							"y": -28,
+							"rot": 6,
+							"sx": 1.9,
+							"sy": 1.9,
+							"alpha": 1,
+							"ease": "easeOut"
+						},
+						{
+							"f": 41,
+							"x": 0,
+							"y": -26,
+							"rot": 0,
+							"sx": 1.82,
+							"sy": 1.82,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_alien",
+					"name": "Alien Triomphant",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "disco_victoire",
+					"clip": "danse_victoire",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 76,
+							"rot": 0,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -30,
+							"clipSpeed": 1.2,
+							"ease": "overshoot"
+						},
+						{
+							"f": 20,
+							"x": 0,
+							"y": 68,
+							"rot": 0,
+							"sx": 1.26,
+							"sy": 1.26,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -30,
+							"clip": "salut_coucou",
+							"clipSpeed": 1.1,
+							"ease": "easeOut"
+						},
+						{
+							"f": 41,
+							"x": 0,
+							"y": 70,
+							"rot": 0,
+							"sx": 1.24,
+							"sy": 1.24,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -30,
+							"clip": "salut_coucou",
+							"clipSpeed": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_confetti",
+					"name": "Confettis Galactiques",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 41,
+					"parallax": 0.8,
+					"params": {
+						"mode": "confetti",
+						"count": 64,
+						"colors": [
+							"#ffd32a",
+							"#ff6bd6",
+							"#38e0d1",
+							"#73fad1",
+							"#9c6bff"
+						],
+						"seed": 817,
+						"speed": 1.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.96,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		}
+	]
+}

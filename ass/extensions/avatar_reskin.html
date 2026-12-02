@@ -13,7 +13,7 @@
       "label": "Élément déclencheur",
       "type": "element",
       "default": "cristal",
-      "hint": "Élément du menu Craft sur lequel afficher le bouton spécial."
+      "hint": "Élément du menu Assemblage sur lequel afficher le bouton spécial."
     },
     {
       "key": "buttonText",
@@ -21,7 +21,7 @@
       "type": "text",
       "default": "Ouvrir l'élément",
       "placeholder": "Ouvrir l'élément",
-      "hint": "Libellé du bouton affiché dans le menu Craft lorsque l'élément est sélectionné."
+      "hint": "Libellé du bouton affiché dans le menu Assemblage lorsque l'élément est sélectionné."
     },
     {
       "key": "modalTitle",
@@ -439,7 +439,7 @@
         });
       };
 
-      // Ajoute le menu spécial avec le bouton « Ouvrir l'élément » lors de la sélection de l'élément dans le menu Craft
+      // Ajoute le menu spécial avec le bouton « Ouvrir l'élément » lors de la sélection de l'élément dans le menu Assemblage
       if (targetElementId) {
         host.ui.addElementAction({
           id: "avatar_reskin_open",

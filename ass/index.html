@@ -88,7 +88,22 @@
 <canvas id="game"></canvas>
 <div id="toast"></div>
 <div id="hint">Touchez l'écran pour déplacer l'alien • Récoltez les ressources • Appuyez sur le vaisseau pour assembler</div>
-<button id="settings-btn" type="button" aria-label="Paramètres" title="Paramètres">⚙️</button>
+<button id="settings-btn" type="button" aria-label="Paramètres" title="Paramètres">
+  <span class="vis-sprite-pending settings-alien-icon" data-vis-id="tete_alien_parametres" data-vis-size="30" data-vis-cls="settings-alien-icon" aria-hidden="true">
+    <svg class="settings-alien-icon" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false">
+      <line x1="14.5" y1="14" x2="9.5" y2="6.5" stroke="#47b852" stroke-width="2.4" stroke-linecap="round" />
+      <circle cx="9.5" cy="6.5" r="3.1" fill="#d1ff6b" />
+      <line x1="25.5" y1="14" x2="30.5" y2="6.5" stroke="#47b852" stroke-width="2.4" stroke-linecap="round" />
+      <circle cx="30.5" cy="6.5" r="3.1" fill="#d1ff6b" />
+      <circle cx="20" cy="23.5" r="12.5" fill="#5cd661" stroke="#2f7d3a" stroke-width="1.2" />
+      <circle cx="17.8" cy="21" r="8.4" fill="rgba(128, 240, 122, 0.75)" />
+      <circle cx="15.2" cy="24.5" r="3.6" fill="#0f1424" />
+      <circle cx="24.8" cy="24.5" r="3.6" fill="#0f1424" />
+      <circle cx="14.1" cy="23.3" r="1.25" fill="rgba(255, 255, 255, 0.92)" />
+      <circle cx="23.7" cy="23.3" r="1.25" fill="rgba(255, 255, 255, 0.92)" />
+    </svg>
+  </span>
+</button>
 <button id="fullscreen-btn" type="button" aria-label="Plein écran" title="Plein écran">
   <svg id="fs-icon-enter" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
@@ -115,7 +130,7 @@
 <div id="settings-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
   <div id="settings-card">
     <div class="settings-header">
-      <div id="settings-title">⚙️ PARAMÈTRES</div>
+      <div id="settings-title">👽 PARAMÈTRES</div>
       <button id="settings-close-btn" type="button" aria-label="Fermer">✕</button>
     </div>
     <div class="settings-body">
@@ -204,28 +219,25 @@
         </button>
         <button id="hub-integrator-map-btn" class="hub-btn integrator-map" type="button" style="display:none;">
           <span class="hub-btn-icon">🗺️</span>
-          <span class="hub-btn-title">CARTE INTÉGRÉE</span>
+          <span class="hub-btn-title">CARTE PLANÈTE</span>
           <span class="hub-btn-sub">Déplacer le vaisseau</span>
+        </button>
+        <button id="hub-integrator-pilot-btn" class="hub-btn integrator-pilot" type="button" style="display:none;">
+          <span class="hub-btn-icon">🚀</span>
+          <span class="hub-btn-title">PILOTER VAISSEAU</span>
+          <span class="hub-btn-sub">Piloter sur la carte</span>
         </button>
       </div>
       <div id="hub-progress-stats" class="hub-progress-stats"></div>
     </div>
 
     <div id="ship-view-integrator-map">
-      <div class="integrator-map-topbar">
-        <div id="integrator-map-status" class="integrator-map-status">Glissez-déposez le vaisseau 🛸 sur la carte pour choisir votre destination</div>
-        <div class="integrator-map-controls">
-          <button id="integrator-map-zoom-out" class="imap-btn" type="button" title="Dézoomer">－</button>
-          <button id="integrator-map-zoom-in" class="imap-btn" type="button" title="Zoomer">＋</button>
-          <button id="integrator-map-center" class="imap-btn" type="button" title="Recentrer sur le vaisseau">🎯 Centrer</button>
-          <button id="integrator-map-cancel" class="imap-btn danger" type="button" style="display:none;" title="Annuler le déplacement en attente">↩️ Annuler</button>
-        </div>
-      </div>
       <div class="integrator-map-canvas-wrap">
         <canvas id="integrator-map-canvas"></canvas>
       </div>
-      <div id="integrator-map-legend" class="integrator-map-legend"></div>
     </div>
+
+    <div id="ship-view-integrator-pilot"></div>
 
     <div id="ship-view-biomes">
       <div class="biomes-heading">🚀 NAVIGATION PLANÉTAIRE — Choisissez un biome à explorer</div>
@@ -376,7 +388,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"name": "Crash & Radio des Polypodes"
 		},
 		{
-			"description": "Campagne complète « La totale une » : crash & Radio des Polypodes, Boussole Bis, Puyos autour du vaisseau, Habillage de Map, Joystick -> Volcan/Glace (voie cheat Petite Victoire), Tir & Jungle Fongique + JCLCN/P2P, Marais/Helldive/Jurassik Décalé, Télescope & commande aléatoire Dino, Talisman Polypode, AstroPark, Dino Ways, Archipel (Bateau/Nage + 6 Mini-jeux), Épave PnC, Donjon Folklore, 3 Choix, Déplacer le Vaisseau, Monde Intégré, Annexe Paramètres par éléments et 3 cinématiques de fin (sans FTL ni XCOM).",
+			"description": "Campagne complète « La totale une » : crash & Radio des Polypodes, Boussole Bis, Puyos autour du vaisseau, Habillage de Map, Joystick -> Volcan/Glace (voie cheat Petite Victoire), Tir & Jungle Fongique + JCLCN/P2P, Marais/Cratère/Dino Capture, Télescope & commande aléatoire Dino, Talisman Polypode, AstroPark, Dino Ways, Archipel (Bateau/Nage + 6 Mini-jeux), Épave PnC, Donjon Folklore, 3 Choix, Déplacer le Vaisseau, Monde Intégré, Annexe Paramètres par éléments et 3 cinématiques de fin (sans FTL ni XCOM).",
 			"exported": true,
 			"icon": "🌟",
 			"id": "la_totale_une",
@@ -403,7 +415,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"alienShotEnabled": true,
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
-			"description": "Plaines violettes et moussues parsemées de cratères et de spores bioluminescentes.",
+			"description": "Là où ton vaisseau a fendu le silence : un océan d'herbes violettes constellé de cratères doux et de spores qui respirent comme des étoiles.",
 			"generator": "biome_base",
 			"groundColorA": "#2b243d",
 			"groundColorB": "#47352e",
@@ -428,7 +440,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#ff6a2b",
 			"biomeScale": 0.9,
 			"crystalDensity": 1.2,
-			"description": "Terres de basalte noir parcourues de bassins de magma incandescent et de fumerolles.",
+			"description": "Un chaudron de braises facétieuses où chaque trésor déterré réveille la malice des volcans et met tes réflexes au défi des dinosaures.",
 			"groundColorA": "#261614",
 			"groundColorB": "#3d1e14",
 			"groundColorC": "#1c1a24",
@@ -445,7 +457,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#7be3ff",
 			"biomeScale": 1.15,
 			"crystalDensity": 1.4,
-			"description": "Étendues de givre bleu et de glaciers translucides balayées par des vents cryogéniques.",
+			"description": "Un royaume de cristal bleu et de brises chanteuses, où la glace conserve en secret les éclats gelés d'anciennes comètes.",
 			"groundColorA": "#1a2a3d",
 			"groundColorB": "#273f59",
 			"groundColorC": "#163342",
@@ -462,7 +474,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#b66dff",
 			"biomeScale": 1.05,
 			"crystalDensity": 1.3,
-			"description": "Forêt dense de champignons géants bioluminescents, de nappes de brume toxique et de racines pulsantes.",
+			"description": "Une cathédrale de chapeaux géants aux lueurs phosphorescentes, baignée d'une brume vibrante où palpitent des racines millénaires.",
 			"groundColorA": "#1a261f",
 			"groundColorB": "#2c1f36",
 			"groundColorC": "#17332a",
@@ -479,7 +491,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#ffd24c",
 			"biomeScale": 1.1,
 			"crystalDensity": 1.35,
-			"description": "Dunes chargées d'électricité statique et tempêtes ioniques (verrouillé pour l'instant).",
+			"description": "Des dunes d'or électrique qui crépitent sous les éclairs nomades, là où le vent sculpte des mirages chargés d'orages stellaires.",
 			"groundColorA": "#2a2318",
 			"groundColorB": "#3e2f1c",
 			"groundColorC": "#1f2b38",
@@ -497,7 +509,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#48e5c2",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.15,
-			"description": "Archipel d'îles tropicales reliées par des ponts de bois et animé par une météo générative.",
+			"description": "Un chapelet d'îlots turquoise cousus de ponts de bois, bercés par des lagons lumineux et des ciels changeants qui invitent à la dérive.",
 			"generator": "biome_archipel",
 			"groundColorA": "#2d6a4f",
 			"groundColorB": "#d8c390",
@@ -521,7 +533,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#9be564",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
-			"description": "Marais vivants peuplés de tentacules cracheurs d'yeux, poulpes marcheurs, puyos, lianes et zones molles interactives.",
+			"description": "Une lagune espiègle aux eaux mouvantes, peuplée de tentacules curieux, de poulpes promeneurs et de lianes qui murmurent sous la mousse.",
 			"generator": "marais/biome_marais",
 			"groundColorA": "#223326",
 			"groundColorB": "#3b3a26",
@@ -556,7 +568,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#ffb703",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
-			"description": "Petit cratère volcanique avec télescope de missions génératives, armurerie (6 armes, 6 stratagèmes), 8 types de monstres et extraction par navette.",
+			"description": "Une arène de cendre et d'étoiles filantes où résonnent les appels de détresse venus d'en haut, entre pluies de météores et sauvetages héroïques.",
 			"generator": "helldive/biome_helldive",
 			"groundColorA": "#2a1816",
 			"groundColorB": "#42241a",
@@ -566,7 +578,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"integrated": true,
 			"integratedSize": 1.0,
 			"locked": false,
-			"name": "Cratère Helldive",
+			"name": "Cratère",
 			"rockDensity": 1.0,
 			"tags": [
 				"helldive"
@@ -583,7 +595,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#4ade80",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
-			"description": "Biome inspiré de Pokémon peuplé de 20 dinosaures décalés : choix de 3 starters, carte à trous et blocs, combats en temps réel et pause tactique sur l'alien ou les dinos.",
+			"description": "Une vallée luxuriante et un brin farfelue où vingt dinosaures hauts en couleur guettent un compagnon prêt à croiser leur destin.",
 			"generator": "dinopok/biome_dinopok",
 			"groundColorA": "#2e5434",
 			"groundColorB": "#6c4224",
@@ -593,7 +605,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"integrated": true,
 			"integratedSize": 1.0,
 			"locked": false,
-			"name": "Jurassik Décalé",
+			"name": "Dino Capture",
 			"rockDensity": 1.0,
 			"tags": [
 				"dinopok"
@@ -610,7 +622,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#ff6b6b",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
-			"description": "Biome dérivé de Dumb Ways to Die avec des dinosaures : lance automatiquement une partie qui tire au hasard un enchaînement de 20 micro-jeux.",
+			"description": "Un carnaval préhistorique aussi espiègle que téméraire, où de petits dinosaures étourdis comptent sur tes réflexes pour déjouer mille pitreries.",
 			"generator": "dinodumb/biome_dinodumb",
 			"groundColorA": "#2e5434",
 			"groundColorB": "#5b21b6",
@@ -637,7 +649,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#ff5c8a",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
-			"description": "Aventure point & click en 3 tableaux (plan large, contre-plongée, plongée) autour du vaisseau crashé qui fume et glitch encore. Résolvez l'énigme et cliquez sur l'alien pour ses mini-bulles d'actions évolutives.",
+			"description": "La carcasse fumante d'un vaisseau figé entre deux réalités, dont les murmures brouillés gardent encore le secret de sa chute.",
 			"generator": "crash_pnc/biome_crash_pnc",
 			"groundColorA": "#171421",
 			"groundColorB": "#2a1d2e",
@@ -647,7 +659,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"integrated": true,
 			"integratedSize": 1.0,
 			"locked": false,
-			"name": "Épave Glitchée",
+			"name": "Épave",
 			"rockDensity": 1.0,
 			"tags": [
 				"epave_glitch"
@@ -664,7 +676,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#ffb703",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
-			"description": "Jeu de gestion dérivé de Theme Park, Theme Hospital, SimCity et Settlers : cliquez sur l'alien pour choisir parmi 20 structures d'un arbre technologique (table d'éléments-recettes), placez-les sur la mini-map et accueillez tous les acteurs du menu Acteurs comme visiteurs.",
+			"description": "Une clairière stellaire où les voyageurs de toute la galaxie viennent rire, rêver et s'émerveiller sous les grandes roues dorées et les lanternes cosmiques.",
 			"generator": "astropark/biome_astropark",
 			"groundColorA": "#264635",
 			"groundColorB": "#345e47",
@@ -674,7 +686,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"integrated": true,
 			"integratedSize": 1.0,
 			"locked": false,
-			"name": "AstroPark Tycoon",
+			"name": "AstroPark",
 			"rockDensity": 1.0,
 			"tags": [
 				"astropark"
@@ -691,7 +703,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#c084fc",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.2,
-			"description": "Jeu dérivé de Dungeon Keeper mixé à The Settlers : creusez des galeries souterraines, aménagez 12 pièces, gérez des chaînes de conversion de ressources (table dédiée) et accueillez 20 êtres issus du folklore fantastique international.",
+			"description": "Un labyrinthe de pierre tiède à sculpter dans la nuit, refuge secret où se croisent vingt créatures échappées des contes et légendes du monde.",
 			"generator": "donjon_folklore/biome_donjon_folklore",
 			"groundColorA": "#1e1b29",
 			"groundColorB": "#33252a",
@@ -718,7 +730,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#38bdf8",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
-			"description": "Jeu dérivé de Faster Than Light sur le dos d'un énorme Titanosaure : gérez le réacteur, les 8 salles, les portes, l'O₂, les incendies, les armes et les sauts de secteur avec l'alien et votre équipage de petits dinosaures.",
+			"description": "Une odyssée à dos de géant parmi les nébuleuses, où ton équipage de petits dinosaures veille sur un cœur vivant qui fend l'espace.",
 			"generator": "titanosaure_ftl/biome_titanosaure_ftl",
 			"groundColorA": "#1c382c",
 			"groundColorB": "#3f3122",
@@ -745,7 +757,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#f59e0b",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
-			"description": "Tactical au tour par tour dérivé de Heroes of Might & Magic et inspiré par XCOM sur une carte scrollable 20×20 avec les 20 dinosaures et leurs pouvoirs (stacks, initiative, riposte, sorts du héros Alien, couverts, flanquement et vigilance).",
+			"description": "Un échiquier sauvage baigné d'ambre et de légendes, où chaque pas, chaque embuscade et chaque rugissement dessine l'issue du duel.",
 			"generator": "jurassik_tactics/biome_jurassik_tactics",
 			"groundColorA": "#1f2e24",
 			"groundColorB": "#3a2d22",
@@ -772,7 +784,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#f59e0b",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
-			"description": "La Décharge : vaste casse interactive parsemée de 40 types de mouse-toys tactiles inspirés de Spawn et de décors cliquables. Partie basse : joystick pour bouger l'alien, partie haute : interactions directes.",
+			"description": "Un grand grenier céleste où les jouets oubliés, les ressorts fous et les merveilles cabossées reprennent vie au moindre effleurement.",
 			"generator": "dump/biome_dump",
 			"groundColorA": "#2a262e",
 			"groundColorB": "#403026",
@@ -782,7 +794,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"integrated": true,
 			"integratedSize": 1.0,
 			"locked": false,
-			"name": "La Décharge (Dump)",
+			"name": "Bric-Broc",
 			"rockDensity": 1.0,
 			"tags": [
 				"dump"
@@ -799,7 +811,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#f59e0b",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
-			"description": "Jeu de décisions royales inspiré de Reigns : 4 ressources à équilibrer, 50 questions à 3 choix, un Conseil de 5 conseillers, des arcs à débloquer/bloquer et un éditeur complet.",
+			"description": "Une salle des murmures sous les voûtes étoilées, où cinq conseillers scrutent chacune de tes paroles pour peser le destin du royaume.",
 			"generator": "3choix/biome_3choix",
 			"groundColorA": "#1e1b38",
 			"groundColorB": "#31234a",
@@ -826,7 +838,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"accentColor": "#5cebc9",
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
-			"description": "Biome de biomes : combine en un seul monde explorable tous les biomes intégrés, avec déplacement du vaisseau sur la mini-map.",
+			"description": "La grande mosaïque où tous les horizons se rejoignent en une seule planète vivante, libre à parcourir de rivage en volcan au gré du vaisseau.",
 			"generator": "integrator/biome_integrator",
 			"groundColorA": "#1c2838",
 			"groundColorB": "#2b3b4a",
@@ -835,7 +847,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"id": "monde_integre",
 			"isIntegrator": true,
 			"locked": false,
-			"name": "Monde Intégré",
+			"name": "Planète",
 			"rockDensity": 1.0,
 			"tags": [],
 			"theme": "integrator",
@@ -3124,7 +3136,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 		},
 		{
 			"color": "#ffb703",
-			"description": "Structures de parc, arbre technologique et visiteurs du biome AstroPark Tycoon.",
+			"description": "Structures de parc, arbre technologique et visiteurs du biome AstroPark.",
 			"emoji": "🎡",
 			"id": "astropark",
 			"label": "AstroPark",
@@ -3239,10 +3251,10 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 		},
 		{
 			"color": "#4ade80",
-			"description": "Dinosaures décalés, combats temps réel et pause tactique du biome Jurassik Décalé.",
+			"description": "Dinosaures décalés, combats temps réel et pause tactique du biome Dino Capture.",
 			"emoji": "🦖",
 			"id": "dinopok",
-			"label": "Dinopok",
+			"label": "Dino Capture",
 			"parents": [
 				"biome",
 				"combat"
@@ -3311,10 +3323,10 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 		},
 		{
 			"color": "#ffb703",
-			"description": "Missions tactiques, monstres et stratagèmes du Cratère Helldive.",
+			"description": "Missions tactiques, monstres et stratagèmes du Cratère.",
 			"emoji": "☄️",
 			"id": "helldive",
-			"label": "Helldive",
+			"label": "Cratère",
 			"parents": [
 				"biome",
 				"combat"
@@ -3367,10 +3379,10 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 		},
 		{
 			"color": "#f59e0b",
-			"description": "La Décharge (Dump) : 40 types de zones mouse-toys interactives inspirées de Spawn, décors tactiles et commandes split-screen (joystick bas / interactions haut).",
+			"description": "Bric-Broc : 40 types de zones mouse-toys interactives inspirées de Spawn, décors tactiles et commandes split-screen (joystick bas / interactions haut).",
 			"emoji": "♻️",
 			"id": "dump",
-			"label": "La Décharge (Dump)",
+			"label": "Bric-Broc",
 			"parents": [
 				"biome",
 				"gameplay"
@@ -3566,7 +3578,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"description": "Aventure point & click en 3 tableaux autour du vaisseau crashé fumant et glitché.",
 			"emoji": "🛸",
 			"id": "epave_glitch",
-			"label": "Épave Glitchée",
+			"label": "Épave",
 			"parents": [
 				"biome",
 				"vaisseau"
@@ -8824,6 +8836,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 <script src="runtime/dev_tools.js"></script>
 <script src="runtime/engine/elements_sprites.js"></script>
 <script src="runtime/engine/anchors.js"></script>
+<script src="runtime/engine/ship_pilot.js"></script>
 <script src="runtime/engine/ship_ui.js"></script>
 <script src="runtime/engine/saves.js"></script>
 <script src="runtime/engine/settings_ui.js"></script>

@@ -1,4 +1,4 @@
-// Jouets interactifs 21 à 25 du biome La Décharge :
+// Jouets interactifs 21 à 25 du biome Bric-Broc :
 // 21. window_raindrops (Gouttes sur Vitre)
 // 22. sakura_bonsai (Bonsaï Sakura)
 // 23. tornado_funnel (Œil de la Tornade)
@@ -148,9 +148,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#38bdf8", bg: "rgba(10, 20, 34, 0.92)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Lumières bokeh nocturnes derrière la vitre
       for (const b of st.bokeh) {
@@ -392,9 +390,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#f472b6", bg: "rgba(24, 14, 28, 0.92)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Halo lune crépusculaire
       const moon = ctx.createRadialGradient(-36, -42, 4, -36, -42, 58);
@@ -522,9 +518,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#94a3b8", bg: "rgba(15, 20, 30, 0.92)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       const baseX = 0;
       const baseY = zone.radius * 0.56;
@@ -690,9 +684,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#fb923c", bg: "rgba(26, 18, 12, 0.92)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Phéromones cyan tracées
       for (const tr of st.trails) {
@@ -858,9 +850,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#10b981", bg: "rgba(6, 26, 28, 0.92)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Rayons aquatiques doux
       for (let i = -1; i <= 1; i++) {

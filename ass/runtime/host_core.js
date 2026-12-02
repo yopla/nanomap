@@ -149,7 +149,25 @@
         if (typeof window !== "undefined") window.AssemblageCamRotActive = cameraRotating;
       },
     };
+    const depth2dSources = (typeof window !== "undefined" && window.Assemblage2DDepthSources instanceof Map)
+      ? window.Assemblage2DDepthSources
+      : new Map();
+    if (typeof window !== "undefined") {
+      window.Assemblage2DDepthSources = depth2dSources;
+    }
+    const depth2dService = {
+      registerSource(key, collectorFn) {
+        if (!key || typeof collectorFn !== "function") return;
+        depth2dSources.set(String(key), collectorFn);
+      },
+      unregisterSource(key) {
+        if (!key) return;
+        depth2dSources.delete(String(key));
+      },
+      getSources: () => depth2dSources,
+    };
     RT.parallax25d = parallax25dService;
+    RT.depth2d = depth2dService;
     RT.camera = cameraService;
 
     // --- Event Bus central (avec relais P2P optionnel) ---
@@ -185,6 +203,7 @@
     // --- Registre de services inter-extensions ---
     const hostServicesMap = new Map();
     hostServicesMap.set("parallax25d", parallax25dService);
+    hostServicesMap.set("depth2d", depth2dService);
     hostServicesMap.set("camera", cameraService);
 
     // --- Registre générique d'entités du monde ---

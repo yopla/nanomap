@@ -294,7 +294,7 @@
   const COMPANION_QUOTES = [
     "« Toujours prêt à distribuer des coups de pied retournés, partenaire ! »",
     "« Ces bestioles ne savent pas qu'on ne résiste pas à la double garde Wing Chun-Texas ! »",
-    "« Tu veux que je reste en renfort ou que je retourne garder l'ancre ? »",
+    "« Tu veux que je reste en renfort ou que je retourne garder mon campement ? »",
   ];
 
   function clamp(v, lo, hi) {
@@ -559,11 +559,15 @@
         saveState(false, true);
         spawnShockwave(charX, charY, 54, "#7be3ff", 3.5);
         spawnFloatingText(charX, charY - 46, "À PLUS TARD !", "#7be3ff");
-        host.ui.showToast("🥋 JCLCN retourne veiller sur l'ancre 6 !");
+        host.ui.showToast("🥋 JCLCN retourne veiller sur son campement !");
       }
 
+      const isInteractionBlocked = () => Boolean(
+        host.game.isAnyUIOpen() || (host.game.isInteractionsLocked && host.game.isInteractionsLocked())
+      );
+
       function openOfferModal() {
-        if (modalOpenNow || host.game.isAnyUIOpen()) return;
+        if (modalOpenNow || isInteractionBlocked()) return;
         modalOpenNow = true;
         const quote = OFFER_QUOTES[Math.floor(Math.random() * OFFER_QUOTES.length)];
         const html = `
@@ -615,7 +619,7 @@
       }
 
       function openCompanionModal() {
-        if (modalOpenNow || host.game.isAnyUIOpen()) return;
+        if (modalOpenNow || isInteractionBlocked()) return;
         modalOpenNow = true;
         const quote = COMPANION_QUOTES[Math.floor(Math.random() * COMPANION_QUOTES.length)];
         const html = `
@@ -635,7 +639,7 @@
             </div>
             <div class="jclcn-actions">
               <button type="button" class="jclcn-btn jclcn-btn-secondary" data-jclcn-act="kata">🥋 Faire un kata</button>
-              <button type="button" class="jclcn-btn jclcn-btn-danger" data-jclcn-act="dismiss">⚓ Repartir à l'ancre</button>
+              <button type="button" class="jclcn-btn jclcn-btn-danger" data-jclcn-act="dismiss">🥋 Repartir au campement</button>
               <button type="button" class="jclcn-btn jclcn-btn-primary" data-jclcn-act="stay">🥊 Continuer à m'aider</button>
             </div>
           </div>
@@ -691,7 +695,7 @@
       // Capture-phase listeners pour cliquer/toucher JCLCN sans déplacer l'alien
       const onTouchStartCapture = (e) => {
         lastTouchMs = performance.now();
-        if (host.game.isAnyUIOpen()) return;
+        if (isInteractionBlocked()) return;
         for (let i = 0; i < e.changedTouches.length; i++) {
           const t = e.changedTouches[i];
           const pos = host.game.getCanvasPos(t.clientX, t.clientY);
@@ -708,7 +712,7 @@
       const onMouseDownCapture = (e) => {
         if (e.button !== 0) return;
         if (performance.now() - lastTouchMs < 500) return;
-        if (host.game.isAnyUIOpen()) return;
+        if (isInteractionBlocked()) return;
         const pos = host.game.getCanvasPos(e.clientX, e.clientY);
         if (isHitCharacter(pos.x, pos.y)) {
           e.preventDefault();
@@ -720,7 +724,7 @@
 
       const onMouseMoveHover = (e) => {
         if (performance.now() - lastTouchMs < 500) return;
-        if (host.game.isAnyUIOpen()) {
+        if (isInteractionBlocked()) {
           if (isHovering) {
             isHovering = false;
             canvas.style.cursor = "";
@@ -814,7 +818,7 @@
             !contactCooldown &&
             distM !== null &&
             distM <= contactRadiusM &&
-            !host.game.isAnyUIOpen()
+            !isInteractionBlocked()
           ) {
             contactCooldown = true;
             host.game.stopMovement();

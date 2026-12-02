@@ -1,4 +1,4 @@
-// Jouets interactifs 26 à 30 du biome La Décharge :
+// Jouets interactifs 26 à 30 du biome Bric-Broc :
 // 26. lightstage_mirrors (Miroirs Laser)
 // 27. voronoi_mosaic (Vitrail Voronoï)
 // 28. god_rays_prism (Boule Disco & Prismes)
@@ -199,9 +199,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#22d3ee", bg: "rgba(8, 14, 26, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Grille optique subtile
       ctx.strokeStyle = "rgba(34, 211, 238, 0.08)";
@@ -394,9 +392,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#6366f1", bg: "rgba(12, 12, 26, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       const R = zone.radius + 4;
       const baseCircle = [];
@@ -521,9 +517,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#e879f9", bg: "rgba(18, 10, 28, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       const ballR = 32;
       const maxRay = zone.radius - 10;
@@ -671,9 +665,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#a855f7", bg: "rgba(16, 10, 26, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       const sym = st.symmetries[st.symIdx];
       // Axes de symétrie subtils
@@ -827,9 +819,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#fb7185", bg: "rgba(26, 10, 22, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       for (const h of st.hearts) {
         const a = U.clamp(h.life / 0.8, 0, 1);

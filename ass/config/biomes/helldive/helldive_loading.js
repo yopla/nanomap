@@ -1,11 +1,11 @@
-// Écran de pré-chargement du biome Cratère Helldive (config/biomes/helldive/helldive_loading.js)
+// Écran de pré-chargement du biome Cratère (config/biomes/helldive/helldive_loading.js)
 (function () {
   const H = (window.HelldiveBiome = window.HelldiveBiome || {});
   H.loading = window.AssemblageRuntime.registerBiomePreloader({
     id: "helldive",
     keys: ["helldive/biome_helldive", "biome_helldive"],
     icon: "☄️",
-    title: "Cratère Helldive",
+    title: "Cratère",
     message: "Calibrage du télescope orbital et préparation de l'armurerie…",
     defaultStatus: "Déploiement…",
     accent: "#ffb703",

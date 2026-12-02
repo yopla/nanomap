@@ -1,4 +1,4 @@
-// Utilitaires déterministes, couleurs, schéma de paramètres et SFX WebAudio pour Cratère Helldive.
+// Utilitaires déterministes, couleurs, schéma de paramètres et SFX WebAudio pour Cratère.
 (function () {
   const H = (window.HelldiveBiome = window.HelldiveBiome || {});
 

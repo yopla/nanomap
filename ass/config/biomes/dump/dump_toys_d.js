@@ -1,4 +1,4 @@
-// Jouets interactifs 16 à 20 du biome La Décharge :
+// Jouets interactifs 16 à 20 du biome Bric-Broc :
 // 16. pyro_fuse (Cordon de Pétards)
 // 17. ik_tentacle (Bras Robotiques IK)
 // 18. boids_pond (Bassin de Têtards)
@@ -66,9 +66,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#ef4444", bg: "rgba(26, 12, 14, 0.92)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       for (const c of st.chains) {
         const start = c.burnIdx;
@@ -340,9 +338,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#22d3ee", bg: "rgba(8, 24, 34, 0.92)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       for (const r of st.ripples) {
         ctx.strokeStyle = `rgba(103, 232, 249, ${(r.life * 0.8).toFixed(2)})`;
@@ -433,9 +429,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#e879f9", bg: "rgba(20, 10, 26, 0.92)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Particules alpha et traînées courbées
       for (const p of st.particles) {

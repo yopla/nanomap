@@ -137,6 +137,7 @@
       worldSeed: 4242,
       rockDensity: 1.0,
       crystalDensity: 1.0,
+      rockPlantDensity: 1.0,
       biomeScale: 1.0,
       groundColA: [43, 36, 61],
       groundColB: [71, 54, 46],
@@ -353,8 +354,18 @@
     hubIntegratorMapBtnEl.className = "hub-btn integrator-map";
     hubIntegratorMapBtnEl.type = "button";
     hubIntegratorMapBtnEl.style.display = "none";
-    hubIntegratorMapBtnEl.innerHTML = `<span class="hub-btn-icon">🗺️</span><span class="hub-btn-title">CARTE INTÉGRÉE</span><span class="hub-btn-sub">Déplacer le vaisseau</span>`;
+    hubIntegratorMapBtnEl.innerHTML = `<span class="hub-btn-icon">🗺️</span><span class="hub-btn-title">CARTE PLANÈTE</span><span class="hub-btn-sub">Déplacer le vaisseau</span>`;
     shipHubChoicesRefEl.appendChild(hubIntegratorMapBtnEl);
+  }
+  let hubIntegratorPilotBtnEl = document.getElementById("hub-integrator-pilot-btn");
+  if (!hubIntegratorPilotBtnEl && shipHubChoicesRefEl) {
+    hubIntegratorPilotBtnEl = document.createElement("button");
+    hubIntegratorPilotBtnEl.id = "hub-integrator-pilot-btn";
+    hubIntegratorPilotBtnEl.className = "hub-btn integrator-pilot";
+    hubIntegratorPilotBtnEl.type = "button";
+    hubIntegratorPilotBtnEl.style.display = "none";
+    hubIntegratorPilotBtnEl.innerHTML = `<span class="hub-btn-icon">🚀</span><span class="hub-btn-title">PILOTER VAISSEAU</span><span class="hub-btn-sub">Piloter sur la carte</span>`;
+    shipHubChoicesRefEl.appendChild(hubIntegratorPilotBtnEl);
   }
   let shipViewIntegratorMapEl = document.getElementById("ship-view-integrator-map");
   const shipCardEl = document.getElementById("ship-card");
@@ -362,29 +373,19 @@
     shipViewIntegratorMapEl = document.createElement("div");
     shipViewIntegratorMapEl.id = "ship-view-integrator-map";
     shipViewIntegratorMapEl.innerHTML = `
-      <div class="integrator-map-topbar">
-        <div id="integrator-map-status" class="integrator-map-status">Glissez-déposez le vaisseau 🛸 sur la carte pour choisir votre destination</div>
-        <div class="integrator-map-controls">
-          <button id="integrator-map-zoom-out" class="imap-btn" type="button" title="Dézoomer">－</button>
-          <button id="integrator-map-zoom-in" class="imap-btn" type="button" title="Zoomer">＋</button>
-          <button id="integrator-map-center" class="imap-btn" type="button" title="Recentrer sur le vaisseau">🎯 Centrer</button>
-          <button id="integrator-map-cancel" class="imap-btn danger" type="button" style="display:none;" title="Annuler le déplacement en attente">↩️ Annuler</button>
-        </div>
-      </div>
       <div class="integrator-map-canvas-wrap">
         <canvas id="integrator-map-canvas"></canvas>
       </div>
-      <div id="integrator-map-legend" class="integrator-map-legend"></div>
     `;
     shipCardEl.appendChild(shipViewIntegratorMapEl);
   }
-  const integratorMapStatusEl = document.getElementById("integrator-map-status");
+  let shipViewIntegratorPilotEl = document.getElementById("ship-view-integrator-pilot");
+  if (!shipViewIntegratorPilotEl && shipCardEl) {
+    shipViewIntegratorPilotEl = document.createElement("div");
+    shipViewIntegratorPilotEl.id = "ship-view-integrator-pilot";
+    shipCardEl.appendChild(shipViewIntegratorPilotEl);
+  }
   const integratorMapCanvasEl = document.getElementById("integrator-map-canvas");
-  const integratorMapZoomInEl = document.getElementById("integrator-map-zoom-in");
-  const integratorMapZoomOutEl = document.getElementById("integrator-map-zoom-out");
-  const integratorMapCenterEl = document.getElementById("integrator-map-center");
-  const integratorMapCancelEl = document.getElementById("integrator-map-cancel");
-  const integratorMapLegendEl = document.getElementById("integrator-map-legend");
   const biomesListEl = document.getElementById("biomes-list");
   const savesInfoEl = document.getElementById("saves-info");
   const savesFeedbackEl = document.getElementById("saves-feedback");
@@ -482,10 +483,9 @@
 
   Object.assign(app.dom, {
     canvas, ctx, hintEl, toastEl, overlayEl, shipTitleEl, shipStatsEl, shipBackBtnEl, exitBtnEl,
-    shipViewHubEl, shipViewCraftEl, shipViewBiomesEl, shipViewSavesEl, shipViewIntegratorMapEl,
-    hubBiomeBadgeEl, hubCraftBtnEl, hubBiomesBtnEl, hubSavesBtnEl, hubIntegratorMapBtnEl,
-    integratorMapStatusEl, integratorMapCanvasEl, integratorMapZoomInEl, integratorMapZoomOutEl,
-    integratorMapCenterEl, integratorMapCancelEl, integratorMapLegendEl,
+    shipViewHubEl, shipViewCraftEl, shipViewBiomesEl, shipViewSavesEl, shipViewIntegratorMapEl, shipViewIntegratorPilotEl,
+    hubBiomeBadgeEl, hubCraftBtnEl, hubBiomesBtnEl, hubSavesBtnEl, hubIntegratorMapBtnEl, hubIntegratorPilotBtnEl,
+    integratorMapCanvasEl,
     biomesListEl, savesInfoEl, savesFeedbackEl, savesListEl,
     saveNowBtnEl, saveExportBtnEl, saveImportBtnEl, saveImportInputEl,
     slotAEl, slotBEl, assembleBtnEl, benchFeedbackEl,
@@ -792,6 +792,7 @@
       worldSeed: Math.floor(Number(GAME_CONFIG.worldSeed ?? 4242)),
       rockDensity: Number(GAME_CONFIG.rockDensity ?? 1.0),
       crystalDensity: Number(GAME_CONFIG.crystalDensity ?? 1.0),
+      rockPlantDensity: Number(GAME_CONFIG.rockPlantDensity ?? 1.0),
       biomeScale: Number(GAME_CONFIG.biomeScale ?? 1.0),
       groundColorA: "#2b243d",
       groundColorB: "#47352e",
@@ -928,6 +929,7 @@
   app.state.worldSeed = Math.floor(Number(app.state.activeBiome.worldSeed ?? 4242));
   app.state.rockDensity = Math.max(0, Math.min(2.5, Number(app.state.activeBiome.rockDensity ?? 1.0)));
   app.state.crystalDensity = Math.max(0, Math.min(2.5, Number(app.state.activeBiome.crystalDensity ?? 1.0)));
+  app.state.rockPlantDensity = Math.max(0, Math.min(2.5, Number(app.state.activeBiome.rockPlantDensity ?? (app.state.activeBiomeId === "plaine_astrale" ? 1.0 : 0.0))));
   app.state.biomeScale = Math.max(0.25, Math.min(4.0, Number(app.state.activeBiome.biomeScale ?? 1.0)));
   app.state.groundColA = hexToRgb(app.state.activeBiome.groundColorA, [43, 36, 61]);
   app.state.groundColB = hexToRgb(app.state.activeBiome.groundColorB, [71, 54, 46]);
@@ -957,6 +959,7 @@
     app.state.worldSeed = Math.floor(Number(nextBiome.worldSeed ?? 4242));
     app.state.rockDensity = Math.max(0, Math.min(2.5, Number(nextBiome.rockDensity ?? 1.0)));
     app.state.crystalDensity = Math.max(0, Math.min(2.5, Number(nextBiome.crystalDensity ?? 1.0)));
+    app.state.rockPlantDensity = Math.max(0, Math.min(2.5, Number(nextBiome.rockPlantDensity ?? (nextBiome.id === "plaine_astrale" ? 1.0 : 0.0))));
     app.state.biomeScale = Math.max(0.25, Math.min(4.0, Number(nextBiome.biomeScale ?? 1.0)));
     const fb = THEME_FALLBACK_PALETTES[app.state.activeBiomeTheme] || THEME_FALLBACK_PALETTES.default;
     app.state.groundColA = hexToRgb(nextBiome.groundColorA, fb.groundA);
@@ -1154,8 +1157,8 @@
       dustProgress: 0,
       fadeAlpha: 0,
       alienAlpha: 0,
-      destinationLabel: String(opts.destinationLabel || "Monde Intégré"),
-      destinationHtml: String(opts.destinationHtml || opts.destinationLabel || "Monde Intégré"),
+      destinationLabel: String(opts.destinationLabel || "Planète"),
+      destinationHtml: String(opts.destinationHtml || opts.destinationLabel || "Planète"),
       stars,
     };
     playShipFlightSfx("takeoff");
@@ -1377,6 +1380,7 @@
       worldSeed: s.worldSeed,
       rockDensity: s.rockDensity,
       crystalDensity: s.crystalDensity,
+      rockPlantDensity: s.rockPlantDensity,
       biomeScale: s.biomeScale,
       biomeId: s.activeBiomeId,
       theme: s.activeBiomeTheme,
@@ -1414,6 +1418,7 @@
       applyAlienKnockback,
       setGamePaused: (reason, paused) => setGamePaused(reason, paused),
       isGamePaused: () => isGamePaused(),
+      isInteractionsLocked: () => isInteractionsLocked(),
       isPausedExternally: (ownKey) => {
         const k = String(ownKey || "");
         for (const r of gamePausedReasons) {
@@ -1727,6 +1732,51 @@
     return s.uiOpen || s.settingsOpen || s.extTitleCardOpen || s.extModalOpen || s.extFrameOpen || s.fsPaused || Boolean(s.shipFlightAnim) || journalOpen || questNotifOpen || isGamePaused();
   }
 
+  const interactionLockReasons = new Set();
+  function isInteractionsLocked() { return interactionLockReasons.size > 0; }
+  function releaseBiomePointersOnly() {
+    const activeGen = getActiveBiomeGenerator();
+    if (biomeClaimedPointer) {
+      if (activeGen && typeof activeGen.onPointerUp === "function") {
+        activeGen.onPointerUp(getBiomeGeneratorEnv(), biomeClaimedTouchId);
+      }
+      biomeClaimedPointer = false;
+      biomeClaimedTouchId = null;
+    }
+    if (biomeClaimedTouchIds.size > 0) {
+      const ids = Array.from(biomeClaimedTouchIds);
+      biomeClaimedTouchIds.clear();
+      if (activeGen && typeof activeGen.onPointerUp === "function") {
+        const env = getBiomeGeneratorEnv();
+        for (const id of ids) {
+          activeGen.onPointerUp(env, id);
+        }
+      }
+    }
+  }
+  function setInteractionsLocked(reason, locked) {
+    const key = String(reason || "default");
+    const wasLocked = isInteractionsLocked();
+    if (locked) interactionLockReasons.add(key);
+    else interactionLockReasons.delete(key);
+    const nowLocked = isInteractionsLocked();
+    if (!wasLocked && nowLocked) {
+      if (typeof document !== "undefined" && document.body) {
+        document.body.classList.add("assemblage-interactions-locked");
+      }
+      try { if (typeof closeSettingsConfirmBubble === "function") closeSettingsConfirmBubble(); } catch (_) {}
+      try { if (typeof alienBubblesService !== "undefined" && alienBubblesService && typeof alienBubblesService.close === "function") alienBubblesService.close(); } catch (_) {}
+      try { releaseBiomePointersOnly(); } catch (_) {}
+      app.state.isHoveredShip = false;
+      emitHostEvent("game:interactions_lock_changed", { locked: true });
+    } else if (wasLocked && !nowLocked) {
+      if (typeof document !== "undefined" && document.body) {
+        document.body.classList.remove("assemblage-interactions-locked");
+      }
+      emitHostEvent("game:interactions_lock_changed", { locked: false });
+    }
+  }
+
   function updateHintText() {
     hintEl.textContent = app.state.useJoystick
       ? "Posez le doigt pour faire apparaître le joystick • Récoltez les ressources • Appuyez sur le vaisseau pour assembler"
@@ -1928,34 +1978,39 @@
   function handlePressStart(clientX, clientY, touchId = null) {
     if (isAnyUIOpen()) return;
     const pos = getCanvasPos(clientX, clientY);
+    const locked = isInteractionsLocked();
 
-    // Compass click cycles zoom: normal -> zoom out 1 -> zoom out 2 -> normal
-    if (isPointOnCompass(pos.x, pos.y)) {
-      app.state.zoomStep = (app.state.zoomStep + 1) % app.consts.ZOOM_FACTORS.length;
-      cancelActivePointer();
-      return;
+    if (!locked) {
+      // Compass click cycles zoom: normal -> zoom out 1 -> zoom out 2 -> normal
+      if (isPointOnCompass(pos.x, pos.y)) {
+        app.state.zoomStep = (app.state.zoomStep + 1) % app.consts.ZOOM_FACTORS.length;
+        cancelActivePointer();
+        return;
+      }
+
+      const wCheck = screenToWorld(pos.x, pos.y);
+      if (!isActiveSpaceshipHidden() && Math.hypot(wCheck.x - ship.x, wCheck.y - ship.y) <= app.consts.SHIP_CLICK_RADIUS) {
+        openShipUI();
+        return;
+      }
+
+      const activeGen = getActiveBiomeGenerator();
+      if (activeGen && typeof activeGen.onPointerDown === "function") {
+        if (activeGen.onPointerDown(wCheck.x, wCheck.y, pos.x, pos.y, touchId, getBiomeGeneratorEnv()) === true) {
+          if (!isAnyUIOpen()) {
+            if (touchId !== null && activeGen.supportsMultiTouch) {
+              biomeClaimedTouchIds.add(touchId);
+            } else {
+              biomeClaimedPointer = true;
+              biomeClaimedTouchId = touchId;
+            }
+          }
+          return;
+        }
+      }
     }
 
     const w = screenToWorld(pos.x, pos.y);
-    if (!isActiveSpaceshipHidden() && Math.hypot(w.x - ship.x, w.y - ship.y) <= app.consts.SHIP_CLICK_RADIUS) {
-      openShipUI();
-      return;
-    }
-
-    const activeGen = getActiveBiomeGenerator();
-    if (activeGen && typeof activeGen.onPointerDown === "function") {
-      if (activeGen.onPointerDown(w.x, w.y, pos.x, pos.y, touchId, getBiomeGeneratorEnv()) === true) {
-        if (!isAnyUIOpen()) {
-          if (touchId !== null && activeGen.supportsMultiTouch) {
-            biomeClaimedTouchIds.add(touchId);
-          } else {
-            biomeClaimedPointer = true;
-            biomeClaimedTouchId = touchId;
-          }
-        }
-        return;
-      }
-    }
 
     if (app.state.useJoystick) {
       app.state.joyActive = true;
@@ -2004,7 +2059,7 @@
         }
         return;
       }
-      app.state.isHoveredShip = !isActiveSpaceshipHidden() && !isPointOnCompass(pos.x, pos.y) && Math.hypot(w.x - ship.x, w.y - ship.y) <= app.consts.SHIP_CLICK_RADIUS;
+      app.state.isHoveredShip = !isInteractionsLocked() && !isActiveSpaceshipHidden() && !isPointOnCompass(pos.x, pos.y) && Math.hypot(w.x - ship.x, w.y - ship.y) <= app.consts.SHIP_CLICK_RADIUS;
       if (app.state.useJoystick) {
         if (app.state.joyActive) {
           const dx = pos.x - app.state.joyOriginX;
@@ -2168,6 +2223,7 @@
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (isInteractionsLocked()) return;
       const questSvc = hostServicesMap.get("quests");
       const dialogueSvc = hostServicesMap.get("dialogue");
       if (app.state.extTitleCardOpen) {
@@ -2186,7 +2242,14 @@
       return;
     }
     if (isGamePaused()) return;
-    keys.add(e.key.toLowerCase());
+    const k = e.key.toLowerCase();
+    if (isInteractionsLocked()) {
+      if (k === "arrowleft" || k === "arrowright" || k === "arrowup" || k === "arrowdown" || k === "w" || k === "a" || k === "s" || k === "d" || k === "z" || k === "q") {
+        keys.add(k);
+      }
+      return;
+    }
+    keys.add(k);
   });
   window.addEventListener("keyup", (e) => { keys.delete(e.key.toLowerCase()); });
 
@@ -2416,30 +2479,32 @@
     // Collect nearby Level 1 pickups
     if (!isAnyUIOpen()) {
       app.state.playTimeSec += dt;
-      const pcx = Math.floor(alien.x / app.consts.CHUNK_SIZE);
-      const pcy = Math.floor(alien.y / app.consts.CHUNK_SIZE);
-      let pickupIntercepted = false;
-      for (let dy = -1; dy <= 1 && !pickupIntercepted; dy++) {
-        for (let dx = -1; dx <= 1 && !pickupIntercepted; dx++) {
-          const ch = chunks.get((pcx + dx) + "," + (pcy + dy));
-          if (!ch || !ch.pickups) continue;
-          for (const p of ch.pickups) {
-            if (p.collected) continue;
-            if (Math.hypot(alien.x - p.x, alien.y - p.y) <= 36) {
-              if (activeGen && typeof activeGen.onBeforeCollectPickup === "function") {
-                const intercepted = activeGen.onBeforeCollectPickup(
-                  p,
-                  ch,
-                  getBiomeGeneratorEnv(timeSec),
-                  (collectOpts) => collectChunkPickup(ch, p, collectOpts),
-                  () => discardChunkPickup(ch, p)
-                );
-                if (intercepted === true) {
-                  pickupIntercepted = true;
-                  break;
+      if (!isInteractionsLocked()) {
+        const pcx = Math.floor(alien.x / app.consts.CHUNK_SIZE);
+        const pcy = Math.floor(alien.y / app.consts.CHUNK_SIZE);
+        let pickupIntercepted = false;
+        for (let dy = -1; dy <= 1 && !pickupIntercepted; dy++) {
+          for (let dx = -1; dx <= 1 && !pickupIntercepted; dx++) {
+            const ch = chunks.get((pcx + dx) + "," + (pcy + dy));
+            if (!ch || !ch.pickups) continue;
+            for (const p of ch.pickups) {
+              if (p.collected) continue;
+              if (Math.hypot(alien.x - p.x, alien.y - p.y) <= 36) {
+                if (activeGen && typeof activeGen.onBeforeCollectPickup === "function") {
+                  const intercepted = activeGen.onBeforeCollectPickup(
+                    p,
+                    ch,
+                    getBiomeGeneratorEnv(timeSec),
+                    (collectOpts) => collectChunkPickup(ch, p, collectOpts),
+                    () => discardChunkPickup(ch, p)
+                  );
+                  if (intercepted === true) {
+                    pickupIntercepted = true;
+                    break;
+                  }
                 }
+                collectChunkPickup(ch, p);
               }
-              collectChunkPickup(ch, p);
             }
           }
         }
@@ -2464,7 +2529,7 @@
     const shipDx = ship.x - alien.x;
     const shipDy = ship.y - alien.y;
     const toShipDist = Math.hypot(shipDx, shipDy);
-    if (!isAnyUIOpen() && !isActiveSpaceshipHidden()) {
+    if (!isAnyUIOpen() && !isInteractionsLocked() && !isActiveSpaceshipHidden()) {
       if (toShipDist <= app.consts.SHIP_CONTACT_ENTER_DIST) {
         if (!app.state.shipContactLocked) {
           app.state.shipContactLocked = true;
@@ -2487,7 +2552,7 @@
       app.state.compassAngle = lerpAngle(app.state.compassAngle, Math.atan2(shipDy, shipDx), clamp(dt * 10, 0, 1));
     }
 
-    if (resolvedAnchorsById.size > 0) {
+    if (!isInteractionsLocked() && resolvedAnchorsById.size > 0) {
       const discRadiusPx = app.consts.DEFAULT_ANCHOR_DISCOVERY_RADIUS_M * app.consts.ANCHOR_PIXELS_PER_METER;
       for (const a of resolvedAnchorsById.values()) {
         if (Math.hypot(alien.x - a.x, alien.y - a.y) <= discRadiusPx) {
@@ -2777,6 +2842,7 @@
       emitHostEvent,
       showToast,
       setGamePaused,
+      isInteractionsLocked: () => isInteractionsLocked(),
       syncUnlockedExtensions: (...args) => syncUnlockedExtensions(...args),
     });
     hostServicesMap.set("dialogue", dialogueService);
@@ -2790,6 +2856,8 @@
     let bubblesOpen = false;
     let onlyBubbleId = null;
     let bubblesOpenedAt = 0;
+    let autoShowOpenedAt = 0;
+    let wasAutoShowing = false;
     let isHoveringAlien = false;
     let hoveredBubbleId = null;
     let renderedBubbles = [];
@@ -2821,6 +2889,28 @@
       return list;
     }
 
+    function getAutoShowActions(allVisible) {
+      const list = [];
+      for (const a of allVisible) {
+        if (!a || typeof a.autoShow !== "function") continue;
+        try {
+          if (a.autoShow()) list.push(a);
+        } catch (_) {}
+      }
+      return list;
+    }
+
+    function getActionBadge(action) {
+      if (!action || typeof action.badge !== "function") return null;
+      try {
+        const val = action.badge();
+        if (val === null || val === undefined || val === false || val === "" || val === 0) return null;
+        return val;
+      } catch (_) {
+        return null;
+      }
+    }
+
     function isAlienTapDelegatedToBiome() {
       const activeGen = getActiveBiomeGenerator();
       return Boolean(activeGen && typeof activeGen.handlesAlienTap === "function" && activeGen.handlesAlienTap());
@@ -2846,7 +2936,7 @@
       const onlyId = opts && opts.onlyId ? String(opts.onlyId).trim() : "";
       const visible = getVisibleActions();
       const filtered = onlyId ? visible.filter((a) => a.id === onlyId) : visible;
-      if (filtered.length === 0 || isAnyUIOpen() || isAlienTapDelegatedToBiome()) {
+      if (filtered.length === 0 || isAnyUIOpen() || isInteractionsLocked() || isAlienTapDelegatedToBiome()) {
         return false;
       }
       onlyBubbleId = onlyId || null;
@@ -2860,7 +2950,7 @@
     }
 
     function hitTestBubble(sx, sy) {
-      if (!bubblesOpen || renderedBubbles.length === 0) return null;
+      if (renderedBubbles.length === 0) return null;
       const pad = 5;
       for (let i = renderedBubbles.length - 1; i >= 0; i--) {
         const item = renderedBubbles[i];
@@ -2914,7 +3004,7 @@
 
     canvas.addEventListener("touchstart", (e) => {
       lastTouchMs = performance.now();
-      if (isAnyUIOpen() || isAlienTapDelegatedToBiome()) {
+      if (isAnyUIOpen() || isInteractionsLocked() || isAlienTapDelegatedToBiome()) {
         if (bubblesOpen) close();
         return;
       }
@@ -2928,7 +3018,7 @@
     canvas.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
       if (performance.now() - lastTouchMs < 500) return;
-      if (isAnyUIOpen() || isAlienTapDelegatedToBiome()) {
+      if (isAnyUIOpen() || isInteractionsLocked() || isAlienTapDelegatedToBiome()) {
         if (bubblesOpen) close();
         return;
       }
@@ -2939,7 +3029,7 @@
     window.addEventListener("mousemove", (e) => {
       if (performance.now() - lastTouchMs < 500) return;
       const visible = getVisibleActions();
-      if (visible.length === 0 || isAnyUIOpen() || isAlienTapDelegatedToBiome()) {
+      if (visible.length === 0 || isAnyUIOpen() || isInteractionsLocked() || isAlienTapDelegatedToBiome()) {
         if (isHoveringAlien || hoveredBubbleId) {
           isHoveringAlien = false;
           hoveredBubbleId = null;
@@ -2967,7 +3057,7 @@
     });
 
     function drawHoverHint(drawCtx, sx, sy, scale) {
-      if (!isHoveringAlien || isAnyUIOpen() || isAlienTapDelegatedToBiome()) return;
+      if (!isHoveringAlien || isAnyUIOpen() || isInteractionsLocked() || isAlienTapDelegatedToBiome()) return;
       const visible = getVisibleActions();
       if (visible.length === 0) return;
       const tNow = app.state.currentFrameTimeSec || 0;
@@ -3040,15 +3130,28 @@
     }
 
     function drawBubbles(drawCtx, timeSec) {
-      if (!bubblesOpen) {
-        renderedBubbles = [];
+      const allVisible = getVisibleActions();
+      let visible = [];
+      let isAutoMode = false;
+      if (bubblesOpen) {
+        visible = onlyBubbleId ? allVisible.filter((a) => a.id === onlyBubbleId) : allVisible;
+      } else {
+        visible = getAutoShowActions(allVisible);
+        isAutoMode = visible.length > 0;
+      }
+      if (visible.length === 0 || isAnyUIOpen() || isInteractionsLocked() || isAlienTapDelegatedToBiome() || alienScreenRadius <= 0) {
+        if (bubblesOpen) close();
+        else renderedBubbles = [];
+        wasAutoShowing = false;
         return;
       }
-      const allVisible = getVisibleActions();
-      const visible = onlyBubbleId ? allVisible.filter((a) => a.id === onlyBubbleId) : allVisible;
-      if (visible.length === 0 || isAnyUIOpen() || isAlienTapDelegatedToBiome() || alienScreenRadius <= 0) {
-        close();
-        return;
+      if (isAutoMode) {
+        if (!wasAutoShowing) {
+          autoShowOpenedAt = timeSec || 0;
+          wasAutoShowing = true;
+        }
+      } else {
+        wasAutoShowing = false;
       }
 
       const vw = app.state.viewW || window.innerWidth;
@@ -3063,11 +3166,13 @@
       let startX = clampVal(Math.round(alienScreenX - totalW * 0.5), 10, Math.max(10, vw - totalW - 10));
       const minY = Math.max(10, Math.ceil(safe.safeTop) + 8);
       const maxXAllowed = Math.max(10, vw - totalW - 10);
+      const openedAt = isAutoMode ? autoShowOpenedAt : bubblesOpenedAt;
 
       const nextRendered = [];
       for (let i = 0; i < visible.length; i++) {
         const action = visible[i];
         const accent = (typeof action.color === "function" ? action.color() : action.color) || "#38e8ff";
+        const badgeVal = getActionBadge(action);
         const isHover = hoveredBubbleId === action.id;
         const bob = Math.sin((timeSec || 0) * 3.5 + i * 0.75) * 2.0;
         const tipY = alienScreenY - alienScreenRadius - 10 + bob;
@@ -3086,10 +3191,11 @@
         const rect = { x: bx, y: by, w, h: h + tailH };
         nextRendered.push({ action, rect });
 
-        const elapsed = Math.max(0, (timeSec || 0) - bubblesOpenedAt - i * 0.03);
+        const elapsed = Math.max(0, (timeSec || 0) - openedAt - i * 0.03);
         const t = clampVal(elapsed / 0.16, 0, 1);
         const ease = 1 - Math.pow(1 - t, 3);
-        const popScale = 0.84 + 0.16 * ease + (isHover ? 0.06 : 0);
+        const pulse = (badgeVal !== null || isAutoMode) ? (0.5 + 0.5 * Math.sin((timeSec || 0) * 4.5)) : 0;
+        const popScale = 0.84 + 0.16 * ease + (isHover ? 0.06 : pulse * 0.03);
 
         drawCtx.save();
         const pivotX = clampVal(alienScreenX, bx + radius + tailHalfW, bx + w - radius - tailHalfW);
@@ -3099,8 +3205,10 @@
         drawCtx.scale(popScale, popScale);
         drawCtx.translate(-pivotX, -pivotY);
 
-        drawCtx.shadowColor = isHover ? hexToRgba(accent, 0.48) : "rgba(0, 0, 0, 0.48)";
-        drawCtx.shadowBlur = isHover ? 18 : 14;
+        drawCtx.shadowColor = (isHover || badgeVal !== null)
+          ? hexToRgba(accent, isHover ? 0.52 : (0.28 + pulse * 0.24))
+          : "rgba(0, 0, 0, 0.48)";
+        drawCtx.shadowBlur = isHover ? 18 : (badgeVal !== null ? 14 + pulse * 6 : 14);
         drawCtx.shadowOffsetX = 0;
         drawCtx.shadowOffsetY = 4;
 
@@ -3120,8 +3228,8 @@
         drawCtx.shadowColor = "transparent";
         drawCtx.shadowBlur = 0;
         drawCtx.shadowOffsetY = 0;
-        drawCtx.strokeStyle = isHover ? accent : hexToRgba(accent, 0.78);
-        drawCtx.lineWidth = isHover ? 2 : 1.5;
+        drawCtx.strokeStyle = (isHover || badgeVal !== null) ? accent : hexToRgba(accent, 0.78);
+        drawCtx.lineWidth = isHover ? 2 : (badgeVal !== null ? 1.85 : 1.5);
         drawCtx.stroke();
 
         // Icône uniquement dans la bulle
@@ -3130,6 +3238,26 @@
         drawCtx.textBaseline = "middle";
         drawCtx.fillStyle = "#ffffff";
         drawCtx.fillText(String(action.icon || "✨"), bx + w * 0.5, by + h * 0.5 + 1);
+
+        // Pastille de notification éventuelle en coin haut droit de la bulle
+        if (badgeVal !== null) {
+          const badgeText = typeof badgeVal === "number" && badgeVal > 9 ? "9+" : String(badgeVal);
+          const badgeCx = bx + w - 2;
+          const badgeCy = by + 2;
+          const badgeR = badgeText.length > 1 ? 10 : 8.5;
+          drawCtx.beginPath();
+          drawCtx.arc(badgeCx, badgeCy, badgeR, 0, Math.PI * 2);
+          drawCtx.fillStyle = "#ff5e6c";
+          drawCtx.fill();
+          drawCtx.lineWidth = 2;
+          drawCtx.strokeStyle = "#161326";
+          drawCtx.stroke();
+          drawCtx.font = "900 10.5px 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif";
+          drawCtx.textAlign = "center";
+          drawCtx.textBaseline = "middle";
+          drawCtx.fillStyle = "#ffffff";
+          drawCtx.fillText(badgeText, badgeCx, badgeCy + 0.5);
+        }
 
         drawCtx.restore();
       }
@@ -3147,6 +3275,8 @@
           color: def.color || "#38e8ff",
           order: Number.isFinite(Number(def.order)) ? Number(def.order) : 50,
           isVisible: typeof def.isVisible === "function" ? def.isVisible : null,
+          autoShow: typeof def.autoShow === "function" ? def.autoShow : null,
+          badge: typeof def.badge === "function" ? def.badge : null,
           onClick: typeof def.onClick === "function" ? def.onClick : null,
         });
       },
@@ -3679,6 +3809,13 @@
     for (const k of Array.from(activeExtensions.keys())) {
       deactivateExtension(k, { immediate: true });
     }
+    if (settingsExtSlotEl) {
+      settingsExtSlotEl.querySelectorAll("[data-ext-setting]").forEach((el) => el.remove());
+      cleanupSettingsExtContainerIfEmpty();
+    }
+    if (settingsCinematicRowEl) {
+      settingsCinematicRowEl.classList.remove("ppe-cinematic-visible");
+    }
   }
 
   async function loadAndActivateExtension(extDef, isFreshUnlock, forceReload = false, isSilentRestore = false) {
@@ -3961,6 +4098,8 @@
     isAnyUIOpen,
     isGamePaused,
     setGamePaused,
+    isInteractionsLocked,
+    setInteractionsLocked,
     requestPausedRedraw,
     getCompassLayout,
     isPointOnCompass,
@@ -4235,6 +4374,10 @@
       pausedFrameRendered = false;
       scheduleMainFrame();
     }
+  }
+  if (typeof app.api.preloadActiveSpriteSheets === "function") {
+    setBootLoadingStatus("Chargement des vignettes…");
+    await app.api.preloadActiveSpriteSheets(4000);
   }
   app.state.mainLoopReady = true;
   scheduleMainFrame();

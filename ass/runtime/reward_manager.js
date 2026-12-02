@@ -1,4 +1,4 @@
-// Gestionnaire de récompenses progressives (niveaux de craft n(x), recettes en alpha/grisé avant craft, mobs & mini-jeux).
+// Gestionnaire de récompenses progressives (niveaux d'assemblage n(x), recettes en alpha/grisé avant assemblage, mobs & mini-jeux).
 (function () {
   const RT = (window.AssemblageRuntime = window.AssemblageRuntime || {});
 
@@ -1323,7 +1323,7 @@
           if (nextLevel !== null && nextLevel > lvl) {
             showToast(`🎉 Niveau ${lvl} complété ! Les récompenses passent au Niveau ${nextLevel} !`);
           } else {
-            showToast(`🏆 Niveau ${lvl} complété ! Toutes les recettes craftables sont débloquées !`);
+            showToast(`🏆 Niveau ${lvl} complété ! Toutes les recettes assemblables sont débloquées !`);
           }
         }
         return { levelCompleted: lvl, nextLevel };

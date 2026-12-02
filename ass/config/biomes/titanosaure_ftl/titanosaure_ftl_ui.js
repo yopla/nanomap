@@ -1433,7 +1433,7 @@
           <button class="tf-btn ${state.tacticalPaused ? "active" : ""}" data-act="pause" title="Pause tactique (Espace)">${pauseLabel}</button>
           <button class="tf-btn ${(!state.combat || state.ftlCharge >= 1) ? "ready" : ""}" data-act="map" title="Carte des secteurs FTL (M)">${ftlLabel}</button>
           <button class="tf-btn" data-act="upgrade" title="Améliorations (U)">🔧 Amél.</button>
-          <button class="tf-btn" data-act="ship" title="Ouvrir le vaisseau (Craft / Biomes / Sauvegardes)">🛸</button>
+          <button class="tf-btn" data-act="ship" title="Ouvrir le vaisseau (Assemblage / Biomes / Sauvegardes)">🛸</button>
           <button class="tf-btn danger" data-act="quit" title="Quitter FTL et revenir au biome">🚪 Quitter</button>
         `;
       }

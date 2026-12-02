@@ -145,6 +145,17 @@
     tone(360, 0.08, "sine", 0.08, 680, 0);
   }
 
+  function playThunder() {
+    noise(0.45, 0.24, 0);
+    tone(95, 0.42, "sawtooth", 0.17, 38, 0);
+    tone(65, 0.36, "triangle", 0.16, 32, 0.08);
+  }
+
+  function playCrack() {
+    noise(0.09, 0.20, 0);
+    tone(520, 0.06, "square", 0.13, 140, 0);
+  }
+
   window.DinoDumbAudio = {
     unlock,
     setEnabled,
@@ -162,5 +173,7 @@
     playZap,
     playButton,
     playSwish,
+    playThunder,
+    playCrack,
   };
 })();

@@ -109,7 +109,7 @@
 			"description": "Recettes et assemblage d'éléments.",
 			"emoji": "⚗️",
 			"id": "craft",
-			"label": "Craft",
+			"label": "Assemblage",
 			"parents": [
 				"gameplay"
 			]
@@ -158,7 +158,7 @@
 		},
 		{
 			"color": "#4ce0a8",
-			"description": "Mécaniques de jeu, interactions, craft et mini-jeux.",
+			"description": "Mécaniques de jeu, interactions, assemblage et mini-jeux.",
 			"emoji": "🎮",
 			"id": "gameplay",
 			"label": "Gameplay",
@@ -272,7 +272,7 @@
 		},
 		{
 			"color": "#ffd166",
-			"description": "Ressources récoltables ou craftables.",
+			"description": "Ressources récoltables ou assemblables.",
 			"emoji": "📦",
 			"id": "ressource",
 			"label": "Ressource",
@@ -414,10 +414,10 @@
 		},
 		{
 			"color": "#ffb703",
-			"description": "Missions tactiques, monstres et stratagèmes du Cratère Helldive.",
+			"description": "Missions tactiques, monstres et stratagèmes du Cratère.",
 			"emoji": "☄️",
 			"id": "helldive",
-			"label": "Helldive",
+			"label": "Cratère",
 			"parents": [
 				"biome",
 				"combat"
@@ -425,10 +425,10 @@
 		},
 		{
 			"color": "#4ade80",
-			"description": "Dinosaures décalés, combats temps réel et pause tactique du biome Jurassik Décalé.",
+			"description": "Dinosaures décalés, combats temps réel et pause tactique du biome Dino Capture.",
 			"emoji": "🦖",
 			"id": "dinopok",
-			"label": "Dinopok",
+			"label": "Dino Capture",
 			"parents": [
 				"biome",
 				"combat"
@@ -450,7 +450,7 @@
 			"description": "Aventure point & click en 3 tableaux autour du vaisseau crashé fumant et glitché.",
 			"emoji": "🛸",
 			"id": "epave_glitch",
-			"label": "Épave Glitchée",
+			"label": "Épave",
 			"parents": [
 				"biome",
 				"vaisseau"
@@ -458,7 +458,7 @@
 		},
 		{
 			"color": "#ffb703",
-			"description": "Structures de parc, arbre technologique et visiteurs du biome AstroPark Tycoon.",
+			"description": "Structures de parc, arbre technologique et visiteurs du biome AstroPark.",
 			"emoji": "🎡",
 			"id": "astropark",
 			"label": "AstroPark",
@@ -468,15 +468,16 @@
 			]
 		},
 		{
-			"color": "#c084fc",
-			"description": "Galeries souterraines, pièces, conversions Settlers et 20 êtres du folklore international du Donjon du Folklore.",
+			"color": "#f59e0b",
+			"description": "La mine — Robots mineurs, lutins mécaniques, acteurs du monde entier & 3 Choix.",
 			"emoji": "🏰",
 			"id": "donjon_folklore",
-			"label": "Donjon du Folklore",
+			"label": "La mine",
 			"parents": [
 				"biome",
 				"gameplay"
-			]
+			],
+			"icon": "⛏️"
 		},
 		{
 			"color": "#38bdf8",
@@ -504,10 +505,10 @@
 		},
 		{
 			"color": "#f59e0b",
-			"description": "La Décharge (Dump) : 40 types de zones mouse-toys interactives inspirées de Spawn, décors tactiles et commandes split-screen (joystick bas / interactions haut).",
+			"description": "Bric-Broc : 40 types de zones mouse-toys interactives inspirées de Spawn, décors tactiles et commandes split-screen (joystick bas / interactions haut).",
 			"emoji": "♻️",
 			"id": "dump",
-			"label": "La Décharge (Dump)",
+			"label": "Bric-Broc",
 			"parents": [
 				"biome",
 				"gameplay"

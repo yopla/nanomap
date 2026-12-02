@@ -1,4 +1,4 @@
-// Jouets interactifs 31 à 35 du biome La Décharge :
+// Jouets interactifs 31 à 35 du biome Bric-Broc :
 // 31. ninja_slicer (Lame Trancheuse)
 // 32. orbit_magnets (Orbites Gravitationnelles)
 // 33. spring_graph (Graphe à Ressorts)
@@ -187,9 +187,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#f43f5e", bg: "rgba(26, 10, 18, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Orbes polygonaux entiers
       for (const o of st.orbs) {
@@ -379,9 +377,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#38bdf8", bg: "rgba(6, 12, 24, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Anneaux gravitationnels
       ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
@@ -592,9 +588,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#34d399", bg: "rgba(10, 22, 20, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Liens ressorts colorés selon la tension
       for (const e of st.edges) {
@@ -714,9 +708,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#2dd4bf", bg: "rgba(10, 24, 28, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Rubans de vent
       ctx.lineCap = "round";
@@ -907,9 +899,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#4ade80", bg: "rgba(10, 42, 28, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Bande intérieure bois/laiton
       ctx.strokeStyle = "rgba(180, 120, 60, 0.65)";

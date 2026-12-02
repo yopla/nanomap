@@ -9,8 +9,8 @@
 		"ancre",
 		"spritesheet"
 	],
-	"image": "plante_roche.png",
-	"tintImage": "plante_roche_tint.png",
+	"image": "plante_roche.webp",
+	"tintImage": "plante_roche_tint.webp",
 	"tintStrength": 0.88,
 	"frames": [
 		{

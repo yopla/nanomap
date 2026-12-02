@@ -2,10 +2,10 @@
 	"tables": [
 		{
 			"count": 20,
-			"description": "Table d'éléments-recettes servant d'arbre technologique pour le biome AstroPark Tycoon : construire une structure fabrique l'élément, et bâtir les 2 structures prérequises débloque automatiquement la suivante.",
+			"description": "Table d'éléments-recettes servant d'arbre technologique pour le biome AstroPark : construire une structure fabrique l'élément, et bâtir les 2 structures prérequises débloque automatiquement la suivante.",
 			"filename": "astropark_tech.json",
 			"id": "astropark_tech",
-			"name": "AstroPark Tycoon — Arbre Technologique (20 structures)"
+			"name": "AstroPark — Arbre Technologique (20 structures)"
 		},
 		{
 			"count": 116,
@@ -16,10 +16,10 @@
 		},
 		{
 			"count": 26,
-			"description": "Table d'éléments-recettes dédiée au biome Donjon du Folklore (Dungeon Keeper × The Settlers) : 6 ressources extraites sous terre, 8 raffinements, 8 fabrications avancées et 4 reliques mythiques.",
+			"description": "Table d'éléments-recettes dédiée au biome La mine (Robots mineurs & 3 Choix) : 6 ressources extraites sous terre, 8 raffinements, 8 fabrications avancées et 4 reliques.",
 			"filename": "donjon_folklore.json",
 			"id": "donjon_folklore",
-			"name": "Donjon du Folklore — Chaînes de Ressources (26 éléments)"
+			"name": "La mine — Chaînes de Ressources (26 éléments)"
 		},
 		{
 			"count": 62,
@@ -30,7 +30,7 @@
 		},
 		{
 			"count": 36,
-			"description": "Table de recettes thématique de « La totale une » : 30 éléments principaux sur 5 niveaux, 2 clones anomalies cheat, 2 éléments glorieux et la Radio Spatiale.",
+			"description": "Table de recettes thématique de « La totale une » : 30 éléments principaux sur 5 niveaux, 2 clones anomalies cheat, 2 éléments glorieux et la Radio Galactique.",
 			"filename": "la_totale_une.json",
 			"id": "la_totale_une",
 			"name": "La totale une"

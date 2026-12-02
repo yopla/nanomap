@@ -304,6 +304,19 @@
           g.strokeStyle = "rgba(168, 250, 107, 0.26)";
           g.lineWidth = 2;
           g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.stroke();
+        } else if (theme === "archipel") {
+          g.fillStyle = "rgba(205, 220, 245, 0.09)";
+          g.beginPath(); g.arc(c.x, c.y, c.r * 1.14, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "rgba(10, 14, 28, 0.40)";
+          g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "rgba(28, 34, 56, 0.30)";
+          g.beginPath(); g.arc(c.x + c.r * 0.08, c.y + c.r * 0.08, c.r * 0.78, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(225, 238, 255, 0.36)";
+          g.lineWidth = 1.8;
+          g.beginPath(); g.arc(c.x, c.y, c.r, -Math.PI * 0.9, -Math.PI * 0.1); g.stroke();
+          g.strokeStyle = "rgba(6, 10, 22, 0.32)";
+          g.lineWidth = 1.4;
+          g.beginPath(); g.arc(c.x, c.y, c.r, Math.PI * 0.1, Math.PI * 0.9); g.stroke();
         } else {
           g.fillStyle = "rgba(15, 13, 25, 0.28)";
           g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.fill();
@@ -428,10 +441,10 @@
           }
         }
 
-        // Écume animée (archipel) batchée en un seul chemin
+        // Écume argentée animée (archipel) batchée en un seul chemin
         if (ch.foamDots && ch.foamDots.length > 0) {
-          const pulse = 0.14 + 0.08 * Math.sin(timeSec * 2.1 + ch.cx * 0.7 + ch.cy * 0.5);
-          ctx.fillStyle = `rgba(218, 250, 255, ${pulse.toFixed(3)})`;
+          const pulse = 0.15 + 0.09 * Math.sin(timeSec * 2.1 + ch.cx * 0.7 + ch.cy * 0.5);
+          ctx.fillStyle = `rgba(196, 224, 255, ${pulse.toFixed(3)})`;
           ctx.beginPath();
           for (const fd of ch.foamDots) {
             ctx.moveTo(fd.x + fd.r, fd.y);
@@ -440,11 +453,11 @@
           ctx.fill();
         }
 
-        // Ponts de bois (archipel)
+        // Ponts d'argent et d'ardoise lunaire (archipel)
         if (ch.bridges && ch.bridges.length > 0) {
           for (const br of ch.bridges) {
             ctx.save();
-            ctx.strokeStyle = "rgba(6, 20, 34, 0.36)";
+            ctx.strokeStyle = "rgba(4, 7, 18, 0.52)";
             ctx.lineWidth = br.halfW * 2 + 6;
             ctx.lineCap = "butt";
             ctx.beginPath();
@@ -452,7 +465,7 @@
             ctx.lineTo(br.x2 + 4, br.y2 + 6);
             ctx.stroke();
 
-            ctx.strokeStyle = "#5c3a21";
+            ctx.strokeStyle = "#283046";
             ctx.lineWidth = br.halfW * 2;
             ctx.beginPath();
             ctx.moveTo(br.x1, br.y1);
@@ -466,7 +479,7 @@
               const bx = br.x1 + br.ux * br.len * t;
               const by = br.y1 + br.uy * br.len * t;
               const hw = br.halfW - 2;
-              ctx.strokeStyle = (i % 2 === 0) ? "#9c6b3f" : "#875933";
+              ctx.strokeStyle = (i % 2 === 0) ? "#5d6884" : "#4c5670";
               ctx.lineWidth = 7.5;
               ctx.beginPath();
               ctx.moveTo(bx - br.px * hw, by - br.py * hw);
@@ -475,7 +488,7 @@
             }
 
             const railOff = br.halfW - 1;
-            ctx.strokeStyle = "#d9b07e";
+            ctx.strokeStyle = "#9fb2d4";
             ctx.lineWidth = 3;
             for (const side of [-1, 1]) {
               ctx.beginPath();
@@ -486,14 +499,26 @@
 
             const postSpacing = 54;
             const postCount = Math.max(2, Math.round(br.len / postSpacing));
-            ctx.fillStyle = "#4a2c16";
             for (let i = 0; i <= postCount; i++) {
               const t = i / postCount;
               const bx = br.x1 + br.ux * br.len * t;
               const by = br.y1 + br.uy * br.len * t;
               for (const side of [-1, 1]) {
+                const px = bx + br.px * (railOff + 1) * side;
+                const py = by + br.py * (railOff + 1) * side;
+                ctx.fillStyle = "rgba(156, 204, 255, 0.30)";
                 ctx.beginPath();
-                ctx.arc(bx + br.px * (railOff + 1) * side, by + br.py * (railOff + 1) * side, 4.2, 0, Math.PI * 2);
+                ctx.arc(px, py, 8.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = "#232a3d";
+                ctx.beginPath();
+                ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = "#dceeff";
+                ctx.beginPath();
+                ctx.arc(px, py, 2.1, 0, Math.PI * 2);
                 ctx.fill();
               }
             }
@@ -510,21 +535,21 @@
         const swayX = sway * proj.cosA;
         const swayY = -sway * proj.sinA;
 
-        // Palmier / fougère (archipel : possède f.fronds)
+        // Flore lunaire (archipel : possède f.fronds)
         if (f.fronds) {
           const trunkH = 22 + f.r * 1.45;
           const top = projectPoint(f.x + swayX * 1.2, f.y + swayY * 1.2, trunkH);
           const crown = projectPoint(f.x + swayX * 1.6, f.y + swayY * 1.6, trunkH + 6);
 
           // Ombre au sol
-          ctx.fillStyle = "rgba(6, 18, 14, 0.28)";
+          ctx.fillStyle = "rgba(6, 10, 24, 0.36)";
           ctx.beginPath();
           ctx.ellipse(base.x + 4 * sc, base.y + 2 * sc, f.r * 1.2 * sc, f.r * 0.55 * sc, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Tronc reliant base (z=0) -> sommet (z=trunkH)
+          // Tige d'ardoise argentée reliant base (z=0) -> sommet (z=trunkH)
           if (proj.blend > 0.02) {
-            ctx.strokeStyle = "#5c3f24";
+            ctx.strokeStyle = "#45506b";
             ctx.lineWidth = Math.max(2, 4.2 * sc);
             ctx.lineCap = "round";
             ctx.beginPath();
@@ -533,7 +558,7 @@
             ctx.stroke();
           }
 
-          // Couronne multiplan (palmes arrières + palmes avant)
+          // Couronne multiplan (frondes arrière + frondes avant)
           const fronds = f.fronds || 6;
           for (let i = 0; i < fronds; i++) {
             const a = (f.rot || 0) + proj.camAngle + (Math.PI * 2 * i) / fronds;
@@ -548,7 +573,7 @@
             ctx.quadraticCurveTo((target.x + fx) * 0.5, target.y - 4 * proj.blend * tsc, fx, fy);
             ctx.stroke();
           }
-          ctx.fillStyle = "#6e4e2e";
+          ctx.fillStyle = "#d8ecff";
           ctx.beginPath();
           ctx.arc(crown.x, crown.y, 2.8 * crown.scale, 0, Math.PI * 2);
           ctx.fill();
@@ -1492,7 +1517,7 @@
               fungal: "18, 34, 28",
               marais: "20, 38, 28",
               dinopok: "24, 44, 34",
-              archipel: "16, 52, 74",
+              archipel: "12, 18, 42",
             };
             const fogCol = fogColors[theme] || "20, 18, 38";
             cachedFogGrad = ctx.createLinearGradient(0, 0, 0, fogH);

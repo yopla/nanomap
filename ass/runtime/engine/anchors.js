@@ -171,6 +171,7 @@
         worldSeed,
         rockDensity: state.rockDensity,
         crystalDensity: state.crystalDensity,
+        rockPlantDensity: state.rockPlantDensity,
         biomeScale: state.biomeScale,
         biomeId: activeBiomeId,
         theme: state.activeBiomeTheme,

@@ -341,7 +341,7 @@
 		{
 			"id": "savant_fou",
 			"name": "🧪 Savant",
-			"usage": "Atelier craft & laboratoire",
+			"usage": "Atelier d'assemblage & laboratoire",
 			"palette": {"tint": "#5cd661", "suitColor": "#466885", "accentColor": "#73fad1"},
 			"slots": {"slot_eyes": "normal", "slot_mouth": "smug_grin", "slot_eyewear": "goggles_lab", "slot_hat": "none", "slot_hand_prop": "none", "slot_suit_overlay": "lab_coat"},
 			"boneScale": 1.0,

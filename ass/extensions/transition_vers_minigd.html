@@ -16,6 +16,18 @@
       "hint": "Ajoutez autant d'associations que voulu : chaque ancre déclenche son propre mini-jeu MiniGD à l'approche et se réarme à l'éloignement."
     },
     {
+      "key": "anchorLaunchMode",
+      "label": "Déclenchement sur ancre",
+      "type": "select",
+      "default": "archipel_button",
+      "options": [
+        { "id": "archipel_button", "label": "Bouton en bas dans l'Archipel (auto ailleurs)" },
+        { "id": "button", "label": "Bouton cliquable en bas partout" },
+        { "id": "auto", "label": "Lancement automatique à l'approche" }
+      ],
+      "hint": "En mode bouton, un bouton cliquable apparaît en bas de l'écran à proximité de l'ancre (comme pour les dialogues de PNJ) au lieu de lancer le jeu automatiquement."
+    },
+    {
       "key": "minigamePath",
       "label": "Mini-jeu par défaut (bouton Paramètres)",
       "type": "minigd",
@@ -1343,6 +1355,49 @@
     #minigd-minimap-box { width: 96px; height: 52px; }
     #minigd-stats-bar { padding: 4px 10px; font-size: 12px; }
   }
+
+  .minigd-anchor-launch-btn {
+    position: fixed;
+    left: 50%;
+    bottom: max(84px, calc(env(safe-area-inset-bottom, 20px) + 64px));
+    transform: translateX(-50%);
+    z-index: 42;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(56, 214, 255, 0.82);
+    background: rgba(12, 22, 38, 0.92);
+    color: #eefcff;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    max-width: calc(100vw - 32px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+  }
+  .minigd-anchor-launch-btn:hover {
+    background: rgba(20, 38, 62, 0.96);
+    transform: translateX(-50%) translateY(-2px);
+  }
+  .minigd-anchor-launch-btn:active {
+    transform: translateX(-50%) scale(0.97);
+  }
+  .minigd-anchor-launch-btn.open {
+    display: flex;
+  }
+  body.minigd-transition-active .minigd-anchor-launch-btn {
+    display: none !important;
+  }
 </style>
 <script>
 // Extension Assemblage : transition_vers_minigd.html
@@ -1495,8 +1550,116 @@
       const showSummaryOnStart = Boolean(host.ui.getConfig("showSummaryOnStart", true));
       const defaultDisplayMode = String(host.ui.getConfig("displayMode", "auto") || "auto").trim().toLowerCase();
       const settingButtonLabel = String(host.ui.getConfig("settingButtonLabel", "Lancer le mini-jeu") || "Lancer le mini-jeu").trim();
+      const anchorLaunchMode = String(host.ui.getConfig("anchorLaunchMode", "archipel_button") || "archipel_button").trim().toLowerCase();
 
       const bindingsMap = new Map();
+      const manifestGamesByPath = new Map();
+
+      function indexManifestGames(gamesList) {
+        if (!Array.isArray(gamesList)) return;
+        for (const g of gamesList) {
+          const norm = g && normalizeMiniGamePath(g.path);
+          if (norm) manifestGamesByPath.set(norm, g);
+        }
+      }
+      if (window.AssemblageMiniGDManifest && Array.isArray(window.AssemblageMiniGDManifest.games)) {
+        indexManifestGames(window.AssemblageMiniGDManifest.games);
+      }
+
+      const ANCHOR_BTN_ID = "minigd-anchor-launch-btn";
+      const oldAnchorBtn = document.getElementById(ANCHOR_BTN_ID);
+      if (oldAnchorBtn) oldAnchorBtn.remove();
+      const anchorLaunchBtn = document.createElement("button");
+      anchorLaunchBtn.type = "button";
+      anchorLaunchBtn.id = ANCHOR_BTN_ID;
+      anchorLaunchBtn.className = "minigd-anchor-launch-btn";
+      if (ext && ext.accentColor) {
+        anchorLaunchBtn.style.borderColor = String(ext.accentColor);
+      }
+      anchorLaunchBtn.textContent = "🕹️ Lancer le mini-jeu";
+      document.body.appendChild(anchorLaunchBtn);
+
+      let currentPromptBinding = null;
+      let lastAnchorBtnText = anchorLaunchBtn.textContent;
+
+      function resolveAnchorButtonLabel(binding) {
+        if (!binding) return "🕹️ Lancer le mini-jeu";
+        const rawPath = String(binding.minigamePath || "").trim();
+        let icon = "";
+        let name = "";
+        if (rawPath && rawPath !== "__random__") {
+          const hashIdx = rawPath.indexOf("#");
+          const basePath = normalizeMiniGamePath(hashIdx >= 0 ? rawPath.slice(0, hashIdx) : rawPath);
+          const presetId = hashIdx >= 0 ? rawPath.slice(hashIdx + 1).trim() : "";
+          const meta = basePath ? manifestGamesByPath.get(basePath) : null;
+          if (meta) {
+            icon = String(meta.icon || "").trim();
+            name = String(meta.name || meta.id || "").trim();
+            if (presetId && Array.isArray(meta.presets)) {
+              const preset = meta.presets.find((p) => p && String(p.id) === presetId);
+              if (preset) {
+                if (preset.icon) icon = String(preset.icon).trim();
+                if (preset.name) name = name ? `${name} — ${preset.name}` : String(preset.name).trim();
+              }
+            }
+          }
+        }
+        if (!name || !icon) {
+          const anchor = (host.game && typeof host.game.getAnchor === "function")
+            ? host.game.getAnchor(binding.anchorId)
+            : null;
+          if (anchor) {
+            if (!icon && anchor.emoji) icon = String(anchor.emoji).trim();
+            if (!name) {
+              const rawDesc = String(anchor.name || anchor.description || "").trim();
+              const cleaned = rawDesc
+                .replace(/^Portail\s+MiniGD\s*[—–-]\s*/i, "")
+                .replace(/\.$/, "")
+                .trim();
+              if (cleaned) name = cleaned;
+            }
+          }
+        }
+        const finalIcon = icon || "🕹️";
+        if (name) return `${finalIcon} Jouer : ${name}`;
+        return `${finalIcon} Lancer le mini-jeu`;
+      }
+
+      function setAnchorLaunchPrompt(binding) {
+        currentPromptBinding = binding || null;
+        if (!currentPromptBinding) {
+          anchorLaunchBtn.classList.remove("open");
+          return;
+        }
+        const label = resolveAnchorButtonLabel(currentPromptBinding);
+        if (label !== lastAnchorBtnText) {
+          anchorLaunchBtn.textContent = label;
+          lastAnchorBtnText = label;
+        }
+        anchorLaunchBtn.classList.add("open");
+      }
+
+      anchorLaunchBtn.addEventListener("mousedown", (ev) => {
+        ev.stopPropagation();
+      });
+      anchorLaunchBtn.addEventListener("touchstart", (ev) => {
+        ev.stopPropagation();
+      }, { passive: true });
+      anchorLaunchBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (destroyedExt || activeSession || !currentPromptBinding) return;
+        if ((host.game.isAnyUIOpen && host.game.isAnyUIOpen()) || (host.game.isInteractionsLocked && host.game.isInteractionsLocked())) return;
+        if (host.ui && typeof host.ui.isTitleCardOpen === "function" && host.ui.isTitleCardOpen()) return;
+        const target = currentPromptBinding;
+        setAnchorLaunchPrompt(null);
+        stopAlienMovement();
+        launchMiniGame({
+          minigamePath: target.minigamePath,
+          anchorId: target.anchorId,
+          showSummaryOnStart: target.showSummaryOnStart,
+          displayMode: target.displayMode || "",
+        });
+      });
 
       function sanitizeAnchorId(rawId) {
         return String(rawId || "").trim().toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_-]/g, "");
@@ -1761,6 +1924,10 @@
       function forceCleanup() {
         destroyedExt = true;
         bindingsMap.clear();
+        currentPromptBinding = null;
+        if (anchorLaunchBtn && anchorLaunchBtn.parentNode) {
+          anchorLaunchBtn.remove();
+        }
         if (window.AssemblageMiniGD && window.AssemblageMiniGD._owner === FILENAME) {
           delete window.AssemblageMiniGD;
         }
@@ -4272,8 +4439,41 @@
 
       // Surveillance dynamique de proximité sur toutes les ancres associées
       host.hooks.after("update", () => {
-        if (destroyedExt || activeSession || bindingsMap.size === 0) return;
-        if (host.game.isAnyUIOpen()) return;
+        if (destroyedExt || activeSession || bindingsMap.size === 0) {
+          setAnchorLaunchPrompt(null);
+          return;
+        }
+        const dlgSvc = host.services && typeof host.services.get === "function"
+          ? host.services.get("dialogue")
+          : null;
+        const dlgOpen = Boolean(dlgSvc && dlgSvc.isOpen && dlgSvc.isOpen());
+        const titleOpen = Boolean(host.ui && typeof host.ui.isTitleCardOpen === "function" && host.ui.isTitleCardOpen());
+        const locked = Boolean(host.game.isInteractionsLocked && host.game.isInteractionsLocked());
+        if (host.game.isAnyUIOpen() || locked || dlgOpen || titleOpen) {
+          setAnchorLaunchPrompt(null);
+          return;
+        }
+
+        const activeBiomeId = String((host.game && host.game.activeBiomeId) || "").trim();
+        const useButtonMode = anchorLaunchMode === "button"
+          || (anchorLaunchMode !== "auto" && activeBiomeId === "archipel_corallien");
+
+        if (useButtonMode) {
+          let closestBinding = null;
+          let closestDist = Infinity;
+          for (const binding of bindingsMap.values()) {
+            const dist = host.game.getAnchorDistance(binding.anchorId);
+            if (dist === null || !Number.isFinite(dist)) continue;
+            if (dist <= binding.triggerRadiusM && dist < closestDist) {
+              closestDist = dist;
+              closestBinding = binding;
+            }
+          }
+          setAnchorLaunchPrompt(closestBinding);
+          return;
+        }
+
+        setAnchorLaunchPrompt(null);
         for (const binding of bindingsMap.values()) {
           const dist = host.game.getAnchorDistance(binding.anchorId);
           if (dist === null || !Number.isFinite(dist)) continue;
@@ -4407,6 +4607,7 @@
               if (resp && resp.ok) {
                 const data = await resp.json();
                 if (data && Array.isArray(data.games)) {
+                  indexManifestGames(data.games);
                   populateMiniGameSelect(data.games);
                 }
               }

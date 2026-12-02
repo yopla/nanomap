@@ -258,6 +258,7 @@
     }
 
     function openSettingsUI() {
+      if (api.isInteractionsLocked && api.isInteractionsLocked()) return;
       closeSettingsConfirmBubble();
       resetSettingsRestartConfirm();
       resetSettingsScenarioConfirm();
@@ -340,6 +341,10 @@
       closeSettingsConfirmBubble();
       resetSettingsRestartConfirm();
       resetSettingsScenarioConfirm();
+      const activeEl = document.activeElement;
+      if (activeEl && settingsOverlayEl && settingsOverlayEl.contains(activeEl) && typeof activeEl.blur === "function") {
+        try { activeEl.blur(); } catch (_) {}
+      }
       state.settingsOpen = false;
       settingsOverlayEl.classList.remove("open");
     }
@@ -506,6 +511,7 @@
     }
 
     function openSettingsConfirmBubble() {
+      if (api.isInteractionsLocked && api.isInteractionsLocked()) return;
       if (!settingsBubbleEl) return;
       const labelSpan = settingsBubbleEl.querySelector(".settings-bubble-label");
       if (labelSpan) {
@@ -633,6 +639,7 @@
     window.addEventListener("pointercancel", finishSettingsBtnDrag);
 
     settingsBtnEl.addEventListener("click", (ev) => {
+      if (api.isInteractionsLocked && api.isInteractionsLocked()) return;
       if (suppressSettingsClick) {
         if (suppressClickTimer) {
           clearTimeout(suppressClickTimer);
@@ -665,9 +672,65 @@
       if (settingsBtnEl && (target === settingsBtnEl || settingsBtnEl.contains(target))) return;
       closeSettingsConfirmBubble();
     }, true);
-    settingsCloseBtnEl.addEventListener("click", closeSettingsUI);
+    let closeBtnPress = null;
+    let lastCloseBtnHandledAt = 0;
+
+    if (settingsCloseBtnEl) {
+      settingsCloseBtnEl.addEventListener("pointerdown", (ev) => {
+        if (ev.pointerType === "mouse" && ev.button !== 0) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        closeBtnPress = {
+          pointerId: ev.pointerId,
+          startX: ev.clientX,
+          startY: ev.clientY,
+        };
+        try { settingsCloseBtnEl.setPointerCapture(ev.pointerId); } catch (_) {}
+      });
+
+      const finishCloseBtnPress = (ev, cancelled) => {
+        if (!closeBtnPress || ev.pointerId !== closeBtnPress.pointerId) return;
+        const press = closeBtnPress;
+        closeBtnPress = null;
+        try {
+          if (settingsCloseBtnEl.hasPointerCapture(ev.pointerId)) {
+            settingsCloseBtnEl.releasePointerCapture(ev.pointerId);
+          }
+        } catch (_) {}
+        if (cancelled) return;
+        const dist = Math.hypot(ev.clientX - press.startX, ev.clientY - press.startY);
+        const rect = settingsCloseBtnEl.getBoundingClientRect();
+        const pad = 20;
+        const nearBtn = ev.clientX >= rect.left - pad && ev.clientX <= rect.right + pad
+          && ev.clientY >= rect.top - pad && ev.clientY <= rect.bottom + pad;
+        if (dist <= 48 || nearBtn) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          lastCloseBtnHandledAt = performance.now();
+          closeSettingsUI();
+        }
+      };
+
+      settingsCloseBtnEl.addEventListener("pointerup", (ev) => finishCloseBtnPress(ev, false));
+      settingsCloseBtnEl.addEventListener("pointercancel", (ev) => finishCloseBtnPress(ev, true));
+      settingsCloseBtnEl.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (performance.now() - lastCloseBtnHandledAt < 400) return;
+        closeSettingsUI();
+      });
+    }
+
+    let overlayBackdropPressId = null;
+    settingsOverlayEl.addEventListener("pointerdown", (ev) => {
+      overlayBackdropPressId = (ev.target === settingsOverlayEl) ? ev.pointerId : null;
+    });
     settingsOverlayEl.addEventListener("click", (e) => {
-      if (e.target === settingsOverlayEl) closeSettingsUI();
+      if (e.target === settingsOverlayEl && (overlayBackdropPressId !== null || e.detail === 0)) {
+        overlayBackdropPressId = null;
+        closeSettingsUI();
+      } else {
+        overlayBackdropPressId = null;
+      }
     });
     if (settingsReturnShipBtnEl) {
       settingsReturnShipBtnEl.addEventListener("click", () => returnAlienToShipDistance(30));
@@ -720,6 +783,12 @@
           || (availableCinematicsCache[0] && availableCinematicsCache[0].id)
           || "arrivee_vaisseau_alien";
         closeSettingsUI();
+        const interludeSvc = (world && world.hostServicesMap && world.hostServicesMap.get("ingameInterludes"))
+          || (window.AssemblageRuntime && window.AssemblageRuntime.ingameInterludes);
+        if (interludeSvc && typeof interludeSvc.has === "function" && interludeSvc.has(chosenId)) {
+          interludeSvc.play(chosenId);
+          return;
+        }
         window.AssemblageCinematics.playOverlay(chosenId);
       });
     }

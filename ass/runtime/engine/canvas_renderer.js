@@ -653,8 +653,37 @@
       }
       api.runHook("drawGroundAfter", () => {}, timeSec);
       api.runHook("drawAnchors", drawAnchors, timeSec);
-      if (!api.isActiveSpaceshipHidden()) api.runHook("drawSpaceship", drawSpaceship, timeSec);
-      api.runHook("drawAlien", drawAlien, timeSec);
+      const depth2dSvc = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.depth2d;
+      const depth2dSources = depth2dSvc && typeof depth2dSvc.getSources === "function"
+        ? depth2dSvc.getSources()
+        : (typeof window !== "undefined" ? window.Assemblage2DDepthSources : null);
+      if (depth2dSources && depth2dSources.size > 0) {
+        const cosA = cam.angle ? Math.cos(cam.angle) : 1;
+        const sinA = cam.angle ? Math.sin(cam.angle) : 0;
+        const depthOf2D = (wx, wy) => (wx - cam.x) * sinA + (wy - cam.y) * cosA;
+        const depthItems = [];
+        if (!api.isActiveSpaceshipHidden()) {
+          depthItems.push({ depth: depthOf2D(0, 0), order: 0, draw: () => api.runHook("drawSpaceship", drawSpaceship, timeSec) });
+        }
+        depthItems.push({ depth: depthOf2D(alien.x, alien.y), order: 1, draw: () => api.runHook("drawAlien", drawAlien, timeSec) });
+        let seq = 2;
+        const push2D = (yPos, drawFn, xPos) => {
+          if (typeof drawFn !== "function") return;
+          const wy = Number(yPos) || 0;
+          const wx = (xPos !== undefined && xPos !== null) ? (Number(xPos) || 0) : cam.x;
+          depthItems.push({ depth: depthOf2D(wx, wy), order: seq++, draw: () => drawFn(ctx, timeSec) });
+        };
+        for (const collectFn of depth2dSources.values()) {
+          try { collectFn(push2D); } catch (_) {}
+        }
+        depthItems.sort((a, b) => (a.depth - b.depth) || (a.order - b.order));
+        for (let i = 0; i < depthItems.length; i++) {
+          depthItems[i].draw();
+        }
+      } else {
+        if (!api.isActiveSpaceshipHidden()) api.runHook("drawSpaceship", drawSpaceship, timeSec);
+        api.runHook("drawAlien", drawAlien, timeSec);
+      }
       if (worldGen && typeof worldGen.drawWorldAfter === "function") {
         worldGen.drawWorldAfter(ctx, timeSec, worldEnv);
       }

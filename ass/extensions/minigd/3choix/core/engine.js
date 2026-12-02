@@ -74,6 +74,7 @@
     els.cardText = $("cardText");
     els.resultBanner = $("resultBanner");
     els.choicesRow = $("choicesRow");
+    els.advisorDock = $("advisorDock");
     els.btnCouncil = $("btnCouncil");
     els.councilHintChip = $("councilHintChip");
 
@@ -200,11 +201,27 @@
     }
   }
 
+  function ensureThreeChoices(rawChoices) {
+    const list = Array.isArray(rawChoices) ? rawChoices.slice(0, 3) : [];
+    const fallbacks = [
+      { id: "a", label: "Temporiser avec prudence", effects: { peuple: 2, tresor: 2, armee: -1, savoir: 0 }, unlocks: [], blocks: [], resultText: "Vous temporisez pour préserver l'équilibre.", mood: "neutral" },
+      { id: "b", label: "Consulter les registres", effects: { peuple: 0, tresor: -3, armee: 0, savoir: 5 }, unlocks: [], blocks: [], resultText: "Une mesure discrète ajuste les priorités.", mood: "mystic" },
+      { id: "c", label: "Maintenir le cap actuel", effects: { peuple: 1, tresor: 1, armee: 1, savoir: -2 }, unlocks: [], blocks: [], resultText: "Le conseil maintient la ligne actuelle.", mood: "neutral" },
+    ];
+    let i = 0;
+    while (list.length < 3) {
+      list.push(Object.assign({}, fallbacks[i % fallbacks.length], { id: ["a", "b", "c"][list.length] }));
+      i++;
+    }
+    return list;
+  }
+
   function showChoicePreview(choiceIdx) {
     clearChoicePreview();
     const q = run.currentQuestion;
     if (!q || resolving || run.ended) return;
-    const choice = q.choices[choiceIdx];
+    const choices = ensureThreeChoices(q.choices);
+    const choice = choices[choiceIdx];
     if (!choice) return;
 
     const eff = choice.effects || {};
@@ -217,13 +234,9 @@
         dot.textContent = "";
         continue;
       }
-      const big = Math.abs(d) >= 14;
-      dot.className = "res-preview-dot active " + (d > 0 ? "up" : "down") + (big ? " big" : "");
-      if (params.showExactDeltas) {
-        dot.textContent = (d > 0 ? "+" : "") + d;
-      } else {
-        dot.textContent = d > 0 ? (big ? "▲▲" : "▲") : (big ? "▼▼" : "▼");
-      }
+      // Point neutre discret : ne pas trop dévoiler le sens ni l'amplitude du changement
+      dot.className = "res-preview-dot active neutral";
+      dot.textContent = "•";
     }
 
     if (els.cardFrame) {
@@ -255,6 +268,26 @@
     }
   }
 
+  function renderAdvisorDock() {
+    if (!els.advisorDock) return;
+    const advisors = (gameData.advisors || []).slice(0, 5);
+    els.advisorDock.innerHTML = "";
+    advisors.forEach((adv, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "advisor-dock-btn";
+      btn.style.setProperty("--adv-color", adv.color || "#fbbf24");
+      btn.title = `${adv.name} — ${adv.role}`;
+      const shortName = String(adv.name || "").split(" ").pop();
+      btn.innerHTML = `<span class="adv-dock-ico">${adv.icon || "🏛️"}</span><span class="adv-dock-lbl">${escapeHtml(shortName)}</span>`;
+      btn.addEventListener("click", () => {
+        AudioMod.playAdvisorVoice(adv.id);
+        openCouncil(idx);
+      });
+      els.advisorDock.appendChild(btn);
+    });
+  }
+
   function updateHudPills() {
     if (els.turnPill) els.turnPill.textContent = `👑 Tour ${run.turn}`;
     if (els.bestPill) els.bestPill.textContent = `🏆 Record ${Math.max(getBestTurns(), run.turn - 1)}`;
@@ -266,6 +299,7 @@
       const advCount = (gameData.advisors || []).length;
       els.btnCouncil.textContent = `🏛️ Conseil (${advCount})`;
     }
+    renderAdvisorDock();
     if (sdk) {
       sdk.sendStats(`Tour ${run.turn} • ${run.unlocked.size} débloquées`);
     }
@@ -426,7 +460,7 @@
     if (els.choicesRow) {
       els.choicesRow.innerHTML = "";
       const keys = ["1", "2", "3"];
-      (q.choices || []).forEach((choice, idx) => {
+      ensureThreeChoices(q.choices).forEach((choice, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "choice-btn c" + idx;
@@ -436,7 +470,6 @@
             <span class="choice-key">${keys[idx]}</span>
             <span class="choice-label">${escapeHtml(choice.label)}</span>
           </span>
-          <span class="choice-hint">${escapeHtml(choice.shortHint || "")}</span>
         `;
         btn.addEventListener("mouseenter", () => showChoicePreview(idx));
         btn.addEventListener("mouseleave", clearChoicePreview);
@@ -481,8 +514,9 @@
   function chooseOption(idx, btnEl) {
     if (resolving || run.ended || paused || editorMode) return;
     const q = run.currentQuestion;
-    if (!q || !q.choices || !q.choices[idx]) return;
-    const choice = q.choices[idx];
+    const choices = q ? ensureThreeChoices(q.choices) : [];
+    if (!q || !choices[idx]) return;
+    const choice = choices[idx];
 
     AudioMod.unlock();
     resolving = true;
@@ -642,11 +676,12 @@
     }
   }
 
-  function openCouncil() {
+  function openCouncil(advIdx) {
     if (run.ended || resolving || !run.currentQuestion || !els.councilOverlay) return;
     AudioMod.unlock();
     AudioMod.playCouncilOpen();
-    renderCouncil(selectedAdvisorIdx);
+    const targetIdx = Number.isInteger(advIdx) ? advIdx : selectedAdvisorIdx;
+    renderCouncil(targetIdx);
     els.councilOverlay.classList.add("open");
     if (sdk && typeof sdk.reportActivity === "function" && councilRewardedTurn !== run.turn) {
       councilRewardedTurn = run.turn;
@@ -695,9 +730,7 @@
       els.advisorRecBadge.textContent = `Recommande : Choix ${evaluation.recommendedLetter} — ${evaluation.recommendedChoice.label}`;
     }
     if (els.advisorImpacts) {
-      const chips = evaluation.impacts.map((imp) =>
-        `<span class="adv-impact-pill" style="border-color:${imp.color};color:${imp.color}">${imp.icon} ${imp.name} ${imp.arrow}</span>`
-      );
+      const chips = [];
       if (evaluation.hasBranch) {
         chips.push(`<span class="adv-impact-pill branch">🕸️ Conséquences narratives</span>`);
       }

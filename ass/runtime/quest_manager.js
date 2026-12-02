@@ -50,7 +50,6 @@
     let journalCompassBtn = null;
     let journalOpen = false;
     let unreadCount = 0;
-    let unreadPillEl = null;
     let notifOverlayEl = null;
     const notifQueue = [];
     let activeNotif = null;
@@ -69,10 +68,6 @@
         @keyframes aqNotifOut {
           0% { opacity: 1; transform: translateY(0) scale(1); }
           100% { opacity: 0; transform: translateY(-8px) scale(0.96); }
-        }
-        @keyframes aqPillPulse {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(246, 198, 86, 0.55), 0 6px 18px rgba(0,0,0,0.45); }
-          50% { box-shadow: 0 0 0 7px rgba(246, 198, 86, 0), 0 6px 22px rgba(74, 222, 128, 0.35); }
         }
         #assemblage-quest-notif-overlay {
           position: fixed;
@@ -232,30 +227,6 @@
           background: linear-gradient(135deg, #38e59d, #22c55e);
           color: #052011;
         }
-        #assemblage-quest-unread-pill {
-          position: fixed;
-          top: max(124px, calc(env(safe-area-inset-top, 14px) + 110px));
-          right: max(12px, env(safe-area-inset-right, 12px));
-          z-index: 500;
-          display: none;
-          align-items: center;
-          gap: 7px;
-          padding: 9px 16px;
-          border-radius: 999px;
-          border: 2.5px solid #161326;
-          background: rgba(18, 28, 50, 0.96);
-          color: #ffe28a;
-          font-family: "Fredoka", "Nunito", system-ui, -apple-system, sans-serif;
-          font-size: 14.5px;
-          font-weight: 900;
-          cursor: pointer;
-          pointer-events: auto;
-          box-shadow: 0 3px 0 #161326;
-          animation: aqPillPulse 2.1s infinite;
-        }
-        #assemblage-quest-unread-pill:hover {
-          background: rgba(24, 38, 62, 0.98);
-        }
         .aq-quest-card-clickable {
           cursor: pointer;
           transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
@@ -368,26 +339,6 @@
       return Boolean(dlgSvc && typeof dlgSvc.isOpen === "function" && dlgSvc.isOpen());
     }
 
-    function updateUnreadPill() {
-      ensureNotifStyles();
-      if (!unreadPillEl) {
-        unreadPillEl = document.createElement("button");
-        unreadPillEl.id = "assemblage-quest-unread-pill";
-        unreadPillEl.type = "button";
-        unreadPillEl.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          toggleJournal(true);
-        });
-        document.body.appendChild(unreadPillEl);
-      }
-      if (unreadCount > 0 && !journalOpen && !isDialogueOpen() && isNotificationAllowed()) {
-        unreadPillEl.textContent = `📜 Journal (${unreadCount})`;
-        unreadPillEl.style.display = "inline-flex";
-      } else {
-        unreadPillEl.style.display = "none";
-      }
-    }
-
     function ensureNotifOverlay() {
       ensureNotifStyles();
       if (!notifOverlayEl) {
@@ -454,9 +405,10 @@
       const banner = document.createElement("div");
       banner.className = "aq-notif-banner";
 
+      const notifCtx = `${quest.title || ""} ${(stageDef && stageDef.text) || ""}`.trim();
       const medallion = document.createElement("div");
       medallion.className = "aq-notif-medallion";
-      medallion.innerHTML = formatRichTextHtml(quest.icon || "📜", 38);
+      medallion.innerHTML = formatRichTextHtml(quest.icon || "📜", 38, { contextText: notifCtx });
 
       const headCol = document.createElement("div");
       headCol.className = "aq-notif-head-col";
@@ -476,7 +428,7 @@
 
       const title = document.createElement("div");
       title.className = "aq-notif-title";
-      title.innerHTML = formatRichTextHtml(quest.title, 20);
+      title.innerHTML = formatRichTextHtml(quest.title, 20, { contextText: (stageDef && stageDef.text) || "" });
 
       headCol.appendChild(statusRow);
       headCol.appendChild(title);
@@ -487,7 +439,7 @@
       if (stageDef && stageDef.text) {
         const sub = document.createElement("div");
         sub.className = "aq-notif-sub";
-        sub.innerHTML = formatRichTextHtml(stageDef.text, 19);
+        sub.innerHTML = formatRichTextHtml(stageDef.text, 19, { contextText: quest.title || "" });
         card.appendChild(sub);
       }
 
@@ -638,7 +590,6 @@
         showQuestNotification(notifKind, q, stDef, rewardInfo);
         if (!journalOpen) {
           unreadCount++;
-          updateUnreadPill();
         }
       }
 
@@ -763,13 +714,25 @@
     }
 
     function deriveAnchorShortTitle(anchorObj, fallbackId = "") {
+      const name = String(anchorObj?.name || "").trim();
+      if (name && !/^ancre\b/i.test(name)) return name;
       const desc = String(anchorObj?.description || "").trim();
       if (desc) {
-        const dashParts = desc.split("—");
-        const cand = (dashParts.length > 1 ? dashParts[0] : desc.split("(")[0]).trim();
-        if (cand.length >= 2 && cand.length <= 34) return cand;
+        const dashParts = desc.split("—").map((p) => p.trim()).filter(Boolean);
+        if (dashParts.length > 1) {
+          const beforeDash = dashParts[0].split("(")[0].trim();
+          if (beforeDash.length >= 2 && beforeDash.length <= 46 && !/^(?:ancre|portail\s+minigd)\b/i.test(beforeDash)) {
+            return beforeDash;
+          }
+          const afterDash = dashParts.slice(1).join("—").split("(")[0].trim().replace(/\.$/, "");
+          if (afterDash.length >= 2 && afterDash.length <= 46 && !/^ancre\b/i.test(afterDash)) {
+            return afterDash;
+          }
+        }
+        const cand = desc.split("(")[0].trim().replace(/\.$/, "");
+        if (cand.length >= 2 && cand.length <= 46 && !/^ancre\b/i.test(cand)) return cand;
       }
-      const id = String(anchorObj?.id || fallbackId || "").trim();
+      const id = String(anchorObj?.id || fallbackId || "").trim().replace(/^(?:ancre|anchor)_+/i, "");
       if (!id) return "Objectif";
       return id
         .split("_")
@@ -953,8 +916,8 @@
             subShipSpec = {
               emoji: String(sub.markerShipIcon || sub.icon || q.icon || "🛸"),
               title: String(sub.markerShipLabel || sub.label || "Vaisseau"),
-              shortLabel: String(sub.markerShipShortLabel || `🛸 ${sub.markerShipLabel || "Craft"}`),
-              summaryText: String(sub.markerShipSummary || `🛸 Vaisseau → ${sub.markerShipLabel || sub.label || "Craft"}`),
+              shortLabel: String(sub.markerShipShortLabel || `🛸 ${sub.markerShipLabel || "Assemblage"}`),
+              summaryText: String(sub.markerShipSummary || `🛸 Vaisseau → ${sub.markerShipLabel || sub.label || "Assemblage"}`),
             };
           }
         }
@@ -991,7 +954,7 @@
           emoji: String(st.markerShipIcon || q.icon || "🛸"),
           title: String(st.markerShipLabel || "Vaisseau"),
           shortLabel: String(st.markerShipShortLabel || `🛸 ${st.markerShipLabel || "Vaisseau"}`),
-          summaryText: String(st.markerShipSummary || `🛸 Vaisseau → ${st.markerShipLabel || "Craft"}`),
+          summaryText: String(st.markerShipSummary || `🛸 Vaisseau → ${st.markerShipLabel || "Assemblage"}`),
         };
       }
 
@@ -1314,6 +1277,8 @@
           const guideSvc = getService("guide_scenario");
           return Boolean(guideSvc && typeof guideSvc.hasSteps === "function" && guideSvc.hasSteps());
         },
+        autoShow: () => unreadCount > 0 && !journalOpen && !activeNotif && !isDialogueOpen() && isNotificationAllowed(),
+        badge: () => (unreadCount > 0 ? unreadCount : null),
         onClick: () => {
           const guideSvc = getService("guide_scenario");
           if (guideSvc && typeof guideSvc.showHud === "function") {
@@ -1390,8 +1355,10 @@
         const badge = entry.status === "completed" ? "✅ Terminée" : (entry.status === "failed" ? "❌ Échouée" : "⏳ En cours");
         const header = document.createElement("div");
         header.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:900;font-size:17.5px;color:#fff;";
+        const qText = st ? st.text : (q.description || "");
+        const qCtx = `${q.title || ""} ${qText || ""}`.trim();
         const titleSpan = document.createElement("span");
-        titleSpan.innerHTML = formatRichTextHtml(`${q.icon || "📜"} ${q.title}`, 20);
+        titleSpan.innerHTML = formatRichTextHtml(`${q.icon || "📜"} ${q.title}`, 20, { contextText: qText });
         header.appendChild(titleSpan);
         const badgeSpan = document.createElement("span");
         badgeSpan.textContent = badge;
@@ -1399,7 +1366,7 @@
         header.appendChild(badgeSpan);
 
         const desc = document.createElement("div");
-        desc.innerHTML = formatRichTextHtml(st ? st.text : (q.description || ""), 18);
+        desc.innerHTML = formatRichTextHtml(qText, 18, { contextText: q.title || "" });
         desc.style.cssText = "font-size:15.5px;color:#dcebfa;margin-top:8px;line-height:1.5;";
 
         card.appendChild(header);
@@ -1432,10 +1399,10 @@
             const subBiomeId = String(rawSub.markerBiomeId || rawSub.biomeId || "").trim();
             const subBiome = subBiomeId ? getBiomeMeta(subBiomeId) : null;
             if (subBiome && rawSubIcon && rawSubIcon.replace(/\uFE0F/g, "") === String(subBiome.icon || "").replace(/\uFE0F/g, "")) {
-              lbl.innerHTML = `${renderBiomeIconHtml(subBiome, 18, "el-sprite-inline", rawSubIcon)} ${formatRichTextHtml(rawSubLabel, 17)}`;
+              lbl.innerHTML = `${renderBiomeIconHtml(subBiome, 18, "el-sprite-inline", rawSubIcon)} ${formatRichTextHtml(rawSubLabel, 17, { contextText: qCtx })}`;
             } else {
               const ic = rawSubIcon ? `${rawSubIcon} ` : "";
-              lbl.innerHTML = formatRichTextHtml(`${ic}${rawSubLabel}`, 17);
+              lbl.innerHTML = formatRichTextHtml(`${ic}${rawSubLabel}`, 17, { contextText: qCtx });
             }
             lbl.style.cssText = done
               ? "flex:1 1 auto;min-width:0;line-height:1.35;text-decoration:line-through;text-decoration-color:rgba(130,245,180,0.55);"
@@ -1496,7 +1463,6 @@
       if (journalOpen) {
         reconcileAutoTriggers(true);
         unreadCount = 0;
-        updateUnreadPill();
         refreshJournalUi();
       } else if (notifQueue.length > 0 && !activeNotif) {
         showNextQuestNotification();
@@ -1524,15 +1490,11 @@
     onHostEvent("anchor_discovered", (p) => {
       if (p && p.anchorId) handleTriggerEvent("anchor:discovered", p.anchorId);
     });
-    onHostEvent("dialogue:started", () => {
-      updateUnreadPill();
-    });
     onHostEvent("dialogue:choice", (p) => {
       if (p && p.dialogueId) handleTriggerEvent("dialogue:choice", p.dialogueId);
     });
     onHostEvent("dialogue:ended", (p) => {
       if (p && p.dialogueId) handleTriggerEvent("dialogue:ended", p.dialogueId);
-      updateUnreadPill();
       if (notifQueue.length > 0 && !activeNotif && !journalOpen && !isDialogueOpen()) {
         showNextQuestNotification();
       }

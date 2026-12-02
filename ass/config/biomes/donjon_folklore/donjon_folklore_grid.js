@@ -1,4 +1,5 @@
-// Grille souterraine (41x41), creusement Dungeon Keeper, 12 pièces & rendu 2D/2.5D/Minimap
+// Grille souterraine (41x41) — Thème « La mine » (Les robots mineurs × 3 Choix)
+// Contraste net blocs solides à creuser vs dalles constructibles + couplage léger avec les 4 variables du royaume
 (function () {
   const DF = (window.DonjonFolkloreBiome = window.DonjonFolkloreBiome || {});
 
@@ -102,13 +103,13 @@
           continue;
         }
 
-        // Sanctuaire central (5x5 autour du vaisseau en 0,0)
+        // Plateforme centrale d'atterrissage (5x5 autour du vaisseau en 0,0)
         if (Math.abs(dx) <= 2 && Math.abs(dy) <= 2) {
           grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "sanctuary", 0, 0, "", 0, 0);
           continue;
         }
 
-        // Couloir vers le Portail du Folklore au sud (0, +3 à +6)
+        // Galerie vers le Puits de Surface au sud (0, +3 à +6)
         if (dx === 0 && dy >= 3 && dy <= 4) {
           grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "floor", 0, 0, "", 0, 0);
           continue;
@@ -119,54 +120,53 @@
           continue;
         }
 
-        // Deux petites alcôves latérales initiales pour bâtir les premières pièces
+        // Deux galeries latérales constructibles dès le départ
         if (dy === 0 && (dx === -3 || dx === -4 || dx === 3 || dx === 4)) {
           grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "floor", 0, 0, "", 0, 0);
           continue;
         }
 
-        // Génération déterministe par grappes
         const cluster = hash2D(Math.floor(gx / 2), Math.floor(gy / 2), seed + 17);
         const fine = hash2D(gx, gy, seed + 93);
 
-        // Poche garantie de ressources proches (entre 3 et 7 cases du centre)
+        // Poche garantie de filons proches (entre 3 et 7 cases du centre)
         if (dist >= 3.2 && dist <= 7.2) {
-          if (dx <= -3 && dy <= -1 && fine < 0.42) {
-            grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "filon_or", 32, 32, "df_pepite_or", 2, 18);
+          if (dx <= -3 && dy <= -1 && fine < 0.44) {
+            grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "filon_or", 30, 30, "df_pepite_or", 2, 18);
             continue;
           }
           if (dx >= 3 && dy <= -1 && fine < 0.45) {
-            grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "filon_fer", 32, 32, "df_minerai_fer", 2, 6);
+            grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "filon_fer", 30, 30, "df_minerai_fer", 2, 6);
             continue;
           }
           if (dx <= -3 && dy >= 2 && fine < 0.48) {
-            grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "bois_racines", 24, 24, "df_racine", 2, 4);
+            grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "bois_racines", 22, 22, "df_racine", 2, 4);
             continue;
           }
           if (dx >= 3 && dy >= 2 && fine < 0.45) {
             grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "source_eau", 22, 22, "df_champignon", 2, 4);
             continue;
           }
-          if (dy <= -4 && Math.abs(dx) <= 2 && fine < 0.45) {
-            grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "cristal_mana", 36, 36, "df_eclat_mana", 2, 10);
+          if (dy <= -4 && Math.abs(dx) <= 2 && fine < 0.46) {
+            grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "cristal_mana", 34, 34, "df_eclat_mana", 2, 10);
             continue;
           }
         }
 
         if (cluster > 0.84 && fine > 0.35) {
-          grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "filon_or", 36, 36, "df_pepite_or", 2, 20);
+          grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "filon_or", 34, 34, "df_pepite_or", 2, 20);
         } else if (cluster > 0.70 && fine > 0.38) {
-          grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "filon_fer", 34, 34, "df_minerai_fer", 2, 6);
+          grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "filon_fer", 32, 32, "df_minerai_fer", 2, 6);
         } else if (cluster > 0.56 && fine > 0.44) {
-          grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "cristal_mana", 40, 40, "df_eclat_mana", 2, 10);
+          grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "cristal_mana", 38, 38, "df_eclat_mana", 2, 10);
         } else if (cluster > 0.40 && fine > 0.42) {
-          grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "bois_racines", 26, 26, "df_racine", 2, 4);
+          grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "bois_racines", 24, 24, "df_racine", 2, 4);
         } else if (cluster > 0.28 && fine > 0.50) {
           grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "source_eau", 24, 24, "df_champignon", 2, 5);
         } else if (fine > 0.72) {
-          grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "roche", 38, 38, "df_pierre", 2, 3);
+          grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "roche", 36, 36, "df_pierre", 2, 3);
         } else {
-          grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "terre", 20, 20, "df_pierre", 1, 2);
+          grid[gy * GRID_SIZE + gx] = makeTile(gx, gy, "terre", 18, 18, "df_pierre", 1, 2);
         }
       }
     }
@@ -175,7 +175,7 @@
 
   function createInitialState(seed = 202641) {
     const stock = {
-      df_pierre: 12,
+      df_pierre: 14,
       df_racine: 10,
       df_minerai_fer: 6,
       df_pepite_or: 4,
@@ -194,9 +194,9 @@
       totalGoldEarned: 0,
       morale: 84,
       grid: buildInitialGrid(seed),
-      digQueue: [], // array of "gx,gy"
-      roomCounts: {}, // roomId -> tileCount
-      roomStats: {}, // roomId -> { conversions: 0 }
+      digQueue: [],
+      roomCounts: {},
+      roomStats: {},
       stock,
       discoveredIds: new Set(Object.keys(stock)),
       autoRecipes,
@@ -205,20 +205,65 @@
       nextCreatureSeq: 1,
       toolMode: "dig", // "dig" | "room" | "move"
       selectedRoomId: "antre",
-      modalOpen: false,
-      modalTab: "rooms", // "rooms" | "chains" | "beings"
-      minimapOpen: false,
-      minimapTool: "dig", // "dig" | "room" | "pan"
       inspectedTarget: null,
       particles: [],
       popups: [],
       digCount: 0,
       conversionCount: 0,
-      summonTimer: 3.5,
+      summonTimer: 3.2,
       passiveTimer: 0,
       lastSaveAt: 0,
       hoverTile: null,
+
+      // Couplage 3 Choix (L'Extérieur) <-> La mine
+      kingdom: { peuple: 50, tresor: 50, armee: 50, savoir: 50 },
+      cardTurn: 1,
+      cardsAnswered: 0,
+      digsSinceLastCard: 0,
+      nextCardDigThreshold: 2,
+      cardIdleTimer: 0,
+      pendingCardPop: false,
+      cardOpen: false,
+      cardAskedIds: [],
+      cardUnlockedIds: [],
+      cardBlockedIds: [],
+      cardPriorityQueue: [],
+      activeCard: null,
+      activeAdvisorIdx: -1,
+      actorShuffleBag: [],
+      summonCycleIdx: 0,
     };
+  }
+
+  function getKingdomModifiers(state) {
+    const k = (state && state.kingdom) || { peuple: 50, tresor: 50, armee: 50, savoir: 50 };
+    const peuple = Number.isFinite(Number(k.peuple)) ? Number(k.peuple) : 50;
+    const tresor = Number.isFinite(Number(k.tresor)) ? Number(k.tresor) : 50;
+    const armee = Number.isFinite(Number(k.armee)) ? Number(k.armee) : 50;
+    const savoir = Number.isFinite(Number(k.savoir)) ? Number(k.savoir) : 50;
+    return {
+      digSpeedMult: clamp(0.84 + (armee - 50) * 0.004, 0.72, 1.24),
+      workSpeedMult: clamp(0.84 + (savoir - 50) * 0.004, 0.72, 1.24),
+      goldYieldMult: clamp(0.85 + (tresor - 50) * 0.005, 0.72, 1.28),
+      roomCostMult: tresor >= 62 ? 0.9 : (tresor <= 30 ? 1.1 : 1.0),
+      summonIntervalSec: clamp(10.5 - (peuple - 50) * 0.06, 6.5, 14.5),
+      bonusLootChance: clamp((savoir - 50) * 0.004, 0, 0.18),
+      moraleOffset: Math.round((peuple - 50) * 0.16),
+    };
+  }
+
+  function applyMineKingdomNudge(state, deltas) {
+    if (!state || !deltas || typeof deltas !== "object") return;
+    if (!state.kingdom || typeof state.kingdom !== "object") {
+      state.kingdom = { peuple: 50, tresor: 50, armee: 50, savoir: 50 };
+    }
+    for (const key of ["peuple", "tresor", "armee", "savoir"]) {
+      const d = Number(deltas[key] || 0);
+      if (!d) continue;
+      const cur = Number(state.kingdom[key] !== undefined ? state.kingdom[key] : 50);
+      const next = clamp(cur + d, 12, 88);
+      state.kingdom[key] = Math.round(next * 10) / 10;
+    }
   }
 
   function recomputeRoomCounts(state) {
@@ -235,7 +280,7 @@
   function getPopCapacity(state) {
     const antreTiles = (state.roomCounts && state.roomCounts.antre) || 0;
     const sanctTiles = (state.roomCounts && state.roomCounts.sanctuaire) || 0;
-    return 4 + antreTiles * 2 + sanctTiles;
+    return 6 + antreTiles * 2 + sanctTiles;
   }
 
   function toggleDigMark(state, gx, gy, forceVal = null) {
@@ -277,14 +322,16 @@
     tile.hp -= dmg;
     const c = tileToWorldCenter(gx, gy);
     if (tile.hp > 0) {
-      if (Math.random() < 0.35) spawnRubble(state, c.x, c.y, "#94a3b8", 3);
+      if (Math.random() < 0.35) spawnRubble(state, c.x, c.y, "#cbd5e1", 3);
       return { dug: false };
     }
 
+    const mods = getKingdomModifiers(state);
     const oldType = tile.type;
     const lootId = tile.lootId;
-    const lootQty = tile.lootQty || 1;
-    const goldGain = tile.goldLoot || 0;
+    const bonusQty = Math.random() < mods.bonusLootChance ? 1 : 0;
+    const lootQty = (tile.lootQty || 1) + bonusQty;
+    const goldGain = Math.round((tile.goldLoot || 0) * mods.goldYieldMult);
 
     tile.type = "floor";
     tile.hp = 0;
@@ -294,6 +341,21 @@
     if (qIdx >= 0) state.digQueue.splice(qIdx, 1);
 
     state.digCount += 1;
+    state.digsSinceLastCard = (state.digsSinceLastCard || 0) + 1;
+
+    // Influence légère du creusement sur les 4 variables générales du royaume
+    if (oldType === "filon_or") applyMineKingdomNudge(state, { tresor: 1.2 });
+    else if (oldType === "cristal_mana") applyMineKingdomNudge(state, { savoir: 1.2 });
+    else if (oldType === "filon_fer") applyMineKingdomNudge(state, { armee: 1.0 });
+    else if (oldType === "bois_racines" || oldType === "source_eau") applyMineKingdomNudge(state, { peuple: 0.8 });
+    else if (state.digCount % 4 === 0) applyMineKingdomNudge(state, { tresor: 0.6, peuple: -0.4 });
+
+    // Déclencher régulièrement une carte 3 Choix pendant qu'on creuse (2 au premier pop, puis 3)
+    const threshold = Math.max(2, Number(state.nextCardDigThreshold || 3));
+    if (!state.cardOpen && state.digsSinceLastCard >= threshold) {
+      state.pendingCardPop = true;
+    }
+
     if (goldGain > 0) {
       state.gold += goldGain;
       state.totalGoldEarned += goldGain;
@@ -304,7 +366,7 @@
     }
 
     const elDef = DF.data && lootId ? DF.data.getElementById(lootId) : null;
-    const popCol = oldType === "filon_or" ? "#fde047" : (oldType === "cristal_mana" ? "#c084fc" : "#cbd5e1");
+    const popCol = oldType === "filon_or" ? "#fde047" : (oldType === "cristal_mana" ? "#38bdf8" : "#cbd5e1");
     spawnRubble(state, c.x, c.y, popCol, 14);
     const labelParts = [];
     if (elDef) labelParts.push(`+${lootQty} ${elDef.icon}`);
@@ -324,10 +386,16 @@
     return { dug: true, lootId, lootQty, goldGain };
   }
 
+  function getRoomEffectiveGoldCost(state, roomDef) {
+    const mods = getKingdomModifiers(state);
+    return Math.max(5, Math.round((roomDef.costGold || 0) * mods.roomCostMult));
+  }
+
   function canAffordRoom(state, roomDef) {
     if (!roomDef) return { ok: false, reason: "Pièce inconnue." };
-    if (state.gold < roomDef.costGold) {
-      return { ok: false, reason: `Il faut ${roomDef.costGold} 🪙.` };
+    const goldCost = getRoomEffectiveGoldCost(state, roomDef);
+    if (state.gold < goldCost) {
+      return { ok: false, reason: `Il faut ${goldCost} 🪙.` };
     }
     const items = roomDef.costItems || {};
     for (const [eid, qty] of Object.entries(items)) {
@@ -352,7 +420,8 @@
     const afford = canAffordRoom(state, roomDef);
     if (!afford.ok) return afford;
 
-    state.gold -= roomDef.costGold;
+    const goldCost = getRoomEffectiveGoldCost(state, roomDef);
+    state.gold -= goldCost;
     for (const [eid, qty] of Object.entries(roomDef.costItems || {})) {
       state.stock[eid] = Math.max(0, (state.stock[eid] || 0) - qty);
     }
@@ -361,7 +430,10 @@
     recomputeRoomCounts(state);
     if (!state.roomStats[roomId]) state.roomStats[roomId] = { conversions: 0 };
 
-    // Débloquer les êtres attirés par cette pièce
+    if (roomDef.kingdomImpact) {
+      applyMineKingdomNudge(state, roomDef.kingdomImpact);
+    }
+
     const newlyUnlocked = [];
     if (window.DonjonFolkloreActors) {
       for (const bid of roomDef.attracts || []) {
@@ -417,7 +489,6 @@
       alien.y = targetY;
       return;
     }
-    // Glissement séparé X / Y
     if (isPointWalkable(state, targetX, prevY, pad)) {
       alien.x = targetX;
       alien.y = prevY;
@@ -457,15 +528,15 @@
   function sampleGroundColor(wx, wy, state) {
     const { gx, gy } = worldToTile(wx, wy);
     const t = getTile(state, gx, gy);
-    if (!t) return "#110f1a";
+    if (!t) return "#11141c";
     if (t.room && DF.data) {
       const r = DF.data.getRoomById(t.room);
       if (r) return r.floorColor;
     }
-    if (isWalkableTile(t)) return "#252036";
-    if (t.type === "filon_or") return "#57431b";
-    if (t.type === "cristal_mana") return "#3b2354";
-    return "#1c1829";
+    if (isWalkableTile(t)) return "#4f5d70";
+    if (t.type === "filon_or") return "#3c2e19";
+    if (t.type === "cristal_mana") return "#1d2d4a";
+    return "#1c1f29";
   }
 
   function generateChunk(cx, cy) {
@@ -474,277 +545,277 @@
 
   function drawChunk(ctx, ch, env) {
     const CS = (env && env.CHUNK_SIZE) || 512;
-    ctx.fillStyle = "#0e0c18";
+    ctx.fillStyle = "#10131c";
     ctx.fillRect(ch.cx * CS, ch.cy * CS, CS + 1, CS + 1);
   }
 
   function drawRoomTileDecor(ctx, tile, cx, cy, timeSec, roomDef) {
-    const half = TILE_SIZE * 0.5;
-    const x0 = cx - half;
-    const y0 = cy - half;
-
-    // Sol de la pièce
-    ctx.fillStyle = roomDef.floorColor;
-    ctx.fillRect(x0 + 1, y0 + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-
-    // Bordure subtile
-    ctx.strokeStyle = roomDef.trimColor;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(x0 + 2, y0 + 2, TILE_SIZE - 4, TILE_SIZE - 4);
-
-    // Mobilier / motif par type de pièce
-    const rid = roomDef.id;
-    const alt = ((tile.gx + tile.gy) & 1) === 0;
-    if (rid === "antre") {
-      ctx.fillStyle = "#5b21b6";
-      ctx.beginPath();
-      ctx.roundRect(cx - 14, cy - 10, 28, 20, 5);
-      ctx.fill();
-      ctx.fillStyle = "#ddd6fe";
-      ctx.fillRect(cx - 11, cy - 8, 8, 16);
-    } else if (rid === "couvoir") {
-      const pulse = 0.75 + 0.25 * Math.sin(timeSec * 2.5 + tile.gx);
-      ctx.fillStyle = `rgba(244, 114, 182, ${(0.35 * pulse).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#f472b6";
-      ctx.beginPath();
-      ctx.arc(cx - 6, cy + 2, 6, Math.PI, 0);
-      ctx.arc(cx + 6, cy - 2, 5, Math.PI, 0);
-      ctx.fill();
-    } else if (rid === "tresor") {
-      ctx.fillStyle = "#fbbf24";
-      for (let i = -1; i <= 1; i++) {
-        ctx.beginPath();
-        ctx.arc(cx + i * 7, cy + (i === 0 ? -4 : 3), 5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = "#fef08a";
-      ctx.beginPath();
-      ctx.arc(cx - 1, cy - 5, 2, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (rid === "scierie") {
-      ctx.fillStyle = "#92400e";
-      ctx.fillRect(cx - 14, cy - 5, 28, 10);
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (rid === "fonderie") {
-      const glow = 0.65 + 0.35 * Math.sin(timeSec * 4 + tile.gy);
-      ctx.fillStyle = "#451a03";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = `rgba(251, 146, 60, ${glow.toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 8.5, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (rid === "atelier") {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(timeSec * (alt ? 1.2 : -1.2));
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, Math.PI * 2);
-      ctx.stroke();
-      for (let k = 0; k < 4; k++) {
-        const a = (k * Math.PI) / 2;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 10, Math.sin(a) * 10);
-        ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14);
-        ctx.stroke();
-      }
-      ctx.restore();
-    } else if (rid === "bibliotheque") {
-      ctx.fillStyle = "#312e81";
-      ctx.fillRect(cx - 15, cy - 12, 30, 8);
-      ctx.fillStyle = "#818cf8";
-      ctx.fillRect(cx - 12, cy - 10, 5, 5);
-      ctx.fillStyle = "#c084fc";
-      ctx.fillRect(cx - 3, cy - 10, 6, 5);
-      ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(cx + 6, cy - 10, 5, 5);
-    } else if (rid === "alchimie") {
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 13, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = "#7dd3fc";
-      ctx.beginPath();
-      ctx.arc(cx, cy + Math.sin(timeSec * 3 + tile.gx) * 2, 5, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (rid === "thermes") {
-      ctx.fillStyle = "#0f766e";
-      ctx.beginPath();
-      ctx.roundRect(cx - 18, cy - 18, 36, 36, 8);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(153, 246, 228, 0.55)";
-      ctx.lineWidth = 1.5;
-      const rWave = 6 + ((timeSec * 8 + tile.gx * 4) % 10);
-      ctx.beginPath();
-      ctx.arc(cx, cy, rWave, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (rid === "taverne") {
-      ctx.fillStyle = "#7c2d12";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#fde68a";
-      ctx.fillRect(cx - 6, cy - 4, 5, 6);
-      ctx.fillRect(cx + 2, cy - 2, 5, 6);
-    } else if (rid === "caserne") {
-      ctx.strokeStyle = "#fb7185";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(cx - 10, cy - 10); ctx.lineTo(cx + 10, cy + 10);
-      ctx.moveTo(cx + 10, cy - 10); ctx.lineTo(cx - 10, cy + 10);
-      ctx.stroke();
-    } else if (rid === "sanctuaire") {
-      const pulse = 0.65 + 0.35 * Math.sin(timeSec * 3);
-      ctx.strokeStyle = `rgba(232, 121, 249, ${pulse.toFixed(2)})`;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 15, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = "#f0abfc";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-      ctx.fill();
+    if (DF.sprites && typeof DF.sprites.drawRoomSpriteAnimated === "function") {
+      DF.sprites.drawRoomSpriteAnimated(ctx, roomDef, tile, cx, cy, timeSec, TILE_SIZE);
+      return;
     }
+    const half = TILE_SIZE * 0.5;
+    ctx.fillStyle = roomDef.floorColor;
+    ctx.fillRect(cx - half + 1, cy - half + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+    ctx.strokeStyle = roomDef.trimColor;
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(cx - half + 2, cy - half + 2, TILE_SIZE - 4, TILE_SIZE - 4);
   }
 
-  function drawSolidBlock(ctx, tile, cx, cy, timeSec) {
+  function drawSolidBlock(ctx, tile, cx, cy, timeSec, state) {
     const half = TILE_SIZE * 0.5;
     const x0 = cx - half;
     const y0 = cy - half;
+    const cliffH = 9;
 
-    let baseCol = "#2e263d";
-    let topCol = "#3e3454";
+    // Palette sombre et rocheuse bien contrastée avec les sols clairs
+    let cliffCol = "#131620";
+    let topCol = "#262b38";
+    let rimCol = "#414a60";
     let fleckCol = null;
     if (tile.type === "bedrock") {
-      baseCol = "#120f1c";
-      topCol = "#1d182b";
+      cliffCol = "#090b10";
+      topCol = "#131722";
+      rimCol = "#232a3d";
     } else if (tile.type === "roche") {
-      baseCol = "#373a47";
-      topCol = "#4b5063";
+      cliffCol = "#1b202b";
+      topCol = "#2f3747";
+      rimCol = "#525e78";
     } else if (tile.type === "filon_or") {
-      baseCol = "#3a2f22";
-      topCol = "#52412c";
+      cliffCol = "#261d12";
+      topCol = "#3d2f1c";
+      rimCol = "#b45309";
       fleckCol = "#fbbf24";
     } else if (tile.type === "filon_fer") {
-      baseCol = "#2f3542";
-      topCol = "#434c5e";
-      fleckCol = "#cbd5e1";
+      cliffCol = "#171d28";
+      topCol = "#2b3547";
+      rimCol = "#64748b";
+      fleckCol = "#e2e8f0";
     } else if (tile.type === "cristal_mana") {
-      baseCol = "#2c1c47";
-      topCol = "#43286b";
-      fleckCol = "#d8b4fe";
+      cliffCol = "#142038";
+      topCol = "#1e3257";
+      rimCol = "#38bdf8";
+      fleckCol = "#67e8f9";
     } else if (tile.type === "bois_racines") {
-      baseCol = "#332219";
-      topCol = "#4a3223";
-      fleckCol = "#a16207";
+      cliffCol = "#241812";
+      topCol = "#38251a";
+      rimCol = "#92400e";
+      fleckCol = "#d97706";
     } else if (tile.type === "source_eau") {
-      baseCol = "#1c333b";
-      topCol = "#284c57";
+      cliffCol = "#132930";
+      topCol = "#1b3d47";
+      rimCol = "#2dd4bf";
       fleckCol = "#f472b6";
     }
 
-    ctx.fillStyle = baseCol;
-    ctx.fillRect(x0, y0, TILE_SIZE + 0.5, TILE_SIZE + 0.5);
-    ctx.fillStyle = topCol;
-    ctx.fillRect(x0 + 3, y0 + 2, TILE_SIZE - 6, TILE_SIZE - 10);
+    // Falaise avant (illusion de bloc surélevé)
+    ctx.fillStyle = cliffCol;
+    ctx.fillRect(x0, y0, TILE_SIZE + 0.6, TILE_SIZE + 0.6);
 
-    // Relief / veines de ressources
+    // Plateau supérieur rocheux
+    ctx.fillStyle = topCol;
+    ctx.fillRect(x0 + 1.5, y0 + 1.5, TILE_SIZE - 3, TILE_SIZE - cliffH);
+
+    // Arête supérieure claire pour détacher nettement le bloc
+    ctx.fillStyle = rimCol;
+    ctx.fillRect(x0 + 2, y0 + 2, TILE_SIZE - 4, 2.5);
+
+    // Texture rocheuse discrète
+    const h = hash2D(tile.gx, tile.gy, 777);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+    ctx.fillRect(x0 + 6 + h * 18, y0 + 10, 10, 4);
+    ctx.fillRect(x0 + 22 - h * 10, y0 + 24, 12, 4);
+
+    // Veines de minerai / ressources
     if (fleckCol) {
-      const shimmer = 0.75 + 0.25 * Math.sin(timeSec * 3.2 + tile.gx * 1.7 + tile.gy);
-      ctx.fillStyle = fleckCol;
+      const shimmer = 0.72 + 0.28 * Math.sin(timeSec * 3.4 + tile.gx * 1.7 + tile.gy);
+      ctx.save();
       ctx.globalAlpha = shimmer;
       if (tile.type === "bois_racines") {
-        ctx.strokeStyle = "#854d0e";
+        ctx.strokeStyle = "#b45309";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(cx - 16, cy - 12); ctx.quadraticCurveTo(cx, cy, cx + 15, cy + 12);
-        ctx.moveTo(cx + 12, cy - 14); ctx.quadraticCurveTo(cx - 2, cy + 2, cx - 12, cy + 14);
+        ctx.moveTo(cx - 16, cy - 14); ctx.quadraticCurveTo(cx, cy - 4, cx + 15, cy + 6);
+        ctx.moveTo(cx + 12, cy - 16); ctx.quadraticCurveTo(cx - 2, cy - 4, cx - 12, cy + 8);
+        ctx.stroke();
+      } else if (tile.type === "cristal_mana") {
+        ctx.fillStyle = fleckCol;
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(cx - 8, cy - 16); ctx.lineTo(cx - 2, cy - 4); ctx.lineTo(cx - 12, cy - 4); ctx.closePath();
+        ctx.moveTo(cx + 8, cy - 12); ctx.lineTo(cx + 14, cy + 2); ctx.lineTo(cx + 3, cy + 2); ctx.closePath();
+        ctx.fill();
         ctx.stroke();
       } else {
+        ctx.fillStyle = fleckCol;
         ctx.beginPath();
-        ctx.arc(cx - 10, cy - 8, 4.5, 0, Math.PI * 2);
-        ctx.arc(cx + 9, cy + 4, 5.2, 0, Math.PI * 2);
-        ctx.arc(cx - 2, cy + 10, 3.6, 0, Math.PI * 2);
+        ctx.arc(cx - 10, cy - 10, 4.5, 0, Math.PI * 2);
+        ctx.arc(cx + 9, cy - 1, 5.2, 0, Math.PI * 2);
+        ctx.arc(cx - 2, cy + 4, 3.6, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
 
     // Fissures si entamé
     if (tile.maxHp > 0 && tile.hp < tile.maxHp) {
       const ratio = 1 - Math.max(0, tile.hp) / tile.maxHp;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.48)";
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(cx - 12 * ratio, cy - 10 * ratio);
-      ctx.lineTo(cx + 4, cy + 2);
-      ctx.lineTo(cx + 14 * ratio, cy - 8 * ratio);
+      ctx.moveTo(cx - 13 * ratio, cy - 12 * ratio);
+      ctx.lineTo(cx + 3, cy - 2);
+      ctx.lineTo(cx + 14 * ratio, cy - 10 * ratio);
       ctx.stroke();
     }
 
-    // Marquage Dungeon Keeper "À creuser"
+    // Surlignage doux en mode Creuser si le mur touche une galerie ouverte
+    const digMode = state && state.toolMode === "dig";
+    if (digMode && !tile.markedDig && tile.type !== "bedrock" && isAdjacentToOpen(state, tile.gx, tile.gy)) {
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.28)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x0 + 3, y0 + 3, TILE_SIZE - 6, TILE_SIZE - 6);
+    }
+    if (state && state.toolMode === "room") {
+      ctx.fillStyle = "rgba(9, 12, 18, 0.30)";
+      ctx.fillRect(x0, y0, TILE_SIZE, TILE_SIZE);
+    }
+
+    // Marquage « À creuser » ultra lisible (bande de chantier jaune/noir)
     if (tile.markedDig) {
-      const pulse = 0.5 + 0.45 * Math.sin(timeSec * 5 + tile.gx + tile.gy);
+      const pulse = 0.62 + 0.38 * Math.sin(timeSec * 5.2 + tile.gx + tile.gy);
+      ctx.save();
+      ctx.fillStyle = `rgba(250, 204, 21, ${(pulse * 0.26).toFixed(2)})`;
+      ctx.fillRect(x0 + 3, y0 + 3, TILE_SIZE - 6, TILE_SIZE - 6);
       ctx.strokeStyle = `rgba(250, 204, 21, ${pulse.toFixed(2)})`;
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([6, 4]);
+      ctx.lineDashOffset = -timeSec * 16;
       ctx.strokeRect(x0 + 4, y0 + 4, TILE_SIZE - 8, TILE_SIZE - 8);
-      ctx.fillStyle = `rgba(250, 204, 21, ${(pulse * 0.22).toFixed(2)})`;
-      ctx.fillRect(x0 + 4, y0 + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+      ctx.setLineDash([]);
+
+      // Réticule pioche-laser
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.arc(cx, cy - 2, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2;
+      ctx.stroke();
       ctx.fillStyle = "#fde047";
-      ctx.font = "15px system-ui, sans-serif";
+      ctx.font = "14px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("⛏️", cx, cy);
+      ctx.fillText("⛏️", cx, cy - 1.5);
+      ctx.restore();
     }
   }
 
-  function drawFloorAndPortal(ctx, tile, cx, cy, timeSec) {
+  function drawFloorAndPortal(ctx, tile, cx, cy, timeSec, state) {
     const half = TILE_SIZE * 0.5;
     const x0 = cx - half;
     const y0 = cy - half;
     const alt = ((tile.gx + tile.gy) & 1) === 0;
-    ctx.fillStyle = tile.type === "sanctuary"
-      ? (alt ? "#2b2244" : "#31274e")
-      : (alt ? "#201b2e" : "#241f35");
-    ctx.fillRect(x0, y0, TILE_SIZE + 0.5, TILE_SIZE + 0.5);
 
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+    // Dalles métalliques CLAIRES pour détacher net les zones creusées des blocs rocheux
+    if (tile.type === "sanctuary") {
+      ctx.fillStyle = alt ? "#384559" : "#404f66";
+    } else {
+      ctx.fillStyle = alt ? "#4c5a6e" : "#54647a";
+    }
+    ctx.fillRect(x0, y0, TILE_SIZE + 0.6, TILE_SIZE + 0.6);
+
+    // Jointures de plaques d'acier
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.36)";
     ctx.lineWidth = 1;
     ctx.strokeRect(x0 + 0.5, y0 + 0.5, TILE_SIZE - 1, TILE_SIZE - 1);
 
+    // Petits rivets discrets aux coins des dalles
+    ctx.fillStyle = "rgba(226, 232, 240, 0.16)";
+    ctx.fillRect(x0 + 4, y0 + 4, 2, 2);
+    ctx.fillRect(x0 + TILE_SIZE - 6, y0 + 4, 2, 2);
+
+    // Ombre portée du mur situé juste au nord (renforce le creusement en contrebas)
+    const northTile = state ? getTile(state, tile.gx, tile.gy - 1) : null;
+    if (northTile && isSolidTile(northTile)) {
+      const shGrad = ctx.createLinearGradient(0, y0, 0, y0 + 13);
+      shGrad.addColorStop(0, "rgba(6, 8, 14, 0.52)");
+      shGrad.addColorStop(1, "rgba(6, 8, 14, 0)");
+      ctx.fillStyle = shGrad;
+      ctx.fillRect(x0, y0, TILE_SIZE, 13);
+    }
+
+    // Sanctuaire : motif plateforme d'atterrissage
+    if (tile.type === "sanctuary" && tile.gx === HALF_GRID && tile.gy === HALF_GRID) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 74, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // En mode Construire une pièce : crochets blueprint bien visibles sur toutes les cases constructibles !
+    if (state && state.toolMode === "room" && tile.type === "floor" && !tile.room) {
+      const pulse = 0.55 + 0.4 * Math.sin(timeSec * 4.5 + tile.gx * 0.5 + tile.gy * 0.5);
+      const col = `rgba(56, 189, 248, ${pulse.toFixed(2)})`;
+      ctx.save();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
+      ctx.fillRect(x0 + 4, y0 + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      const b = 9;
+      const l = x0 + 5, r = x0 + TILE_SIZE - 5, t = y0 + 5, bt = y0 + TILE_SIZE - 5;
+      ctx.beginPath();
+      ctx.moveTo(l, t + b); ctx.lineTo(l, t); ctx.lineTo(l + b, t);
+      ctx.moveTo(r - b, t); ctx.lineTo(r, t); ctx.lineTo(r, t + b);
+      ctx.moveTo(l, bt - b); ctx.lineTo(l, bt); ctx.lineTo(l + b, bt);
+      ctx.moveTo(r - b, bt); ctx.lineTo(r, bt); ctx.lineTo(r, bt - b);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     if (tile.type === "portal") {
-      // Portail du Folklore où arrivent les 20 êtres
-      const glow = 0.7 + 0.3 * Math.sin(timeSec * 2.8);
+      // Puits de Surface / Ascenseur industriel d'arrivée des mineurs & acteurs
+      const glow = 0.7 + 0.3 * Math.sin(timeSec * 3.0);
       const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
-      grad.addColorStop(0, `rgba(232, 121, 249, ${(0.85 * glow).toFixed(2)})`);
-      grad.addColorStop(0.6, "rgba(124, 58, 237, 0.45)");
-      grad.addColorStop(1, "rgba(124, 58, 237, 0)");
+      grad.addColorStop(0, `rgba(251, 191, 36, ${(0.88 * glow).toFixed(2)})`);
+      grad.addColorStop(0.55, "rgba(56, 189, 248, 0.42)");
+      grad.addColorStop(1, "rgba(15, 23, 42, 0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(cx, cy, 34, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = "#e879f9";
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 18, timeSec * 1.4, timeSec * 1.4 + Math.PI * 1.6);
-      ctx.stroke();
+      if (DF.sprites && typeof DF.sprites.drawGear === "function") {
+        DF.sprites.drawGear(ctx, cx, cy, 20, 10, timeSec * 1.1, "#f59e0b", "#0f172a");
+      } else {
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
-      ctx.fillStyle = "#faf5ff";
-      ctx.font = "800 10px system-ui, sans-serif";
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5 + Math.sin(timeSec * 4) * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fef3c7";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3;
+      ctx.font = "900 10px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("🌀 PORTAIL", cx, cy + 29);
+      ctx.strokeText("⚙️ PUITS DE SURFACE", cx, cy + 29);
+      ctx.fillText("⚙️ PUITS DE SURFACE", cx, cy + 29);
     }
   }
 
@@ -774,7 +845,7 @@
         if (!tile) continue;
         const c = tileToWorldCenter(gx, gy);
         if (isWalkableTile(tile)) {
-          drawFloorAndPortal(ctx, tile, c.x, c.y, timeSec);
+          drawFloorAndPortal(ctx, tile, c.x, c.y, timeSec, state);
           if (tile.room && DF.data) {
             const roomDef = DF.data.getRoomById(tile.room);
             if (roomDef) drawRoomTileDecor(ctx, tile, c.x, c.y, timeSec, roomDef);
@@ -794,13 +865,13 @@
           const tile = state.grid[gy * GRID_SIZE + gx];
           if (!tile || isWalkableTile(tile)) continue;
           const c = tileToWorldCenter(gx, gy);
-          drawSolidBlock(ctx, tile, c.x, c.y, timeSec);
+          drawSolidBlock(ctx, tile, c.x, c.y, timeSec, state);
         }
       }
     }
 
-    // Aperçu de curseur si en mode Creuser ou Peindre pièce
-    if (state.hoverTile && !state.modalOpen && !state.minimapOpen) {
+    // Aperçu au survol
+    if (state.hoverTile && !state.cardOpen) {
       const ht = getTile(state, state.hoverTile.gx, state.hoverTile.gy);
       if (ht) {
         const c = tileToWorldCenter(ht.gx, ht.gy);
@@ -808,108 +879,37 @@
         ctx.save();
         if (state.toolMode === "dig" && isDiggableTile(ht)) {
           ctx.strokeStyle = "#fde047";
-          ctx.lineWidth = 2.5;
+          ctx.lineWidth = 2.8;
           ctx.strokeRect(c.x - half + 2, c.y - half + 2, TILE_SIZE - 4, TILE_SIZE - 4);
         } else if (state.toolMode === "room" && ht.type === "floor") {
           const rDef = DF.data ? DF.data.getRoomById(state.selectedRoomId) : null;
-          ctx.strokeStyle = rDef ? rDef.color : "#38bdf8";
-          ctx.lineWidth = 2.5;
+          const afford = rDef ? canAffordRoom(state, rDef).ok : false;
+          ctx.strokeStyle = afford ? "#4ade80" : "#f87171";
+          ctx.lineWidth = 2.8;
           ctx.strokeRect(c.x - half + 2, c.y - half + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+          if (rDef && DF.sprites) {
+            ctx.globalAlpha = 0.55;
+            DF.sprites.drawRoomSpriteAnimated(ctx, rDef, ht, c.x, c.y, timeSec, TILE_SIZE);
+          }
         }
         ctx.restore();
       }
     }
   }
 
-  function drawWallBlock25D(ctx, tile, cx, cy, projectPoint) {
+  function drawWallBlock25D(ctx, tile, cx, cy, projectPoint, state) {
     if (typeof projectPoint !== "function") return;
-    const half = TILE_SIZE * 0.5;
-    const pTop = projectPoint(cx, cy, 22);
+    const pTop = projectPoint(cx, cy, 24);
     const pBot = projectPoint(cx, cy, 0);
     const sc = pTop.scale || 1;
     const s = TILE_SIZE * sc;
     ctx.save();
-    // Face avant
-    ctx.fillStyle = tile.type === "bedrock" ? "#100d18" : "#241d32";
+    ctx.fillStyle = tile.type === "bedrock" ? "#090b10" : "#181c26";
     ctx.fillRect(pBot.x - s * 0.5, pTop.y, s + 0.5, Math.max(4, pBot.y - pTop.y + s * 0.35));
-    // Dessus du bloc
     ctx.translate(pTop.x, pTop.y);
     ctx.scale(sc, sc);
-    drawSolidBlock(ctx, tile, 0, 0, 0);
+    drawSolidBlock(ctx, tile, 0, 0, 0, state);
     ctx.restore();
-  }
-
-  function renderMinimapCanvas(canvas, state, env) {
-    if (!canvas || !state || !state.grid) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#090712";
-    ctx.fillRect(0, 0, w, h);
-
-    const cell = Math.min(w, h) / GRID_SIZE;
-    const ox = (w - cell * GRID_SIZE) * 0.5;
-    const oy = (h - cell * GRID_SIZE) * 0.5;
-
-    for (let gy = 0; gy < GRID_SIZE; gy++) {
-      for (let gx = 0; gx < GRID_SIZE; gx++) {
-        const t = state.grid[gy * GRID_SIZE + gx];
-        if (!t) continue;
-        let col = "#2a223b";
-        if (t.type === "bedrock") col = "#0e0c18";
-        else if (t.type === "sanctuary") col = "#4c1d95";
-        else if (t.type === "portal") col = "#e879f9";
-        else if (t.type === "floor") {
-          if (t.room && DF.data) {
-            const r = DF.data.getRoomById(t.room);
-            col = r ? r.color : "#3b3556";
-          } else {
-            col = "#362f4d";
-          }
-        } else if (t.type === "filon_or") col = "#fbbf24";
-        else if (t.type === "filon_fer") col = "#94a3b8";
-        else if (t.type === "cristal_mana") col = "#a855f7";
-        else if (t.type === "bois_racines") col = "#92400e";
-        else if (t.type === "source_eau") col = "#f472b6";
-        else if (t.type === "roche") col = "#475569";
-
-        ctx.fillStyle = col;
-        ctx.fillRect(ox + gx * cell, oy + gy * cell, cell - 0.5, cell - 0.5);
-
-        if (t.markedDig) {
-          ctx.strokeStyle = "#fde047";
-          ctx.lineWidth = Math.max(1, cell * 0.14);
-          ctx.strokeRect(ox + gx * cell + 0.5, oy + gy * cell + 0.5, cell - 1, cell - 1);
-        }
-      }
-    }
-
-    // Êtres du folklore sur la carte
-    for (const cr of state.creatures || []) {
-      const p = worldToTile(cr.x, cr.y);
-      const px = ox + (p.gx + 0.5) * cell;
-      const py = oy + (p.gy + 0.5) * cell;
-      ctx.fillStyle = "#7cf5c4";
-      ctx.beginPath();
-      ctx.arc(px, py, Math.max(2.2, cell * 0.28), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Alien
-    if (env && env.alien) {
-      const ap = worldToTile(env.alien.x, env.alien.y);
-      ctx.fillStyle = "#38bdf8";
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(ox + (ap.gx + 0.5) * cell, oy + (ap.gy + 0.5) * cell, Math.max(3.2, cell * 0.36), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    return { ox, oy, cell };
   }
 
   DF.grid = {
@@ -928,6 +928,9 @@
     isAdjacentToOpen,
     findAdjacentOpenTile,
     createInitialState,
+    getKingdomModifiers,
+    applyMineKingdomNudge,
+    getRoomEffectiveGoldCost,
     recomputeRoomCounts,
     getPopCapacity,
     toggleDigMark,
@@ -947,6 +950,5 @@
     drawDungeonWallsAndOverlay,
     drawWallBlock25D,
     getVisibleTileBounds,
-    renderMinimapCanvas,
   };
 })();

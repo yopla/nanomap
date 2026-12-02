@@ -1,4 +1,4 @@
-// Orchestrateur du biome Jurassik Décalé (config/biomes/dinopok/biome_dinopok.html)
+// Orchestrateur du biome Dino Capture (config/biomes/dinopok/biome_dinopok.html)
 (function () {
   const GENERATOR_ID = "dinopok/biome_dinopok";
   const D = window.DinopokBiome;
@@ -725,7 +725,7 @@
     ctx.closePath();
     ctx.fill();
 
-    // Flèche boussole bis
+    // Flèche boussole
     ctx.fillStyle = color;
     ctx.strokeStyle = "rgba(10, 16, 28, 0.78)";
     ctx.lineWidth = 1.25;
@@ -785,7 +785,7 @@
 
   const generatorObj = {
     id: GENERATOR_ID,
-    name: "Jurassik Décalé (Dinopok Temps Réel)",
+    name: "Dino Capture (Dinopok Temps Réel)",
     description: "Biome inspiré de Pokémon avec 20 dinosaures décalés, choix de 3 starters, carte à trous et blocs, combats en temps réel et pause tactique sur l'alien ou les dinos.",
     defaultParallax25D: true,
     nativeActorIds: nativeIds,

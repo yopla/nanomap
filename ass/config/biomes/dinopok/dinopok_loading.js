@@ -1,11 +1,11 @@
-// Écran de pré-chargement du biome Jurassik Décalé (config/biomes/dinopok/dinopok_loading.js)
+// Écran de pré-chargement du biome Dino Capture (config/biomes/dinopok/dinopok_loading.js)
 (function () {
   const D = (window.DinopokBiome = window.DinopokBiome || {});
   D.loading = window.AssemblageRuntime.registerBiomePreloader({
     id: "dinopok",
     keys: ["dinopok/biome_dinopok", "biome_dinopok"],
     icon: "🦖",
-    title: "Jurassik Décalé",
+    title: "Dino Capture",
     message: "Éclosion des 20 dinosaures et sculpture des gouffres…",
     defaultStatus: "Chargement…",
     accent: "#4ade80",

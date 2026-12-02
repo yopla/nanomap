@@ -579,7 +579,7 @@
 			"filename": "boussole_bis.html",
 			"icon": "🧭",
 			"id": "boussole_bis.html",
-			"name": "Boussole Bis (Points d'intérêt)",
+			"name": "Boussole (Points d'intérêt)",
 			"priority": 0,
 			"requires": [],
 			"tags": [
@@ -604,7 +604,7 @@
 				"titleCardDurationMs": 0,
 				"titleCardShowFile": false,
 				"titleCardText": "Cliquez sur votre personnage alien pour choisir parmi les points d'intérêt découverts lesquels pointer depuis le centre de la boussole !",
-				"titleCardTitle": "Boussole Bis",
+				"titleCardTitle": "Boussole",
 				"toastText": ""
 			}
 		},
@@ -686,7 +686,7 @@
 		},
 		{
 			"accentColor": "#48e5c2",
-			"activationBehavior": "Ajoute un menu « Ouvrir l'élément » dans le menu Craft pour les éléments configurés. Quand le stock atteint X, permet d'ouvrir une mini-map (±500 m autour du vaisseau) pour glisser-déposer un skin d'habillage sur des chunks défrichés, hors zones d'ancres et trous de biome. Les chunks occupés deviennent pérennes (sans repousse) et sont déduits du budget de 1000 chunks.",
+			"activationBehavior": "Ajoute un menu « Ouvrir l'élément » dans le menu Assemblage pour les éléments configurés. Quand le stock atteint X, permet d'ouvrir une mini-map (±500 m autour du vaisseau) pour glisser-déposer un skin d'habillage sur des chunks défrichés, hors zones d'ancres et trous de biome. Les chunks occupés deviennent pérennes (sans repousse) et sont déduits du budget de 1000 chunks.",
 			"announcementMode": "silent",
 			"category": "",
 			"condition": {
@@ -724,7 +724,7 @@
 				"tagId": "",
 				"type": "none"
 			},
-			"description": "Empile des éléments du Craft pour débloquer et poser des skins d'habillage sur la mini-map (±500 m), rendant leurs chunks pérennes.",
+			"description": "Empile des éléments de l'Assemblage pour débloquer et poser des skins d'habillage sur la mini-map (±500 m), rendant leurs chunks pérennes.",
 			"enabled": true,
 			"filename": "habillage_map.html",
 			"icon": "🗺️",

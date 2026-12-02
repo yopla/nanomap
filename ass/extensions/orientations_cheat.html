@@ -13,18 +13,18 @@
       "label": "Élément déclencheur (Niv. 2)",
       "type": "element",
       "default": "balise_cheat",
-      "hint": "Élément du menu Craft dont l'ouverture permet d'activer les 2 orientations vers les ressources cheat."
+      "hint": "Élément du menu Assemblage dont l'ouverture permet d'activer les 2 orientations vers les ressources cheat."
     },
     {
       "key": "finalElementId",
-      "label": "Élément final du craft cheaté",
+      "label": "Élément final de l'assemblage cheaté",
       "type": "element",
       "default": "terre",
       "hint": "ID de l'élément final à surveiller pour marquer le flag craft_final_cheate."
     },
     {
       "key": "buttonText",
-      "label": "Libellé du bouton dans Craft",
+      "label": "Libellé du bouton dans Assemblage",
       "type": "text",
       "default": "🧿 Ouvrir l'élément"
     },
@@ -265,7 +265,7 @@
 </style>
 <script>
 // Extension Assemblage : orientations_cheat.html
-// Ouvre 2 orientations Boussole Bis vers les 2 ressources cheat clones de la recette finale,
+// Ouvre 2 orientations Boussole vers les 2 ressources cheat clones de la recette finale,
 // et garantit leur présence/ramassage sur leurs ancres dans Volcan & Glace.
 (() => {
   const FILENAME = "orientations_cheat.html";
@@ -279,7 +279,7 @@
       color: "#52ff9b",
       elementId: "jardin_hydroponique_cheat",
       biomeId: "caldeira_magma",
-      biomeLabel: "🌋 Caldeira Volcanique",
+      biomeLabel: "🌋 Lave Volcanique",
       anchorId: "ancre_cheat_volcan",
       pickupRadiusPx: 38,
     },
@@ -607,6 +607,8 @@
               targetId: t.id,
               kind: "anchor",
               anchorId: t.anchorId,
+              elementId: t.elementId || "",
+              biomeId: t.biomeId || "",
               x: Number(anc.x || 0),
               y: Number(anc.y || 0),
               emoji: t.icon,
@@ -621,6 +623,8 @@
               targetId: t.id,
               kind: "via_ship",
               anchorId: "",
+              elementId: t.elementId || "",
+              biomeId: t.biomeId || "",
               x: Number(shipPos.x || 0),
               y: Number(shipPos.y || 0),
               emoji: t.icon,
@@ -770,7 +774,7 @@
           if (p.reached && !state.built && !state.limitNotified) {
             state.limitNotified = true;
             persistState();
-            host.ui.showToast(`🧿 ${p.required}/${p.required} ${p.name} assemblées ! Ouvrez l'élément dans Craft pour débloquer les Orientations de Faille.`);
+            host.ui.showToast(`🧿 ${p.required}/${p.required} ${p.name} assemblées ! Ouvrez l'élément dans Assemblage pour débloquer les Orientations de Faille.`);
           }
         }
         if (payload.id === finalElementId) {
@@ -871,10 +875,10 @@
                 <span class="oc-pill ${collected ? "collected" : ""}">${escapeHtml(statusLabel)}</span>
               </div>
               <div class="oc-desc">
-                Biome : <strong>${escapeHtml(t.biomeLabel)}</strong> • Pointe la Boussole Bis vers cette anomalie pour assembler directement le craft final (Petite Victoire).
+                Biome : <strong>${escapeHtml(t.biomeLabel)}</strong> • Pointe la Boussole vers cette anomalie pour créer directement l'assemblage final (Victoire Rapide).
               </div>
               <label class="oc-toggle-row">
-                <span class="oc-toggle-lbl">Orientation Boussole Bis</span>
+                <span class="oc-toggle-lbl">Orientation Boussole</span>
                 <span class="oc-switch">
                   <input type="checkbox" data-oc-toggle="${escapeHtml(t.id)}" ${active ? "checked" : ""} />
                   <span class="oc-slider"></span>
@@ -887,7 +891,7 @@
         bodyEl.innerHTML = `
           <div class="oc-wrap">
             <p class="oc-intro">
-              Activez ces <strong>2 orientations de faille</strong> sur votre Boussole Bis : chacune vous guide directement vers un clone anomalie des deux ingrédients du craft final dans <strong>🌋 Volcan</strong> et <strong>❄️ Glace</strong>.
+              Activez ces <strong>2 orientations de faille</strong> sur votre Boussole : chacune vous guide directement vers un clone anomalie des deux ingrédients de l'assemblage final dans <strong>🌋 Volcan</strong> et <strong>❄️ Glace</strong>.
             </p>
             ${cardsHtml}
             <div class="oc-footer">
@@ -917,7 +921,7 @@
             for (const t of targets) {
               setTargetActive(t.id, true, true);
             }
-            host.ui.showToast("🧭 Les 2 orientations cheat sont activées sur la Boussole Bis !");
+            host.ui.showToast("🧭 Les 2 orientations cheat sont activées sur la Boussole !");
             renderOrientationsView(bodyEl);
           });
         }

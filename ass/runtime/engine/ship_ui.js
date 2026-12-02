@@ -1,4 +1,4 @@
-// Interface du vaisseau : atelier de craft, drag & drop souris/tactile, grille, fiches, biomes & voyage.
+// Interface du vaisseau : atelier d'assemblage, drag & drop souris/tactile, grille, fiches, biomes & voyage.
 (function () {
   window.AssemblageRuntime = window.AssemblageRuntime || {};
 
@@ -35,18 +35,14 @@
       shipViewBiomesEl,
       shipViewSavesEl,
       shipViewIntegratorMapEl,
+      shipViewIntegratorPilotEl,
       hubBiomeBadgeEl,
       hubCraftBtnEl,
       hubBiomesBtnEl,
       hubSavesBtnEl,
       hubIntegratorMapBtnEl,
-      integratorMapStatusEl,
+      hubIntegratorPilotBtnEl,
       integratorMapCanvasEl,
-      integratorMapZoomInEl,
-      integratorMapZoomOutEl,
-      integratorMapCenterEl,
-      integratorMapCancelEl,
-      integratorMapLegendEl,
       biomesListEl,
       saveNowBtnEl,
       saveExportBtnEl,
@@ -86,6 +82,7 @@
     let troisChoixEditorOverlay = null;
     let isTravelingBiome = false;
     let pendingShipMove = null;
+    let imapRenderRafId = 0;
     const imapView = {
       centerX: 0,
       centerY: 0,
@@ -96,6 +93,28 @@
       lastScreenY: 0,
       needsAutoFit: true,
     };
+
+    const shipPilotCtrl = (window.AssemblageRuntime && typeof window.AssemblageRuntime.createShipPilotController === "function" && shipViewIntegratorPilotEl)
+      ? window.AssemblageRuntime.createShipPilotController({
+          viewEl: shipViewIntegratorPilotEl,
+          getLayout: getIntegratorLayout,
+          getShipPos: () => (pendingShipMove ? { x: pendingShipMove.x, y: pendingShipMove.y } : { x: Number(ship?.x || 0), y: Number(ship?.y || 0) }),
+          getBaseShipPos: () => ({ x: Number(ship?.x || 0), y: Number(ship?.y || 0) }),
+          getAlienPos: () => ({ x: Number(alien?.x || 0), y: Number(alien?.y || 0) }),
+          ensureIntegratorLoaded: () => {
+            if (!window.AssemblageBiomeIntegrator && typeof api.ensureBiomeGeneratorLoaded === "function") {
+              api.ensureBiomeGeneratorLoaded(state.activeBiomeGeneratorId || "integrator/biome_integrator").catch(() => {});
+            }
+          },
+          onPositionChanged: (nx, ny) => {
+            pendingShipMove = { x: nx, y: ny };
+          },
+          onLandRequested: () => {
+            closeShipUI();
+          },
+          isActive: () => Boolean(state.uiOpen && state.shipViewMode === "integrator_pilot"),
+        })
+      : null;
 
     function validateSlots() {
       if (state.slotA && api.getQty(state.slotA) <= 0) state.slotA = "";
@@ -210,10 +229,10 @@
           pill.className = "reward-tier-pill" + (prog.allComplete ? " complete" : "");
           if (prog.allComplete) {
             pill.textContent = `🎁 Butin : Niv. ${prog.currentLevel ?? prog.levels[prog.levels.length - 1].level} ✓`;
-            pill.title = "Tous les niveaux de craft sont complétés !";
+            pill.title = "Tous les niveaux d'assemblage sont complétés !";
           } else if (prog.currentLevel !== null) {
             pill.textContent = `🎁 Butin : Niv. ${prog.currentLevel} (${prog.currentCrafted}/${prog.currentTotal})`;
-            pill.title = `Les récompenses de mobs et mini-jeux donnent des éléments/recettes du Niveau ${prog.currentLevel} (${prog.currentCrafted}/${prog.currentTotal} craftés).`;
+            pill.title = `Les récompenses de mobs et mini-jeux donnent des éléments/recettes du Niveau ${prog.currentLevel} (${prog.currentCrafted}/${prog.currentTotal} assemblés).`;
           }
           if (pill.textContent) lvlBarEl.appendChild(pill);
         }
@@ -538,16 +557,6 @@
     function placeElementInSlot(targetSlot, id) {
       if (!id || !elementsById.has(id)) return false;
       if (isElementRecipeOnly(id) && api.getQty(id) <= 0) {
-        const el = elementsById.get(id);
-        const rec = Array.isArray(el?.recipe) ? el.recipe : [];
-        if (rec.length === 2) {
-          const nA = elementsById.get(rec[0])?.name || rec[0];
-          const nB = elementsById.get(rec[1])?.name || rec[1];
-          benchFeedbackEl.textContent = `📜 Recette uniquement — assemblez ${nA} + ${nB} pour créer ${el.name} !`;
-        } else {
-          benchFeedbackEl.textContent = "📜 Recette uniquement — assemblez cet élément d'abord !";
-        }
-        benchFeedbackEl.style.color = "#c4d0e5";
         return false;
       }
       if (getRemainingQty(id) <= 0) {
@@ -633,16 +642,6 @@
       if (!id || !elementsById.has(id)) return;
       if (source === "grid" && getRemainingQty(id) <= 0) {
         if (isElementRecipeOnly(id)) {
-          const el = elementsById.get(id);
-          const rec = Array.isArray(el?.recipe) ? el.recipe : [];
-          if (rec.length === 2) {
-            const nA = elementsById.get(rec[0])?.name || rec[0];
-            const nB = elementsById.get(rec[1])?.name || rec[1];
-            benchFeedbackEl.textContent = `📜 Recette uniquement — assemblez ${nA} + ${nB} pour créer ${el.name} !`;
-          } else {
-            benchFeedbackEl.textContent = "📜 Recette uniquement — assemblez cet élément d'abord !";
-          }
-          benchFeedbackEl.style.color = "#c4d0e5";
           return;
         }
         benchFeedbackEl.textContent = api.getQty(id) <= 0
@@ -1040,22 +1039,41 @@
       return { x: wx, y: wy };
     }
 
+    function cancelIntegratorMapRaf() {
+      if (imapRenderRafId) {
+        cancelAnimationFrame(imapRenderRafId);
+        imapRenderRafId = 0;
+      }
+    }
+
+    function scheduleIntegratorMapRender() {
+      if (imapRenderRafId) return;
+      imapRenderRafId = requestAnimationFrame(() => {
+        imapRenderRafId = 0;
+        if (state.uiOpen && state.shipViewMode === "integrator_map") {
+          renderIntegratorMapView();
+        }
+      });
+    }
+
     function syncIntegratorCanvasResolution() {
-      if (!integratorMapCanvasEl) return;
+      if (!integratorMapCanvasEl) return false;
       const rect = integratorMapCanvasEl.getBoundingClientRect();
-      const cw = Math.max(240, Math.round(rect.width || 640));
-      const ch = Math.max(180, Math.round(rect.height || 380));
+      if (!(rect.width >= 2 && rect.height >= 2)) return false;
+      const cw = Math.round(rect.width);
+      const ch = Math.round(rect.height);
       if (integratorMapCanvasEl.width !== cw || integratorMapCanvasEl.height !== ch) {
         integratorMapCanvasEl.width = cw;
         integratorMapCanvasEl.height = ch;
       }
+      return true;
     }
 
     function fitIntegratorMapToView(layout) {
       if (!integratorMapCanvasEl || !layout) return;
-      syncIntegratorCanvasResolution();
-      const w = integratorMapCanvasEl.width || 640;
-      const h = integratorMapCanvasEl.height || 380;
+      if (!syncIntegratorCanvasResolution()) return;
+      const w = integratorMapCanvasEl.width;
+      const h = integratorMapCanvasEl.height;
       const minDim = Math.min(w, h);
       const mode = layout.config.sizeMode;
       if (mode === "limited") {
@@ -1080,62 +1098,23 @@
       imapView.needsAutoFit = false;
     }
 
-    function updateIntegratorMapStatusAndLegend(layout) {
-      const apiInt = window.AssemblageBiomeIntegrator;
-      const destX = pendingShipMove ? pendingShipMove.x : Number(ship?.x || 0);
-      const destY = pendingShipMove ? pendingShipMove.y : Number(ship?.y || 0);
-      const info = (apiInt && layout) ? apiInt.sampleAt(destX, destY, layout) : null;
-      const regionTxt = (info && info.primary)
-        ? `${info.primary.icon} ${info.primary.name}`
-        : "Monde Intégré";
-      const mx = Math.round(destX / ANCHOR_PIXELS_PER_METER);
-      const my = Math.round(destY / ANCHOR_PIXELS_PER_METER);
-      const mode = layout ? layout.config.sizeMode : "limited";
-      const modeLabel = (apiInt && typeof apiInt.getModeLabel === "function")
-        ? apiInt.getModeLabel(mode)
-        : (mode === "unlimited" ? "♾️ Illimitée" : "⭕ Limitée");
-      const coordTxt = (mode === "spherical" && apiInt && typeof apiInt.formatLatLon === "function")
-        ? `${apiInt.formatLatLon(destX, destY, layout)} • ${mx} m, ${my} m`
-        : `${mx} m, ${my} m`;
-
-      if (integratorMapStatusEl) {
-        if (pendingShipMove) {
-          integratorMapStatusEl.classList.add("pending");
-          integratorMapStatusEl.innerHTML = api.formatRichElementTextHtml(`🛸 Destination : ${regionTxt} (${coordTxt}) — Fermez le menu pour atterrir ici !`, 18);
-        } else {
-          integratorMapStatusEl.classList.remove("pending");
-          integratorMapStatusEl.innerHTML = api.formatRichElementTextHtml(`${modeLabel} • Vaisseau : ${regionTxt} (${coordTxt}) • Glissez-déposez 🛸 pour déplacer`, 18);
-        }
-      }
-      if (integratorMapCancelEl) {
-        integratorMapCancelEl.style.display = pendingShipMove ? "" : "none";
-      }
-      if (integratorMapLegendEl && layout) {
-        integratorMapLegendEl.innerHTML = "";
-        for (const entry of layout.config.enabledBiomes) {
-          const pill = document.createElement("span");
-          pill.className = "imap-legend-pill";
-          pill.style.setProperty("--pill-accent", entry.biome?.accentColor || "#5cebc9");
-          const bIconHtml = entry.biome
-            ? api.renderBiomeIconHtml(entry.biome, 17, "el-sprite-inline", entry.icon || "🌍")
-            : api.formatRichElementTextHtml(entry.icon || "", 17);
-          pill.innerHTML = `${bIconHtml} ${api.escapeHtmlText(`${entry.name} (×${entry.weight.toFixed(1)})`)}`;
-          integratorMapLegendEl.appendChild(pill);
-        }
-      }
-    }
-
     function renderIntegratorMapView() {
+      cancelIntegratorMapRaf();
       const apiInt = window.AssemblageBiomeIntegrator;
       if (!apiInt && typeof api.ensureBiomeGeneratorLoaded === "function") {
         api.ensureBiomeGeneratorLoaded(state.activeBiomeGeneratorId || "integrator/biome_integrator").then(() => {
-          if (state.uiOpen && state.shipViewMode === "integrator_map") renderIntegratorMapView();
+          if (state.uiOpen && state.shipViewMode === "integrator_map") scheduleIntegratorMapRender();
         });
         return;
       }
       const layout = getIntegratorLayout();
       if (!integratorMapCanvasEl || !apiInt || !layout) return;
-      syncIntegratorCanvasResolution();
+      if (!syncIntegratorCanvasResolution()) {
+        if (state.uiOpen && state.shipViewMode === "integrator_map") {
+          scheduleIntegratorMapRender();
+        }
+        return;
+      }
       if (imapView.needsAutoFit) fitIntegratorMapToView(layout);
       const destX = pendingShipMove ? pendingShipMove.x : Number(ship?.x || 0);
       const destY = pendingShipMove ? pendingShipMove.y : Number(ship?.y || 0);
@@ -1152,7 +1131,6 @@
         isDragging: imapView.dragMode !== "",
         isDraggingShip: imapView.dragMode === "ship",
       });
-      updateIntegratorMapStatusAndLegend(layout);
     }
 
     function switchShipView(mode) {
@@ -1161,11 +1139,15 @@
       const isBiomes = mode === "biomes";
       const isSaves = mode === "saves";
       const isIntegratorMap = mode === "integrator_map";
+      const isIntegratorPilot = mode === "integrator_pilot";
+      if (!isIntegratorMap) cancelIntegratorMapRaf();
+      if (!isIntegratorPilot && shipPilotCtrl) shipPilotCtrl.deactivate();
       shipViewHubEl.classList.toggle("active", mode === "hub");
       shipViewCraftEl.classList.toggle("active", isCraft);
       shipViewBiomesEl.classList.toggle("active", isBiomes);
       shipViewSavesEl.classList.toggle("active", isSaves);
       if (shipViewIntegratorMapEl) shipViewIntegratorMapEl.classList.toggle("active", isIntegratorMap);
+      if (shipViewIntegratorPilotEl) shipViewIntegratorPilotEl.classList.toggle("active", isIntegratorPilot);
       shipBackBtnEl.style.display = mode === "hub" ? "none" : "";
       shipStatsEl.style.display = mode === "hub" ? "" : "none";
       exitBtnEl.textContent = "✕";
@@ -1185,7 +1167,9 @@
         renderDescriptionPanel();
       } else if (isIntegratorMap) {
         imapView.needsAutoFit = true;
-        requestAnimationFrame(renderIntegratorMapView);
+        renderIntegratorMapView();
+      } else if (isIntegratorPilot && shipPilotCtrl) {
+        shipPilotCtrl.activate();
       }
     }
 
@@ -1361,11 +1345,25 @@
       const biomes = state.biomes;
       const targetB = biomes.find(x => x && x.id === biomeId);
       if (!targetB || api.isBiomeLocked(targetB)) return;
+      const fromBiomeId = String(state.activeBiomeId || "");
+      const fromBiome = state.activeBiome || null;
       const targetGenId = api.normalizeBiomeGeneratorId(targetB.generator);
       isTravelingBiome = true;
       closeShipUI();
       if (typeof api.setGamePaused === "function") api.setGamePaused("biome_travel", true);
       try {
+        if (window.AssemblageInterludes && typeof window.AssemblageInterludes.runBeforeBiomeTravel === "function" && fromBiomeId && fromBiomeId !== biomeId) {
+          try {
+            await window.AssemblageInterludes.runBeforeBiomeTravel({
+              fromBiomeId,
+              toBiomeId: biomeId,
+              fromBiome,
+              toBiome: targetB,
+            });
+          } catch (interludeErr) {
+            console.warn("[Interludes] runBeforeBiomeTravel error:", interludeErr);
+          }
+        }
         let loadingUi = api.getBiomeLoadingUi(targetGenId);
         const alreadyLoaded = Boolean(window.AssemblageBiomeGenerators && window.AssemblageBiomeGenerators[targetGenId]);
         if (loadingUi) {
@@ -1448,6 +1446,18 @@
         const loadingUi = api.getBiomeLoadingUi(targetGenId);
         if (loadingUi) loadingUi.hide();
         if (api.fallbackBiomeLoadingUi) api.fallbackBiomeLoadingUi.hide(loadingUi ? { immediate: true } : {});
+        if (window.AssemblageInterludes && typeof window.AssemblageInterludes.runAfterBiomeTravel === "function") {
+          try {
+            await window.AssemblageInterludes.runAfterBiomeTravel({
+              fromBiomeId,
+              toBiomeId: biomeId,
+              fromBiome,
+              toBiome: targetB,
+            });
+          } catch (interludeErr) {
+            console.warn("[Interludes] runAfterBiomeTravel error:", interludeErr);
+          }
+        }
         if (typeof api.setGamePaused === "function") api.setGamePaused("biome_travel", false);
       }
     }
@@ -1568,11 +1578,32 @@
       s.setProperty("--ship-hub-3-bg", rgbaStr(hub3Bg, 0.96));
     }
 
+    function renderHubButtonIcons() {
+      if (typeof api.renderShipMenuIconHtml !== "function") return;
+      const targets = [
+        [hubCraftBtnEl, "craft", "⚗️"],
+        [hubBiomesBtnEl, "biomes", "🌍"],
+        [hubSavesBtnEl, "saves", "💾"],
+        [hubIntegratorMapBtnEl, "integrator_map", "🗺️"],
+        [hubIntegratorPilotBtnEl, "integrator_pilot", "🚀"],
+      ];
+      for (const [btnEl, frameId, fallback] of targets) {
+        if (!btnEl) continue;
+        const iconEl = btnEl.querySelector(".hub-btn-icon");
+        if (!iconEl) continue;
+        iconEl.innerHTML = api.renderShipMenuIconHtml(frameId, 64, "hub-menu-sprite", fallback);
+      }
+    }
+
     function renderShipUI() {
+      renderHubButtonIcons();
       const activeBiome = state.activeBiome;
       const isInt = Boolean(api.isIntegratedBiome && api.isIntegratedBiome(activeBiome));
       if (hubIntegratorMapBtnEl) {
         hubIntegratorMapBtnEl.style.display = isInt ? "" : "none";
+      }
+      if (hubIntegratorPilotBtnEl) {
+        hubIntegratorPilotBtnEl.style.display = isInt ? "" : "none";
       }
       if (shipStatsEl) {
         shipStatsEl.textContent = "";
@@ -1591,7 +1622,6 @@
         `;
       }
       let displayBiome = activeBiome;
-      let kickerExtra = "";
       if (isInt) {
         const layout = getIntegratorLayout();
         const apiInt = window.AssemblageBiomeIntegrator;
@@ -1602,21 +1632,17 @@
           : null;
         if (info && info.primary && info.primary.biome) {
           displayBiome = info.primary.biome;
-          if (activeBiome && activeBiome.name && displayBiome.id !== activeBiome.id) {
-            kickerExtra = ` • ${activeBiome.name}`;
-          }
         }
       }
       applyShipBiomeTheme(displayBiome, activeBiome);
       const hubAccent = (displayBiome && displayBiome.accentColor) || (activeBiome && activeBiome.accentColor) || "#6bf0ff";
       hubBiomeBadgeEl.style.setProperty("--hub-biome-accent", hubAccent);
-      const hubIconHtml = api.renderBiomeIconHtml(displayBiome, 136, "hub-biome-sprite", "🌍");
+      const hubIconHtml = api.renderBiomeIconHtml(displayBiome, 148, "hub-biome-sprite", "🌍");
       const hubBiomeName = api.escapeHtmlText((displayBiome && (displayBiome.name || displayBiome.id)) || "Biome");
       const hubBiomeDesc = (displayBiome && displayBiome.description) ? api.escapeHtmlText(displayBiome.description) : "";
       hubBiomeBadgeEl.innerHTML = `
         <div class="hub-biome-visual">${hubIconHtml}</div>
         <div class="hub-biome-info">
-          <div class="hub-biome-kicker">Biome actuel${api.escapeHtmlText(kickerExtra)}</div>
           <div class="hub-biome-name">${hubBiomeName}</div>
           ${hubBiomeDesc ? `<div class="hub-biome-desc">${hubBiomeDesc}</div>` : ""}
         </div>
@@ -1631,6 +1657,7 @@
     }
 
     function openShipUI(initialView = "hub") {
+      if (api.isInteractionsLocked && api.isInteractionsLocked()) return;
       if (Math.hypot(alien.x - Number(ship?.x || 0), alien.y - Number(ship?.y || 0)) <= SHIP_CONTACT_ENTER_DIST) {
         state.shipContactLocked = true;
       }
@@ -1644,7 +1671,7 @@
       state.inspectedId = "";
       state.showUses = false;
       const canIntMap = Boolean(api.isIntegratedBiome && api.isIntegratedBiome(state.activeBiome));
-      const mode = (initialView === "craft" || initialView === "biomes" || initialView === "saves" || (initialView === "integrator_map" && canIntMap))
+      const mode = (initialView === "craft" || initialView === "biomes" || initialView === "saves" || ((initialView === "integrator_map" || initialView === "integrator_pilot") && canIntMap))
         ? initialView
         : "hub";
       switchShipView(mode);
@@ -1661,6 +1688,8 @@
     }
 
     function closeShipUI() {
+      cancelIntegratorMapRaf();
+      if (shipPilotCtrl) shipPilotCtrl.deactivate();
       if (dragState) endDrag(dragState.lastX, dragState.lastY, true);
       let flightToLaunch = null;
       if (pendingShipMove && api.isIntegratedBiome && api.isIntegratedBiome(state.activeBiome) && typeof api.setShipPosition === "function") {
@@ -1670,8 +1699,8 @@
         const apiInt = window.AssemblageBiomeIntegrator;
         const info = (apiInt && layout) ? apiInt.sampleAt(moveTarget.x, moveTarget.y, layout) : null;
         const destBiome = info && info.primary && info.primary.biome ? info.primary.biome : null;
-        const destLabel = destBiome ? String(destBiome.name || destBiome.id || "Monde Intégré") : "Monde Intégré";
-        const bHtml = destBiome ? api.formatBiomeInlineHtml(destBiome, 20) : "Monde Intégré";
+        const destLabel = destBiome ? String(destBiome.name || destBiome.id || "Planète") : "Planète";
+        const bHtml = destBiome ? api.formatBiomeInlineHtml(destBiome, 20) : "Planète";
         if (typeof api.startShipFlightTransition === "function") {
           flightToLaunch = { x: moveTarget.x, y: moveTarget.y, destinationLabel: destLabel, destinationHtml: bHtml };
         } else {
@@ -1695,7 +1724,7 @@
       }
     }
 
-    // Listeners DOM du vaisseau et de l'atelier de craft
+    // Listeners DOM du vaisseau et de l'atelier d'assemblage
     shipBackBtnEl.addEventListener("click", () => switchShipView("hub"));
     hubCraftBtnEl.addEventListener("click", () => switchShipView("craft"));
     hubBiomesBtnEl.addEventListener("click", () => switchShipView("biomes"));
@@ -1703,31 +1732,14 @@
     if (hubIntegratorMapBtnEl) {
       hubIntegratorMapBtnEl.addEventListener("click", () => switchShipView("integrator_map"));
     }
-    if (integratorMapZoomInEl) {
-      integratorMapZoomInEl.addEventListener("click", () => {
-        imapView.zoom = Math.min(0.32, imapView.zoom * 1.35);
-        renderIntegratorMapView();
-      });
+    if (hubIntegratorPilotBtnEl) {
+      hubIntegratorPilotBtnEl.addEventListener("click", () => switchShipView("integrator_pilot"));
     }
-    if (integratorMapZoomOutEl) {
-      integratorMapZoomOutEl.addEventListener("click", () => {
-        imapView.zoom = Math.max(0.005, imapView.zoom / 1.35);
-        renderIntegratorMapView();
-      });
-    }
-    if (integratorMapCenterEl) {
-      integratorMapCenterEl.addEventListener("click", () => {
-        const layout = getIntegratorLayout();
-        if (layout) fitIntegratorMapToView(layout);
-        renderIntegratorMapView();
-      });
-    }
-    if (integratorMapCancelEl) {
-      integratorMapCancelEl.addEventListener("click", () => {
-        pendingShipMove = null;
-        renderIntegratorMapView();
-      });
-    }
+    window.addEventListener("resize", () => {
+      if (shipPilotCtrl && state.uiOpen && state.shipViewMode === "integrator_pilot") {
+        shipPilotCtrl.resize();
+      }
+    });
     if (integratorMapCanvasEl) {
       let imapPinchState = null;
       const getMapPos = (clientX, clientY) => {
@@ -1754,7 +1766,7 @@
         const curY = pendingShipMove ? pendingShipMove.y : Number(ship?.y || 0);
         const markerSX = w * 0.5 + (curX - imapView.centerX) * imapView.zoom;
         const markerSY = h * 0.5 + (curY - imapView.centerY) * imapView.zoom;
-        return Math.hypot(sx - markerSX, sy - markerSY) <= 28;
+        return Math.hypot(sx - markerSX, sy - markerSY) <= 34;
       };
       const startMapDrag = (clientX, clientY, touchId = null) => {
         const pos = getMapPos(clientX, clientY);
@@ -1763,13 +1775,16 @@
         imapView.dragTouchId = touchId;
         imapView.dragMode = isHitOnShipMarker(pos.x, pos.y) ? "ship" : "pan";
         integratorMapCanvasEl.classList.add("dragging");
-        renderIntegratorMapView();
+        if (imapView.dragMode === "ship") {
+          scheduleIntegratorMapRender();
+        }
       };
       const moveMapDrag = (clientX, clientY) => {
         if (!imapView.dragMode) return;
         const pos = getMapPos(clientX, clientY);
         const dx = pos.x - imapView.lastScreenX;
         const dy = pos.y - imapView.lastScreenY;
+        if (dx === 0 && dy === 0) return;
         imapView.lastScreenX = pos.x;
         imapView.lastScreenY = pos.y;
         if (imapView.dragMode === "ship") {
@@ -1781,15 +1796,18 @@
           imapView.centerX -= dx / imapView.zoom;
           imapView.centerY -= dy / imapView.zoom;
         }
-        renderIntegratorMapView();
+        scheduleIntegratorMapRender();
       };
       const endMapDrag = () => {
         imapPinchState = null;
         if (!imapView.dragMode) return;
+        const wasShip = imapView.dragMode === "ship";
         imapView.dragMode = "";
         imapView.dragTouchId = null;
         integratorMapCanvasEl.classList.remove("dragging");
-        renderIntegratorMapView();
+        if (wasShip) {
+          scheduleIntegratorMapRender();
+        }
       };
       const startMapPinch = (t0, t1) => {
         if (imapView.dragMode) {
@@ -1822,7 +1840,7 @@
         imapView.zoom = Math.max(0.005, Math.min(0.32, imapPinchState.startZoom * (dist / imapPinchState.startDist)));
         imapView.centerX = imapPinchState.anchorWorldX - (midX - w * 0.5) / imapView.zoom;
         imapView.centerY = imapPinchState.anchorWorldY - (midY - h * 0.5) / imapView.zoom;
-        renderIntegratorMapView();
+        scheduleIntegratorMapRender();
       };
 
       integratorMapCanvasEl.addEventListener("mousedown", (e) => {
@@ -1849,7 +1867,7 @@
         const after = screenToMapWorld(pos.x, pos.y);
         imapView.centerX += before.x - after.x;
         imapView.centerY += before.y - after.y;
-        renderIntegratorMapView();
+        scheduleIntegratorMapRender();
       }, { passive: false });
       integratorMapCanvasEl.addEventListener("touchstart", (e) => {
         if (e.touches.length === 2) {
@@ -1887,6 +1905,14 @@
         if (imapPinchState) {
           if (!e.touches || e.touches.length < 2) {
             imapPinchState = null;
+            if (e.touches && e.touches.length === 1) {
+              const t = e.touches[0];
+              const pos = getMapPos(t.clientX, t.clientY);
+              imapView.lastScreenX = pos.x;
+              imapView.lastScreenY = pos.y;
+              imapView.dragTouchId = t.identifier;
+              imapView.dragMode = "pan";
+            }
           }
           return;
         }
@@ -1899,6 +1925,11 @@
         }
       });
       window.addEventListener("touchcancel", endMapDrag);
+      window.addEventListener("resize", () => {
+        if (state.uiOpen && state.shipViewMode === "integrator_map") {
+          scheduleIntegratorMapRender();
+        }
+      });
     }
     saveNowBtnEl.addEventListener("click", () => api.saveCurrentSlot(false, state.currentSlotId));
     saveExportBtnEl.addEventListener("click", () => api.exportSaveToFile());

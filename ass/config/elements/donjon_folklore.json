@@ -1,7 +1,7 @@
 {
 	"version": 1,
-	"name": "Donjon du Folklore — Chaînes de Ressources (26 éléments)",
-	"description": "Table d'éléments-recettes dédiée au biome Donjon du Folklore (Dungeon Keeper × The Settlers) : 6 ressources extraites sous terre, 8 raffinements, 8 fabrications avancées et 4 reliques mythiques.",
+	"name": "La mine — Chaînes de Ressources (26 éléments)",
+	"description": "Table d'éléments-recettes dédiée au biome La mine (Robots mineurs & 3 Choix) : 6 ressources extraites sous terre, 8 raffinements, 8 fabrications avancées et 4 reliques.",
 	"elements": [
 		{
 			"id": "df_pierre",

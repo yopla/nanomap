@@ -1,6 +1,18 @@
 {
 	"packs": [
 		{
+			"file": "packs/core.json",
+			"id": "core",
+			"name": "🌌 Core (Base)",
+			"preload": true,
+			"symbolIds": [],
+			"visualIds": [
+				"alien_explorateur",
+				"vaisseau_base",
+				"tete_alien_parametres"
+			]
+		},
+		{
 			"file": "packs/plaine_astrale.json",
 			"id": "plaine_astrale",
 			"name": "🌿 Plaines Astrales",
@@ -21,6 +33,7 @@
 			"symbolIds": [
 				"luciole_astrale_anime",
 				"spore_rodeur_anime",
+				"talisman_polypode_anime",
 				"coeur_stellaire_pulse",
 				"savant_dino_anime",
 				"eclaireur_fongique_anime",

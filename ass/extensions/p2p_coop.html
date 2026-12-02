@@ -662,7 +662,7 @@
         } else {
           if (lbl) lbl.textContent = "📡 Multijoueur P2P";
           if (desc) desc.textContent = hasFirebaseConfig
-            ? "Aucune proposition en ligne. Approchez l'ancre 7 ou cliquez ici pour proposer une partie."
+            ? "Aucune proposition en ligne. Approchez la balise relais ou cliquez ici pour proposer une partie."
             : "Configurez Firebase dans les paramètres de l'extension pour activer le P2P.";
           settingBtn.textContent = "Ouvrir";
         }
@@ -769,7 +769,7 @@
           if (isLobbyFresh(val)) {
             openLobbies.set(id, Object.assign({ id }, val));
             if (!hadBefore && mode === "idle") {
-              host.ui.showToast(`📡 ${val.hostName || "Un joueur"} propose une partie P2P ! (Paramètres ou ancre)`);
+              host.ui.showToast(`📡 ${val.hostName || "Un joueur"} propose une partie P2P ! (Paramètres ou balise relais)`);
             }
           } else {
             openLobbies.delete(id);

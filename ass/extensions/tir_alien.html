@@ -621,10 +621,14 @@
         }
       }
 
+      const isInteractionBlocked = () => Boolean(
+        host.game.isAnyUIOpen() || (host.game.isInteractionsLocked && host.game.isInteractionsLocked())
+      );
+
       function endFire(triggerFinisher) {
         if (!fireActive) return;
         const releaseAngle = aimAngle;
-        const shouldFinish = Boolean(triggerFinisher) && !host.game.isAnyUIOpen();
+        const shouldFinish = Boolean(triggerFinisher) && !isInteractionBlocked();
         if (fireTouchId !== null) {
           host.game.releaseTouch(fireTouchId);
         }
@@ -641,7 +645,7 @@
 
       // --- Écouteurs tactiles (2e doigt) ---
       const onTouchStart = (e) => {
-        if (host.game.isAnyUIOpen()) return;
+        if (isInteractionBlocked()) return;
         if (!isShotAvailableInCurrentBiome()) return;
         if (fireActive) return;
         // Le tir ne se déclenche que lorsqu'un premier doigt est en cours de déplacement
@@ -696,14 +700,14 @@
 
       // --- Souris & clavier desktop : clic droit (ou Ctrl+clic), clic gauche pendant déplacement clavier, ou Espace ---
       const onContextMenu = (e) => {
-        if (fireIsMouse || e.target === canvas || !host.game.isAnyUIOpen()) {
+        if (fireIsMouse || e.target === canvas || !isInteractionBlocked()) {
           e.preventDefault();
         }
       };
 
       const onMouseDown = (e) => {
         if (!isShotAvailableInCurrentBiome()) return;
-        if (host.game.isAnyUIOpen() || fireActive) return;
+        if (isInteractionBlocked() || fireActive) return;
         const isRightClick = (e.button === 2);
         const isCtrlLeftClick = (e.button === 0 && e.ctrlKey);
         const isMoveLeftClick = (e.button === 0 && !e.ctrlKey && moveKeysDown.size > 0);
@@ -748,13 +752,13 @@
         if (isEditableTarget(e.target)) return;
         const k = String(e.key || "").toLowerCase();
         if (MOVE_KEY_SET.has(k)) {
-          if (!host.game.isAnyUIOpen()) {
+          if (!isInteractionBlocked()) {
             moveKeysDown.add(k);
           }
           return;
         }
         if (e.code === "Space" || e.key === " ") {
-          if (host.game.isAnyUIOpen() || !isShotAvailableInCurrentBiome()) return;
+          if (isInteractionBlocked() || !isShotAvailableInCurrentBiome()) return;
           e.preventDefault();
           if (e.repeat || fireActive) return;
           const sx = hasMousePos ? lastMouseScreenX : ((Number(host.game.viewW) || 0) * 0.5);
@@ -831,7 +835,7 @@
 
       // --- Boucle de mise à jour ---
       host.hooks.after("update", (_, dt) => {
-        if (host.game.isAnyUIOpen() || !isShotAvailableInCurrentBiome()) {
+        if (isInteractionBlocked() || !isShotAvailableInCurrentBiome()) {
           moveKeysDown.clear();
           if (fireActive) endFire(false);
         }
@@ -840,7 +844,7 @@
           muzzlePulse = Math.max(0, muzzlePulse - dt * 5.5);
         }
 
-        if (fireActive && !host.game.isAnyUIOpen()) {
+        if (fireActive && !isInteractionBlocked()) {
           fireHoldTime += dt;
           const al = host.game.alien;
 
@@ -959,7 +963,7 @@
         if (!ctx) return;
 
         // Visée & lueur de canon quand le tir est actif
-        if (fireActive && !host.game.isAnyUIOpen()) {
+        if (fireActive && !isInteractionBlocked()) {
           const al = host.game.alien;
           const m = getMuzzlePos(aimAngle);
 
@@ -1135,7 +1139,7 @@
 
       // --- Rendu HUD (twin-stick droit en mode joystick de direction) ---
       host.hooks.after("drawHudAfter", () => {
-        if (!fireActive || fireMode !== "joystick" || host.game.isAnyUIOpen()) return;
+        if (!fireActive || fireMode !== "joystick" || isInteractionBlocked()) return;
         const ctx = host.game.ctx;
         if (!ctx) return;
 

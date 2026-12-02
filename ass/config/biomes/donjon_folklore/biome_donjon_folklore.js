@@ -1,4 +1,5 @@
-// Orchestrateur du biome Donjon du Folklore (Dungeon Keeper × The Settlers)
+// Orchestrateur du biome « La mine » (Les robots mineurs × 3 Choix — L'Extérieur)
+// (config/biomes/donjon_folklore/biome_donjon_folklore.js)
 (function () {
   const GENERATOR_ID = "donjon_folklore/biome_donjon_folklore";
   const DF = (window.DonjonFolkloreBiome = window.DonjonFolkloreBiome || {});
@@ -8,6 +9,7 @@
   let latestEnv = null;
   let ui = null;
   let tableLoaded = false;
+  let cardsLoaded = false;
   let actorScriptRequested = false;
   let hydratedSeed = null;
   let pointerPainting = false;
@@ -69,7 +71,7 @@
             x: pos.x,
             y: pos.y - 42,
             text: `🎁 ${first.icon || "✨"} Loot !`,
-            color: "#e879f9",
+            color: "#fbbf24",
             life: 1.5,
             maxLife: 1.5,
           });
@@ -108,9 +110,20 @@
         unlockedBeings: Array.from(state.unlockedBeings),
         digCount: state.digCount,
         conversionCount: state.conversionCount,
+        kingdom: state.kingdom,
+        cardTurn: state.cardTurn,
+        cardsAnswered: state.cardsAnswered,
+        digsSinceLastCard: state.digsSinceLastCard,
+        nextCardDigThreshold: state.nextCardDigThreshold,
+        cardAskedIds: state.cardAskedIds,
+        cardUnlockedIds: state.cardUnlockedIds,
+        cardBlockedIds: state.cardBlockedIds,
+        cardPriorityQueue: state.cardPriorityQueue,
         creatures: state.creatures.map((c) => ({
           uid: c.uid,
+          kind: c.kind || "folklore_robot",
           beingId: c.beingId,
+          actorId: c.actorId || c.beingId,
           x: Math.round(c.x),
           y: Math.round(c.y),
           level: c.level,
@@ -139,6 +152,22 @@
       if (Number.isFinite(Number(data.digCount))) state.digCount = Number(data.digCount);
       if (Number.isFinite(Number(data.conversionCount))) state.conversionCount = Number(data.conversionCount);
 
+      if (data.kingdom && typeof data.kingdom === "object") {
+        for (const k of ["peuple", "tresor", "armee", "savoir"]) {
+          if (Number.isFinite(Number(data.kingdom[k]))) {
+            state.kingdom[k] = Math.max(0, Math.min(100, Number(data.kingdom[k])));
+          }
+        }
+      }
+      if (Number.isFinite(Number(data.cardTurn))) state.cardTurn = Math.max(1, Number(data.cardTurn));
+      if (Number.isFinite(Number(data.cardsAnswered))) state.cardsAnswered = Math.max(0, Number(data.cardsAnswered));
+      if (Number.isFinite(Number(data.digsSinceLastCard))) state.digsSinceLastCard = Math.max(0, Number(data.digsSinceLastCard));
+      if (Number.isFinite(Number(data.nextCardDigThreshold))) state.nextCardDigThreshold = Math.max(2, Number(data.nextCardDigThreshold));
+      if (Array.isArray(data.cardAskedIds)) state.cardAskedIds = data.cardAskedIds.slice();
+      if (Array.isArray(data.cardUnlockedIds)) state.cardUnlockedIds = data.cardUnlockedIds.slice();
+      if (Array.isArray(data.cardBlockedIds)) state.cardBlockedIds = data.cardBlockedIds.slice();
+      if (Array.isArray(data.cardPriorityQueue)) state.cardPriorityQueue = data.cardPriorityQueue.slice();
+
       if (Array.isArray(data.tiles) && data.tiles.length === state.grid.length) {
         state.digQueue = [];
         for (let i = 0; i < state.grid.length; i++) {
@@ -159,12 +188,24 @@
       if (Array.isArray(data.creatures) && data.creatures.length > 0) {
         state.creatures = [];
         for (const sc of data.creatures) {
-          const spec = DF.creatures.getActorSpec(sc.beingId) || { id: sc.beingId, name: sc.beingId, icon: "👾" };
+          const aid = sc.actorId || sc.beingId;
+          const spec = DF.creatures.getActorSpec(sc.beingId) || { id: aid, name: aid, icon: "🤖", speed: 120, digPower: 1.2, workPower: 1.2 };
           const inst = {
             uid: String(sc.uid || `cr_${state.nextCreatureSeq++}`),
+            kind: sc.kind || (window.DonjonFolkloreActors && window.DonjonFolkloreActors.getRobotById(sc.beingId) ? "robot" : "folklore_robot"),
             beingId: spec.id,
+            actorId: aid,
             name: spec.name,
             icon: spec.icon,
+            origin: spec.origin || "Acteur du jeu",
+            flag: spec.flag || spec.icon || "🤖",
+            roleLabel: spec.roleLabel || "Mineur",
+            homeRoom: spec.homeRoom || "",
+            speed: spec.speed || 120,
+            digPower: spec.digPower || 1.2,
+            workPower: spec.workPower || 1.2,
+            actorDef: null,
+            actorState: null,
             x: Number(sc.x) || 0,
             y: Number(sc.y) || 84,
             vx: 0,
@@ -198,7 +239,7 @@
   function syncPauseState(env) {
     const e = env || latestEnv;
     if (!e || typeof e.setGamePaused !== "function") return;
-    e.setGamePaused("donjon_folklore_modal", Boolean(state.modalOpen || state.minimapOpen));
+    e.setGamePaused("la_mine_card", Boolean(state.cardOpen));
   }
 
   function ensureUI() {
@@ -219,106 +260,6 @@
           DF.data.playSound("click");
           ui.syncHud(state);
         },
-        openModal: (tab) => {
-          state.modalOpen = true;
-          state.minimapOpen = false;
-          state.modalTab = tab || "rooms";
-          state.inspectedTarget = null;
-          DF.data.playSound("click");
-          syncPauseState();
-          ui.renderInspect(state);
-          ui.renderMinimap(state, latestEnv);
-          ui.renderModal(state, latestEnv ? latestEnv.timeSec : 0);
-          ui.syncHud(state);
-        },
-        closeModal: () => {
-          state.modalOpen = false;
-          syncPauseState();
-          ui.renderModal(state, 0);
-          ui.syncHud(state);
-        },
-        setModalTab: (tab) => {
-          state.modalTab = tab;
-          DF.data.playSound("click");
-          ui.renderModal(state, latestEnv ? latestEnv.timeSec : 0);
-        },
-        pickRoomAndClose: (roomId) => {
-          state.selectedRoomId = roomId;
-          state.toolMode = "room";
-          state.modalOpen = false;
-          syncPauseState();
-          ui.renderModal(state, 0);
-          ui.syncHud(state);
-          const r = DF.data.getRoomById(roomId);
-          if (r) notify(`🖌️ Touchez ou glissez sur les cases creusées : ${r.icon} ${r.name}`);
-        },
-        manualCraft: (elId) => {
-          const el = DF.data.getElementById(elId);
-          if (!el || el.recipe.length !== 2) return;
-          const [a, b] = el.recipe;
-          const ok = a === b ? (state.stock[a] || 0) >= 2 : ((state.stock[a] || 0) >= 1 && (state.stock[b] || 0) >= 1);
-          if (!ok) {
-            DF.data.playSound("error");
-            return;
-          }
-          state.stock[a] -= 1;
-          state.stock[b] -= 1;
-          state.stock[el.id] = (state.stock[el.id] || 0) + 1;
-          state.discoveredIds.add(el.id);
-          state.conversionCount += 1;
-          DF.data.playSound("convert");
-          notify(`⚗️ Converti : +1 ${el.icon} ${el.name}`);
-          saveState();
-          ui.renderModal(state, latestEnv ? latestEnv.timeSec : 0);
-          ui.syncHud(state);
-          lastConversionCount = state.conversionCount;
-          const tr = ensureLootTracker(latestEnv);
-          if (tr) tr.recordAction(25, resolveDropPos(null, null, latestEnv));
-        },
-        toggleAutoRecipe: (elId) => {
-          state.autoRecipes[elId] = state.autoRecipes[elId] === false;
-          ui.renderModal(state, latestEnv ? latestEnv.timeSec : 0);
-        },
-        manualSummon: (beingId) => {
-          const cost = 35;
-          if (state.gold < cost) {
-            DF.data.playSound("error");
-            notify("🪙 Or insuffisant (35 🪙 requis).");
-            return;
-          }
-          if (state.creatures.length >= DF.grid.getPopCapacity(state)) {
-            DF.data.playSound("error");
-            notify("🛏️ Capacité max atteinte — agrandissez l'Antre !");
-            return;
-          }
-          const cr = DF.creatures.summonBeing(state, beingId, latestEnv, false);
-          if (cr) {
-            state.gold -= cost;
-            saveState();
-            ui.renderModal(state, latestEnv ? latestEnv.timeSec : 0);
-            ui.syncHud(state);
-            lastCreaturesCount = state.creatures.length;
-            const tr = ensureLootTracker(latestEnv);
-            if (tr) tr.recordAction(35, resolveDropPos(cr.x, cr.y, latestEnv));
-          }
-        },
-        openMinimap: () => {
-          state.minimapOpen = true;
-          state.modalOpen = false;
-          state.inspectedTarget = null;
-          syncPauseState();
-          ui.renderInspect(state);
-          ui.renderModal(state, 0);
-          ui.renderMinimap(state, latestEnv);
-          ui.syncHud(state);
-        },
-        closeMinimap: () => {
-          state.minimapOpen = false;
-          syncPauseState();
-          ui.renderMinimap(state, latestEnv);
-          ui.syncHud(state);
-          saveState();
-        },
         demolishRoomTile: (gx, gy) => {
           if (DF.grid.demolishRoomTile(state, gx, gy)) {
             state.inspectedTarget = null;
@@ -335,6 +276,25 @@
       ui.ensureDom();
     }
     return ui;
+  }
+
+  function tryOpenPendingCard(env) {
+    if (!DF.cards || state.cardOpen) return false;
+    const e = env || latestEnv;
+    if (e && typeof e.isAnyUIOpen === "function" && e.isAnyUIOpen()) return false;
+    state.inspectedTarget = null;
+    if (ui) ui.renderInspect(state);
+    return DF.cards.openCardModal(state, {
+      onStateChanged: () => {
+        syncPauseState(e);
+        if (ui) ui.syncHud(state);
+      },
+      onResolved: () => {
+        saveState();
+        syncPauseState(e);
+        if (ui) ui.syncHud(state);
+      },
+    });
   }
 
   function applyWorldToolAt(wx, wy, forceMarkOnly = false) {
@@ -367,7 +327,7 @@
         }
         if (res.newlyUnlocked && res.newlyUnlocked.length > 0) {
           const names = res.newlyUnlocked.map((b) => `${b.flag} ${b.name}`).join(", ");
-          notify(`✨ Pièce aménagée ! Nouvel être attiré : ${names}`);
+          notify(`✨ Secteur équipé ! Lutin-robot attiré : ${names}`);
         }
         lastRoomTiles = computeTotalRoomTiles();
         const tr = ensureLootTracker(latestEnv);
@@ -387,22 +347,14 @@
     ensureReady(env);
     const tr = ensureLootTracker(env);
     if (tr) tr.touch();
-    if (state.modalOpen || state.minimapOpen) return true;
+    if (state.cardOpen) return true;
 
+    // Laisser le menu classique (Boussole & Quête) s'ouvrir au clic sur l'alien
     const alien = env && env.alien;
     if (alien && Math.hypot(wx - alien.x, wy - alien.y) <= 44) {
-      ensureUI();
-      if (ui) {
-        state.modalOpen = true;
-        state.modalTab = "rooms";
-        syncPauseState();
-        ui.renderModal(state, env ? env.timeSec : 0);
-        ui.syncHud(state);
-      }
-      return true;
+      return false;
     }
 
-    // Clic/tap sur une créature pour l'inspecter (prioritaire en mode Déplacer)
     if (state.toolMode === "move") {
       for (let i = state.creatures.length - 1; i >= 0; i--) {
         const cr = state.creatures[i];
@@ -428,7 +380,6 @@
       return false;
     }
 
-    // Mode Creuser ou Pièce
     const { gx, gy } = DF.grid.worldToTile(wx, wy);
     const tile = DF.grid.getTile(state, gx, gy);
     if (state.toolMode === "dig" && DF.grid.isDiggableTile(tile)) {
@@ -460,23 +411,10 @@
   }
 
   function onKeyDown(e) {
-    if (e.key === "Escape") {
-      if (state.minimapOpen && ui) {
-        state.minimapOpen = false;
-        syncPauseState();
-        ui.renderMinimap(state, latestEnv);
-        ui.syncHud(state);
-      } else if (state.modalOpen && ui) {
-        state.modalOpen = false;
-        syncPauseState();
-        ui.renderModal(state, 0);
-        ui.syncHud(state);
-      }
-    } else if (!state.modalOpen && !state.minimapOpen) {
-      if (e.key === "1") { state.toolMode = "dig"; if (ui) ui.syncHud(state); }
-      else if (e.key === "2") { state.toolMode = "room"; if (ui) ui.syncHud(state); }
-      else if (e.key === "3") { state.toolMode = "move"; if (ui) ui.syncHud(state); }
-    }
+    if (state.cardOpen) return;
+    if (e.key === "1") { state.toolMode = "dig"; if (ui) ui.syncHud(state); }
+    else if (e.key === "2") { state.toolMode = "room"; if (ui) ui.syncHud(state); }
+    else if (e.key === "3") { state.toolMode = "move"; if (ui) ui.syncHud(state); }
   }
 
   function attachListeners() {
@@ -503,11 +441,11 @@
           const tile = DF.grid.getTile(state, gx, gy);
           if (!tile || DF.grid.isWalkableTile(tile)) continue;
           const c = DF.grid.tileToWorldCenter(gx, gy);
-          push(c.y, (ctx, projectPoint) => DF.grid.drawWallBlock25D(ctx, tile, c.x, c.y, projectPoint), c.x);
+          push(c.y, (ctx, projectPoint) => DF.grid.drawWallBlock25D(ctx, tile, c.x, c.y, projectPoint, state), c.x);
         }
       }
       for (const cr of state.creatures) {
-        push(cr.y, (ctx, projectPoint, eased, timeSec) => DF.creatures.drawCreature25D(ctx, cr, projectPoint, eased, timeSec), cr.x);
+        push(cr.y, (ctx, projectPoint, eased, timeSec) => DF.creatures.drawCreature25D(ctx, cr, projectPoint, eased, timeSec, latestEnv), cr.x);
       }
     });
   }
@@ -525,10 +463,14 @@
     latestEnv = env;
     const seed = (env && env.worldSeed) || 202641;
     state.seed = seed;
+    const assetBase = env && typeof env.getAssetBase === "function" ? env.getAssetBase() : "";
     if (!tableLoaded) {
       tableLoaded = true;
-      const assetBase = env && typeof env.getAssetBase === "function" ? env.getAssetBase() : "";
       DF.data.loadElementsTable(assetBase);
+    }
+    if (!cardsLoaded && DF.cards && typeof DF.cards.loadQuestionsData === "function") {
+      cardsLoaded = true;
+      DF.cards.loadQuestionsData(assetBase);
     }
     if (!actorScriptRequested && env && typeof env.ensureActorScriptLoaded === "function") {
       actorScriptRequested = true;
@@ -545,7 +487,12 @@
     attachListeners();
     attach25D();
 
-    // L'alien aide à creuser les cases marquées adjacentes quand il est tout près
+    if (state.cardOpen) {
+      if (ui) ui.syncHud(state);
+      return;
+    }
+
+    // L'alien aide à forer les blocs marqués adjacents
     alienDigCooldown = Math.max(0, alienDigCooldown - dt);
     if (env && env.alien && alienDigCooldown <= 0) {
       const ap = DF.grid.worldToTile(env.alien.x, env.alien.y);
@@ -560,6 +507,15 @@
     }
 
     DF.creatures.update(state, dt, env);
+
+    // Pop automatique de carte 3 Choix pendant qu'on creuse (ou après ~35s de construction continue)
+    state.cardIdleTimer = (state.cardIdleTimer || 0) + dt;
+    if (state.pendingCardPop || state.cardIdleTimer >= 35.0) {
+      if (tryOpenPendingCard(env)) {
+        state.cardIdleTimer = 0;
+        return;
+      }
+    }
 
     const tr = ensureLootTracker(env);
     if (tr) {
@@ -606,7 +562,7 @@
       }
 
       tr.tick(dt, {
-        paused: Boolean(state.modalOpen || state.minimapOpen),
+        paused: Boolean(state.cardOpen),
         moved,
         x: ax,
         y: ay,
@@ -653,7 +609,7 @@
       const sorted = state.creatures.slice().sort((a, b) => a.y - b.y);
       for (const cr of sorted) {
         const sel = Boolean(state.inspectedTarget && state.inspectedTarget.kind === "creature" && state.inspectedTarget.uid === cr.uid);
-        DF.creatures.drawCreature(ctx, cr, timeSec, sel);
+        DF.creatures.drawCreature(ctx, cr, timeSec, sel, env);
       }
     }
 
@@ -682,7 +638,7 @@
 
   function getCompassTarget() {
     const portalCenter = DF.grid.tileToWorldCenter(DF.grid.HALF_GRID, DF.grid.HALF_GRID + 6);
-    return { x: portalCenter.x, y: portalCenter.y, label: "🌀 Portail du Folklore", color: "#e879f9" };
+    return { x: portalCenter.x, y: portalCenter.y, label: "⚙️ Puits de Surface", color: "#f59e0b" };
   }
 
   function reset() {
@@ -696,23 +652,24 @@
 
   function onUnload() {
     unloaded = true;
+    if (DF.cards) DF.cards.closeCardModal(state);
     saveState();
     resetLootSnapshots();
     if (DF.loading && typeof DF.loading.hide === "function") DF.loading.hide();
     detachListeners();
     detach25D();
-    state.modalOpen = false;
-    state.minimapOpen = false;
+    state.cardOpen = false;
     state.inspectedTarget = null;
     if (latestEnv && typeof latestEnv.setGamePaused === "function") {
-      latestEnv.setGamePaused("donjon_folklore_modal", false);
+      latestEnv.setGamePaused("la_mine_card", false);
     }
     if (ui) {
       ui.destroy();
       ui = null;
     }
+    if (DF.cards) DF.cards.destroy();
     if (typeof document !== "undefined") {
-      document.querySelectorAll("#df-hud, #df-hud-top, #df-hud-bottom, #df-modal-overlay, #df-minimap-overlay, #df-inspect-card").forEach((el) => {
+      document.querySelectorAll("#df-hud-top, #df-hud-bottom, #df-inspect-card, #df-card-overlay, #df-advisor-overlay").forEach((el) => {
         if (el && el.parentNode) el.parentNode.removeChild(el);
       });
     }
@@ -720,9 +677,9 @@
 
   const generatorObj = {
     id: GENERATOR_ID,
-    name: "Donjon du Folklore (Dungeon Keeper × Settlers)",
-    description: "Creusez les galeries, aménagez 12 pièces, gérez des chaînes de conversion (26 éléments) et accueillez 20 êtres du folklore fantastique international.",
-    handlesAlienTap: () => true,
+    name: "La mine (Robots mineurs × 3 Choix)",
+    description: "Creusez les galeries, équipez 12 secteurs industriels avec robots mineurs, lutins mécaniques et acteurs de la planète, tout en répondant au Conseil extérieur.",
+    handlesAlienTap: () => false,
     isSpaceshipHidden: () => false,
     getCompassTarget,
     sampleElev: (wx, wy) => DF.grid.sampleElev(wx, wy, state),

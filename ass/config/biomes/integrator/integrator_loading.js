@@ -5,7 +5,7 @@
     id: "integrator",
     keys: ["integrator/biome_integrator", "biome_integrator"],
     icon: "🗺️",
-    title: "Monde Intégré",
+    title: "Planète",
     message: "Assemblage des régions de biomes, des ressources et du réseau d'atterrissage…",
     defaultStatus: "Chargement…",
     accent: "#5cebc9",

@@ -253,6 +253,7 @@
   }
 
   function normalizeBiomeEntry(b) {
+    const weight = clamp(Number(b.integratedSize ?? 1.0), 0.25, 4.0);
     return {
       biome: b,
       id: String(b.id || ""),
@@ -264,7 +265,9 @@
       biomeScale: clamp(Number(b.biomeScale ?? 1.0), 0.25, 4.0),
       rockDensity: clamp(Number(b.rockDensity ?? 1.0), 0.0, 2.5),
       crystalDensity: clamp(Number(b.crystalDensity ?? 1.0), 0.0, 2.5),
-      weight: clamp(Number(b.integratedSize ?? 1.0), 0.25, 4.0),
+      weight,
+      invWeightLimited: 1 / Math.pow(weight, 0.55),
+      invWeightUnlimited: 1 / Math.pow(weight, 0.38),
       autonomous: isAutonomousBiome(b),
       groundColA: hexToRgb(b.groundColorA, [43, 36, 61]),
       groundColB: hexToRgb(b.groundColorB, [71, 54, 46]),
@@ -563,7 +566,7 @@
       const st = layout.sites[i];
       const dotVal = clamp(ux * st.sx + uy * st.sy + uz * st.sz, -1, 1);
       const d = Math.acos(dotVal) * sr;
-      const sc = d / Math.pow(st.entry.weight, 0.55);
+      const sc = d * st.entry.invWeightLimited;
       if (sc < score1) {
         score2 = score1; best2 = best1;
         score1 = sc; best1 = st;
@@ -636,7 +639,7 @@
         const dx = wrapDelta(ux - st.x, layout.worldW);
         const dy = wrapDelta(uy - st.y, layout.worldH);
         const d = Math.hypot(dx, dy);
-        const sc = d / Math.pow(st.entry.weight, 0.55);
+        const sc = d * st.entry.invWeightLimited;
         if (sc < score1) {
           score2 = score1; best2 = best1;
           score1 = sc; best1 = st;
@@ -684,7 +687,7 @@
       for (let i = 0; i < layout.sites.length; i++) {
         const st = layout.sites[i];
         const d = Math.hypot(ux - st.x, uy - st.y);
-        const sc = d / Math.pow(st.entry.weight, 0.55);
+        const sc = d * st.entry.invWeightLimited;
         if (sc < score1) {
           score2 = score1;
           best2 = best1;
@@ -703,7 +706,7 @@
           const st = getUnlimitedCellSite(cgx + dx, cgy + dy, layout);
           if (!st.entry) continue;
           const d = Math.hypot(ux - st.x, uy - st.y);
-          const sc = d / Math.pow(st.entry.weight, 0.38);
+          const sc = d * st.entry.invWeightUnlimited;
           if (sc < score1) {
             score2 = score1;
             best2 = best1;
@@ -739,7 +742,7 @@
     let col;
     if (entry.theme === "archipel") {
       if (elev < -0.15) {
-        col = mixRGB(entry.groundColC, [14, 72, 118], clamp((-elev - 0.15) * 1.4, 0, 0.6));
+        col = mixRGB(entry.groundColC, [10, 16, 36], clamp((-elev - 0.15) * 1.4, 0, 0.6));
       } else if (elev < -0.02) {
         col = mixRGB(entry.groundColB, entry.groundColA, clamp((elev + 0.15) / 0.13, 0, 1) * 0.35);
       } else {
@@ -875,70 +878,352 @@
     return col;
   }
 
-  // Rendu de la mini-map interactive (utilisée par ship_ui.js)
+  // Rendu allégé de la mini-map interactive (utilisée par ship_ui.js)
   let offscreenCanvas = null;
   let offscreenCtx = null;
   let lastMinimapKey = "";
 
-  let globeCanvas = null;
-  let globeCtx = null;
-  let lastGlobeKey = "";
+  let staticWorldCanvas = null;
+  let staticWorldCtx = null;
+  let lastStaticWorldKey = "";
 
-  function ensureGlobeCanvas(layout, centerLon, centerLat) {
-    const gSize = 96;
-    const gKey = `${cachedLayoutSig}|${centerLon.toFixed(2)}|${centerLat.toFixed(2)}`;
-    if (!globeCanvas) {
-      globeCanvas = document.createElement("canvas");
-      globeCanvas.width = gSize;
-      globeCanvas.height = gSize;
-      globeCtx = globeCanvas.getContext("2d");
+  function writeMinimapShade(data, idx, wx, wy, e1, e2, blend, dimToEdge = 0) {
+    const a1 = e1.groundColA;
+    const n = valueNoise2D(wx * 0.00085, wy * 0.00085, e1.worldSeed + 101);
+    const other = n < 0 ? e1.groundColB : e1.groundColC;
+    const t = Math.min(1, Math.abs(n) * 1.15);
+    let r = a1[0] + (other[0] - a1[0]) * t;
+    let g = a1[1] + (other[1] - a1[1]) * t;
+    let b = a1[2] + (other[2] - a1[2]) * t;
+    if (blend > 0.01 && e2 && e2 !== e1) {
+      const a2 = e2.groundColA;
+      r += (a2[0] - r) * blend;
+      g += (a2[1] - g) * blend;
+      b += (a2[2] - b) * blend;
     }
-    if (gKey === lastGlobeKey) return globeCanvas;
-    lastGlobeKey = gKey;
+    if (dimToEdge > 0) {
+      r += (42 - r) * dimToEdge;
+      g += (72 - g) * dimToEdge;
+      b += (92 - b) * dimToEdge;
+    }
+    data[idx] = r < 0 ? 0 : (r > 255 ? 255 : (r + 0.5) | 0);
+    data[idx + 1] = g < 0 ? 0 : (g > 255 ? 255 : (g + 0.5) | 0);
+    data[idx + 2] = b < 0 ? 0 : (b > 255 ? 255 : (b + 0.5) | 0);
+    data[idx + 3] = 255;
+  }
 
-    const imgData = globeCtx.createImageData(gSize, gSize);
+  function ensureStaticWorldTexture(layout) {
+    const cfg = layout.config;
+    const mode = cfg.sizeMode;
+    const sKey = `${cachedLayoutSig}|${mode}`;
+    if (staticWorldCanvas && lastStaticWorldKey === sKey) {
+      return staticWorldCanvas;
+    }
+    if (!staticWorldCanvas) {
+      staticWorldCanvas = document.createElement("canvas");
+      staticWorldCtx = staticWorldCanvas.getContext("2d");
+    }
+    lastStaticWorldKey = sKey;
+
+    const texW = mode === "spherical" ? 192 : (mode === "toric" ? 176 : 192);
+    const texH = mode === "spherical" ? 96 : texW;
+    staticWorldCanvas.width = texW;
+    staticWorldCanvas.height = texH;
+    const imgData = staticWorldCtx.createImageData(texW, texH);
     const data = imgData.data;
-    const cosLon = Math.cos(centerLon);
-    const sinLon = Math.sin(centerLon);
-    const cosLat = Math.cos(centerLat);
-    const sinLat = Math.sin(centerLat);
-    const lLen = Math.hypot(0.45, -0.45, 0.77);
-    const lx = 0.45 / lLen, ly = -0.45 / lLen, lz = 0.77 / lLen;
+    const sites = layout.sites;
+    const nSites = sites.length;
+    const enabled = cfg.enabledBiomes;
+    const blendWidth = cfg.blendWidth;
+    const invTwoBlend = blendWidth > 1 ? 0.5 / blendWidth : 0;
+    const seed = cfg.seed;
+    const warpStr = cfg.warpStrength;
 
-    for (let py = 0; py < gSize; py++) {
-      const ny = 1 - ((py + 0.5) / gSize) * 2;
-      for (let px = 0; px < gSize; px++) {
-        const nx = ((px + 0.5) / gSize) * 2 - 1;
-        const r2 = nx * nx + ny * ny;
-        const idx = (py * gSize + px) * 4;
-        if (r2 > 1) {
-          data[idx + 3] = 0;
-          continue;
+    if (mode === "limited") {
+      const boundR = cfg.mapRadius * 1.08;
+      const span = boundR * 2;
+      for (let py = 0; py < texH; py++) {
+        const wy = -boundR + ((py + 0.5) / texH) * span;
+        for (let px = 0; px < texW; px++) {
+          const wx = -boundR + ((px + 0.5) / texW) * span;
+          const idx = (py * texW + px) * 4;
+          const edgeJ = valueNoise2D(wx * 0.00045, wy * 0.00045, seed + 911) * 0.055;
+          const effR = cfg.mapRadius * (1 + edgeJ);
+          const distO = Math.hypot(wx, wy);
+          if (distO > effR || !nSites) {
+            data[idx] = 11;
+            data[idx + 1] = 15;
+            data[idx + 2] = 29;
+            data[idx + 3] = 255;
+            continue;
+          }
+          const ux = wx + valueNoise2D(wx * 0.00055, wy * 0.00055, seed + 503) * warpStr;
+          const uy = wy + valueNoise2D(wx * 0.00055, wy * 0.00055, seed + 709) * warpStr;
+          let best1 = sites[0], best2 = null;
+          let score1 = Infinity, score2 = Infinity;
+          for (let i = 0; i < nSites; i++) {
+            const st = sites[i];
+            const dx = ux - st.x;
+            const dy = uy - st.y;
+            const sc = Math.sqrt(dx * dx + dy * dy) * st.entry.invWeightLimited;
+            if (sc < score1) {
+              score2 = score1; best2 = best1;
+              score1 = sc; best1 = st;
+            } else if (sc < score2) {
+              score2 = sc; best2 = st;
+            }
+          }
+          let blend = 0;
+          if (invTwoBlend > 0 && best2 && best2.entry !== best1.entry) {
+            blend = clamp(0.5 - (score2 - score1) * invTwoBlend, 0, 0.5);
+          }
+          const distToEdge = effR - distO;
+          const dimEdge = distToEdge < 140 ? (1 - distToEdge / 140) * 0.45 : 0;
+          writeMinimapShade(data, idx, wx, wy, best1.entry, best2 ? best2.entry : null, blend, dimEdge);
         }
-        const nz = Math.sqrt(Math.max(0, 1 - r2));
-        const y1 = nz * cosLat - ny * sinLat;
-        const z1 = nz * sinLat + ny * cosLat;
-        const x1 = nx;
-        let sx = y1 * cosLon - x1 * sinLon;
-        let sy = y1 * sinLon + x1 * cosLon;
-        let sz = z1;
-        const slen = Math.hypot(sx, sy, sz) || 1;
-        sx /= slen; sy /= slen; sz /= slen;
-        const sp = sampleSpherePoint(sx, sy, sz, layout);
-        let col = sp.primary ? sampleEntryGroundSphereRgb({ x: sx, y: sy, z: sz }, sp.primary, layout) : [40, 50, 75];
-        if (sp.blend > 0.005 && sp.secondary && sp.primary && sp.secondary.id !== sp.primary.id) {
-          col = mixRGB(col, sampleEntryGroundSphereRgb({ x: sx, y: sy, z: sz }, sp.secondary, layout), sp.blend);
+      }
+    } else if (mode === "toric") {
+      const worldW = layout.worldW;
+      const worldH = layout.worldH;
+      const halfW = layout.halfW;
+      const halfH = layout.halfH;
+      const warpP = Math.max(3, Math.round(worldW * 0.00055));
+      for (let py = 0; py < texH; py++) {
+        const v = (py + 0.5) / texH;
+        const wy = -halfH + v * worldH;
+        for (let px = 0; px < texW; px++) {
+          const u = (px + 0.5) / texW;
+          const wx = -halfW + u * worldW;
+          const idx = (py * texW + px) * 4;
+          if (!nSites) {
+            data[idx] = 11; data[idx + 1] = 15; data[idx + 2] = 29; data[idx + 3] = 255;
+            continue;
+          }
+          const ux = wrapCoord(wx + periodicValueNoise2D(u, v, warpP, warpP, seed + 503) * warpStr, worldW);
+          const uy = wrapCoord(wy + periodicValueNoise2D(u, v, warpP, warpP, seed + 709) * warpStr, worldH);
+          let best1 = sites[0], best2 = null;
+          let score1 = Infinity, score2 = Infinity;
+          for (let i = 0; i < nSites; i++) {
+            const st = sites[i];
+            const dx = wrapDelta(ux - st.x, worldW);
+            const dy = wrapDelta(uy - st.y, worldH);
+            const sc = Math.sqrt(dx * dx + dy * dy) * st.entry.invWeightLimited;
+            if (sc < score1) {
+              score2 = score1; best2 = best1;
+              score1 = sc; best1 = st;
+            } else if (sc < score2) {
+              score2 = sc; best2 = st;
+            }
+          }
+          let blend = 0;
+          if (invTwoBlend > 0 && best2 && best2.entry !== best1.entry) {
+            blend = clamp(0.5 - (score2 - score1) * invTwoBlend, 0, 0.5);
+          }
+          writeMinimapShade(data, idx, wx, wy, best1.entry, best2 ? best2.entry : null, blend, 0);
         }
-        const lambert = clamp(0.38 + 0.72 * Math.max(0, nx * lx - ny * ly + nz * lz), 0.25, 1.12);
-        const rim = Math.pow(1 - nz, 2.4);
-        data[idx] = Math.round(clamp(col[0] * lambert + rim * 42, 0, 255));
-        data[idx + 1] = Math.round(clamp(col[1] * lambert + rim * 92, 0, 255));
-        data[idx + 2] = Math.round(clamp(col[2] * lambert + rim * 112, 0, 255));
-        data[idx + 3] = 255;
+      }
+    } else if (mode === "spherical") {
+      const sr = layout.sphereRadius;
+      const warpFreq = Math.max(1.5, sr * 0.00055);
+      const warpAngle = warpStr / Math.max(200, sr);
+      for (let py = 0; py < texH; py++) {
+        const lat = (0.5 - (py + 0.5) / texH) * Math.PI;
+        const cl = Math.cos(lat);
+        const sz0 = Math.sin(lat);
+        const wy = -layout.halfH + ((py + 0.5) / texH) * layout.worldH;
+        for (let px = 0; px < texW; px++) {
+          const lon = (((px + 0.5) / texW) * 2 - 1) * Math.PI;
+          const wx = -layout.halfW + ((px + 0.5) / texW) * layout.worldW;
+          const idx = (py * texW + px) * 4;
+          if (!nSites) {
+            data[idx] = 11; data[idx + 1] = 15; data[idx + 2] = 29; data[idx + 3] = 255;
+            continue;
+          }
+          const spx = cl * Math.cos(lon);
+          const spy = cl * Math.sin(lon);
+          let ux = spx + valueNoise3D(spx * warpFreq, spy * warpFreq, sz0 * warpFreq, seed + 503) * warpAngle;
+          let uy = spy + valueNoise3D(spx * warpFreq, spy * warpFreq, sz0 * warpFreq, seed + 709) * warpAngle;
+          let uz = sz0 + valueNoise3D(spx * warpFreq, spy * warpFreq, sz0 * warpFreq, seed + 857) * warpAngle;
+          const ulen = Math.hypot(ux, uy, uz) || 1;
+          ux /= ulen; uy /= ulen; uz /= ulen;
+          let best1 = sites[0], best2 = null;
+          let score1 = Infinity, score2 = Infinity;
+          for (let i = 0; i < nSites; i++) {
+            const st = sites[i];
+            const dotVal = clamp(ux * st.sx + uy * st.sy + uz * st.sz, -1, 1);
+            const sc = Math.acos(dotVal) * sr * st.entry.invWeightLimited;
+            if (sc < score1) {
+              score2 = score1; best2 = best1;
+              score1 = sc; best1 = st;
+            } else if (sc < score2) {
+              score2 = sc; best2 = st;
+            }
+          }
+          let blend = 0;
+          if (invTwoBlend > 0 && best2 && best2.entry !== best1.entry) {
+            blend = clamp(0.5 - (score2 - score1) * invTwoBlend, 0, 0.5);
+          }
+          writeMinimapShade(data, idx, wx, wy, best1.entry, best2 ? best2.entry : null, blend, 0);
+        }
+      }
+    } else if (!enabled.length) {
+      data.fill(18);
+    }
+
+    staticWorldCtx.putImageData(imgData, 0, 0);
+    return staticWorldCanvas;
+  }
+
+  function renderUnlimitedOffscreen(layout, w, h, cxWorld, cyWorld, zoom) {
+    const baseRes = 124;
+    const aspect = w / h;
+    const imgW = Math.max(48, Math.round(aspect >= 1 ? baseRes : baseRes * aspect));
+    const imgH = Math.max(48, Math.round(aspect >= 1 ? baseRes / aspect : baseRes));
+
+    if (!offscreenCanvas) {
+      offscreenCanvas = document.createElement("canvas");
+      offscreenCtx = offscreenCanvas.getContext("2d");
+    }
+    const mmKey = `${cachedLayoutSig}|${imgW}x${imgH}|${cxWorld.toFixed(1)},${cyWorld.toFixed(1)}|${zoom.toFixed(5)}`;
+    if (mmKey === lastMinimapKey) return offscreenCanvas;
+    lastMinimapKey = mmKey;
+
+    if (offscreenCanvas.width !== imgW || offscreenCanvas.height !== imgH) {
+      offscreenCanvas.width = imgW;
+      offscreenCanvas.height = imgH;
+    }
+    const imgData = offscreenCtx.createImageData(imgW, imgH);
+    const data = imgData.data;
+    const cfg = layout.config;
+    const enabled = cfg.enabledBiomes;
+    if (!enabled.length) {
+      offscreenCtx.putImageData(imgData, 0, 0);
+      return offscreenCanvas;
+    }
+
+    const cellSize = cfg.cellSize;
+    const invCellSize = 1 / cellSize;
+    const warpStr = cfg.warpStrength;
+    const seed = cfg.seed;
+    const invTwoBlend = cfg.blendWidth > 1 ? 0.5 / cfg.blendWidth : 0;
+
+    const halfW = w * 0.5;
+    const halfH = h * 0.5;
+    const minWX = cxWorld - halfW / zoom - warpStr - cellSize;
+    const maxWX = cxWorld + halfW / zoom + warpStr + cellSize;
+    const minWY = cyWorld - halfH / zoom - warpStr - cellSize;
+    const maxWY = cyWorld + halfH / zoom + warpStr + cellSize;
+    const gxMin = Math.floor(minWX * invCellSize) - 1;
+    const gxMax = Math.floor(maxWX * invCellSize) + 1;
+    const gyMin = Math.floor(minWY * invCellSize) - 1;
+    const gyMax = Math.floor(maxWY * invCellSize) + 1;
+    const cols = gxMax - gxMin + 1;
+    const rows = gyMax - gyMin + 1;
+
+    // Pré-calcul plat des sites visibles (zéro allocation par pixel)
+    const totalCells = cols * rows;
+    const useFlatGrid = totalCells > 0 && totalCells <= 2500;
+    let cellX = null;
+    let cellY = null;
+    let cellInvW = null;
+    let cellEntry = null;
+    if (useFlatGrid) {
+      cellX = new Float64Array(totalCells);
+      cellY = new Float64Array(totalCells);
+      cellInvW = new Float32Array(totalCells);
+      cellEntry = new Array(totalCells);
+      const nEn = enabled.length;
+      const cumW = layout.cumWeights;
+      const sumW = layout.sumWeight;
+      let ci = 0;
+      for (let gy = gyMin; gy <= gyMax; gy++) {
+        for (let gx = gxMin; gx <= gxMax; gx++, ci++) {
+          cellX[ci] = (gx + 0.16 + 0.68 * hash2Unit(gx, gy, seed + 11)) * cellSize;
+          cellY[ci] = (gy + 0.16 + 0.68 * hash2Unit(gx, gy, seed + 23)) * cellSize;
+          let entry = enabled[0];
+          if (nEn > 1) {
+            const target = hash2Unit(gx, gy, seed + 37) * sumW;
+            for (let k = 0; k < nEn; k++) {
+              if (target <= cumW[k]) {
+                entry = enabled[k];
+                break;
+              }
+            }
+          }
+          cellEntry[ci] = entry;
+          cellInvW[ci] = entry.invWeightUnlimited;
+        }
       }
     }
-    globeCtx.putImageData(imgData, 0, 0);
-    return globeCanvas;
+
+    const stepX = w / (imgW * zoom);
+    const stepY = h / (imgH * zoom);
+    const startWX = cxWorld + ((0.5 / imgW) * w - halfW) / zoom;
+    const startWY = cyWorld + ((0.5 / imgH) * h - halfH) / zoom;
+
+    for (let py = 0; py < imgH; py++) {
+      const wy = startWY + py * stepY;
+      for (let px = 0; px < imgW; px++) {
+        const wx = startWX + px * stepX;
+        const idx = (py * imgW + px) * 4;
+        const ux = wx + valueNoise2D(wx * 0.00055, wy * 0.00055, seed + 503) * warpStr;
+        const uy = wy + valueNoise2D(wx * 0.00055, wy * 0.00055, seed + 709) * warpStr;
+        const cgx = Math.floor(ux * invCellSize);
+        const cgy = Math.floor(uy * invCellSize);
+
+        let e1 = enabled[0], e2 = null;
+        let score1 = Infinity, score2 = Infinity;
+
+        if (useFlatGrid) {
+          const baseCol = cgx - gxMin;
+          const baseRow = cgy - gyMin;
+          for (let dy = -1; dy <= 1; dy++) {
+            const rIdx = baseRow + dy;
+            if (rIdx < 0 || rIdx >= rows) continue;
+            const rowOff = rIdx * cols;
+            for (let dx = -1; dx <= 1; dx++) {
+              const cIdx = baseCol + dx;
+              if (cIdx < 0 || cIdx >= cols) continue;
+              const ci = rowOff + cIdx;
+              const ddx = ux - cellX[ci];
+              const ddy = uy - cellY[ci];
+              const sc = Math.sqrt(ddx * ddx + ddy * ddy) * cellInvW[ci];
+              if (sc < score1) {
+                score2 = score1; e2 = e1;
+                score1 = sc; e1 = cellEntry[ci];
+              } else if (sc < score2) {
+                score2 = sc; e2 = cellEntry[ci];
+              }
+            }
+          }
+        } else {
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              const st = getUnlimitedCellSite(cgx + dx, cgy + dy, layout);
+              if (!st.entry) continue;
+              const ddx = ux - st.x;
+              const ddy = uy - st.y;
+              const sc = Math.sqrt(ddx * ddx + ddy * ddy) * st.entry.invWeightUnlimited;
+              if (sc < score1) {
+                score2 = score1; e2 = e1;
+                score1 = sc; e1 = st.entry;
+              } else if (sc < score2) {
+                score2 = sc; e2 = st.entry;
+              }
+            }
+          }
+        }
+
+        let blend = 0;
+        if (invTwoBlend > 0 && e2 && e2 !== e1) {
+          blend = clamp(0.5 - (score2 - score1) * invTwoBlend, 0, 0.5);
+        }
+        writeMinimapShade(data, idx, wx, wy, e1, e2, blend, 0);
+      }
+    }
+
+    offscreenCtx.putImageData(imgData, 0, 0);
+    return offscreenCanvas;
   }
 
   function renderMinimapToCanvas(canvas, layout, viewState) {
@@ -952,54 +1237,66 @@
     const cyWorld = Number(viewState.centerY || 0);
     const zoom = clamp(Number(viewState.zoom || 0.045), MIN_MAP_ZOOM, MAX_MAP_ZOOM);
     const cfg = layout.config;
-
-    const baseRes = cfg.sizeMode === "spherical" ? (viewState.isDragging ? 115 : 185) : (viewState.isDragging ? 140 : 220);
-    const aspect = w / h;
-    const imgW = Math.max(64, Math.round(aspect >= 1 ? baseRes : baseRes * aspect));
-    const imgH = Math.max(64, Math.round(aspect >= 1 ? baseRes / aspect : baseRes));
-
-    if (!offscreenCanvas) {
-      offscreenCanvas = document.createElement("canvas");
-      offscreenCtx = offscreenCanvas.getContext("2d");
-    }
-    const mmKey = `${cachedLayoutSig}|${imgW}x${imgH}|${cxWorld.toFixed(1)},${cyWorld.toFixed(1)}|${zoom.toFixed(5)}|${Number(viewState.shipX || 0).toFixed(0)},${Number(viewState.shipY || 0).toFixed(0)}`;
-
-    if (mmKey !== lastMinimapKey) {
-      lastMinimapKey = mmKey;
-      offscreenCanvas.width = imgW;
-      offscreenCanvas.height = imgH;
-      const imgData = offscreenCtx.createImageData(imgW, imgH);
-      const data = imgData.data;
-      const halfW = w * 0.5;
-      const halfH = h * 0.5;
-      const sxShip = Number(viewState.shipX || 0);
-      const syShip = Number(viewState.shipY || 0);
-
-      for (let py = 0; py < imgH; py++) {
-        const screenY = ((py + 0.5) / imgH) * h;
-        const wy = cyWorld + (screenY - halfH) / zoom;
-        for (let px = 0; px < imgW; px++) {
-          const screenX = ((px + 0.5) / imgW) * w;
-          const wx = cxWorld + (screenX - halfW) / zoom;
-          const rgb = sampleGroundRgb(wx, wy, layout, sxShip, syShip, 0, true);
-          const idx = (py * imgW + px) * 4;
-          data[idx] = Math.round(clamp(rgb[0], 0, 255));
-          data[idx + 1] = Math.round(clamp(rgb[1], 0, 255));
-          data[idx + 2] = Math.round(clamp(rgb[2], 0, 255));
-          data[idx + 3] = 255;
-        }
-      }
-      offscreenCtx.putImageData(imgData, 0, 0);
-    }
-
-    ctx.clearRect(0, 0, w, h);
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(offscreenCanvas, 0, 0, w, h);
+    const mode = cfg.sizeMode;
 
     const worldToScreen = (wx, wy) => ({
       x: w * 0.5 + (wx - cxWorld) * zoom,
       y: h * 0.5 + (wy - cyWorld) * zoom,
     });
+
+    ctx.fillStyle = "#0b0f1d";
+    ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = true;
+
+    if (mode === "limited") {
+      const tex = ensureStaticWorldTexture(layout);
+      const boundR = cfg.mapRadius * 1.08;
+      const tl = worldToScreen(-boundR, -boundR);
+      const sizePx = boundR * 2 * zoom;
+      ctx.drawImage(tex, tl.x, tl.y, sizePx, sizePx);
+    } else if (mode === "toric") {
+      const tex = ensureStaticWorldTexture(layout);
+      const minWX = cxWorld - (w * 0.5) / zoom;
+      const maxWX = cxWorld + (w * 0.5) / zoom;
+      const minWY = cyWorld - (h * 0.5) / zoom;
+      const maxWY = cyWorld + (h * 0.5) / zoom;
+      const tx0 = Math.floor((minWX + layout.halfW) / layout.worldW);
+      const tx1 = Math.floor((maxWX + layout.halfW) / layout.worldW);
+      const ty0 = Math.floor((minWY + layout.halfH) / layout.worldH);
+      const ty1 = Math.floor((maxWY + layout.halfH) / layout.worldH);
+      const tileW = layout.worldW * zoom;
+      const tileH = layout.worldH * zoom;
+      for (let ty = ty0; ty <= ty1; ty++) {
+        for (let tx = tx0; tx <= tx1; tx++) {
+          const tl = worldToScreen(tx * layout.worldW - layout.halfW, ty * layout.worldH - layout.halfH);
+          ctx.drawImage(tex, tl.x, tl.y, tileW + 0.5, tileH + 0.5);
+          if (tx !== 0 || ty !== 0) {
+            ctx.fillStyle = "rgba(10, 16, 30, 0.42)";
+            ctx.fillRect(tl.x, tl.y, tileW + 0.5, tileH + 0.5);
+          }
+        }
+      }
+    } else if (mode === "spherical") {
+      const tex = ensureStaticWorldTexture(layout);
+      const minWX = cxWorld - (w * 0.5) / zoom;
+      const maxWX = cxWorld + (w * 0.5) / zoom;
+      const tx0 = Math.floor((minWX + layout.halfW) / layout.worldW);
+      const tx1 = Math.floor((maxWX + layout.halfW) / layout.worldW);
+      const tileW = layout.worldW * zoom;
+      const tileH = layout.worldH * zoom;
+      const topY = worldToScreen(0, -layout.halfH).y;
+      for (let tx = tx0; tx <= tx1; tx++) {
+        const leftX = worldToScreen(tx * layout.worldW - layout.halfW, 0).x;
+        ctx.drawImage(tex, leftX, topY, tileW + 0.5, tileH + 0.5);
+        if (tx !== 0) {
+          ctx.fillStyle = "rgba(10, 16, 30, 0.42)";
+          ctx.fillRect(leftX, topY, tileW + 0.5, tileH + 0.5);
+        }
+      }
+    } else {
+      const buf = renderUnlimitedOffscreen(layout, w, h, cxWorld, cyWorld, zoom);
+      ctx.drawImage(buf, 0, 0, w, h);
+    }
 
     // Grille métrique discrète
     const gridWorldStep = zoom < 0.025 ? 2000 : (zoom < 0.07 ? 1000 : 500);
@@ -1009,25 +1306,23 @@
     const maxWY = cyWorld + (h * 0.5) / zoom;
     ctx.strokeStyle = "rgba(180, 225, 255, 0.08)";
     ctx.lineWidth = 1;
+    ctx.beginPath();
     const gxStart = Math.floor(minWX / gridWorldStep) * gridWorldStep;
     for (let gx = gxStart; gx <= maxWX; gx += gridWorldStep) {
-      const p = worldToScreen(gx, 0);
-      ctx.beginPath();
-      ctx.moveTo(p.x, 0);
-      ctx.lineTo(p.x, h);
-      ctx.stroke();
+      const px = w * 0.5 + (gx - cxWorld) * zoom;
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, h);
     }
     const gyStart = Math.floor(minWY / gridWorldStep) * gridWorldStep;
     for (let gy = gyStart; gy <= maxWY; gy += gridWorldStep) {
-      const p = worldToScreen(0, gy);
-      ctx.beginPath();
-      ctx.moveTo(0, p.y);
-      ctx.lineTo(w, p.y);
-      ctx.stroke();
+      const py = h * 0.5 + (gy - cyWorld) * zoom;
+      ctx.moveTo(0, py);
+      ctx.lineTo(w, py);
     }
+    ctx.stroke();
 
     // Repères topologiques
-    if (cfg.sizeMode === "limited") {
+    if (mode === "limited") {
       const c0 = worldToScreen(0, 0);
       ctx.save();
       ctx.strokeStyle = "rgba(92, 235, 201, 0.58)";
@@ -1037,7 +1332,7 @@
       ctx.arc(c0.x, c0.y, cfg.mapRadius * zoom, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
-    } else if (cfg.sizeMode === "toric") {
+    } else if (mode === "toric") {
       const tl = worldToScreen(-layout.halfW, -layout.halfH);
       const br = worldToScreen(layout.halfW, layout.halfH);
       ctx.save();
@@ -1057,7 +1352,7 @@
       ctx.fillText("↕", midX, tl.y + 12);
       ctx.fillText("↕", midX, br.y - 12);
       ctx.restore();
-    } else if (cfg.sizeMode === "spherical") {
+    } else if (mode === "spherical") {
       const tl = worldToScreen(-layout.halfW, -layout.halfH);
       const br = worldToScreen(layout.halfW, layout.halfH);
       ctx.save();
@@ -1099,13 +1394,13 @@
 
     // Étiquettes des régions de biomes
     ctx.save();
+    ctx.font = "700 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const drawSiteBadge = (sx, sy, entry) => {
       const p = worldToScreen(sx, sy);
       if (p.x < -80 || p.x > w + 80 || p.y < -40 || p.y > h + 40) return;
       const label = `${entry.icon} ${entry.name}`;
-      ctx.font = "700 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
       const tw = ctx.measureText(label).width;
       const pw = tw + 14;
       const ph = 22;
@@ -1121,7 +1416,7 @@
       ctx.fillText(label, p.x, p.y + 0.5);
     };
 
-    if (cfg.sizeMode === "limited" || cfg.sizeMode === "toric" || cfg.sizeMode === "spherical") {
+    if (mode === "limited" || mode === "toric" || mode === "spherical") {
       for (const st of layout.sites) {
         drawSiteBadge(st.x, st.y, st.entry);
       }
@@ -1130,7 +1425,7 @@
       const gx1 = Math.floor(maxWX / cfg.cellSize) + 1;
       const gy0 = Math.floor(minWY / cfg.cellSize) - 1;
       const gy1 = Math.floor(maxWY / cfg.cellSize) + 1;
-      if ((gx1 - gx0) * (gy1 - gy0) <= 80) {
+      if ((gx1 - gx0) * (gy1 - gy0) <= 64) {
         for (let gy = gy0; gy <= gy1; gy++) {
           for (let gx = gx0; gx <= gx1; gx++) {
             const st = getUnlimitedCellSite(gx, gy, layout);
@@ -1166,7 +1461,7 @@
     const destShipY = Number.isFinite(viewState.targetShipY) ? viewState.targetShipY : curShipY;
     const hasPending = Math.hypot(destShipX - curShipX, destShipY - curShipY) > 2;
 
-    if (hasPending) {
+    if (hasPending && !viewState.hidePendingLine) {
       const pOld = worldToScreen(curShipX, curShipY);
       const pNew = worldToScreen(destShipX, destShipY);
       ctx.save();
@@ -1189,67 +1484,27 @@
     }
 
     // Marqueur du vaisseau (déplaçable en glisser-déposer)
-    const sp = worldToScreen(destShipX, destShipY);
-    ctx.save();
-    ctx.fillStyle = viewState.isDraggingShip ? "rgba(92, 235, 201, 0.34)" : "rgba(89, 230, 255, 0.22)";
-    ctx.beginPath();
-    ctx.arc(sp.x, sp.y, viewState.isDraggingShip ? 24 : 18, 0, Math.PI * 2);
-    ctx.fill();
+    if (!viewState.hideShipMarker) {
+      const sp = worldToScreen(destShipX, destShipY);
+      ctx.save();
+      ctx.fillStyle = viewState.isDraggingShip ? "rgba(92, 235, 201, 0.34)" : "rgba(89, 230, 255, 0.22)";
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, viewState.isDraggingShip ? 24 : 18, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.fillStyle = "#16243d";
-    ctx.strokeStyle = viewState.isDraggingShip ? "#ffe066" : "#5cebc9";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(sp.x, sp.y, 13, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+      ctx.fillStyle = "#16243d";
+      ctx.strokeStyle = viewState.isDraggingShip ? "#ffe066" : "#5cebc9";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
 
-    ctx.font = '16px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("🛸", sp.x, sp.y + 1);
-    ctx.restore();
-
-    // Aperçu globe 3D orthographique en mode sphérique
-    if (cfg.sizeMode === "spherical" && w >= 240 && h >= 170) {
-      const centerLon = (cxWorld / layout.halfW) * Math.PI;
-      const centerLat = clamp(-(cyWorld / layout.halfH) * (Math.PI * 0.5), -1.1, 1.1);
-      const gc = ensureGlobeCanvas(layout, centerLon, centerLat);
-      if (gc) {
-        const gRad = Math.min(46, Math.round(Math.min(w, h) * 0.16));
-        const gx = w - gRad - 14;
-        const gy = gRad + 14;
-        ctx.save();
-        ctx.fillStyle = "rgba(8, 15, 30, 0.86)";
-        ctx.beginPath();
-        ctx.arc(gx, gy, gRad + 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.drawImage(gc, gx - gRad, gy - gRad, gRad * 2, gRad * 2);
-        ctx.strokeStyle = "rgba(108, 235, 224, 0.82)";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(gx, gy, gRad, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Point du vaisseau sur le globe s'il est sur l'hémisphère visible
-        const shipSph = worldToSphere(destShipX, clamp(destShipY, -layout.halfH, layout.halfH), layout);
-        const dLon = Math.atan2(shipSph.y, shipSph.x) - centerLon;
-        const clShip = Math.hypot(shipSph.x, shipSph.y);
-        const vx = clShip * Math.sin(dLon);
-        const vCos = clShip * Math.cos(dLon);
-        const vy = shipSph.z * Math.cos(centerLat) - vCos * Math.sin(centerLat);
-        const vz = shipSph.z * Math.sin(centerLat) + vCos * Math.cos(centerLat);
-        if (vz > 0) {
-          ctx.fillStyle = "#ffe066";
-          ctx.strokeStyle = "#0b1220";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.arc(gx + vx * gRad, gy - vy * gRad, 3.8, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
+      ctx.font = '16px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🛸", sp.x, sp.y + 1);
+      ctx.restore();
     }
   }
 
@@ -1787,7 +2042,7 @@
     const mode = layout.config.sizeMode;
     let label = info.inBounds && info.primary
       ? `${info.primary.icon} ${info.primary.name}`
-      : "🌌 Bordure du Monde Intégré";
+      : "🌌 Bordure de la Planète";
     if (regionBannerTimer > 0 && regionBannerText) {
       label = regionBannerText;
     } else if (mode === "spherical" && info.inBounds && info.primary) {
@@ -1853,7 +2108,7 @@
     regionBannerTimer = 0;
     poleCrossCooldown = 0;
     lastMinimapKey = "";
-    lastGlobeKey = "";
+    lastStaticWorldKey = "";
   }
 
   function onUnload() {
@@ -1879,14 +2134,14 @@
       cachedLayoutSig = "";
       cachedLayout = null;
       lastMinimapKey = "";
-      lastGlobeKey = "";
+      lastStaticWorldKey = "";
     },
   });
   window.AssemblageBiomeIntegrator = API;
 
   const generatorObj = {
     id: GENERATOR_ID,
-    name: "Intégrateur de Biomes",
+    name: "Planète",
     description: "Combine plusieurs biomes en une carte continue explorable.",
     getLocalBiomeIdAt,
     generateChunk,

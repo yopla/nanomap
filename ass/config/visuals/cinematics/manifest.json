@@ -23,28 +23,40 @@
 		},
 		{
 			"id": "redecollage_petite_victoire",
-			"name": "🚀 Redécollage — Petite Victoire (Voie Cheat, 3 Plans)",
-			"description": "Cinématique de fin Petite Victoire : voie cheat par anomalies de faille, échange de la Radio Spatiale et redécollage."
+			"name": "🚀 Redécollage — Victoire Rapide (Voie Cheat, 3 Plans)",
+			"description": "Cinématique de fin Victoire Rapide : voie cheat par anomalies de faille, échange de la Radio Spatiale et redécollage."
 		},
 		{
 			"id": "redecollage_victoire_moyenne_1",
-			"name": "🔧 Redécollage — Victoire Moyenne 1 (Craft, 3 Plans)",
-			"description": "Cinématique de fin Victoire Moyenne 1 : loot et craft légitime du Cœur Stellaire puis envolée vers l'horizon astral."
+			"name": "🔧 Redécollage — Victoire Moyenne (Assemblage, 3 Plans)",
+			"description": "Cinématique de fin Victoire Moyenne : loot et assemblage légitime du Cœur Stellaire puis envolée vers l'horizon astral."
 		},
 		{
 			"id": "redecollage_victoire_moyenne_2",
-			"name": "🏆 Redécollage — Victoire Moyenne 2 (Table 30/30, 3 Plans)",
-			"description": "Cinématique de fin Victoire Moyenne 2 : table des 30 crafts complète et apothéose du Maître-Artisan."
+			"name": "🏆 Redécollage — Grande Victoire (Table 30/30, 3 Plans)",
+			"description": "Cinématique de fin Grande Victoire : table des 30 assemblages complète et apothéose du Maître-Artisan."
 		},
 		{
 			"id": "redecollage_grande_victoire",
-			"name": "🌟 Redécollage — Grande Victoire (Quête Principale, 4 Plans)",
+			"name": "🌟 Redécollage — Victoire Historique (Quête Principale, 4 Plans)",
 			"description": "Cinématique de fin de la quête principale : grand rassemblement des peuples alliés et envolée légendaire."
 		},
 		{
 			"id": "danse_polypodes_7_1",
-			"name": "🐙 La Danse des Polypodes (3 Plans)",
-			"description": "Cinématique de récompense de l'étape 7.1 : troupe de Polypodes multicolores et danse de victoire avec l'Alien."
+			"name": "🐙 La Danse des Polypodes (Interlude In-Game 10s)",
+			"description": "Interlude cinématique in-game de 10 secondes (fin étape 7.1) : 6 Polypodes multicolores arrivent sur la carte, entourent l'Alien en dansant puis repartent ; déplacement libre mais interactions verrouillées."
+		},
+		{
+			"id": "danse_talisman_polypodes",
+			"name": "🐙 La Danse Mystique du Talisman (7 Plans)",
+			"description": "Cinématique de danse de 9 secondes en 7 plans sans fondu enchaîné (du très grand plan large au très gros plan tentacules) avec musique générative swing mystique.",
+			"category": "story",
+			"chapter": "Acte III — Pacte du Talisman",
+			"tags": ["polypode", "danse", "talisman", "musique"],
+			"shotsCount": 7,
+			"durationFrames": 270,
+			"fps": 30,
+			"durationSec": 9.0
 		}
 	]
 }

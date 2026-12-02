@@ -1,4 +1,4 @@
-// Interface complète du biome Cratère Helldive :
+// Interface complète du biome Cratère :
 // - Prompt Télescope en Hub
 // - Menu Télescope (3 missions génératives + bouton Recréer 3 missions + Valider)
 // - Menu Équipement (aperçu carte + 6 armes + 6 stratagèmes + Déployer)
@@ -10,8 +10,6 @@
 
   const STYLE_ID = "helldive-ui-style";
   const ROOT_ID = "helldive-ui-root";
-
-  const ARROW_GLYPH = { up: "↑", down: "↓", left: "←", right: "→" };
 
   function createUI(actions) {
     let root = null;
@@ -27,11 +25,10 @@
     let dropErrorTimeout = null;
     let minimapDrag = null;
     let minimapPinchDist = 0;
-    let manualFiring = false;
     let windowCleanupFns = [];
     const stratSlotButtons = new Map();
-    const hudWeaponButtons = new Map();
     let lastCodeSig = "";
+    let lastKeypadSig = "";
 
     function injectStyle() {
       if (typeof document === "undefined" || document.getElementById(STYLE_ID)) return;
@@ -172,6 +169,93 @@
           border-color: #ffb703;
           background: rgba(58, 42, 20, 0.72);
           box-shadow: 0 0 18px rgba(255, 183, 3, 0.24);
+        }
+        .hd-mission-briefing {
+          border: 1.5px solid rgba(255, 183, 3, 0.45);
+          border-left: 4px solid #ffb703;
+          background: rgba(24, 20, 30, 0.96);
+          border-radius: 12px;
+          padding: 13px 15px;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          font-size: 13.5px;
+          line-height: 1.45;
+        }
+        .hd-briefing-head {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          align-items: center;
+          gap: 8px;
+        }
+        .hd-briefing-meta {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          font-size: 12px;
+          opacity: 0.9;
+        }
+        .hd-briefing-desc {
+          color: #f8f5ef;
+          font-size: 13.5px;
+          margin: 0;
+        }
+        .hd-briefing-objs {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .hd-briefing-chip {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 3px 9px;
+          border-radius: 8px;
+          font-size: 12px;
+          font-weight: 700;
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          color: #ffe8b3;
+        }
+        .hd-loadout-summary-btn {
+          width: 100%;
+          box-sizing: border-box;
+          font-size: 13px;
+          background: rgba(255, 255, 255, 0.05);
+          padding: 8px 10px;
+          border-radius: 10px;
+          border: 1px solid rgba(255, 183, 3, 0.35);
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 8px;
+          cursor: pointer;
+          color: #f8f5ef;
+          text-align: left;
+          transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .hd-loadout-summary-btn:hover {
+          background: rgba(255, 183, 3, 0.12);
+          border-color: #ffb703;
+        }
+        .hd-loadout-briefing {
+          width: 100%;
+          box-sizing: border-box;
+          display: none;
+          flex-direction: column;
+          gap: 6px;
+          padding: 9px 11px;
+          border-radius: 10px;
+          border: 1px solid rgba(255, 183, 3, 0.35);
+          border-left: 3px solid #ffb703;
+          background: rgba(20, 17, 26, 0.96);
+          font-size: 12.5px;
+          line-height: 1.4;
+          color: #f4efe6;
+        }
+        .hd-loadout-briefing.open {
+          display: flex;
         }
         .hd-badge {
           display: inline-flex;
@@ -391,7 +475,7 @@
           position: fixed;
           bottom: max(12px, env(safe-area-inset-bottom, 12px));
           left: max(10px, env(safe-area-inset-left, 10px));
-          max-width: calc(100vw - 102px);
+          max-width: calc(100vw - 172px);
           z-index: 2;
           display: flex;
           flex-direction: column;
@@ -399,10 +483,11 @@
           gap: 6px;
           pointer-events: none;
         }
-        .hd-strat-row { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+        .hd-strat-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; pointer-events: none; }
         .hd-strat-slot {
           pointer-events: auto;
           min-width: 72px;
+          min-height: 46px;
           padding: 7px 10px;
           border-radius: 10px;
           border: 1.5px solid rgba(255, 183, 3, 0.5);
@@ -410,6 +495,10 @@
           color: #fff;
           cursor: pointer;
           touch-action: manipulation;
+          display: inline-flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
           text-align: center;
           font-size: 13px;
           font-weight: 800;
@@ -448,45 +537,102 @@
           max-width: 280px;
         }
         #hd-code-pad.open { display: flex; }
-        .hd-dpad-row { display: flex; gap: 6px; align-items: center; }
+        .hd-dpad-row { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
         .hd-arrow-chip {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 24px;
-          height: 24px;
-          border-radius: 6px;
+          width: 28px;
+          height: 28px;
+          border-radius: 7px;
+          font-size: 15px;
           font-weight: 900;
+          font-variant-numeric: tabular-nums;
           background: rgba(255,255,255,0.1);
           border: 1px solid rgba(255,255,255,0.22);
         }
         .hd-arrow-chip.done { background: #38e0d1; color: #0b1818; border-color: #fff; }
+        .hd-digit-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(48px, 1fr));
+          gap: 6px;
+        }
+        .hd-digit-key {
+          padding: 9px 0;
+          font-size: 16px;
+          font-weight: 900;
+          text-align: center;
+          font-variant-numeric: tabular-nums;
+          touch-action: manipulation;
+        }
 
         #hd-hud-right {
           position: fixed;
-          bottom: max(72px, calc(env(safe-area-inset-bottom, 12px) + 64px));
+          bottom: max(12px, env(safe-area-inset-bottom, 12px));
           right: max(12px, env(safe-area-inset-right, 12px));
-          z-index: 1;
+          z-index: 2;
           display: flex;
           flex-direction: column;
           align-items: flex-end;
-          gap: 6px;
+          gap: 8px;
           pointer-events: none;
         }
-        #hd-fire-btn {
+        #hd-ammo-badge {
           pointer-events: auto;
-          width: 78px;
-          height: 78px;
-          border-radius: 50%;
-          border: 2.5px solid #ffb703;
-          background: radial-gradient(circle, rgba(255, 110, 40, 0.92), rgba(145, 28, 18, 0.92));
-          color: #fff;
+          cursor: pointer;
+          touch-action: manipulation;
+          min-width: 220px;
+          min-height: 60px;
+          padding: 13px 20px;
+          border-radius: 15px;
+          border: 2px solid #ffb703;
+          background: linear-gradient(135deg, rgba(36, 28, 46, 0.95), rgba(16, 14, 24, 0.95));
+          color: #fff8eb;
           font-weight: 900;
-          font-size: 13px;
+          font-size: 16.5px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58);
+          transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+        #hd-ammo-badge:hover {
+          background: linear-gradient(135deg, rgba(54, 40, 32, 0.96), rgba(26, 20, 34, 0.96));
+          border-color: #ffd166;
+        }
+        #hd-ammo-badge:active { transform: scale(0.96); }
+        .hd-hud-actions-row {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 8px;
+          pointer-events: none;
+        }
+        #hd-reload-btn,
+        #hd-pause-btn {
+          pointer-events: auto;
+          min-height: 54px;
+          padding: 12px 18px;
+          border-radius: 14px;
+          border: 2px solid #ffb703;
+          background: linear-gradient(135deg, rgba(48, 36, 24, 0.94), rgba(22, 18, 28, 0.94));
+          color: #fff8eb;
+          font-weight: 900;
+          font-size: 15.5px;
           cursor: pointer;
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-          touch-action: none;
+          touch-action: manipulation;
         }
+        #hd-reload-btn { min-width: 136px; }
+        #hd-pause-btn {
+          min-width: 96px;
+          border-color: #38e0d1;
+          background: linear-gradient(135deg, rgba(18, 52, 60, 0.94), rgba(14, 22, 32, 0.94));
+          color: #d6fff9;
+        }
+        #hd-reload-btn:active,
+        #hd-pause-btn:active { transform: scale(0.96); }
 
         /* Minimap */
         .hd-minimap-layout {
@@ -559,36 +705,8 @@
         body.hd-hud-active #toast {
           top: max(54px, calc(env(safe-area-inset-top, 12px) + 42px));
         }
-        body.hd-hud-active #assemblage-scenario-guide-hud,
-        body.hd-hud-active #assemblage-quest-unread-pill {
+        body.hd-hud-active #assemblage-scenario-guide-hud {
           display: none !important;
-        }
-        .hd-hud-weapons {
-          pointer-events: none;
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: flex-end;
-          gap: 4px;
-          max-width: 240px;
-        }
-        .hd-hud-weapon-chip {
-          pointer-events: auto;
-          cursor: pointer;
-          touch-action: manipulation;
-          border: 1.5px solid rgba(255, 255, 255, 0.18);
-          background: rgba(16, 14, 22, 0.88);
-          color: #e2e8f0;
-          border-radius: 9px;
-          padding: 5px 9px;
-          font-size: 13px;
-          font-weight: 800;
-          white-space: nowrap;
-        }
-        .hd-hud-weapon-chip.active {
-          border-color: #ffb703;
-          background: rgba(58, 42, 20, 0.94);
-          color: #ffd166;
-          box-shadow: 0 0 10px rgba(255, 183, 3, 0.28);
         }
 
         /* Training Mode Card & Toggle Switch */
@@ -691,17 +809,12 @@
           <div id="hd-hud-strats">
             <div id="hd-code-pad">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <strong id="hd-code-title" style="font-size:12px;color:#00f5d4;">STRATAGÈME</strong>
+                <strong id="hd-code-title" style="font-size:13px;color:#00f5d4;">STRATAGÈME</strong>
                 <button id="hd-code-cancel" class="hd-btn" style="padding:2px 7px;font-size:11px;" type="button">✕</button>
               </div>
               <div id="hd-code-seq" class="hd-dpad-row"></div>
-              <div class="hd-dpad-row">
-                <button class="hd-btn hd-dpad-key" data-dir="left" type="button">←</button>
-                <button class="hd-btn hd-dpad-key" data-dir="up" type="button">↑</button>
-                <button class="hd-btn hd-dpad-key" data-dir="down" type="button">↓</button>
-                <button class="hd-btn hd-dpad-key" data-dir="right" type="button">→</button>
-                <button id="hd-code-quick" class="hd-btn hd-btn-primary" style="margin-left:auto;padding:6px 10px;" type="button">⚡ Lancer</button>
-              </div>
+              <div id="hd-code-digits" class="hd-digit-grid"></div>
+              <button id="hd-code-quick" class="hd-btn hd-btn-primary" style="width:100%;padding:9px 14px;font-size:14px;" type="button">⚡ Lancer</button>
             </div>
             <div id="hd-strat-ready-bar">
               <span id="hd-strat-ready-text">🎯 Touchez la carte</span>
@@ -711,13 +824,11 @@
           </div>
 
           <div id="hd-hud-right">
-            <div style="display:flex;gap:6px;align-items:center;">
-              <button id="hd-autofire-btn" class="hd-btn" style="padding:5px 9px;font-size:11px;" type="button">🎯 Auto-Tir: ON</button>
-              <button id="hd-reload-btn" class="hd-btn" style="padding:5px 9px;font-size:11px;" type="button">🔄 Recharger</button>
+            <button id="hd-ammo-badge" type="button" title="Changer d'arme">🔫 Libérateur · 32 / 32</button>
+            <div class="hd-hud-actions-row">
+              <button id="hd-pause-btn" class="hd-btn" type="button" title="Mettre en pause">⏸ Pause</button>
+              <button id="hd-reload-btn" class="hd-btn" type="button">🔄 Recharger</button>
             </div>
-            <div id="hd-hud-weapons" class="hd-hud-weapons"></div>
-            <div id="hd-ammo-badge" style="background:rgba(16,14,22,0.88);border:1.5px solid rgba(255,183,3,0.55);border-radius:10px;padding:4px 10px;font-size:12px;font-weight:800;">🔫 32 / 32</div>
-            <button id="hd-fire-btn" type="button">🔥 TIR</button>
           </div>
         </div>
 
@@ -730,6 +841,7 @@
             </div>
             <div class="hd-modal-body">
               <div id="hd-missions-list" class="hd-missions-grid"></div>
+              <div id="hd-mission-briefing" class="hd-mission-briefing"></div>
             </div>
             <div class="hd-footer-row">
               <button id="hd-regen-missions" class="hd-btn hd-btn-cyan" type="button">🎲 Nouvelles</button>
@@ -748,13 +860,14 @@
             <div class="hd-modal-body">
               <div class="hd-loadout-split">
                 <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
-                  <div id="hd-loadout-mission-summary" style="width:100%;box-sizing:border-box;font-size:13px;background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:10px;border:1px solid rgba(255,183,3,0.28);display:flex;justify-content:space-between;align-items:center;gap:8px;"></div>
+                  <button id="hd-loadout-mission-summary" class="hd-loadout-summary-btn" type="button" title="Afficher ou masquer le descriptif de la mission"></button>
+                  <div id="hd-loadout-mission-desc" class="hd-loadout-briefing"></div>
                   <div id="hd-drop-prompt">🎯 Zone de largage</div>
                   <canvas id="hd-preview-canvas" width="280" height="280"></canvas>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:12px;">
                   <div>
-                    <div style="font-weight:800;color:#ffb703;margin-bottom:6px;font-size:13px;">Armes (<span id="hd-weapon-count">3</span>/3)</div>
+                    <div style="font-weight:800;color:#ffb703;margin-bottom:6px;font-size:13px;">Armes (<span id="hd-weapon-count">2</span>/2)</div>
                     <div id="hd-weapons-grid" class="hd-grid-2"></div>
                   </div>
                   <div>
@@ -782,9 +895,6 @@
                 <div>
                   <canvas id="hd-minimap-canvas" width="320" height="320"></canvas>
                   <div class="hd-zoom-bar">
-                    <button id="hd-zoom-out" class="hd-btn" type="button" title="Dézoomer">➖</button>
-                    <button id="hd-zoom-reset" class="hd-btn" type="button" title="Réinitialiser le zoom">100%</button>
-                    <button id="hd-zoom-in" class="hd-btn" type="button" title="Zoomer">➕</button>
                     <button id="hd-zoom-alien" class="hd-btn hd-btn-cyan" type="button" title="Centrer sur l'alien">👽 Centrer</button>
                   </div>
                 </div>
@@ -852,21 +962,22 @@
         codePad: document.getElementById("hd-code-pad"),
         codeTitle: document.getElementById("hd-code-title"),
         codeSeq: document.getElementById("hd-code-seq"),
+        codeDigits: document.getElementById("hd-code-digits"),
         codeQuick: document.getElementById("hd-code-quick"),
         codeCancel: document.getElementById("hd-code-cancel"),
-        autofireBtn: document.getElementById("hd-autofire-btn"),
         reloadBtn: document.getElementById("hd-reload-btn"),
-        hudWeapons: document.getElementById("hd-hud-weapons"),
+        pauseBtn: document.getElementById("hd-pause-btn"),
         ammoBadge: document.getElementById("hd-ammo-badge"),
-        fireBtn: document.getElementById("hd-fire-btn"),
         teleModal: document.getElementById("hd-telescope-modal"),
         teleClose: document.getElementById("hd-tele-close"),
         missionsList: document.getElementById("hd-missions-list"),
+        missionBriefing: document.getElementById("hd-mission-briefing"),
         regenBtn: document.getElementById("hd-regen-missions"),
         validateBtn: document.getElementById("hd-validate-mission"),
         loadoutModal: document.getElementById("hd-loadout-modal"),
         loadoutBack: document.getElementById("hd-loadout-back"),
         loadoutSummary: document.getElementById("hd-loadout-mission-summary"),
+        loadoutDesc: document.getElementById("hd-loadout-mission-desc"),
         dropPrompt: document.getElementById("hd-drop-prompt"),
         previewCanvas: document.getElementById("hd-preview-canvas"),
         weaponsGrid: document.getElementById("hd-weapons-grid"),
@@ -876,9 +987,6 @@
         deployBtn: document.getElementById("hd-deploy-btn"),
         minimapModal: document.getElementById("hd-minimap-modal"),
         minimapCanvas: document.getElementById("hd-minimap-canvas"),
-        zoomOutBtn: document.getElementById("hd-zoom-out"),
-        zoomResetBtn: document.getElementById("hd-zoom-reset"),
-        zoomInBtn: document.getElementById("hd-zoom-in"),
         zoomAlienBtn: document.getElementById("hd-zoom-alien"),
         trainingBox: document.getElementById("hd-training-box"),
         trainingToggle: document.getElementById("hd-training-toggle"),
@@ -905,6 +1013,14 @@
       els.validateBtn.addEventListener("click", () => actions.validateSelectedMission());
       els.loadoutBack.addEventListener("click", () => actions.openTelescope());
       els.deployBtn.addEventListener("click", () => actions.deployMission());
+      if (els.loadoutSummary) {
+        els.loadoutSummary.addEventListener("click", () => {
+          if (!lastLoadoutState) return;
+          lastLoadoutState.loadoutDescOpen = !lastLoadoutState.loadoutDescOpen;
+          H.playSound("beep");
+          renderLoadout(lastLoadoutState);
+        });
+      }
 
       // Interactive drop-zone picker on preparation minimap
       if (els.previewCanvas) {
@@ -1001,9 +1117,6 @@
         });
       }
 
-      const updateZoomLabel = () => {
-        if (els.zoomResetBtn) els.zoomResetBtn.textContent = `${Math.round(minimapZoom * 100)}%`;
-      };
       const clampPan = () => {
         if (!lastMinimapState || !lastMinimapState.world || minimapZoom <= 1.01) {
           minimapPanX = 0;
@@ -1018,16 +1131,8 @@
       const setZoom = (nextZoom) => {
         minimapZoom = H.clamp(nextZoom, 1.0, 3.5);
         clampPan();
-        updateZoomLabel();
         if (lastMinimapState) drawRadarCanvas(els.minimapCanvas, lastMinimapState, lastMinimapEnv, (lastMinimapEnv && lastMinimapEnv.timeSec) || 0, true);
       };
-      if (els.zoomInBtn) els.zoomInBtn.addEventListener("click", () => setZoom(minimapZoom + 0.45));
-      if (els.zoomOutBtn) els.zoomOutBtn.addEventListener("click", () => setZoom(minimapZoom - 0.45));
-      if (els.zoomResetBtn) els.zoomResetBtn.addEventListener("click", () => {
-        minimapPanX = 0;
-        minimapPanY = 0;
-        setZoom(1.0);
-      });
       if (els.zoomAlienBtn) els.zoomAlienBtn.addEventListener("click", () => {
         const al = lastMinimapEnv && lastMinimapEnv.alien ? lastMinimapEnv.alien : { x: 0, y: 0 };
         minimapPanX = al.x;
@@ -1172,7 +1277,14 @@
       els.debriefHub.addEventListener("click", () => actions.quitMissionToHub());
       els.debriefRetry.addEventListener("click", () => actions.deployMission());
       els.reloadBtn.addEventListener("click", () => actions.reloadWeapon());
-      els.autofireBtn.addEventListener("click", () => actions.toggleAutoFire());
+      if (els.pauseBtn) {
+        els.pauseBtn.addEventListener("click", () => actions.openMinimap());
+      }
+      if (els.ammoBadge) {
+        els.ammoBadge.addEventListener("click", () => {
+          if (actions.cycleActiveWeapon) actions.cycleActiveWeapon();
+        });
+      }
       els.codeCancel.addEventListener("click", () => actions.cancelStratagemInput());
       els.codeQuick.addEventListener("click", () => actions.quickReadyStratagem());
       if (els.readyCancel) els.readyCancel.addEventListener("click", () => actions.cancelStratagemInput());
@@ -1184,11 +1296,11 @@
           actions.selectStratagemSlot(Number(btn.dataset.slot));
         });
       }
-      if (els.hudWeapons) {
-        els.hudWeapons.addEventListener("click", (e) => {
-          const btn = e.target && typeof e.target.closest === "function" ? e.target.closest(".hd-hud-weapon-chip") : null;
+      if (els.codeDigits) {
+        els.codeDigits.addEventListener("click", (e) => {
+          const btn = e.target && typeof e.target.closest === "function" ? e.target.closest(".hd-digit-key") : null;
           if (!btn) return;
-          if (actions.selectActiveWeapon) actions.selectActiveWeapon(Number(btn.dataset.weaponIdx));
+          if (actions.inputStratagemDigit) actions.inputStratagemDigit(btn.dataset.digit);
         });
       }
 
@@ -1197,33 +1309,9 @@
         el.addEventListener("mousedown", (e) => e.stopPropagation());
         el.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
       };
+      stopHudBubble(els.hudTop);
       stopHudBubble(els.hudStrats);
       stopHudBubble(els.hudRight);
-
-      for (const btn of root.querySelectorAll(".hd-dpad-key")) {
-        btn.addEventListener("click", () => actions.inputStratagemArrow(btn.dataset.dir));
-      }
-
-      const startFire = (e) => {
-        e.preventDefault();
-        manualFiring = true;
-        actions.setManualFire(true);
-      };
-      const stopFire = () => {
-        if (!manualFiring) return;
-        manualFiring = false;
-        actions.setManualFire(false);
-      };
-      els.fireBtn.addEventListener("mousedown", startFire);
-      window.addEventListener("mouseup", stopFire);
-      els.fireBtn.addEventListener("touchstart", startFire, { passive: false });
-      window.addEventListener("touchend", stopFire);
-      window.addEventListener("touchcancel", stopFire);
-      windowCleanupFns.push(() => {
-        window.removeEventListener("mouseup", stopFire);
-        window.removeEventListener("touchend", stopFire);
-        window.removeEventListener("touchcancel", stopFire);
-      });
     }
 
     function renderTelescope(state) {
@@ -1260,6 +1348,46 @@
           renderTelescope(state);
         });
         els.missionsList.appendChild(card);
+      }
+
+      if (els.missionBriefing) {
+        const selected = state.missionBatch.find((m) => m.id === state.selectedMissionId) || state.missionBatch[0];
+        if (!selected) {
+          els.missionBriefing.style.display = "none";
+          els.missionBriefing.innerHTML = "";
+        } else {
+          const stars = "★".repeat(selected.difficulty) + "☆".repeat(5 - selected.difficulty);
+          const terrainName = selected.terrainStyle ? selected.terrainStyle.name : "Secteur volcanique";
+          const objChips = (selected.objectives || []).map((o) => (
+            `<span class="hd-briefing-chip">${o.icon || "🎯"} ${o.label}</span>`
+          )).join("");
+          const threatChips = (selected.monsterIds || []).map((id) => {
+            const d = defs[id];
+            return `<span class="hd-briefing-chip" style="border-color:rgba(255,77,109,0.35);color:#ffd6de;">${d ? d.icon : "👾"} ${d ? d.name : id}</span>`;
+          }).join("");
+
+          els.missionBriefing.style.display = "flex";
+          els.missionBriefing.innerHTML = `
+            <div class="hd-briefing-head">
+              <strong style="color:#ffb703;font-size:15px;">${selected.icon} ${selected.typeName}</strong>
+              <span style="font-size:12.5px;color:#ffd166;font-weight:800;">${stars}</span>
+            </div>
+            <div class="hd-briefing-meta">
+              <span class="hd-badge">📋 Opération ${selected.codename}</span>
+              <span class="hd-badge">🛰️ Secteur ${selected.sectorCode}</span>
+              <span class="hd-badge">🌋 ${terrainName}</span>
+            </div>
+            <p class="hd-briefing-desc">${selected.description || "Mission d'intervention tactique dans le cratère."}</p>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;color:#38e0d1;">Objectifs</div>
+              <div class="hd-briefing-objs">${objChips}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;color:#ff8fa3;">Menaces détectées</div>
+              <div class="hd-briefing-objs">${threatChips}</div>
+            </div>
+          `;
+        }
       }
     }
 
@@ -1346,14 +1474,39 @@
       ctx.rect(pad - 2, pad - 2, mapPx + 4, mapPx + 4);
       ctx.clip();
 
-      // Square volcanic terrain background
+      const traceRadarPoly = (pts) => {
+        if (!Array.isArray(pts) || pts.length < 3) return false;
+        ctx.beginPath();
+        ctx.moveTo(toX(pts[0].x), toY(pts[0].y));
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(toX(pts[i].x), toY(pts[i].y));
+        }
+        ctx.closePath();
+        return true;
+      };
+
+      // Polygonal volcanic terrain background
       const leftX = toX(-hs);
       const topY = toY(-hs);
       const fullW = hs * 2 * scale;
-      ctx.fillStyle = "#2b1d1b";
-      ctx.fillRect(leftX, topY, fullW, fullW);
+      const arenaPoly = Array.isArray(state.world.arenaPoly) && state.world.arenaPoly.length >= 3
+        ? state.world.arenaPoly
+        : null;
 
-      // Subtle tactical grid
+      ctx.fillStyle = "#2b1d1b";
+      if (arenaPoly) {
+        traceRadarPoly(arenaPoly);
+        ctx.fill();
+      } else {
+        ctx.fillRect(leftX, topY, fullW, fullW);
+      }
+
+      // Subtle tactical grid clipped inside arena polygon
+      ctx.save();
+      if (arenaPoly) {
+        traceRadarPoly(arenaPoly);
+        ctx.clip();
+      }
       ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
       ctx.lineWidth = 1;
       for (let i = 1; i < 4; i++) {
@@ -1365,34 +1518,45 @@
         ctx.lineTo(leftX + fullW, topY + off);
         ctx.stroke();
       }
+      ctx.restore();
 
-      // TROUS (deep black/lava chasms)
+      // TROUS (deep black/lava polygonal chasms)
       if (Array.isArray(state.world.pits)) {
         for (const pit of state.world.pits) {
-          const rx = toX(pit.x);
-          const ry = toY(pit.y);
-          const rw = Math.max(3, pit.w * scale);
-          const rh = Math.max(3, pit.h * scale);
           ctx.fillStyle = "#060306";
-          ctx.fillRect(rx, ry, rw, rh);
           ctx.strokeStyle = "rgba(255, 90, 25, 0.85)";
           ctx.lineWidth = 1.2;
-          ctx.strokeRect(rx, ry, rw, rh);
+          if (traceRadarPoly(pit.pts)) {
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            const rx = toX(pit.x);
+            const ry = toY(pit.y);
+            const rw = Math.max(3, pit.w * scale);
+            const rh = Math.max(3, pit.h * scale);
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.strokeRect(rx, ry, rw, rh);
+          }
         }
       }
 
-      // BLOCS (solid raised rock formations)
+      // BLOCS (solid raised polygonal rock formations)
       if (Array.isArray(state.world.blocks)) {
         for (const blk of state.world.blocks) {
-          const rx = toX(blk.x);
-          const ry = toY(blk.y);
-          const rw = Math.max(3, blk.w * scale);
-          const rh = Math.max(3, blk.h * scale);
           ctx.fillStyle = "#625868";
-          ctx.fillRect(rx, ry, rw, rh);
           ctx.strokeStyle = "#9b8fa3";
           ctx.lineWidth = 1;
-          ctx.strokeRect(rx, ry, rw, rh);
+          if (traceRadarPoly(blk.pts)) {
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            const rx = toX(blk.x);
+            const ry = toY(blk.y);
+            const rw = Math.max(3, blk.w * scale);
+            const rh = Math.max(3, blk.h * scale);
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.strokeRect(rx, ry, rw, rh);
+          }
         }
       }
 
@@ -1404,10 +1568,16 @@
         ctx.fill();
       }
 
-      // Square sector frame
-      ctx.strokeStyle = "rgba(255, 183, 3, 0.78)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(leftX, topY, fullW, fullW);
+      // Polygonal sector frame
+      ctx.strokeStyle = "rgba(255, 183, 3, 0.82)";
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = "round";
+      if (arenaPoly) {
+        traceRadarPoly(arenaPoly);
+        ctx.stroke();
+      } else {
+        ctx.strokeRect(leftX, topY, fullW, fullW);
+      }
 
       // Drop zone marker (chosen dropZone or hover preview during preparation)
       const pulse = 0.5 + 0.5 * Math.sin((interactiveTimeSec || 0) * 5);
@@ -1539,13 +1709,19 @@
       // Objectives (numbered badges + icons + short labels)
       const shortTypeLabel = (type) => {
         switch (type) {
-          case "destroy_nests": return "Nid";
-          case "activate_terminal": return "Relais";
-          case "geological_drill": return "Forage";
-          case "kill_boss": return "Colossus";
-          case "black_box_pickup": return "Boîte";
-          case "black_box_deliver": return "Uplink";
-          case "sabotage_turret": return "Pylône";
+          case "rescue_dino": return "Dino";
+          case "protect_nest": return "Nid";
+          case "egg_pickup": return "Œuf";
+          case "egg_deliver": return "Arche";
+          case "seal_fissure": return "Faille";
+          case "destroy_geyser": return "Obélisque";
+          case "kill_boss": return "Colosse";
+          case "destroy_nests": return "Faille";
+          case "activate_terminal": return "Dino";
+          case "geological_drill": return "Nid";
+          case "black_box_pickup": return "Œuf";
+          case "black_box_deliver": return "Arche";
+          case "sabotage_turret": return "Obélisque";
           default: return "Obj";
         }
       };
@@ -1704,16 +1880,36 @@
       lastLoadoutState = state;
       if (!Array.isArray(state.selectedWeaponIds) || state.selectedWeaponIds.length === 0) {
         state.selectedWeaponIds = [state.selectedWeaponId || H.data.WEAPONS[0].id];
+      } else if (state.selectedWeaponIds.length > 2) {
+        state.selectedWeaponIds = state.selectedWeaponIds.slice(0, 2);
       }
       state.activeWeaponIdx = 0;
       state.selectedWeaponId = state.selectedWeaponIds[0];
 
       const m = state.mission;
       if (m) {
+        const descOpen = Boolean(state.loadoutDescOpen);
         els.loadoutSummary.innerHTML = `
-          <strong style="color:#ffb703;">${m.icon} ${m.typeName}</strong>
+          <strong style="color:#ffb703;display:flex;align-items:center;gap:5px;">
+            <span>${m.icon} ${m.typeName}</span>
+            <span style="font-size:11px;opacity:0.8;">${descOpen ? "▴" : "ℹ️"}</span>
+          </strong>
           <span style="color:#ffd166;white-space:nowrap;">${"★".repeat(m.difficulty)}</span>
         `;
+        if (els.loadoutDesc) {
+          els.loadoutDesc.classList.toggle("open", descOpen);
+          if (descOpen) {
+            const terrainName = m.terrainStyle ? m.terrainStyle.name : "Secteur volcanique";
+            const objList = (m.objectives || []).map((o) => `<div>• ${o.icon || "🎯"} ${o.label}</div>`).join("");
+            els.loadoutDesc.innerHTML = `
+              <div style="font-size:11.5px;color:#ffd166;font-weight:800;">Opération ${m.codename} · ${m.sectorCode} · 🌋 ${terrainName}</div>
+              <div>${m.description || "Mission d'intervention tactique dans le cratère."}</div>
+              <div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;color:#b7f7c6;font-size:12px;">${objList}</div>
+            `;
+          } else {
+            els.loadoutDesc.innerHTML = "";
+          }
+        }
       }
       updateDropPromptUI(state);
       drawRadarCanvas(els.previewCanvas, state, lastMinimapEnv, (lastMinimapEnv && lastMinimapEnv.timeSec) || 0, {
@@ -1721,7 +1917,7 @@
         hoverDrop: previewHover,
       });
 
-      // 6 Weapons (select up to 3)
+      // 6 Weapons (select up to 2)
       if (els.weaponCount) els.weaponCount.textContent = String(state.selectedWeaponIds.length);
       els.weaponsGrid.innerHTML = "";
       for (const w of H.data.WEAPONS) {
@@ -1740,7 +1936,7 @@
               state.selectedWeaponIds.splice(idx, 1);
             }
           } else {
-            if (state.selectedWeaponIds.length >= 3) state.selectedWeaponIds.shift();
+            if (state.selectedWeaponIds.length >= 2) state.selectedWeaponIds.shift();
             state.selectedWeaponIds.push(w.id);
           }
           state.activeWeaponIdx = 0;
@@ -1782,61 +1978,33 @@
 
     function renderMinimapWeapons(state) {
       if (!els.minimapWeapons) return;
-      const weaponIds = Array.isArray(state.selectedWeaponIds) && state.selectedWeaponIds.length > 0
-        ? state.selectedWeaponIds
-        : [state.selectedWeaponId || H.data.WEAPONS[0].id];
-      const activeIdx = Math.max(0, Math.min(weaponIds.length - 1, Number(state.activeWeaponIdx) || 0));
-      els.minimapWeapons.innerHTML = "";
-
-      if (state.mode !== "mission") {
-        for (const w of H.data.WEAPONS) {
-          const slotIdx = weaponIds.indexOf(w.id);
-          const isActive = state.selectedWeaponId === w.id;
-          const inKit = slotIdx >= 0;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "hd-weapon-switch-btn" + (isActive ? " active" : "");
-          btn.innerHTML = `
-            <span>${w.icon} ${w.shortName || w.name}</span>
-            <span style="font-size:12px;opacity:0.88;color:${isActive ? "#ffd166" : (inKit ? "#38e0d1" : "#94a3b8")};">${isActive ? "✓ Active" : (inKit ? `Slot ${slotIdx + 1}` : (w.isLaser ? "Laser" : `${w.magSize} mun.`))}</span>
-          `;
-          btn.addEventListener("click", () => {
-            if (actions.selectHubWeaponById) actions.selectHubWeaponById(w.id);
-          });
-          els.minimapWeapons.appendChild(btn);
-        }
+      if (state.mode === "mission") {
+        els.minimapWeapons.style.display = "none";
+        els.minimapWeapons.innerHTML = "";
         return;
       }
+      els.minimapWeapons.style.display = "";
+      const weaponIds = Array.isArray(state.selectedWeaponIds) && state.selectedWeaponIds.length > 0
+        ? state.selectedWeaponIds.slice(0, 2)
+        : [state.selectedWeaponId || H.data.WEAPONS[0].id];
+      els.minimapWeapons.innerHTML = "";
 
-      weaponIds.forEach((wid, idx) => {
-        const w = H.combat.getWeaponById(wid);
-        const isActive = idx === activeIdx;
-        let sub = "";
-        if (state.combat) {
-          const ws = Array.isArray(state.combat.weaponStates) ? state.combat.weaponStates[idx] : null;
-          const curAmmo = isActive ? state.combat.ammo : (ws ? ws.ammo : w.magSize);
-          const curHeat = isActive ? state.combat.heat : (ws ? ws.heat : 0);
-          const overheated = isActive ? state.combat.overheated : Boolean(ws && ws.overheated);
-          if (w.isLaser) {
-            sub = overheated ? "🔥 SURCHAUFFE" : `${Math.round(curHeat)}%`;
-          } else {
-            sub = `${curAmmo}/${w.magSize}`;
-          }
-        } else {
-          sub = w.isLaser ? "Laser" : `${w.magSize}`;
-        }
+      for (const w of H.data.WEAPONS) {
+        const slotIdx = weaponIds.indexOf(w.id);
+        const isActive = state.selectedWeaponId === w.id;
+        const inKit = slotIdx >= 0;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "hd-weapon-switch-btn" + (isActive ? " active" : "");
         btn.innerHTML = `
           <span>${w.icon} ${w.shortName || w.name}</span>
-          <span style="font-size:12px;opacity:0.86;color:${isActive ? "#ffd166" : "#94a3b8"};">${isActive ? "✓ " : ""}${sub}</span>
+          <span style="font-size:12px;opacity:0.88;color:${isActive ? "#ffd166" : (inKit ? "#38e0d1" : "#94a3b8")};">${isActive ? "✓ Active" : (inKit ? `Slot ${slotIdx + 1}` : (w.isLaser ? "Laser" : `${w.magSize} mun.`))}</span>
         `;
         btn.addEventListener("click", () => {
-          if (actions.selectActiveWeapon) actions.selectActiveWeapon(idx);
+          if (actions.selectHubWeaponById) actions.selectHubWeaponById(w.id);
         });
         els.minimapWeapons.appendChild(btn);
-      });
+      }
     }
 
     function renderMinimapStrats(state) {
@@ -1871,7 +2039,6 @@
       lastMinimapEnv = env;
       renderMinimapWeapons(state);
       renderMinimapStrats(state);
-      if (els.zoomResetBtn) els.zoomResetBtn.textContent = `${Math.round(minimapZoom * 100)}%`;
 
       if (els.trainingBox) {
         els.trainingBox.style.display = state.mode === "mission" ? "none" : "flex";
@@ -2027,50 +2194,19 @@
 
       const allDone = Boolean(state.world && state.world.objectives.every((o) => o.completed));
 
-      // Quick weapon chips on combat HUD (mission & training)
-      if (els.hudWeapons) {
-        const weaponIds = Array.isArray(state.selectedWeaponIds) && state.selectedWeaponIds.length > 0
-          ? state.selectedWeaponIds
-          : [state.selectedWeaponId || H.data.WEAPONS[0].id];
-        const activeIdx = Math.max(0, Math.min(weaponIds.length - 1, Number(state.activeWeaponIdx) || 0));
-        const desiredWeaponKeys = new Set(weaponIds.map((_, idx) => String(idx)));
-        for (const [k, btn] of hudWeaponButtons.entries()) {
-          if (!desiredWeaponKeys.has(k)) {
-            if (btn.parentNode) btn.parentNode.removeChild(btn);
-            hudWeaponButtons.delete(k);
-          }
-        }
-        weaponIds.forEach((wid, idx) => {
-          const wp = H.combat.getWeaponById(wid);
-          const k = String(idx);
-          let btn = hudWeaponButtons.get(k);
-          if (!btn) {
-            btn = document.createElement("button");
-            btn.type = "button";
-            btn.dataset.weaponIdx = k;
-            hudWeaponButtons.set(k, btn);
-          }
-          const cls = "hd-hud-weapon-chip" + (idx === activeIdx ? " active" : "");
-          const label = `${wp.icon} ${wp.shortName || wp.name}`;
-          if (btn.className !== cls) btn.className = cls;
-          if (btn.textContent !== label) btn.textContent = label;
-          const cur = els.hudWeapons.children[idx];
-          if (cur !== btn) els.hudWeapons.insertBefore(btn, cur || null);
-        });
-      }
-
-      // Weapon ammo / heat
+      // Weapon ammo / heat (clickable button to switch weapon)
+      const wLabel = w.shortName || w.name;
+      const canSwitch = Array.isArray(state.selectedWeaponIds) && state.selectedWeaponIds.length > 1;
+      const switchHint = canSwitch ? " ⇄" : "";
       if (w.isLaser) {
         els.ammoBadge.textContent = c.overheated
-          ? `🔥 SURCHAUFFE (${Math.round(c.heat)}%)`
-          : `🔦 Chaleur : ${Math.round(c.heat)}%`;
+          ? `🔥 ${wLabel} · SURCHAUFFE (${Math.round(c.heat)}%)${switchHint}`
+          : `${w.icon} ${wLabel} · ${Math.round(c.heat)}%${switchHint}`;
       } else if (c.reloading) {
-        els.ammoBadge.textContent = `🔄 Rechargement…`;
+        els.ammoBadge.textContent = `🔄 ${wLabel} · Rechargement…${switchHint}`;
       } else {
-        els.ammoBadge.textContent = `${w.icon} ${c.ammo} / ${w.magSize}`;
+        els.ammoBadge.textContent = `${w.icon} ${wLabel} · ${c.ammo} / ${w.magSize}${switchHint}`;
       }
-      els.autofireBtn.textContent = c.autoFire ? "🎯 Auto-Tir: ON" : "🎯 Auto-Tir: OFF";
-      els.autofireBtn.classList.toggle("hd-btn-cyan", c.autoFire);
 
       // Stratagem slots + Extraction slot (persistent DOM elements so clicks never drop during ticks)
       const nearPad = !isTraining && Boolean(state.world) && allDone &&
@@ -2155,27 +2291,49 @@
         }
       }
 
-      // Stratagem directional code pad
+      // Stratagem menu: simple "Lancer" for normal stratagems, randomized digit keypad for Extraction Shuttle
       const showPad = state.armedStratagemIdx >= 0;
       els.codePad.classList.toggle("open", showPad);
       if (showPad) {
-        const strat = state.armedStratagemIdx === 99
+        const isExtraction = state.armedStratagemIdx === 99;
+        const strat = isExtraction
           ? H.data.EXTRACTION_STRATAGEM
           : H.combat.getStratagemById(state.selectedStratagemIds[state.armedStratagemIdx]);
         if (strat) {
           const titleText = `${strat.icon} ${strat.name}`;
           if (els.codeTitle.textContent !== titleText) els.codeTitle.textContent = titleText;
-          const sig = `${state.armedStratagemIdx}:${state.stratagemBuffer.length}`;
-          if (sig !== lastCodeSig) {
-            lastCodeSig = sig;
-            els.codeSeq.innerHTML = strat.code.map((dir, idx) => {
-              const done = idx < state.stratagemBuffer.length ? "done" : "";
-              return `<span class="hd-arrow-chip ${done}">${ARROW_GLYPH[dir]}</span>`;
-            }).join("");
+          if (isExtraction) {
+            els.codeSeq.style.display = "flex";
+            if (els.codeDigits) els.codeDigits.style.display = "grid";
+            els.codeQuick.style.display = "none";
+            const code = Array.isArray(state.extractionCode) ? state.extractionCode : [];
+            const keypad = Array.isArray(state.extractionKeypad) ? state.extractionKeypad : [];
+            const sig = `99:${code.join("")}:${state.stratagemBuffer.length}`;
+            if (sig !== lastCodeSig) {
+              lastCodeSig = sig;
+              els.codeSeq.innerHTML = code.map((digit, idx) => {
+                const done = idx < state.stratagemBuffer.length ? "done" : "";
+                return `<span class="hd-arrow-chip ${done}">${digit}</span>`;
+              }).join("");
+            }
+            const kSig = keypad.join(",");
+            if (els.codeDigits && kSig !== lastKeypadSig) {
+              lastKeypadSig = kSig;
+              els.codeDigits.innerHTML = keypad.map((digit) =>
+                `<button class="hd-btn hd-digit-key" data-digit="${digit}" type="button">${digit}</button>`
+              ).join("");
+            }
+          } else {
+            els.codeSeq.style.display = "none";
+            if (els.codeDigits) els.codeDigits.style.display = "none";
+            els.codeQuick.style.display = "";
+            lastCodeSig = "";
+            lastKeypadSig = "";
           }
         }
       } else {
         lastCodeSig = "";
+        lastKeypadSig = "";
       }
     }
 
@@ -2189,8 +2347,8 @@
         : "";
       els.debriefBody.innerHTML = `
         <div><strong>${state.mission ? state.mission.codename : ""}</strong></div>
-        <div>Monstres éliminés : <strong>${state.stats.kills}</strong> • Morts : <strong>${state.stats.deaths}</strong></div>
-        <div>Objectifs accomplis : <strong>${state.stats.objectivesDone} / ${state.world ? state.world.objectives.length : 0}</strong></div>
+        <div>Entités de feu/roche éliminées : <strong>${state.stats.kills}</strong> • Pertes : <strong>${state.stats.deaths}</strong></div>
+        <div>Sauvetages & objectifs : <strong>${state.stats.objectivesDone} / ${state.world ? state.world.objectives.length : 0}</strong></div>
         ${rw}
       `;
     }
@@ -2206,11 +2364,10 @@
       }
       previewHover = null;
       lastLoadoutState = null;
-      manualFiring = false;
       minimapDrag = null;
       stratSlotButtons.clear();
-      hudWeaponButtons.clear();
       lastCodeSig = "";
+      lastKeypadSig = "";
       if (typeof document !== "undefined" && document.body) {
         document.body.classList.remove("hd-hud-active");
       }

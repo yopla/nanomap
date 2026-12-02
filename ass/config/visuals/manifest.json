@@ -8,7 +8,8 @@
 			"file": "packs/core.json",
 			"visualIds": [
 				"alien_explorateur",
-				"vaisseau_base"
+				"vaisseau_base",
+				"tete_alien_parametres"
 			],
 			"symbolIds": [
 				"eye_blink",
@@ -159,6 +160,23 @@
 				"sextant_croise_anime",
 				"anomalie_faille_anime",
 				"relais_p2p_anime"
+			]
+		},
+		{
+			"id": "atterrissage",
+			"name": "☄️ Atterrissage (Interlude)",
+			"preload": false,
+			"file": "packs/atterrissage.json",
+			"visualIds": [
+				"atterrissage_vaisseau_lander",
+				"atterrissage_roche_asteroide",
+				"atterrissage_balise_pad",
+				"atterrissage_flamme_plasma"
+			],
+			"symbolIds": [
+				"atterrissage_propulseur_anime",
+				"atterrissage_balise_anime",
+				"atterrissage_asteroide_derive"
 			]
 		}
 	]

@@ -43,13 +43,9 @@
   <div class="top-hud">
     <div class="hud-group">
       <div class="hud-pill" id="turnPill">👑 Tour 1</div>
-      <div class="hud-pill" id="bestPill">🏆 Record 0</div>
-      <div class="hud-pill" id="deckPill">🃏 20 cartes</div>
     </div>
     <div class="hud-group">
-      <button class="hud-btn" id="btnAudio" title="Audio">🔊</button>
       <button class="hud-btn edit" id="btnOpenEditor" title="Éditer questions, influences et liens">✏️ Éditer</button>
-      <button class="hud-btn" id="btnRestart" title="Nouveau règne">↻</button>
       <button class="hud-btn exit" id="btnExit" title="Retour au biome">✕</button>
     </div>
   </div>
@@ -79,10 +75,7 @@
 
   <div class="choices-row" id="choicesRow"></div>
 
-  <div class="bottom-actions">
-    <button type="button" class="council-btn" id="btnCouncil">🏛️ Conseil (5)</button>
-    <span class="council-hint" id="councilHintChip">[C]</span>
-  </div>
+  <div class="bottom-actions advisor-dock" id="advisorDock"></div>
 
   <!-- Tiroir Conseil -->
   <div class="overlay" id="councilOverlay">
@@ -125,7 +118,6 @@
       <div class="go-subtitle" id="goSubtitle">Résumé de votre règne</div>
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-val" id="goTurns">0</div><div class="stat-lbl">Tours</div></div>
-        <div class="stat-box"><div class="stat-val" id="goBest">0</div><div class="stat-lbl">Record</div></div>
         <div class="stat-box"><div class="stat-val" id="goUnlockedCount">0</div><div class="stat-lbl">Débloquées</div></div>
         <div class="stat-box"><div class="stat-val" id="goBlockedCount">0</div><div class="stat-lbl">Bloquées</div></div>
       </div>

@@ -1,4 +1,4 @@
-// Données canoniques du biome Cratère Helldive :
+// Données canoniques du biome Cratère :
 // - 6 armes jouables
 // - 6 stratagèmes + 1 stratagème d'extraction (Navette)
 // - 6 archétypes de missions + sélection des 8 types de monstres selon le type de mission
@@ -155,7 +155,7 @@
       radius: 165,
       damage: 260,
       color: "#ff4d6d",
-      description: "Obus orbital de précision détruisant nids, tourelles et Colossus.",
+      description: "Obus orbital de précision détruisant failles magmatiques, obélisques et Colosses.",
     },
     {
       id: "eagle_cluster",
@@ -222,76 +222,76 @@
 
   const EXTRACTION_STRATAGEM = {
     id: "extraction_shuttle",
-    name: "Navette d'Extraction",
+    name: "Navette Arche",
     icon: "🛸",
     code: ["down", "up", "right", "down", "up"],
     callInTime: 25,
     color: "#38e0d1",
-    description: "Appelle la navette Pélican sur la zone d'extraction (25s).",
+    description: "Appelle la navette d'évacuation Arche sur la zone d'extraction (25s).",
   };
 
-  // 6 types de missions avec sélection explicite parmi les 8 types de monstres
+  // 6 types de missions adaptés à la fin des dinosaures (sauvetage de dinos, nids, œufs, failles magmatiques)
   const MISSION_TYPES = [
     {
-      id: "nids",
-      name: "Destruction de Nids",
-      icon: "🕳️",
-      objectiveType: "destroy_nests",
-      monsterIds: ["hd_scarabee", "hd_eclaireur", "hd_cracheur", "hd_chargeur"],
-      eliteMonsterId: "hd_titan",
-      description: "Pulvérisez les cratères-nids volcaniques avant que l'essaim ne submerge le secteur.",
-    },
-    {
-      id: "relais",
-      name: "Activation de Relais Orbitaux",
-      icon: "📡",
-      objectiveType: "activate_terminal",
+      id: "sauvetage_dinos",
+      name: "Sauvetage de Dinosaures",
+      icon: "🦕",
+      objectiveType: "rescue_dino",
       monsterIds: ["hd_sentinelle", "hd_eclaireur", "hd_traqueur", "hd_mortier"],
       eliteMonsterId: "hd_titan",
-      description: "Synchronisez les terminaux de liaison sous le feu des drones et mortiers.",
+      description: "Téléportez les dinosaures piégés par les coulées de lave avant la pluie de cendres.",
     },
     {
-      id: "forage",
-      name: "Forage Géologique",
-      icon: "⛏️",
-      objectiveType: "geological_drill",
+      id: "sauvetage_nids",
+      name: "Protection de Nids d'Œufs",
+      icon: "🥚",
+      objectiveType: "protect_nest",
       monsterIds: ["hd_scarabee", "hd_chargeur", "hd_mortier", "hd_cracheur"],
       eliteMonsterId: "hd_titan",
-      description: "Déployez la foreuse sismique sur les poches de magma et tenez la position.",
+      description: "Déployez un bouclier thermique sur le nid de dinosaures et repoussez les entités de feu.",
     },
     {
-      id: "purge",
-      name: "Chasse au Colossus",
-      icon: "💀",
+      id: "sauvetage_oeuf",
+      name: "Évacuation d'Œuf Royal",
+      icon: "🦖",
+      objectiveType: "egg_evac",
+      monsterIds: ["hd_traqueur", "hd_sentinelle", "hd_eclaireur", "hd_scarabee"],
+      eliteMonsterId: "hd_chargeur",
+      description: "Récupérez l'œuf de T-Rex intact dans la zone d'impact et portez-le à la capsule Arche.",
+    },
+    {
+      id: "failles_magma",
+      name: "Colmatage de Failles Magmatiques",
+      icon: "🌋",
+      objectiveType: "seal_fissure",
+      monsterIds: ["hd_scarabee", "hd_eclaireur", "hd_cracheur", "hd_chargeur"],
+      eliteMonsterId: "hd_titan",
+      description: "Pulvérisez les failles volcaniques qui déversent des entités de feu sur la vallée des dinos.",
+    },
+    {
+      id: "chasse_colosse",
+      name: "Chasse au Colosse Pyroclastique",
+      icon: "☄️",
       objectiveType: "kill_boss",
       monsterIds: ["hd_titan", "hd_chargeur", "hd_traqueur", "hd_cracheur"],
       eliteMonsterId: "hd_titan",
-      description: "Traquez et abattez le(s) Colossus de Caldeira identifiés par le télescope.",
+      description: "Abattez le Colosse de Feu et de Roche qui menace les derniers troupeaux de la caldeira.",
     },
     {
-      id: "boite_noire",
-      name: "Récupération Boîte Noire",
-      icon: "💾",
-      objectiveType: "black_box",
-      monsterIds: ["hd_traqueur", "hd_sentinelle", "hd_eclaireur", "hd_scarabee"],
-      eliteMonsterId: "hd_chargeur",
-      description: "Récupérez la boîte noire d'une sonde écrasée et transférez-la à la station uplink.",
-    },
-    {
-      id: "sabotage",
-      name: "Sabotage d'Artillerie",
-      icon: "💣",
-      objectiveType: "sabotage_turret",
+      id: "geysers_meteoriques",
+      name: "Destruction d'Obélisques Météoriques",
+      icon: "🪨",
+      objectiveType: "destroy_geyser",
       monsterIds: ["hd_sentinelle", "hd_mortier", "hd_chargeur", "hd_titan"],
       eliteMonsterId: "hd_titan",
-      description: "Détruisez les pylônes d'artillerie automatisés protégeant la caldeira.",
+      description: "Détruisez les éclats météoriques incandescents qui bombardent les refuges de dinosaures.",
     },
   ];
 
   const TERRAIN_STYLES = [
     {
       id: "basalte",
-      name: "Basalte Fissuré",
+      name: "Vallée du Crétacé Brûlée",
       groundA: [40, 26, 24],
       groundB: [62, 34, 24],
       groundC: [26, 20, 28],
@@ -299,7 +299,7 @@
     },
     {
       id: "cendre",
-      name: "Plaine de Cendre",
+      name: "Plaine de Cendre Fossile",
       groundA: [44, 41, 46],
       groundB: [66, 52, 46],
       groundC: [29, 27, 34],
@@ -307,7 +307,7 @@
     },
     {
       id: "soufre",
-      name: "Bassin Sulfureux",
+      name: "Bassin Sulfureux Jurassique",
       groundA: [44, 42, 24],
       groundB: [68, 56, 28],
       groundC: [26, 30, 24],
@@ -315,7 +315,7 @@
     },
     {
       id: "obsidienne",
-      name: "Cratère d'Obsidienne",
+      name: "Cratère de Chicxulub",
       groundA: [24, 20, 32],
       groundB: [48, 24, 34],
       groundC: [18, 16, 26],
@@ -324,46 +324,55 @@
   ];
 
   const CODENAME_PREFIX = [
-    "Opération", "Protocole", "Assaut", "Directive", "Secteur", "Frappe", "Aube", "Vortex",
+    "Arche", "Sauvetage", "Dernier", "Refuge", "Aube", "Opération", "Protocole", "Exode",
   ];
   const CODENAME_NOUN = [
-    "Magma", "Cendre Rouge", "Enclume", "Pélican", "Pyroclaste", "Obsidienne", "Foudre", "Caldeira", "Basalte", "Liberté",
+    "Crétacé", "Tricéra", "Bronto", "Chicxulub", "Ambre", "Pyroclaste", "Cendre Rouge", "Caldeira", "Fossile", "Nid d'Or",
+  ];
+
+  const RESCUE_DINO_ROSTER = [
+    { species: "triceratops", name: "Tricératops", icon: "🦕" },
+    { species: "bronto", name: "Brontosaure", icon: "🦕" },
+    { species: "stego", name: "Stégosaure", icon: "🦖" },
+    { species: "rex_baby", name: "Bébé T-Rex", icon: "🦖" },
   ];
 
   function buildObjectivesForMission(missionType, difficulty, rng) {
     const objs = [];
-    if (missionType.objectiveType === "destroy_nests") {
+    if (missionType.objectiveType === "seal_fissure") {
       const count = difficulty >= 3 ? 3 : 2;
       for (let i = 0; i < count; i++) {
         objs.push({
-          id: `obj_nest_${i}`,
-          type: "destroy_nests",
-          label: `Détruire le Nid Magmatique #${i + 1}`,
-          icon: "🕳️",
+          id: `obj_fissure_${i}`,
+          type: "seal_fissure",
+          label: `Colmater Faille de Magma #${i + 1}`,
+          icon: "🌋",
           hp: 160 + difficulty * 25,
           maxHp: 160 + difficulty * 25,
           completed: false,
         });
       }
-    } else if (missionType.objectiveType === "activate_terminal") {
+    } else if (missionType.objectiveType === "rescue_dino") {
       const count = difficulty >= 4 ? 3 : 2;
       for (let i = 0; i < count; i++) {
+        const sp = RESCUE_DINO_ROSTER[Math.floor(rng() * RESCUE_DINO_ROSTER.length)];
         objs.push({
-          id: `obj_term_${i}`,
-          type: "activate_terminal",
-          label: `Activer le Relais Orbital #${i + 1}`,
-          icon: "📡",
+          id: `obj_dino_${i}`,
+          type: "rescue_dino",
+          species: sp.species,
+          label: `Sauver ${sp.name} #${i + 1}`,
+          icon: sp.icon,
           progress: 0,
           duration: 5.0,
           completed: false,
         });
       }
-    } else if (missionType.objectiveType === "geological_drill") {
+    } else if (missionType.objectiveType === "protect_nest") {
       objs.push({
-        id: "obj_drill_0",
-        type: "geological_drill",
-        label: "Forage Sismique (défendre 13s)",
-        icon: "⛏️",
+        id: "obj_nest_0",
+        type: "protect_nest",
+        label: "Protéger le Nid d'Œufs (13s)",
+        icon: "🥚",
         started: false,
         progress: 0,
         duration: 13.0,
@@ -371,10 +380,10 @@
       });
       if (difficulty >= 3) {
         objs.push({
-          id: "obj_drill_nest",
-          type: "destroy_nests",
-          label: "Purger le Nid Voisin",
-          icon: "🕳️",
+          id: "obj_nest_fissure",
+          type: "seal_fissure",
+          label: "Colmater la Faille Voisine",
+          icon: "🌋",
           hp: 150 + difficulty * 20,
           maxHp: 150 + difficulty * 20,
           completed: false,
@@ -386,35 +395,35 @@
         objs.push({
           id: `obj_boss_${i}`,
           type: "kill_boss",
-          label: `Éliminer Colossus de Caldeira #${i + 1}`,
-          icon: "💀",
+          label: `Abattre Colosse Pyroclastique #${i + 1}`,
+          icon: "👹",
           completed: false,
         });
       }
-    } else if (missionType.objectiveType === "black_box") {
+    } else if (missionType.objectiveType === "egg_evac") {
       objs.push({
-        id: "obj_bbox_pickup",
-        type: "black_box_pickup",
-        label: "Récupérer la Boîte Noire",
-        icon: "💾",
+        id: "obj_egg_pickup",
+        type: "egg_pickup",
+        label: "Récupérer l'Œuf de T-Rex",
+        icon: "🥚",
         pickedUp: false,
         completed: false,
       });
       objs.push({
-        id: "obj_bbox_deliver",
-        type: "black_box_deliver",
-        label: "Transmettre à la Station Uplink",
-        icon: "📶",
+        id: "obj_egg_deliver",
+        type: "egg_deliver",
+        label: "Déposer à la Capsule Arche",
+        icon: "🛸",
         completed: false,
       });
-    } else if (missionType.objectiveType === "sabotage_turret") {
+    } else if (missionType.objectiveType === "destroy_geyser") {
       const count = difficulty >= 4 ? 3 : 2;
       for (let i = 0; i < count; i++) {
         objs.push({
-          id: `obj_pylon_${i}`,
-          type: "sabotage_turret",
-          label: `Saboter Pylône d'Artillerie #${i + 1}`,
-          icon: "💣",
+          id: `obj_geyser_${i}`,
+          type: "destroy_geyser",
+          label: `Détruire Obélisque Météorique #${i + 1}`,
+          icon: "🪨",
           hp: 200 + difficulty * 25,
           maxHp: 200 + difficulty * 25,
           fireCd: 2.2 + rng() * 1.5,
@@ -423,24 +432,26 @@
       }
     }
 
-    // Secondary bonus objective on difficulty >= 3 (except drill which already adds one)
-    if (difficulty >= 3 && missionType.objectiveType !== "geological_drill" && rng() < 0.72) {
-      if (missionType.objectiveType !== "activate_terminal") {
+    // Secondary bonus objective on difficulty >= 3 (except protect_nest which already adds one)
+    if (difficulty >= 3 && missionType.objectiveType !== "protect_nest" && rng() < 0.72) {
+      if (missionType.objectiveType !== "rescue_dino") {
+        const sp = RESCUE_DINO_ROSTER[Math.floor(rng() * RESCUE_DINO_ROSTER.length)];
         objs.push({
-          id: "obj_sec_term",
-          type: "activate_terminal",
-          label: "Secondaire : Balise Météo",
-          icon: "📡",
+          id: "obj_sec_dino",
+          type: "rescue_dino",
+          species: sp.species,
+          label: `Secondaire : Sauver ${sp.name}`,
+          icon: sp.icon,
           progress: 0,
           duration: 4.5,
           completed: false,
         });
       } else {
         objs.push({
-          id: "obj_sec_nest",
-          type: "destroy_nests",
-          label: "Secondaire : Détruire un Nid",
-          icon: "🕳️",
+          id: "obj_sec_fissure",
+          type: "seal_fissure",
+          label: "Secondaire : Colmater une Faille",
+          icon: "🌋",
           hp: 150,
           maxHp: 150,
           completed: false,

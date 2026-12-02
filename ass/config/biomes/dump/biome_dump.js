@@ -1,4 +1,4 @@
-// Orchestrateur principal du biome La Décharge ("dump") — config/biomes/dump/biome_dump.html
+// Orchestrateur principal du biome Bric-Broc ("dump") — config/biomes/dump/biome_dump.html
 // - Distribue 40 types de zones interactives ("mouse toys") sur la map + décors tactiles
 // - Partie basse de l'écran : joystick flottant dédié au déplacement de l'alien
 // - Partie haute de l'écran : interaction directe (clic, toucher, glisser, survol) avec les jouets et le décor
@@ -8,6 +8,7 @@
   const U = D.utils;
 
   const chunkStates = new Map();
+  const superChunkPlans = new Map();
   const discoveredTypes = new Set();
   const playedItems = new Set();
   const sparks = [];
@@ -167,8 +168,7 @@
 
     for (const st of chunkStates.values()) {
       for (const z of st.zones) {
-        const d = Math.hypot(w.x - z.x, w.y - z.y);
-        if (d <= z.radius + 10) {
+        if (U.isPointInToyPad(z, w.x, w.y, 10)) {
           z.hoverAlpha = 1;
           const mod = D.toys[z.typeId];
           if (mod && typeof mod.onMove === "function") {
@@ -207,6 +207,7 @@
 
   function reset() {
     chunkStates.clear();
+    superChunkPlans.clear();
     sparks.length = 0;
     ripples.length = 0;
     activePointers.clear();
@@ -251,26 +252,180 @@
     return { x: fallbackX, y: fallbackY };
   }
 
-  function createToyZone(typeId, x, y, seed) {
+  function createToyZone(typeId, x, y, seed, cfg, radiusScale) {
     const meta = D.TOY_BY_ID[typeId] || D.TOY_CATALOG[0];
     const mod = D.toys[meta.id];
     const rng = U.mulberry32(seed);
+    const baseRadius = meta.radius || 130;
+    const scale = typeof radiusScale === "number" ? U.clamp(radiusScale, 0.72, 1.35) : 1.0;
     const zone = {
       id: `${meta.id}_${seed}`,
       typeId: meta.id,
       meta,
       x,
       y,
-      radius: meta.radius || 130,
+      radius: Math.round(baseRadius * scale),
       seed,
       isInteracting: false,
       isVisible: true,
       isNearAlien: false,
       hoverAlpha: 0,
       state: null,
+      shape: null,
+      edgeUnderDecals: null,
+      edgeOverDecals: null,
     };
+    const shapeRng = U.mulberry32((seed ^ 0x51f15e1d) >>> 0);
+    U.buildToyShape(zone, cfg, shapeRng);
     zone.state = mod && typeof mod.create === "function" ? mod.create(zone, rng) : {};
     return zone;
+  }
+
+  // Planification déterministe par super-chunk 2x2 (1024x1024) :
+  // - Brise l'effet damier des chunks 512x512
+  // - Crée des amas (clusters) et des clairières via fbm2D
+  // - Empêche tout chevauchement entre zones, y compris à travers les bordures de chunks internes
+  function getSuperChunkPlan(sx, sy, CHUNK_SIZE, worldSeed, cfg) {
+    const planKey = `${worldSeed}:${sx},${sy}:${cfg.dumpSpawnDensity.toFixed(2)}:${cfg.dumpSpatialIrregularity.toFixed(2)}:${cfg.dumpSizeVariation.toFixed(2)}:${cfg.dumpMinSeparation}`;
+    if (superChunkPlans.has(planKey)) {
+      return superChunkPlans.get(planKey);
+    }
+
+    const span = CHUNK_SIZE * 2;
+    const sox = sx * span;
+    const soy = sy * span;
+    const rng = U.chunkRng(worldSeed, sx, sy, 211);
+    const items = [];
+    const minSep = cfg.dumpMinSeparation;
+    const sizeVar = cfg.dumpSizeVariation;
+    const irr = cfg.dumpSpatialIrregularity;
+    const density = cfg.dumpSpawnDensity;
+
+    function approxBoundR(baseR, scale) {
+      return baseR * scale * 1.18;
+    }
+
+    function canPlace(px, py, boundR) {
+      // Garde le vaisseau (0,0) dégagé
+      if (Math.hypot(px, py) < 185 + boundR) return false;
+      // Marge externe du super-chunk pour éviter tout chevauchement avec les super-chunks voisins
+      const outerPad = Math.min(span * 0.24, boundR + minSep * 0.5);
+      if (px < sox + outerPad || px > sox + span - outerPad) return false;
+      if (py < soy + outerPad || py > soy + span - outerPad) return false;
+      for (let i = 0; i < items.length; i++) {
+        const o = items[i];
+        if (Math.hypot(px - o.x, py - o.y) < boundR + o.boundR + minSep) return false;
+      }
+      return true;
+    }
+
+    // 1. Jouets garantis autour du spawn (placés dans leur chunk respectif, mais avec décalage organique)
+    for (let dy = 0; dy < 2; dy++) {
+      for (let dx = 0; dx < 2; dx++) {
+        const gcx = sx * 2 + dx;
+        const gcy = sy * 2 + dy;
+        const gKey = `${gcx},${gcy}`;
+        const gType = GUARANTEED_MAP.get(gKey);
+        if (!gType) continue;
+        const meta = D.TOY_BY_ID[gType] || D.TOY_CATALOG[0];
+        const scale = 1 + (rng() - 0.5) * 2 * sizeVar;
+        const boundR = approxBoundR(meta.radius || 130, scale);
+        const cx0 = gcx * CHUNK_SIZE;
+        const cy0 = gcy * CHUNK_SIZE;
+        let placed = null;
+        for (let attempt = 0; attempt < 28; attempt++) {
+          const px = cx0 + 48 + rng() * (CHUNK_SIZE - 96);
+          const py = cy0 + 48 + rng() * (CHUNK_SIZE - 96);
+          if (canPlace(px, py, boundR)) {
+            placed = { x: px, y: py };
+            break;
+          }
+        }
+        if (!placed) {
+          const fb = pickToyPositionInChunk(gcx, gcy, CHUNK_SIZE, meta.radius || 130, rng);
+          if (canPlace(fb.x, fb.y, boundR)) placed = fb;
+        }
+        if (placed) {
+          items.push({
+            typeId: meta.id,
+            x: placed.x,
+            y: placed.y,
+            scale,
+            boundR,
+            seed: U.chunkSeed(worldSeed, gcx, gcy, 73 + items.length * 19),
+          });
+        }
+      }
+    }
+
+    // 2. Distribution organique du reste du super-chunk (amas + clairières)
+    const clusterNoise = U.fbm2D(sx * 0.55 + 11.3, sy * 0.55 - 7.1, worldSeed + 313, 3);
+    // Modulation forte selon dumpSpatialIrregularity :
+    // - irr = 0 : ~3.5 jouets par super-chunk (~0.88 par chunk, régulier)
+    // - irr = 1 : alterne entre clairières (0-1) et ateliers denses (5-6)
+    let clusterFactor = 1.0;
+    if (clusterNoise < 0.37) {
+      clusterFactor = U.lerp(1.0, 0.14, irr);
+    } else if (clusterNoise > 0.58) {
+      clusterFactor = U.lerp(1.0, 1.75, irr);
+    } else {
+      clusterFactor = U.lerp(1.0, 0.85, irr);
+    }
+    const expectedTotal = U.clamp(3.45 * density * clusterFactor, 0, 7);
+    const targetTotal = Math.floor(expectedTotal) + (rng() < (expectedTotal % 1) ? 1 : 0);
+
+    // Centre(s) d'attraction d'amas dans le super-chunk pour regrouper les microGD quand irr > 0
+    const clusterCenterX = sox + span * (0.24 + rng() * 0.52);
+    const clusterCenterY = soy + span * (0.24 + rng() * 0.52);
+    const clusterSpread = U.lerp(span * 0.45, span * 0.25, irr);
+
+    let guard = 0;
+    while (items.length < targetTotal && guard < 18) {
+      guard++;
+      const typeId = pickWeightedToy(rng);
+      const meta = D.TOY_BY_ID[typeId] || D.TOY_CATALOG[0];
+      const scale = 1 + (rng() - 0.5) * 2 * sizeVar;
+      const boundR = approxBoundR(meta.radius || 130, scale);
+      let placed = null;
+      for (let attempt = 0; attempt < 26; attempt++) {
+        let px, py;
+        // Quand irr > 0.15 et qu'il y a déjà un jouet, on favorise parfois le regroupement autour d'un amas
+        if (irr > 0.15 && rng() < irr * 0.65) {
+          const anchor = (items.length > 0 && rng() < 0.6)
+            ? items[Math.floor(rng() * items.length)]
+            : { x: clusterCenterX, y: clusterCenterY, boundR: 90 };
+          const a = rng() * Math.PI * 2;
+          const distMin = (anchor.boundR || 90) + boundR + minSep;
+          const distMax = distMin + clusterSpread * 0.65;
+          const d = distMin + rng() * Math.max(24, distMax - distMin);
+          px = anchor.x + Math.cos(a) * d;
+          py = anchor.y + Math.sin(a) * d;
+        } else {
+          px = sox + rng() * span;
+          py = soy + rng() * span;
+        }
+        if (canPlace(px, py, boundR)) {
+          placed = { x: px, y: py };
+          break;
+        }
+      }
+      if (placed) {
+        items.push({
+          typeId: meta.id,
+          x: placed.x,
+          y: placed.y,
+          scale,
+          boundR,
+          seed: U.chunkSeed(worldSeed, sx, sy, 401 + items.length * 37),
+        });
+      }
+    }
+
+    if (superChunkPlans.size > 256) {
+      superChunkPlans.clear();
+    }
+    superChunkPlans.set(planKey, items);
+    return items;
   }
 
   function generateChunk(cx, cy, env) {
@@ -296,19 +451,16 @@
     latestEnv = env;
     ensureHoverListener(env);
 
-    // Détermine quel(s) jouet(s) placer dans ce chunk
-    const toyRng = U.chunkRng(worldSeed, cx, cy, 41);
+    const cfg = U.getDumpConfig(env);
+    const sx = Math.floor(cx / 2);
+    const sy = Math.floor(cy / 2);
+    const plan = getSuperChunkPlan(sx, sy, CHUNK_SIZE, worldSeed, cfg);
     const zones = [];
-    const guaranteedType = GUARANTEED_MAP.get(key);
-    let chosenTypeId = guaranteedType;
-    if (!chosenTypeId && toyRng() < 0.88) {
-      chosenTypeId = pickWeightedToy(toyRng);
-    }
-
-    if (chosenTypeId) {
-      const meta = D.TOY_BY_ID[chosenTypeId] || D.TOY_CATALOG[0];
-      const pos = pickToyPositionInChunk(cx, cy, CHUNK_SIZE, meta.radius || 130, toyRng);
-      zones.push(createToyZone(meta.id, pos.x, pos.y, U.chunkSeed(worldSeed, cx, cy, 73)));
+    for (let i = 0; i < plan.length; i++) {
+      const item = plan[i];
+      if (item.x >= ox && item.x < ox + CHUNK_SIZE && item.y >= oy && item.y < oy + CHUNK_SIZE) {
+        zones.push(createToyZone(item.typeId, item.x, item.y, item.seed, cfg, item.scale));
+      }
     }
 
     const terrainRng = U.chunkRng(worldSeed, cx, cy, 11);
@@ -343,7 +495,7 @@
     const extra = pad || 14;
     for (const st of chunkStates.values()) {
       for (const z of st.zones) {
-        if (Math.hypot(wx - z.x, wy - z.y) <= z.radius + extra) {
+        if (U.isPointInToyPad(z, wx, wy, extra)) {
           return z;
         }
       }
@@ -739,6 +891,7 @@
         if (mod && typeof mod.draw === "function") {
           mod.draw(ctx, z, z.state, timeSec);
         }
+        U.drawToyPadEdgeOverlay(ctx, z, timeSec);
         U.drawToyBadge(ctx, z);
       }
     }
@@ -822,7 +975,7 @@
     }
 
     // Compteur de jouets découverts en haut (évite le bouton Paramètres en haut à gauche)
-    const pillText = `♻️ La Décharge • ${discoveredTypes.size}/${D.TOY_CATALOG.length} jouets`;
+    const pillText = `♻️ Bric-Broc • ${discoveredTypes.size}/${D.TOY_CATALOG.length} jouets`;
     ctx.font = "700 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
     const pw = ctx.measureText(pillText).width + 22;
     const safe = (window.AssemblageRuntime && typeof window.AssemblageRuntime.getSettingsSafeZone === "function")
@@ -913,8 +1066,8 @@
 
   const generatorObj = {
     id: GENERATOR_ID,
-    name: "La Décharge — Dump (40 Jouets Interactifs)",
-    description: "Décharge géante parsemée de 40 zones de mouse-toys tactiles inspirées de Spawn et de décors interactifs. Bas d'écran : joystick, haut d'écran : interactions.",
+    name: "Bric-Broc (40 Jouets Interactifs)",
+    description: "Bric-Broc géant parsemé de 40 zones de mouse-toys tactiles inspirées de Spawn et de décors interactifs. Bas d'écran : joystick, haut d'écran : interactions.",
     sampleBiome: D.terrain.sampleBiome,
     sampleElev: D.terrain.sampleElev,
     sampleDetail: D.terrain.sampleDetail,

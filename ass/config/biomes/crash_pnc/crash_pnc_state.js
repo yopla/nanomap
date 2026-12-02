@@ -1,4 +1,4 @@
-// État, dramaturgie, hotspots et bulles évolutives du biome Épave Glitchée (config/biomes/crash_pnc/crash_pnc_state.js)
+// État, dramaturgie, hotspots et bulles évolutives du biome Épave (config/biomes/crash_pnc/crash_pnc_state.js)
 (function () {
   const C = (window.CrashPncBiome = window.CrashPncBiome || {});
 
@@ -168,12 +168,16 @@
       stepSfxCooldown: 0,
       hudRects: [],
       camera: {
-        zoom: 1,
-        panX: 0,
-        panY: 0,
+        zoom: 2.0,
+        panX: SCENES.crater.defaultSpawn.x - STAGE_W * 0.5,
+        panY: (SCENES.crater.defaultSpawn.y - 55) - STAGE_H * 0.5,
       },
       sceneCameras: {
-        crater: { zoom: 1, panX: 0, panY: 0 },
+        crater: {
+          zoom: 2.0,
+          panX: SCENES.crater.defaultSpawn.x - STAGE_W * 0.5,
+          panY: (SCENES.crater.defaultSpawn.y - 55) - STAGE_H * 0.5,
+        },
         engine: { zoom: 1, panX: 0, panY: 0 },
         cockpit: { zoom: 1, panX: 0, panY: 0 },
       },

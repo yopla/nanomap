@@ -231,6 +231,12 @@ input, textarea, select {
   border: 1.5px solid #f87171;
 }
 
+.res-preview-dot.neutral {
+  background: rgba(226, 232, 240, 0.22);
+  color: #f1f5f9;
+  border: 1.5px solid rgba(226, 232, 240, 0.65);
+}
+
 .res-preview-dot.big {
   transform: scale(1.16);
 }
@@ -589,6 +595,45 @@ input, textarea, select {
   gap: 12px;
   flex-shrink: 0;
 }
+
+.advisor-dock {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.advisor-dock-btn {
+  border: 3px solid #161326;
+  border-radius: 14px;
+  background: rgba(24, 30, 62, 0.96);
+  color: #f8fafc;
+  padding: 9px 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #161326;
+  transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.advisor-dock-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--adv-color, #fbbf24);
+  background: rgba(38, 48, 92, 0.98);
+}
+
+.advisor-dock-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #161326;
+}
+
+.adv-dock-ico { font-size: 18px; line-height: 1; }
+.adv-dock-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .council-btn {
   padding: 12px 26px;
@@ -1162,6 +1207,8 @@ input, textarea, select {
   .choices-row { grid-template-columns: 1fr; gap: 8px; }
   .choice-btn { padding: 11px 13px; gap: 4px; }
   .choice-label { font-size: 15px; }
+  .advisor-dock { gap: 5px; }
+  .advisor-dock-btn { flex-direction: column; gap: 2px; padding: 6px 3px; font-size: 11px; }
   .ed-split { grid-template-columns: 1fr; grid-template-rows: 240px 1fr; }
   .ed-grid-3, .ed-grid-4, .ed-eff-grid, .ed-rel-row, .ed-adv-grid, .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

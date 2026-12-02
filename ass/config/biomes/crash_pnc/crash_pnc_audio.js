@@ -1,4 +1,4 @@
-// Synthèse sonore procédurale WebAudio pour Épave Glitchée (config/biomes/crash_pnc/crash_pnc_audio.js)
+// Synthèse sonore procédurale WebAudio pour Épave (config/biomes/crash_pnc/crash_pnc_audio.js)
 (function () {
   const C = (window.CrashPncBiome = window.CrashPncBiome || {});
 

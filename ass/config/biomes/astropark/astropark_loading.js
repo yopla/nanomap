@@ -1,12 +1,12 @@
-// Écran de pré-chargement du biome AstroPark Tycoon (config/biomes/astropark/astropark_loading.js)
+// Écran de pré-chargement du biome AstroPark (config/biomes/astropark/astropark_loading.js)
 (function () {
   const A = (window.AstroParkBiome = window.AstroParkBiome || {});
   A.loading = window.AssemblageRuntime.registerBiomePreloader({
     id: "astropark",
     keys: ["astropark/biome_astropark", "biome_astropark"],
     icon: "🎡",
-    title: "AstroPark Tycoon",
-    message: "Ouverture des portails, préparation des 20 plans et accueil des visiteurs…",
+    title: "AstroPark",
+    message: "Allumage des lanternes cosmiques et ouverture des portes aux voyageurs des étoiles…",
     defaultStatus: "Chargement…",
     accent: "#ffb703",
     overlayBg: "rgba(8, 14, 18, 0.58)",

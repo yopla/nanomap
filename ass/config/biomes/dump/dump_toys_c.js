@@ -1,4 +1,4 @@
-// Jouets interactifs 11 à 15 du biome La Décharge :
+// Jouets interactifs 11 à 15 du biome Bric-Broc :
 // 11. candle_shadows (Lanterne & Ombres)
 // 12. soap_bubbles (Bulles Molles)
 // 13. sand_reveal (Sable Révélateur)
@@ -59,9 +59,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#fde047", bg: "#0d0b14" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       const flick = 1 + Math.sin(timeSec * 19 + zone.seed) * 0.05;
       const g = ctx.createRadialGradient(st.lx, st.ly, 4, st.lx, st.ly, zone.radius * 1.45 * flick);
@@ -350,9 +348,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#f59e0b", bg: "#1c1917" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Relique brillante cachée au centre
       const pulse = 1 + Math.sin(timeSec * 4) * 0.08;
@@ -559,9 +555,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#34d399", bg: "rgba(10, 24, 22, 0.92)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       ctx.lineCap = "round";
       for (const w of st.worms) {

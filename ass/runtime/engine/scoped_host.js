@@ -52,6 +52,7 @@
       const registerCleanup = (fn) => { if (typeof fn === "function") cleanups.push(fn); };
       const ownedTouchIds = new Set();
       const ownedPauseKeys = new Set();
+      const ownedInteractionLockKeys = new Set();
       const defaultHookPriority = Number(extDef?.priority || 0);
       const lifecycleState = {
         inDuration: 0,
@@ -64,6 +65,10 @@
         ownedTouchIds.clear();
         for (const pk of ownedPauseKeys) api.setGamePaused(pk, false);
         ownedPauseKeys.clear();
+        for (const ik of ownedInteractionLockKeys) {
+          if (typeof api.setInteractionsLocked === "function") api.setInteractionsLocked(ik, false);
+        }
+        ownedInteractionLockKeys.clear();
         worldEntities.removeByOwner(extKey);
       });
 
@@ -435,6 +440,7 @@
           getActiveBiomeGenerator(id) { return api.getActiveBiomeGenerator(id); },
           runHook(name, baseFn, ...args) { return api.runHook(name, baseFn, ...args); },
           isAnyUIOpen() { return api.isAnyUIOpen(); },
+          isInteractionsLocked() { return typeof api.isInteractionsLocked === "function" && api.isInteractionsLocked(); },
           getCompassLayout() { return api.getCompassLayout(); },
           isPointOnCompass(sx, sy) { return api.isPointOnCompass(sx, sy); },
           worldToScreenPos(wx, wy) { return api.worldToScreenPos(wx, wy); },
@@ -781,6 +787,16 @@
             const fullKey = `ext:${filename}:${String(key || "default")}`;
             ownedPauseKeys.delete(fullKey);
             api.setGamePaused(fullKey, false);
+          },
+          lockInteractions(key = "default") {
+            const fullKey = `ext:${filename}:${String(key || "default")}`;
+            ownedInteractionLockKeys.add(fullKey);
+            if (typeof api.setInteractionsLocked === "function") api.setInteractionsLocked(fullKey, true);
+          },
+          unlockInteractions(key = "default") {
+            const fullKey = `ext:${filename}:${String(key || "default")}`;
+            ownedInteractionLockKeys.delete(fullKey);
+            if (typeof api.setInteractionsLocked === "function") api.setInteractionsLocked(fullKey, false);
           },
           stopMovement() {
             api.handlePressEnd();

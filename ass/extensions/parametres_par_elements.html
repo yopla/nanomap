@@ -12,15 +12,15 @@
       "key": "buttonText",
       "label": "Libellé du bouton sur l'élément",
       "type": "text",
-      "default": "⚙️ Option Paramètres",
-      "hint": "Bouton affiché dans le menu Craft sur les éléments associés à une option du menu Paramètres."
+      "default": "👽 Option Paramètres",
+      "hint": "Bouton affiché dans le menu Assemblage sur les éléments associés à une option du menu Paramètres."
     },
     {
       "key": "rulesJson",
       "label": "Règles Éléments ↔ Options Paramètres",
       "type": "param_element_rules",
       "default": "[]",
-      "hint": "Associe chaque option de ⚙️ Paramètres à un élément et au nombre d'exemplaires requis."
+      "hint": "Associe chaque option de 👽 Paramètres à un élément et au nombre d'exemplaires requis."
     }
   ]
 }
@@ -219,7 +219,7 @@
         elementId: String(r.elementId).trim(),
         requiredCount: Math.max(1, Math.floor(Number(r.requiredCount || 1))),
         label: String(r.label || r.id).trim(),
-        icon: String(r.icon || "⚙️").trim(),
+        icon: String(r.icon || "👽").trim(),
         desc: String(r.desc || "").trim(),
         targetFilenames: Array.isArray(r.targetFilenames)
           ? r.targetFilenames.map((f) => String(f || "").trim()).filter(Boolean)
@@ -231,12 +231,13 @@
   function injectStyle() {
     const old = document.getElementById(STYLE_ID);
     if (old) old.remove();
-    const srcStyle = document.querySelector("style");
     const style = document.createElement("style");
     style.id = STYLE_ID;
-    style.textContent = srcStyle
-      ? srcStyle.textContent
-      : ".ext-setting-hidden-by-rule { display: none !important; }";
+    style.textContent = `
+      .ext-setting-hidden-by-rule {
+        display: none !important;
+      }
+    `;
     document.head.appendChild(style);
     return () => {
       if (style.parentNode) style.remove();
@@ -249,7 +250,7 @@
       const removeStyle = injectStyle();
       host.registerCleanup(removeStyle);
 
-      const buttonText = String(host.ui.getConfig("buttonText", "⚙️ Option Paramètres") || "⚙️ Option Paramètres").trim();
+      const buttonText = String(host.ui.getConfig("buttonText", "👽 Option Paramètres") || "👽 Option Paramètres").trim();
       const rules = parseRules(host.ui.getConfig("rulesJson", "[]"));
 
       const rulesByElement = new Map();
@@ -334,7 +335,8 @@
               if (isVisible) visibleCount++;
             } else {
               delete row.dataset.ppeManaged;
-              if (godActive || (!row.classList.contains("ext-setting-hidden-by-rule") && !row.classList.contains("ext-setting-hidden-by-anchor"))) {
+              const hiddenByGodCss = !godActive && row.id === "ext-setting-guide_scenario_jump_mode";
+              if (godActive || (!hiddenByGodCss && !row.classList.contains("ext-setting-hidden-by-rule") && !row.classList.contains("ext-setting-hidden-by-anchor"))) {
                 visibleCount++;
               }
             }
@@ -378,6 +380,17 @@
         host.registerCleanup(() => settingsBtnEl.removeEventListener("click", onSettingsOpen));
       }
 
+      const settingsOverlayEl = document.getElementById("settings-overlay");
+      if (settingsOverlayEl && typeof MutationObserver === "function") {
+        const overlayObs = new MutationObserver(() => {
+          if (settingsOverlayEl.classList.contains("open")) {
+            applySettingsVisibility();
+          }
+        });
+        overlayObs.observe(settingsOverlayEl, { attributes: true, attributeFilter: ["class"] });
+        host.registerCleanup(() => overlayObs.disconnect());
+      }
+
       const watchEvents = ["extension:unlocked", "element:collected", "element:crafted", "biome:changed", "god_param_mode:changed"];
       for (const evName of watchEvents) {
         host.events.on(evName, () => {
@@ -401,7 +414,7 @@
             ? `
               <label class="ppe-toggle-row">
                 <div>
-                  <div class="ppe-toggle-text">Afficher dans ⚙️ Paramètres</div>
+                  <div class="ppe-toggle-text">Afficher dans 👽 Paramètres</div>
                   <div class="ppe-toggle-sub">${isVisible ? "Visible dans le menu Paramètres." : "Masqué du menu Paramètres."}</div>
                 </div>
                 <span class="ppe-switch">
@@ -412,7 +425,7 @@
             `
             : `
               <div class="ppe-locked-note">
-                🔒 Il faut <strong>${r.requiredCount}</strong> exemplaire(s) de <strong>${escapeHtml(el.name || el.id)}</strong> avant de pouvoir choisir d'afficher ou masquer « ${escapeHtml(r.label)} » dans ⚙️ Paramètres (manque <strong>${missing}</strong>).
+                🔒 Il faut <strong>${r.requiredCount}</strong> exemplaire(s) de <strong>${escapeHtml(el.name || el.id)}</strong> avant de pouvoir choisir d'afficher ou masquer « ${escapeHtml(r.label)} » dans 👽 Paramètres (manque <strong>${missing}</strong>).
               </div>
             `;
 
@@ -440,7 +453,7 @@
         bodyEl.innerHTML = `
           <div class="ppe-wrap">
             <p class="ppe-intro">
-              Associez vos ressources et artefacts au menu <strong>⚙️ Paramètres</strong> : une fois le seuil atteint, vous pouvez afficher ou masquer l'option correspondante à volonté.
+              Associez vos ressources et artefacts au menu <strong>👽 Paramètres</strong> : une fois le seuil atteint, vous pouvez afficher ou masquer l'option correspondante à volonté.
             </p>
             ${cardsHtml}
           </div>
@@ -466,7 +479,7 @@
             renderModalBody(bodyEl, el);
             host.ui.showToast(
               nextVisible
-                ? `⚙️ « ${rule.label} » affiché dans Paramètres !`
+                ? `👽 « ${rule.label} » affiché dans Paramètres !`
                 : `🙈 « ${rule.label} » masqué des Paramètres.`
             );
           });
@@ -477,13 +490,13 @@
         host.ui.addElementAction({
           id: "ppe_element_settings",
           match: (el) => Boolean(el && el.id && rulesByElement.has(el.id)),
-          icon: "⚙️",
+          icon: "👽",
           buttonText,
           accentColor: ext.accentColor || "#73fad1",
           onClick(el) {
             if (!el) return;
             host.ui.showModal({
-              icon: el.icon || "⚙️",
+              icon: el.icon || "👽",
               title: `Paramètres liés à ${el.name || el.id}`,
               html: "<div id=\"ppe-modal-root\"></div>",
               onMount(bodyEl) {

@@ -120,7 +120,7 @@
 				"energie",
 				"volcan"
 			],
-			"description": "Noyau thermique incadescent extrait des fumerolles de la Caldeira Volcanique.",
+			"description": "Noyau thermique incadescent extrait des fumerolles de la Lave Volcanique.",
 			"recipe": []
 		},
 		{
@@ -178,7 +178,7 @@
 				"signal",
 				"volcan"
 			],
-			"description": "Cristal piézo-électrique formé sous haute pression volcanique. Vibre à l'unisson des balises d'ancres.",
+			"description": "Cristal piézo-électrique formé sous haute pression volcanique. Vibre à l'unisson des balises stellaires.",
 			"recipe": []
 		},
 		{
@@ -405,7 +405,7 @@
 				"navigation",
 				"instrument"
 			],
-			"description": "Cœur magnétique liquide activant la Boussole Bis longue portée pour capter les ancres lointaines.",
+			"description": "Cœur magnétique liquide activant la Boussole longue portée pour capter les repères lointains.",
 			"recipe": [
 				"poussiere_etoile",
 				"rosee_nebuleuse"
@@ -596,7 +596,7 @@
 				"structure",
 				"habillage"
 			],
-			"description": "Dalle d'obsidianite givrée utilisée par l'Habillage de Map pour ancrer des sanctuaires pérennes.",
+			"description": "Dalle d'obsidianite givrée utilisée par l'Habillage de Map pour bâtir des sanctuaires pérennes.",
 			"recipe": [
 				"obsidianite",
 				"givre_miroir"
@@ -794,7 +794,7 @@
 		},
 		{
 			"id": "diapason_ancre",
-			"name": "Diapason d'Ancre",
+			"name": "Diapason Stellaire",
 			"level": 3,
 			"biome": "",
 			"biomeSpawns": [],
@@ -863,7 +863,7 @@
 				"astrolabe",
 				"relique"
 			],
-			"description": "Chef-d'œuvre ultime fusionnant l'Astrolabe Harmonique et le Diapason d'Ancre.",
+			"description": "Chef-d'œuvre ultime fusionnant l'Astrolabe Harmonique et le Diapason Stellaire.",
 			"recipe": [
 				"astrolabe_harmonique",
 				"diapason_ancre"

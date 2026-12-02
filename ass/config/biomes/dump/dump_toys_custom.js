@@ -1,4 +1,4 @@
-// Configuration & microGD mouse-toys personnalisés du biome La Décharge ("dump").
+// Configuration & microGD mouse-toys personnalisés du biome Bric-Broc ("dump").
 // Fichier généré automatiquement par DumpToysEditor (scripts/dump_toys_editor.gd).
 (function () {
   const D = (window.DumpBiome = window.DumpBiome || {});

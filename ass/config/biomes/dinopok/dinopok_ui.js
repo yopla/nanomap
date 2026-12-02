@@ -1,4 +1,4 @@
-// Interface de Jurassik Décalé : choix des 3 starters, HUD temps réel,
+// Interface de Dino Capture : choix des 3 starters, HUD temps réel,
 // Pause Tactique sur l'Alien / les Dinos, et Dinodex des 20 espèces
 // (config/biomes/dinopok/dinopok_ui.js)
 (function () {
@@ -460,7 +460,7 @@
             <div class="dp-modal">
               <div class="dp-modal-header">
                 <div>
-                  <div class="dp-modal-title">🦖 Bienvenue dans Jurassik Décalé !</div>
+                  <div class="dp-modal-title">🦖 Bienvenue dans Dino Capture !</div>
                   <div style="font-size:15px; color:#cbd5e1; margin-top:4px;">Choisissez votre premier compagnon pour lancer l'exploration :</div>
                 </div>
               </div>
@@ -600,7 +600,7 @@
               ${inCombat && wildCombat ? `<button class="dp-btn dp-btn-warn" id="dp-p-capture">🥚 Dino-Capsule (${capPct}%)</button>` : ""}
               ${inCombat ? `<button class="dp-btn dp-btn-danger" id="dp-p-flee">🏃 Fuir</button>` : ""}
               <button class="dp-btn" id="dp-p-dex">📖 Dinodex (${state.capturedIds.size}/20)</button>
-              <button class="dp-btn dp-btn-danger" id="dp-p-exit">🚪 Quitter Jurassik</button>
+              <button class="dp-btn dp-btn-danger" id="dp-p-exit">🚪 Quitter Dino Capture</button>
               <button class="dp-btn dp-btn-primary" id="dp-p-resume">▶ Reprendre</button>
             </div>
           </div>

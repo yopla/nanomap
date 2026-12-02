@@ -1,18 +1,18 @@
-// Micro-jeux 11 à 15 pour Dino Ways to Die
+// Micro-jeux 11 à 15 pour Dino Ways — Ambiance Caldeira & Armageddon
 (function () {
   const games = (window.DinoDumbGames = window.DinoDumbGames || []);
 
-  // 11. Sauve les Œufs ! (Attraper 4 œufs qui tombent)
+  // 11. Sauve la Couvée ! (Attraper 4 œufs qui tombent de la falaise volcanique)
   games.push({
     id: "egg_catch",
-    title: "Chute d'Œufs",
+    title: "Sauve la Couvée",
     verb: "ATTRAPE LES ŒUFS !",
     hint: "↔️ DÉPLACE LE NID",
     how: "Glisse le doigt / souris (ou flèches ◀️ ▶️) pour attraper les 4 œufs.",
     duration: 5.4,
     defaultWin: false,
-    bg: ["#bae6fd", "#fef9c3", "#86efac"],
-    deathLine: "A fait la plus grosse omelette du Jurassique.",
+    bg: ["#221218", "#8a321a", "#261614"],
+    deathLine: "A laissé cuire la couvée sur les roches brûlantes du volcan.",
     init() {
       return {
         nestX: 300,
@@ -41,20 +41,23 @@
           s.caught += 1;
           api.audio.playPop();
           if (s.caught >= 4) {
-            api.win("Tous les œufs sauvés !");
+            api.win("Toute la couvée sauvée !");
             return;
           }
         } else if (e.y > 460) {
           api.audio.playSplash();
           api.shake(10);
-          api.fail("SPLAT ! Omelette préhistorique !");
+          api.fail("SPLAT ! Omelette volcanique !");
           return;
         }
       }
     },
     draw(ctx, s, api) {
       const { drawBackground, drawBeanDino, drawSpeechBubble, OUTLINE } = api.art;
-      drawBackground(ctx, api.W, api.H, "#bae6fd", "#fef9c3", "#4ade80", 455);
+      drawBackground(ctx, api.W, api.H, "#221218", "#8a321a", "#261614", 455, {
+        time: api.time,
+        meteorSky: true,
+      });
 
       // Maman dino derrière le nid
       drawBeanDino(ctx, s.nestX, 385, {
@@ -65,8 +68,8 @@
         time: api.time,
       });
 
-      // Nid
-      ctx.fillStyle = "#b45309";
+      // Nid tressé sur socle solide
+      ctx.fillStyle = "#7c2d12";
       ctx.strokeStyle = OUTLINE;
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -85,7 +88,7 @@
         ctx.ellipse(0, 0, 18, 24, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#4ade80";
+        ctx.fillStyle = "#ff6a2b";
         ctx.beginPath();
         ctx.arc(-5, -6, 5, 0, Math.PI * 2);
         ctx.arc(6, 5, 4, 0, Math.PI * 2);
@@ -93,21 +96,21 @@
         ctx.restore();
       }
 
-      drawSpeechBubble(ctx, 300, 120, `🥚 ${s.caught} / 4`, "#ffffff");
+      drawSpeechBubble(ctx, 300, 120, `🥚 ${s.caught} / 4`, "#fff1dc");
     },
   });
 
-  // 12. Vol de Ptérodactyle (Flap entre les rochers)
+  // 12. Canyon en Éruption (Vol Ptéro entre les piliers de basalte au-dessus de la lave)
   games.push({
     id: "pterodactyl_flap",
-    title: "Vol Ptéro",
+    title: "Canyon en Éruption",
     verb: "VOLE ENTRE LES ROCHES !",
     hint: "👆 TAPOTE POUR BATTRE DES AILES",
     how: "Tapote (ou Espace / ↑) pour battre des ailes et passer entre les roches.",
     duration: 5.2,
     defaultWin: false,
-    bg: ["#93c5fd", "#fed7aa", "#78716c"],
-    deathLine: "A oublié de regarder devant en battant des ailes.",
+    bg: ["#1c1118", "#9a3412", "#7c1d12"],
+    deathLine: "A foncé droit dans une colonne de basalte au-dessus du canyon de lave.",
     init() {
       return {
         px: 130,
@@ -132,7 +135,7 @@
       if (s.py < 85 || s.py > 460) {
         api.audio.playBoom();
         api.shake(12);
-        api.fail("PAF ! Crash de ptérodactyle !");
+        api.fail("PAF ! Chute dans le canyon !");
         return;
       }
 
@@ -142,37 +145,50 @@
           if (s.py < p.gapY - p.gapH * 0.5 + 18 || s.py > p.gapY + p.gapH * 0.5 - 18) {
             api.audio.playBoom();
             api.shake(12);
-            api.fail("AÏE ! En plein rocher !");
+            api.fail("AÏE ! En plein basalte !");
             return;
           }
         }
       }
 
       if (s.scrollX >= 680) {
-        api.win("Atterrissage parfait !");
+        api.win("Canyon traversé !");
       }
     },
     draw(ctx, s, api) {
-      const { drawBackground, drawBeanDino, OUTLINE } = api.art;
-      drawBackground(ctx, api.W, api.H, "#93c5fd", "#fed7aa", "#78716c", 475);
+      const { drawBackground, drawLavaSurface, drawBeanDino, OUTLINE } = api.art;
+      drawBackground(ctx, api.W, api.H, "#1c1118", "#9a3412", "#3d1e14", 475, {
+        time: api.time,
+        lavaCracks: false,
+      });
+      drawLavaSurface(ctx, api.W, api.H, 475, api.time);
 
       for (const p of s.pillars) {
         const sx = p.x - s.scrollX + 130;
-        ctx.fillStyle = "#57534e";
+        ctx.fillStyle = "#33201d";
         ctx.strokeStyle = OUTLINE;
         ctx.lineWidth = 4;
-        // Rocher haut
+        // Pilier basalte haut
         const topH = p.gapY - p.gapH * 0.5;
         ctx.beginPath();
         ctx.roundRect(sx - 28, 0, 56, topH, 12);
         ctx.fill();
         ctx.stroke();
-        // Rocher bas
+
+        // Reflet magma sur le côté
+        ctx.fillStyle = "rgba(255, 106, 43, 0.32)";
+        ctx.fillRect(sx + 10, 0, 12, Math.max(0, topH - 6));
+
+        // Pilier basalte bas
         const botY = p.gapY + p.gapH * 0.5;
+        ctx.fillStyle = "#33201d";
         ctx.beginPath();
         ctx.roundRect(sx - 28, botY, 56, 475 - botY, 12);
         ctx.fill();
         ctx.stroke();
+
+        ctx.fillStyle = "rgba(255, 106, 43, 0.32)";
+        ctx.fillRect(sx + 10, botY + 6, 12, Math.max(0, 475 - botY - 6));
       }
 
       drawBeanDino(ctx, s.px, s.py, {
@@ -186,17 +202,17 @@
     },
   });
 
-  // 13. Tri des Baies (Manger 3 bonnes baies, éviter les 2 pourries)
+  // 13. Provisions d'Urgence (Manger 3 bons fruits sains, éviter les 2 poches de soufre toxique)
   games.push({
     id: "eat_rotten_fruit",
-    title: "Baies Toxiques",
-    verb: "MANGE LES 3 BONNES BAIES !",
+    title: "Provisions d'Urgence",
+    verb: "PRENDS LES 3 FRUITS ROUGES !",
     hint: "🍓 TAPOTE LES ROUGES",
-    how: "Tapote uniquement les 3 baies rouges (évite les vertes avec des mouches).",
+    how: "Tapote uniquement les 3 fruits rouges sains (évite les poches de soufre vertes).",
     duration: 4.8,
     defaultWin: false,
-    bg: ["#bbf7d0", "#fef08a", "#4ade80"],
-    deathLine: "N'a pas écouté les mouches autour de la baie moisie.",
+    bg: ["#1e1318", "#5c261c", "#261614"],
+    deathLine: "A confondu un fruit sauvage et une poche de soufre volcanique bouillonnante.",
     init() {
       const slots = [120, 210, 300, 390, 480].sort(() => Math.random() - 0.5);
       const items = [
@@ -226,20 +242,22 @@
           if (hit.rotten) {
             api.audio.playZap();
             api.shake(12);
-            api.fail("BEURK ! Baie toxique !");
+            api.fail("BEURK ! Soufre toxique !");
             return;
           }
           s.goodEaten += 1;
           api.audio.playPop();
           if (s.goodEaten >= 3) {
-            api.win("Miam, plein de vitamines !");
+            api.win("Provisions prêtes pour la fuite !");
           }
         }
       }
     },
     draw(ctx, s, api) {
       const { drawBackground, drawBeanDino, drawSpeechBubble, OUTLINE } = api.art;
-      drawBackground(ctx, api.W, api.H, "#bbf7d0", "#fef08a", "#22c55e", 455);
+      drawBackground(ctx, api.W, api.H, "#1e1318", "#5c261c", "#261614", 455, {
+        time: api.time,
+      });
 
       drawBeanDino(ctx, 300, 405, {
         species: "bronto",
@@ -261,32 +279,32 @@
         ctx.fill();
         ctx.stroke();
 
-        // Feuille
-        ctx.fillStyle = "#16a34a";
-        ctx.beginPath();
-        ctx.ellipse(4, -26, 10, 5, 0.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        if (it.rotten) {
-          // Mouches qui tournent
-          ctx.fillStyle = OUTLINE;
+        // Feuille (fruit sain) ou vapeur acide (soufre)
+        if (!it.rotten) {
+          ctx.fillStyle = "#4ade80";
+          ctx.beginPath();
+          ctx.ellipse(4, -26, 10, 5, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#bef264";
           for (let f = 0; f < 2; f++) {
-            const fx = Math.cos(api.time * 9 + f * 3) * 28;
-            const fy = -22 + Math.sin(api.time * 11 + f * 3) * 10;
+            const fx = Math.cos(api.time * 8 + f * 3) * 24;
+            const fy = -22 + Math.sin(api.time * 10 + f * 3) * 10;
             ctx.beginPath();
-            ctx.arc(fx, fy, 4, 0, Math.PI * 2);
+            ctx.arc(fx, fy, 5, 0, Math.PI * 2);
             ctx.fill();
+            ctx.stroke();
           }
         }
         ctx.restore();
       }
 
-      if (api.outcome === "win") drawSpeechBubble(ctx, 300, 210, "DÉLICIEUX ! 🍓", "#dcfce7");
+      if (api.outcome === "win") drawSpeechBubble(ctx, 300, 210, "PLEIN D'ÉNERGIE ! 🍓", "#dcfce7");
     },
   });
 
-  // 14. Sables Mouvants (Tirer vers le haut / tapoter pour sortir)
+  // 14. Fosse de Goudron (Tirer vers le haut / tapoter pour sortir)
   games.push({
     id: "quicksand_pull",
     title: "Fosse de Goudron",
@@ -295,8 +313,8 @@
     how: "Glisse vers le haut ou tapote vite (Espace / ↑) pour sortir du goudron.",
     duration: 4.8,
     defaultWin: false,
-    bg: ["#fde68a", "#fed7aa", "#78350f"],
-    deathLine: "A voulu tester la flottabilité du goudron préhistorique.",
+    bg: ["#211414", "#7c2d12", "#2d1b16"],
+    deathLine: "A voulu tester la flottabilité d'une mare de goudron volcanique.",
     init() {
       return {
         sinkY: 365,
@@ -322,10 +340,12 @@
     },
     draw(ctx, s, api) {
       const { drawBackground, drawBeanDino, drawSpeechBubble, OUTLINE } = api.art;
-      drawBackground(ctx, api.W, api.H, "#fde68a", "#fdba74", "#92400e", 415);
+      drawBackground(ctx, api.W, api.H, "#211414", "#7c2d12", "#2d1b16", 415, {
+        time: api.time,
+      });
 
-      // Fosse de goudron
-      ctx.fillStyle = "#1c1917";
+      // Fosse de goudron fumant
+      ctx.fillStyle = "#140f0f";
       ctx.strokeStyle = OUTLINE;
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -349,7 +369,7 @@
       ctx.restore();
 
       // Bord avant du goudron
-      ctx.fillStyle = "#292524";
+      ctx.fillStyle = "#1c1514";
       ctx.beginPath();
       ctx.ellipse(300, 442, 165, 24, 0, 0, Math.PI);
       ctx.fill();
@@ -358,17 +378,17 @@
     },
   });
 
-  // 15. Retiens l'Éternuement (Maintenir le doigt sur le nez)
+  // 15. Chut sous l'Avalanche ! (Retenir l'éternuement dû aux cendres)
   games.push({
     id: "sneeze_volcano",
-    title: "Atchoum Mortel",
+    title: "Atchoum Sismique",
     verb: "PINCE SON NEZ !",
     hint: "👇 MAINTIENS SUR LE NEZ",
     how: "Maintiens le doigt sur la cible du nez qui bouge (ou maintiens Espace).",
     duration: 4.3,
     defaultWin: true,
-    bg: ["#e0e7ff", "#ddd6fe", "#86efac"],
-    deathLine: "A éternué si fort qu'il a réveillé le T-Rex voisin.",
+    bg: ["#1c1624", "#4f232c", "#261614"],
+    deathLine: "A éternué si fort dans les cendres qu'il a déclenché un éboulement.",
     init() {
       return {
         noseX: 255,
@@ -394,10 +414,13 @@
       }
     },
     draw(ctx, s, api) {
-      const { drawBackground, drawBeanDino, drawSpeechBubble, OUTLINE } = api.art;
-      drawBackground(ctx, api.W, api.H, "#e0e7ff", "#ddd6fe", "#4ade80", 450);
+      const { drawBackground, drawBeanDino, drawSpeechBubble } = api.art;
+      drawBackground(ctx, api.W, api.H, "#1c1624", "#4f232c", "#261614", 450, {
+        time: api.time,
+        ashRain: true,
+      });
 
-      // T-Rex endormi au fond
+      // T-Rex endormi sous la falaise
       drawBeanDino(ctx, 480, 395, {
         species: "trex",
         color: "#ef4444",
@@ -407,10 +430,10 @@
         time: api.time,
       });
       if (api.outcome !== "fail") {
-        drawSpeechBubble(ctx, 475, 285, "Zzz...", "#ffffff");
+        drawSpeechBubble(ctx, 475, 285, "Zzz...", "#fff1dc");
       }
 
-      // Dino qui a envie d'éternuer
+      // Dino qui a envie d'éternuer à cause des cendres
       drawBeanDino(ctx, s.noseX - 15, s.noseY + 115, {
         species: "bronto",
         color: "#6ee7b7",
@@ -421,7 +444,7 @@
 
       // Cible nez
       ctx.save();
-      ctx.strokeStyle = s.tickle > 0.55 ? "#ef4444" : "#38bdf8";
+      ctx.strokeStyle = s.tickle > 0.55 ? "#fa3d38" : "#ffc73d";
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(s.noseX + 20, s.noseY - 40, 34, 0, Math.PI * 2);

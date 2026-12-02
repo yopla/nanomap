@@ -1,0 +1,56 @@
+{
+	"version": 1,
+	"id": "ship_menu_icons",
+	"name": "Menu Vaisseau — Boutons (Vecto + Pixel)",
+	"category": "ui",
+	"tags": [
+		"ui",
+		"ship",
+		"menu",
+		"icons",
+		"spritesheet",
+		"vecto_pixel"
+	],
+	"image": "ship_menu_icons.webp",
+	"tintImage": "",
+	"tintStrength": 0.0,
+	"frames": [
+		{
+			"id": "craft",
+			"x": 0,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "biomes",
+			"x": 160,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "saves",
+			"x": 320,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "integrator_map",
+			"x": 480,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		}
+	],
+	"clips": {}
+}

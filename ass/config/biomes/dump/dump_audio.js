@@ -1,4 +1,4 @@
-// Synthétiseur Web Audio procédural léger pour les jouets et décors tactiles du biome La Décharge.
+// Synthétiseur Web Audio procédural léger pour les jouets et décors tactiles du biome Bric-Broc.
 (function () {
   const D = (window.DumpBiome = window.DumpBiome || {});
 

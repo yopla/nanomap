@@ -302,7 +302,7 @@
 					"visible": true
 				}
 			],
-			"name": "Cœur Stellaire Pulsant"
+			"name": "Cœur de Supernova Pulsant"
 		},
 		"eclaireur_fongique_anime": {
 			"category": "extensions",
@@ -526,172 +526,48 @@
 		},
 		"luciole_astrale_anime": {
 			"category": "actors",
-			"duration": 36.0,
+			"duration": 64.0,
 			"fps": 60.0,
 			"layers": [
 				{
 					"fill": "$tint",
 					"keys": [
 						{
-							"alpha": 0.22,
+							"alpha": 0.04,
 							"ease": "easeInOut",
 							"f": 0.0,
 							"rot": 0.0,
-							"sx": 0.9,
-							"sy": 0.9,
+							"sx": 0.88,
+							"sy": 0.88,
 							"x": 0.0,
-							"y": 2.0
+							"y": 6.0
 						},
 						{
-							"alpha": 0.42,
+							"alpha": 0.09,
 							"ease": "easeInOut",
-							"f": 18.0,
+							"f": 32.0,
 							"rot": 0.0,
-							"sx": 1.18,
-							"sy": 1.18,
+							"sx": 1.14,
+							"sy": 1.14,
 							"x": 0.0,
-							"y": -3.0
+							"y": 1.5
 						},
 						{
-							"alpha": 0.22,
+							"alpha": 0.04,
 							"ease": "linear",
-							"f": 36.0,
+							"f": 64.0,
 							"rot": 0.0,
-							"sx": 0.9,
-							"sy": 0.9,
+							"sx": 0.88,
+							"sy": 0.88,
 							"x": 0.0,
-							"y": 2.0
+							"y": 6.0
 						}
 					],
-					"name": "Halo Biolum",
-					"rx": 26.0,
-					"ry": 22.0,
+					"name": "Aura Diffuse",
+					"rx": 36.0,
+					"ry": 34.0,
 					"stroke": "",
 					"strokeW": 0.0,
-					"type": "ellipse",
-					"visible": true
-				},
-				{
-					"fill": "#bae6fd",
-					"keys": [
-						{
-							"alpha": 0.85,
-							"ease": "easeInOut",
-							"f": 0.0,
-							"rot": -38.0,
-							"sx": 1.0,
-							"sy": 1.0,
-							"x": -11.0,
-							"y": -10.0
-						},
-						{
-							"alpha": 0.85,
-							"ease": "easeInOut",
-							"f": 9.0,
-							"rot": -10.0,
-							"sx": 1.0,
-							"sy": 0.85,
-							"x": -12.0,
-							"y": -7.0
-						},
-						{
-							"alpha": 0.85,
-							"ease": "easeInOut",
-							"f": 18.0,
-							"rot": -38.0,
-							"sx": 1.0,
-							"sy": 1.0,
-							"x": -11.0,
-							"y": -15.0
-						},
-						{
-							"alpha": 0.85,
-							"ease": "easeInOut",
-							"f": 27.0,
-							"rot": -10.0,
-							"sx": 1.0,
-							"sy": 0.85,
-							"x": -12.0,
-							"y": -11.0
-						},
-						{
-							"alpha": 0.85,
-							"ease": "linear",
-							"f": 36.0,
-							"rot": -38.0,
-							"sx": 1.0,
-							"sy": 1.0,
-							"x": -11.0,
-							"y": -10.0
-						}
-					],
-					"name": "Aile Gauche",
-					"rx": 14.0,
-					"ry": 7.0,
-					"stroke": "#121528",
-					"strokeW": 1.8,
-					"type": "ellipse",
-					"visible": true
-				},
-				{
-					"fill": "#bae6fd",
-					"keys": [
-						{
-							"alpha": 0.85,
-							"ease": "easeInOut",
-							"f": 0.0,
-							"rot": 38.0,
-							"sx": 1.0,
-							"sy": 1.0,
-							"x": 11.0,
-							"y": -10.0
-						},
-						{
-							"alpha": 0.85,
-							"ease": "easeInOut",
-							"f": 9.0,
-							"rot": 10.0,
-							"sx": 1.0,
-							"sy": 0.85,
-							"x": 12.0,
-							"y": -7.0
-						},
-						{
-							"alpha": 0.85,
-							"ease": "easeInOut",
-							"f": 18.0,
-							"rot": 38.0,
-							"sx": 1.0,
-							"sy": 1.0,
-							"x": 11.0,
-							"y": -15.0
-						},
-						{
-							"alpha": 0.85,
-							"ease": "easeInOut",
-							"f": 27.0,
-							"rot": 10.0,
-							"sx": 1.0,
-							"sy": 0.85,
-							"x": 12.0,
-							"y": -11.0
-						},
-						{
-							"alpha": 0.85,
-							"ease": "linear",
-							"f": 36.0,
-							"rot": 38.0,
-							"sx": 1.0,
-							"sy": 1.0,
-							"x": 11.0,
-							"y": -10.0
-						}
-					],
-					"name": "Aile Droite",
-					"rx": 14.0,
-					"ry": 7.0,
-					"stroke": "#121528",
-					"strokeW": 1.8,
 					"type": "ellipse",
 					"visible": true
 				},
@@ -699,46 +575,1207 @@
 					"fill": "$tint",
 					"keys": [
 						{
+							"alpha": 0.08,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": 0.0,
+							"y": 8.0
+						},
+						{
+							"alpha": 0.16,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 0.0,
+							"sx": 1.14,
+							"sy": 1.14,
+							"x": 0.0,
+							"y": 3.5
+						},
+						{
+							"alpha": 0.08,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": 0.0,
+							"y": 8.0
+						}
+					],
+					"name": "Aura Externe",
+					"rx": 25.0,
+					"ry": 26.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"fill": "$tint",
+					"keys": [
+						{
+							"alpha": 0.13,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": 0.0,
+							"y": 10.0
+						},
+						{
+							"alpha": 0.26,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 0.0,
+							"sx": 1.15,
+							"sy": 1.15,
+							"x": 0.0,
+							"y": 5.5
+						},
+						{
+							"alpha": 0.13,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": 0.0,
+							"y": 10.0
+						}
+					],
+					"name": "Aura Moyenne",
+					"rx": 16.5,
+					"ry": 19.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"fill": "#a5f3fc",
+					"keys": [
+						{
+							"alpha": 0.22,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": 0.0,
+							"y": 11.5
+						},
+						{
+							"alpha": 0.44,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 0.0,
+							"sx": 1.16,
+							"sy": 1.16,
+							"x": 0.0,
+							"y": 7.0
+						},
+						{
+							"alpha": 0.22,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": 0.0,
+							"y": 11.5
+						}
+					],
+					"name": "Halo Lanterne",
+					"rx": 10.5,
+					"ry": 13.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"closed": true,
+					"fill": "#c4b5fd",
+					"keys": [
+						{
+							"alpha": 0.42,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.96,
+							"sy": 0.88,
+							"x": -2.8,
+							"y": -2.2
+						},
+						{
+							"alpha": 0.5,
+							"ease": "easeInOut",
+							"f": 4.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -2.37
+						},
+						{
+							"alpha": 0.34,
+							"ease": "easeInOut",
+							"f": 12.0,
+							"rot": -16.0,
+							"sx": 0.9,
+							"sy": 0.74,
+							"x": -2.8,
+							"y": -3.59
+						},
+						{
+							"alpha": 0.5,
+							"ease": "easeInOut",
+							"f": 20.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -5.31
+						},
+						{
+							"alpha": 0.34,
+							"ease": "easeInOut",
+							"f": 28.0,
+							"rot": -16.0,
+							"sx": 0.9,
+							"sy": 0.74,
+							"x": -2.8,
+							"y": -6.53
+						},
+						{
+							"alpha": 0.5,
+							"ease": "easeInOut",
+							"f": 36.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -6.53
+						},
+						{
+							"alpha": 0.34,
+							"ease": "easeInOut",
+							"f": 44.0,
+							"rot": -16.0,
+							"sx": 0.9,
+							"sy": 0.74,
+							"x": -2.8,
+							"y": -5.31
+						},
+						{
+							"alpha": 0.5,
+							"ease": "easeInOut",
+							"f": 52.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -3.59
+						},
+						{
+							"alpha": 0.34,
+							"ease": "easeInOut",
+							"f": 60.0,
+							"rot": -16.0,
+							"sx": 0.9,
+							"sy": 0.74,
+							"x": -2.8,
+							"y": -2.37
+						},
+						{
+							"alpha": 0.42,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 0.96,
+							"sy": 0.88,
+							"x": -2.8,
+							"y": -2.2
+						}
+					],
+					"name": "Aile Inférieure Gauche",
+					"nodes": [
+						{
+							"inX": 0.8,
+							"inY": 1.8,
+							"outX": -6.5,
+							"outY": -2.2,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"inX": 3.8,
+							"inY": -4.2,
+							"outX": -1.5,
+							"outY": 3.8,
+							"x": -18.5,
+							"y": 3.5
+						},
+						{
+							"inX": -4.8,
+							"inY": -0.8,
+							"outX": 5.5,
+							"outY": -1.8,
+							"x": -9.8,
+							"y": 10.2
+						}
+					],
+					"stroke": "#e0e7ff",
+					"strokeW": 0.75,
+					"type": "bezier",
+					"visible": true
+				},
+				{
+					"closed": true,
+					"fill": "#c4b5fd",
+					"keys": [
+						{
+							"alpha": 0.42,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.96,
+							"sy": 0.88,
+							"x": 2.8,
+							"y": -2.2
+						},
+						{
+							"alpha": 0.5,
+							"ease": "easeInOut",
+							"f": 4.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -2.37
+						},
+						{
+							"alpha": 0.34,
+							"ease": "easeInOut",
+							"f": 12.0,
+							"rot": 16.0,
+							"sx": 0.9,
+							"sy": 0.74,
+							"x": 2.8,
+							"y": -3.59
+						},
+						{
+							"alpha": 0.5,
+							"ease": "easeInOut",
+							"f": 20.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -5.31
+						},
+						{
+							"alpha": 0.34,
+							"ease": "easeInOut",
+							"f": 28.0,
+							"rot": 16.0,
+							"sx": 0.9,
+							"sy": 0.74,
+							"x": 2.8,
+							"y": -6.53
+						},
+						{
+							"alpha": 0.5,
+							"ease": "easeInOut",
+							"f": 36.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -6.53
+						},
+						{
+							"alpha": 0.34,
+							"ease": "easeInOut",
+							"f": 44.0,
+							"rot": 16.0,
+							"sx": 0.9,
+							"sy": 0.74,
+							"x": 2.8,
+							"y": -5.31
+						},
+						{
+							"alpha": 0.5,
+							"ease": "easeInOut",
+							"f": 52.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -3.59
+						},
+						{
+							"alpha": 0.34,
+							"ease": "easeInOut",
+							"f": 60.0,
+							"rot": 16.0,
+							"sx": 0.9,
+							"sy": 0.74,
+							"x": 2.8,
+							"y": -2.37
+						},
+						{
+							"alpha": 0.42,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 0.96,
+							"sy": 0.88,
+							"x": 2.8,
+							"y": -2.2
+						}
+					],
+					"name": "Aile Inférieure Droite",
+					"nodes": [
+						{
+							"inX": -0.8,
+							"inY": 1.8,
+							"outX": 6.5,
+							"outY": -2.2,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"inX": -3.8,
+							"inY": -4.2,
+							"outX": 1.5,
+							"outY": 3.8,
+							"x": 18.5,
+							"y": 3.5
+						},
+						{
+							"inX": 4.8,
+							"inY": -0.8,
+							"outX": -5.5,
+							"outY": -1.8,
+							"x": 9.8,
+							"y": 10.2
+						}
+					],
+					"stroke": "#e0e7ff",
+					"strokeW": 0.75,
+					"type": "bezier",
+					"visible": true
+				},
+				{
+					"closed": true,
+					"fill": "#e0f2fe",
+					"keys": [
+						{
+							"alpha": 0.68,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -4.8
+						},
+						{
+							"alpha": 0.48,
+							"ease": "easeInOut",
+							"f": 8.0,
+							"rot": -22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": -2.8,
+							"y": -5.46
+						},
+						{
+							"alpha": 0.68,
+							"ease": "easeInOut",
+							"f": 16.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -7.05
+						},
+						{
+							"alpha": 0.48,
+							"ease": "easeInOut",
+							"f": 24.0,
+							"rot": -22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": -2.8,
+							"y": -8.64
+						},
+						{
+							"alpha": 0.68,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -9.3
+						},
+						{
+							"alpha": 0.48,
+							"ease": "easeInOut",
+							"f": 40.0,
+							"rot": -22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": -2.8,
+							"y": -8.64
+						},
+						{
+							"alpha": 0.68,
+							"ease": "easeInOut",
+							"f": 48.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -7.05
+						},
+						{
+							"alpha": 0.48,
+							"ease": "easeInOut",
+							"f": 56.0,
+							"rot": -22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": -2.8,
+							"y": -5.46
+						},
+						{
+							"alpha": 0.68,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -4.8
+						}
+					],
+					"name": "Aile Supérieure Gauche",
+					"nodes": [
+						{
+							"inX": 1.0,
+							"inY": 2.0,
+							"outX": -8.0,
+							"outY": -11.5,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"inX": 8.0,
+							"inY": -4.5,
+							"outX": -2.5,
+							"outY": 2.5,
+							"x": -28.5,
+							"y": -15.0
+						},
+						{
+							"inX": -6.0,
+							"inY": -3.5,
+							"outX": 8.5,
+							"outY": 5.5,
+							"x": -21.5,
+							"y": -2.0
+						}
+					],
+					"stroke": "#ffffff",
+					"strokeW": 0.95,
+					"type": "bezier",
+					"visible": true
+				},
+				{
+					"closed": false,
+					"fill": "",
+					"keys": [
+						{
+							"alpha": 0.76,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -4.8
+						},
+						{
+							"alpha": 0.44,
+							"ease": "easeInOut",
+							"f": 8.0,
+							"rot": -22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": -2.8,
+							"y": -5.46
+						},
+						{
+							"alpha": 0.76,
+							"ease": "easeInOut",
+							"f": 16.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -7.05
+						},
+						{
+							"alpha": 0.44,
+							"ease": "easeInOut",
+							"f": 24.0,
+							"rot": -22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": -2.8,
+							"y": -8.64
+						},
+						{
+							"alpha": 0.76,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -9.3
+						},
+						{
+							"alpha": 0.44,
+							"ease": "easeInOut",
+							"f": 40.0,
+							"rot": -22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": -2.8,
+							"y": -8.64
+						},
+						{
+							"alpha": 0.76,
+							"ease": "easeInOut",
+							"f": 48.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -7.05
+						},
+						{
+							"alpha": 0.44,
+							"ease": "easeInOut",
+							"f": 56.0,
+							"rot": -22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": -2.8,
+							"y": -5.46
+						},
+						{
+							"alpha": 0.76,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.8,
+							"y": -4.8
+						}
+					],
+					"name": "Nervure Aile Gauche",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": -8.5,
+							"outY": -7.0,
+							"x": -1.8,
+							"y": -0.8
+						},
+						{
+							"inX": 6.5,
+							"inY": 1.2,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": -23.5,
+							"y": -11.5
+						}
+					],
+					"stroke": "#ffffff",
+					"strokeW": 0.65,
+					"type": "bezier",
+					"visible": true
+				},
+				{
+					"closed": true,
+					"fill": "#e0f2fe",
+					"keys": [
+						{
+							"alpha": 0.68,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -4.8
+						},
+						{
+							"alpha": 0.48,
+							"ease": "easeInOut",
+							"f": 8.0,
+							"rot": 22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": 2.8,
+							"y": -5.46
+						},
+						{
+							"alpha": 0.68,
+							"ease": "easeInOut",
+							"f": 16.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -7.05
+						},
+						{
+							"alpha": 0.48,
+							"ease": "easeInOut",
+							"f": 24.0,
+							"rot": 22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": 2.8,
+							"y": -8.64
+						},
+						{
+							"alpha": 0.68,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -9.3
+						},
+						{
+							"alpha": 0.48,
+							"ease": "easeInOut",
+							"f": 40.0,
+							"rot": 22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": 2.8,
+							"y": -8.64
+						},
+						{
+							"alpha": 0.68,
+							"ease": "easeInOut",
+							"f": 48.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -7.05
+						},
+						{
+							"alpha": 0.48,
+							"ease": "easeInOut",
+							"f": 56.0,
+							"rot": 22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": 2.8,
+							"y": -5.46
+						},
+						{
+							"alpha": 0.68,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -4.8
+						}
+					],
+					"name": "Aile Supérieure Droite",
+					"nodes": [
+						{
+							"inX": -1.0,
+							"inY": 2.0,
+							"outX": 8.0,
+							"outY": -11.5,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"inX": -8.0,
+							"inY": -4.5,
+							"outX": 2.5,
+							"outY": 2.5,
+							"x": 28.5,
+							"y": -15.0
+						},
+						{
+							"inX": 6.0,
+							"inY": -3.5,
+							"outX": -8.5,
+							"outY": 5.5,
+							"x": 21.5,
+							"y": -2.0
+						}
+					],
+					"stroke": "#ffffff",
+					"strokeW": 0.95,
+					"type": "bezier",
+					"visible": true
+				},
+				{
+					"closed": false,
+					"fill": "",
+					"keys": [
+						{
+							"alpha": 0.76,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -4.8
+						},
+						{
+							"alpha": 0.44,
+							"ease": "easeInOut",
+							"f": 8.0,
+							"rot": 22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": 2.8,
+							"y": -5.46
+						},
+						{
+							"alpha": 0.76,
+							"ease": "easeInOut",
+							"f": 16.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -7.05
+						},
+						{
+							"alpha": 0.44,
+							"ease": "easeInOut",
+							"f": 24.0,
+							"rot": 22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": 2.8,
+							"y": -8.64
+						},
+						{
+							"alpha": 0.76,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -9.3
+						},
+						{
+							"alpha": 0.44,
+							"ease": "easeInOut",
+							"f": 40.0,
+							"rot": 22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": 2.8,
+							"y": -8.64
+						},
+						{
+							"alpha": 0.76,
+							"ease": "easeInOut",
+							"f": 48.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -7.05
+						},
+						{
+							"alpha": 0.44,
+							"ease": "easeInOut",
+							"f": 56.0,
+							"rot": 22.0,
+							"sx": 0.9,
+							"sy": 0.68,
+							"x": 2.8,
+							"y": -5.46
+						},
+						{
+							"alpha": 0.76,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": -14.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 2.8,
+							"y": -4.8
+						}
+					],
+					"name": "Nervure Aile Droite",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": 8.5,
+							"outY": -7.0,
+							"x": 1.8,
+							"y": -0.8
+						},
+						{
+							"inX": -6.5,
+							"inY": 1.2,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": 23.5,
+							"y": -11.5
+						}
+					],
+					"stroke": "#ffffff",
+					"strokeW": 0.65,
+					"type": "bezier",
+					"visible": true
+				},
+				{
+					"closed": true,
+					"fill": "$tint",
+					"keys": [
+						{
+							"alpha": 0.94,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.98,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 7.5
+						},
+						{
 							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 0.0,
+							"sx": 1.06,
+							"sy": 1.04,
+							"x": 0.0,
+							"y": 3.0
+						},
+						{
+							"alpha": 0.94,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 0.98,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 7.5
+						}
+					],
+					"name": "Abdomen Lanterne",
+					"nodes": [
+						{
+							"inX": -3.8,
+							"inY": 0.4,
+							"outX": 3.8,
+							"outY": 0.4,
+							"x": 0.0,
+							"y": -9.0
+						},
+						{
+							"inX": 0.6,
+							"inY": -4.5,
+							"outX": -0.4,
+							"outY": 5.5,
+							"x": 4.9,
+							"y": 1.5
+						},
+						{
+							"inX": 2.6,
+							"inY": -2.0,
+							"outX": -2.6,
+							"outY": -2.0,
+							"x": 0.0,
+							"y": 14.0
+						},
+						{
+							"inX": 0.4,
+							"inY": 5.5,
+							"outX": -0.6,
+							"outY": -4.5,
+							"x": -4.9,
+							"y": 1.5
+						}
+					],
+					"stroke": "#cffafe",
+					"strokeW": 0.9,
+					"type": "bezier",
+					"visible": true
+				},
+				{
+					"closed": true,
+					"fill": "#ecfeff",
+					"keys": [
+						{
+							"alpha": 0.72,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.92,
+							"x": 0.0,
+							"y": 8.0
+						},
+						{
+							"alpha": 0.98,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 0.0,
+							"sx": 1.12,
+							"sy": 1.1,
+							"x": 0.0,
+							"y": 3.5
+						},
+						{
+							"alpha": 0.72,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.92,
+							"x": 0.0,
+							"y": 8.0
+						}
+					],
+					"name": "Cœur Lumineux",
+					"nodes": [
+						{
+							"inX": -2.2,
+							"inY": 0.2,
+							"outX": 2.2,
+							"outY": 0.2,
+							"x": 0.0,
+							"y": -2.5
+						},
+						{
+							"inX": 0.35,
+							"inY": -2.4,
+							"outX": -0.25,
+							"outY": 3.4,
+							"x": 3.0,
+							"y": 3.5
+						},
+						{
+							"inX": 1.6,
+							"inY": -1.2,
+							"outX": -1.6,
+							"outY": -1.2,
+							"x": 0.0,
+							"y": 11.0
+						},
+						{
+							"inX": 0.25,
+							"inY": 3.4,
+							"outX": -0.35,
+							"outY": -2.4,
+							"x": -3.0,
+							"y": 3.5
+						}
+					],
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "bezier",
+					"visible": true
+				},
+				{
+					"fill": "#ffffff",
+					"keys": [
+						{
+							"alpha": 0.82,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": -8.0,
+							"sx": 0.92,
+							"sy": 0.92,
+							"x": -1.0,
+							"y": 11.2
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": -8.0,
+							"sx": 1.14,
+							"sy": 1.14,
+							"x": -1.0,
+							"y": 6.7
+						},
+						{
+							"alpha": 0.82,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": -8.0,
+							"sx": 0.92,
+							"sy": 0.92,
+							"x": -1.0,
+							"y": 11.2
+						}
+					],
+					"name": "Éclat Lanterne",
+					"rx": 1.8,
+					"ry": 3.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"closed": false,
+					"fill": "",
+					"keys": [
+						{
+							"alpha": 0.3,
 							"ease": "easeInOut",
 							"f": 0.0,
 							"rot": 0.0,
 							"sx": 1.0,
 							"sy": 1.0,
 							"x": 0.0,
-							"y": 9.0
+							"y": 7.5
 						},
 						{
-							"alpha": 1.0,
+							"alpha": 0.22,
 							"ease": "easeInOut",
-							"f": 18.0,
-							"rot": 0.0,
-							"sx": 1.08,
-							"sy": 1.06,
-							"x": 0.0,
-							"y": 4.0
-						},
-						{
-							"alpha": 1.0,
-							"ease": "linear",
-							"f": 36.0,
+							"f": 32.0,
 							"rot": 0.0,
 							"sx": 1.0,
 							"sy": 1.0,
 							"x": 0.0,
-							"y": 9.0
+							"y": 3.0
+						},
+						{
+							"alpha": 0.3,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 7.5
 						}
 					],
-					"name": "Abdomen Lumineux",
-					"rx": 9.0,
-					"ry": 11.0,
-					"stroke": "#121528",
-					"strokeW": 2.2,
-					"type": "ellipse",
+					"name": "Anneau Supérieur",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": 2.0,
+							"outY": 1.4,
+							"x": -3.8,
+							"y": -3.8
+						},
+						{
+							"inX": -2.0,
+							"inY": 1.4,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": 3.8,
+							"y": -3.8
+						}
+					],
+					"stroke": "#1e1b4b",
+					"strokeW": 0.75,
+					"type": "bezier",
 					"visible": true
 				},
 				{
-					"fill": "#312e81",
+					"closed": false,
+					"fill": "",
+					"keys": [
+						{
+							"alpha": 0.22,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 7.5
+						},
+						{
+							"alpha": 0.15,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 3.0
+						},
+						{
+							"alpha": 0.22,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 7.5
+						}
+					],
+					"name": "Anneau Médian",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": 2.3,
+							"outY": 1.6,
+							"x": -4.4,
+							"y": 0.4
+						},
+						{
+							"inX": -2.3,
+							"inY": 1.6,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": 4.4,
+							"y": 0.4
+						}
+					],
+					"stroke": "#1e1b4b",
+					"strokeW": 0.7,
+					"type": "bezier",
+					"visible": true
+				},
+				{
+					"closed": true,
+					"fill": "#1e1b4b",
 					"keys": [
 						{
 							"alpha": 1.0,
@@ -748,34 +1785,710 @@
 							"sx": 1.0,
 							"sy": 1.0,
 							"x": 0.0,
-							"y": -5.0
+							"y": -4.0
 						},
 						{
 							"alpha": 1.0,
 							"ease": "easeInOut",
-							"f": 18.0,
+							"f": 32.0,
 							"rot": 0.0,
 							"sx": 1.0,
 							"sy": 1.0,
 							"x": 0.0,
-							"y": -10.0
+							"y": -8.5
 						},
 						{
 							"alpha": 1.0,
 							"ease": "linear",
-							"f": 36.0,
+							"f": 64.0,
 							"rot": 0.0,
 							"sx": 1.0,
 							"sy": 1.0,
 							"x": 0.0,
-							"y": -5.0
+							"y": -4.0
+						}
+					],
+					"name": "Thorax",
+					"nodes": [
+						{
+							"inX": -2.8,
+							"inY": 0.2,
+							"outX": 2.8,
+							"outY": 0.2,
+							"x": 0.0,
+							"y": -5.2
+						},
+						{
+							"inX": 0.2,
+							"inY": -2.6,
+							"outX": -0.2,
+							"outY": 2.6,
+							"x": 3.9,
+							"y": 0.0
+						},
+						{
+							"inX": 2.6,
+							"inY": -0.2,
+							"outX": -2.6,
+							"outY": -0.2,
+							"x": 0.0,
+							"y": 5.0
+						},
+						{
+							"inX": -0.2,
+							"inY": 2.6,
+							"outX": 0.2,
+							"outY": -2.6,
+							"x": -3.9,
+							"y": 0.0
+						}
+					],
+					"stroke": "#67e8f9",
+					"strokeW": 0.85,
+					"type": "bezier",
+					"visible": true
+				},
+				{
+					"closed": false,
+					"fill": "",
+					"keys": [
+						{
+							"alpha": 0.9,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 3.5,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -1.6,
+							"y": -12.6
+						},
+						{
+							"alpha": 0.95,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": -4.5,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -1.6,
+							"y": -17.1
+						},
+						{
+							"alpha": 0.9,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 3.5,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -1.6,
+							"y": -12.6
+						}
+					],
+					"name": "Antenne Gauche",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": -1.4,
+							"outY": -6.8,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"inX": 4.6,
+							"inY": -1.4,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": -8.6,
+							"y": -11.8
+						}
+					],
+					"stroke": "#a5f3fc",
+					"strokeW": 0.85,
+					"type": "bezier",
+					"visible": true
+				},
+				{
+					"closed": false,
+					"fill": "",
+					"keys": [
+						{
+							"alpha": 0.9,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": -3.5,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 1.6,
+							"y": -12.6
+						},
+						{
+							"alpha": 0.95,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 4.5,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 1.6,
+							"y": -17.1
+						},
+						{
+							"alpha": 0.9,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": -3.5,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 1.6,
+							"y": -12.6
+						}
+					],
+					"name": "Antenne Droite",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": 1.4,
+							"outY": -6.8,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"inX": -4.6,
+							"inY": -1.4,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": 8.6,
+							"y": -11.8
+						}
+					],
+					"stroke": "#a5f3fc",
+					"strokeW": 0.85,
+					"type": "bezier",
+					"visible": true
+				},
+				{
+					"fill": "#fef08a",
+					"keys": [
+						{
+							"alpha": 0.82,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": -9.46,
+							"y": -24.9
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 0.0,
+							"sx": 1.18,
+							"sy": 1.18,
+							"x": -11.1,
+							"y": -28.19
+						},
+						{
+							"alpha": 0.82,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": -9.46,
+							"y": -24.9
+						}
+					],
+					"name": "Perle Antenne Gauche",
+					"rx": 1.35,
+					"ry": 1.35,
+					"stroke": "#ffffff",
+					"strokeW": 0.45,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"fill": "#fef08a",
+					"keys": [
+						{
+							"alpha": 0.82,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": 9.46,
+							"y": -24.9
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 0.0,
+							"sx": 1.18,
+							"sy": 1.18,
+							"x": 11.1,
+							"y": -28.19
+						},
+						{
+							"alpha": 0.82,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"x": 9.46,
+							"y": -24.9
+						}
+					],
+					"name": "Perle Antenne Droite",
+					"rx": 1.35,
+					"ry": 1.35,
+					"stroke": "#ffffff",
+					"strokeW": 0.45,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"fill": "#1e1b4b",
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": -10.4
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": -14.9
+						},
+						{
+							"alpha": 1.0,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": -10.4
 						}
 					],
 					"name": "Tête",
-					"rx": 8.0,
-					"ry": 7.0,
-					"stroke": "#121528",
-					"strokeW": 2.2,
+					"rx": 4.2,
+					"ry": 3.7,
+					"stroke": "#818cf8",
+					"strokeW": 0.85,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"fill": "#fef08a",
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": -10.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -1.9,
+							"y": -11.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": -10.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -1.9,
+							"y": -15.5
+						},
+						{
+							"alpha": 1.0,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": -10.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -1.9,
+							"y": -11.0
+						}
+					],
+					"name": "Œil Gauche",
+					"rx": 1.15,
+					"ry": 1.35,
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"fill": "#fef08a",
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 10.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 1.9,
+							"y": -11.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 10.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 1.9,
+							"y": -15.5
+						},
+						{
+							"alpha": 1.0,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 10.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 1.9,
+							"y": -11.0
+						}
+					],
+					"name": "Œil Droit",
+					"rx": 1.15,
+					"ry": 1.35,
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"fill": "#ffffff",
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.2,
+							"y": -11.4
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.2,
+							"y": -15.9
+						},
+						{
+							"alpha": 1.0,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -2.2,
+							"y": -11.4
+						}
+					],
+					"name": "Reflet Œil Gauche",
+					"rx": 0.45,
+					"ry": 0.45,
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"fill": "#ffffff",
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 1.6,
+							"y": -11.4
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 32.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 1.6,
+							"y": -15.9
+						},
+						{
+							"alpha": 1.0,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 1.6,
+							"y": -11.4
+						}
+					],
+					"name": "Reflet Œil Droit",
+					"rx": 0.45,
+					"ry": 0.45,
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"closed": true,
+					"fill": "#fef9c3",
+					"keys": [
+						{
+							"alpha": 0.0,
+							"ease": "easeOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.35,
+							"sy": 0.35,
+							"x": -14.0,
+							"y": 18.0
+						},
+						{
+							"alpha": 0.92,
+							"ease": "easeInOut",
+							"f": 20.0,
+							"rot": 35.0,
+							"sx": 1.05,
+							"sy": 1.05,
+							"x": -19.5,
+							"y": 11.5
+						},
+						{
+							"alpha": 0.0,
+							"ease": "hold",
+							"f": 44.0,
+							"rot": 75.0,
+							"sx": 0.3,
+							"sy": 0.3,
+							"x": -22.5,
+							"y": 4.0
+						},
+						{
+							"alpha": 0.0,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 0.35,
+							"sy": 0.35,
+							"x": -14.0,
+							"y": 18.0
+						}
+					],
+					"name": "Étincelle Astrale 1",
+					"pts": [
+						[
+							0.0,
+							-3.2
+						],
+						[
+							0.78,
+							-0.78
+						],
+						[
+							3.2,
+							0.0
+						],
+						[
+							0.78,
+							0.78
+						],
+						[
+							0.0,
+							3.2
+						],
+						[
+							-0.78,
+							0.78
+						],
+						[
+							-3.2,
+							0.0
+						],
+						[
+							-0.78,
+							-0.78
+						]
+					],
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "polygon",
+					"visible": true
+				},
+				{
+					"closed": true,
+					"fill": "#a5f3fc",
+					"keys": [
+						{
+							"alpha": 0.55,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 20.0,
+							"sx": 0.75,
+							"sy": 0.75,
+							"x": 19.5,
+							"y": 9.0
+						},
+						{
+							"alpha": 0.0,
+							"ease": "hold",
+							"f": 16.0,
+							"rot": 55.0,
+							"sx": 0.3,
+							"sy": 0.3,
+							"x": 22.5,
+							"y": 2.5
+						},
+						{
+							"alpha": 0.0,
+							"ease": "easeOut",
+							"f": 32.0,
+							"rot": 0.0,
+							"sx": 0.3,
+							"sy": 0.3,
+							"x": 13.5,
+							"y": 18.5
+						},
+						{
+							"alpha": 0.88,
+							"ease": "easeInOut",
+							"f": 52.0,
+							"rot": 12.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 17.5,
+							"y": 12.5
+						},
+						{
+							"alpha": 0.55,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 20.0,
+							"sx": 0.75,
+							"sy": 0.75,
+							"x": 19.5,
+							"y": 9.0
+						}
+					],
+					"name": "Étincelle Astrale 2",
+					"pts": [
+						[
+							0.0,
+							-2.5
+						],
+						[
+							0.65,
+							-0.65
+						],
+						[
+							2.5,
+							0.0
+						],
+						[
+							0.65,
+							0.65
+						],
+						[
+							0.0,
+							2.5
+						],
+						[
+							-0.65,
+							0.65
+						],
+						[
+							-2.5,
+							0.0
+						],
+						[
+							-0.65,
+							-0.65
+						]
+					],
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "polygon",
+					"visible": true
+				},
+				{
+					"fill": "#ffffff",
+					"keys": [
+						{
+							"alpha": 0.0,
+							"ease": "easeOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 0.5,
+							"sy": 0.5,
+							"x": 4.0,
+							"y": 22.0
+						},
+						{
+							"alpha": 0.85,
+							"ease": "easeInOut",
+							"f": 28.0,
+							"rot": 0.0,
+							"sx": 1.1,
+							"sy": 1.1,
+							"x": -2.5,
+							"y": 25.5
+						},
+						{
+							"alpha": 0.0,
+							"ease": "hold",
+							"f": 56.0,
+							"rot": 0.0,
+							"sx": 0.4,
+							"sy": 0.4,
+							"x": -7.0,
+							"y": 28.0
+						},
+						{
+							"alpha": 0.0,
+							"ease": "linear",
+							"f": 64.0,
+							"rot": 0.0,
+							"sx": 0.5,
+							"sy": 0.5,
+							"x": 4.0,
+							"y": 22.0
+						}
+					],
+					"name": "Étincelle Astrale 3",
+					"rx": 1.25,
+					"ry": 1.25,
+					"stroke": "",
+					"strokeW": 0.0,
 					"type": "ellipse",
 					"visible": true
 				}
@@ -1495,7 +3208,7 @@
 					"visible": true
 				}
 			],
-			"name": "Sextant du Monde Croisé Animé"
+			"name": "Boussole des Mondes Animée"
 		},
 		"spore_rodeur_anime": {
 			"category": "actors",
@@ -1983,7 +3696,7 @@
 					"visible": true
 				}
 			],
-			"name": "Talisman Polypode Animé"
+			"name": "Médaillon Polypode Animé"
 		},
 		"technicien_ionique_anime": {
 			"category": "extensions",
@@ -2358,7 +4071,7 @@
 					"visible": true
 				}
 			],
-			"name": "Télescope Jurassique Animé"
+			"name": "Lunette Jurassique Animée"
 		}
 	},
 	"version": 1,
@@ -2543,7 +4256,7 @@
 					"y": 0.0
 				}
 			],
-			"name": "Cœur Stellaire (Niv. 5)",
+			"name": "Cœur de Supernova (Niv. 5)",
 			"tags": [
 				"relique",
 				"vaisseau"
@@ -2662,12 +4375,12 @@
 			"category": "actors",
 			"layers": [
 				{
-					"alpha": 0.28,
+					"alpha": 0.06,
 					"fill": "$tint",
-					"name": "Halo Biolum",
+					"name": "Aura Diffuse",
 					"rot": 0.0,
-					"rx": 26.0,
-					"ry": 22.0,
+					"rx": 36.0,
+					"ry": 34.0,
 					"stroke": "",
 					"strokeW": 0.0,
 					"sx": 1.0,
@@ -2675,119 +4388,790 @@
 					"type": "ellipse",
 					"visible": true,
 					"x": 0.0,
-					"y": 2.0
+					"y": 6.0
 				},
 				{
-					"alpha": 0.85,
-					"fill": "#bae6fd",
-					"name": "Aile Gauche",
-					"rot": -28.0,
-					"rx": 14.0,
-					"ry": 7.0,
-					"stroke": "#121528",
-					"strokeW": 1.8,
-					"sx": 1.0,
-					"sy": 1.0,
-					"type": "ellipse",
-					"visible": true,
-					"x": -11.0,
-					"y": -10.0
-				},
-				{
-					"alpha": 0.85,
-					"fill": "#bae6fd",
-					"name": "Aile Droite",
-					"rot": 28.0,
-					"rx": 14.0,
-					"ry": 7.0,
-					"stroke": "#121528",
-					"strokeW": 1.8,
-					"sx": 1.0,
-					"sy": 1.0,
-					"type": "ellipse",
-					"visible": true,
-					"x": 11.0,
-					"y": -10.0
-				},
-				{
-					"alpha": 1.0,
+					"alpha": 0.11,
 					"fill": "$tint",
-					"name": "Abdomen Lumineux",
+					"name": "Aura Externe",
 					"rot": 0.0,
-					"rx": 9.0,
-					"ry": 11.0,
-					"stroke": "#121528",
-					"strokeW": 2.2,
+					"rx": 25.0,
+					"ry": 26.0,
+					"stroke": "",
+					"strokeW": 0.0,
 					"sx": 1.0,
 					"sy": 1.0,
 					"type": "ellipse",
 					"visible": true,
 					"x": 0.0,
-					"y": 9.0
+					"y": 8.0
+				},
+				{
+					"alpha": 0.18,
+					"fill": "$tint",
+					"name": "Aura Moyenne",
+					"rot": 0.0,
+					"rx": 16.5,
+					"ry": 19.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 0.0,
+					"y": 10.0
+				},
+				{
+					"alpha": 0.3,
+					"fill": "#a5f3fc",
+					"name": "Halo Lanterne",
+					"rot": 0.0,
+					"rx": 10.5,
+					"ry": 13.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 0.0,
+					"y": 11.5
+				},
+				{
+					"alpha": 0.44,
+					"closed": true,
+					"fill": "#c4b5fd",
+					"name": "Aile Inférieure Gauche",
+					"nodes": [
+						{
+							"inX": 0.8,
+							"inY": 1.8,
+							"outX": -6.5,
+							"outY": -2.2,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"inX": 3.8,
+							"inY": -4.2,
+							"outX": -1.5,
+							"outY": 3.8,
+							"x": -18.5,
+							"y": 3.5
+						},
+						{
+							"inX": -4.8,
+							"inY": -0.8,
+							"outX": 5.5,
+							"outY": -1.8,
+							"x": -9.8,
+							"y": 10.2
+						}
+					],
+					"rot": 6.0,
+					"stroke": "#e0e7ff",
+					"strokeW": 0.75,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": -2.8,
+					"y": -2.2
+				},
+				{
+					"alpha": 0.44,
+					"closed": true,
+					"fill": "#c4b5fd",
+					"name": "Aile Inférieure Droite",
+					"nodes": [
+						{
+							"inX": -0.8,
+							"inY": 1.8,
+							"outX": 6.5,
+							"outY": -2.2,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"inX": -3.8,
+							"inY": -4.2,
+							"outX": 1.5,
+							"outY": 3.8,
+							"x": 18.5,
+							"y": 3.5
+						},
+						{
+							"inX": 4.8,
+							"inY": -0.8,
+							"outX": -5.5,
+							"outY": -1.8,
+							"x": 9.8,
+							"y": 10.2
+						}
+					],
+					"rot": -6.0,
+					"stroke": "#e0e7ff",
+					"strokeW": 0.75,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": 2.8,
+					"y": -2.2
+				},
+				{
+					"alpha": 0.62,
+					"closed": true,
+					"fill": "#e0f2fe",
+					"name": "Aile Supérieure Gauche",
+					"nodes": [
+						{
+							"inX": 1.0,
+							"inY": 2.0,
+							"outX": -8.0,
+							"outY": -11.5,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"inX": 8.0,
+							"inY": -4.5,
+							"outX": -2.5,
+							"outY": 2.5,
+							"x": -28.5,
+							"y": -15.0
+						},
+						{
+							"inX": -6.0,
+							"inY": -3.5,
+							"outX": 8.5,
+							"outY": 5.5,
+							"x": -21.5,
+							"y": -2.0
+						}
+					],
+					"rot": 6.0,
+					"stroke": "#ffffff",
+					"strokeW": 0.95,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": -2.8,
+					"y": -4.8
+				},
+				{
+					"alpha": 0.72,
+					"closed": false,
+					"fill": "",
+					"name": "Nervure Aile Gauche",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": -8.5,
+							"outY": -7.0,
+							"x": -1.8,
+							"y": -0.8
+						},
+						{
+							"inX": 6.5,
+							"inY": 1.2,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": -23.5,
+							"y": -11.5
+						}
+					],
+					"rot": 6.0,
+					"stroke": "#ffffff",
+					"strokeW": 0.65,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": -2.8,
+					"y": -4.8
+				},
+				{
+					"alpha": 0.62,
+					"closed": true,
+					"fill": "#e0f2fe",
+					"name": "Aile Supérieure Droite",
+					"nodes": [
+						{
+							"inX": -1.0,
+							"inY": 2.0,
+							"outX": 8.0,
+							"outY": -11.5,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"inX": -8.0,
+							"inY": -4.5,
+							"outX": 2.5,
+							"outY": 2.5,
+							"x": 28.5,
+							"y": -15.0
+						},
+						{
+							"inX": 6.0,
+							"inY": -3.5,
+							"outX": -8.5,
+							"outY": 5.5,
+							"x": 21.5,
+							"y": -2.0
+						}
+					],
+					"rot": -6.0,
+					"stroke": "#ffffff",
+					"strokeW": 0.95,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": 2.8,
+					"y": -4.8
+				},
+				{
+					"alpha": 0.72,
+					"closed": false,
+					"fill": "",
+					"name": "Nervure Aile Droite",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": 8.5,
+							"outY": -7.0,
+							"x": 1.8,
+							"y": -0.8
+						},
+						{
+							"inX": -6.5,
+							"inY": 1.2,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": 23.5,
+							"y": -11.5
+						}
+					],
+					"rot": -6.0,
+					"stroke": "#ffffff",
+					"strokeW": 0.65,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": 2.8,
+					"y": -4.8
+				},
+				{
+					"alpha": 0.96,
+					"closed": true,
+					"fill": "$tint",
+					"name": "Abdomen Lanterne",
+					"nodes": [
+						{
+							"inX": -3.8,
+							"inY": 0.4,
+							"outX": 3.8,
+							"outY": 0.4,
+							"x": 0.0,
+							"y": -9.0
+						},
+						{
+							"inX": 0.6,
+							"inY": -4.5,
+							"outX": -0.4,
+							"outY": 5.5,
+							"x": 4.9,
+							"y": 1.5
+						},
+						{
+							"inX": 2.6,
+							"inY": -2.0,
+							"outX": -2.6,
+							"outY": -2.0,
+							"x": 0.0,
+							"y": 14.0
+						},
+						{
+							"inX": 0.4,
+							"inY": 5.5,
+							"outX": -0.6,
+							"outY": -4.5,
+							"x": -4.9,
+							"y": 1.5
+						}
+					],
+					"rot": 0.0,
+					"stroke": "#cffafe",
+					"strokeW": 0.9,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": 0.0,
+					"y": 7.5
+				},
+				{
+					"alpha": 0.92,
+					"closed": true,
+					"fill": "#ecfeff",
+					"name": "Cœur Lumineux",
+					"nodes": [
+						{
+							"inX": -2.2,
+							"inY": 0.2,
+							"outX": 2.2,
+							"outY": 0.2,
+							"x": 0.0,
+							"y": -2.5
+						},
+						{
+							"inX": 0.35,
+							"inY": -2.4,
+							"outX": -0.25,
+							"outY": 3.4,
+							"x": 3.0,
+							"y": 3.5
+						},
+						{
+							"inX": 1.6,
+							"inY": -1.2,
+							"outX": -1.6,
+							"outY": -1.2,
+							"x": 0.0,
+							"y": 11.0
+						},
+						{
+							"inX": 0.25,
+							"inY": 3.4,
+							"outX": -0.35,
+							"outY": -2.4,
+							"x": -3.0,
+							"y": 3.5
+						}
+					],
+					"rot": 0.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": 0.0,
+					"y": 8.0
+				},
+				{
+					"alpha": 0.96,
+					"fill": "#ffffff",
+					"name": "Éclat Lanterne",
+					"rot": -8.0,
+					"rx": 1.8,
+					"ry": 3.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": -1.0,
+					"y": 11.2
+				},
+				{
+					"alpha": 0.3,
+					"closed": false,
+					"fill": "",
+					"name": "Anneau Supérieur",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": 2.0,
+							"outY": 1.4,
+							"x": -3.8,
+							"y": -3.8
+						},
+						{
+							"inX": -2.0,
+							"inY": 1.4,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": 3.8,
+							"y": -3.8
+						}
+					],
+					"rot": 0.0,
+					"stroke": "#1e1b4b",
+					"strokeW": 0.75,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": 0.0,
+					"y": 7.5
+				},
+				{
+					"alpha": 0.22,
+					"closed": false,
+					"fill": "",
+					"name": "Anneau Médian",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": 2.3,
+							"outY": 1.6,
+							"x": -4.4,
+							"y": 0.4
+						},
+						{
+							"inX": -2.3,
+							"inY": 1.6,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": 4.4,
+							"y": 0.4
+						}
+					],
+					"rot": 0.0,
+					"stroke": "#1e1b4b",
+					"strokeW": 0.7,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": 0.0,
+					"y": 7.5
+				},
+				{
+					"alpha": 1.0,
+					"closed": true,
+					"fill": "#1e1b4b",
+					"name": "Thorax",
+					"nodes": [
+						{
+							"inX": -2.8,
+							"inY": 0.2,
+							"outX": 2.8,
+							"outY": 0.2,
+							"x": 0.0,
+							"y": -5.2
+						},
+						{
+							"inX": 0.2,
+							"inY": -2.6,
+							"outX": -0.2,
+							"outY": 2.6,
+							"x": 3.9,
+							"y": 0.0
+						},
+						{
+							"inX": 2.6,
+							"inY": -0.2,
+							"outX": -2.6,
+							"outY": -0.2,
+							"x": 0.0,
+							"y": 5.0
+						},
+						{
+							"inX": -0.2,
+							"inY": 2.6,
+							"outX": 0.2,
+							"outY": -2.6,
+							"x": -3.9,
+							"y": 0.0
+						}
+					],
+					"rot": 0.0,
+					"stroke": "#67e8f9",
+					"strokeW": 0.85,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": 0.0,
+					"y": -4.0
 				},
 				{
 					"alpha": 0.9,
-					"fill": "#ffffff",
-					"name": "Éclat Queue",
+					"closed": false,
+					"fill": "",
+					"name": "Antenne Gauche",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": -1.4,
+							"outY": -6.8,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"inX": 4.6,
+							"inY": -1.4,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": -8.6,
+							"y": -11.8
+						}
+					],
 					"rot": 0.0,
-					"rx": 4.5,
-					"ry": 5.5,
-					"stroke": "",
-					"strokeW": 0.0,
+					"stroke": "#a5f3fc",
+					"strokeW": 0.85,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": -1.6,
+					"y": -12.6
+				},
+				{
+					"alpha": 0.9,
+					"closed": false,
+					"fill": "",
+					"name": "Antenne Droite",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": 1.4,
+							"outY": -6.8,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"inX": -4.6,
+							"inY": -1.4,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": 8.6,
+							"y": -11.8
+						}
+					],
+					"rot": 0.0,
+					"stroke": "#a5f3fc",
+					"strokeW": 0.85,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": 1.6,
+					"y": -12.6
+				},
+				{
+					"alpha": 0.95,
+					"fill": "#fef08a",
+					"name": "Perle Antenne Gauche",
+					"rot": 0.0,
+					"rx": 1.35,
+					"ry": 1.35,
+					"stroke": "#ffffff",
+					"strokeW": 0.45,
 					"sx": 1.0,
 					"sy": 1.0,
 					"type": "ellipse",
 					"visible": true,
-					"x": -2.0,
-					"y": 11.0
+					"x": -10.2,
+					"y": -24.4
+				},
+				{
+					"alpha": 0.95,
+					"fill": "#fef08a",
+					"name": "Perle Antenne Droite",
+					"rot": 0.0,
+					"rx": 1.35,
+					"ry": 1.35,
+					"stroke": "#ffffff",
+					"strokeW": 0.45,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 10.2,
+					"y": -24.4
 				},
 				{
 					"alpha": 1.0,
-					"fill": "#312e81",
+					"fill": "#1e1b4b",
 					"name": "Tête",
 					"rot": 0.0,
-					"rx": 8.0,
-					"ry": 7.0,
-					"stroke": "#121528",
-					"strokeW": 2.2,
+					"rx": 4.2,
+					"ry": 3.7,
+					"stroke": "#818cf8",
+					"strokeW": 0.85,
 					"sx": 1.0,
 					"sy": 1.0,
 					"type": "ellipse",
 					"visible": true,
 					"x": 0.0,
-					"y": -5.0
+					"y": -10.4
 				},
 				{
 					"alpha": 1.0,
-					"fill": "#fde047",
-					"name": "Oeil Gauche",
-					"rot": 0.0,
-					"rx": 2.2,
-					"ry": 2.2,
+					"fill": "#fef08a",
+					"name": "Œil Gauche",
+					"rot": -10.0,
+					"rx": 1.15,
+					"ry": 1.35,
 					"stroke": "",
 					"strokeW": 0.0,
 					"sx": 1.0,
 					"sy": 1.0,
 					"type": "ellipse",
 					"visible": true,
-					"x": -3.0,
-					"y": -6.0
+					"x": -1.9,
+					"y": -11.0
 				},
 				{
 					"alpha": 1.0,
-					"fill": "#fde047",
-					"name": "Oeil Droit",
-					"rot": 0.0,
-					"rx": 2.2,
-					"ry": 2.2,
+					"fill": "#fef08a",
+					"name": "Œil Droit",
+					"rot": 10.0,
+					"rx": 1.15,
+					"ry": 1.35,
 					"stroke": "",
 					"strokeW": 0.0,
 					"sx": 1.0,
 					"sy": 1.0,
 					"type": "ellipse",
 					"visible": true,
-					"x": 3.0,
-					"y": -6.0
+					"x": 1.9,
+					"y": -11.0
+				},
+				{
+					"alpha": 0.95,
+					"fill": "#ffffff",
+					"name": "Reflet Œil Gauche",
+					"rot": 0.0,
+					"rx": 0.45,
+					"ry": 0.45,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": -2.2,
+					"y": -11.4
+				},
+				{
+					"alpha": 0.95,
+					"fill": "#ffffff",
+					"name": "Reflet Œil Droit",
+					"rot": 0.0,
+					"rx": 0.45,
+					"ry": 0.45,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 1.6,
+					"y": -11.4
+				},
+				{
+					"alpha": 0.85,
+					"closed": true,
+					"fill": "#fef9c3",
+					"name": "Étincelle Astrale 1",
+					"pts": [
+						[
+							0.0,
+							-3.2
+						],
+						[
+							0.78,
+							-0.78
+						],
+						[
+							3.2,
+							0.0
+						],
+						[
+							0.78,
+							0.78
+						],
+						[
+							0.0,
+							3.2
+						],
+						[
+							-0.78,
+							0.78
+						],
+						[
+							-3.2,
+							0.0
+						],
+						[
+							-0.78,
+							-0.78
+						]
+					],
+					"rot": 15.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "polygon",
+					"visible": true,
+					"x": -17.5,
+					"y": 14.0
+				},
+				{
+					"alpha": 0.75,
+					"closed": true,
+					"fill": "#a5f3fc",
+					"name": "Étincelle Astrale 2",
+					"pts": [
+						[
+							0.0,
+							-2.4
+						],
+						[
+							0.65,
+							-0.65
+						],
+						[
+							2.4,
+							0.0
+						],
+						[
+							0.65,
+							0.65
+						],
+						[
+							0.0,
+							2.4
+						],
+						[
+							-0.65,
+							0.65
+						],
+						[
+							-2.4,
+							0.0
+						],
+						[
+							-0.65,
+							-0.65
+						]
+					],
+					"rot": 0.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "polygon",
+					"visible": true,
+					"x": 18.5,
+					"y": 10.5
 				}
 			],
 			"name": "Luciole Astrale",
@@ -3209,7 +5593,7 @@
 					"y": 0.0
 				}
 			],
-			"name": "Sextant du Monde Croisé",
+			"name": "Boussole des Mondes",
 			"tags": [
 				"navigation",
 				"croise",
@@ -3442,7 +5826,7 @@
 					"y": -2.0
 				}
 			],
-			"name": "Talisman Polypode",
+			"name": "Médaillon Polypode",
 			"tags": [
 				"polypode",
 				"relique"
@@ -3653,7 +6037,7 @@
 					"y": -18.0
 				}
 			],
-			"name": "Télescope Jurassique",
+			"name": "Lunette Jurassique",
 			"tags": [
 				"dino",
 				"relique",

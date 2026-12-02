@@ -49,7 +49,7 @@
     },
     {
       "key": "endingCinematicsJson",
-      "label": "Cinématiques de fin { petite, moyenne_1, moyenne_2, grande }",
+      "label": "Cinématiques de fin (rapide, moyenne, grande, historique — clés : petite, moyenne_1, moyenne_2, grande)",
       "type": "textarea",
       "default": "{\"petite\":\"redecollage_petite_victoire\",\"moyenne_1\":\"redecollage_victoire_moyenne_1\",\"moyenne_2\":\"redecollage_victoire_moyenne_2\",\"grande\":\"redecollage_grande_victoire\"}"
     }
@@ -264,7 +264,6 @@
     "ancre_mg_curl",
     "ancre_mg_dimcom",
     "ancre_mg_stratpick",
-    "ancre_mg_dinodumb",
   ];
   const IMPORTANT_NPCS = [
     { id: "emissaire", label: "Émissaire Polypode 🐙", dialogues: ["dlg_emissaire_polypode", "dlg_emissaire_polypode_autre_radio"] },
@@ -552,7 +551,7 @@
           state.dinoLimitNotified = true;
           persist();
           host.ui.showToast(
-            `🔭 Limite ×${rp.target} ${rp.label} atteinte ! Ouvrez ${rp.workshopLabel} dans Craft pour construire le Télescope !`
+            `🔭 Limite ×${rp.target} ${rp.label} atteinte ! Ouvrez ${rp.workshopLabel} dans Assemblage pour construire le Télescope !`
           );
         }
         const tp = getTableProgress();
@@ -597,7 +596,7 @@
           syncMaraisCompletion();
         }
 
-        // La Décharge (Dump) : jouer sur 10 choses différentes
+        // Bric-Broc : jouer sur 10 choses différentes
         const dm = getGenState("dump/biome_dump");
         if (dm && Array.isArray(dm.playedItems) && dm.playedItems.length > 0) {
           let added = false;
@@ -612,23 +611,23 @@
             persist();
             syncStat("dump_played_count", state.dumpPlayedItems.length);
             if (state.dumpPlayedItems.length >= DUMP_TARGET_ITEMS) {
-              setFlagOnce("dump_10_items_ok", "🕹️ 10 choses différentes testées dans La Décharge (Dump) !");
+              setFlagOnce("dump_10_items_ok", "🕹️ 10 choses différentes testées dans Bric-Broc !");
             }
           }
         }
 
-        // Cratère Helldive : victoire ou extraction
+        // Cratère : victoire ou extraction
         const hd = getGenState("helldive/biome_helldive");
         if (hd && hd.combat && (hd.combat.phase === "victory" || hd.combat.phase === "liftoff")) {
-          setFlagOnce("mission_helldive_ok", "☄️ Mission Cratère Helldive réussie !");
+          setFlagOnce("mission_helldive_ok", "☄️ Mission Cratère réussie !");
         }
 
-        // Jurassik Décalé : au moins 2 dinos capturés (hors starter) ou >= 2 dans Dinodex
+        // Dino Capture : au moins 2 dinos capturés (hors starter) ou >= 2 dans Dinodex
         const dp = getGenState("dinopok/biome_dinopok");
         if (dp && dp.capturedIds && typeof dp.capturedIds.size === "number") {
           syncStat("dino_captured_count", dp.capturedIds.size);
           if (dp.capturedIds.size >= 2) {
-            setFlagOnce("dino_capture_ok", "🦖 Dinos capturés dans Jurassik Décalé !");
+            setFlagOnce("dino_capture_ok", "🦖 Dinos capturés dans Dino Capture !");
           }
         }
 
@@ -641,16 +640,16 @@
           }
         }
 
-        // Dino Ways to Die (fusionné dans Caldeira Volcanique)
+        // Dino Ways to Die (fusionné dans Lave Volcanique)
         const dd = getGenState("dinodumb/biome_dinodumb");
         if (dd && (dd.hasAutoLaunched || dd.rescuesAttempted > 0 || dd.rescuesWon > 0)) {
           setFlagOnce("dinodumb_joue_ok");
         }
 
-        // Épave Glitchée (Boîte Noire PnC)
+        // Épave (Boîte Noire PnC)
         const pnc = getGenState("crash_pnc/biome_crash_pnc");
         if (pnc && pnc.solved === true) {
-          if (setFlagOnce("enigme_pnc_ok", "🛸 Boîte Noire de l'Épave Glitchée décodée !")) {
+          if (setFlagOnce("enigme_pnc_ok", "🛸 Boîte Noire de l'Épave décodée !")) {
             if (host.events && typeof host.events.emit === "function") {
               host.events.emit("campaign:pivot_boite_noire", { source: "epave_glitch" });
             }
@@ -681,30 +680,36 @@
           }
         }
 
-        // Donjon du Folklore : creusé >= 6 cases ou bâti une pièce
+        // La mine (fusion Donjon + 3 Choix) : creusé >= 6 cases (ou 1 pièce) ET répondu à >= 1 carte 3 Choix
         const df = getGenState("donjon_folklore/biome_donjon_folklore");
         if (df) {
           const dug = Number(df.digCount || 0);
           const rooms = df.roomCounts ? Object.values(df.roomCounts).reduce((a, b) => a + Number(b || 0), 0) : 0;
-          syncStat("donjon_dig_count", rooms >= 1 ? 6 : dug);
+          const cardsAnswered = Number(df.cardsAnswered || 0);
+          syncStat("donjon_dig_count", rooms >= 1 ? Math.max(6, dug) : dug);
           if (dug >= 6 || rooms >= 1) {
-            setFlagOnce("donjon_creuse_ok", "🏰 Galeries du Donjon creusées !");
+            setFlagOnce("donjon_creuse_ok", "⛏️ Galeries de La mine creusées !");
+          }
+          if (cardsAnswered >= 1) {
+            setFlagOnce("trois_choix_ok", "📡 Conseil de l'Extérieur (3 Choix) consulté !");
           }
         }
 
-        // 3 Choix
-        const tc = getGenState("3choix/biome_3choix");
-        if (tc && tc.hasAutoLaunched) {
-          setFlagOnce("trois_choix_ok");
+        if (
+          host.progress &&
+          typeof host.progress.getFlag === "function" &&
+          host.progress.getFlag("donjon_creuse_ok", false) &&
+          host.progress.getFlag("trois_choix_ok", false)
+        ) {
+          setFlagOnce("la_mine_epreuve_ok", "⛏️ Épreuve de La mine réussie (galeries & 3 Choix) !");
         }
 
         // Ancres MiniGD approchées dans Archipel Corallien
         if (bid === "archipel_corallien" && al) {
           let changed = false;
-          for (const aid of ARCHIPEL_MINIGD_ANCHORS) {
-            if (state.archipelPlayed.includes(aid)) continue;
-            const anc = host.game.getAnchor(aid);
-            if (!anc) continue;
+          for (const anc of getArchipelMinigdAnchors()) {
+            const aid = String(anc.id || "");
+            if (!aid || state.archipelPlayed.includes(aid)) continue;
             if (Math.hypot(al.x - anc.x, al.y - anc.y) <= 9.5 * PX_PER_M) {
               state.archipelPlayed.push(aid);
               changed = true;
@@ -714,7 +719,7 @@
             persist();
             syncStat("archipel_minijeux_count", state.archipelPlayed.length);
           }
-          if (state.archipelPlayed.length >= 2) {
+          if (state.archipelPlayed.length >= 7) {
             setFlagOnce("archipel_minijeux_ok", "🏝️ Mini-jeux de l'Archipel explorés !");
           }
         }
@@ -727,6 +732,18 @@
       let lastDumpY = null;
       let lastPersistedDumpM = Math.floor(state.dumpDistancePx / PX_PER_M);
       let archipelCompassRegistered = false;
+
+      function getArchipelMinigdAnchors() {
+        const list = Array.isArray(host.game.anchors) ? host.game.anchors : [];
+        const matched = list.filter((a) => a && typeof a.id === "string" && a.id.startsWith("ancre_mg_"));
+        if (matched.length > 0) return matched;
+        const out = [];
+        for (const aid of ARCHIPEL_MINIGD_ANCHORS) {
+          const anc = host.game.getAnchor(aid);
+          if (anc) out.push(anc);
+        }
+        return out;
+      }
 
       function syncArchipelNearestCompass() {
         const boussole = host.services && typeof host.services.get === "function"
@@ -742,17 +759,24 @@
           }
           return;
         }
-        let best = null;
-        let bestD = Infinity;
-        for (const aid of ARCHIPEL_MINIGD_ANCHORS) {
-          const anc = host.game.getAnchor(aid);
-          if (!anc || !Number.isFinite(Number(anc.x)) || !Number.isFinite(Number(anc.y))) continue;
+        let bestUnvisited = null;
+        let bestUnvisitedD = Infinity;
+        let bestAny = null;
+        let bestAnyD = Infinity;
+        for (const anc of getArchipelMinigdAnchors()) {
+          const aid = String(anc.id || "");
+          if (!aid || !Number.isFinite(Number(anc.x)) || !Number.isFinite(Number(anc.y))) continue;
           const d = Math.hypot(Number(anc.x) - al.x, Number(anc.y) - al.y);
-          if (d < bestD) {
-            bestD = d;
-            best = { id: aid, anc };
+          if (d < bestAnyD) {
+            bestAnyD = d;
+            bestAny = { id: aid, anc };
+          }
+          if (!state.archipelPlayed.includes(aid) && d < bestUnvisitedD) {
+            bestUnvisitedD = d;
+            bestUnvisited = { id: aid, anc };
           }
         }
+        const best = bestUnvisited || bestAny;
         if (best && typeof boussole.registerPoi === "function") {
           const rawDesc = String(best.anc.description || best.anc.title || best.id)
             .replace(/^Portail MiniGD\s*[—–-]\s*/i, "")
@@ -811,7 +835,7 @@
             const meters = Math.floor(state.dumpDistancePx / PX_PER_M);
             syncStat("dump_distance_m", meters);
             if (meters >= DUMP_TARGET_M) {
-              if (setFlagOnce("dump_500m_ok", "♻️ 500 m parcourus dans La Décharge (Dump) !")) {
+              if (setFlagOnce("dump_500m_ok", "♻️ 500 m parcourus dans Bric-Broc !")) {
                 persist();
                 lastPersistedDumpM = meters;
               } else if (meters - lastPersistedDumpM >= 25) {
@@ -876,10 +900,13 @@
 
       function isMission72Complete() {
         if (!host.progress || typeof host.progress.getFlag !== "function") return false;
+        const mineOk = Boolean(
+          host.progress.getFlag("la_mine_epreuve_ok", false) ||
+          (host.progress.getFlag("donjon_creuse_ok", false) && host.progress.getFlag("trois_choix_ok", false))
+        );
         return Boolean(
           host.progress.getFlag("enigme_pnc_ok", false) &&
-          host.progress.getFlag("donjon_creuse_ok", false) &&
-          host.progress.getFlag("trois_choix_ok", false) &&
+          mineOk &&
           host.progress.getFlag("tous_pnj_importants_parles", false)
         );
       }
@@ -1003,7 +1030,7 @@
             persist();
             syncStat("archipel_minijeux_count", state.archipelPlayed.length);
           }
-          if (String(host.game.activeBiomeId || "") === "archipel_corallien" && state.archipelPlayed.length >= 2) {
+          if (String(host.game.activeBiomeId || "") === "archipel_corallien" && state.archipelPlayed.length >= 7) {
             setFlagOnce("archipel_minijeux_ok", "🏝️ Mini-jeux de l'Archipel joués !");
           }
         }
@@ -1163,8 +1190,999 @@
       });
 
       host.events.on("campaign:pivot_boite_noire", () => {
-        // TODO cinématique future : révélation de la Boîte Noire (Épave Glitchée)
+        // TODO cinématique future : révélation de la Boîte Noire (Épave)
         openBoiteNoirePivotModal();
+      });
+
+      let lastTalismanDanceAt = 0;
+      function playTalismanDanceCinematic(cinId) {
+        const now = Date.now();
+        if (now - lastTalismanDanceAt < 400) return;
+        if (window.AssemblageCinematics && typeof window.AssemblageCinematics.isPlaying === "function" && window.AssemblageCinematics.isPlaying()) {
+          return;
+        }
+        if (!window.AssemblageCinematics || typeof window.AssemblageCinematics.playOverlay !== "function") {
+          return;
+        }
+        lastTalismanDanceAt = now;
+        const targetId = String(cinId || "danse_talisman_polypodes").trim() || "danse_talisman_polypodes";
+        const audioDucked = Boolean(host.audio && typeof host.audio.setDucked === "function");
+        const isMuted = Boolean(host.audio && typeof host.audio.isMuted === "function" && host.audio.isMuted());
+        if (audioDucked) host.audio.setDucked(true);
+        let restored = false;
+        const restoreAudio = () => {
+          if (restored) return;
+          restored = true;
+          if (audioDucked) host.audio.setDucked(false);
+        };
+        Promise.resolve(window.AssemblageCinematics.playOverlay(targetId, {
+          muted: isMuted,
+          onComplete: restoreAudio,
+        })).then((ok) => {
+          if (!ok) restoreAudio();
+        }).catch(restoreAudio);
+      }
+
+      host.events.on("campaign:talisman_dance", (payload) => {
+        playTalismanDanceCinematic(payload && payload.value);
+      });
+
+      host.events.on("dialogue:choice", (p) => {
+        if (!p) return;
+        if (
+          p.nextNodeId === "talisman_ok" &&
+          (p.dialogueId === "dlg_emissaire_polypode" || p.dialogueId === "dlg_emissaire_polypode_autre_radio")
+        ) {
+          playTalismanDanceCinematic("danse_talisman_polypodes");
+        }
+      });
+
+      // ============================================================
+      // INTERLUDE CINÉMATIQUE IN-GAME (10s) : LA DANSE DES POLYPODES (7.1)
+      // ============================================================
+      if (window.AssemblageRigs && typeof window.AssemblageRigs.loadRig === "function") {
+        window.AssemblageRigs.loadRig("polypode_danseur");
+      }
+
+      const POLYPODE_INTERLUDE_ID = "danse_polypodes_7_1";
+      const POLYPODE_INTERLUDE_STYLE_ID = "polypode-interlude-style";
+      const POLYPODE_INTERLUDE_DURATION = 10.0;
+      const POLYPODE_DANCER_SPECS = [
+        { variantId: "emissaire_royal", scale: 0.66, glow: "#c084fc", bodyCol: "#9c6bff", suitCol: "#5b21b6", accentCol: "#ffd32a", baseAngle: -Math.PI * 0.5 },
+        { variantId: "swing_rose",      scale: 0.58, glow: "#ff6bd6", bodyCol: "#f472b6", suitCol: "#9d174d", accentCol: "#fde047", baseAngle: -Math.PI * 0.5 + Math.PI / 3 },
+        { variantId: "swing_turquoise", scale: 0.58, glow: "#38e0d1", bodyCol: "#2dd4bf", suitCol: "#0f766e", accentCol: "#fef08a", baseAngle: -Math.PI * 0.5 + (2 * Math.PI) / 3 },
+        { variantId: "swing_or",        scale: 0.59, glow: "#ffd32a", bodyCol: "#fbbf24", suitCol: "#b45309", accentCol: "#ffffff", baseAngle: Math.PI * 0.5 },
+        { variantId: "swing_emeraude",  scale: 0.57, glow: "#4ade80", bodyCol: "#4ade80", suitCol: "#166534", accentCol: "#fde047", baseAngle: Math.PI * 0.5 + Math.PI / 3 },
+        { variantId: "swing_corail",    scale: 0.58, glow: "#fb7185", bodyCol: "#fb7185", suitCol: "#9f1239", accentCol: "#fef08a", baseAngle: Math.PI * 0.5 + (2 * Math.PI) / 3 },
+      ];
+
+      function ensurePolypodeInterludeStyles() {
+        if (typeof document === "undefined" || document.getElementById(POLYPODE_INTERLUDE_STYLE_ID)) return;
+        const st = document.createElement("style");
+        st.id = POLYPODE_INTERLUDE_STYLE_ID;
+        st.textContent = `
+          #polypode-interlude-hud {
+            position: fixed;
+            inset: 0;
+            z-index: 42;
+            pointer-events: none;
+            overflow: hidden;
+          }
+          .pi-bar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 22px;
+            background: linear-gradient(180deg, rgba(8, 10, 26, 0.92), rgba(14, 14, 38, 0.86));
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+            opacity: 0;
+          }
+          .pi-bar-top {
+            top: 0;
+            border-bottom: 1.5px solid rgba(56, 224, 209, 0.48);
+            transform: translateY(-100%);
+          }
+          .pi-bar-bottom {
+            bottom: 0;
+            background: linear-gradient(0deg, rgba(8, 10, 26, 0.92), rgba(14, 14, 38, 0.86));
+            border-top: 1.5px solid rgba(255, 107, 214, 0.45);
+            transform: translateY(100%);
+          }
+          #polypode-interlude-hud.is-visible .pi-bar {
+            opacity: 1;
+            transform: translateY(0);
+          }
+          .pi-badge {
+            position: absolute;
+            top: max(28px, calc(env(safe-area-inset-top, 8px) + 22px));
+            left: 50%;
+            transform: translate(-50%, -14px);
+            opacity: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 15px 7px;
+            border-radius: 999px;
+            background: rgba(13, 16, 40, 0.84);
+            border: 1.5px solid rgba(56, 224, 209, 0.55);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), 0 0 18px rgba(192, 132, 252, 0.25);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+          }
+          #polypode-interlude-hud.is-visible .pi-badge {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
+          .pi-badge-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            font-family: "Fredoka", "Nunito", system-ui, -apple-system, sans-serif;
+          }
+          .pi-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #eefcff;
+            letter-spacing: 0.25px;
+          }
+          .pi-hint {
+            font-size: 11px;
+            font-weight: 700;
+            color: #5eead4;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: rgba(56, 224, 209, 0.14);
+            border: 1px solid rgba(56, 224, 209, 0.32);
+          }
+          .pi-track {
+            width: 170px;
+            height: 3px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+          }
+          .pi-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38e0d1, #c084fc, #ff6bd6, #ffd32a);
+          }
+        `;
+        document.head.appendChild(st);
+      }
+
+      const polypodeInterlude = (() => {
+        const clamp01 = (v) => (v < 0 ? 0 : (v > 1 ? 1 : v));
+        const lerpNum = (a, b, t) => a + (b - a) * t;
+        const smooth01 = (t) => { const u = clamp01(t); return u * u * (3 - 2 * u); };
+        const easeOutCubic = (t) => { const u = 1 - clamp01(t); return 1 - u * u * u; };
+        const easeInCubic = (t) => { const u = clamp01(t); return u * u * u; };
+        const easeOutBack = (t, s = 1.15) => {
+          const u = clamp01(t) - 1;
+          return 1 + (s + 1) * u * u * u + s * u * u;
+        };
+
+        let active = false;
+        let pendingStart = null;
+        let elapsed = 0;
+        let centerX = 0;
+        let centerY = 0;
+        let lastBeatIdx = -1;
+        let lastBiomeId = "";
+        let dancers = [];
+        let particles = [];
+        let shockwaves = [];
+        let hudEl = null;
+        let progressFillEl = null;
+        let musicHandle = null;
+        let audioDucked = false;
+        let onCompleteCb = null;
+        let resolvePlay = null;
+
+        function getOffscreenRadius() {
+          const vw = Number(host.game.viewW || window.innerWidth || 1280);
+          const vh = Number(host.game.viewH || window.innerHeight || 720);
+          const zoom = Math.max(0.35, Number(host.game.currentZoom || 1));
+          return Math.hypot(vw * 0.5, vh * 0.5) / zoom + 120;
+        }
+
+        function spawnRing(x, y, maxR, color) {
+          shockwaves.push({ x, y, r: 10, maxR, life: 0.65, maxLife: 0.65, color });
+        }
+
+        function spawnPuff(x, y, color, count = 7) {
+          for (let k = 0; k < count; k++) {
+            const a = (k / count) * Math.PI * 2 + Math.random() * 0.5;
+            const spd = 28 + Math.random() * 52;
+            particles.push({
+              kind: "spark",
+              x,
+              y,
+              z: 6 + Math.random() * 14,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd,
+              vz: 26 + Math.random() * 40,
+              color,
+              size: 2.5 + Math.random() * 2.5,
+              life: 0.55 + Math.random() * 0.35,
+              maxLife: 0.9,
+              phase: Math.random() * Math.PI * 2,
+            });
+          }
+        }
+
+        function spawnBeatNote(x, y, z, color) {
+          const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.4;
+          particles.push({
+            kind: Math.random() < 0.62 ? "note" : "star",
+            beamed: Math.random() < 0.45,
+            x: x + (Math.random() - 0.5) * 20,
+            y: y + (Math.random() - 0.5) * 16,
+            z: z + 26,
+            vx: Math.cos(ang) * 18,
+            vy: Math.sin(ang) * 12,
+            vz: 38 + Math.random() * 26,
+            color,
+            size: 6.5 + Math.random() * 3.5,
+            life: 0.85 + Math.random() * 0.35,
+            maxLife: 1.2,
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+
+        function createHud() {
+          removeHud();
+          if (typeof document === "undefined" || !document.body) return;
+          ensurePolypodeInterludeStyles();
+          const wrap = document.createElement("div");
+          wrap.id = "polypode-interlude-hud";
+          wrap.setAttribute("aria-hidden", "true");
+          wrap.innerHTML = `
+            <div class="pi-bar pi-bar-top"></div>
+            <div class="pi-bar pi-bar-bottom"></div>
+            <div class="pi-badge">
+              <div class="pi-badge-row">
+                <span class="pi-title">🐙 La Danse des Polypodes</span>
+                <span class="pi-hint">Déplacement libre</span>
+              </div>
+              <div class="pi-track"><div class="pi-fill"></div></div>
+            </div>
+          `;
+          document.body.appendChild(wrap);
+          hudEl = wrap;
+          progressFillEl = wrap.querySelector(".pi-fill");
+          requestAnimationFrame(() => {
+            if (hudEl === wrap) wrap.classList.add("is-visible");
+          });
+        }
+
+        function removeHud() {
+          if (hudEl && hudEl.parentNode) {
+            hudEl.parentNode.removeChild(hudEl);
+          }
+          hudEl = null;
+          progressFillEl = null;
+        }
+
+        function stopAudio() {
+          if (musicHandle && typeof musicHandle.stop === "function") {
+            try { musicHandle.stop(); } catch (_e) {}
+          }
+          musicHandle = null;
+          if (audioDucked && host.audio && typeof host.audio.setDucked === "function") {
+            try { host.audio.setDucked(false); } catch (_e) {}
+          }
+          audioDucked = false;
+        }
+
+        function cleanupState() {
+          active = false;
+          dancers = [];
+          particles = [];
+          shockwaves = [];
+          stopAudio();
+          removeHud();
+          if (host.game && typeof host.game.unlockInteractions === "function") {
+            host.game.unlockInteractions(POLYPODE_INTERLUDE_ID);
+          }
+        }
+
+        function finish(completed = true) {
+          if (!active) return;
+          const cb = onCompleteCb;
+          const resFn = resolvePlay;
+          onCompleteCb = null;
+          resolvePlay = null;
+          cleanupState();
+          if (typeof cb === "function") {
+            try { cb(); } catch (err) { console.error("[PolypodeInterlude] onComplete:", err); }
+          }
+          if (typeof resFn === "function") {
+            try { resFn(Boolean(completed)); } catch (_e) {}
+          }
+        }
+
+        function beginNow(opts = {}) {
+          if (active) return false;
+          if (window.AssemblageRigs && typeof window.AssemblageRigs.loadRig === "function") {
+            window.AssemblageRigs.loadRig("polypode_danseur");
+          }
+          const al = host.game.alien || { x: 0, y: 0 };
+          active = true;
+          elapsed = 0;
+          lastBeatIdx = -1;
+          centerX = Number(al.x || 0);
+          centerY = Number(al.y || 0);
+          lastBiomeId = String(host.game.activeBiomeId || "");
+          particles = [];
+          shockwaves = [];
+          onCompleteCb = typeof opts.onComplete === "function" ? opts.onComplete : null;
+          resolvePlay = typeof opts.resolve === "function" ? opts.resolve : null;
+
+          if (host.game && typeof host.game.lockInteractions === "function") {
+            host.game.lockInteractions(POLYPODE_INTERLUDE_ID);
+          }
+
+          const offR = getOffscreenRadius();
+          dancers = POLYPODE_DANCER_SPECS.map((spec, idx) => {
+            const ctrl = (window.AssemblageRigs && typeof window.AssemblageRigs.createController === "function")
+              ? window.AssemblageRigs.createController("polypode_danseur")
+              : null;
+            if (ctrl) {
+              ctrl.state.variantId = spec.variantId;
+              ctrl.state.clipId = "claquettes_ventouses";
+              ctrl.state.blendClipId = "";
+              ctrl.state.blendWeight = 0;
+              ctrl.state.springStrength = 1.15;
+              ctrl.state.frame = idx * 6;
+            }
+            const startAng = spec.baseAngle - 1.35;
+            return {
+              idx,
+              spec,
+              ctrl,
+              targetClip: "claquettes_ventouses",
+              blendT: 1,
+              x: centerX + Math.cos(startAng) * offR,
+              y: centerY + Math.sin(startAng) * offR,
+              hopZ: 0,
+              rotDeg: 0,
+              squash: 0,
+              scale: spec.scale,
+              alpha: 0,
+              flipX: false,
+              landed: false,
+              phaseTime: idx * 0.4,
+            };
+          });
+
+          createHud();
+
+          const isMuted = Boolean(host.audio && typeof host.audio.isMuted === "function" && host.audio.isMuted());
+          if (!isMuted) {
+            if (host.audio && typeof host.audio.setDucked === "function") {
+              host.audio.setDucked(true);
+              audioDucked = true;
+            }
+            if (window.AssemblageCinematics && typeof window.AssemblageCinematics.startGenerativeMusic === "function") {
+              musicHandle = window.AssemblageCinematics.startGenerativeMusic({
+                preset: "polypode_mystic_swing",
+                bpm: 120,
+                swing: 0.64,
+                durationSec: POLYPODE_INTERLUDE_DURATION,
+                loop: false,
+              });
+            }
+          }
+          return true;
+        }
+
+        function setDancerClip(p, nextClip, dt) {
+          const ctrl = p.ctrl;
+          if (!ctrl) return;
+          if (p.targetClip !== nextClip) {
+            if (ctrl.state.blendClipId && p.blendT >= 0.5) {
+              ctrl.state.clipId = ctrl.state.blendClipId;
+            }
+            p.targetClip = nextClip;
+            if (ctrl.state.clipId !== nextClip) {
+              ctrl.state.blendClipId = nextClip;
+              p.blendT = 0;
+              ctrl.state.blendWeight = 0;
+            } else {
+              ctrl.state.blendClipId = "";
+              p.blendT = 1;
+              ctrl.state.blendWeight = 0;
+            }
+          }
+          if (ctrl.state.blendClipId) {
+            p.blendT = Math.min(1, p.blendT + dt / 0.28);
+            ctrl.state.blendWeight = p.blendT;
+            if (p.blendT >= 1) {
+              ctrl.state.clipId = ctrl.state.blendClipId;
+              ctrl.state.blendClipId = "";
+              ctrl.state.blendWeight = 0;
+            }
+          }
+        }
+
+        function drawFallbackPolypode(ctx, p, x, y, sc, alpha, timeSec) {
+          const spec = p.spec;
+          const phase = p.phaseTime + (timeSec || 0) * 6;
+          const sq = p.squash || 0;
+          const sx = sc * (1 + sq * 0.35);
+          const sy = sc * Math.max(0.55, 1 - sq * 0.3);
+          ctx.save();
+          ctx.globalAlpha *= alpha;
+          ctx.translate(x, y);
+          if (p.rotDeg) ctx.rotate((p.rotDeg * Math.PI) / 180);
+          ctx.scale(p.flipX ? -sx : sx, sy);
+
+          // 8 undulating tentacles
+          ctx.lineCap = "round";
+          for (let tIdx = 0; tIdx < 8; tIdx++) {
+            const side = (tIdx - 3.5) / 3.5;
+            const wave = Math.sin(phase + tIdx * 0.75) * 9;
+            const bx = side * 18;
+            const by = 6;
+            const cx1 = bx + side * 8 + wave * 0.5;
+            const cy1 = 22;
+            const ex = bx + side * 14 + wave;
+            const ey = 36 - Math.abs(Math.cos(phase + tIdx * 0.75)) * 5;
+            ctx.strokeStyle = spec.suitCol;
+            ctx.lineWidth = 7.2;
+            ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(cx1, cy1, ex, ey); ctx.stroke();
+            ctx.strokeStyle = spec.bodyCol;
+            ctx.lineWidth = 4.6;
+            ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(cx1, cy1, ex, ey); ctx.stroke();
+            ctx.fillStyle = spec.accentCol;
+            ctx.beginPath(); ctx.arc(ex, ey, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Mantle & head
+          ctx.fillStyle = spec.suitCol;
+          ctx.beginPath(); ctx.ellipse(0, -8, 23, 21, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = spec.bodyCol;
+          ctx.beginPath(); ctx.ellipse(0, -10, 20, 18, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.22)";
+          ctx.beginPath(); ctx.ellipse(-6, -16, 7, 5, -0.35, 0, Math.PI * 2); ctx.fill();
+
+          // Eyes
+          for (const ex of [-7.5, 7.5]) {
+            ctx.fillStyle = "#fff";
+            ctx.beginPath(); ctx.arc(ex, -8, 4.4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#11162a";
+            ctx.beginPath(); ctx.arc(ex + 0.8, -8, 2.3, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Crown / antenna jewel on leader
+          if (spec.variantId === "emissaire_royal") {
+            ctx.strokeStyle = spec.accentCol;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(0, -40); ctx.stroke();
+            ctx.fillStyle = spec.accentCol;
+            ctx.beginPath(); ctx.arc(0, -42, 4.2, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        function drawDancerAt(ctx, p, x, y, sc, timeSec) {
+          if (p.alpha <= 0.01) return;
+          const offY = -36 * sc;
+          const hasRig = Boolean(p.ctrl && window.AssemblageRigs && typeof window.AssemblageRigs.getRig === "function" && window.AssemblageRigs.getRig("polypode_danseur"));
+          if (hasRig) {
+            ctx.save();
+            ctx.globalAlpha *= p.alpha;
+            p.ctrl.draw(ctx, x, y + offY, {
+              scale: sc,
+              rot: p.rotDeg,
+              flipX: p.flipX,
+              alpha: 1,
+            });
+            ctx.restore();
+          } else {
+            drawFallbackPolypode(ctx, p, x, y + offY * 0.45, sc, p.alpha, timeSec);
+          }
+        }
+
+        function drawParticleAt(ctx, pt, sx, sy, sc) {
+          const lifeRatio = clamp01(pt.life / Math.max(0.1, pt.maxLife));
+          const alpha = Math.min(1, lifeRatio * 1.45);
+          if (alpha <= 0.01) return;
+          ctx.save();
+          ctx.globalAlpha *= alpha;
+          ctx.translate(sx, sy);
+          if (pt.kind === "note") {
+            const s = pt.size * sc;
+            ctx.rotate(Math.sin(pt.phase + elapsed * 5) * 0.22);
+            ctx.fillStyle = pt.color;
+            ctx.strokeStyle = pt.color;
+            ctx.lineWidth = Math.max(1.5, s * 0.2);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.ellipse(-s * 0.22, s * 0.35, s * 0.36, s * 0.25, -0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(s * 0.08, s * 0.3);
+            ctx.lineTo(s * 0.08, -s * 0.72);
+            if (pt.beamed) {
+              ctx.lineTo(s * 0.72, -s * 0.56);
+              ctx.lineTo(s * 0.72, s * 0.42);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.ellipse(s * 0.42, s * 0.46, s * 0.34, s * 0.23, -0.35, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.quadraticCurveTo(s * 0.56, -s * 0.58, s * 0.52, -s * 0.16);
+              ctx.stroke();
+            }
+          } else if (pt.kind === "star") {
+            const r = pt.size * sc * (0.7 + 0.3 * Math.sin(elapsed * 12 + pt.phase));
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            for (let k = 0; k < 8; k++) {
+              const a = (k * Math.PI) / 4;
+              const rad = k % 2 === 0 ? r : r * 0.36;
+              if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+              else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.arc(0, 0, Math.max(1.2, pt.size * sc * lifeRatio), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        function update(dt, timeSec) {
+          if (!active) {
+            if (pendingStart && !(host.game.isAnyUIOpen && host.game.isAnyUIOpen())) {
+              const req = pendingStart;
+              pendingStart = null;
+              beginNow(req);
+            }
+            return;
+          }
+
+          const safeDt = Math.max(0.001, Math.min(Number(dt) || 0.016, 0.05));
+          elapsed += safeDt;
+
+          const al = host.game.alien || { x: centerX, y: centerY };
+          const curBiome = String(host.game.activeBiomeId || "");
+          if (curBiome !== lastBiomeId || Math.hypot(al.x - centerX, al.y - centerY) > 700) {
+            lastBiomeId = curBiome;
+            centerX = al.x;
+            centerY = al.y;
+          } else {
+            const followT = 1 - Math.exp(-5.5 * safeDt);
+            centerX += (al.x - centerX) * followT;
+            centerY += (al.y - centerY) * followT;
+          }
+
+          if (progressFillEl) {
+            progressFillEl.style.width = `${(clamp01(elapsed / POLYPODE_INTERLUDE_DURATION) * 100).toFixed(1)}%`;
+          }
+          if (hudEl && elapsed >= POLYPODE_INTERLUDE_DURATION - 0.55) {
+            hudEl.classList.remove("is-visible");
+          }
+
+          const t = elapsed;
+          const offR = getOffscreenRadius();
+          const beatIdx = Math.floor(t * 2.0);
+          const isNewBeat = beatIdx !== lastBeatIdx;
+          if (isNewBeat) lastBeatIdx = beatIdx;
+
+          for (let i = 0; i < dancers.length; i++) {
+            const p = dancers[i];
+            const spec = p.spec;
+            let r = 92;
+            let ang = spec.baseAngle;
+            let hopZ = 0;
+            let rotDeg = 0;
+            let squash = 0;
+            let alpha = 1;
+            let nextClip = "invocation_swing";
+
+            if (t < 2.0) {
+              // Phase 1 : Arrivée en spirale depuis hors-écran
+              const delay = i * 0.10;
+              const u = clamp01((t - delay) / 1.45);
+              r = lerpNum(offR, 92, easeOutBack(u, 1.12));
+              ang = spec.baseAngle - (1 - easeOutCubic(u)) * 1.35 + t * 0.65;
+              hopZ = u < 1
+                ? Math.abs(Math.sin(u * Math.PI * 3)) * 28
+                : Math.abs(Math.sin((t * 2.0 + i * 0.3) * Math.PI)) * 10;
+              rotDeg = Math.sin(u * Math.PI * 4) * 7 * (1 - u * 0.5);
+              squash = (u >= 0.94 && u < 1) ? 0.24 : 0;
+              alpha = clamp01(u * 4.5);
+              nextClip = u < 0.9 ? "claquettes_ventouses" : "invocation_swing";
+              if (u >= 0.98 && !p.landed) {
+                p.landed = true;
+                const lx = centerX + Math.cos(ang) * 92;
+                const ly = centerY + Math.sin(ang) * 92;
+                spawnPuff(lx, ly, spec.glow, 8);
+                spawnRing(lx, ly, 46, spec.glow);
+              }
+            } else if (t < 4.0) {
+              // Phase 2 : Ronde Swing & Charleston
+              const local = t - 2.0;
+              ang = spec.baseAngle + 1.30 + local * 1.15;
+              r = 92 + Math.sin(t * Math.PI * 2) * 12;
+              const wave = Math.sin(t * Math.PI * 4 - i * (Math.PI / 3));
+              hopZ = Math.max(0, wave) * 18;
+              squash = hopZ < 2.5 ? 0.20 : -0.10 * (hopZ / 18);
+              rotDeg = Math.sin(t * Math.PI * 2 + i) * 7;
+              nextClip = "charleston_tentaculaire";
+            } else if (t < 6.0) {
+              // Phase 3 : Vague Rosace & Groove (sens inverse + fleur)
+              const local = t - 4.0;
+              ang = spec.baseAngle + 3.60 - local * 1.25;
+              const petal = Math.sin(local * Math.PI * 2 + (i % 2) * Math.PI);
+              r = 92 + petal * 24;
+              hopZ = Math.abs(Math.sin(t * Math.PI * 2 + i * 0.5)) * 16;
+              squash = hopZ < 2 ? 0.18 : 0;
+              rotDeg = petal * 11;
+              nextClip = (i % 2 === 0) ? "vrille_mystique" : "groove_visage_rigolo";
+            } else if (t < 8.0) {
+              // Phase 4 : Apothéose & Sauts Synchronisés
+              const local = t - 6.0;
+              ang = spec.baseAngle + 1.10 + local * 1.75;
+              r = 88 + Math.sin(local * Math.PI * 3) * 16;
+              const jumpPhase = Math.abs(Math.sin(local * Math.PI * 2));
+              hopZ = jumpPhase * 38;
+              squash = jumpPhase < 0.14 ? 0.28 : -0.14 * jumpPhase;
+              rotDeg = Math.sin(local * Math.PI * 4 + i * 0.4) * 10;
+              nextClip = (i % 2 === 0) ? "apotheose_finale" : "acrobatie_duo";
+            } else {
+              // Phase 5 : Salut (8.0 -> 8.45) & Départ en spirale (8.45 -> 10.0)
+              if (t < 8.45) {
+                const holdT = (t - 8.0) / 0.45;
+                ang = spec.baseAngle + 4.60 + (t - 8.0) * 0.55;
+                r = 88;
+                hopZ = Math.sin(holdT * Math.PI) * 14;
+                squash = holdT > 0.7 ? 0.22 : 0;
+                rotDeg = 0;
+                nextClip = "invocation_swing";
+              } else {
+                const delay = 8.45 + i * 0.06;
+                const u = clamp01((t - delay) / 1.20);
+                const eOut = easeInCubic(u);
+                ang = spec.baseAngle + 4.85 + (t - 8.45) * 0.7 + eOut * 1.25;
+                r = lerpNum(88, offR, eOut);
+                hopZ = Math.abs(Math.sin(u * Math.PI * 2.5)) * 30;
+                squash = u < 0.1 ? 0.2 : -0.1;
+                rotDeg = eOut * 16 * (i % 2 === 0 ? 1 : -1);
+                alpha = 1 - smooth01(clamp01((u - 0.65) / 0.35));
+                nextClip = "claquettes_ventouses";
+              }
+            }
+
+            const prevX = p.x;
+            p.x = centerX + Math.cos(ang) * r;
+            p.y = centerY + Math.sin(ang) * r;
+            p.hopZ = hopZ;
+            p.rotDeg = rotDeg;
+            p.squash = squash;
+            p.alpha = alpha;
+            p.phaseTime += safeDt * 1.4;
+            if (t >= 8.45) {
+              p.flipX = (p.x - prevX) < -0.2;
+            } else {
+              p.flipX = al.x < p.x;
+            }
+
+            if (p.ctrl) {
+              setDancerClip(p, nextClip, safeDt);
+              p.ctrl.state.squash = squash;
+              const localSign = p.flipX ? -1 : 1;
+              const invScale = 1 / Math.max(0.25, p.scale);
+              p.ctrl.state.lookTarget = {
+                x: Math.max(-160, Math.min(160, localSign * (al.x - p.x) * invScale)),
+                y: Math.max(-140, Math.min(120, (al.y - p.y) * invScale - 18)),
+              };
+              p.ctrl.step(safeDt);
+            }
+
+            if (isNewBeat && t >= 1.2 && t < 8.4 && alpha > 0.5) {
+              if ((beatIdx + i) % 2 === 0) {
+                spawnBeatNote(p.x, p.y, hopZ, spec.glow);
+              }
+              if (t >= 6.0 && t < 8.1 && i % 3 === beatIdx % 3) {
+                spawnRing(p.x, p.y, 62, spec.glow);
+                spawnPuff(p.x, p.y, spec.accentCol, 5);
+              }
+            }
+          }
+
+          if (isNewBeat && t >= 2.0 && t < 8.2) {
+            spawnRing(centerX, centerY, t >= 6.0 ? 150 : 122, t >= 4.0 && t < 6.0 ? "#ff6bd6" : "#38e0d1");
+          }
+
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const pt = particles[i];
+            pt.x += pt.vx * safeDt;
+            pt.y += pt.vy * safeDt;
+            pt.z += pt.vz * safeDt;
+            pt.vz -= (pt.kind === "spark" ? 95 : 14) * safeDt;
+            if (pt.z < 0) { pt.z = 0; pt.vz *= -0.35; }
+            pt.life -= safeDt;
+            if (pt.life <= 0) particles.splice(i, 1);
+          }
+
+          for (let i = shockwaves.length - 1; i >= 0; i--) {
+            const sw = shockwaves[i];
+            sw.life -= safeDt;
+            if (sw.life <= 0) shockwaves.splice(i, 1);
+          }
+
+          if (elapsed >= POLYPODE_INTERLUDE_DURATION) {
+            finish(true);
+          }
+        }
+
+        function drawGround(ctx, timeSec) {
+          if (!active) return;
+          const fadeIn = smooth01(elapsed / 0.7);
+          const fadeOut = 1 - smooth01(clamp01((elapsed - 8.95) / 1.0));
+          const floorAlpha = fadeIn * fadeOut;
+
+          if (floorAlpha > 0.01) {
+            const pulse = 0.5 + 0.5 * Math.sin(elapsed * Math.PI * 4);
+            const ringR = 104 + pulse * 10;
+            ctx.save();
+            ctx.globalAlpha = floorAlpha;
+
+            const grad = ctx.createRadialGradient(centerX, centerY, 16, centerX, centerY, ringR + 28);
+            grad.addColorStop(0, "rgba(56, 224, 209, 0.08)");
+            grad.addColorStop(0.65, "rgba(192, 132, 252, 0.22)");
+            grad.addColorStop(1, "rgba(255, 107, 214, 0)");
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, ringR + 28, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = "rgba(56, 224, 209, 0.52)";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, ringR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = "rgba(255, 107, 214, 0.45)";
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([10, 12]);
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, ringR - 14, elapsed * 0.9, elapsed * 0.9 + Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Radial equalizer ticks around the dance ring
+            const tickCount = 24;
+            ctx.lineCap = "round";
+            for (let k = 0; k < tickCount; k++) {
+              const a = (k / tickCount) * Math.PI * 2 + elapsed * 0.55;
+              const barLen = 5 + Math.abs(Math.sin(elapsed * 8 + k * 0.85)) * 12;
+              const col = POLYPODE_DANCER_SPECS[k % POLYPODE_DANCER_SPECS.length].glow;
+              ctx.strokeStyle = col;
+              ctx.globalAlpha = floorAlpha * 0.65;
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(centerX + Math.cos(a) * (ringR + 3), centerY + Math.sin(a) * (ringR + 3));
+              ctx.lineTo(centerX + Math.cos(a) * (ringR + 3 + barLen), centerY + Math.sin(a) * (ringR + 3 + barLen));
+              ctx.stroke();
+            }
+
+            // Luminous energy ribbons connecting adjacent Polypodes in Phases 3 & 4
+            if (elapsed >= 3.8 && elapsed <= 8.2 && dancers.length >= 2) {
+              const ribAlpha = smooth01(clamp01((elapsed - 3.8) / 0.4)) * (1 - smooth01(clamp01((elapsed - 7.8) / 0.4)));
+              if (ribAlpha > 0.01) {
+                ctx.globalAlpha = floorAlpha * ribAlpha * 0.55;
+                ctx.lineWidth = 2.5;
+                for (let i = 0; i < dancers.length; i++) {
+                  const a = dancers[i];
+                  const b = dancers[(i + 1) % dancers.length];
+                  const mx = (a.x + b.x) * 0.5 + (centerX - (a.x + b.x) * 0.5) * 0.25;
+                  const my = (a.y + b.y) * 0.5 + (centerY - (a.y + b.y) * 0.5) * 0.25;
+                  ctx.strokeStyle = a.spec.glow;
+                  ctx.beginPath();
+                  ctx.moveTo(a.x, a.y);
+                  ctx.quadraticCurveTo(mx, my, b.x, b.y);
+                  ctx.stroke();
+                }
+              }
+            }
+            ctx.restore();
+          }
+
+          // Expanding shockwaves on ground
+          for (const sw of shockwaves) {
+            const p = 1 - clamp01(sw.life / sw.maxLife);
+            const r = sw.r + (sw.maxR - sw.r) * (1 - (1 - p) * (1 - p));
+            ctx.save();
+            ctx.globalAlpha = (1 - p) * 0.65;
+            ctx.strokeStyle = sw.color;
+            ctx.lineWidth = Math.max(1.2, 3.2 * (1 - p));
+            ctx.beginPath();
+            ctx.arc(sw.x, sw.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Per-Polypode soft ground shadows
+          for (const p of dancers) {
+            if (p.alpha <= 0.02) continue;
+            const shScale = Math.max(0.45, 1 - p.hopZ * 0.012);
+            ctx.save();
+            ctx.globalAlpha = p.alpha * 0.36 * shScale;
+            ctx.fillStyle = "#080b18";
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y + 4, 24 * p.scale * shScale, 9.5 * p.scale * shScale, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = p.alpha * 0.26 * shScale;
+            ctx.fillStyle = p.spec.glow;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y + 3, 21 * p.scale * shScale, 8 * p.scale * shScale, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          void timeSec;
+        }
+
+        // Hooks de rendu 2D & 2.5D
+        host.hooks.after("update", (_, dt, timeSec) => {
+          update(dt, timeSec);
+        });
+
+        host.hooks.after("drawGroundAfter", (_, timeSec) => {
+          if (!active) return;
+          const ctx = host.game.ctx;
+          if (ctx) drawGround(ctx, timeSec);
+        });
+
+        host.hooks.after("drawWorldAfter", (_, _timeSec) => {
+          if (!active) return;
+          const p25d = host.services.get("parallax25d");
+          const is25D = Boolean((p25d && typeof p25d.isActive === "function" && p25d.isActive()) || window.Assemblage25DActive);
+          if (is25D) return;
+          const ctx = host.game.ctx;
+          if (!ctx) return;
+          const camAng = Number(host.game.cam && host.game.cam.angle) || 0;
+          for (const pt of particles) {
+            ctx.save();
+            ctx.translate(pt.x, pt.y - pt.z);
+            if (camAng) ctx.rotate(-camAng);
+            drawParticleAt(ctx, pt, 0, 0, 1);
+            ctx.restore();
+          }
+        });
+
+        const depth2dSvc = host.services.get("depth2d");
+        const depthSourceKey = "polypode_dance_7_1";
+        const depthCollector = (push2D) => {
+          if (!active) return;
+          const p25d = host.services.get("parallax25d");
+          const is25D = Boolean((p25d && typeof p25d.isActive === "function" && p25d.isActive()) || window.Assemblage25DActive);
+          if (is25D) return;
+          const camAng = Number(host.game.cam && host.game.cam.angle) || 0;
+          for (const p of dancers) {
+            if (p.alpha <= 0.01) continue;
+            push2D(p.y, (drawCtx, timeSec) => {
+              drawCtx.save();
+              drawCtx.translate(p.x, p.y - p.hopZ);
+              if (camAng) drawCtx.rotate(-camAng);
+              drawDancerAt(drawCtx, p, 0, 0, p.scale, timeSec);
+              drawCtx.restore();
+            }, p.x);
+          }
+        };
+        if (depth2dSvc && typeof depth2dSvc.registerSource === "function") {
+          depth2dSvc.registerSource(depthSourceKey, depthCollector);
+          host.registerCleanup(() => depth2dSvc.unregisterSource(depthSourceKey));
+        }
+
+        const p25dSvc = host.services.get("parallax25d");
+        const p25dSourceKey = "polypode_dance_7_1";
+        const p25dCollector = (pushBillboard) => {
+          if (!active) return;
+          for (const p of dancers) {
+            if (p.alpha <= 0.01) continue;
+            pushBillboard(p.y, (bCtx, projectPoint, _blend, timeSec) => {
+              const pt = projectPoint(p.x, p.y, p.hopZ);
+              drawDancerAt(bCtx, p, pt.x, pt.y, p.scale * pt.scale, timeSec);
+            }, p.x);
+          }
+          for (const ptc of particles) {
+            pushBillboard(ptc.y, (bCtx, projectPoint) => {
+              const pt = projectPoint(ptc.x, ptc.y, ptc.z);
+              drawParticleAt(bCtx, ptc, pt.x, pt.y, pt.scale);
+            }, ptc.x);
+          }
+        };
+        if (p25dSvc && typeof p25dSvc.registerSource === "function") {
+          p25dSvc.registerSource(p25dSourceKey, p25dCollector);
+          host.registerCleanup(() => p25dSvc.unregisterSource(p25dSourceKey));
+        }
+
+        host.registerCleanup(() => {
+          pendingStart = null;
+          if (active) finish(false);
+          else cleanupState();
+        });
+
+        return {
+          id: POLYPODE_INTERLUDE_ID,
+          isPlaying: () => active || Boolean(pendingStart),
+          play(opts = {}) {
+            return new Promise((resolve) => {
+              if (active) {
+                resolve(false);
+                return;
+              }
+              const payload = Object.assign({}, opts, { resolve });
+              if (host.game && typeof host.game.isAnyUIOpen === "function" && host.game.isAnyUIOpen()) {
+                pendingStart = payload;
+                return;
+              }
+              beginNow(payload);
+            });
+          },
+          stop() {
+            pendingStart = null;
+            finish(false);
+          },
+        };
+      })();
+
+      const existingIngameInterludes = (host.services && typeof host.services.get === "function" ? host.services.get("ingameInterludes") : null)
+        || (window.AssemblageRuntime && window.AssemblageRuntime.ingameInterludes)
+        || null;
+      const ingameRegistry = (existingIngameInterludes && existingIngameInterludes._handlers instanceof Map)
+        ? existingIngameInterludes._handlers
+        : new Map();
+      ingameRegistry.set(POLYPODE_INTERLUDE_ID, polypodeInterlude);
+
+      const ingameInterludesApi = {
+        _handlers: ingameRegistry,
+        has: (id) => ingameRegistry.has(String(id || "").trim()),
+        isPlaying: (id) => {
+          const clean = String(id || "").trim();
+          if (clean) {
+            const h = ingameRegistry.get(clean);
+            return Boolean(h && h.isPlaying && h.isPlaying());
+          }
+          for (const h of ingameRegistry.values()) {
+            if (h && h.isPlaying && h.isPlaying()) return true;
+          }
+          return false;
+        },
+        play: (id, opts = {}) => {
+          const h = ingameRegistry.get(String(id || "").trim());
+          if (!h || typeof h.play !== "function") return Promise.resolve(false);
+          return h.play(opts);
+        },
+        stop: (id) => {
+          const clean = String(id || "").trim();
+          if (clean) {
+            const h = ingameRegistry.get(clean);
+            if (h && typeof h.stop === "function") h.stop();
+            return;
+          }
+          for (const h of ingameRegistry.values()) {
+            if (h && typeof h.stop === "function") h.stop();
+          }
+        },
+      };
+      host.services.provide("ingameInterludes", ingameInterludesApi);
+      if (window.AssemblageRuntime) {
+        window.AssemblageRuntime.ingameInterludes = ingameInterludesApi;
+      }
+      host.registerCleanup(() => {
+        ingameRegistry.delete(POLYPODE_INTERLUDE_ID);
       });
 
       function isMainQuestReady() {
@@ -1208,8 +2226,8 @@
           {
             tier: "petite",
             icon: "🧿",
-            label: "Petite Victoire — Voie Cheat",
-            badge: "PETITE",
+            label: "Victoire Rapide — Voie Cheat",
+            badge: "RAPIDE",
             unlocked: Boolean(state.victoriesUnlocked.petite),
             ready: cheatCrafted,
             conditionText: "Forger 🌟 Cœur Stellaire via les 2 anomalies cheat (Volcan & Glace) puis l'échanger.",
@@ -1220,32 +2238,32 @@
           {
             tier: "moyenne_1",
             icon: "🔧",
-            label: "Victoire Moyenne 1 — Voie Craft",
-            badge: "MOYENNE 1",
+            label: "Victoire Moyenne — Voie Assemblage",
+            badge: "MOYENNE",
             unlocked: Boolean(state.victoriesUnlocked.moyenne_1),
             ready: legitCrafted,
-            conditionText: "Looter et crafter 🌟 Cœur Stellaire légitimement (sans anomalie cheat) puis l'échanger.",
+            conditionText: "Looter et assembler 🌟 Cœur Stellaire légitimement (sans anomalie cheat) puis l'échanger.",
             progressText: state.victoriesUnlocked.moyenne_1
               ? "✅ Obtenue"
-              : (legitCrafted ? "✨ Prêt à échanger" : "Craft légitime"),
+              : (legitCrafted ? "✨ Prêt à échanger" : "Assemblage légitime"),
           },
           {
             tier: "moyenne_2",
             icon: "🏆",
-            label: "Victoire Moyenne 2 — Total des Crafts",
-            badge: "MOYENNE 2",
+            label: "Grande Victoire — Total des Assemblages",
+            badge: "GRANDE",
             unlocked: Boolean(state.victoriesUnlocked.moyenne_2),
             ready: legitCrafted && fullTableDone,
-            conditionText: `Terminer la quête secondaire Table des Crafts (${tp.discovered}/${tp.total}) et échanger 🌟 Cœur Stellaire légitime.`,
+            conditionText: `Terminer la quête secondaire Table des Assemblages (${tp.discovered}/${tp.total}) et échanger 🌟 Cœur Stellaire légitime.`,
             progressText: state.victoriesUnlocked.moyenne_2
               ? "✅ Obtenue"
-              : `${tp.discovered}/${tp.total} crafts`,
+              : `${tp.discovered}/${tp.total} assemblages`,
           },
           {
             tier: "grande",
             icon: "🌟",
-            label: "Grande Victoire — Quête Principale",
-            badge: "GRANDE",
+            label: "Victoire Historique — Quête Principale",
+            badge: "HISTORIQUE",
             unlocked: Boolean(state.victoriesUnlocked.grande),
             ready: grandeReady,
             conditionText: "Achever la quête principale (épreuves 7.2), forger 🌟 Cœur Stellaire avec les 2 éléments Glorieux (ou légitimes) puis l'échanger.",
@@ -1358,28 +2376,28 @@
         const remainingCount = VICTORY_ORDER.length - unlockedCount;
 
         let icon = "🚀";
-        let title = "Petite Victoire — Voie Cheat !";
+        let title = "Victoire Rapide — Voie Cheat !";
         let headLeft = "🧿 Raccourci de Faille validé";
-        let badge = "PETITE";
-        let bodyText = "Vous avez redécollé grâce aux anomalies cheat ! Vous pouvez continuer à jouer dans cette même partie pour obtenir les autres victoires (Moyenne 1, Moyenne 2 et Grande).";
+        let badge = "RAPIDE";
+        let bodyText = "Vous avez redécollé grâce aux anomalies cheat ! Vous pouvez continuer à jouer dans cette même partie pour obtenir les autres victoires (Moyenne, Grande et Historique).";
 
         if (tier === "grande") {
           icon = "🌟";
-          title = "Grande Victoire — Quête Principale Accomplie !";
+          title = "Victoire Historique — Quête Principale Accomplie !";
           headLeft = "🌟 Quête principale terminée";
-          badge = "GRANDE";
+          badge = "HISTORIQUE";
           bodyText = "Vous avez rallié tous les peuples, surmonté les épreuves 7.2 et échangé votre Cœur Stellaire glorieux contre la Radio Spatiale longue portée !";
         } else if (tier === "moyenne_2") {
           icon = "🏆";
-          title = "Victoire Moyenne 2 — Table des Crafts Complète !";
-          headLeft = `📖 Table des crafts (${tp.discovered}/${tp.total})`;
-          badge = "MOYENNE 2";
+          title = "Grande Victoire — Table des Assemblages Complète !";
+          headLeft = `📖 Table des assemblages (${tp.discovered}/${tp.total})`;
+          badge = "GRANDE";
           bodyText = `Vous avez looté, complété l'ensemble des ${tp.total} recettes principales et échangé le Cœur Stellaire légitime !`;
         } else if (tier === "moyenne_1") {
           icon = "🔧";
-          title = "Victoire Moyenne 1 — Maîtrise du Craft !";
-          headLeft = "🛠️ Cœur Stellaire assemblé par craft";
-          badge = "MOYENNE 1";
+          title = "Victoire Moyenne — Maîtrise de l'Assemblage !";
+          headLeft = "🛠️ Cœur Stellaire obtenu par assemblage";
+          badge = "MOYENNE";
           bodyText = "Vous avez looté les ressources des biomes et assemblé le Cœur Stellaire sans anomalie cheat !";
         }
 
@@ -1496,7 +2514,7 @@
           } else if (rp.telescopeBuilt) {
             actionHtml = `
               <div class="ctu-desc">
-                Le <strong>${escapeHtml(rp.telescopeLabel)}</strong> est construit ! Apportez-le maintenant à l'<strong>ancien Savant Dino</strong> (observatoire des Plaines Astrales / Jurassik) pour valider la quête secondaire.
+                Le <strong>${escapeHtml(rp.telescopeLabel)}</strong> est construit ! Apportez-le maintenant à l'<strong>ancien Savant Dino</strong> (observatoire des Plaines Astrales / Dino Capture) pour valider la quête secondaire.
               </div>
               ${rp.telescopeQty <= 0 ? `<button type="button" class="ctu-btn" id="ctu-build-telescope-btn">🔭 Récupérer ${escapeHtml(rp.telescopeLabel)}</button>` : ""}
             `;
@@ -1592,7 +2610,7 @@
           dinoDesc = `<strong>${escapeHtml(rp.telescopeLabel)}</strong> construit ! Donnez-le au Savant Dino pour valider la quête secondaire.`;
         } else if (rp.limitReached) {
           dinoPill = "✨ Prêt (Atelier)";
-          dinoDesc = `×${rp.target} <strong>${escapeHtml(rp.label)}</strong> atteints ! Ouvrez <strong>${escapeHtml(rp.workshopLabel)}</strong> dans Craft pour cliquer sur « Construire le Télescope ».`;
+          dinoDesc = `×${rp.target} <strong>${escapeHtml(rp.label)}</strong> atteints ! Ouvrez <strong>${escapeHtml(rp.workshopLabel)}</strong> dans Assemblage pour cliquer sur « Construire le Télescope ».`;
         }
 
         const stockBanner = nextPreviewObj
@@ -1608,7 +2626,7 @@
               ${buildVictoriesChecklistHtml({ allowReplay: true })}
               <div class="ctu-card ${tp.done ? "done" : ""}">
                 <div class="ctu-head">
-                  <span>📖 Table des recettes complète (Moyenne 2)</span>
+                  <span>📖 Table des recettes complète (Grande Victoire)</span>
                   <span class="ctu-pill ${tp.done ? "done" : ""}">${tp.done ? "✅ 100 %" : `${tp.discovered}/${tp.total}`}</span>
                 </div>
                 <div class="ctu-desc">
@@ -1792,8 +2810,8 @@
               return helpers.buildShipTarget({
                 emoji: "🗺️",
                 title: `Vaisseau → Habiller (${ico})`,
-                shortLabel: `🛸 Craft ${ico}→🗺️`,
-                summaryText: `🛸 Vaisseau → Ouvrir ${ico} ${name} dans Craft → « 🗺️ Habiller la Map »`,
+                shortLabel: `🛸 Assembler ${ico}→🗺️`,
+                summaryText: `🛸 Vaisseau → Ouvrir ${ico} ${name} dans Assemblage → « 🗺️ Habiller la Map »`,
               });
             }
           }
@@ -1803,8 +2821,8 @@
               const c = g.craftEl;
               return helpers.buildShipTarget({
                 emoji: c.icon || "🗺️",
-                title: `Vaisseau → Craft ${c.icon || ""} ${c.name || cid}`,
-                shortLabel: `🛸 Craft ${c.icon || "🗺️"}`,
+                title: `Vaisseau → Assembler ${c.icon || ""} ${c.name || cid}`,
+                shortLabel: `🛸 Assembler ${c.icon || "🗺️"}`,
                 summaryText: `🛸 Vaisseau → Assembler ${c.icon || ""} ${c.name || cid} puis « 🗺️ Habiller la Map »`,
               });
             }
@@ -1821,8 +2839,8 @@
           return helpers.buildShipTarget({
             emoji: "🗺️",
             title: "Vaisseau → Habiller la Map",
-            shortLabel: "🛸 Craft 🗺️",
-            summaryText: "🛸 Vaisseau → Ouvrir Craft et cliquer « 🗺️ Habiller la Map »",
+            shortLabel: "🛸 Assemblage 🗺️",
+            summaryText: "🛸 Vaisseau → Ouvrir Assemblage et cliquer « 🗺️ Habiller la Map »",
           });
         });
 
@@ -1848,14 +2866,14 @@
                 emoji: "🧿",
                 title: "Vaisseau → Débloquer Faille",
                 shortLabel: "🛸 Ouvrir 🧿",
-                summaryText: "🛸 Vaisseau → Ouvrir 🧿 Boussole de Faille dans Craft pour débloquer l'accès",
+                summaryText: "🛸 Vaisseau → Ouvrir 🧿 Boussole de Faille dans Assemblage pour débloquer l'accès",
               });
             }
             const g = findCraftingGuidance("boussole_faille");
             if (g && g.readyToCraft) {
               return helpers.buildShipTarget({
                 emoji: "🧿",
-                title: `Vaisseau → Craft 🧿 (${count}/${reqCount})`,
+                title: `Vaisseau → Assembler 🧿 (${count}/${reqCount})`,
                 shortLabel: `🛸 🧿 ${count}/${reqCount}`,
                 summaryText: `🛸 Vaisseau → Assembler 🧿 Boussole de Faille (${count}/${reqCount})`,
               });
@@ -1871,7 +2889,7 @@
             }
             return helpers.buildShipTarget({
               emoji: "🧿",
-              title: `Vaisseau → Craft 🧿 (${count}/${reqCount})`,
+              title: `Vaisseau → Assembler 🧿 (${count}/${reqCount})`,
               shortLabel: `🛸 🧿 ${count}/${reqCount}`,
               summaryText: `🛸 Vaisseau → Assembler 🧿 Boussole de Faille (${count}/${reqCount})`,
             });
@@ -1883,7 +2901,7 @@
               return helpers.buildShipTarget({
                 emoji: "🌟",
                 title: "Vaisseau → Cœur Stellaire",
-                shortLabel: "🛸 Craft 🌟",
+                shortLabel: "🛸 Assembler 🌟",
                 summaryText: "🛸 Vaisseau → Assembler 🌟 Cœur Stellaire avec les 2 anomalies",
               });
             }
@@ -1891,7 +2909,7 @@
           return null;
         });
 
-        // 2b. Secondaire — Voie du Craft (Victoire Moyenne 1) (🔧)
+        // 2b. Secondaire — Voie de l'Assemblage (Victoire Moyenne) (🔧)
         reg("q_voie_craft", (entry, helpers) => {
           if (!entry || entry.stage !== 10 || !host.game.elementsById) return null;
           const mQty = Number(host.game.getQty("matrice_harmonique") || 0);
@@ -1899,8 +2917,8 @@
           if (mQty > 0 && aQty > 0) {
             return helpers.buildShipTarget({
               emoji: "🌟",
-              title: "Vaisseau → Craft 🌟 Cœur Stellaire",
-              shortLabel: "🛸 Craft 🌟",
+              title: "Vaisseau → Assembler 🌟 Cœur Stellaire",
+              shortLabel: "🛸 Assembler 🌟",
               summaryText: "🛸 Vaisseau → Assembler 🌀 Matrice + ☄️ Astrolabe = 🌟 Cœur Stellaire",
             });
           }
@@ -1912,8 +2930,8 @@
               const c = g.craftEl;
               return helpers.buildShipTarget({
                 emoji: c.icon || "🔧",
-                title: `Vaisseau → Craft ${c.icon || ""} ${c.name || c.id}`,
-                shortLabel: `🛸 Craft ${c.icon || "🔧"}`,
+                title: `Vaisseau → Assembler ${c.icon || ""} ${c.name || c.id}`,
+                shortLabel: `🛸 Assembler ${c.icon || "🔧"}`,
                 summaryText: `🛸 Vaisseau → Assembler ${c.icon || ""} ${c.name || c.id} pour 🌟 Cœur Stellaire`,
               });
             }
@@ -1929,8 +2947,8 @@
           }
           return helpers.buildShipTarget({
             emoji: "🔧",
-            title: "Vaisseau → Voie du Craft",
-            shortLabel: "🛸 Craft 🔧",
+            title: "Vaisseau → Voie de l'Assemblage",
+            shortLabel: "🛸 Assemblage 🔧",
             summaryText: "🛸 Vaisseau → Forger 🌀 Matrice, ☄️ Astrolabe & 🌟 Cœur Stellaire",
           });
         });
@@ -1944,7 +2962,7 @@
               emoji: "🔭",
               title: "Vaisseau → Atelier Télescope",
               shortLabel: "🛸 Atelier 🔭",
-              summaryText: `🛸 Vaisseau → Ouvrir ${rp.workshopLabel} dans Craft (Construire le Télescope)`,
+              summaryText: `🛸 Vaisseau → Ouvrir ${rp.workshopLabel} dans Assemblage (Construire le Télescope)`,
             });
           }
           const g = findCraftingGuidance(rp.elementId);
@@ -1952,7 +2970,7 @@
             const c = g.craftEl;
             return helpers.buildShipTarget({
               emoji: c.icon || "🔭",
-              title: `Vaisseau → Craft ${c.icon || ""} (${rp.current}/${rp.target})`,
+              title: `Vaisseau → Assembler ${c.icon || ""} (${rp.current}/${rp.target})`,
               shortLabel: `🛸 ${c.icon || "🔭"} ${rp.current}/${rp.target}`,
               summaryText: `🛸 Vaisseau → Assembler ${c.icon || ""} ${c.name || c.id} (${rp.label} ${rp.current}/${rp.target})`,
             });
@@ -1974,7 +2992,7 @@
           });
         });
 
-        // 4. Secondaire — Table des Crafts Complète (🏆)
+        // 4. Secondaire — Table des Assemblages Complète (🏆)
         reg("q_table_complete", (entry, helpers) => {
           if (!entry || entry.stage !== 10 || !host.game.elementsById) return null;
           const tp = getTableProgress();
@@ -2006,8 +3024,8 @@
           if (readyDirect) {
             return helpers.buildShipTarget({
               emoji: readyDirect.icon || "🏆",
-              title: `Vaisseau → Craft ${readyDirect.icon || ""} (${tp.discovered}/${tp.total})`,
-              shortLabel: `🛸 Craft ${readyDirect.icon || "🏆"}`,
+              title: `Vaisseau → Assembler ${readyDirect.icon || ""} (${tp.discovered}/${tp.total})`,
+              shortLabel: `🛸 Assembler ${readyDirect.icon || "🏆"}`,
               summaryText: `🛸 Vaisseau → Assembler ${readyDirect.icon || ""} ${readyDirect.name || readyDirect.id} (${tp.discovered}/${tp.total})`,
             });
           }
@@ -2019,8 +3037,8 @@
             const c = g.craftEl;
             return helpers.buildShipTarget({
               emoji: c.icon || "🏆",
-              title: `Vaisseau → Craft ${c.icon || ""} (${tp.discovered}/${tp.total})`,
-              shortLabel: `🛸 Craft ${c.icon || "🏆"}`,
+              title: `Vaisseau → Assembler ${c.icon || ""} (${tp.discovered}/${tp.total})`,
+              shortLabel: `🛸 Assembler ${c.icon || "🏆"}`,
               summaryText: `🛸 Vaisseau → Assembler ${c.icon || ""} ${c.name || c.id} pour ${nextEl.icon || ""} ${nextEl.name || nextEl.id} (${tp.discovered}/${tp.total})`,
             });
           }
@@ -2036,9 +3054,9 @@
 
           return helpers.buildShipTarget({
             emoji: "🏆",
-            title: `Vaisseau → Craft (${tp.discovered}/${tp.total})`,
+            title: `Vaisseau → Assemblage (${tp.discovered}/${tp.total})`,
             shortLabel: `🛸 🏆 ${tp.discovered}/${tp.total}`,
-            summaryText: `🛸 Vaisseau → Poursuivre la Table des Crafts (${tp.discovered}/${tp.total})`,
+            summaryText: `🛸 Vaisseau → Poursuivre la Table des Assemblages (${tp.discovered}/${tp.total})`,
           });
         });
 

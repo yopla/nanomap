@@ -14,7 +14,7 @@
   function normalizeSelectedWeapons(state) {
     const validIds = new Set(H.data.WEAPONS.map((wp) => wp.id));
     let ids = Array.isArray(state.selectedWeaponIds)
-      ? state.selectedWeaponIds.filter((id, i, arr) => validIds.has(id) && arr.indexOf(id) === i).slice(0, 3)
+      ? state.selectedWeaponIds.filter((id, i, arr) => validIds.has(id) && arr.indexOf(id) === i).slice(0, 2)
       : [];
     if (ids.length === 0) {
       const fallback = validIds.has(state.selectedWeaponId) ? state.selectedWeaponId : H.data.WEAPONS[0].id;
@@ -294,7 +294,8 @@
     let hitAny = false;
     for (const obj of state.world.objectives) {
       if (obj.completed) continue;
-      if (obj.type !== "destroy_nests" && obj.type !== "sabotage_turret") continue;
+      const isDestructible = obj.type === "seal_fissure" || obj.type === "destroy_geyser" || obj.type === "destroy_nests" || obj.type === "sabotage_turret";
+      if (!isDestructible) continue;
       if (Math.hypot(wx - obj.x, wy - obj.y) <= obj.r + radius) {
         hitAny = true;
         obj.hp = Math.max(0, obj.hp - dmg);
@@ -304,7 +305,7 @@
           state.orbitalEffects.push({ kind: "boom", x: obj.x, y: obj.y, r: 90, life: 0.45, maxLife: 0.45, col: "#ff6b35" });
           H.playSound("explosion");
           H.playSound("objective");
-          if (env && env.showToast) env.showToast(`✅ Objectif détruit : ${obj.label}`);
+          if (env && env.showToast) env.showToast(`✅ Menace neutralisée : ${obj.label}`);
           checkAllObjectivesCompleted(state, env);
         }
       }
@@ -555,7 +556,7 @@
       state.shuttle.y = ex.y;
       H.playSound("beacon");
       H.playSound("alarm");
-      if (env && env.showToast) env.showToast("🛸 Navette Pélican en approche ! Tenez la zone pendant 25s !");
+      if (env && env.showToast) env.showToast("🛸 Navette Arche en approche ! Tenez la zone pendant 25s !");
       state.stratagemReadyIdx = -1;
       state.armedStratagemIdx = -1;
       state.stratagemBuffer = [];
@@ -736,10 +737,10 @@
       }
     }
 
-    // Manual fire or Auto-fire nearest enemy / training rock
+    // Auto-fire nearest enemy / training rock (always active)
     if (c.isFiring) {
       fireWeapon(state, env);
-    } else if (c.autoFire && c.phase !== "liftoff") {
+    } else if (c.phase !== "liftoff") {
       let bestDist = w.range * 0.92;
       let bestTarget = null;
       if (state.mode === "training" && Array.isArray(state.trainingRocks)) {
@@ -761,7 +762,8 @@
         }
         if (!bestTarget && state.mode === "mission" && state.world) {
           for (const obj of state.world.objectives) {
-            if (obj.completed || (obj.type !== "destroy_nests" && obj.type !== "sabotage_turret")) continue;
+            const isDestructible = obj.type === "seal_fissure" || obj.type === "destroy_geyser" || obj.type === "destroy_nests" || obj.type === "sabotage_turret";
+            if (obj.completed || !isDestructible) continue;
             const d = Math.hypot(obj.x - alien.x, obj.y - alien.y);
             if (d < bestDist) {
               bestDist = d;
@@ -989,26 +991,27 @@
       return;
     }
 
-    // Update Objectives (terminals, drills, black box, sabotage turrets)
+    // Update Objectives (rescue dinos, protect nests, royal egg evac, meteoric obelisks)
     for (const obj of state.world.objectives) {
       if (obj.completed) continue;
       const d = Math.hypot(alien.x - obj.x, alien.y - obj.y);
-      if (obj.type === "activate_terminal") {
+      if (obj.type === "rescue_dino" || obj.type === "activate_terminal") {
         if (d <= 88) {
           obj.progress = (obj.progress || 0) + dt;
           if (obj.progress >= obj.duration) {
             obj.completed = true;
             state.stats.objectivesDone++;
+            state.orbitalEffects.push({ kind: "boom", x: obj.x, y: obj.y, r: 72, life: 0.42, maxLife: 0.42, col: "#38e0d1" });
             H.playSound("objective");
-            if (env && env.showToast) env.showToast(`✅ Relais activé : ${obj.label}`);
+            if (env && env.showToast) env.showToast(`🦕 Dinosaure téléporté vers l'Arche : ${obj.label}`);
             checkAllObjectivesCompleted(state, env);
           }
         }
-      } else if (obj.type === "geological_drill") {
+      } else if (obj.type === "protect_nest" || obj.type === "geological_drill") {
         if (!obj.started && d <= 88) {
           obj.started = true;
           H.playSound("alarm");
-          if (env && env.showToast) env.showToast("⛏️ Foreuse activée ! Défendez la zone !");
+          if (env && env.showToast) env.showToast("🥚 Bouclier thermique déployé ! Protégez le nid !");
           spawnBreachWave(state, obj.x + 220, obj.y + 120, 3 + state.mission.difficulty);
         }
         if (obj.started && d <= 115) {
@@ -1016,43 +1019,42 @@
           if (obj.progress >= obj.duration) {
             obj.completed = true;
             state.stats.objectivesDone++;
+            state.orbitalEffects.push({ kind: "boom", x: obj.x, y: obj.y, r: 80, life: 0.45, maxLife: 0.45, col: "#80ed99" });
             H.playSound("objective");
-            if (env && env.showToast) env.showToast("✅ Forage sismique terminé !");
+            if (env && env.showToast) env.showToast("✅ Nid d'œufs sécurisé sous stase thermique !");
             checkAllObjectivesCompleted(state, env);
           }
         }
-      } else if (obj.type === "black_box_pickup") {
+      } else if (obj.type === "egg_pickup" || obj.type === "black_box_pickup") {
         if (!obj.pickedUp && d <= 48) {
           obj.pickedUp = true;
           obj.completed = true;
           c.carryingBlackBox = true;
           state.stats.objectivesDone++;
           H.playSound("pickup");
-          if (env && env.showToast) env.showToast("💾 Boîte Noire récupérée ! Portez-la à la Station Uplink !");
+          if (env && env.showToast) env.showToast("🥚 Œuf de T-Rex récupéré ! Portez-le à la Capsule Arche !");
           checkAllObjectivesCompleted(state, env);
         }
-      } else if (obj.type === "black_box_deliver") {
+      } else if (obj.type === "egg_deliver" || obj.type === "black_box_deliver") {
         if (c.carryingBlackBox && d <= 88) {
           obj.progress = (obj.progress || 0) + dt;
           if (obj.progress >= 3.0) {
             obj.completed = true;
             c.carryingBlackBox = false;
             state.stats.objectivesDone++;
+            state.orbitalEffects.push({ kind: "boom", x: obj.x, y: obj.y, r: 78, life: 0.45, maxLife: 0.45, col: "#38e0d1" });
             H.playSound("objective");
-            if (env && env.showToast) env.showToast("✅ Données de la Boîte Noire transmises !");
+            if (env && env.showToast) env.showToast("🦖 Œuf Royal évacué vers l'Arche !");
             checkAllObjectivesCompleted(state, env);
           }
         }
-      } else if (obj.type === "sabotage_turret") {
+      } else if (obj.type === "destroy_geyser" || obj.type === "sabotage_turret") {
         obj.fireCd -= dt;
         if (obj.fireCd <= 0 && d <= 440) {
           obj.fireCd = 2.6;
           const a = Math.atan2(alien.y - obj.y, alien.x - obj.x);
-          state.orbitalEffects.push({ kind: "boom", x: obj.x, y: obj.y, r: 42, life: 0.2, maxLife: 0.2, col: "#ef233c" });
-          // Fires plasma warning bolt through helldive_monstres system or direct projectile
+          state.orbitalEffects.push({ kind: "boom", x: obj.x, y: obj.y, r: 44, life: 0.24, maxLife: 0.24, col: "#ff5400" });
           if (d <= 380 && !isPointInShieldDome(state, alien.x, alien.y)) {
-            state.playerProjectiles; // keep clean: spawn an enemy bolt via monster mod? We can handle direct laser warning ring!
-            state.beacons; // keep simple: pylon shoots a glowing shockwave if player is close
             if (d <= 180) {
               damagePlayer(state, 10, Math.cos(a), Math.sin(a), env);
             }
@@ -1068,7 +1070,7 @@
         onPlayerHit: (dmg, kx, ky) => damagePlayer(state, dmg, kx, ky, env),
         onBreachAlert: (bx, by) => {
           H.playSound("alarm");
-          if (env && env.showToast) env.showToast("⚠️ Alerte Éclaireur : Brèche ennemie !");
+          if (env && env.showToast) env.showToast("🌋 Alerte Feu-Follet : Éruption d'entités !");
           spawnBreachWave(state, bx, by, 2 + state.mission.difficulty);
         },
         checkShieldDome: (wx, wy) => isPointInShieldDome(state, wx, wy),
@@ -1126,13 +1128,50 @@
       const ex = state.world.extraction;
       if (Math.hypot(alien.x - ex.x, alien.y - ex.y) <= 58) {
         c.phase = "liftoff";
+        c.isFiring = false;
         state.shuttle.state = "liftoff";
         state.shuttle.liftoffTimer = 0;
+        state.shuttle.boardDuration = 0.42;
+        state.shuttle.flightDuration = 1.65;
+        state.shuttle.boardStartX = alien.x;
+        state.shuttle.boardStartY = alien.y;
+        state.shuttle.drawX = state.shuttle.x;
+        state.shuttle.drawY = state.shuttle.y;
         H.playSound("shuttle");
+        if (env && env.showToast) env.showToast("🚀 Embarquement réussi ! Décollage vers l'Arche !");
       }
     } else if (c.phase === "liftoff") {
-      state.shuttle.liftoffTimer += dt;
-      if (state.shuttle.liftoffTimer >= 1.45) {
+      const sh = state.shuttle;
+      sh.liftoffTimer += dt;
+      const boardDur = sh.boardDuration || 0.42;
+      const flightDur = sh.flightDuration || 1.65;
+      if (sh.liftoffTimer < boardDur) {
+        // Phase 1: Alien smoothly walks/zips up the ramp into the shuttle cabin
+        const bp = H.clamp(sh.liftoffTimer / boardDur, 0, 1);
+        const ease = 1 - Math.pow(1 - bp, 2);
+        alien.x = H.lerp(sh.boardStartX !== undefined ? sh.boardStartX : sh.x, sh.x, ease);
+        alien.y = H.lerp(sh.boardStartY !== undefined ? sh.boardStartY : sh.y, sh.y, ease);
+        alien.vx = 0;
+        alien.vy = 0;
+        sh.drawX = sh.x;
+        sh.drawY = sh.y;
+      } else {
+        // Phase 2: Shuttle lifts off and carries the alien away into the sky!
+        const fp = H.clamp((sh.liftoffTimer - boardDur) / flightDur, 0, 1);
+        const drawX = sh.x + fp * fp * 580;
+        const drawY = sh.y - fp * fp * 480;
+        sh.drawX = drawX;
+        sh.drawY = drawY;
+        alien.x = drawX;
+        alien.y = drawY;
+        alien.vx = 0;
+        alien.vy = 0;
+        if (env && env.cam) {
+          env.cam.x = H.lerp(env.cam.x, drawX, H.clamp(dt * 7, 0, 1));
+          env.cam.y = H.lerp(env.cam.y, drawY, H.clamp(dt * 7, 0, 1));
+        }
+      }
+      if (sh.liftoffTimer >= boardDur + flightDur) {
         c.phase = "victory";
         if (env && typeof env.grantMissionReward === "function") {
           state.stats.rewards = env.grantMissionReward(1 + Math.min(3, state.mission.difficulty));
@@ -1210,11 +1249,28 @@
     }
 
     // Player shield aura
-    if (c.shield > 0) {
+    if (c.shield > 0 && c.phase !== "liftoff" && c.phase !== "victory") {
       ctx.save();
       ctx.strokeStyle = "rgba(72, 202, 228, 0.75)";
       ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.arc(alien.x, alien.y, 24, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Carried Royal T-Rex Egg floating beside alien
+    if (c.carryingBlackBox && c.phase !== "liftoff" && c.phase !== "victory") {
+      const ex = alien.x - Math.cos(c.aimAngle || 0) * 18;
+      const ey = alien.y - Math.sin(c.aimAngle || 0) * 18 - 10 + Math.sin(timeSec * 6) * 2.5;
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.fillStyle = "rgba(255, 230, 109, 0.32)";
+      ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffe66d";
+      ctx.strokeStyle = "#2a9d8f";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(0, 0, 8, 10.5, 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#2a9d8f";
+      ctx.beginPath(); ctx.arc(-2, -2, 2.2, 0, Math.PI * 2); ctx.arc(2.5, 2, 1.8, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
@@ -1225,25 +1281,62 @@
       let drawX = sh.x;
       let drawY = sh.y;
       let sc = 1;
+      let alienInside = false;
+      let thrustersOn = false;
       if (sh.state === "inbound") {
         const p = 1 - H.clamp(sh.eta / 3.5, 0, 1);
         drawX = H.lerp(sh.x - 420, sh.x, p);
         drawY = H.lerp(sh.y - 360, sh.y, p);
         sc = H.lerp(1.35, 1.0, p);
+        thrustersOn = true;
       } else if (sh.state === "liftoff") {
-        const p = H.clamp(sh.liftoffTimer / 1.45, 0, 1);
-        drawX = sh.x + p * p * 540;
-        drawY = sh.y - p * p * 460;
-        sc = 1 + p * 0.55;
+        const boardDur = sh.boardDuration || 0.42;
+        const flightDur = sh.flightDuration || 1.65;
+        if (sh.liftoffTimer < boardDur) {
+          drawX = sh.x;
+          drawY = sh.y;
+          sc = 1;
+          alienInside = sh.liftoffTimer >= boardDur * 0.55;
+          thrustersOn = sh.liftoffTimer >= boardDur * 0.65;
+        } else {
+          const fp = H.clamp((sh.liftoffTimer - boardDur) / flightDur, 0, 1);
+          drawX = sh.x + fp * fp * 580;
+          drawY = sh.y - fp * fp * 480;
+          sc = 1 + fp * 0.6;
+          alienInside = true;
+          thrustersOn = true;
+        }
       }
       ctx.translate(drawX, drawY);
       ctx.scale(sc, sc);
-      // Shadow
-      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      // Shadow (fades as shuttle rises)
+      const shadowAlpha = sh.state === "liftoff" ? H.clamp(0.45 * (1 - Math.max(0, (sh.liftoffTimer - (sh.boardDuration || 0.42)) / 1.2)), 0.05, 0.45) : 0.45;
+      ctx.fillStyle = `rgba(0,0,0,${shadowAlpha.toFixed(3)})`;
       ctx.beginPath(); ctx.ellipse(8, 14, 68, 42, 0, 0, Math.PI * 2); ctx.fill();
-      // Thruster glow
-      ctx.fillStyle = "rgba(56, 224, 209, 0.85)";
-      ctx.beginPath(); ctx.arc(-58, -14, 10, 0, Math.PI * 2); ctx.arc(-58, 14, 10, 0, Math.PI * 2); ctx.fill();
+      // Thruster flame plumes
+      const flick = 0.8 + 0.35 * Math.sin(timeSec * 36);
+      if (thrustersOn) {
+        const flameLen = (sh.state === "liftoff" ? 54 : 34) * flick;
+        for (const ty of [-14, 14]) {
+          ctx.fillStyle = "rgba(56, 224, 209, 0.85)";
+          ctx.beginPath();
+          ctx.moveTo(-56, ty - 9);
+          ctx.lineTo(-56 - flameLen, ty);
+          ctx.lineTo(-56, ty + 9);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(-56, ty - 4.5);
+          ctx.lineTo(-56 - flameLen * 0.58, ty);
+          ctx.lineTo(-56, ty + 4.5);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else {
+        ctx.fillStyle = "rgba(56, 224, 209, 0.72)";
+        ctx.beginPath(); ctx.arc(-58, -14, 9, 0, Math.PI * 2); ctx.arc(-58, 14, 9, 0, Math.PI * 2); ctx.fill();
+      }
       // Hull
       ctx.fillStyle = "#4a5568";
       ctx.beginPath();
@@ -1258,7 +1351,25 @@
       ctx.strokeStyle = "#ffb703";
       ctx.lineWidth = 2.5;
       ctx.stroke();
-      // Boarding green ramp when landed
+      // Cockpit glass canopy
+      ctx.fillStyle = "#0f2b3c";
+      ctx.strokeStyle = "#38e0d1";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(20, 0, 20, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Alien visible inside cockpit once boarded!
+      if (alienInside) {
+        ctx.fillStyle = "#73f2d9";
+        ctx.beginPath(); ctx.arc(18, 0, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0c1420";
+        ctx.beginPath(); ctx.arc(21, -2.5, 2, 0, Math.PI * 2); ctx.arc(21, 2.5, 2, 0, Math.PI * 2); ctx.fill();
+        // Cute antennae
+        ctx.strokeStyle = "#73f2d9"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(15, -5); ctx.lineTo(11, -9); ctx.moveTo(15, 5); ctx.lineTo(11, 9); ctx.stroke();
+      }
+      // Boarding green ramp when landed (closes during liftoff)
       if (sh.state === "landed") {
         const rampPulse = 0.5 + 0.5 * Math.sin(timeSec * 8);
         ctx.fillStyle = `rgba(56, 224, 209, ${(0.55 + 0.35 * rampPulse).toFixed(3)})`;
@@ -1329,7 +1440,7 @@
     if (targets.length === 0) {
       for (const obj of state.world.objectives) {
         if (obj.completed) continue;
-        if (obj.type === "black_box_deliver" && !c.carryingBlackBox) continue;
+        if ((obj.type === "egg_deliver" || obj.type === "black_box_deliver") && !c.carryingBlackBox) continue;
         const pos = resolveObjPos(obj);
         targets.push({ x: pos.x, y: pos.y, col: "#ffb703", icon: obj.icon || "🎯", tag: "", selected: false });
       }

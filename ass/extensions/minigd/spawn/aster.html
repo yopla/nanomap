@@ -77,17 +77,82 @@ cv.addEventListener("pointerdown", (e) => {
 cv.addEventListener("pointermove", (e) => { const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) * (512 / r.width); });
 window.addEventListener("pointerup", () => { down = false; });
 
+function randRange(min, max) { return min + Math.random() * (max - min); }
+function rectsOverlap(a, b, pad = 0) {
+  return a.x - pad < b.x + b.w && a.x + a.w + pad > b.x && a.y - pad < b.y + b.h && a.y + a.h + pad > b.y;
+}
+function generateAsterMap() {
+  const PAD_W = 76, PAD_H = 12, LEDGE_H = 16;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const flip = Math.random() < 0.5;
+    const sx = Math.round(flip ? randRange(404, 454) : randRange(58, 108));
+    const sy = 66;
+    const l1w = Math.round(randRange(108, 144));
+    const l1x = Math.round(randRange(32, 512 - 32 - l1w));
+    const l1y = Math.round(randRange(190, 255));
+    const l2w = Math.round(randRange(108, 148));
+    const l2x = Math.round(randRange(32, 512 - 32 - l2w));
+    const l2y = Math.round(randRange(305, 382));
+    const candLedges = [{ x: l1x, y: l1y, w: l1w, h: LEDGE_H }, { x: l2x, y: l2y, w: l2w, h: LEDGE_H }];
+    const candPads = [
+      { x: Math.round(randRange(32, 512 - 32 - PAD_W)), y: Math.round(randRange(432, 466)), w: PAD_W, h: PAD_H, done: false },
+      { x: Math.round(l1x + randRange(8, Math.max(8, l1w - PAD_W - 8))), y: l1y - PAD_H, w: PAD_W, h: PAD_H, done: false },
+      { x: Math.round(l2x + randRange(8, Math.max(8, l2w - PAD_W - 8))), y: l2y - PAD_H, w: PAD_W, h: PAD_H, done: false },
+      { x: Math.round(flip ? randRange(36, 215) : randRange(230, 512 - 36 - PAD_W)), y: Math.round(randRange(118, 170)), w: PAD_W, h: PAD_H, done: false }
+    ];
+    let ok = !rectsOverlap(candLedges[0], candLedges[1], 28);
+    for (let i = 0; i < candPads.length && ok; i++) {
+      const a = candPads[i];
+      if (Math.hypot(a.x + a.w * 0.5 - sx, a.y + a.h * 0.5 - sy) < 92) ok = false;
+      for (let j = i + 1; j < candPads.length && ok; j++) {
+        const b = candPads[j];
+        if (Math.hypot((a.x + a.w * 0.5) - (b.x + b.w * 0.5), (a.y + a.h * 0.5) - (b.y + b.h * 0.5)) < 128) ok = false;
+      }
+    }
+    for (let li = 0; li < candLedges.length && ok; li++) {
+      const l = candLedges[li];
+      if (Math.hypot(sx - Math.max(l.x, Math.min(sx, l.x + l.w)), sy - Math.max(l.y, Math.min(sy, l.y + l.h))) < 74) { ok = false; break; }
+      for (let pi = 0; pi < candPads.length; pi++) {
+        const pd = candPads[pi];
+        if (rectsOverlap(l, { x: pd.x - 16, y: pd.y - 72, w: pd.w + 32, h: 70 }, 0)) { ok = false; break; }
+        const isHost = (li === 0 && pi === 1) || (li === 1 && pi === 2);
+        if (!isHost && rectsOverlap(l, pd, 14)) { ok = false; break; }
+      }
+    }
+    if (!ok) continue;
+    if (Math.random() < 0.6) {
+      for (let k = 0; k < 12; k++) {
+        const ew = Math.round(randRange(76, 108));
+        const ex = Math.round(randRange(36, 512 - 36 - ew));
+        const ey = Math.round(randRange(150, 390));
+        const extra = { x: ex, y: ey, w: ew, h: LEDGE_H };
+        let extraOk = Math.hypot(sx - Math.max(ex, Math.min(sx, ex + ew)), sy - Math.max(ey, Math.min(sy, ey + LEDGE_H))) >= 78;
+        for (const l of candLedges) if (rectsOverlap(extra, l, 30)) extraOk = false;
+        for (const pd of candPads) if (rectsOverlap(extra, { x: pd.x - 20, y: pd.y - 76, w: pd.w + 40, h: pd.h + 96 }, 0)) extraOk = false;
+        if (extraOk) { candLedges.push(extra); break; }
+      }
+    }
+    return { spawnX: sx, spawnY: sy, ledges: candLedges, pads: candPads };
+  }
+  return {
+    spawnX: 80, spawnY: 70,
+    ledges: [{ x: 140, y: 220, w: 120, h: 16 }, { x: 300, y: 340, w: 130, h: 16 }],
+    pads: [
+      { x: 40, y: 455, w: 76, h: 12, done: false },
+      { x: 162, y: 208, w: 76, h: 12, done: false },
+      { x: 326, y: 328, w: 76, h: 12, done: false },
+      { x: 390, y: 140, w: 76, h: 12, done: false }
+    ]
+  };
+}
+
 function resetGame(initCtx) {
   const custom = (initCtx && initCtx.custom) || (window.__SPAWN_INIT_CTX && window.__SPAWN_INIT_CTX.custom) || {};
   timeLeft = Number(custom.durationSec) || 45;
-  p = { x: 80, y: 70, vx: 0, vy: 0, thrust: false }; score = 0; won = false; over = false;
-  ledges = [{ x: 140, y: 220, w: 120, h: 16 }, { x: 300, y: 340, w: 130, h: 16 }];
-  pads = [
-    { x: 40, y: 455, w: 76, h: 12, done: false },
-    { x: 162, y: 208, w: 76, h: 12, done: false },
-    { x: 326, y: 328, w: 76, h: 12, done: false },
-    { x: 390, y: 140, w: 76, h: 12, done: false }
-  ];
+  const map = generateAsterMap();
+  p = { x: map.spawnX, y: map.spawnY, vx: 0, vy: 0, thrust: false }; score = 0; won = false; over = false;
+  ledges = map.ledges;
+  pads = map.pads;
 }
 
 let last = performance.now();

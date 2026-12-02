@@ -7,7 +7,7 @@
 			"title": "Récupérer la radio",
 			"icon": "📡",
 			"category": "main",
-			"description": "Retrouvez la Radio Spatiale détenue par les Polypodes en forgeant le 🌟 Cœur Stellaire (Niv. 5) et en unissant les peuples pour obtenir la Grande Victoire.",
+			"description": "Forgez le 🌟 Cœur de Supernova (Niv. 5) pour récupérer la 📻 Radio auprès des Polypodes.",
 			"autoStart": true,
 			"startFlag": "",
 			"giverActorId": "",
@@ -19,7 +19,7 @@
 			"stages": [
 				{
 					"stage": 10,
-					"text": "Récoltez 2 ressources et assemblez un premier craft (Niv. 2) pour activer la Boussole Bis 🧭.",
+					"text": "Récoltez 2 ressources et faites 1 assemblage (Niv. 2) pour la Boussole 🧭.",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -37,7 +37,7 @@
 				},
 				{
 					"stage": 30,
-					"text": "Activez le Joystick (⚙️) et visitez 🌋 Volcan & ❄️ Glace.",
+					"text": "Activez le Joystick (👽) et visitez 🌋 Volcan & ❄️ Glace.",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -47,20 +47,20 @@
 						{
 							"id": "joystick",
 							"icon": "🕹️",
-							"label": "Activer le Joystick dans ⚙️ Paramètres",
+							"label": "Activer le Joystick (👽 Paramètres)",
 							"flagKey": "volcan_glace_debloques"
 						},
 						{
 							"id": "volcan",
 							"icon": "🌋",
-							"label": "Visiter la Caldeira Volcanique",
+							"label": "Visiter Lave Volcanique",
 							"flagKey": "volcan_visite",
 							"markerBiomeId": "caldeira_magma"
 						},
 						{
 							"id": "glace",
 							"icon": "❄️",
-							"label": "Visiter la Toundra Glaciaire",
+							"label": "Visiter Toundra Glaciaire",
 							"flagKey": "glace_visitee",
 							"markerBiomeId": "toundra_glaciaire"
 						}
@@ -68,7 +68,7 @@
 				},
 				{
 					"stage": 40,
-					"text": "Explorez 🍄 Jungle Fongique au Tir (3 mobs) et parlez au PNJ du ⚡ Désert Ionique.",
+					"text": "Battez 3 mobs en 🍄 Jungle Fongique et parlez au PNJ du ⚡ Désert Ionique.",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -78,7 +78,7 @@
 						{
 							"id": "champi_chasse",
 							"icon": "🍄",
-							"label": "Battre 3 mobs en Jungle Fongique",
+							"label": "3 mobs en Jungle Fongique",
 							"flagKey": "champi_chasse_ok",
 							"statKey": "champi_kills",
 							"target": 3,
@@ -96,7 +96,7 @@
 				},
 				{
 					"stage": 42,
-					"text": "Explorez 🍄 Jungle Fongique au Tir (3 mobs) et forgez 📻 Relais d'Onde (Niv. 3).",
+					"text": "Battez 3 mobs en 🍄 Jungle Fongique et forgez 📡 Relais Zéphyr (Niv. 3).",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -106,7 +106,7 @@
 						{
 							"id": "champi_chasse",
 							"icon": "🍄",
-							"label": "Battre 3 mobs en Jungle Fongique",
+							"label": "3 mobs en Jungle Fongique",
 							"flagKey": "champi_chasse_ok",
 							"statKey": "champi_kills",
 							"target": 3,
@@ -115,14 +115,14 @@
 						{
 							"id": "balise_relais",
 							"icon": "📻",
-							"label": "Forger le Relais d'Onde (Niv. 3)",
+							"label": "Forger Relais Zéphyr (Niv. 3)",
 							"flagKey": "relais_onde_pret"
 						}
 					]
 				},
 				{
 					"stage": 45,
-					"text": "Faites le point avec l'Émissaire Polypode 🐙 (Plaines Astrales) pour ouvrir Marais, Helldive & Jurassik Décalé.",
+					"text": "Parlez à l'Émissaire Polypode 🐙 (Plaines Astrales).",
 					"status": "active",
 					"markerAnchorId": "ancre_emissaire_polypode",
 					"setFlag": "",
@@ -131,7 +131,7 @@
 				},
 				{
 					"stage": 50,
-					"text": "Accomplissez les 3 épreuves : Marais 🪷 (tentacule, blob & liane), Helldive ☄️ & Jurassik Décalé 🦖.",
+					"text": "Épreuves : 🪷 Marais, ☄️ Cratère & 🦖 Dino Capture.",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -162,14 +162,14 @@
 						{
 							"id": "helldive",
 							"icon": "☄️",
-							"label": "Réussir une mission Volcan Hell",
+							"label": "1 mission Cratère",
 							"flagKey": "mission_helldive_ok",
 							"markerBiomeId": "cratere_helldive"
 						},
 						{
 							"id": "dino",
 							"icon": "🦖",
-							"label": "Capturer 2 Dinos (Jurassik Décalé)",
+							"label": "Capturer 2 Dinos (Dino Capture)",
 							"flagKey": "dino_capture_ok",
 							"statKey": "dino_captured_count",
 							"target": 2,
@@ -179,24 +179,24 @@
 				},
 				{
 					"stage": 55,
-					"text": "Livrez le 🔭 Télescope Jurassique au Savant Dino et le 🐙 Talisman à l'Émissaire Polypode.",
+					"text": "Livrez la 🔭 Lunette au Savant Dino et le 🐙 Médaillon à l'Émissaire.",
 					"status": "active",
 					"markerAnchorId": "ancre_savant_dino",
-					"setFlag": "",
+					"setFlag": "etape_6_2_atteinte",
 					"rewardElementId": "",
 					"rewardCount": 1,
 					"subObjectives": [
 						{
 							"id": "telescope_dino",
 							"icon": "🔭",
-							"label": "Livrer le Télescope Jurassique au Savant Dino",
+							"label": "Lunette → Savant Dino",
 							"flagKey": "telescope_dino_livre",
 							"markerAnchorId": "ancre_savant_dino"
 						},
 						{
 							"id": "talisman_polypode",
 							"icon": "🐙",
-							"label": "Livrer le Talisman Polypode à l'Émissaire",
+							"label": "Médaillon → Émissaire Polypode",
 							"flagKey": "talisman_polypode_livre",
 							"markerAnchorId": "ancre_emissaire_polypode"
 						}
@@ -204,7 +204,7 @@
 				},
 				{
 					"stage": 60,
-					"text": "Aménagez AstroPark 🎡 (3 structures), activez ⛵ Bateau/Nage, explorez 2 Mini-jeux d'Archipel 🏝️ et complétez ♻️ La Décharge (500 m + 10 choses différentes).",
+					"text": "Complétez 🎡 AstroPark, 🏝️ Archipel & ♻️ Bric-Broc.",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -214,7 +214,7 @@
 						{
 							"id": "astropark",
 							"icon": "🎡",
-							"label": "Aménager AstroPark (3 structures)",
+							"label": "AstroPark : 3 structures",
 							"flagKey": "parc_amenage_ok",
 							"statKey": "astropark_placements",
 							"target": 3,
@@ -223,22 +223,22 @@
 						{
 							"id": "bateau_nage",
 							"icon": "⛵",
-							"label": "Activer ⛵ Bateau/Nage (Coque Flottante)",
+							"label": "Activer ⛵ Bateau/Nage (Barque de Corail)",
 							"flagKey": "mode_bateau_nage_active"
 						},
 						{
 							"id": "archipel_mg",
 							"icon": "🏝️",
-							"label": "Explorer 2 Mini-jeux de l'Archipel",
+							"label": "Archipel : 7 Mini-jeux",
 							"flagKey": "archipel_minijeux_ok",
 							"statKey": "archipel_minijeux_count",
-							"target": 2,
+							"target": 7,
 							"markerBiomeId": "archipel_corallien"
 						},
 						{
 							"id": "dump_500m",
 							"icon": "♻️",
-							"label": "Parcourir 500 m dans La Décharge (Dump)",
+							"label": "Bric-Broc : 500 m",
 							"flagKey": "dump_500m_ok",
 							"statKey": "dump_distance_m",
 							"target": 500,
@@ -247,7 +247,7 @@
 						{
 							"id": "dump_10_items",
 							"icon": "🕹️",
-							"label": "Jouer sur 10 choses différentes dans La Décharge",
+							"label": "Bric-Broc : 10 objets testés",
 							"flagKey": "dump_10_items_ok",
 							"statKey": "dump_played_count",
 							"target": 10,
@@ -257,7 +257,7 @@
 				},
 				{
 					"stage": 65,
-					"text": "Décodez la Boîte Noire (🛸 Épave Glitchée), creusez 🏰 Donjon, jouez à 👑 3 Choix et parlez aux 4 PNJ importants 💬, puis récupérez la récompense du 🌟 Cœur Stellaire lors d'un dialogue avec l'un des 4 PNJ.",
+					"text": "Complétez les 3 épreuves puis récupérez la récompense 🎁 auprès d'un des 4 PNJ.",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -267,25 +267,18 @@
 						{
 							"id": "epave_pnc",
 							"icon": "🛸",
-							"label": "Décoder la Boîte Noire (Épave Glitchée)",
+							"label": "Boîte Noire (Épave)",
 							"flagKey": "enigme_pnc_ok",
 							"markerBiomeId": "epave_glitch"
 						},
 						{
-							"id": "donjon",
-							"icon": "🏰",
-							"label": "Creuser 6 cases (ou 1 salle) au Donjon",
-							"flagKey": "donjon_creuse_ok",
+							"id": "la_mine",
+							"icon": "⛏️",
+							"label": "La mine : creuser 6 cases & décider (3 Choix)",
+							"flagKey": "la_mine_epreuve_ok",
 							"statKey": "donjon_dig_count",
 							"target": 6,
 							"markerBiomeId": "donjon_folklore"
-						},
-						{
-							"id": "trois_choix",
-							"icon": "👑",
-							"label": "Jouer à 3 Choix",
-							"flagKey": "trois_choix_ok",
-							"markerBiomeId": "3choix"
 						},
 						{
 							"id": "pnj_importants",
@@ -298,14 +291,14 @@
 						{
 							"id": "recompense_pnj",
 							"icon": "🎁",
-							"label": "Récupérer la récompense en parlant à l'un des 4 PNJ",
+							"label": "Récompense auprès d'un des 4 PNJ",
 							"flagKey": "recompenses_7_2_poppees"
 						}
 					]
 				},
 				{
 					"stage": 70,
-					"text": "Assemblez le 🌟 Cœur Stellaire (Niv. 5) avec vos 2 éléments Glorieux : 🌀 Matrice Harmonique (Glorieuse) + ☄️ Astrolabe Astral (Glorieux).",
+					"text": "Assemblez 🌟 Cœur de Supernova : 🌀 Diapason + ☄️ Cadran (Glorieux).",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -314,7 +307,7 @@
 				},
 				{
 					"stage": 80,
-					"text": "Échangez le 🌟 Cœur Stellaire contre la 📻 Radio auprès de l'Émissaire Polypode 🐙 pour décrocher la Grande Victoire !",
+					"text": "Échangez 🌟 Cœur de Supernova contre la 📻 Radio (Émissaire Polypode 🐙).",
 					"status": "active",
 					"markerAnchorId": "ancre_emissaire_polypode",
 					"setFlag": "",
@@ -323,7 +316,7 @@
 				},
 				{
 					"stage": 100,
-					"text": "Radio Spatiale récupérée et Grande Victoire accomplie !",
+					"text": "📻 Radio récupérée — Victoire Historique !",
 					"status": "completed",
 					"markerAnchorId": "",
 					"setFlag": "q_radio_campagne_done",
@@ -512,8 +505,7 @@
 					"key": "recompenses_7_2_poppees",
 					"requiredFlags": [
 						"enigme_pnc_ok",
-						"donjon_creuse_ok",
-						"trois_choix_ok",
+						"la_mine_epreuve_ok",
 						"tous_pnj_importants_parles",
 						"recompenses_7_2_poppees"
 					],
@@ -525,8 +517,7 @@
 					"key": "coeur_stellaire",
 					"requiredFlags": [
 						"enigme_pnc_ok",
-						"donjon_creuse_ok",
-						"trois_choix_ok",
+						"la_mine_epreuve_ok",
 						"tous_pnj_importants_parles",
 						"recompenses_7_2_poppees"
 					],
@@ -552,7 +543,7 @@
 			"title": "Secondaire — Habiller la Map",
 			"icon": "🗺️",
 			"category": "side",
-			"description": "Posez un décor sur la map via 🌱 Tapis Bioluminescent, 🛰️ Dalle d'Avant-Poste ou 🔍 Verre Thermique dans Craft.",
+			"description": "Posez un décor (🌱, 🛰️ ou 🔍) via Assemblage → Habiller la Map.",
 			"autoStart": false,
 			"startFlag": "quete_habillage_map_acceptee",
 			"giverActorId": "",
@@ -564,19 +555,19 @@
 			"stages": [
 				{
 					"stage": 10,
-					"text": "Ouvrez 🌱, 🛰️ ou 🔍 dans Craft et cliquez sur « 🗺️ Habiller la Map ».",
+					"text": "Dans Assemblage, ouvrez 🌱, 🛰️ ou 🔍 → « 🗺️ Habiller la Map ».",
 					"status": "active",
 					"markerAnchorId": "",
 					"markerShip": true,
 					"markerShipIcon": "🗺️",
-					"markerShipLabel": "Craft → Habiller la Map",
+					"markerShipLabel": "Assemblage → Habiller la Map",
 					"setFlag": "",
 					"rewardElementId": "",
 					"rewardCount": 1
 				},
 				{
 					"stage": 100,
-					"text": "Habillage posé sur la map !",
+					"text": "Habillage posé !",
 					"status": "completed",
 					"markerAnchorId": "",
 					"setFlag": "q_habillage_map_done",
@@ -595,10 +586,10 @@
 		},
 		{
 			"id": "q_voie_cheat",
-			"title": "Secondaire — Voie Cheat (Raccourci de Faille)",
+			"title": "Secondaire — Voie Cheat (Faille)",
 			"icon": "🧿",
 			"category": "side",
-			"description": "Empruntez le raccourci de faille via la 🧿 Boussole de Faille pour récolter les 2 anomalies en Volcan & Glace, forger le 🌟 Cœur Stellaire et déclencher la Petite Victoire.",
+			"description": "Utilisez 🧿 Sonde de Faille pour récolter les 2 anomalies (Victoire Rapide).",
 			"autoStart": false,
 			"startFlag": "quete_voie_cheat_acceptee",
 			"giverActorId": "",
@@ -610,7 +601,7 @@
 			"stages": [
 				{
 					"stage": 10,
-					"text": "Assemblez ×12 🧿 Boussole de Faille (🔩+💧) au Vaisseau, ouvrez l'élément dans Craft pour construire l'accès, puis activez les 2 orientations de faille.",
+					"text": "Assemblez ×12 🧿 Sonde de Faille (🔩+💧), débloquez l'accès et activez les orientations.",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -620,13 +611,13 @@
 						{
 							"id": "craft_10_boussoles",
 							"icon": "🧿",
-							"label": "Assembler ×12 Boussoles de Faille et débloquer l'accès",
+							"label": "×12 Boussoles de Faille + accès",
 							"flagKey": "orientations_cheat_debloquees",
 							"statKey": "boussole_faille_count",
 							"target": 12,
 							"markerShip": true,
 							"markerShipIcon": "🧿",
-							"markerShipLabel": "Craft ×12 Boussoles de Faille"
+							"markerShipLabel": "Assembler ×12 Boussoles de Faille"
 						},
 						{
 							"id": "activer_orientations",
@@ -641,7 +632,7 @@
 				},
 				{
 					"stage": 20,
-					"text": "Récupérez les 2 anomalies de faille (🌋 Volcan & ❄️ Glace) puis assemblez le 🌟 Cœur Stellaire au Vaisseau.",
+					"text": "Récoltez les 2 anomalies (🌋 Volcan & ❄️ Glace) et forgez 🌟 Cœur de Supernova.",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -651,31 +642,31 @@
 						{
 							"id": "cheat_volcan",
 							"icon": "🌀",
-							"label": "Récupérer la Matrice Harmonique (Faille) en Caldeira Volcanique",
+							"label": "Diapason (Faille) — Volcan",
 							"flagKey": "cheat_volcan_recupere",
 							"markerAnchorId": "ancre_cheat_volcan"
 						},
 						{
 							"id": "cheat_glace",
 							"icon": "☄️",
-							"label": "Récupérer l'Astrolabe Astral (Faille) en Toundra Glaciaire",
+							"label": "Cadran (Faille) — Glace",
 							"flagKey": "cheat_glace_recuperee",
 							"markerAnchorId": "ancre_cheat_glace"
 						},
 						{
 							"id": "craft_cheat",
 							"icon": "🌟",
-							"label": "Assembler le Cœur Stellaire avec les anomalies",
+							"label": "Assembler 🌟 Cœur de Supernova",
 							"flagKey": "craft_final_cheate",
 							"markerShip": true,
 							"markerShipIcon": "🌟",
-							"markerShipLabel": "Assembler Cœur Stellaire"
+							"markerShipLabel": "Assembler Cœur de Supernova"
 						}
 					]
 				},
 				{
 					"stage": 30,
-					"text": "Échangez le 🌟 Cœur Stellaire auprès de l'Émissaire Polypode 🐙 (Plaines Astrales) pour déclencher la Petite Victoire.",
+					"text": "Échangez 🌟 Cœur de Supernova à l'Émissaire Polypode 🐙 (Victoire Rapide).",
 					"status": "active",
 					"markerAnchorId": "ancre_emissaire_polypode",
 					"setFlag": "",
@@ -684,7 +675,7 @@
 				},
 				{
 					"stage": 100,
-					"text": "Voie cheat accomplie : raccourci de faille validé !",
+					"text": "Voie cheat validée !",
 					"status": "completed",
 					"markerAnchorId": "",
 					"setFlag": "q_voie_cheat_done",
@@ -715,10 +706,10 @@
 		},
 		{
 			"id": "q_voie_craft",
-			"title": "Secondaire — Voie du Craft (Victoire Moyenne 1)",
+			"title": "Secondaire — Voie de l'Assemblage",
 			"icon": "🔧",
 			"category": "side",
-			"description": "Lootez les ressources des biomes et assemblez le 🌟 Cœur Stellaire (Niv. 5) sans anomalie cheat ni glorieux (par craft pur), puis échangez-le auprès de l'Émissaire Polypode pour la Victoire Moyenne 1 (ou Moyenne 2 si la Table 30/30 est complète).",
+			"description": "Forgez 🌟 Cœur de Supernova (Niv. 5) par assemblage pur et échangez-le à l'Émissaire Polypode.",
 			"autoStart": false,
 			"startFlag": "quete_voie_craft_acceptee",
 			"giverActorId": "",
@@ -730,7 +721,7 @@
 			"stages": [
 				{
 					"stage": 10,
-					"text": "Lootez les ressources des biomes et assemblez le 🌟 Cœur Stellaire (Niv. 5) par craft pur (sans anomalie cheat ni glorieux).",
+					"text": "Forgez 🌟 Cœur de Supernova (Niv. 5) par assemblage pur (sans cheat ni glorieux).",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -740,35 +731,35 @@
 						{
 							"id": "matrice_legit",
 							"icon": "🌀",
-							"label": "Crafter 🌀 Matrice Harmonique (Niv. 4)",
+							"label": "Assembler 🌀 Diapason Cosmique (Niv. 4)",
 							"flagKey": "matrice_harmonique_craftee",
 							"markerShip": true,
 							"markerShipIcon": "🌀",
-							"markerShipLabel": "Craft Matrice Harmonique"
+							"markerShipLabel": "Assembler Diapason Cosmique"
 						},
 						{
 							"id": "astrolabe_legit",
 							"icon": "☄️",
-							"label": "Crafter ☄️ Astrolabe Astral (Niv. 4)",
+							"label": "Assembler ☄️ Cadran des Comètes (Niv. 4)",
 							"flagKey": "astrolabe_astral_crafte",
 							"markerShip": true,
 							"markerShipIcon": "☄️",
-							"markerShipLabel": "Craft Astrolabe Astral"
+							"markerShipLabel": "Assembler Cadran des Comètes"
 						},
 						{
 							"id": "coeur_legit",
 							"icon": "🌟",
-							"label": "Assembler 🌟 Cœur Stellaire (sans cheat)",
+							"label": "Assembler 🌟 Cœur de Supernova (légitime)",
 							"flagKey": "craft_final_legit",
 							"markerShip": true,
 							"markerShipIcon": "🌟",
-							"markerShipLabel": "Craft Cœur Stellaire"
+							"markerShipLabel": "Assembler Cœur de Supernova"
 						}
 					]
 				},
 				{
 					"stage": 20,
-					"text": "Échangez votre 🌟 Cœur Stellaire légitime auprès de l'Émissaire Polypode 🐙 (Plaines Astrales) pour la Victoire Moyenne 1 (ou Moyenne 2 si la Table 30/30 est complète).",
+					"text": "Échangez 🌟 Cœur de Supernova légitime à l'Émissaire Polypode 🐙.",
 					"status": "active",
 					"markerAnchorId": "ancre_emissaire_polypode",
 					"setFlag": "",
@@ -777,7 +768,7 @@
 				},
 				{
 					"stage": 100,
-					"text": "Voie du Craft accomplie : Cœur Stellaire légitime forgé et échangé !",
+					"text": "Voie de l'Assemblage validée !",
 					"status": "completed",
 					"markerAnchorId": "",
 					"setFlag": "q_voie_craft_done",
@@ -820,10 +811,10 @@
 		},
 		{
 			"id": "q_allies_signal",
-			"title": "Secondaire — Allié JCLCN & Relais P2P",
+			"title": "Secondaire — JCLCN & Relais P2P",
 			"icon": "🥋",
 			"category": "side",
-			"description": "Recrutez JCLCN 🥋 en Jungle Fongique et visitez le Relais Coop P2P 📡 dans le Désert Ionique.",
+			"description": "Recrutez 🥋 JCLCN (Jungle Fongique) et visitez 📡 Relais P2P (Désert Ionique).",
 			"autoStart": false,
 			"startFlag": "quete_allies_signal_acceptee",
 			"giverActorId": "",
@@ -835,7 +826,7 @@
 			"stages": [
 				{
 					"stage": 10,
-					"text": "Approchez 🥋 JCLCN en 🍄 Jungle Fongique et 📡 Relais P2P en ⚡ Désert Ionique.",
+					"text": "Recrutez 🥋 JCLCN et visitez 📡 Relais P2P.",
 					"status": "active",
 					"markerAnchorId": "ancre_jclcn",
 					"setFlag": "",
@@ -852,7 +843,7 @@
 						{
 							"id": "p2p",
 							"icon": "📡",
-							"label": "Visiter le Relais P2P (Désert Ionique)",
+							"label": "Visiter Relais P2P (Désert Ionique)",
 							"flagKey": "relais_p2p_visite",
 							"markerAnchorId": "ancre_p2p"
 						}
@@ -860,7 +851,7 @@
 				},
 				{
 					"stage": 100,
-					"text": "Allié JCLCN recruté et Relais P2P visité !",
+					"text": "JCLCN recruté et Relais P2P visité !",
 					"status": "completed",
 					"markerAnchorId": "",
 					"setFlag": "q_allies_signal_done",
@@ -893,10 +884,10 @@
 		},
 		{
 			"id": "q_dino_vrac",
-			"title": "Secondaire — Télescope des Anciens (×8 aléatoire)",
+			"title": "Secondaire — Lunette ×8 aléatoire",
 			"icon": "🔭",
 			"category": "side",
-			"description": "Assemblez ×8 de l'élément tiré au hasard, ouvrez le menu de l'☄️ Astrolabe Astral dans Craft pour construire le 🔭 Télescope des Anciens, puis donnez-le au Savant Dino.",
+			"description": "Réunissez ×8 de l'élément aléatoire (☄️ Cadran des Comètes dans Assemblage) et livrez la 🔭 Lunette au Savant Dino.",
 			"autoStart": false,
 			"startFlag": "dino_quete_aleatoire_active",
 			"giverActorId": "",
@@ -908,19 +899,19 @@
 			"stages": [
 				{
 					"stage": 10,
-					"text": "Ouvrez le menu de l'☄️ Astrolabe Astral dans Craft pour voir l'élément aléatoire, réunissez-en ×8 et cliquez sur « Construire le Télescope ».",
+					"text": "Assemblage → ☄️ Cadran des Comètes : réunissez ×8 de l'élément demandé et construisez la 🔭 Lunette.",
 					"status": "active",
 					"markerAnchorId": "",
 					"markerShip": true,
 					"markerShipIcon": "🔭",
-					"markerShipLabel": "Craft → Atelier Télescope",
+					"markerShipLabel": "Assemblage → Atelier Lunette",
 					"setFlag": "",
 					"rewardElementId": "",
 					"rewardCount": 1
 				},
 				{
 					"stage": 20,
-					"text": "Apportez le 🔭 Télescope des Anciens au Savant Dino pour valider la quête secondaire.",
+					"text": "Livrez la 🔭 Lunette au Savant Dino.",
 					"status": "active",
 					"markerAnchorId": "ancre_savant_dino",
 					"setFlag": "",
@@ -929,7 +920,7 @@
 				},
 				{
 					"stage": 100,
-					"text": "🔭 Télescope des Anciens remis au Savant Dino ! (quête secondaire bonus validée !)",
+					"text": "🔭 Lunette livrée au Savant Dino !",
 					"status": "completed",
 					"markerAnchorId": "",
 					"setFlag": "q_dino_vrac_done",
@@ -960,10 +951,10 @@
 		},
 		{
 			"id": "q_table_complete",
-			"title": "Secondaire — Table des Crafts Complète (Victoire Moyenne 2)",
+			"title": "Secondaire — Table Complète (30/30)",
 			"icon": "🏆",
 			"category": "side",
-			"description": "Découvrez et assemblez les 30 éléments principaux (Niv. 1 à 5) puis échangez un 🌟 Cœur Stellaire légitime auprès de l'Émissaire Polypode pour débloquer la Victoire Moyenne 2.",
+			"description": "Découvrez les 30 éléments (Niv. 1 à 5) puis échangez un 🌟 Cœur de Supernova légitime (Grande Victoire).",
 			"autoStart": false,
 			"startFlag": "quete_table_complete_acceptee",
 			"giverActorId": "",
@@ -975,12 +966,12 @@
 			"stages": [
 				{
 					"stage": 10,
-					"text": "Complétez tous les assemblages jusqu'au Niv. 5 (30/30) sans dépendre uniquement des anomalies cheat.",
+					"text": "Complétez la table des assemblages (30/30).",
 					"status": "active",
 					"markerAnchorId": "",
 					"markerShip": true,
 					"markerShipIcon": "🏆",
-					"markerShipLabel": "Table des Crafts",
+					"markerShipLabel": "Table des Assemblages",
 					"setFlag": "",
 					"rewardElementId": "",
 					"rewardCount": 1,
@@ -997,7 +988,7 @@
 				},
 				{
 					"stage": 100,
-					"text": "Table des crafts 100 % complète (30/30) ! Échangez un 🌟 Cœur Stellaire légitime auprès de l'Émissaire Polypode pour déclencher la Victoire Moyenne 2.",
+					"text": "Table 30/30 complète ! Échangez un 🌟 Cœur de Supernova légitime à l'Émissaire.",
 					"status": "completed",
 					"markerAnchorId": "",
 					"setFlag": "q_table_complete_done",

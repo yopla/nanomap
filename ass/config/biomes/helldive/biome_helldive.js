@@ -1,4 +1,4 @@
-// Orchestrateur du biome Cratère Helldive (config/biomes/helldive/biome_helldive.html)
+// Orchestrateur du biome Cratère (config/biomes/helldive/biome_helldive.html)
 (function () {
   const GENERATOR_ID = "helldive/biome_helldive";
   const H = window.HelldiveBiome;
@@ -44,22 +44,13 @@
         selectHubWeaponById,
         toggleHubStratagemById,
         selectActiveWeapon,
+        cycleActiveWeapon,
         reloadWeapon: () => {
           H.combat.startReload(state);
           if (ui) ui.sync(state, latestEnv, true);
         },
-        toggleAutoFire: () => {
-          if (state.combat) {
-            state.combat.autoFire = !state.combat.autoFire;
-            H.playSound("beep");
-            if (ui) ui.sync(state, latestEnv, true);
-          }
-        },
-        setManualFire: (on) => {
-          if (state.combat) state.combat.isFiring = Boolean(on);
-        },
         selectStratagemSlot,
-        inputStratagemArrow,
+        inputStratagemDigit,
         quickReadyStratagem,
         cancelStratagemInput,
       });
@@ -80,6 +71,9 @@
   function openTelescope() {
     if (state.mode !== "hub" && state.mode !== "training") return;
     ensureUI();
+    const nextSeed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+    state.missionBatch = H.data.generateMissionBatch(nextSeed);
+    state.selectedMissionId = state.missionBatch[0] ? state.missionBatch[0].id : "";
     state.loadoutOpen = false;
     state.minimapOpen = false;
     state.telescopeOpen = true;
@@ -114,6 +108,7 @@
     state.world.dropZone = null;
     state.telescopeOpen = false;
     state.loadoutOpen = true;
+    state.loadoutDescOpen = false;
     ensureUI();
     if (ui) ui.renderLoadout(state);
     H.playSound("objective");
@@ -156,6 +151,8 @@
     state.armedStratagemIdx = -1;
     state.stratagemReadyIdx = -1;
     state.stratagemBuffer = [];
+    state.extractionCode = [];
+    state.extractionKeypad = [];
     state.highlightedStepId = "";
     if (Array.isArray(state.trainingRocks)) state.trainingRocks.length = 0;
     if (Array.isArray(state.trainingRespawnQueue)) state.trainingRespawnQueue.length = 0;
@@ -196,7 +193,7 @@
     if (boussole && typeof boussole.openPicker === "function") {
       boussole.openPicker();
     } else if (latestEnv && typeof latestEnv.showToast === "function") {
-      latestEnv.showToast("🧭 Extension Boussole Bis non active dans cette partie.");
+      latestEnv.showToast("🧭 Extension Boussole non active dans cette partie.");
     }
   }
 
@@ -214,6 +211,8 @@
     state.armedStratagemIdx = -1;
     state.stratagemReadyIdx = -1;
     state.stratagemBuffer = [];
+    state.extractionCode = [];
+    state.extractionKeypad = [];
     state.highlightedStepId = "";
   }
 
@@ -261,11 +260,11 @@
       const existingIdx = state.selectedWeaponIds.indexOf(weaponId);
       if (existingIdx >= 0) {
         state.activeWeaponIdx = existingIdx;
-      } else if (state.selectedWeaponIds.length < 3) {
+      } else if (state.selectedWeaponIds.length < 2) {
         state.selectedWeaponIds.push(weaponId);
         state.activeWeaponIdx = state.selectedWeaponIds.length - 1;
       } else {
-        const slotIdx = Math.max(0, Math.min(2, Number(state.activeWeaponIdx) || 0));
+        const slotIdx = Math.max(0, Math.min(1, Number(state.activeWeaponIdx) || 0));
         state.selectedWeaponIds[slotIdx] = weaponId;
         state.activeWeaponIdx = slotIdx;
       }
@@ -339,6 +338,33 @@
     if (ui) ui.sync(state, latestEnv, true);
   }
 
+  function cycleActiveWeapon() {
+    const ids = Array.isArray(state.selectedWeaponIds) && state.selectedWeaponIds.length > 0
+      ? state.selectedWeaponIds
+      : [state.selectedWeaponId || H.data.WEAPONS[0].id];
+    if (ids.length <= 1) return;
+    const cur = Math.max(0, Math.min(ids.length - 1, Number(state.activeWeaponIdx) || 0));
+    const nextIdx = (cur + 1) % ids.length;
+    selectActiveWeapon(nextIdx);
+  }
+
+  function generateExtractionSequence() {
+    const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    const keypad = digits.slice();
+    for (let i = keypad.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = keypad[i];
+      keypad[i] = keypad[j];
+      keypad[j] = tmp;
+    }
+    const code = [];
+    for (let i = 0; i < 5; i++) {
+      code.push(digits[Math.floor(Math.random() * digits.length)]);
+    }
+    state.extractionCode = code;
+    state.extractionKeypad = keypad;
+  }
+
   function selectStratagemSlot(slotIdx) {
     if ((state.mode !== "mission" && state.mode !== "training") || !state.combat) return;
     if (slotIdx === 99) {
@@ -367,6 +393,8 @@
     if (state.armedStratagemIdx === slotIdx) {
       state.armedStratagemIdx = -1;
       state.stratagemBuffer = [];
+      state.extractionCode = [];
+      state.extractionKeypad = [];
       H.playSound("beep");
       if (ui) ui.sync(state, latestEnv, true);
       return;
@@ -374,21 +402,25 @@
     state.armedStratagemIdx = slotIdx;
     state.stratagemBuffer = [];
     state.stratagemReadyIdx = -1;
+    if (slotIdx === 99) {
+      generateExtractionSequence();
+    } else {
+      state.extractionCode = [];
+      state.extractionKeypad = [];
+    }
     H.playSound("beep");
     if (ui) ui.sync(state, latestEnv, true);
   }
 
-  function inputStratagemArrow(dir) {
-    if (state.armedStratagemIdx < 0) return;
-    const strat = state.armedStratagemIdx === 99
-      ? H.data.EXTRACTION_STRATAGEM
-      : H.combat.getStratagemById(state.selectedStratagemIds[state.armedStratagemIdx]);
-    if (!strat) return;
-    const expected = strat.code[state.stratagemBuffer.length];
-    if (dir === expected) {
-      state.stratagemBuffer.push(dir);
+  function inputStratagemDigit(digit) {
+    if (state.armedStratagemIdx !== 99) return;
+    const code = Array.isArray(state.extractionCode) ? state.extractionCode : [];
+    if (code.length === 0) return;
+    const expected = code[state.stratagemBuffer.length];
+    if (String(digit) === String(expected)) {
+      state.stratagemBuffer.push(String(digit));
       H.playSound("beep");
-      if (state.stratagemBuffer.length >= strat.code.length) {
+      if (state.stratagemBuffer.length >= code.length) {
         completeStratagemCode();
         return;
       }
@@ -403,6 +435,8 @@
     const slot = state.armedStratagemIdx;
     state.armedStratagemIdx = -1;
     state.stratagemBuffer = [];
+    state.extractionCode = [];
+    state.extractionKeypad = [];
     if (slot === 99) {
       H.combat.throwStratagemBeacon(state, 99, undefined, undefined, latestEnv);
     } else {
@@ -416,13 +450,15 @@
   }
 
   function quickReadyStratagem() {
-    if (state.armedStratagemIdx < 0) return;
+    if (state.armedStratagemIdx < 0 || state.armedStratagemIdx === 99) return;
     completeStratagemCode();
   }
 
   function cancelStratagemInput() {
     state.armedStratagemIdx = -1;
     state.stratagemBuffer = [];
+    state.extractionCode = [];
+    state.extractionKeypad = [];
     state.stratagemReadyIdx = -1;
     if (ui) ui.sync(state, latestEnv, true);
   }
@@ -470,13 +506,16 @@
       }
     }
 
-    if (state.armedStratagemIdx >= 0) {
-      const map = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
-      if (map[e.key]) {
+    if (state.armedStratagemIdx === 99) {
+      if (e.key >= "1" && e.key <= "9") {
         e.preventDefault();
-        inputStratagemArrow(map[e.key]);
+        inputStratagemDigit(e.key);
         return;
       }
+    } else if (state.armedStratagemIdx >= 0 && e.key === "Enter") {
+      e.preventDefault();
+      quickReadyStratagem();
+      return;
     }
 
     if (e.key >= "1" && e.key <= "4") {
@@ -872,8 +911,8 @@
 
   const generatorObj = {
     id: GENERATOR_ID,
-    name: "Cratère Helldive (Missions, Stratagèmes & Extraction)",
-    description: "Petit cratère volcanique avec télescope de missions génératives, armurerie (6 armes, 6 stratagèmes), 8 types de monstres et extraction par navette.",
+    name: "Cratère (Sauvetage Dinos, Feu & Roche)",
+    description: "Cratère volcanique de la fin des dinosaures : télescope de missions de sauvetage (dinosaures, nids, œufs), entités de feu et de roche, stratagèmes et évacuation par navette.",
     nativeActorIds: [
       "hd_eclaireur", "hd_traqueur", "hd_cracheur", "hd_chargeur",
       "hd_scarabee", "hd_mortier", "hd_sentinelle", "hd_titan",

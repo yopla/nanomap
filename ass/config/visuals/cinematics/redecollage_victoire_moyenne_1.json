@@ -1,8 +1,8 @@
 {
 	"version": 1,
 	"id": "redecollage_victoire_moyenne_1",
-	"name": "🔧 Redécollage — Victoire Moyenne 1 (Craft, 3 Plans)",
-	"description": "Cinématique de fin Victoire Moyenne 1 purement visuelle : loot des ressources, assemblage légitime du Cœur Stellaire, remise de la Radio et envolée vers l'horizon astral.",
+	"name": "🔧 Redécollage — Victoire Moyenne (Assemblage, 3 Plans)",
+	"description": "Cinématique de fin Victoire Moyenne purement visuelle : loot des ressources, assemblage légitime du Cœur Stellaire, remise de la Radio et envolée vers l'horizon astral.",
 	"fps": 30,
 	"width": 960,
 	"height": 540,

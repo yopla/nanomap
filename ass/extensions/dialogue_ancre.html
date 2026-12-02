@@ -251,6 +251,7 @@
         if (!svc || typeof svc.start !== "function") return false;
         if (svc.isOpen && svc.isOpen()) return false;
         if (host.game.isAnyUIOpen && host.game.isAnyUIOpen()) return false;
+        if (host.game.isInteractionsLocked && host.game.isInteractionsLocked()) return false;
         if (host.ui && typeof host.ui.isTitleCardOpen === "function" && host.ui.isTitleCardOpen()) return false;
         return true;
       }
@@ -362,6 +363,7 @@
               scale: sc,
               tint,
               alpha,
+              direct: true,
             }));
           }
           if (!drawn && visualId) {
@@ -439,7 +441,7 @@
         if (!anchor) return;
         if (projectionMode === "billboard") {
           pushBillboard(anchor.y, (ctx, projectPoint, _blend, timeSec) => {
-            const bob = Math.sin((timeSec || 0) * 2.2) * 3.0;
+            const bob = animationId ? 0 : Math.sin((timeSec || 0) * 2.2) * 3.0;
             const pt = projectPoint(anchor.x, anchor.y, billboardZ - bob);
             const pop = baseScale * (0.72 + 0.28 * fadeAlpha) * pt.scale;
             const halfW = drawNpcAt(ctx, pt.x, pt.y, pop, fadeAlpha, timeSec);
@@ -487,7 +489,7 @@
 
         const dlgSvc = getDialogueService();
         const dlgOpen = Boolean(dlgSvc && dlgSvc.isOpen && dlgSvc.isOpen());
-        const anyUi = Boolean(host.game.isAnyUIOpen && host.game.isAnyUIOpen());
+        const anyUi = Boolean((host.game.isAnyUIOpen && host.game.isAnyUIOpen()) || (host.game.isInteractionsLocked && host.game.isInteractionsLocked()));
         const inInteract = Boolean(anchor && distM !== null && distM <= interactRadiusM);
 
         if (inInteract && autoOpenOnce && !autoOpened && !dlgOpen && !anyUi && !host.ui.isTitleCardOpen()) {
@@ -511,7 +513,7 @@
           lastScreenScale = 0;
           return;
         }
-        const bobY = Math.sin((timeSec || 0) * 2.2) * 3.0;
+        const bobY = animationId ? 0 : Math.sin((timeSec || 0) * 2.2) * 3.0;
         const pop = baseScale * (0.72 + 0.28 * fadeAlpha);
         const halfW = drawNpcAt(ctx, anchor.x, anchor.y + bobY, pop, fadeAlpha, timeSec);
         if (!is25D) {

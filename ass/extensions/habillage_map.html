@@ -41,7 +41,7 @@
           "tint": "#73c8ff"
         }
       ],
-      "hint": "Chaque ligne associe un élément du Craft, la quantité X requise en inventaire, le skin d'habillage, sa taille max (m), une limite optionnelle (0 = illimité) et son mode 2.5D."
+      "hint": "Chaque ligne associe un élément de l'Assemblage, la quantité X requise en inventaire, le skin d'habillage, sa taille max (m), une limite optionnelle (0 = illimité) et son mode 2.5D."
     },
     {
       "key": "mapRadiusM",
@@ -74,7 +74,7 @@
     },
     {
       "key": "buttonText",
-      "label": "Libellé bouton menu Craft",
+      "label": "Libellé bouton menu Assemblage",
       "type": "text",
       "default": "Ouvrir l'élément"
     }
@@ -83,36 +83,37 @@
 </script>
 <style>
   .hm-intro {
-    margin: 0 0 10px 0;
-    font-size: 12.5px;
-    color: rgba(204, 228, 248, 0.88);
-    line-height: 1.42;
+    margin: 0 0 12px 0;
+    font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(216, 236, 255, 0.92);
+    line-height: 1.45;
   }
   .hm-budget-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 14px;
-    padding: 8px 11px;
+    gap: 8px 10px;
     margin-bottom: 12px;
-    border-radius: 10px;
-    background: rgba(13, 24, 42, 0.9);
-    border: 1px solid rgba(72, 229, 194, 0.35);
-    font-size: 12px;
-    color: #d8f4ff;
+    font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, sans-serif;
   }
   .hm-rule-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
+    font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, sans-serif;
   }
   .hm-rule-card {
     display: flex;
-    gap: 12px;
+    gap: 13px;
     align-items: center;
-    padding: 11px;
-    border-radius: 12px;
-    background: rgba(19, 32, 54, 0.94);
-    border: 1.5px solid rgba(78, 178, 226, 0.38);
+    padding: 12px 13px;
+    border-radius: 18px;
+    background:
+      radial-gradient(rgba(255, 255, 255, 0.045) 1.2px, transparent 1.2px) 0 0 / 10px 10px,
+      linear-gradient(155deg, #192542, #121b33);
+    border: 3px solid #161326;
+    box-shadow: 0 0 0 2px rgba(72, 214, 245, 0.55), 4px 5px 0 #0d0a1a;
   }
   @media (max-width: 520px) {
     .hm-rule-card {
@@ -124,9 +125,10 @@
     width: 68px;
     height: 68px;
     flex-shrink: 0;
-    border-radius: 10px;
-    background: rgba(9, 15, 28, 0.92);
-    border: 1.5px solid rgba(102, 217, 255, 0.35);
+    border-radius: 14px;
+    background: #0d1426;
+    border: 3px solid #161326;
+    box-shadow: 3px 3px 0 #0d0a1a;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -146,16 +148,18 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
   }
   .hm-rule-title {
-    font-size: 13.5px;
-    font-weight: 800;
+    font-size: 14.5px;
+    font-weight: 900;
     color: #ffffff;
+    text-shadow: 0 2px 0 #161326;
   }
   .hm-rule-meta {
-    font-size: 11.5px;
-    color: rgba(190, 216, 240, 0.85);
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(196, 222, 248, 0.88);
     display: flex;
     flex-wrap: wrap;
     gap: 6px 12px;
@@ -163,14 +167,15 @@
   .hm-prog-wrap {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
   }
   .hm-prog-track {
     flex: 1;
-    height: 8px;
+    height: 12px;
     border-radius: 999px;
-    background: rgba(8, 14, 26, 0.9);
-    border: 1px solid rgba(102, 184, 232, 0.28);
+    background: #0c1222;
+    border: 2.5px solid #161326;
+    box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.45);
     overflow: hidden;
   }
   .hm-prog-fill {
@@ -179,10 +184,11 @@
     transition: width 0.2s ease;
   }
   .hm-prog-txt {
-    font-size: 12px;
-    font-weight: 800;
+    font-size: 12.5px;
+    font-weight: 900;
     min-width: 66px;
     text-align: right;
+    text-shadow: 0 1.5px 0 #161326;
   }
   .hm-btn-row {
     display: flex;
@@ -191,50 +197,82 @@
     margin-top: 4px;
   }
   .hm-btn {
+    position: relative;
+    overflow: hidden;
     appearance: none;
     -webkit-appearance: none;
-    font-family: inherit;
-    padding: 7px 13px;
-    border-radius: 9px;
-    border: 1px solid rgba(72, 229, 194, 0.72);
-    background: rgba(18, 56, 62, 0.92);
-    color: #e6fff9;
-    font-size: 12.5px;
-    font-weight: 700;
+    font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+    padding: 8px 15px;
+    border-radius: 13px;
+    border: 3px solid #161326;
+    background: #38e59d;
+    color: #161326;
+    font-size: 13.5px;
+    font-weight: 900;
     cursor: pointer;
-    transition: transform 0.1s ease, background 0.14s ease, opacity 0.14s ease;
+    box-shadow: 0 4px 0 #161326;
+    transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.09s ease, filter 0.12s ease;
+  }
+  .hm-btn::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 6px;
+    right: 6px;
+    height: 34%;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.28);
+    pointer-events: none;
   }
   .hm-btn:hover:not(:disabled) {
-    background: rgba(26, 78, 86, 0.98);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #161326;
+    filter: brightness(1.06);
   }
   .hm-btn:active:not(:disabled) {
-    transform: scale(0.97);
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #161326;
+    filter: brightness(0.96);
   }
   .hm-btn:disabled {
-    opacity: 0.45;
+    background: #1d2742;
+    color: rgba(186, 208, 234, 0.52);
+    box-shadow: 0 2px 0 #0d0a1a;
+    opacity: 0.72;
     cursor: not-allowed;
   }
+  .hm-btn:disabled::before {
+    display: none;
+  }
   .hm-btn-secondary {
-    border-color: rgba(102, 184, 232, 0.65);
-    background: rgba(24, 42, 70, 0.92);
-    color: #dbeeff;
+    background: #23375e;
+    color: #eef8ff;
+    text-shadow: 0 1.5px 0 #161326;
+    box-shadow: 0 0 0 1.5px rgba(107, 240, 255, 0.7), 0 4px 0 #161326;
+  }
+  .hm-btn-secondary:hover:not(:disabled) {
+    box-shadow: 0 0 0 1.5px #6bf0ff, 0 6px 0 #161326;
+  }
+  .hm-btn-secondary:active:not(:disabled) {
+    box-shadow: 0 0 0 1.5px rgba(107, 240, 255, 0.7), 0 1px 0 #161326;
   }
   .hm-btn-danger {
-    border-color: rgba(255, 110, 122, 0.75);
-    background: rgba(74, 22, 32, 0.92);
-    color: #ffdbe0;
+    background: #ff5e6c;
+    color: #ffffff;
+    text-shadow: 0 1.5px 0 #161326;
+    box-shadow: 0 4px 0 #161326;
   }
 
-  /* Overlay Mini-map plein écran */
+  /* Overlay Mini-map plein écran (Style BD sur fond sombre) */
   #hm-minimap-overlay {
     position: fixed;
     inset: 0;
     z-index: 570;
-    background: rgba(7, 11, 20, 0.96);
+    background: #0c1020;
     display: flex;
     flex-direction: column;
-    font-family: system-ui, -apple-system, sans-serif;
-    color: #eefcff;
+    font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+    color: #f0f7ff;
     user-select: none;
     -webkit-user-select: none;
   }
@@ -243,16 +281,30 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: max(10px, env(safe-area-inset-top, 10px)) max(14px, env(safe-area-inset-right, 14px)) 10px var(--settings-safe-left, max(66px, calc(env(safe-area-inset-left, 12px) + 54px)));
+    gap: 8px 12px;
+    padding: max(10px, env(safe-area-inset-top, 10px)) max(14px, env(safe-area-inset-right, 14px)) 11px var(--settings-safe-left, max(66px, calc(env(safe-area-inset-left, 12px) + 54px)));
     min-height: var(--settings-safe-top, 66px);
-    background: rgba(12, 20, 36, 0.96);
-    border-bottom: 1px solid rgba(86, 178, 226, 0.35);
+    background:
+      radial-gradient(rgba(255, 255, 255, 0.045) 1.25px, transparent 1.25px) 0 0 / 10px 10px,
+      linear-gradient(180deg, #182340, #121a30);
+    border-bottom: 3.5px solid #161326;
+    box-shadow: 0 2px 0 rgba(72, 214, 245, 0.55), 0 6px 0 rgba(9, 7, 18, 0.72);
     flex-shrink: 0;
+    position: relative;
+    z-index: 2;
   }
   .hm-mm-title {
-    font-size: 14.5px;
-    font-weight: 800;
+    font-size: 16px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #6bf0ff;
+    text-shadow:
+      -1.5px -1.5px 0 #161326,
+       1.5px -1.5px 0 #161326,
+      -1.5px  1.5px 0 #161326,
+       1.5px  1.5px 0 #161326,
+       0 3px 0 #161326;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -260,22 +312,33 @@
   .hm-mm-badges {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     align-items: center;
-    font-size: 11.5px;
   }
   .hm-pill {
-    padding: 3px 9px;
+    padding: 5px 12px;
     border-radius: 999px;
-    background: rgba(20, 35, 60, 0.95);
-    border: 1px solid rgba(102, 217, 255, 0.35);
-    color: #cdeeff;
-    font-weight: 600;
+    background: #16223e;
+    border: 2.5px solid #161326;
+    box-shadow: 2px 3px 0 #0d0a1a;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.2px;
+    color: #eef8ff;
+    text-shadow: 0 1.5px 0 #161326;
+  }
+  .hm-pill-pose {
+    color: #7cf5c4;
+    box-shadow: 0 0 0 1.5px rgba(56, 229, 157, 0.78), 2px 3px 0 #0d0a1a;
+  }
+  .hm-pill-repousse {
+    color: #ffd859;
+    box-shadow: 0 0 0 1.5px rgba(255, 210, 63, 0.78), 2px 3px 0 #0d0a1a;
   }
   .hm-mm-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     align-items: center;
   }
   .hm-mm-canvas-wrap {
@@ -294,44 +357,72 @@
   .hm-mm-canvas.dragging {
     cursor: grabbing;
   }
-  .hm-mm-legend {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    pointer-events: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    max-width: calc(100% - 20px);
-  }
-  .hm-legend-chip {
-    padding: 3px 8px;
-    border-radius: 7px;
-    background: rgba(8, 14, 26, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    font-size: 11px;
-    color: #d8eeff;
-  }
   .hm-mm-bottombar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 10px 14px max(10px, env(safe-area-inset-bottom, 10px));
-    background: rgba(12, 20, 36, 0.97);
-    border-top: 1px solid rgba(86, 178, 226, 0.35);
+    padding: 11px 14px max(11px, env(safe-area-inset-bottom, 11px));
+    background:
+      radial-gradient(rgba(255, 255, 255, 0.045) 1.25px, transparent 1.25px) 0 0 / 10px 10px,
+      linear-gradient(180deg, #131c33, #182340);
+    border-top: 3.5px solid #161326;
+    box-shadow: 0 -2px 0 rgba(72, 214, 245, 0.55);
     flex-shrink: 0;
+    position: relative;
+    z-index: 2;
   }
   .hm-mm-status {
-    font-size: 12.5px;
-    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 12px;
+    background: #141f38;
+    border: 2.5px solid #161326;
+    box-shadow: 2px 3px 0 #0d0a1a;
+    font-size: 13px;
+    font-weight: 800;
+    text-shadow: 0 1px 0 #161326;
     flex: 1;
-    min-width: 220px;
+    min-width: 210px;
   }
-  .hm-mm-status.ok { color: #7cf5c4; }
-  .hm-mm-status.err { color: #ff8e99; }
-  .hm-mm-status.info { color: #9fd8ff; }
+  .hm-mm-status.ok {
+    color: #7cf5c4;
+    box-shadow: 0 0 0 1.5px rgba(56, 229, 157, 0.72), 2px 3px 0 #0d0a1a;
+  }
+  .hm-mm-status.err {
+    color: #ff8e99;
+    box-shadow: 0 0 0 1.5px rgba(255, 94, 108, 0.78), 2px 3px 0 #0d0a1a;
+  }
+  .hm-mm-status.info {
+    color: #9be8ff;
+    box-shadow: 0 0 0 1.5px rgba(107, 240, 255, 0.58), 2px 3px 0 #0d0a1a;
+  }
+  @media (max-width: 600px) {
+    .hm-mm-topbar {
+      padding: max(8px, env(safe-area-inset-top, 8px)) max(10px, env(safe-area-inset-right, 10px)) 9px var(--settings-safe-left, max(62px, calc(env(safe-area-inset-left, 10px) + 52px)));
+      gap: 6px 8px;
+    }
+    .hm-mm-title {
+      font-size: 13.5px;
+    }
+    .hm-pill {
+      padding: 4px 10px;
+      font-size: 11.5px;
+    }
+    .hm-mm-bottombar {
+      padding: 9px 10px max(9px, env(safe-area-inset-bottom, 9px));
+      gap: 8px;
+    }
+    .hm-mm-status {
+      font-size: 12px;
+      padding: 6px 10px;
+      min-width: 170px;
+    }
+    .hm-btn {
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+  }
 </style>
 <script>
 // Extension Assemblage : habillage_map.html
@@ -665,7 +756,7 @@
         for (const a of anchors) {
           const az = (Number(a.zoneRadiusM) > 0) ? Number(a.zoneRadiusM) : defaultAnchorZoneM;
           if (Math.hypot(xM - Number(a.xm || 0), yM - Number(a.ym || 0)) < az + radiusM) {
-            return { valid: false, reason: `Dans la zone de l'ancre ${a.emoji || "⚓"} ${a.id} (${az} m)`, chunks: getChunksForRect(xPx, yPx, sizeM), projectedPinned: host.game.getPinnedChunkCount() };
+            return { valid: false, reason: `Dans la zone réservée ${a.emoji || "📍"} (${az} m)`, chunks: getChunksForRect(xPx, yPx, sizeM), projectedPinned: host.game.getPinnedChunkCount() };
           }
         }
 
@@ -689,7 +780,7 @@
           if (info.remaining > 0) {
             return {
               valid: false,
-              reason: `${info.remaining} élément(s) non récolté(s) sur le chunk (${ch.cx}, ${ch.cy})`,
+              reason: `${info.remaining} ${info.remaining > 1 ? "éléments non récoltés" : "élément non récolté"}`,
               chunks: targetChunks,
               projectedPinned: host.game.getPinnedChunkCount(),
             };
@@ -769,24 +860,15 @@
               <span>🗺️ Mini-map d'habillage (±${mapRadiusM} m)</span>
             </div>
             <div class="hm-mm-badges">
-              <span class="hm-pill" data-hm-budget></span>
-              <span class="hm-pill" data-hm-lru></span>
+              <span class="hm-pill hm-pill-pose" data-hm-budget></span>
+              <span class="hm-pill hm-pill-repousse" data-hm-lru></span>
             </div>
             <div class="hm-mm-controls">
-              <span class="hm-pill" data-hm-zoom-pct title="Niveau de zoom (100% = 4,5 chunks de côté)">🔍 100%</span>
-              <button type="button" class="hm-btn hm-btn-secondary" data-hm-fit title="Voir toute la zone ±${mapRadiusM} m">🗺️ Tout</button>
-              <button type="button" class="hm-btn hm-btn-secondary" data-hm-center-alien title="Centrer sur l'alien">👾</button>
               <button type="button" class="hm-btn hm-btn-danger" data-hm-close>✕ Fermer</button>
             </div>
           </div>
           <div class="hm-mm-canvas-wrap">
             <canvas class="hm-mm-canvas" data-hm-canvas></canvas>
-            <div class="hm-mm-legend">
-              <span class="hm-legend-chip">🚀 Vaisseau (0,0)</span>
-              <span class="hm-legend-chip">⚓ Zones ancres</span>
-              <span class="hm-legend-chip" style="border-color:rgba(72,229,194,0.55);color:#8cffdf;">■ Chunks pérennes</span>
-              <span class="hm-legend-chip" style="border-color:rgba(255,110,122,0.45);color:#ffb0b8;">■ Eau / Trou</span>
-            </div>
           </div>
           <div class="hm-mm-bottombar">
             <div class="hm-mm-status info" data-hm-status></div>
@@ -802,7 +884,7 @@
         const actionsEl = overlay.querySelector("[data-hm-actions]");
         const budgetEl = overlay.querySelector("[data-hm-budget]");
         const lruEl = overlay.querySelector("[data-hm-lru]");
-        const zoomPctEl = overlay.querySelector("[data-hm-zoom-pct]");
+        const closeBtnEl = overlay.querySelector("[data-hm-close]");
 
         const terrainCanvas = ensureTerrainCacheCanvas();
         // Pré-cache rapide des statuts de pickups des chunks visibles sur la mini-map (dans un rayon raisonnable)
@@ -823,8 +905,8 @@
           const maxColl = Number(host.game.MAX_COLLECTED_CHUNKS ?? 1000);
           const effColl = Math.max(0, maxColl - pinned);
           const lruCount = typeof host.game.getCollectedChunksCount === "function" ? host.game.getCollectedChunksCount() : 0;
-          budgetEl.textContent = `Habillés : ${pinned} / ${maxDeco} chunks`;
-          lruEl.textContent = `Repousse : ${lruCount} / ${effColl} (${maxColl} − ${pinned})`;
+          budgetEl.textContent = `${pinned}/${maxDeco} posé`;
+          lruEl.textContent = `${lruCount}/${effColl} repousse`;
         }
 
         let currentValidation = null;
@@ -832,12 +914,15 @@
         function refreshBottomBar() {
           refreshBadges();
           actionsEl.innerHTML = "";
+          if (closeBtnEl) {
+            closeBtnEl.textContent = (currentMode === "move" && ghost) ? "✕ Annuler" : "✕ Fermer";
+          }
 
           if (currentMode === "place" && ghost) {
             currentValidation = validatePlacement(ghost.x, ghost.y, ghost.sizeM, "");
             if (currentValidation.valid) {
               statusEl.className = "hm-mm-status ok";
-              statusEl.textContent = `✅ Valide • Occupe ${currentValidation.chunks.length} chunk(s) • Total habillés : ${currentValidation.projectedPinned}/${Number(host.game.MAX_DECORATED_CHUNKS ?? 500)}`;
+              statusEl.textContent = `✅ Valide • ${currentValidation.projectedPinned}/${Number(host.game.MAX_DECORATED_CHUNKS ?? 500)} posé`;
             } else {
               statusEl.className = "hm-mm-status err";
               statusEl.textContent = `❌ ${currentValidation.reason}`;
@@ -892,18 +977,11 @@
               renderMap();
             });
             actionsEl.appendChild(btnConfirm);
-
-            const btnCancel = document.createElement("button");
-            btnCancel.type = "button";
-            btnCancel.className = "hm-btn hm-btn-secondary";
-            btnCancel.textContent = "Annuler";
-            btnCancel.addEventListener("click", closeMiniMap);
-            actionsEl.appendChild(btnCancel);
           } else if (currentMode === "move" && ghost) {
             currentValidation = validatePlacement(ghost.x, ghost.y, ghost.sizeM, ghost.id);
             if (currentValidation.valid) {
               statusEl.className = "hm-mm-status ok";
-              statusEl.textContent = `✅ Nouvelle position valide • Occupe ${currentValidation.chunks.length} chunk(s) • Total habillés : ${currentValidation.projectedPinned}/${Number(host.game.MAX_DECORATED_CHUNKS ?? 500)}`;
+              statusEl.textContent = `✅ Position valide • ${currentValidation.projectedPinned}/${Number(host.game.MAX_DECORATED_CHUNKS ?? 500)} posé`;
             } else {
               statusEl.className = "hm-mm-status err";
               statusEl.textContent = `❌ ${currentValidation.reason}`;
@@ -934,19 +1012,6 @@
               renderMap();
             });
             actionsEl.appendChild(btnSaveMove);
-
-            const btnCancelMove = document.createElement("button");
-            btnCancelMove.type = "button";
-            btnCancelMove.className = "hm-btn hm-btn-secondary";
-            btnCancelMove.textContent = "Annuler";
-            btnCancelMove.addEventListener("click", () => {
-              currentMode = "manage";
-              selectedId = ghost.id;
-              ghost = null;
-              refreshBottomBar();
-              renderMap();
-            });
-            actionsEl.appendChild(btnCancelMove);
           } else {
             currentValidation = null;
             const list = getBiomePlacements(bid);
@@ -1038,11 +1103,8 @@
           if (canvasEl.width !== w * dpr || canvasEl.height !== h * dpr) {
             resizeCanvas();
           }
-          if (zoomPctEl && defaultViewScale > 0) {
-            zoomPctEl.textContent = `🔍 ${Math.round((viewScale / defaultViewScale) * 100)}%`;
-          }
           mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          mctx.fillStyle = "#070b14";
+          mctx.fillStyle = "#0c1020";
           mctx.fillRect(0, 0, w, h);
 
           mctx.save();
@@ -1190,11 +1252,16 @@
           if (alien) {
             const ar = 7 / viewScale;
             mctx.fillStyle = "#6bdb6b";
-            mctx.strokeStyle = "#ffffff";
-            mctx.lineWidth = 2 / viewScale;
+            mctx.strokeStyle = "#161326";
+            mctx.lineWidth = 3.5 / viewScale;
             mctx.beginPath();
             mctx.arc(alien.x, alien.y, ar, 0, Math.PI * 2);
             mctx.fill();
+            mctx.stroke();
+            mctx.strokeStyle = "#ffffff";
+            mctx.lineWidth = 1.6 / viewScale;
+            mctx.beginPath();
+            mctx.arc(alien.x, alien.y, ar, 0, Math.PI * 2);
             mctx.stroke();
           }
 
@@ -1384,23 +1451,17 @@
           renderMap();
         }, { passive: false });
 
-        overlay.querySelector("[data-hm-fit]")?.addEventListener("click", () => {
-          const rect = canvasEl.getBoundingClientRect();
-          const fitScale = (Math.min(rect.width, rect.height) * 0.88) / (mapRadiusPx * 2);
-          viewScale = clamp(fitScale, minViewScale, maxViewScale);
-          camWorldX = 0;
-          camWorldY = 0;
-          renderMap();
-        });
-        overlay.querySelector("[data-hm-center-alien]")?.addEventListener("click", () => {
-          viewScale = clamp(defaultViewScale, minViewScale, maxViewScale);
-          if (alien) {
-            camWorldX = alien.x;
-            camWorldY = alien.y;
+        closeBtnEl?.addEventListener("click", () => {
+          if (currentMode === "move" && ghost) {
+            currentMode = "manage";
+            selectedId = ghost.id;
+            ghost = null;
+            refreshBottomBar();
+            renderMap();
+            return;
           }
-          renderMap();
+          closeMiniMap();
         });
-        overlay.querySelector("[data-hm-close]")?.addEventListener("click", closeMiniMap);
 
         const onResize = () => {
           if (!activeOverlayEl) return;
@@ -1434,6 +1495,7 @@
         const maxDeco = Number(host.game.MAX_DECORATED_CHUNKS ?? 500);
         const maxColl = Number(host.game.MAX_COLLECTED_CHUNKS ?? 1000);
         const effColl = Math.max(0, maxColl - pinned);
+        const lruCount = typeof host.game.getCollectedChunksCount === "function" ? host.game.getCollectedChunksCount() : 0;
         const biomePlacements = getBiomePlacements();
 
         const cardsHtml = matchingRules.map((r, idx) => {
@@ -1490,8 +1552,8 @@
           html: `
             <p class="hm-intro">Obtenez la quantité requise en inventaire pour poser un habillage pérenne sur la mini-map (±${mapRadiusM} m autour du vaisseau). Les chunks occupés ne repoussent plus et sont déduits du budget de ${maxColl} chunks.</p>
             <div class="hm-budget-bar">
-              <span>🗺️ Chunks habillés : <strong>${pinned} / ${maxDeco}</strong></span>
-              <span>💾 Repousse max : <strong>${effColl} / ${maxColl}</strong></span>
+              <span class="hm-pill hm-pill-pose">${pinned}/${maxDeco} posé</span>
+              <span class="hm-pill hm-pill-repousse">${lruCount}/${effColl} repousse</span>
             </div>
             <div class="hm-rule-list">${cardsHtml}</div>
             ${manageBtnHtml}

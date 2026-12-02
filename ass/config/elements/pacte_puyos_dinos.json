@@ -122,7 +122,7 @@
 				"energie",
 				"volcan"
 			],
-			"description": "Cœur thermique incandescent récolté autour des failles de la Caldeira Volcanique.",
+			"description": "Cœur thermique incandescent récolté autour des failles de la Lave Volcanique.",
 			"recipe": []
 		},
 		{
@@ -408,7 +408,7 @@
 				"instrument",
 				"puyo"
 			],
-			"description": "Détecteur accordé sur la gelée stellaire. Active la Boussole Bis pour localiser le Héraut Puyo et les ancres.",
+			"description": "Détecteur accordé sur la gelée stellaire. Active la Boussole pour localiser le Héraut Puyo et les points d'intérêt.",
 			"recipe": [
 				"ferraille_coque",
 				"gel_astral"
@@ -428,7 +428,7 @@
 				"avatar",
 				"visuel"
 			],
-			"description": "Enduit chromatique issu des spores et du gel astral. Ouvre l'Atelier Chroma, la Caldeira Volcanique 🌋 et l'Épave Glitchée 🛸.",
+			"description": "Enduit chromatique issu des spores et du gel astral. Ouvre l'Atelier Chroma, la Lave Volcanique 🌋 et l'Épave 🛸.",
 			"recipe": [
 				"gel_astral",
 				"spores_echo_puyo"
@@ -582,7 +582,7 @@
 				"habillage",
 				"dino"
 			],
-			"description": "Assise monumentale utilisée par l'Habillage de Map pour ancrer des bastions pérennes.",
+			"description": "Assise monumentale utilisée par l'Habillage de Map pour bâtir des bastions pérennes.",
 			"recipe": [
 				"ecaille_titan",
 				"givre_optique"

@@ -1,4 +1,4 @@
-// Orchestrateur du biome fusionné Caldeira Volcanique — Dino Ways (config/biomes/dinodumb/biome_dinodumb.js)
+// Orchestrateur du biome fusionné Lave Volcanique (config/biomes/dinodumb/biome_dinodumb.js)
 (function () {
   const GENERATOR_ID = "dinodumb/biome_dinodumb";
   const MINIGD_PATH = "dinodumb/dinodumb.html";
@@ -55,7 +55,7 @@
 
     fallbackOverlay = document.createElement("div");
     fallbackOverlay.id = "dinodumb-fallback-overlay";
-    fallbackOverlay.style.cssText = "position:fixed;inset:0;z-index:980;background:#1e1b2e;";
+    fallbackOverlay.style.cssText = "position:fixed;inset:0;z-index:980;background:#1c1211;";
 
     const iframe = document.createElement("iframe");
     iframe.src = iframeSrc;
@@ -248,8 +248,8 @@
 
   const generatorObj = {
     id: GENERATOR_ID,
-    name: "Caldeira Volcanique — Dino Ways",
-    description: "Caldeira volcanique fusionnée avec Dino Ways to Die : chaque loot déclenche 1 à 5 micro-jeux et fait apparaître autant d'éléments que de micro-jeux réussis.",
+    name: "Lave Volcanique",
+    description: "Lave Volcanique fusionnée avec Dino Ways to Die : chaque loot déclenche 1 à 5 micro-jeux et fait apparaître autant d'éléments que de micro-jeux réussis.",
     nativeActorIds: [],
     sampleElev: (wx, wy, env) => D.map.sampleElev(wx, wy, state, env),
     sampleBiome: (wx, wy, env) => D.map.sampleBiome(wx, wy, state, env),

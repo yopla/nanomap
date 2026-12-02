@@ -117,6 +117,7 @@
       tagRecipes.sort((x, y) => y.specificity - x.specificity);
       ensureElementsSpriteSheetLoaded();
       ensureBiomesSpriteSheetLoaded();
+      ensureShipMenuSpriteSheetLoaded();
     }
 
     function getActiveElementsSpriteSheetId() {
@@ -130,25 +131,34 @@
     }
 
     let _loadingElemSheetId = "";
+    let _loadingElemSheetPromise = null;
     function ensureElementsSpriteSheetLoaded(forceReload = false) {
       const sheetId = getActiveElementsSpriteSheetId();
-      if (!sheetId || !window.AssemblageVisuals) return;
+      if (!sheetId || !window.AssemblageVisuals) return Promise.resolve(false);
       const cached = window.AssemblageVisuals.getSpriteSheet(sheetId);
-      if (cached && !forceReload) return;
-      if (_loadingElemSheetId === sheetId && !forceReload) return;
+      if (cached && !forceReload) return Promise.resolve(true);
+      if (_loadingElemSheetId === sheetId && _loadingElemSheetPromise && !forceReload) {
+        return _loadingElemSheetPromise;
+      }
       _loadingElemSheetId = sheetId;
       const loader = forceReload
         ? window.AssemblageVisuals.reloadSpriteSheet(sheetId)
         : window.AssemblageVisuals.ensureSpriteSheet(sheetId);
-      Promise.resolve(loader).then((ok) => {
-        if (_loadingElemSheetId === sheetId) _loadingElemSheetId = "";
+      const prom = Promise.resolve(loader).then((ok) => {
+        if (_loadingElemSheetId === sheetId) {
+          _loadingElemSheetId = "";
+          _loadingElemSheetPromise = null;
+        }
         if (ok) {
           hydratePendingSpriteIcons();
           if (state.uiOpen && typeof api.renderShipUI === "function") {
             api.renderShipUI();
           }
         }
+        return Boolean(ok);
       });
+      _loadingElemSheetPromise = prom;
+      return prom;
     }
 
     function getElementSpriteInfo(elOrId) {
@@ -182,10 +192,119 @@
         .replace(/'/g, "&#39;");
     }
 
+    function isElementsSheetPending() {
+      const sheetId = getActiveElementsSpriteSheetId();
+      return Boolean(sheetId && window.AssemblageVisuals && !window.AssemblageVisuals.getSpriteSheet(sheetId));
+    }
+
+    function isBiomesSheetPending() {
+      const sheetId = getActiveBiomesSpriteSheetId();
+      return Boolean(sheetId && window.AssemblageVisuals && !window.AssemblageVisuals.getSpriteSheet(sheetId));
+    }
+
+    function getActiveShipMenuSpriteSheetId() {
+      const gameConfig = data.gameConfig;
+      if (gameConfig && Object.prototype.hasOwnProperty.call(gameConfig, "shipMenuSpriteSheet")) {
+        return String(gameConfig.shipMenuSpriteSheet || "").trim();
+      }
+      return "ship_menu_icons";
+    }
+
+    function isShipMenuSheetPending() {
+      const sheetId = getActiveShipMenuSpriteSheetId();
+      return Boolean(sheetId && window.AssemblageVisuals && !window.AssemblageVisuals.getSpriteSheet(sheetId));
+    }
+
+    let _loadingShipMenuSheetId = "";
+    let _loadingShipMenuSheetPromise = null;
+    function ensureShipMenuSpriteSheetLoaded(forceReload = false) {
+      const sheetId = getActiveShipMenuSpriteSheetId();
+      if (!sheetId || !window.AssemblageVisuals) return Promise.resolve(false);
+      const cached = window.AssemblageVisuals.getSpriteSheet(sheetId);
+      if (cached && !forceReload) return Promise.resolve(true);
+      if (_loadingShipMenuSheetId === sheetId && _loadingShipMenuSheetPromise && !forceReload) {
+        return _loadingShipMenuSheetPromise;
+      }
+      _loadingShipMenuSheetId = sheetId;
+      const loader = forceReload
+        ? window.AssemblageVisuals.reloadSpriteSheet(sheetId)
+        : window.AssemblageVisuals.ensureSpriteSheet(sheetId);
+      const prom = Promise.resolve(loader).then((ok) => {
+        if (_loadingShipMenuSheetId === sheetId) {
+          _loadingShipMenuSheetId = "";
+          _loadingShipMenuSheetPromise = null;
+        }
+        if (ok) {
+          hydratePendingSpriteIcons();
+          if (state.uiOpen && typeof api.renderShipUI === "function") {
+            api.renderShipUI();
+          }
+        }
+        return Boolean(ok);
+      });
+      _loadingShipMenuSheetPromise = prom;
+      return prom;
+    }
+
+    function getShipMenuSpriteInfo(frameId) {
+      const fid = String(frameId || "").trim();
+      if (!fid || !window.AssemblageVisuals) return null;
+      const sheetId = getActiveShipMenuSpriteSheetId();
+      if (!sheetId) return null;
+      const entry = window.AssemblageVisuals.getSpriteSheet(sheetId);
+      if (!entry || !entry.img || !entry.framesById) {
+        ensureShipMenuSpriteSheetLoaded();
+        return null;
+      }
+      const frame = entry.framesById.get(fid);
+      if (!frame) return null;
+      return {
+        sheetId,
+        entry,
+        frame,
+        frameId: fid,
+        isPixel: isPixelSpriteSheet(sheetId, entry),
+      };
+    }
+
+    function renderShipMenuIconHtml(frameId, sizePx = 68, extraClass = "", fallbackIcon = "") {
+      const fid = String(frameId || "").trim();
+      if (!fid) return escapeHtmlText(fallbackIcon);
+      const info = getShipMenuSpriteInfo(fid);
+      if (!info) {
+        if (isShipMenuSheetPending()) {
+          const cls = `ship-menu-sprite-pending${extraClass ? " " + extraClass : ""}`;
+          return `<span class="${cls}" data-ship-menu-id="${escapeHtmlText(fid)}" data-ship-menu-size="${sizePx}" data-ship-menu-cls="${escapeHtmlText(extraClass)}" aria-hidden="true">${escapeHtmlText(fallbackIcon)}</span>`;
+        }
+        return escapeHtmlText(fallbackIcon);
+      }
+      const { entry, frame, isPixel } = info;
+      const imgW = entry.img.naturalWidth || entry.img.width || 1;
+      const imgH = entry.img.naturalHeight || entry.img.height || 1;
+      const fw = Math.max(1, Number(frame.w || 1));
+      const fh = Math.max(1, Number(frame.h || 1));
+      const scale = sizePx / Math.max(fw, fh);
+      const dispW = (fw * scale).toFixed(2);
+      const dispH = (fh * scale).toFixed(2);
+      const bgW = (imgW * scale).toFixed(2);
+      const bgH = (imgH * scale).toFixed(2);
+      const bgX = (-Number(frame.x || 0) * scale).toFixed(2);
+      const bgY = (-Number(frame.y || 0) * scale).toFixed(2);
+      const cls = `ship-menu-sprite${isPixel ? " pixelated" : ""}${extraClass ? " " + extraClass : ""}`;
+      const safeUrl = String(entry.imgUrl || entry.img.src || "").replace(/"/g, "&quot;");
+      return `<span class="${cls}" style="width:${dispW}px;height:${dispH}px;background-image:url(&quot;${safeUrl}&quot;);background-size:${bgW}px ${bgH}px;background-position:${bgX}px ${bgY}px;" aria-hidden="true"></span>`;
+    }
+
     function renderElementIconHtml(el, sizePx = 32, extraClass = "") {
       if (!el) return "";
       const info = getElementSpriteInfo(el);
-      if (!info) return escapeHtmlText(el.icon || "🔹");
+      if (!info) {
+        if (el.id && isElementsSheetPending()) {
+          const cls = `el-sprite-pending${extraClass ? " " + extraClass : ""}`;
+          return `<span class="${cls}" data-el-id="${escapeHtmlText(el.id)}" data-el-size="${sizePx}" data-el-cls="${escapeHtmlText(extraClass)}" aria-hidden="true">${escapeHtmlText(el.icon || "🔹")}</span>`;
+        }
+        return escapeHtmlText(el.icon || "🔹");
+      }
       const { entry, frame, isPixel } = info;
       const imgW = entry.img.naturalWidth || entry.img.width || 1;
       const imgH = entry.img.naturalHeight || entry.img.height || 1;
@@ -212,25 +331,51 @@
     }
 
     let _loadingBiomesSheetId = "";
+    let _loadingBiomesSheetPromise = null;
     function ensureBiomesSpriteSheetLoaded(forceReload = false) {
       const sheetId = getActiveBiomesSpriteSheetId();
-      if (!sheetId || !window.AssemblageVisuals) return;
+      if (!sheetId || !window.AssemblageVisuals) return Promise.resolve(false);
       const cached = window.AssemblageVisuals.getSpriteSheet(sheetId);
-      if (cached && !forceReload) return;
-      if (_loadingBiomesSheetId === sheetId && !forceReload) return;
+      if (cached && !forceReload) return Promise.resolve(true);
+      if (_loadingBiomesSheetId === sheetId && _loadingBiomesSheetPromise && !forceReload) {
+        return _loadingBiomesSheetPromise;
+      }
       _loadingBiomesSheetId = sheetId;
       const loader = forceReload
         ? window.AssemblageVisuals.reloadSpriteSheet(sheetId)
         : window.AssemblageVisuals.ensureSpriteSheet(sheetId);
-      Promise.resolve(loader).then((ok) => {
-        if (_loadingBiomesSheetId === sheetId) _loadingBiomesSheetId = "";
+      const prom = Promise.resolve(loader).then((ok) => {
+        if (_loadingBiomesSheetId === sheetId) {
+          _loadingBiomesSheetId = "";
+          _loadingBiomesSheetPromise = null;
+        }
         if (ok) {
           hydratePendingSpriteIcons();
           if (state.uiOpen && typeof api.renderShipUI === "function") {
             api.renderShipUI();
           }
         }
+        return Boolean(ok);
       });
+      _loadingBiomesSheetPromise = prom;
+      return prom;
+    }
+
+    function preloadActiveSpriteSheets(timeoutMs = 4000) {
+      const tasks = [
+        ensureElementsSpriteSheetLoaded(false),
+        ensureBiomesSpriteSheetLoaded(false),
+        ensureShipMenuSpriteSheetLoaded(false),
+      ];
+      const allDone = Promise.all(tasks.map((p) => Promise.resolve(p).catch(() => false))).then(() => {
+        hydratePendingSpriteIcons();
+        return true;
+      });
+      if (!timeoutMs || timeoutMs <= 0) return allDone;
+      return Promise.race([
+        allDone,
+        new Promise((resolve) => setTimeout(() => resolve(false), timeoutMs)),
+      ]);
     }
 
     function getBiomeSpriteInfo(bOrId) {
@@ -261,7 +406,13 @@
     function renderBiomeIconHtml(b, sizePx = 56, extraClass = "", fallbackIcon = "🌍") {
       if (!b) return escapeHtmlText(fallbackIcon);
       const info = getBiomeSpriteInfo(b);
-      if (!info) return escapeHtmlText(b.icon || fallbackIcon);
+      if (!info) {
+        if (b.id && isBiomesSheetPending()) {
+          const cls = `biome-sprite-pending${extraClass ? " " + extraClass : ""}`;
+          return `<span class="${cls}" data-biome-id="${escapeHtmlText(b.id)}" data-biome-size="${sizePx}" data-biome-cls="${escapeHtmlText(extraClass)}" aria-hidden="true">${escapeHtmlText(b.icon || fallbackIcon)}</span>`;
+        }
+        return escapeHtmlText(b.icon || fallbackIcon);
+      }
       const { entry, frame, isPixel } = info;
       const imgW = entry.img.naturalWidth || entry.img.width || 1;
       const imgH = entry.img.naturalHeight || entry.img.height || 1;
@@ -303,11 +454,15 @@
         : "";
       if (url) {
         const cls = `vis-sprite${extraClass ? " " + extraClass : ""}`;
-        return `<img class="${cls}" src="${url}" style="width:${sizePx}px;height:${sizePx}px;" alt="" aria-hidden="true">`;
+        return `<img class="${cls}" src="${url}" data-vis-id="${escapeHtmlText(vid)}" data-vis-tint="${escapeHtmlText(effTint)}" style="width:${sizePx}px;height:${sizePx}px;" alt="" aria-hidden="true">`;
       }
       if (typeof window.AssemblageVisuals.hasVisual === "function" && window.AssemblageVisuals.hasVisual(vid)) {
         if (typeof window.AssemblageVisuals.ensureVisual === "function") {
-          window.AssemblageVisuals.ensureVisual(vid);
+          Promise.resolve(window.AssemblageVisuals.ensureVisual(vid)).then((ok) => {
+            if (!ok) return;
+            if (typeof requestAnimationFrame === "function") requestAnimationFrame(hydratePendingSpriteIcons);
+            else hydratePendingSpriteIcons();
+          });
         }
         const cls = `vis-sprite-pending${extraClass ? " " + extraClass : ""}`;
         return `<span class="${cls}" data-vis-id="${escapeHtmlText(vid)}" data-vis-size="${sizePx}" data-vis-tint="${escapeHtmlText(effTint)}" data-vis-cls="${escapeHtmlText(extraClass)}" aria-hidden="true">${escapeHtmlText(fallbackIcon)}</span>`;
@@ -317,8 +472,9 @@
 
     function hydratePendingSpriteIcons() {
       if (typeof document === "undefined") return;
+      if (!window.AssemblageVisuals || typeof window.AssemblageVisuals.getVisualDataUrl !== "function") return;
       const pendingVis = document.querySelectorAll(".vis-sprite-pending[data-vis-id]");
-      if (pendingVis.length && window.AssemblageVisuals && typeof window.AssemblageVisuals.getVisualDataUrl === "function") {
+      if (pendingVis.length) {
         pendingVis.forEach((node) => {
           const vid = node.getAttribute("data-vis-id") || "";
           const tint = node.getAttribute("data-vis-tint") || "";
@@ -329,11 +485,77 @@
           const img = document.createElement("img");
           img.className = `vis-sprite${extraCls ? " " + extraCls : ""}`;
           img.src = url;
+          img.setAttribute("data-vis-id", vid);
+          if (tint) img.setAttribute("data-vis-tint", tint);
           img.style.width = `${sizePx}px`;
           img.style.height = `${sizePx}px`;
           img.alt = "";
           img.setAttribute("aria-hidden", "true");
           node.replaceWith(img);
+        });
+      }
+      const liveVis = document.querySelectorAll("img.vis-sprite[data-vis-id]");
+      if (liveVis.length) {
+        liveVis.forEach((img) => {
+          const vid = img.getAttribute("data-vis-id") || "";
+          const tint = img.getAttribute("data-vis-tint") || "";
+          if (!vid) return;
+          const url = window.AssemblageVisuals.getVisualDataUrl(vid, tint || undefined);
+          if (url && img.src !== url) img.src = url;
+        });
+      }
+      const pendingEls = document.querySelectorAll(".el-sprite-pending[data-el-id]");
+      if (pendingEls.length && !isElementsSheetPending()) {
+        const tpl = document.createElement("template");
+        pendingEls.forEach((node) => {
+          const eid = node.getAttribute("data-el-id") || "";
+          const el = elementsById.get(eid);
+          const sizePx = Math.max(10, Number(node.getAttribute("data-el-size") || 18));
+          const extraCls = node.getAttribute("data-el-cls") || "";
+          if (el && getElementSpriteInfo(el)) {
+            tpl.innerHTML = renderElementIconHtml(el, sizePx, extraCls);
+            if (tpl.content.firstChild) {
+              node.replaceWith(tpl.content.firstChild);
+              return;
+            }
+          }
+          node.classList.remove("el-sprite-pending");
+        });
+      }
+      const pendingBiomes = document.querySelectorAll(".biome-sprite-pending[data-biome-id]");
+      if (pendingBiomes.length && !isBiomesSheetPending()) {
+        const tpl = document.createElement("template");
+        const biomes = Array.isArray(state.biomes) ? state.biomes : [];
+        pendingBiomes.forEach((node) => {
+          const bid = node.getAttribute("data-biome-id") || "";
+          const b = biomes.find((x) => x && x.id === bid);
+          const sizePx = Math.max(10, Number(node.getAttribute("data-biome-size") || 18));
+          const extraCls = node.getAttribute("data-biome-cls") || "";
+          if (b && getBiomeSpriteInfo(b)) {
+            tpl.innerHTML = renderBiomeIconHtml(b, sizePx, extraCls);
+            if (tpl.content.firstChild) {
+              node.replaceWith(tpl.content.firstChild);
+              return;
+            }
+          }
+          node.classList.remove("biome-sprite-pending");
+        });
+      }
+      const pendingShipMenu = document.querySelectorAll(".ship-menu-sprite-pending[data-ship-menu-id]");
+      if (pendingShipMenu.length && !isShipMenuSheetPending()) {
+        const tpl = document.createElement("template");
+        pendingShipMenu.forEach((node) => {
+          const fid = node.getAttribute("data-ship-menu-id") || "";
+          const sizePx = Math.max(12, Number(node.getAttribute("data-ship-menu-size") || 68));
+          const extraCls = node.getAttribute("data-ship-menu-cls") || "";
+          if (fid && getShipMenuSpriteInfo(fid)) {
+            tpl.innerHTML = renderShipMenuIconHtml(fid, sizePx, extraCls);
+            if (tpl.content.firstChild) {
+              node.replaceWith(tpl.content.firstChild);
+              return;
+            }
+          }
+          node.classList.remove("ship-menu-sprite-pending");
         });
       }
     }
@@ -343,6 +565,7 @@
         hydratePendingSpriteIcons();
       });
     }
+    hydratePendingSpriteIcons();
 
     function normalizeMatchText(str) {
       return String(str || "")
@@ -369,17 +592,20 @@
       jurassik_decale: ["jurassik", "jurassic", "decale"],
       astropark: ["astropark", "parc", "tycoon"],
       archipel_corallien: ["archipel", "corallien", "corail"],
-      dump: ["dump", "decharge"],
+      dump: ["dump", "decharge", "bric-broc", "bric broc", "bricbroc"],
       epave_glitch: ["epave", "glitch", "glitchee"],
-      donjon_folklore: ["donjon", "folklore"],
-      "3choix": ["3 choix", "3choix", "conseil"],
-      monde_integre: ["monde integre", "integre"],
+      donjon_folklore: ["mine", "la mine", "robots mineurs", "donjon", "folklore", "3 choix", "3choix", "conseil"],
+      monde_integre: ["planete", "monde integre", "integre"],
     };
 
     const CONTEXT_VISUAL_RULES = [
       { emoji: "🛸", keywords: ["vaisseau", "navette", "cockpit", "atterrir", "decollage", "decoller", "cabine", "atelier"], visualId: "vaisseau_base" },
+      { emoji: "👽", keywords: ["parametre", "parametres", "bouton", "joystick"], visualId: "tete_alien_parametres" },
       { emoji: "👽", keywords: ["alien", "explorateur", "avatar"], visualId: "alien_explorateur" },
+      { emoji: "🐙", keywords: ["talisman"], visualId: "talisman_polypode_visuel" },
       { emoji: "🐙", keywords: ["polypode", "emissaire", "poulpe"], visualId: "emissaire_polypode_visuel" },
+      { emoji: "🍄", keywords: ["eclaireur", "fongique", "pnj"], visualId: "eclaireur_fongique_visuel" },
+      { emoji: "⚡", keywords: ["technicien", "ionique", "pnj"], visualId: "technicien_ionique_visuel" },
       { emoji: "🦖", keywords: ["savant", "dino", "emissaire", "observatoire", "pacte"], visualId: "savant_dino_visuel" },
       { emoji: "🦕", keywords: ["savant", "dino", "emissaire", "observatoire", "pacte"], visualId: "savant_dino_visuel" },
       { emoji: "🫧", keywords: ["puyo", "puyos", "heraut", "blob"], visualId: "heraut_puyo_visuel" },
@@ -388,6 +614,9 @@
       { emoji: "☄", keywords: ["asteroide", "menace", "comete"], visualId: "asteroide_menace" },
       { emoji: "🥋", keywords: ["jclcn", "martial", "karate", "kung", "kick", "technique", "dojo", "ceinture"], visualId: "jclcn_skin" },
       { emoji: "🔭", keywords: ["observatoire"], visualId: "observatoire_dino_visuel" },
+      { emoji: "🔭", keywords: ["telescope", "jurassique"], visualId: "telescope_dino_visuel" },
+      { emoji: "🌟", keywords: ["coeur", "stellaire"], visualId: "coeur_stellaire_visuel" },
+      { emoji: "📻", keywords: ["radio", "spatiale"], visualId: "radio_spatiale_visuel" },
       { emoji: "🌀", keywords: ["portail", "minigd", "mini-jeu", "mini jeu", "faille"], visualId: "portail_minigd_visuel" },
       { emoji: "📡", keywords: ["p2p", "coop", "reseau", "balise"], visualId: "relais_p2p_visuel" },
       { emoji: "🌿", keywords: ["tentacule", "liane", "plante"], visualId: "plante_tentacule" },
@@ -419,11 +648,14 @@
       if (!emKey) return null;
       const beforeNorm = normalizeMatchText(beforeText.slice(-36));
       const afterNorm = normalizeMatchText(afterText.slice(0, 44));
-      const ctxNorm = `${beforeNorm} ${afterNorm}`.trim();
+      const extraCtx = opts && opts.contextText ? normalizeMatchText(opts.contextText) : "";
+      const ctxNorm = `${beforeNorm} ${afterNorm} ${extraCtx}`.trim();
       const prefer = opts && opts.prefer ? String(opts.prefer) : "";
 
       const elems = Array.isArray(state.elementsList) ? state.elementsList : [];
       const biomes = Array.isArray(state.biomes) ? state.biomes : [];
+      const elemPending = isElementsSheetPending();
+      const biomePending = isBiomesSheetPending();
 
       // 1. Correspondance contextuelle exacte avec un élément (nom présent près de l'emoji)
       let bestEl = null;
@@ -432,7 +664,7 @@
         if (!el || !el.id) continue;
         const elEm = stripEmojiVariation(el.icon || "");
         if (elEm !== emKey) continue;
-        const hasSkin = Boolean(getElementSpriteInfo(el) || (el.visualId && window.AssemblageVisuals && window.AssemblageVisuals.hasVisual(el.visualId)));
+        const hasSkin = Boolean(getElementSpriteInfo(el) || elemPending || (el.visualId && window.AssemblageVisuals && window.AssemblageVisuals.hasVisual(el.visualId)));
         if (!hasSkin) continue;
         const nm = normalizeMatchText(el.name || "");
         if (!nm) continue;
@@ -455,7 +687,7 @@
         }
       }
       if (bestEl) {
-        if (getElementSpriteInfo(bestEl)) return renderElementIconHtml(bestEl, sizePx, "el-sprite-inline");
+        if (getElementSpriteInfo(bestEl) || elemPending) return renderElementIconHtml(bestEl, sizePx, "el-sprite-inline");
         if (bestEl.visualId) return renderVisualIconHtml(bestEl.visualId, sizePx, "el-sprite-inline", rawEmoji);
       }
 
@@ -466,7 +698,7 @@
         if (!b || !b.id) continue;
         const bEm = stripEmojiVariation(b.icon || "");
         if (bEm !== emKey) continue;
-        if (!getBiomeSpriteInfo(b)) continue;
+        if (!getBiomeSpriteInfo(b) && !biomePending) continue;
         const bNm = normalizeMatchText(b.name || "");
         const aliases = BIOME_SHORT_ALIASES[b.id] || [];
         if (bNm && (afterNorm.startsWith(bNm) || ctxNorm.includes(bNm))) {
@@ -504,7 +736,7 @@
       const tryElementDirect = () => {
         for (const el of elems) {
           if (!el || stripEmojiVariation(el.icon || "") !== emKey) continue;
-          if (getElementSpriteInfo(el)) return renderElementIconHtml(el, sizePx, "el-sprite-inline");
+          if (getElementSpriteInfo(el) || elemPending) return renderElementIconHtml(el, sizePx, "el-sprite-inline");
         }
         return null;
       };
@@ -512,7 +744,7 @@
       const tryBiomeDirect = () => {
         for (const b of biomes) {
           if (!b || stripEmojiVariation(b.icon || "") !== emKey) continue;
-          if (getBiomeSpriteInfo(b)) return renderBiomeIconHtml(b, sizePx, "el-sprite-inline", rawEmoji);
+          if (getBiomeSpriteInfo(b) || biomePending) return renderBiomeIconHtml(b, sizePx, "el-sprite-inline", rawEmoji);
         }
         return null;
       };
@@ -535,6 +767,263 @@
       }
 
       return null;
+    }
+
+    const spriteFrameDataUrlCache = new Map();
+
+    function resolveIconSkin(spec) {
+      if (!spec) return null;
+      const s = typeof spec === "string" ? { emoji: spec } : spec;
+      const vis = window.AssemblageVisuals;
+      const hasVis = (vid) => Boolean(vid && vis && typeof vis.hasVisual === "function" && vis.hasVisual(vid));
+
+      // 1. Explicit visualId
+      const expVis = String(s.visualId || "").trim();
+      if (expVis && hasVis(expVis)) {
+        return { kind: "visual", visualId: expVis, tint: String(s.tint || "").trim() };
+      }
+
+      // 2. Explicit elementId
+      const expElId = String(s.elementId || "").trim();
+      if (expElId) {
+        const el = elementsById.get(expElId);
+        if (el) {
+          const info = getElementSpriteInfo(el);
+          if (info) return { kind: "sprite", info };
+          if (el.visualId && hasVis(el.visualId)) {
+            return { kind: "visual", visualId: el.visualId, tint: String(s.tint || el.tint || "").trim() };
+          }
+        }
+      }
+
+      // 3. Explicit biomeId
+      const expBiomeId = String(s.biomeId || "").trim();
+      if (expBiomeId) {
+        const info = getBiomeSpriteInfo(expBiomeId);
+        if (info) return { kind: "sprite", info };
+      }
+
+      // 4. Contextual & direct resolution by emoji + contextText
+      const emKey = stripEmojiVariation(s.emoji || "");
+      if (!emKey) return null;
+      const ctxNorm = normalizeMatchText(s.contextText || "");
+      const prefer = String(s.prefer || "");
+      const elems = Array.isArray(state.elementsList) ? state.elementsList : [];
+      const biomes = Array.isArray(state.biomes) ? state.biomes : [];
+
+      if (ctxNorm) {
+        // 4a. Contextual element match
+        let bestEl = null;
+        let bestElScore = 0;
+        for (const el of elems) {
+          if (!el || !el.id) continue;
+          if (stripEmojiVariation(el.icon || "") !== emKey) continue;
+          const info = getElementSpriteInfo(el);
+          const hasV = Boolean(el.visualId && hasVis(el.visualId));
+          if (!info && !hasV) continue;
+          const nm = normalizeMatchText(el.name || "");
+          if (!nm) continue;
+          if (ctxNorm.includes(nm)) {
+            const score = nm.length + 20;
+            if (score > bestElScore) { bestElScore = score; bestEl = el; }
+          } else {
+            const shortNm = nm.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+n\+\d+\b/g, "").trim();
+            if (shortNm.length >= 5 && ctxNorm.includes(shortNm)) {
+              const score = shortNm.length + 10;
+              if (score > bestElScore) { bestElScore = score; bestEl = el; }
+            }
+          }
+        }
+        if (bestEl) {
+          const info = getElementSpriteInfo(bestEl);
+          if (info) return { kind: "sprite", info };
+          if (bestEl.visualId && hasVis(bestEl.visualId)) {
+            return { kind: "visual", visualId: bestEl.visualId, tint: String(s.tint || bestEl.tint || "").trim() };
+          }
+        }
+
+        // 4b. Contextual biome match
+        let bestBiome = null;
+        let bestBiomeScore = 0;
+        for (const b of biomes) {
+          if (!b || !b.id) continue;
+          if (stripEmojiVariation(b.icon || "") !== emKey) continue;
+          if (!getBiomeSpriteInfo(b)) continue;
+          const bNm = normalizeMatchText(b.name || "");
+          const aliases = BIOME_SHORT_ALIASES[b.id] || [];
+          if (bNm && ctxNorm.includes(bNm)) {
+            const score = bNm.length + 20;
+            if (score > bestBiomeScore) { bestBiomeScore = score; bestBiome = b; }
+          }
+          for (const al of aliases) {
+            if (ctxNorm.includes(al)) {
+              const score = al.length + 10;
+              if (score > bestBiomeScore) { bestBiomeScore = score; bestBiome = b; }
+            }
+          }
+        }
+        if (bestBiome) {
+          const info = getBiomeSpriteInfo(bestBiome);
+          if (info) return { kind: "sprite", info };
+        }
+
+        // 4c. Contextual vector visual rule
+        if (vis && typeof vis.hasVisual === "function") {
+          for (const rule of CONTEXT_VISUAL_RULES) {
+            if (stripEmojiVariation(rule.emoji) !== emKey) continue;
+            if (!vis.hasVisual(rule.visualId)) continue;
+            if (rule.keywords.some((kw) => ctxNorm.includes(kw))) {
+              return { kind: "visual", visualId: rule.visualId, tint: String(s.tint || "").trim() };
+            }
+          }
+        }
+      }
+
+      // 4d. Direct fallback by emoji alone
+      if (emKey === "🛸" && prefer !== "biome" && hasVis("vaisseau_base")) {
+        return { kind: "visual", visualId: "vaisseau_base", tint: String(s.tint || "").trim() };
+      }
+
+      const tryElementDirect = () => {
+        for (const el of elems) {
+          if (!el || stripEmojiVariation(el.icon || "") !== emKey) continue;
+          const info = getElementSpriteInfo(el);
+          if (info) return { kind: "sprite", info };
+        }
+        return null;
+      };
+      const tryBiomeDirect = () => {
+        for (const b of biomes) {
+          if (!b || stripEmojiVariation(b.icon || "") !== emKey) continue;
+          const info = getBiomeSpriteInfo(b);
+          if (info) return { kind: "sprite", info };
+        }
+        return null;
+      };
+
+      if (prefer === "element") {
+        const eHit = tryElementDirect();
+        if (eHit) return eHit;
+        const bHit = tryBiomeDirect();
+        if (bHit) return bHit;
+      } else {
+        const bHit = tryBiomeDirect();
+        if (bHit) return bHit;
+        const eHit = tryElementDirect();
+        if (eHit) return eHit;
+      }
+
+      const standaloneVisId = STANDALONE_VISUAL_BY_EMOJI[emKey];
+      if (standaloneVisId && hasVis(standaloneVisId)) {
+        return { kind: "visual", visualId: standaloneVisId, tint: String(s.tint || "").trim() };
+      }
+
+      return null;
+    }
+
+    function drawIconOnCanvas(ctx, spec, x, y, sizePx = 16) {
+      if (!ctx) return false;
+      const skin = resolveIconSkin(spec);
+      if (!skin) return false;
+      const sz = Math.max(4, Number(sizePx) || 16);
+
+      if (skin.kind === "sprite" && skin.info && skin.info.entry && skin.info.entry.img && skin.info.frame) {
+        const { entry, frame, isPixel } = skin.info;
+        const fw = Math.max(1, Number(frame.w || 1));
+        const fh = Math.max(1, Number(frame.h || 1));
+        const scale = sz / Math.max(fw, fh);
+        const dw = fw * scale;
+        const dh = fh * scale;
+        ctx.save();
+        if (isPixel) ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(
+          entry.img,
+          Number(frame.x || 0),
+          Number(frame.y || 0),
+          fw,
+          fh,
+          x - dw * 0.5,
+          y - dh * 0.5,
+          dw,
+          dh
+        );
+        ctx.restore();
+        return true;
+      }
+
+      if (skin.kind === "visual" && window.AssemblageVisuals) {
+        const vis = window.AssemblageVisuals;
+        const iconCanvas = typeof vis.getVisualIconCanvas === "function"
+          ? vis.getVisualIconCanvas(skin.visualId, skin.tint || undefined)
+          : null;
+        if (iconCanvas) {
+          ctx.save();
+          ctx.drawImage(iconCanvas, x - sz * 0.5, y - sz * 0.5, sz, sz);
+          ctx.restore();
+          return true;
+        }
+        if (typeof vis.ensureVisual === "function") {
+          vis.ensureVisual(skin.visualId);
+        }
+        return false;
+      }
+
+      return false;
+    }
+
+    function getIconDataUrl(spec) {
+      const skin = resolveIconSkin(spec);
+      if (!skin) return "";
+      if (skin.kind === "visual" && window.AssemblageVisuals) {
+        const url = typeof window.AssemblageVisuals.getVisualDataUrl === "function"
+          ? window.AssemblageVisuals.getVisualDataUrl(skin.visualId, skin.tint || undefined)
+          : "";
+        if (!url && typeof window.AssemblageVisuals.ensureVisual === "function") {
+          window.AssemblageVisuals.ensureVisual(skin.visualId);
+        }
+        return url || "";
+      }
+      if (skin.kind === "sprite" && skin.info && skin.info.entry && skin.info.entry.img && skin.info.frame) {
+        const { sheetId, frameId, entry, frame, isPixel } = skin.info;
+        const key = `${sheetId}|${frameId}`;
+        if (spriteFrameDataUrlCache.has(key)) return spriteFrameDataUrlCache.get(key);
+        if (typeof document === "undefined") return "";
+        try {
+          const outSize = 64;
+          const out = document.createElement("canvas");
+          out.width = outSize;
+          out.height = outSize;
+          const oc = out.getContext("2d");
+          if (!oc) return "";
+          const fw = Math.max(1, Number(frame.w || 1));
+          const fh = Math.max(1, Number(frame.h || 1));
+          const scale = outSize / Math.max(fw, fh);
+          const dw = fw * scale;
+          const dh = fh * scale;
+          if (isPixel) oc.imageSmoothingEnabled = false;
+          oc.drawImage(
+            entry.img,
+            Number(frame.x || 0),
+            Number(frame.y || 0),
+            fw,
+            fh,
+            (outSize - dw) * 0.5,
+            (outSize - dh) * 0.5,
+            dw,
+            dh
+          );
+          const url = out.toDataURL("image/png");
+          if (spriteFrameDataUrlCache.size >= 128) {
+            const oldest = spriteFrameDataUrlCache.keys().next().value;
+            if (oldest !== undefined) spriteFrameDataUrlCache.delete(oldest);
+          }
+          spriteFrameDataUrlCache.set(key, url);
+          return url;
+        } catch (_e) {
+          return "";
+        }
+      }
+      return "";
     }
 
     function replaceEmojisInPlainSegment(seg, sizePx, opts = null) {
@@ -717,6 +1206,9 @@
       formatInlineHtml: (elOrId, sizePx = 18) => formatElementInlineHtml(elOrId, sizePx),
       formatRichTextHtml: (text, sizePx = 18, opts = null) => formatRichElementTextHtml(text, sizePx, opts),
       enrichDom: (rootEl, sizePx = 18, opts = null) => enrichDomEmojis(rootEl, sizePx, opts),
+      resolveIconSkin: (spec) => resolveIconSkin(spec),
+      drawIconOnCanvas: (ctx, spec, x, y, sizePx = 16) => drawIconOnCanvas(ctx, spec, x, y, sizePx),
+      getIconDataUrl: (spec) => getIconDataUrl(spec),
     };
 
     rebuildElementsIndex();
@@ -736,6 +1228,11 @@
       ensureBiomesSpriteSheetLoaded,
       getBiomeSpriteInfo,
       renderBiomeIconHtml,
+      getActiveShipMenuSpriteSheetId,
+      ensureShipMenuSpriteSheetLoaded,
+      preloadActiveSpriteSheets,
+      getShipMenuSpriteInfo,
+      renderShipMenuIconHtml,
       renderVisualIconHtml,
       formatBiomeInlineHtml,
       formatElementInlineHtml,

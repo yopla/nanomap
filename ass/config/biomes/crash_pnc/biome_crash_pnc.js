@@ -1,4 +1,4 @@
-// Orchestrateur du biome Point & Click Épave Glitchée (config/biomes/crash_pnc/biome_crash_pnc.js)
+// Orchestrateur du biome Point & Click Épave (config/biomes/crash_pnc/biome_crash_pnc.js)
 (function () {
   const GENERATOR_ID = "crash_pnc/biome_crash_pnc";
   const C = window.CrashPncBiome;
@@ -1397,7 +1397,7 @@
 
   const generatorObj = {
     id: GENERATOR_ID,
-    name: "Épave Glitchée",
+    name: "Épave",
     description: "Aventure point & click en 3 tableaux autour du vaisseau crashé fumant et glitché.",
     nativeActorIds: [],
     isSpaceshipHidden: () => true,

@@ -1,4 +1,4 @@
-// Interface AstroPark Tycoon : HUD compact, Dock pouce mobile, Modale Bottom-Sheet (Arbre Tech 20 éléments), Mini-map pinch-to-zoom et Fiche d'inspection
+// Interface AstroPark : HUD compact, Dock pouce mobile, Modale Bottom-Sheet (Arbre Tech 20 éléments), Mini-map pinch-to-zoom et Fiche d'inspection
 (function () {
   const A = (window.AstroParkBiome = window.AstroParkBiome || {});
   const STYLE_ID = "astropark-ui-style";
@@ -28,7 +28,7 @@
         align-items: center;
         justify-content: center;
         gap: 6px;
-        max-width: calc(100vw - 136px);
+        max-width: calc(100vw - 220px);
         padding: 6px 10px;
         border-radius: 14px;
         background: rgba(10, 18, 28, 0.88);
@@ -305,15 +305,15 @@
       }
       .ap-struct-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-        gap: 14px;
+        grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+        gap: 10px;
       }
       .ap-card {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        padding: 15px 16px;
-        border-radius: 15px;
+        gap: 8px;
+        padding: 11px 12px;
+        border-radius: 14px;
         background: rgba(20, 32, 52, 0.95);
         border: 1.5px solid rgba(100, 180, 220, 0.32);
         transition: transform 0.12s ease, border-color 0.12s ease;
@@ -326,49 +326,50 @@
         opacity: 0.72;
         border-style: dashed;
       }
-      .ap-card-top { display: flex; gap: 13px; align-items: center; }
+      .ap-card-top { display: flex; gap: 10px; align-items: center; }
       .ap-card-meta { min-width: 0; flex: 1; }
       .ap-preview {
-        width: 72px;
-        height: 72px;
+        width: 64px;
+        height: 64px;
         border-radius: 12px;
         border: 1px solid rgba(255, 255, 255, 0.15);
         background: #0e1726;
         flex-shrink: 0;
       }
       .ap-card-title {
-        font-size: 16.5px;
+        font-size: 14.5px;
         font-weight: 800;
         color: #fff;
         display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 5px;
         flex-wrap: wrap;
         line-height: 1.25;
       }
       .ap-badge {
-        font-size: 12.5px;
+        font-size: 11.5px;
         font-weight: 800;
-        padding: 3px 8px;
+        padding: 2px 7px;
         border-radius: 7px;
         background: rgba(56, 224, 209, 0.18);
         color: #5eead4;
       }
+      .ap-badge.size { background: rgba(148, 163, 184, 0.22); color: #e2e8f0; }
       .ap-badge.new { background: rgba(255, 183, 3, 0.25); color: #fde047; }
       .ap-badge.built { background: rgba(74, 222, 128, 0.2); color: #86efac; }
-      .ap-card-desc { font-size: 14.5px; color: #b8cde3; line-height: 1.45; }
+      .ap-card-desc { font-size: 13px; color: #b8cde3; line-height: 1.35; }
       .ap-card-stats {
         display: flex;
         flex-wrap: wrap;
-        gap: 7px 10px;
-        font-size: 14px;
+        gap: 5px 8px;
+        font-size: 12.5px;
         color: #dbeafe;
-        margin-top: 5px;
+        margin-top: 4px;
       }
-      .ap-req-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 14px; }
+      .ap-req-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12px; }
       .ap-req-pill {
-        padding: 5px 10px;
-        border-radius: 9px;
+        padding: 3px 7px;
+        border-radius: 8px;
         border: 1px solid rgba(148, 163, 184, 0.3);
         background: rgba(15, 23, 42, 0.9);
       }
@@ -380,14 +381,14 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
-        min-height: 44px;
-        padding: 10px 16px;
-        border-radius: 12px;
+        gap: 6px;
+        min-height: 38px;
+        padding: 8px 12px;
+        border-radius: 11px;
         border: 1px solid rgba(72, 229, 194, 0.72);
         background: rgba(18, 56, 62, 0.92);
         color: #e6fff9;
-        font-size: 15px;
+        font-size: 13.5px;
         font-weight: 800;
         cursor: pointer;
         touch-action: manipulation;
@@ -511,42 +512,6 @@
         color: #bae6fd;
         font-variant-numeric: tabular-nums;
       }
-      .ap-mm-fab-stack {
-        position: absolute;
-        right: max(12px, env(safe-area-inset-right, 12px));
-        bottom: 14px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        z-index: 4;
-      }
-      .ap-mm-fab {
-        appearance: none;
-        font-family: inherit;
-        width: 44px;
-        height: 44px;
-        border-radius: 13px;
-        border: 1.5px solid rgba(102, 184, 232, 0.62);
-        background: rgba(14, 26, 46, 0.9);
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        color: #eef8ff;
-        font-size: 19px;
-        font-weight: 900;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-        touch-action: manipulation;
-        transition: transform 0.1s ease, background 0.15s ease;
-      }
-      .ap-mm-fab:active { transform: scale(0.92); }
-      .ap-mm-fab.active {
-        border-color: #38e0d1;
-        background: rgba(18, 66, 72, 0.94);
-        color: #ccfbf1;
-      }
       .ap-mm-bottombar {
         display: flex;
         flex-wrap: wrap;
@@ -628,9 +593,9 @@
       @media (max-width: 760px) {
         #ap-hud {
           left: max(64px, calc(env(safe-area-inset-left, 12px) + 52px));
-          right: max(10px, env(safe-area-inset-right, 10px));
+          right: auto;
           transform: none;
-          max-width: none;
+          max-width: calc(100vw - max(156px, env(safe-area-inset-left, 12px) + env(safe-area-inset-right, 10px) + 138px));
           justify-content: flex-start;
           padding: 5px 7px;
           gap: 5px;
@@ -756,6 +721,7 @@
     let inspectEl = null;
     let terrainCanvas = null;
     let minimapState = null;
+    let savedMinimapView = { camX: null, camY: null, viewScale: null, defaultScale: null };
 
     // Cache DOM HUD/Dock pour éviter les reconstructions à 60 FPS (corrige les clics perdus sur mobile)
     let hudRefs = null;
@@ -772,15 +738,11 @@
           <span class="ap-pill gold" data-ap-ref="credits">🪙 0</span>
           <span class="ap-pill" data-ap-ref="visitors">👥 0</span>
           <span class="ap-pill" data-ap-ref="happiness">😊 0%</span>
-          <span class="ap-pill" data-ap-ref="rating">⭐ 1.0</span>
-          <span class="ap-pill" data-ap-ref="tech">🌳 0/20</span>
         `;
         hudRefs = {
           credits: hudEl.querySelector('[data-ap-ref="credits"]'),
           visitors: hudEl.querySelector('[data-ap-ref="visitors"]'),
           happiness: hudEl.querySelector('[data-ap-ref="happiness"]'),
-          rating: hudEl.querySelector('[data-ap-ref="rating"]'),
-          tech: hudEl.querySelector('[data-ap-ref="tech"]'),
         };
         document.body.appendChild(hudEl);
       }
@@ -793,7 +755,6 @@
             <span>🏗️ Construire</span>
             <span class="ap-dock-dot" data-ap-ref="newDot"></span>
           </button>
-          <button type="button" class="ap-dock-btn" data-ap-act="tree">🌳 Tech</button>
           <button type="button" class="ap-dock-btn" data-ap-act="map">🗺️ Plan</button>
         `;
         dockRefs = {
@@ -804,7 +765,6 @@
           if (!btn) return;
           const act = btn.getAttribute("data-ap-act");
           if (act === "build") actions.openModal("build");
-          else if (act === "tree") actions.openModal("tree");
           else if (act === "map") actions.openMinimapManage();
         });
         document.body.appendChild(dockEl);
@@ -821,6 +781,9 @@
       if (!minimapOverlay) {
         minimapOverlay = document.createElement("div");
         minimapOverlay.id = "ap-minimap-overlay";
+        ["pointerdown", "mousedown", "touchstart", "wheel"].forEach((evt) => {
+          minimapOverlay.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+        });
         document.body.appendChild(minimapOverlay);
       }
       if (!inspectEl) {
@@ -846,20 +809,14 @@
       const visitedActors = state.visitedActorIds.size;
       const totalActors = env && typeof env.getAllActors === "function" ? env.getAllActors().length : 0;
       const happiness = Math.round(state.happiness);
-      const rating = state.parkRating.toFixed(1);
-      const totalTech = A.tech ? A.tech.getStructures().length : 20;
-      const builtCount = state.tech.builtIds.size;
-      const unlockedCount = state.tech.unlockedIds.size;
       const newCount = state.tech.newlyUnlockedIds ? state.tech.newlyUnlockedIds.size : 0;
 
-      const hudKey = `${credits}|${visCount}|${visitedActors}|${totalActors}|${happiness}|${rating}|${builtCount}|${unlockedCount}|${totalTech}`;
+      const hudKey = `${credits}|${visCount}|${visitedActors}|${totalActors}|${happiness}`;
       if (hudKey !== lastHudKey && hudRefs) {
         lastHudKey = hudKey;
         hudRefs.credits.textContent = `🪙 ${credits}`;
         hudRefs.visitors.innerHTML = `👥 ${visCount}<span class="ap-pill-detail"> (${visitedActors}/${totalActors || "?"})</span>`;
         hudRefs.happiness.textContent = `😊 ${happiness}%`;
-        hudRefs.rating.textContent = `⭐ ${rating}`;
-        hudRefs.tech.innerHTML = `🌳 ${builtCount}<span class="ap-pill-detail">/${unlockedCount}</span>/${totalTech}`;
       }
 
       const dockKey = `${newCount}`;
@@ -880,7 +837,6 @@
       const builtCount = state.tech.builtIds.size;
       const unlockedCount = state.tech.unlockedIds.size;
       const cats = A.tech ? A.tech.CATEGORY_LABELS : { all: "Tout" };
-      const needs = A.tech ? A.tech.NEED_LABELS : {};
 
       let bodyHtml = "";
       if (state.modalTab === "build") {
@@ -902,30 +858,29 @@
           const isNew = state.tech.newlyUnlockedIds.has(s.id);
           const canAfford = state.credits >= s.cost;
           const nextUses = A.tech ? A.tech.getRecipesUsing(s.id).length : 0;
+          const sizeBadge = s.size || "M";
           return `
             <div class="ap-card unlocked">
               <div class="ap-card-top">
-                <canvas class="ap-preview" width="64" height="64" data-ap-preview="${escapeHtml(s.id)}"></canvas>
+                <canvas class="ap-preview" width="96" height="96" data-ap-preview="${escapeHtml(s.id)}"></canvas>
                 <div class="ap-card-meta">
                   <div class="ap-card-title">
                     <span>${escapeHtml(s.icon)} ${escapeHtml(s.name)}</span>
-                    <span class="ap-badge">Niv.${s.level}</span>
-                    ${isNew ? `<span class="ap-badge new">NOUVEAU ✨</span>` : ""}
+                    <span class="ap-badge size">${escapeHtml(sizeBadge)}</span>
+                    ${isNew ? `<span class="ap-badge new">✨</span>` : ""}
                     ${count > 0 ? `<span class="ap-badge built">×${count}</span>` : ""}
                   </div>
                   <div class="ap-card-stats">
                     <span>🪙 ${s.cost}</span>
-                    <span>💵 +${s.income}/vis.</span>
+                    <span>💵 +${s.income}</span>
                     ${s.passiveIncome > 0 ? `<span>⚙️ +${s.passiveIncome}</span>` : ""}
                     ${s.auraBonus > 0 ? `<span>✨ +${Math.round(s.auraBonus * 100)}%</span>` : ""}
-                    <span>🎯 ${escapeHtml(needs[s.need] || s.need)}</span>
+                    ${nextUses > 0 ? `<span>🔓 +${nextUses}</span>` : ""}
                   </div>
                 </div>
               </div>
-              <div class="ap-card-desc">${escapeHtml(s.description)}</div>
-              ${nextUses > 0 ? `<div class="ap-card-desc" style="color:#93c5fd;">🔬 Débloque ${nextUses} recette(s) tech.</div>` : ""}
               <button type="button" class="ap-btn ${canAfford ? "gold" : ""}" data-ap-pick="${escapeHtml(s.id)}" ${canAfford ? "" : "disabled"}>
-                ${canAfford ? `🗺️ Choisir & Placer (-${s.cost} 🪙)` : `Crédits insuffisants (${s.cost} 🪙)`}
+                ${canAfford ? `Placer (-${s.cost} 🪙)` : `🪙 ${s.cost}`}
               </button>
             </div>
           `;
@@ -935,14 +890,17 @@
           const prog = A.tech.getUnlockProgress(state.tech, s.id);
           const reqPills = prog.reqs.map((r) =>
             `<span class="ap-req-pill ${r.done ? "done" : ""}">${r.done ? "✅" : "🔒"} ${escapeHtml(r.el.icon)} ${escapeHtml(r.el.name)}</span>`
-          ).join("");
+          ).join(" <span>+</span> ");
+          const sizeBadge = s.size || "M";
           return `
             <div class="ap-card locked">
               <div class="ap-card-top">
-                <canvas class="ap-preview" width="64" height="64" data-ap-preview="${escapeHtml(s.id)}"></canvas>
+                <canvas class="ap-preview" width="96" height="96" data-ap-preview="${escapeHtml(s.id)}"></canvas>
                 <div class="ap-card-meta">
-                  <div class="ap-card-title"><span>🔒 ${escapeHtml(s.icon)} ${escapeHtml(s.name)}</span><span class="ap-badge">Niv.${s.level}</span></div>
-                  <div class="ap-card-desc">Bâtissez les 2 prérequis pour débloquer :</div>
+                  <div class="ap-card-title">
+                    <span>🔒 ${escapeHtml(s.icon)} ${escapeHtml(s.name)}</span>
+                    <span class="ap-badge size">${escapeHtml(sizeBadge)}</span>
+                  </div>
                 </div>
               </div>
               <div class="ap-req-row">${reqPills}</div>
@@ -958,33 +916,31 @@
         const tiers = [1, 2, 3, 4];
         bodyHtml = tiers.map((lvl) => {
           const tierItems = structures.filter((s) => s.level === lvl);
-          const label = lvl === 1 ? "Palier 1 — Fondations (débloquées)"
-            : (lvl === 2 ? "Palier 2 — Combinaisons niv. 1"
-            : (lvl === 3 ? "Palier 3 — Attractions avancées"
-            : "Palier 4 — Merveilles du Parc"));
+          const label = `Palier ${lvl}`;
           const cards = tierItems.map((s) => {
             const prog = A.tech.getUnlockProgress(state.tech, s.id);
+            const sizeBadge = s.size || "M";
             const statusPill = prog.built
               ? `<span class="ap-badge built">✅ ×${state.tech.builtCounts[s.id] || 1}</span>`
-              : (prog.unlocked ? `<span class="ap-badge new">🔓 Prêt</span>` : `<span class="ap-badge">🔒</span>`);
+              : (prog.unlocked ? `<span class="ap-badge new">🔓</span>` : `<span class="ap-badge">🔒</span>`);
             const reqHtml = prog.reqs.length === 0
-              ? `<span class="ap-req-pill done">✨ Base de départ</span>`
+              ? `<span class="ap-req-pill done">✨ Base</span>`
               : prog.reqs.map((r) =>
                   `<span class="ap-req-pill ${r.done ? "done" : ""}">${r.done ? "✅" : "⬜"} ${escapeHtml(r.el.icon)} ${escapeHtml(r.el.name)}</span>`
                 ).join(" <span>+</span> ");
             return `
               <div class="ap-card ${prog.unlocked ? "unlocked" : "locked"}">
                 <div class="ap-card-top">
-                  <canvas class="ap-preview" width="64" height="64" data-ap-preview="${escapeHtml(s.id)}"></canvas>
+                  <canvas class="ap-preview" width="96" height="96" data-ap-preview="${escapeHtml(s.id)}"></canvas>
                   <div class="ap-card-meta">
-                    <div class="ap-card-title">${escapeHtml(s.icon)} ${escapeHtml(s.name)} ${statusPill}</div>
-                    <div class="ap-card-stats"><span>🪙 ${s.cost}</span><span>💵 +${s.income}/vis.</span></div>
+                    <div class="ap-card-title">${escapeHtml(s.icon)} ${escapeHtml(s.name)} <span class="ap-badge size">${escapeHtml(sizeBadge)}</span> ${statusPill}</div>
+                    <div class="ap-card-stats"><span>🪙 ${s.cost}</span><span>💵 +${s.income}</span></div>
                   </div>
                 </div>
                 <div class="ap-req-row">${reqHtml}</div>
                 ${prog.unlocked
-                  ? `<button type="button" class="ap-btn ${state.credits >= s.cost ? "gold" : ""}" data-ap-pick="${escapeHtml(s.id)}" ${state.credits >= s.cost ? "" : "disabled"}>🗺️ Placer (-${s.cost} 🪙)</button>`
-                  : `<button type="button" class="ap-btn secondary" data-ap-locked="${escapeHtml(s.id)}">🔒 Voir prérequis</button>`}
+                  ? `<button type="button" class="ap-btn ${state.credits >= s.cost ? "gold" : ""}" data-ap-pick="${escapeHtml(s.id)}" ${state.credits >= s.cost ? "" : "disabled"}>Placer (-${s.cost} 🪙)</button>`
+                  : ""}
               </div>
             `;
           }).join("");
@@ -993,12 +949,12 @@
       }
 
       modalOverlay.innerHTML = `
-        <div id="ap-modal-panel" role="dialog" aria-modal="true" aria-label="Structures AstroPark Tycoon">
+        <div id="ap-modal-panel" role="dialog" aria-modal="true" aria-label="Structures AstroPark">
           <div class="ap-sheet-handle" aria-hidden="true"></div>
           <div class="ap-modal-head">
             <div class="ap-modal-head-info">
-              <div class="ap-modal-title">🎡 AstroPark Tycoon</div>
-              <div class="ap-modal-sub">${builtCount}/${structures.length} bâties • ${unlockedCount}/${structures.length} débloquées • Bâtir débloque de nouvelles recettes</div>
+              <div class="ap-modal-title">🎡 AstroPark</div>
+              <div class="ap-modal-sub">🏗️ ${builtCount}/${structures.length} • 🔓 ${unlockedCount}/${structures.length}</div>
             </div>
             <div class="ap-modal-head-right">
               <span class="ap-pill gold">🪙 ${Math.floor(state.credits)}</span>
@@ -1006,8 +962,8 @@
             </div>
           </div>
           <div class="ap-tabs">
-            <button type="button" class="ap-tab-btn ${state.modalTab === "build" ? "active" : ""}" data-ap-tab="build">🏗️ Construire (${unlockedCount}/${structures.length})</button>
-            <button type="button" class="ap-tab-btn ${state.modalTab === "tree" ? "active" : ""}" data-ap-tab="tree">🌳 Arbre Tech (${builtCount}/${structures.length})</button>
+            <button type="button" class="ap-tab-btn ${state.modalTab === "build" ? "active" : ""}" data-ap-tab="build">🏗️ Construire (${unlockedCount})</button>
+            <button type="button" class="ap-tab-btn ${state.modalTab === "tree" ? "active" : ""}" data-ap-tab="tree">🌳 Tech (${builtCount}/${structures.length})</button>
           </div>
           <div class="ap-modal-body">${bodyHtml}</div>
         </div>
@@ -1030,14 +986,6 @@
       });
       modalOverlay.querySelectorAll("[data-ap-pick]").forEach((btn) => {
         btn.addEventListener("click", () => actions.selectStructureForPlacement(btn.getAttribute("data-ap-pick")));
-      });
-      modalOverlay.querySelectorAll("[data-ap-locked]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const sid = btn.getAttribute("data-ap-locked");
-          const prog = A.tech.getUnlockProgress(state.tech, sid);
-          const names = prog.missing.map((m) => `${m.icon} ${m.name}`).join(" et ");
-          actions.notify(`🔒 Fabriquez d'abord : ${names}`, "error");
-        });
       });
     }
 
@@ -1103,12 +1051,6 @@
             <span class="ap-legend-chip">👽 Alien • 👥 Visiteurs</span>
           </div>
           <div class="ap-mm-zoom-badge" id="ap-mm-zoom-pct">🔍 100%</div>
-          <div class="ap-mm-fab-stack">
-            <button type="button" class="ap-mm-fab" id="ap-mm-zoom-in" aria-label="Zoom avant" title="Zoom avant">+</button>
-            <button type="button" class="ap-mm-fab" id="ap-mm-zoom-out" aria-label="Zoom arrière" title="Zoom arrière">−</button>
-            <button type="button" class="ap-mm-fab" id="ap-mm-focus-alien" aria-label="Centrer sur l'alien" title="Centrer sur l'alien">🎯</button>
-            <button type="button" class="ap-mm-fab ${isCompact ? "" : "active"}" id="ap-mm-toggle-legend" aria-label="Afficher la légende" title="Légende">?</button>
-          </div>
         </div>
         <div class="ap-mm-bottombar">
           <div class="ap-mm-status info" id="ap-mm-status"></div>
@@ -1121,19 +1063,24 @@
       const statusEl = minimapOverlay.querySelector("#ap-mm-status");
       const actionsEl = minimapOverlay.querySelector("#ap-mm-actions");
       const zoomPctEl = minimapOverlay.querySelector("#ap-mm-zoom-pct");
-      const legendEl = minimapOverlay.querySelector("#ap-mm-legend");
-      const legendBtn = minimapOverlay.querySelector("#ap-mm-toggle-legend");
 
-      let camX = initialGhost ? initialGhost.x * 0.4 : 0;
-      let camY = initialGhost ? initialGhost.y * 0.4 : 0;
-      let viewScale = 0.25;
-      let defaultScale = 0.25;
+      let camX = savedMinimapView.camX !== null ? savedMinimapView.camX : (initialGhost ? initialGhost.x * 0.4 : 0);
+      let camY = savedMinimapView.camY !== null ? savedMinimapView.camY : (initialGhost ? initialGhost.y * 0.4 : 0);
+      let viewScale = savedMinimapView.viewScale !== null ? savedMinimapView.viewScale : 0.25;
+      let defaultScale = savedMinimapView.defaultScale !== null ? savedMinimapView.defaultScale : 0.25;
       let minScale = 0.08;
-      let maxScale = 1.25;
-      let initialized = false;
+      let maxScale = 1.35;
+      let initialized = savedMinimapView.viewScale !== null;
       let ghost = initialGhost;
       let selectedId = "";
       let validation = null;
+
+      function persistView() {
+        savedMinimapView.camX = camX;
+        savedMinimapView.camY = camY;
+        savedMinimapView.viewScale = viewScale;
+        savedMinimapView.defaultScale = defaultScale;
+      }
 
       function resizeCanvas() {
         const rect = canvasEl.getBoundingClientRect();
@@ -1143,14 +1090,13 @@
         canvasEl.width = w * dpr;
         canvasEl.height = h * dpr;
         const fitScale = (Math.min(w, h) * 0.88) / (mapRadiusPx * 2);
-        defaultScale = Math.max(fitScale * 1.15, 0.16);
         minScale = Math.max(0.06, fitScale * 0.72);
         maxScale = 1.35;
         if (!initialized) {
           initialized = true;
+          defaultScale = Math.max(fitScale * 1.15, 0.16);
           viewScale = A.map.clamp(defaultScale, minScale, maxScale);
-        } else {
-          viewScale = A.map.clamp(viewScale, minScale, maxScale);
+          persistView();
         }
       }
 
@@ -1441,6 +1387,7 @@
           camY = A.map.clamp(camY, -mapRadiusPx, mapRadiusPx);
           pinchLastMidX = midX;
           pinchLastMidY = midY;
+          persistView();
           drawMap();
           return;
         }
@@ -1460,6 +1407,7 @@
           camY -= (sy - lastSY) / viewScale;
           camX = A.map.clamp(camX, -mapRadiusPx, mapRadiusPx);
           camY = A.map.clamp(camY, -mapRadiusPx, mapRadiusPx);
+          persistView();
           drawMap();
         }
         lastSX = sx;
@@ -1511,32 +1459,18 @@
 
       canvasEl.addEventListener("wheel", (e) => {
         e.preventDefault();
+        e.stopPropagation();
         const factor = e.deltaY < 0 ? 1.14 : 0.88;
         viewScale = A.map.clamp(viewScale * factor, minScale, maxScale);
+        persistView();
         drawMap();
       }, { passive: false });
 
-      minimapOverlay.querySelector("#ap-mm-zoom-in").addEventListener("click", () => {
-        viewScale = A.map.clamp(viewScale * 1.25, minScale, maxScale);
-        drawMap();
+      minimapOverlay.querySelector("#ap-mm-close").addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        actions.closeMinimap();
       });
-      minimapOverlay.querySelector("#ap-mm-zoom-out").addEventListener("click", () => {
-        viewScale = A.map.clamp(viewScale * 0.8, minScale, maxScale);
-        drawMap();
-      });
-      minimapOverlay.querySelector("#ap-mm-focus-alien").addEventListener("click", () => {
-        const curAlien = env && env.alien ? env.alien : alien;
-        camX = curAlien.x;
-        camY = curAlien.y;
-        drawMap();
-      });
-      if (legendBtn && legendEl) {
-        legendBtn.addEventListener("click", () => {
-          const isHidden = legendEl.classList.toggle("collapsed");
-          legendBtn.classList.toggle("active", !isHidden);
-        });
-      }
-      minimapOverlay.querySelector("#ap-mm-close").addEventListener("click", () => actions.closeMinimap());
 
       resizeCanvas();
       refreshFooter();
@@ -1642,6 +1576,7 @@
       lastDockKey = "";
       terrainCanvas = null;
       minimapState = null;
+      savedMinimapView = { camX: null, camY: null, viewScale: null, defaultScale: null };
     }
 
     return {

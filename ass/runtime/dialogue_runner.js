@@ -295,6 +295,7 @@
     const emitHostEvent = deps.emitHostEvent || (() => {});
     const showToast = deps.showToast || (() => {});
     const setGamePaused = deps.setGamePaused || (() => {});
+    const isInteractionsLocked = deps.isInteractionsLocked || (() => false);
     const syncUnlockedExtensions = deps.syncUnlockedExtensions || (() => {});
 
     let activeState = null;
@@ -717,6 +718,7 @@
     }
 
     function start(dialogueId, opts = null) {
+      if (isInteractionsLocked()) return false;
       const dlg = getDialogue(dialogueId);
       if (!dlg) {
         console.warn(`[DialogueRunner] Dialogue introuvable: ${dialogueId}`);

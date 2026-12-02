@@ -7,8 +7,8 @@
 <body>
 <script>
 // Générateur de terrain Assemblage : biome_archipel (config/biomes/biome_archipel.html)
-// Archipel procédural composé d'îles organiques reliées par des ponts de bois,
-// collisions côtières fluides et moteur de météo générative dynamique.
+// Archipel lunaire procédural composé d'îlots cratérisés reliés par des ponts d'argent,
+// mer nocturne étoilée, collisions côtières fluides et météo céleste générative.
 (function () {
   const GENERATOR_ID = "biome_archipel";
 
@@ -442,11 +442,11 @@
   function sampleGroundColor(wx, wy, env) {
     const h = sampleIslandHeight(wx, wy, env);
     const detail = sampleDetail(wx, wy, env);
-    const lushCol = (env && env.groundColA) || [45, 106, 79];
-    const sandCol = (env && env.groundColB) || [216, 195, 144];
-    const waterCol = (env && env.groundColC) || [26, 117, 159];
-    const deepWater = shadeRGB(waterCol, -0.46);
-    const shallowWater = mixRGB(waterCol, [72, 229, 194], 0.42);
+    const lushCol = (env && env.groundColA) || [78, 86, 110];
+    const sandCol = (env && env.groundColB) || [174, 184, 204];
+    const waterCol = (env && env.groundColC) || [18, 27, 51];
+    const deepWater = shadeRGB(waterCol, -0.52);
+    const shallowWater = mixRGB(waterCol, [118, 168, 224], 0.36);
 
     let col;
     if (h < -0.22) {
@@ -456,25 +456,25 @@
       const t = smoothstep(-0.22, 0.0, h);
       col = mixRGB(waterCol, shallowWater, t);
     } else if (h < 0.14) {
-      // Plage de sable humide -> sable doré
+      // Rivage de cendre humide -> régolithe argenté
       const t = smoothstep(0.0, 0.14, h);
-      col = mixRGB(shadeRGB(sandCol, -0.10), sandCol, t);
+      col = mixRGB(shadeRGB(sandCol, -0.18), sandCol, t);
     } else if (h < 0.26) {
-      // Transition sable -> végétation côtière
+      // Transition régolithe argenté -> hauts plateaux lunaires
       const t = smoothstep(0.14, 0.26, h);
       col = mixRGB(sandCol, lushCol, t);
     } else {
-      // Intérieur verdoyant de l'île
+      // Intérieur lunaire cratérisé éclairé par la lune
       const t = smoothstep(0.26, 0.78, h);
-      col = mixRGB(lushCol, shadeRGB(lushCol, 0.16), t);
+      col = mixRGB(lushCol, shadeRGB(lushCol, 0.22), t);
     }
 
-    col = shadeRGB(col, detail * 0.045);
+    col = shadeRGB(col, detail * 0.065);
 
     const dist = Math.hypot(wx, wy);
     if (dist < env.LANDING_CLEAR_RADIUS) {
       const t = clamp(1 - dist / env.LANDING_CLEAR_RADIUS, 0, 1);
-      col = mixRGB(col, [78, 92, 98], t * 0.52);
+      col = mixRGB(col, [42, 48, 68], t * 0.55);
     }
     return rgbStr(col);
   }
@@ -490,7 +490,7 @@
     const CRYSTAL_DENSITY = env.crystalDensity;
     const activeBiomeTheme = env.theme || "archipel";
     const activeBiomeId = env.biomeId;
-    const accentRgb = env.accentRgb || [72, 229, 194];
+    const accentRgb = env.accentRgb || [156, 198, 255];
     const activeLevel1Elements = Array.isArray(env.spawnableElements) ? env.spawnableElements : [];
 
     const ox = cx * CHUNK_SIZE;
@@ -520,13 +520,42 @@
     const randRange = (a, b) => a + rng() * (b - a);
     const randInt = (a, b) => Math.floor(a + rng() * (b - a + 1));
 
+    const craters = [];
+    const seaStars = [];
     const rocks = [];
     const crystals = [];
     const flora = [];
     const pickups = [];
     const colliders = [];
 
-    // Rochers côtiers & coralliens (uniquement sur les îles et hors ponts)
+    // Cratères lunaires sur les îles (hors zone d'atterrissage et hors ponts)
+    const craterCount = randInt(3, 7);
+    for (let i = 0; i < craterCount; i++) {
+      const wx = ox + randRange(36, CHUNK_SIZE - 36);
+      const wy = oy + randRange(36, CHUNK_SIZE - 36);
+      if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS) continue;
+      const elev = sampleIslandHeight(wx, wy, env);
+      if (elev < 0.14 || pointOnBridge(wx, wy, env, 26)) continue;
+      const r = clamp(randRange(10, 32), 10, Math.max(10, (elev - 0.10) * 85));
+      craters.push({ x: wx, y: wy, r });
+    }
+
+    // Reflets stellaires et lunaires sur la mer nocturne
+    const seaStarCount = randInt(10, 18);
+    for (let i = 0; i < seaStarCount; i++) {
+      const wx = ox + randRange(14, CHUNK_SIZE - 14);
+      const wy = oy + randRange(14, CHUNK_SIZE - 14);
+      if (sampleIslandHeight(wx, wy, env) >= -0.08) continue;
+      seaStars.push({
+        x: wx,
+        y: wy,
+        r: randRange(1.0, 2.6),
+        phase: randRange(0, Math.PI * 2),
+        streak: rng() < 0.35,
+      });
+    }
+
+    // Rochers de basalte lunaire & pierre de lune (uniquement sur les îles et hors ponts)
     const rockCount = Math.round(randInt(3, 7) * ROCK_DENSITY);
     for (let i = 0; i < rockCount; i++) {
       const wx = ox + randRange(28, CHUNK_SIZE - 28);
@@ -542,18 +571,18 @@
         const r = radius * randRange(0.76, 1.08);
         pts.push([Math.cos(a) * r, Math.sin(a) * r]);
       }
-      const base = shadeRGB(elev < 0.22 ? [148, 142, 128] : [92, 108, 114], randRange(-0.08, 0.1));
+      const base = shadeRGB(elev < 0.22 ? [122, 130, 150] : [66, 74, 96], randRange(-0.08, 0.1));
       rocks.push({
         x: wx, y: wy, pts,
         col: rgbStr(base),
-        hi: rgbStr(mixRGB(base, [235, 245, 232], 0.34)),
+        hi: rgbStr(mixRGB(base, [224, 236, 255], 0.46)),
       });
       if (radius >= 14) {
         colliders.push({ x: wx, y: wy, r: radius * 0.78 });
       }
     }
 
-    // Cristaux marins / coraux bioluminescents
+    // Cristaux sélènes (glace lunaire, améthyste pâle, quartz argenté)
     const crystalCount = Math.round(randInt(1, 3) * CRYSTAL_DENSITY);
     for (let i = 0; i < crystalCount; i++) {
       const wx = ox + randRange(32, CHUNK_SIZE - 32);
@@ -561,7 +590,8 @@
       if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS) continue;
       const elev = sampleIslandHeight(wx, wy, env);
       if (elev < 0.12 || pointOnBridge(wx, wy, env, 22)) continue;
-      const rgb = rng() > 0.45 ? [72, 235, 208] : [255, 138, 112];
+      const roll = rng();
+      const rgb = roll < 0.40 ? [168, 214, 255] : (roll < 0.75 ? [198, 176, 255] : [222, 238, 255]);
       const sc = randRange(0.75, 1.3);
       const rot = randRange(0, Math.PI * 2);
       crystals.push({ x: wx, y: wy, rgb, sc, rot });
@@ -570,7 +600,7 @@
       }
     }
 
-    // Palmiers / fougères tropicales sur les îles
+    // Flore lunaire bioluminescente (conserve la propriété fronds pour le rendu 2.5D)
     const floraCount = randInt(5, 11);
     for (let i = 0; i < floraCount; i++) {
       const wx = ox + randRange(22, CHUNK_SIZE - 22);
@@ -578,7 +608,8 @@
       if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS - 25) continue;
       const elev = sampleIslandHeight(wx, wy, env);
       if (elev < 0.16 || pointOnBridge(wx, wy, env, 18)) continue;
-      const rgb = rng() > 0.3 ? [58, 168, 108] : [102, 204, 128];
+      const roll = rng();
+      const rgb = roll < 0.40 ? [130, 178, 224] : (roll < 0.75 ? [166, 152, 232] : [114, 206, 224]);
       flora.push({
         x: wx, y: wy,
         r: randRange(7, 13),
@@ -586,6 +617,7 @@
         rot: randRange(0, Math.PI * 2),
         dark: rgbStr(shadeRGB(rgb, -0.25)),
         light: rgbStr(shadeRGB(rgb, 0.22)),
+        glow: rgbStr(rgb, 0.14),
       });
     }
 
@@ -624,7 +656,7 @@
           x: wx, y: wy,
           elementId: el.id,
           icon: el.icon || "",
-          color: el.color || "#48e5c2",
+          color: el.color || "#9cc6ff",
           collected: false,
         });
       }
@@ -639,8 +671,9 @@
       subSize,
       tiles,
       foamDots,
+      seaStars,
       bridges,
-      craters: [],
+      craters,
       rocks,
       crystals,
       flora,
@@ -649,11 +682,11 @@
     };
   }
 
-  // --- Rendu d'un chunk (mer, écume, ponts, îles, décors) ---
+  // --- Rendu d'un chunk (mer nocturne, écume argentée, cratères, ponts sélènes, îles, décors) ---
   function drawBridge(ctx, br) {
     ctx.save();
-    // Ombre sur l'eau
-    ctx.strokeStyle = "rgba(6, 20, 34, 0.36)";
+    // Ombre sur la mer lunaire
+    ctx.strokeStyle = "rgba(4, 7, 18, 0.52)";
     ctx.lineWidth = br.halfW * 2 + 6;
     ctx.lineCap = "butt";
     ctx.beginPath();
@@ -661,15 +694,15 @@
     ctx.lineTo(br.x2 + 4, br.y2 + 6);
     ctx.stroke();
 
-    // Poutres longitudinales
-    ctx.strokeStyle = "#5c3a21";
+    // Poutres longitudinales en ardoise lunaire
+    ctx.strokeStyle = "#283046";
     ctx.lineWidth = br.halfW * 2;
     ctx.beginPath();
     ctx.moveTo(br.x1, br.y1);
     ctx.lineTo(br.x2, br.y2);
     ctx.stroke();
 
-    // Planches de bois transversales
+    // Dalles / traverses de pierre argentée
     const plankSpacing = 12;
     const count = Math.max(2, Math.floor(br.len / plankSpacing));
     for (let i = 0; i <= count; i++) {
@@ -677,7 +710,7 @@
       const cx = br.x1 + br.ux * br.len * t;
       const cy = br.y1 + br.uy * br.len * t;
       const hw = br.halfW - 2;
-      ctx.strokeStyle = (i % 2 === 0) ? "#9c6b3f" : "#875933";
+      ctx.strokeStyle = (i % 2 === 0) ? "#5d6884" : "#4c5670";
       ctx.lineWidth = 7.5;
       ctx.beginPath();
       ctx.moveTo(cx - br.px * hw, cy - br.py * hw);
@@ -685,9 +718,9 @@
       ctx.stroke();
     }
 
-    // Cordages / rambardes latérales + poteaux
+    // Garde-corps d'argent + bornes à lanternes lunaires
     const railOff = br.halfW - 1;
-    ctx.strokeStyle = "#d9b07e";
+    ctx.strokeStyle = "#9fb2d4";
     ctx.lineWidth = 3;
     for (const side of [-1, 1]) {
       ctx.beginPath();
@@ -698,14 +731,26 @@
 
     const postSpacing = 54;
     const postCount = Math.max(2, Math.round(br.len / postSpacing));
-    ctx.fillStyle = "#4a2c16";
     for (let i = 0; i <= postCount; i++) {
       const t = i / postCount;
       const cx = br.x1 + br.ux * br.len * t;
       const cy = br.y1 + br.uy * br.len * t;
       for (const side of [-1, 1]) {
+        const px = cx + br.px * (railOff + 1) * side;
+        const py = cy + br.py * (railOff + 1) * side;
+        ctx.fillStyle = "rgba(156, 204, 255, 0.30)";
         ctx.beginPath();
-        ctx.arc(cx + br.px * (railOff + 1) * side, cy + br.py * (railOff + 1) * side, 4.2, 0, Math.PI * 2);
+        ctx.arc(px, py, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#232a3d";
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#dceeff";
+        ctx.beginPath();
+        ctx.arc(px, py, 2.1, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -719,7 +764,7 @@
     const subSize = ch.subSize || env.TILE_SIZE;
     const timeSec = Number(env.timeSec) || 0;
 
-    // 1. Tuiles sol / eau
+    // 1. Tuiles sol lunaire / mer nocturne
     for (let ty = 0; ty < subCount; ty++) {
       for (let tx = 0; tx < subCount; tx++) {
         ctx.fillStyle = ch.tiles[ty * subCount + tx];
@@ -727,10 +772,25 @@
       }
     }
 
-    // 2. Écume animée sur les rivages
+    // 1b. Reflets stellaires et reflets d'argent sur la mer
+    if (ch.seaStars && ch.seaStars.length > 0) {
+      for (const st of ch.seaStars) {
+        const alpha = 0.20 + 0.35 * (0.5 + 0.5 * Math.sin(timeSec * 1.9 + st.phase));
+        ctx.fillStyle = `rgba(220, 236, 255, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+        if (st.streak) {
+          ctx.fillStyle = `rgba(182, 214, 255, ${(alpha * 0.48).toFixed(3)})`;
+          ctx.fillRect(st.x - st.r * 3.5, st.y, st.r * 7, 1.3);
+        }
+      }
+    }
+
+    // 2. Écume argentée animée sur les rivages
     if (ch.foamDots && ch.foamDots.length > 0) {
-      const pulse = 0.14 + 0.08 * Math.sin(timeSec * 2.1 + ch.cx * 0.7 + ch.cy * 0.5);
-      ctx.fillStyle = `rgba(218, 250, 255, ${pulse.toFixed(3)})`;
+      const pulse = 0.15 + 0.09 * Math.sin(timeSec * 2.1 + ch.cx * 0.7 + ch.cy * 0.5);
+      ctx.fillStyle = `rgba(196, 224, 255, ${pulse.toFixed(3)})`;
       for (const fd of ch.foamDots) {
         ctx.beginPath();
         ctx.arc(fd.x, fd.y, fd.r, 0, Math.PI * 2);
@@ -738,10 +798,42 @@
       }
     }
 
+    // 2b. Cratères lunaires sur les îles
+    if (ch.craters && ch.craters.length > 0) {
+      for (const cr of ch.craters) {
+        ctx.fillStyle = "rgba(205, 220, 245, 0.09)";
+        ctx.beginPath();
+        ctx.arc(cr.x, cr.y, cr.r * 1.14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(10, 14, 28, 0.40)";
+        ctx.beginPath();
+        ctx.arc(cr.x, cr.y, cr.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(28, 34, 56, 0.30)";
+        ctx.beginPath();
+        ctx.arc(cr.x + cr.r * 0.08, cr.y + cr.r * 0.08, cr.r * 0.78, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(225, 238, 255, 0.36)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(cr.x, cr.y, cr.r, -Math.PI * 0.9, -Math.PI * 0.1);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(6, 10, 22, 0.32)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(cr.x, cr.y, cr.r, Math.PI * 0.1, Math.PI * 0.9);
+        ctx.stroke();
+      }
+    }
+
     // 3. Zone d'atterrissage autour de (0, 0)
     if (ch.ox <= LANDING_CLEAR_RADIUS && ch.ox + CHUNK_SIZE >= -LANDING_CLEAR_RADIUS &&
         ch.oy <= LANDING_CLEAR_RADIUS && ch.oy + CHUNK_SIZE >= -LANDING_CLEAR_RADIUS) {
-      const acc = ch.accent || env.accentRgb || [72, 229, 194];
+      const acc = ch.accent || env.accentRgb || [156, 198, 255];
       ctx.beginPath();
       ctx.arc(0, 0, 165, 0, Math.PI * 2);
       ctx.strokeStyle = rgbStr(acc, 0.25);
@@ -755,19 +847,24 @@
       ctx.stroke();
     }
 
-    // 4. Ponts de bois
+    // 4. Ponts d'argent et d'ardoise lunaire
     if (ch.bridges && ch.bridges.length > 0) {
       for (const br of ch.bridges) {
         drawBridge(ctx, br);
       }
     }
 
-    // 5. Palmiers / fougères tropicales
-    const windSway = Math.sin(timeSec * 2.3 + ch.cx) * 1.4;
+    // 5. Flore lunaire bioluminescente (ondulation lente en faible gravité)
+    const windSway = Math.sin(timeSec * 1.4 + ch.cx) * 1.3;
     for (const f of ch.flora) {
-      ctx.fillStyle = "rgba(8, 24, 18, 0.24)";
+      ctx.fillStyle = "rgba(6, 10, 24, 0.34)";
       ctx.beginPath();
       ctx.arc(f.x + 3, f.y + 4, f.r * 1.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = f.glow || "rgba(150, 195, 255, 0.12)";
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r * 1.3, 0, Math.PI * 2);
       ctx.fill();
 
       const fronds = f.fronds || 6;
@@ -783,15 +880,15 @@
         ctx.lineTo(fx, fy);
         ctx.stroke();
       }
-      ctx.fillStyle = "#5c4328";
+      ctx.fillStyle = "#d8ecff";
       ctx.beginPath();
-      ctx.arc(f.x, f.y, 2.6, 0, Math.PI * 2);
+      ctx.arc(f.x, f.y, 2.4, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 6. Rochers côtiers
+    // 6. Rochers de basalte lunaire
     for (const r of ch.rocks) {
-      ctx.fillStyle = "rgba(5, 12, 18, 0.30)";
+      ctx.fillStyle = "rgba(4, 7, 18, 0.44)";
       ctx.beginPath();
       r.pts.forEach((p, idx) => idx ? ctx.lineTo(r.x + p[0] + 4, r.y + p[1] + 5) : ctx.moveTo(r.x + p[0] + 4, r.y + p[1] + 5));
       ctx.closePath(); ctx.fill();
@@ -807,10 +904,10 @@
       ctx.closePath(); ctx.fill();
     }
 
-    // 7. Cristaux / coraux
+    // 7. Cristaux sélènes bioluminescents
     for (const cr of ch.crystals) {
-      ctx.fillStyle = rgbStr(cr.rgb, 0.16);
-      ctx.beginPath(); ctx.arc(cr.x, cr.y, 19 * cr.sc, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rgbStr(cr.rgb, 0.22);
+      ctx.beginPath(); ctx.arc(cr.x, cr.y, 21 * cr.sc, 0, Math.PI * 2); ctx.fill();
       for (let i = 0; i < 3; i++) {
         const a = cr.rot + i * 2.1;
         const len = (13 - i * 2.2) * cr.sc;
@@ -826,6 +923,10 @@
         ctx.closePath();
         ctx.fill();
       }
+      ctx.fillStyle = "rgba(240, 248, 255, 0.72)";
+      ctx.beginPath();
+      ctx.arc(cr.x, cr.y, 2.2 * cr.sc, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // 8. Ressources récoltables
@@ -834,13 +935,13 @@
     }
   }
 
-  // --- Moteur de Météo Générative (optimisé) ---
+  // --- Moteur de Météo Céleste & Atmosphère Lunaire (optimisé) ---
   const WEATHER_STATES = [
-    { id: "clear",  icon: "☀️",  label: "Soleil tropical",  rain: 0.0,  mist: 0.0,  tint: [255, 232, 170, 0.04], storm: 0.0 },
-    { id: "breeze", icon: "🌬️", label: "Brise marine",     rain: 0.08, mist: 0.14, tint: [170, 235, 255, 0.05], storm: 0.0 },
-    { id: "mist",   icon: "🌫️", label: "Brume côtière",    rain: 0.12, mist: 0.55, tint: [185, 220, 235, 0.12], storm: 0.0 },
-    { id: "rain",   icon: "🌧️", label: "Averse tropicale", rain: 0.72, mist: 0.25, tint: [40, 72, 110, 0.16],   storm: 0.0 },
-    { id: "storm",  icon: "⛈️", label: "Orage océanique",  rain: 1.0,  mist: 0.35, tint: [22, 34, 64, 0.26],    storm: 1.0 },
+    { id: "clear",  icon: "🌕", label: "Pleine lune",      rain: 0.0,  mist: 0.06, tint: [18, 28, 62, 0.09], storm: 0.0 },
+    { id: "breeze", icon: "🌙", label: "Brise sélène",     rain: 0.04, mist: 0.18, tint: [20, 34, 72, 0.12], storm: 0.0 },
+    { id: "mist",   icon: "🌫️", label: "Brume lunaire",    rain: 0.08, mist: 0.60, tint: [32, 48, 86, 0.16], storm: 0.0 },
+    { id: "rain",   icon: "🌠", label: "Pluie d'argent",   rain: 0.65, mist: 0.26, tint: [14, 22, 54, 0.19], storm: 0.0 },
+    { id: "storm",  icon: "🌑", label: "Éclipse orageuse", rain: 0.95, mist: 0.38, tint: [10, 14, 38, 0.25], storm: 1.0 },
   ];
 
   const WEATHER_STATE_BY_ID = Object.create(null);
@@ -850,6 +951,7 @@
 
   const RAIN_DROP_COUNT = 110;
   const MIST_BAND_COUNT = 5;
+  const LUNAR_MOTE_COUNT = 26;
 
   const weatherRuntime = {
     initialized: false,
@@ -857,19 +959,26 @@
     dropY: new Float32Array(RAIN_DROP_COUNT),
     dropLen: new Float32Array(RAIN_DROP_COUNT),
     dropSpd: new Float32Array(RAIN_DROP_COUNT),
+    moteX: new Float32Array(LUNAR_MOTE_COUNT),
+    moteY: new Float32Array(LUNAR_MOTE_COUNT),
+    moteR: new Float32Array(LUNAR_MOTE_COUNT),
+    moteSpd: new Float32Array(LUNAR_MOTE_COUNT),
+    motePhase: new Float32Array(LUNAR_MOTE_COUNT),
     mistBands: [],
     mistSprite: null,
+    vignetteCanvas: null,
+    vignetteKey: "",
     badgeCanvas: null,
     badgeKey: "",
     badgeW: 0,
     badgeH: 0,
     lightningAlpha: 0,
     nextLightningAt: 4,
-    currentLabel: "☀️ Soleil tropical",
+    currentLabel: "🌕 Pleine lune",
     // Profil réutilisé sans allocation et mis en cache pour la frame courante
     profile: {
-      icon: "☀️",
-      label: "Soleil tropical",
+      icon: "🌕",
+      label: "Pleine lune",
       rain: 0,
       mist: 0,
       storm: 0,
@@ -907,6 +1016,13 @@
         weatherRuntime.dropLen[i] = 10 + rng() * 16;
         weatherRuntime.dropSpd[i] = 0.55 + rng() * 0.65;
       }
+      for (let i = 0; i < LUNAR_MOTE_COUNT; i++) {
+        weatherRuntime.moteX[i] = rng();
+        weatherRuntime.moteY[i] = rng();
+        weatherRuntime.moteR[i] = 1.0 + rng() * 1.9;
+        weatherRuntime.moteSpd[i] = 0.008 + rng() * 0.016;
+        weatherRuntime.motePhase[i] = rng() * Math.PI * 2;
+      }
       weatherRuntime.mistBands.length = 0;
       for (let i = 0; i < MIST_BAND_COUNT; i++) {
         weatherRuntime.mistBands.push({
@@ -919,7 +1035,7 @@
       }
       weatherRuntime.initialized = true;
     }
-    // Pré-rendu unique du dégradé radial de brume (évite createRadialGradient à chaque frame)
+    // Pré-rendu unique du dégradé radial de brume sélène (évite createRadialGradient à chaque frame)
     if (!weatherRuntime.mistSprite && typeof document !== "undefined") {
       const size = 128;
       const cv = document.createElement("canvas");
@@ -929,13 +1045,52 @@
       if (g) {
         const c = size * 0.5;
         const grad = g.createRadialGradient(c, c, c * 0.08, c, c, c);
-        grad.addColorStop(0, "rgba(215, 240, 250, 1)");
-        grad.addColorStop(1, "rgba(215, 240, 250, 0)");
+        grad.addColorStop(0, "rgba(190, 214, 248, 1)");
+        grad.addColorStop(1, "rgba(190, 214, 248, 0)");
         g.fillStyle = grad;
         g.fillRect(0, 0, size, size);
       }
       weatherRuntime.mistSprite = cv;
     }
+  }
+
+  function getCachedLunarVignette(viewW, viewH) {
+    if (typeof document === "undefined" || viewW <= 0 || viewH <= 0) return null;
+    const w = Math.max(1, Math.round(viewW));
+    const h = Math.max(1, Math.round(viewH));
+    const key = `${w}x${h}`;
+    if (weatherRuntime.vignetteCanvas && weatherRuntime.vignetteKey === key) {
+      return weatherRuntime.vignetteCanvas;
+    }
+    const cv = weatherRuntime.vignetteCanvas || document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    const g = cv.getContext("2d");
+    if (!g) return null;
+
+    g.clearRect(0, 0, w, h);
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const maxR = Math.hypot(cx, cy);
+    const vig = g.createRadialGradient(cx, cy, maxR * 0.38, cx, cy, maxR);
+    vig.addColorStop(0, "rgba(6, 10, 26, 0)");
+    vig.addColorStop(1, "rgba(6, 10, 26, 0.28)");
+    g.fillStyle = vig;
+    g.fillRect(0, 0, w, h);
+
+    // Lueur directionnelle de clair de lune dans le coin supérieur gauche
+    const moonX = w * 0.14;
+    const moonY = h * 0.14;
+    const moonR = Math.max(w, h) * 0.55;
+    const moonGlow = g.createRadialGradient(moonX, moonY, 0, moonX, moonY, moonR);
+    moonGlow.addColorStop(0, "rgba(182, 214, 255, 0.09)");
+    moonGlow.addColorStop(1, "rgba(182, 214, 255, 0)");
+    g.fillStyle = moonGlow;
+    g.fillRect(0, 0, w, h);
+
+    weatherRuntime.vignetteCanvas = cv;
+    weatherRuntime.vignetteKey = key;
+    return cv;
   }
 
   function getCachedBadge(badgeText) {
@@ -959,8 +1114,8 @@
     cv.height = Math.ceil((bh + pad * 2) * dpr);
 
     g.setTransform(dpr, 0, 0, dpr, pad * dpr, pad * dpr);
-    g.fillStyle = "rgba(10, 20, 34, 0.68)";
-    g.strokeStyle = "rgba(110, 235, 210, 0.45)";
+    g.fillStyle = "rgba(10, 15, 32, 0.76)";
+    g.strokeStyle = "rgba(168, 206, 255, 0.50)";
     g.lineWidth = 1;
     g.beginPath();
     if (typeof g.roundRect === "function") {
@@ -972,7 +1127,7 @@
     g.stroke();
 
     g.font = font;
-    g.fillStyle = "#dff9ff";
+    g.fillStyle = "#e6f0ff";
     g.textAlign = "left";
     g.textBaseline = "middle";
     g.fillText(badgeText, 11, bh * 0.5 + 0.5);
@@ -1060,6 +1215,1102 @@
     return prof;
   }
 
+  // --- Faune lunaire bioluminescente de l'archipel (espèces marines, terrestres et amphibies) ---
+  const CRITTER_SPECIES = [
+    // Marines
+    {
+      id: "poisson_corail",
+      habitat: "marine",
+      behavior: "flee",
+      fleeSpeed: 122,
+      wanderSpeed: 28,
+      sizeRange: [9.5, 13.5],
+      palettes: [
+        { body: "#60a5fa", belly: "#dbeafe", fin: "#93c5fd", stripe: "#f0f9ff" },
+        { body: "#818cf8", belly: "#e0e7ff", fin: "#a5b4fc", stripe: "#f8fafc" },
+        { body: "#67e8f9", belly: "#cffafe", fin: "#c4b5fd", stripe: "#ffffff" },
+      ],
+    },
+    {
+      id: "raie_mini",
+      habitat: "marine",
+      behavior: "flee",
+      fleeSpeed: 108,
+      wanderSpeed: 26,
+      sizeRange: [13, 17],
+      palettes: [
+        { body: "#1e293b", belly: "#64748b", fin: "#93c5fd", spot: "#e0f2fe" },
+        { body: "#312e81", belly: "#6366f1", fin: "#a5b4fc", spot: "#eef2ff" },
+        { body: "#1e3a5f", belly: "#60a5fa", fin: "#bae6fd", spot: "#f0f9ff" },
+      ],
+    },
+    {
+      id: "meduse_lagon",
+      habitat: "marine",
+      behavior: "hide",
+      fleeSpeed: 0,
+      wanderSpeed: 16,
+      sizeRange: [10, 14],
+      palettes: [
+        { body: "#7dd3fc", glow: "#e0f2fe", tentacle: "#bae6fd" },
+        { body: "#a78bfa", glow: "#ede9fe", tentacle: "#ddd6fe" },
+        { body: "#93c5fd", glow: "#eff6ff", tentacle: "#bfdbfe" },
+      ],
+    },
+    // Terrestres
+    {
+      id: "gecko_palme",
+      habitat: "terrestrial",
+      behavior: "flee",
+      fleeSpeed: 118,
+      wanderSpeed: 24,
+      sizeRange: [10, 13.5],
+      palettes: [
+        { body: "#94a3b8", belly: "#e2e8f0", spot: "#475569" },
+        { body: "#67e8f9", belly: "#cffafe", spot: "#0e7490" },
+        { body: "#a78bfa", belly: "#ede9fe", spot: "#5b21b6" },
+        { body: "#7dd3fc", belly: "#e0f2fe", spot: "#1e40af" },
+      ],
+    },
+    {
+      id: "oiseau_iles",
+      habitat: "terrestrial",
+      behavior: "flee",
+      fleeSpeed: 125,
+      wanderSpeed: 22,
+      sizeRange: [9.5, 12.5],
+      palettes: [
+        { body: "#cbd5e1", wing: "#64748b", crest: "#e0f2fe", beak: "#93c5fd" },
+        { body: "#93c5fd", wing: "#475569", crest: "#f8fafc", beak: "#bae6fd" },
+        { body: "#c4b5fd", wing: "#6d28d9", crest: "#ede9fe", beak: "#a5f3fc" },
+      ],
+    },
+    {
+      id: "bernard_hermite",
+      habitat: "terrestrial",
+      behavior: "hide",
+      fleeSpeed: 0,
+      wanderSpeed: 18,
+      sizeRange: [10, 13.5],
+      palettes: [
+        { shell: "#94a3b8", spiral: "#475569", body: "#7dd3fc", claw: "#bae6fd" },
+        { shell: "#cbd5e1", spiral: "#64748b", body: "#a78bfa", claw: "#ddd6fe" },
+        { shell: "#7c3aed", spiral: "#4c1d95", body: "#93c5fd", claw: "#dbeafe" },
+      ],
+    },
+    {
+      id: "galet_timide",
+      habitat: "terrestrial",
+      behavior: "hide",
+      fleeSpeed: 0,
+      wanderSpeed: 16,
+      sizeRange: [9.5, 13],
+      palettes: [
+        { shell: "#64748b", moss: "#7dd3fc", body: "#e2e8f0", spot: "#334155" },
+        { shell: "#7c8599", moss: "#a5b4fc", body: "#f1f5f9", spot: "#475569" },
+        { shell: "#525b70", moss: "#67e8f9", body: "#dbeafe", spot: "#1e293b" },
+      ],
+    },
+    // Amphibies
+    {
+      id: "grenouille_lagon",
+      habitat: "amphibious",
+      behavior: "flee",
+      fleeSpeed: 112,
+      wanderSpeed: 22,
+      sizeRange: [9.5, 12.5],
+      palettes: [
+        { body: "#38bdf8", belly: "#e0f2fe", spot: "#1e3a8a", eye: "#e2e8f0" },
+        { body: "#818cf8", belly: "#e0e7ff", spot: "#312e81", eye: "#bae6fd" },
+        { body: "#94a3b8", belly: "#f1f5f9", spot: "#334155", eye: "#a5f3fc" },
+      ],
+    },
+    {
+      id: "axolotl_recif",
+      habitat: "amphibious",
+      behavior: "flee",
+      fleeSpeed: 105,
+      wanderSpeed: 24,
+      sizeRange: [10.5, 14],
+      palettes: [
+        { body: "#dbeafe", gill: "#60a5fa", belly: "#f8fafc" },
+        { body: "#ddd6fe", gill: "#a78bfa", belly: "#f5f3ff" },
+        { body: "#cffafe", gill: "#22d3ee", belly: "#ecfeff" },
+      ],
+    },
+    {
+      id: "crabe_sable",
+      habitat: "amphibious",
+      behavior: "hide",
+      fleeSpeed: 0,
+      wanderSpeed: 22,
+      sizeRange: [9.5, 13],
+      palettes: [
+        { body: "#93c5fd", shell: "#60a5fa", claw: "#dbeafe" },
+        { body: "#c4b5fd", shell: "#8b5cf6", claw: "#ede9fe" },
+      ],
+    },
+    {
+      id: "tortue_mini",
+      habitat: "amphibious",
+      behavior: "hide",
+      fleeSpeed: 0,
+      wanderSpeed: 20,
+      sizeRange: [11, 14.5],
+      palettes: [
+        { shell: "#334155", rim: "#93c5fd", skin: "#64748b" },
+        { shell: "#312e81", rim: "#a5b4fc", skin: "#4f46e5" },
+      ],
+    },
+  ];
+
+  const CRITTER_BY_ID = Object.create(null);
+  const CRITTER_BY_HABITAT = { marine: [], terrestrial: [], amphibious: [] };
+  for (let i = 0; i < CRITTER_SPECIES.length; i++) {
+    const sp = CRITTER_SPECIES[i];
+    CRITTER_BY_ID[sp.id] = sp;
+    CRITTER_BY_HABITAT[sp.habitat].push(sp);
+  }
+
+  const critterRuntime = {
+    chunks: new Map(),
+    seedKey: "",
+    particles: [],
+    nextId: 1,
+  };
+
+  function angleDiff(a, b) {
+    let d = b - a;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return d;
+  }
+
+  function lerpAngle(a, b, t) {
+    return a + angleDiff(a, b) * clamp(t, 0, 1);
+  }
+
+  function isCritterTerrainValid(habitat, wx, wy, env) {
+    if (habitat !== "marine" && Math.hypot(wx, wy) < 95) return false;
+    const h = sampleIslandHeight(wx, wy, env);
+    if (habitat === "marine") {
+      return h < -0.03;
+    }
+    if (habitat === "terrestrial") {
+      return h >= 0.05;
+    }
+    // Amphibie : eau et terre ferme libres (hors noyau du vaisseau)
+    return true;
+  }
+
+  function spawnCritterParticle(kind, x, y, maxR) {
+    if (critterRuntime.particles.length >= 56) {
+      critterRuntime.particles.shift();
+    }
+    critterRuntime.particles.push({
+      kind, // "ripple" | "puff"
+      x,
+      y,
+      age: 0,
+      maxAge: kind === "ripple" ? 0.65 : 0.45,
+      maxR: maxR || (kind === "ripple" ? 18 : 8),
+      vx: kind === "puff" ? (Math.random() - 0.5) * 16 : 0,
+      vy: kind === "puff" ? (Math.random() - 0.5) * 16 - 4 : 0,
+    });
+  }
+
+  function generateCritterChunk(cx, cy, env) {
+    const CHUNK_SIZE = env.CHUNK_SIZE || 512;
+    const worldSeed = (env && env.worldSeed) || 482913;
+    const ox = cx * CHUNK_SIZE;
+    const oy = cy * CHUNK_SIZE;
+    const seed = ((worldSeed * 2654435761) ^ (cx * 374761393) ^ (cy * 668265263) ^ 0x9e3779b9) >>> 0;
+    const rng = mulberry32(seed);
+    const targetCount = 5 + Math.floor(rng() * 3); // 5..7
+    const list = [];
+
+    for (let attempt = 0; attempt < 16 && list.length < targetCount; attempt++) {
+      const wx = ox + 36 + rng() * (CHUNK_SIZE - 72);
+      const wy = oy + 36 + rng() * (CHUNK_SIZE - 72);
+      if (Math.hypot(wx, wy) < 115) continue;
+      if (pointOnBridge(wx, wy, env, 16)) continue;
+
+      let tooClose = false;
+      for (let j = 0; j < list.length; j++) {
+        if (Math.hypot(wx - list[j].x, wy - list[j].y) < 44) {
+          tooClose = true;
+          break;
+        }
+      }
+      if (tooClose) continue;
+
+      const h = sampleIslandHeight(wx, wy, env);
+      let pool = null;
+      if (h < -0.07) {
+        if (h >= -0.18 && rng() < 0.35) {
+          pool = CRITTER_BY_HABITAT.amphibious;
+        } else {
+          pool = CRITTER_BY_HABITAT.marine;
+        }
+      } else if (h <= 0.24) {
+        pool = CRITTER_BY_HABITAT.amphibious;
+      } else {
+        pool = CRITTER_BY_HABITAT.terrestrial;
+      }
+      if (!pool || pool.length === 0) continue;
+
+      const sp = pool[Math.floor(rng() * pool.length)];
+      const pal = sp.palettes[Math.floor(rng() * sp.palettes.length)];
+      const size = sp.sizeRange[0] + rng() * (sp.sizeRange[1] - sp.sizeRange[0]);
+      const initAngle = rng() * Math.PI * 2;
+      const fleeDist = sp.behavior === "hide" ? (105 + rng() * 25) : (110 + rng() * 25);
+      const unhideDist = 175 + rng() * 30;
+
+      list.push({
+        id: critterRuntime.nextId++,
+        species: sp.id,
+        habitat: sp.habitat,
+        behavior: sp.behavior,
+        x: wx,
+        y: wy,
+        homeX: wx,
+        homeY: wy,
+        vx: 0,
+        vy: 0,
+        angle: initAngle,
+        gazeAngle: initAngle,
+        size,
+        palette: pal,
+        phase: rng() * Math.PI * 2,
+        state: "idle",
+        stateTimer: 1.0 + rng() * 2.5,
+        wanderAngle: initAngle,
+        hideAmount: 0,
+        hopPhase: 0,
+        inWater: h < 0.02,
+        alertLevel: 0,
+        fleeDist,
+        unhideDist,
+        fxCooldown: 0,
+      });
+    }
+    return list;
+  }
+
+  function ensureCritterChunks(env) {
+    const CHUNK_SIZE = (env && env.CHUNK_SIZE) || 512;
+    const worldSeed = (env && env.worldSeed) || 482913;
+    const scale = Number(env && env.biomeScale) || 1.0;
+    const seedKey = `${worldSeed}|${scale.toFixed(3)}`;
+    if (critterRuntime.seedKey !== seedKey) {
+      critterRuntime.chunks.clear();
+      critterRuntime.particles.length = 0;
+      critterRuntime.seedKey = seedKey;
+    }
+
+    const focus = (env && env.cam) || (env && env.alien) || { x: 0, y: 0 };
+    const ccx = Math.floor((Number(focus.x) || 0) / CHUNK_SIZE);
+    const ccy = Math.floor((Number(focus.y) || 0) / CHUNK_SIZE);
+
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const cx = ccx + dx;
+        const cy = ccy + dy;
+        const key = `${cx},${cy}`;
+        if (!critterRuntime.chunks.has(key)) {
+          critterRuntime.chunks.set(key, generateCritterChunk(cx, cy, env));
+        }
+      }
+    }
+
+    for (const key of critterRuntime.chunks.keys()) {
+      const parts = key.split(",");
+      const cx = Number(parts[0]);
+      const cy = Number(parts[1]);
+      if (Math.abs(cx - ccx) > 4 || Math.abs(cy - ccy) > 4) {
+        critterRuntime.chunks.delete(key);
+      }
+    }
+  }
+
+  const FLEE_CANDIDATE_OFFSETS = [0, 0.5, -0.5, 1.05, -1.05, 1.6, -1.6];
+
+  function pickValidMoveAngle(c, desiredAngle, lookDist, env) {
+    for (let i = 0; i < FLEE_CANDIDATE_OFFSETS.length; i++) {
+      const cand = desiredAngle + FLEE_CANDIDATE_OFFSETS[i];
+      const nx = c.x + Math.cos(cand) * lookDist;
+      const ny = c.y + Math.sin(cand) * lookDist;
+      if (isCritterTerrainValid(c.habitat, nx, ny, env)) {
+        return cand;
+      }
+    }
+    return null;
+  }
+
+  function updateCritters(dtRaw, timeSec, env) {
+    const dt = clamp(Number(dtRaw) || 0.016, 0.001, 0.05);
+    ensureCritterChunks(env);
+
+    const alien = env && env.alien ? env.alien : null;
+    const hasAlien = Boolean(alien && Number.isFinite(alien.x) && Number.isFinite(alien.y));
+    const ax = hasAlien ? alien.x : 0;
+    const ay = hasAlien ? alien.y : 0;
+
+    for (const list of critterRuntime.chunks.values()) {
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        const sp = CRITTER_BY_ID[c.species];
+        if (!sp) continue;
+
+        c.inWater = sampleIslandHeight(c.x, c.y, env) < 0.02;
+        if (c.fxCooldown > 0) c.fxCooldown = Math.max(0, c.fxCooldown - dt);
+
+        let dist = Infinity;
+        let toAlienAng = c.gazeAngle;
+        if (hasAlien) {
+          const dx = ax - c.x;
+          const dy = ay - c.y;
+          dist = Math.hypot(dx, dy);
+          toAlienAng = Math.atan2(dy, dx);
+        }
+
+        // Regard vers l'alien
+        if (hasAlien && dist < 360) {
+          c.gazeAngle = lerpAngle(c.gazeAngle, toAlienAng, dt * 8.5);
+          const targetAlert = smoothstep(250, 120, dist);
+          c.alertLevel = lerp(c.alertLevel, targetAlert, dt * 6);
+          if (c.state === "idle") {
+            c.angle = lerpAngle(c.angle, toAlienAng, dt * 2.2);
+          }
+        } else {
+          c.gazeAngle = lerpAngle(c.gazeAngle, c.angle, dt * 4);
+          c.alertLevel = lerp(c.alertLevel, 0, dt * 3);
+        }
+
+        // Logique de proximité : fuite ou camouflage sur place
+        if (c.behavior === "hide") {
+          if (dist < c.fleeDist) {
+            if (c.state !== "hide") {
+              c.state = "hide";
+              c.vx = 0;
+              c.vy = 0;
+              if (c.fxCooldown <= 0) {
+                spawnCritterParticle(c.inWater ? "ripple" : "puff", c.x, c.y, c.inWater ? 19 : 9);
+                c.fxCooldown = 0.45;
+              }
+            }
+            c.hideAmount = Math.min(1, c.hideAmount + dt * 5.5);
+          } else if (c.state === "hide") {
+            c.hideAmount = Math.min(1, c.hideAmount + dt * 5.5);
+            if (dist > c.unhideDist) {
+              c.state = "peek";
+              c.stateTimer = 0.65 + (c.phase % 0.45);
+            }
+          } else if (c.state === "peek") {
+            if (dist < c.fleeDist + 20) {
+              c.state = "hide";
+            } else {
+              c.hideAmount = lerp(c.hideAmount, 0.38, dt * 4.5);
+              c.stateTimer -= dt;
+              if (c.stateTimer <= 0) {
+                c.state = "idle";
+                c.stateTimer = 1.8 + (c.phase % 1.5);
+              }
+            }
+          } else {
+            c.hideAmount = Math.max(0, c.hideAmount - dt * 3.8);
+          }
+        } else {
+          // behavior === "flee"
+          if (dist < c.fleeDist) {
+            if (c.state !== "flee") {
+              c.state = "flee";
+              c.stateTimer = 1.6 + (c.phase % 1.2);
+              if (c.fxCooldown <= 0) {
+                spawnCritterParticle(c.inWater ? "ripple" : "puff", c.x, c.y, c.inWater ? 16 : 8);
+                c.fxCooldown = 0.28;
+              }
+            } else {
+              c.stateTimer = Math.max(c.stateTimer, 0.8);
+            }
+          }
+        }
+
+        // Exécution de l'état courant
+        if (c.state === "flee") {
+          c.stateTimer -= dt;
+          const awayAng = hasAlien ? Math.atan2(c.y - ay, c.x - ax) : c.angle;
+          const desired = awayAng + Math.sin(timeSec * 5 + c.phase) * 0.22;
+          const moveAng = pickValidMoveAngle(c, desired, 20, env);
+          const isHopper = (c.species === "grenouille_lagon" || c.species === "oiseau_iles") && !c.inWater;
+          if (moveAng !== null) {
+            c.angle = lerpAngle(c.angle, moveAng, dt * 11);
+            let spd = sp.fleeSpeed;
+            if (isHopper) {
+              c.hopPhase += dt * 11;
+              const hopFactor = 0.45 + 0.85 * Math.abs(Math.sin(c.hopPhase));
+              spd *= hopFactor;
+            } else {
+              c.hopPhase = 0;
+            }
+            const nx = c.x + Math.cos(c.angle) * spd * dt;
+            const ny = c.y + Math.sin(c.angle) * spd * dt;
+            if (isCritterTerrainValid(c.habitat, nx, ny, env)) {
+              c.vx = (nx - c.x) / dt;
+              c.vy = (ny - c.y) / dt;
+              c.x = nx;
+              c.y = ny;
+            } else {
+              c.vx = 0;
+              c.vy = 0;
+            }
+            if (c.fxCooldown <= 0) {
+              spawnCritterParticle(c.inWater ? "ripple" : "puff", c.x, c.y, c.inWater ? 14 : 6.5);
+              c.fxCooldown = c.inWater ? 0.26 : 0.22;
+            }
+          } else {
+            c.vx = 0;
+            c.vy = 0;
+          }
+          if (dist > c.unhideDist + 55 || c.stateTimer <= 0) {
+            c.state = "idle";
+            c.stateTimer = 1.8 + (c.phase % 1.4);
+            c.vx = 0;
+            c.vy = 0;
+            c.hopPhase = 0;
+          }
+        } else if (c.state === "hide" || c.state === "peek") {
+          c.vx = 0;
+          c.vy = 0;
+          c.hopPhase = 0;
+        } else if (c.state === "wander") {
+          c.stateTimer -= dt;
+          const distHome = Math.hypot(c.x - c.homeX, c.y - c.homeY);
+          let desired = c.wanderAngle + Math.sin(timeSec * 1.8 + c.phase) * 0.35;
+          if (distHome > 220) {
+            desired = Math.atan2(c.homeY - c.y, c.homeX - c.x);
+          }
+          const moveAng = pickValidMoveAngle(c, desired, 16, env);
+          if (moveAng !== null) {
+            c.angle = lerpAngle(c.angle, moveAng, dt * 5.5);
+            const spd = sp.wanderSpeed;
+            const nx = c.x + Math.cos(c.angle) * spd * dt;
+            const ny = c.y + Math.sin(c.angle) * spd * dt;
+            if (isCritterTerrainValid(c.habitat, nx, ny, env)) {
+              c.vx = (nx - c.x) / dt;
+              c.vy = (ny - c.y) / dt;
+              c.x = nx;
+              c.y = ny;
+              if (c.species === "grenouille_lagon" && !c.inWater) {
+                c.hopPhase += dt * 7;
+              } else {
+                c.hopPhase = 0;
+              }
+            } else {
+              c.wanderAngle += 1.4;
+            }
+          } else {
+            c.wanderAngle += 1.7;
+            c.vx = 0;
+            c.vy = 0;
+          }
+          if (c.stateTimer <= 0) {
+            c.state = "idle";
+            c.stateTimer = 1.8 + ((Math.sin(timeSec * 3.1 + c.phase) * 0.5 + 0.5) * 2.7);
+            c.vx = 0;
+            c.vy = 0;
+            c.hopPhase = 0;
+          }
+        } else {
+          // idle
+          c.vx = 0;
+          c.vy = 0;
+          c.hopPhase = 0;
+          c.stateTimer -= dt;
+          if (c.stateTimer <= 0) {
+            c.state = "wander";
+            c.stateTimer = 1.2 + ((Math.cos(timeSec * 2.3 + c.phase) * 0.5 + 0.5) * 1.4);
+            c.wanderAngle = c.angle + (Math.sin(timeSec * 4.7 + c.phase) * 1.4);
+          }
+        }
+      }
+    }
+
+    // Mise à jour des particules légères (ondes d'eau / poussière)
+    for (let i = critterRuntime.particles.length - 1; i >= 0; i--) {
+      const p = critterRuntime.particles[i];
+      p.age += dt;
+      if (p.age >= p.maxAge) {
+        critterRuntime.particles.splice(i, 1);
+        continue;
+      }
+      if (p.kind === "puff") {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+      }
+    }
+  }
+
+  function drawTrackingEyes(ctx, offsets, eyeR, pupilR, localLookAngle, widen) {
+    const lx = Math.cos(localLookAngle);
+    const ly = Math.sin(localLookAngle);
+    const r = eyeR * (1 + widen * 0.18);
+    const shift = Math.max(0.4, r - pupilR * 0.95);
+    for (let i = 0; i < offsets.length; i++) {
+      const ex = offsets[i][0];
+      const ey = offsets[i][1];
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(ex, ey, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(ex + lx * shift, ey + ly * shift, pupilR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(ex + lx * shift - pupilR * 0.35, ey + ly * shift - pupilR * 0.35, Math.max(0.55, pupilR * 0.36), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawCritter(ctx, c, timeSec) {
+    const s = c.size;
+    const pal = c.palette;
+    const hide = c.hideAmount;
+    const emerge = 1 - hide;
+    const speed = Math.hypot(c.vx, c.vy);
+    const swimWiggle = Math.sin(timeSec * (speed > 45 ? 16 : 6.5) + c.phase);
+    const lookLocal = angleDiff(c.angle, c.gazeAngle);
+    const widen = c.alertLevel;
+    const hopOffset = c.hopPhase > 0 ? Math.abs(Math.sin(c.hopPhase)) * 5.5 : 0;
+
+    ctx.save();
+    ctx.translate(c.x, c.y);
+
+    // Ombre ou anneau d'eau
+    if (c.inWater) {
+      ctx.fillStyle = "rgba(4, 8, 22, 0.36)";
+      ctx.beginPath();
+      ctx.ellipse(2, 4, s * 0.85, s * 0.55, c.angle, 0, Math.PI * 2);
+      ctx.fill();
+      if (speed > 20 || c.species === "meduse_lagon") {
+        const ringR = s * (1.05 + 0.16 * Math.sin(timeSec * 5 + c.phase));
+        ctx.strokeStyle = "rgba(186, 220, 255, 0.30)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else {
+      const shScale = Math.max(0.55, 1 - hopOffset * 0.06);
+      ctx.fillStyle = "rgba(6, 10, 24, 0.32)";
+      ctx.beginPath();
+      ctx.ellipse(2, 3.5, s * 0.78 * shScale, s * 0.52 * shScale, c.angle, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.translate(0, -hopOffset);
+    ctx.rotate(c.angle);
+
+    if (c.species === "poisson_corail") {
+      // Nageoire caudale oscillante
+      ctx.fillStyle = pal.fin;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.65, 0);
+      ctx.lineTo(-s * 1.25, -s * 0.42 + swimWiggle * 2.4);
+      ctx.lineTo(-s * 1.1, swimWiggle * 1.6);
+      ctx.lineTo(-s * 1.25, s * 0.42 + swimWiggle * 2.4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Nageoires pectorales
+      ctx.beginPath();
+      ctx.ellipse(0, -s * 0.48, s * 0.28, s * 0.16, -0.45 + swimWiggle * 0.18, 0, Math.PI * 2);
+      ctx.ellipse(0, s * 0.48, s * 0.28, s * 0.16, 0.45 - swimWiggle * 0.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Corps fuselé
+      ctx.fillStyle = pal.body;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 0.8, s * 0.44, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bande tropicale
+      ctx.fillStyle = pal.stripe;
+      ctx.fillRect(-s * 0.18, -s * 0.36, s * 0.22, s * 0.72);
+
+      // Nageoire dorsale
+      ctx.fillStyle = pal.fin;
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.1, 0, s * 0.34, s * 0.11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawTrackingEyes(ctx, [[s * 0.42, -s * 0.18], [s * 0.42, s * 0.18]], s * 0.16, s * 0.08, lookLocal, widen);
+    } else if (c.species === "raie_mini") {
+      const wing = Math.sin(timeSec * (speed > 45 ? 11 : 4.5) + c.phase) * 0.18;
+      // Queue fine
+      ctx.strokeStyle = pal.belly;
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.55, 0);
+      ctx.quadraticCurveTo(-s * 1.0, swimWiggle * 3, -s * 1.45, swimWiggle * 4.5);
+      ctx.stroke();
+
+      // Ailes losange ondulantes
+      ctx.fillStyle = pal.body;
+      ctx.beginPath();
+      ctx.moveTo(s * 0.72, 0);
+      ctx.quadraticCurveTo(s * 0.1, -s * (1.05 + wing), -s * 0.55, -s * 0.28);
+      ctx.lineTo(-s * 0.72, 0);
+      ctx.lineTo(-s * 0.55, s * 0.28);
+      ctx.quadraticCurveTo(s * 0.1, s * (1.05 + wing), s * 0.72, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Taches lumineuses
+      ctx.fillStyle = pal.spot;
+      ctx.beginPath();
+      ctx.arc(-s * 0.05, -s * 0.34, s * 0.09, 0, Math.PI * 2);
+      ctx.arc(-s * 0.05, s * 0.34, s * 0.09, 0, Math.PI * 2);
+      ctx.arc(-s * 0.28, -s * 0.22, s * 0.06, 0, Math.PI * 2);
+      ctx.arc(-s * 0.28, s * 0.22, s * 0.06, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawTrackingEyes(ctx, [[s * 0.34, -s * 0.16], [s * 0.34, s * 0.16]], s * 0.13, s * 0.065, lookLocal, widen);
+    } else if (c.species === "meduse_lagon") {
+      // Quand elle se cache, elle plonge : opacité réduite, taille contractée, anneau de surface
+      const sc = lerp(1.0, 0.55, hide);
+      const alpha = lerp(0.92, 0.24, hide);
+      if (hide > 0.12) {
+        ctx.strokeStyle = `rgba(186, 242, 255, ${(0.35 * hide).toFixed(2)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, s * (0.9 + 0.35 * Math.sin(timeSec * 4 + c.phase)), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = alpha;
+      ctx.scale(sc, sc);
+      const pulse = 1 + 0.08 * Math.sin(timeSec * 4.5 + c.phase);
+
+      // Tentacules rétractables
+      const tLen = s * (0.35 + 0.85 * emerge);
+      ctx.strokeStyle = pal.tentacle;
+      ctx.lineWidth = 1.7;
+      ctx.lineCap = "round";
+      for (let t = -1; t <= 1; t++) {
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.2, t * s * 0.24);
+        ctx.quadraticCurveTo(
+          -s * 0.2 - tLen * 0.5,
+          t * s * 0.28 + Math.sin(timeSec * 5 + t + c.phase) * 3,
+          -s * 0.2 - tLen,
+          t * s * 0.22
+        );
+        ctx.stroke();
+      }
+
+      // Cloche translucide
+      ctx.fillStyle = pal.body;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.65 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pal.glow;
+      ctx.beginPath();
+      ctx.arc(s * 0.12, -s * 0.12, s * 0.34 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (emerge > 0.28) {
+        drawTrackingEyes(ctx, [[s * 0.24, -s * 0.16], [s * 0.24, s * 0.16]], s * 0.14, s * 0.07, lookLocal, widen);
+      }
+    } else if (c.species === "gecko_palme") {
+      // Queue ondulante en S
+      ctx.strokeStyle = pal.body;
+      ctx.lineWidth = s * 0.24;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.45, 0);
+      ctx.quadraticCurveTo(-s * 0.95, swimWiggle * 4.2, -s * 1.45, -swimWiggle * 2.5);
+      ctx.stroke();
+
+      // 4 petites pattes
+      ctx.strokeStyle = pal.spot;
+      ctx.lineWidth = 2;
+      const step = speed > 10 ? swimWiggle * 0.38 : 0;
+      const legs = [
+        [s * 0.25, -s * 0.25, s * 0.45 + step * 5, -s * 0.62],
+        [s * 0.25, s * 0.25, s * 0.45 - step * 5, s * 0.62],
+        [-s * 0.25, -s * 0.25, -s * 0.4 - step * 5, -s * 0.6],
+        [-s * 0.25, s * 0.25, -s * 0.4 + step * 5, s * 0.6],
+      ];
+      for (let l = 0; l < legs.length; l++) {
+        ctx.beginPath();
+        ctx.moveTo(legs[l][0], legs[l][1]);
+        ctx.lineTo(legs[l][2], legs[l][3]);
+        ctx.stroke();
+      }
+
+      // Corps + tête
+      ctx.fillStyle = pal.body;
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.05, 0, s * 0.56, s * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(s * 0.52, 0, s * 0.34, s * 0.26, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Taches dorsales
+      ctx.fillStyle = pal.spot;
+      ctx.beginPath();
+      ctx.arc(-s * 0.15, 0, s * 0.1, 0, Math.PI * 2);
+      ctx.arc(s * 0.12, 0, s * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawTrackingEyes(ctx, [[s * 0.56, -s * 0.19], [s * 0.56, s * 0.19]], s * 0.15, s * 0.075, lookLocal, widen);
+    } else if (c.species === "oiseau_iles") {
+      const flap = speed > 28 ? Math.sin(timeSec * 22 + c.phase) * 0.55 : Math.sin(timeSec * 4 + c.phase) * 0.12;
+      // Queue
+      ctx.fillStyle = pal.wing;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.45, 0);
+      ctx.lineTo(-s * 0.98, -s * 0.22);
+      ctx.lineTo(-s * 0.98, s * 0.22);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ailes
+      ctx.fillStyle = pal.wing;
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.05, -s * (0.42 + Math.max(0, flap) * 0.32), s * 0.42, s * 0.22, -0.35 - flap, 0, Math.PI * 2);
+      ctx.ellipse(-s * 0.05, s * (0.42 + Math.max(0, flap) * 0.32), s * 0.42, s * 0.22, 0.35 + flap, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Corps dodu
+      ctx.fillStyle = pal.body;
+      ctx.beginPath();
+      ctx.ellipse(s * 0.06, 0, s * 0.58, s * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bec
+      ctx.fillStyle = pal.beak;
+      ctx.beginPath();
+      ctx.moveTo(s * 0.6, -s * 0.12);
+      ctx.lineTo(s * 0.95, 0);
+      ctx.lineTo(s * 0.6, s * 0.12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Huppe
+      ctx.fillStyle = pal.crest;
+      ctx.beginPath();
+      ctx.ellipse(s * 0.1, 0, s * 0.22, s * 0.11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawTrackingEyes(ctx, [[s * 0.38, -s * 0.21], [s * 0.38, s * 0.21]], s * 0.145, s * 0.072, lookLocal, widen);
+    } else if (c.species === "bernard_hermite") {
+      // Pattes et pinces qui rentrent dans la coquille quand emerge -> 0
+      if (emerge > 0.08) {
+        const reach = emerge;
+        ctx.strokeStyle = pal.body;
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        for (let side of [-1, 1]) {
+          for (let k = 0; k < 2; k++) {
+            const angOff = (k === 0 ? 0.55 : 0.95) * side;
+            ctx.beginPath();
+            ctx.moveTo(s * 0.15, side * s * 0.2);
+            ctx.lineTo(s * (0.2 + Math.cos(angOff) * 0.55 * reach), Math.sin(angOff) * s * 0.62 * reach);
+            ctx.stroke();
+          }
+          // Pince
+          ctx.fillStyle = pal.claw;
+          ctx.beginPath();
+          ctx.arc(s * (0.25 + 0.45 * reach), side * s * (0.28 * reach), s * 0.16 * reach, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Coquille spiralée conique
+      ctx.fillStyle = pal.shell;
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.12, 0, s * 0.66, s * 0.54, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = pal.spiral;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(-s * 0.2, 0, s * 0.32, 0.3, Math.PI * 1.7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-s * 0.24, 0, s * 0.14, 0, Math.PI * 1.5);
+      ctx.stroke();
+
+      // Yeux qui sortent pendant idle/wander/peek
+      if (emerge > 0.2) {
+        const eyX = s * (0.12 + 0.36 * emerge);
+        drawTrackingEyes(ctx, [[eyX, -s * 0.17], [eyX, s * 0.17]], s * 0.14, s * 0.07, lookLocal, widen);
+      }
+    } else if (c.species === "galet_timide") {
+      // En mode caché, ressemble à un petit galet moussue inerte
+      ctx.fillStyle = pal.shell;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * lerp(0.68, 0.6, hide), s * lerp(0.56, 0.52, hide), 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mousse et petites taches minérales
+      ctx.fillStyle = pal.moss;
+      ctx.beginPath();
+      ctx.arc(-s * 0.2, -s * 0.18, s * 0.22, 0, Math.PI * 2);
+      ctx.arc(s * 0.05, s * 0.22, s * 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pal.spot;
+      ctx.beginPath();
+      ctx.arc(-s * 0.28, s * 0.18, s * 0.08, 0, Math.PI * 2);
+      ctx.arc(s * 0.16, -s * 0.22, s * 0.07, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (emerge > 0.22) {
+        // Petites antennes
+        ctx.strokeStyle = pal.body;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(s * 0.45, -s * 0.14);
+        ctx.lineTo(s * (0.45 + 0.35 * emerge), -s * 0.28 * emerge);
+        ctx.moveTo(s * 0.45, s * 0.14);
+        ctx.lineTo(s * (0.45 + 0.35 * emerge), s * 0.28 * emerge);
+        ctx.stroke();
+
+        const ex = s * (0.2 + 0.28 * emerge);
+        drawTrackingEyes(ctx, [[ex, -s * 0.17], [ex, s * 0.17]], s * 0.145, s * 0.072, lookLocal, widen);
+      }
+    } else if (c.species === "grenouille_lagon") {
+      const stretch = hopOffset > 0.5 ? 1.18 : 1.0;
+      ctx.scale(stretch, 1 / Math.sqrt(stretch));
+
+      // Pattes arrière repliées / étendues
+      ctx.strokeStyle = pal.spot;
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      const kick = hopOffset > 0.5 ? 0.45 : 0;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.22, side * s * 0.3);
+        ctx.lineTo(-s * (0.48 + kick * 0.4), side * s * 0.58);
+        ctx.lineTo(-s * (0.65 + kick * 0.55), side * s * 0.35);
+        ctx.stroke();
+      }
+
+      // Corps rebondi
+      ctx.fillStyle = pal.body;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 0.58, s * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pal.spot;
+      ctx.beginPath();
+      ctx.arc(-s * 0.16, -s * 0.14, s * 0.1, 0, Math.PI * 2);
+      ctx.arc(-s * 0.18, s * 0.15, s * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Grands yeux dorés proéminents
+      ctx.fillStyle = pal.eye;
+      ctx.beginPath();
+      ctx.arc(s * 0.36, -s * 0.27, s * 0.2, 0, Math.PI * 2);
+      ctx.arc(s * 0.36, s * 0.27, s * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      drawTrackingEyes(ctx, [[s * 0.37, -s * 0.27], [s * 0.37, s * 0.27]], s * 0.15, s * 0.08, lookLocal, widen);
+    } else if (c.species === "axolotl_recif") {
+      // Queue nageuse
+      ctx.fillStyle = pal.belly;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.4, -s * 0.12);
+      ctx.quadraticCurveTo(-s * 0.95, swimWiggle * 4, -s * 1.35, swimWiggle * 2.5);
+      ctx.quadraticCurveTo(-s * 0.95, swimWiggle * 4 + s * 0.16, -s * 0.4, s * 0.12);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4 petites pattes
+      ctx.strokeStyle = pal.body;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(s * 0.15, side * s * 0.22);
+        ctx.lineTo(s * 0.22 + swimWiggle * 2, side * s * 0.52);
+        ctx.moveTo(-s * 0.22, side * s * 0.2);
+        ctx.lineTo(-s * 0.3 - swimWiggle * 2, side * s * 0.48);
+        ctx.stroke();
+      }
+
+      // Corps + tête large
+      ctx.fillStyle = pal.body;
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.06, 0, s * 0.56, s * 0.26, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(s * 0.42, 0, s * 0.34, s * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3 branchies plumeuses de chaque côté
+      ctx.strokeStyle = pal.gill;
+      ctx.lineWidth = 2.1;
+      for (const side of [-1, 1]) {
+        for (let g = 0; g < 3; g++) {
+          const ga = side * (1.2 + g * 0.35) + swimWiggle * 0.08;
+          ctx.beginPath();
+          ctx.moveTo(s * 0.3, side * s * 0.28);
+          ctx.lineTo(s * 0.3 + Math.cos(ga) * s * 0.36, side * s * 0.28 + Math.sin(ga) * s * 0.34);
+          ctx.stroke();
+        }
+      }
+
+      drawTrackingEyes(ctx, [[s * 0.52, -s * 0.18], [s * 0.52, s * 0.18]], s * 0.13, s * 0.068, lookLocal, widen);
+    } else if (c.species === "crabe_sable") {
+      // Petit monticule de régolithe argenté/bulles quand il s'enfouit
+      if (hide > 0.1) {
+        ctx.fillStyle = c.inWater ? `rgba(186, 220, 255, ${(0.32 * hide).toFixed(2)})` : `rgba(174, 184, 204, ${(0.85 * hide).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s * (0.55 + 0.35 * hide), s * (0.48 + 0.3 * hide), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const sc = lerp(1.0, 0.52, hide);
+      ctx.scale(sc, sc);
+
+      if (emerge > 0.18) {
+        ctx.globalAlpha = clamp(emerge * 1.15, 0.25, 1);
+        // Pattes latérales
+        ctx.strokeStyle = pal.body;
+        ctx.lineWidth = 1.9;
+        for (const side of [-1, 1]) {
+          for (let k = -1; k <= 1; k++) {
+            ctx.beginPath();
+            ctx.moveTo(k * s * 0.18, side * s * 0.35);
+            ctx.lineTo(k * s * 0.26, side * s * 0.72);
+            ctx.stroke();
+          }
+        }
+        // Pinces vers l'avant
+        ctx.fillStyle = pal.claw;
+        ctx.beginPath();
+        ctx.arc(s * 0.52, -s * 0.36, s * 0.19, 0, Math.PI * 2);
+        ctx.arc(s * 0.52, s * 0.36, s * 0.19, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Carapace large
+        ctx.fillStyle = pal.shell;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s * 0.44, s * 0.56, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (emerge > 0.22) {
+        ctx.globalAlpha = 1;
+        drawTrackingEyes(ctx, [[s * 0.28, -s * 0.2], [s * 0.28, s * 0.2]], s * 0.14, s * 0.07, lookLocal, widen);
+      }
+    } else if (c.species === "tortue_mini") {
+      // Nageoires + tête qui rentrent dans la carapace à hide -> 1
+      if (emerge > 0.1) {
+        const fExt = emerge;
+        const flap = Math.sin(timeSec * (c.inWater ? 7 : 4) + c.phase) * 0.25;
+        ctx.fillStyle = pal.skin;
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.ellipse(s * 0.24 * fExt, side * s * (0.48 * fExt), s * 0.24 * fExt, s * 0.13 * fExt, side * (0.5 + flap), 0, Math.PI * 2);
+          ctx.ellipse(-s * 0.3 * fExt, side * s * (0.42 * fExt), s * 0.18 * fExt, s * 0.11 * fExt, side * -0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Tête
+        ctx.beginPath();
+        ctx.ellipse(s * (0.28 + 0.36 * fExt), 0, s * 0.26 * fExt, s * 0.2 * fExt, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Carapace bombée hexagonale
+      ctx.fillStyle = pal.rim;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 0.62, s * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pal.shell;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 0.5, s * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Motif écailles
+      ctx.strokeStyle = pal.rim;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.25, 0);
+      ctx.lineTo(s * 0.25, 0);
+      ctx.moveTo(0, -s * 0.28);
+      ctx.lineTo(0, s * 0.28);
+      ctx.stroke();
+
+      if (emerge > 0.24) {
+        const hx = s * (0.34 + 0.36 * emerge);
+        drawTrackingEyes(ctx, [[hx, -s * 0.13], [hx, s * 0.13]], s * 0.125, s * 0.065, lookLocal, widen);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawWorldBefore(ctx, timeSec, env) {
+    if (critterRuntime.chunks.size === 0 && critterRuntime.particles.length === 0) return;
+    const cam = (env && env.cam) || { x: 0, y: 0, angle: 0 };
+    const zoom = Math.max(0.2, Number(env && env.currentZoom) || 1);
+    const viewW = Number((env && env.viewW) || (env && env.canvas && env.canvas.width) || 1280);
+    const viewH = Number((env && env.viewH) || (env && env.canvas && env.canvas.height) || 720);
+    const rawHW = (viewW * 0.5) / zoom;
+    const rawHH = (viewH * 0.5) / zoom;
+    let halfW, halfH;
+    if (cam.angle) {
+      const ac = Math.abs(Math.cos(cam.angle));
+      const as = Math.abs(Math.sin(cam.angle));
+      halfW = rawHW * ac + rawHH * as + 260;
+      halfH = rawHW * as + rawHH * ac + 260;
+    } else {
+      halfW = rawHW + 260;
+      halfH = rawHH + 260;
+    }
+    const minX = cam.x - halfW;
+    const maxX = cam.x + halfW;
+    const minY = cam.y - halfH;
+    const maxY = cam.y + halfH;
+
+    ctx.save();
+    // 1. Particules ambiantes (ondes aquatiques / poussières de course)
+    for (let i = 0; i < critterRuntime.particles.length; i++) {
+      const p = critterRuntime.particles[i];
+      if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue;
+      const t = clamp(p.age / p.maxAge, 0, 1);
+      if (p.kind === "ripple") {
+        const r = lerp(4, p.maxR, t);
+        ctx.strokeStyle = `rgba(186, 220, 255, ${(0.55 * (1 - t)).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        const r = lerp(2.5, p.maxR, t);
+        ctx.fillStyle = `rgba(186, 198, 224, ${(0.48 * (1 - t)).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 2. Petits êtres de l'archipel
+    for (const list of critterRuntime.chunks.values()) {
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        if (c.x < minX || c.x > maxX || c.y < minY || c.y > maxY) continue;
+        drawCritter(ctx, c, timeSec);
+      }
+    }
+    ctx.restore();
+  }
+
   let archipelLootTracker = null;
   let archipelLastAx = null;
   let archipelLastAy = null;
@@ -1103,6 +2354,9 @@
   }
 
   function reset() {
+    critterRuntime.chunks.clear();
+    critterRuntime.particles.length = 0;
+    critterRuntime.seedKey = "";
     archipelLootTracker = null;
     archipelLastAx = null;
     archipelLastAy = null;
@@ -1111,13 +2365,30 @@
   }
 
   function update(dt, timeSec, env) {
+    updateCritters(dt, timeSec, env);
     updateArchipelActivityLoot(dt, env);
+    ensureWeatherParticles();
+
+    // Poussières lunaires dérivant en faible gravité (permanentes)
+    const mWind = Number(env && env.biome && env.biome.weatherWind) || 1.0;
+    const mxArr = weatherRuntime.moteX;
+    const myArr = weatherRuntime.moteY;
+    const mSpdArr = weatherRuntime.moteSpd;
+    for (let i = 0; i < LUNAR_MOTE_COUNT; i++) {
+      const spd = mSpdArr[i];
+      let x = mxArr[i] + dt * spd * (0.45 + mWind * 0.25);
+      let y = myArr[i] - dt * spd * 0.65;
+      if (y < -0.04) y += 1.08;
+      if (x > 1.04) x -= 1.08;
+      mxArr[i] = x;
+      myArr[i] = y;
+    }
+
     const prof = resolveWeatherProfile(timeSec, env);
     if (!prof) {
       weatherRuntime.lightningAlpha = 0;
       return;
     }
-    ensureWeatherParticles();
     weatherRuntime.currentLabel = `${prof.icon} ${prof.label}`;
 
     // Mise à jour uniquement des gouttes visibles
@@ -1168,11 +2439,32 @@
   }
 
   function drawOverlay(ctx, viewW, viewH, timeSec, env) {
-    const prof = resolveWeatherProfile(timeSec, env);
-    if (!prof) return;
     ensureWeatherParticles();
+    const prof = resolveWeatherProfile(timeSec, env);
 
     ctx.save();
+
+    // 0. Voile lunaire permanent (vignette indigo + lueur de clair de lune + poussières sélènes)
+    const vignette = getCachedLunarVignette(viewW, viewH);
+    if (vignette) {
+      ctx.drawImage(vignette, 0, 0, viewW, viewH);
+    }
+    const mxArr = weatherRuntime.moteX;
+    const myArr = weatherRuntime.moteY;
+    const mrArr = weatherRuntime.moteR;
+    const mpArr = weatherRuntime.motePhase;
+    for (let i = 0; i < LUNAR_MOTE_COUNT; i++) {
+      const twinkle = 0.16 + 0.30 * (0.5 + 0.5 * Math.sin(timeSec * 1.7 + mpArr[i]));
+      ctx.fillStyle = `rgba(210, 230, 255, ${twinkle.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(mxArr[i] * viewW, myArr[i] * viewH, mrArr[i], 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (!prof) {
+      ctx.restore();
+      return;
+    }
 
     // 1. Teinte atmosphérique + flash d'éclair combinés en un seul fillRect plein écran
     const tintA = prof.tint[3] > 0.008 ? prof.tint[3] : 0;
@@ -1183,11 +2475,11 @@
         const invF = 1 - flashA;
         a = flashA + tintA * invF;
         const invA = 1 / a;
-        r = (235 * flashA + prof.tint[0] * tintA * invF) * invA;
-        g = (245 * flashA + prof.tint[1] * tintA * invF) * invA;
+        r = (220 * flashA + prof.tint[0] * tintA * invF) * invA;
+        g = (232 * flashA + prof.tint[1] * tintA * invF) * invA;
         b = (255 * flashA + prof.tint[2] * tintA * invF) * invA;
       } else if (flashA > 0) {
-        r = 235; g = 245; b = 255; a = flashA;
+        r = 220; g = 232; b = 255; a = flashA;
       } else {
         r = prof.tint[0]; g = prof.tint[1]; b = prof.tint[2]; a = tintA;
       }
@@ -1222,7 +2514,7 @@
         }
         ctx.globalAlpha = 1;
       } else {
-        ctx.fillStyle = `rgba(215, 240, 250, ${(a * 0.45).toFixed(3)})`;
+        ctx.fillStyle = `rgba(190, 214, 248, ${(a * 0.45).toFixed(3)})`;
         for (let i = 0; i < bands.length; i++) {
           const m = bands[i];
           const cx = m.x * viewW;
@@ -1237,14 +2529,14 @@
       }
     }
 
-    // 3. Pluie inclinée par le vent (lot unique, coordonnées entières)
+    // 3. Pluie d'argent inclinée par le vent (lot unique, coordonnées entières)
     if (prof.rain > 0.03) {
       const visibleCount = Math.floor(RAIN_DROP_COUNT * clamp(prof.rain, 0.1, 1));
       const slantX = -6 * prof.wind;
       const rainAlphaQ = Math.round((0.18 + prof.rain * 0.34) * 100);
       if (weatherRuntime.lastRainAlphaQ !== rainAlphaQ) {
         weatherRuntime.lastRainAlphaQ = rainAlphaQ;
-        weatherRuntime.lastRainStyle = `rgba(195, 232, 255, ${(rainAlphaQ / 100).toFixed(2)})`;
+        weatherRuntime.lastRainStyle = `rgba(192, 220, 255, ${(rainAlphaQ / 100).toFixed(2)})`;
       }
       ctx.strokeStyle = weatherRuntime.lastRainStyle;
       ctx.lineWidth = 1.25;
@@ -1277,8 +2569,8 @@
   window.AssemblageBiomeGenerators = window.AssemblageBiomeGenerators || {};
   window.AssemblageBiomeGenerators[GENERATOR_ID] = {
     id: GENERATOR_ID,
-    name: "Archipel (Îles, Ponts & Météo)",
-    description: "Archipel d'îles organiques reliées par des ponts de bois, collisions côtières et météo générative.",
+    name: "Archipel Lunaire (Îlots, Ponts & Météo)",
+    description: "Archipel lunaire d'îlots cratérisés reliés par des ponts d'argent, mer nocturne étoilée, collisions côtières et météo céleste générative.",
     sampleBiome,
     sampleElev,
     sampleDetail,
@@ -1292,6 +2584,7 @@
     resolveTerrainConstraint,
     generateChunk,
     drawChunk,
+    drawWorldBefore,
     update,
     drawOverlay,
     reset,

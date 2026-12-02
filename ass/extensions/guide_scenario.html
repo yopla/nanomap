@@ -69,7 +69,7 @@
       "label": "Autoriser le Jump Mode dans Paramètres",
       "type": "bool",
       "default": true,
-      "hint": "Ajoute un interrupteur Jump Mode dans ⚙️ Paramètres pour afficher des boutons permettant de sauter à une étape précédente ou suivante du scénario."
+      "hint": "Ajoute un interrupteur Jump Mode dans 👽 Paramètres pour afficher des boutons permettant de sauter à une étape précédente ou suivante du scénario."
     },
     {
       "key": "jumpModeDefault",
@@ -83,7 +83,7 @@
       "label": "Étapes du scénario",
       "type": "scenario_steps",
       "default": "[\n  {\n    \"id\": \"etape_1_deplacement\",\n    \"title\": \"Premiers pas\",\n    \"icon\": \"🚀\",\n    \"objective\": \"Explorez les environs sur 20 mètres.\",\n    \"hint\": \"Maintenez le clic ou utilisez le joystick pour déplacer votre alien.\",\n    \"startCondition\": { \"type\": \"always\" },\n    \"completeCondition\": { \"type\": \"distance_traveled\", \"count\": 20 },\n    \"onStart\": {\n      \"modal\": {\n        \"icon\": \"🌌\",\n        \"title\": \"Bienvenue\",\n        \"body\": \"Votre vaisseau vient d'atterrir. Suivez les objectifs en haut à gauche pour découvrir les fonctionnalités étape par étape.\",\n        \"subtext\": \"Cliquez sur le bandeau Objectif à tout moment pour consulter le journal.\"\n      }\n    },\n    \"onComplete\": {\n      \"toast\": \"✅ Bien joué ! Vous maîtrisez le déplacement.\"\n    }\n  },\n  {\n    \"id\": \"etape_2_recolte\",\n    \"title\": \"Première récolte\",\n    \"icon\": \"🪨\",\n    \"objective\": \"Récoltez 2 ressources différentes autour du vaisseau.\",\n    \"hint\": \"Approchez-vous des éléments au sol pour les collecter automatiquement.\",\n    \"completeCondition\": { \"type\": \"discovered_count\", \"count\": 2 },\n    \"onComplete\": {\n      \"toast\": \"🎉 Ressources collectées ! Retournez au vaisseau pour assembler.\"\n    }\n  }\n]",
-      "hint": "Éditez visuellement les étapes (activer/désactiver, réordonner, conditions, guidage Boussole Bis, modales & toasts) ou basculez en vue JSON."
+      "hint": "Éditez visuellement les étapes (activer/désactiver, réordonner, conditions, guidage Boussole, modales & toasts) ou basculez en vue JSON."
     }
   ]
 }
@@ -106,8 +106,15 @@
       .replaceAll("'", "&#39;");
   }
 
-  function toHtmlParagraphs(text) {
-    return escapeHtml(text).replaceAll("\n", "<br>");
+  function richHtml(text, sz = 16, opts = null) {
+    if (window.AssemblageElements && typeof window.AssemblageElements.formatRichTextHtml === "function") {
+      return window.AssemblageElements.formatRichTextHtml(text, sz, opts);
+    }
+    return escapeHtml(text);
+  }
+
+  function toHtmlParagraphs(text, sz = 16, opts = null) {
+    return richHtml(text, sz, opts).replaceAll("\n", "<br>");
   }
 
   function parseSteps(rawVal) {
@@ -977,7 +984,7 @@
           host.game.refreshRemote(rOpts);
         }
 
-        // Pilotage optionnel de la Boussole Bis dans onStart / onComplete
+        // Pilotage optionnel de la Boussole dans onStart / onComplete
         if (action.compassClear) {
           const svc = getBoussoleBisService();
           if (svc && typeof svc.clearAnchors === "function") {
@@ -1003,25 +1010,46 @@
 
         if (silent) return;
 
-        if (action.playCinematic && window.AssemblageCinematics && typeof window.AssemblageCinematics.playOverlay === "function") {
-          const cinId = String(action.playCinematic || "").trim();
-          if (cinId) {
-            cinematicPlaying = true;
-            Promise.resolve(window.AssemblageCinematics.playOverlay(cinId, {
-              onComplete() {
-                cinematicPlaying = false;
-                setTimeout(flushModalQueue, 120);
-              },
-            })).then((ok) => {
-              if (!ok) {
-                cinematicPlaying = false;
-                flushModalQueue();
-              }
-            }).catch(() => {
+        const interludeSvc = (host.services && typeof host.services.get === "function" ? host.services.get("ingameInterludes") : null)
+          || (window.AssemblageRuntime && window.AssemblageRuntime.ingameInterludes)
+          || null;
+        const rawCinId = String(action.playCinematic || "").trim();
+        const explicitInterludeId = String(action.playIngameInterlude || "").trim();
+        const interludeId = explicitInterludeId
+          || (rawCinId && interludeSvc && typeof interludeSvc.has === "function" && interludeSvc.has(rawCinId) ? rawCinId : "");
+
+        if (interludeId && interludeSvc && typeof interludeSvc.play === "function") {
+          cinematicPlaying = true;
+          Promise.resolve(interludeSvc.play(interludeId, {
+            onComplete() {
+              cinematicPlaying = false;
+              setTimeout(flushModalQueue, 120);
+            },
+          })).then((ok) => {
+            if (!ok) {
               cinematicPlaying = false;
               flushModalQueue();
-            });
-          }
+            }
+          }).catch(() => {
+            cinematicPlaying = false;
+            flushModalQueue();
+          });
+        } else if (rawCinId && window.AssemblageCinematics && typeof window.AssemblageCinematics.playOverlay === "function") {
+          cinematicPlaying = true;
+          Promise.resolve(window.AssemblageCinematics.playOverlay(rawCinId, {
+            onComplete() {
+              cinematicPlaying = false;
+              setTimeout(flushModalQueue, 120);
+            },
+          })).then((ok) => {
+            if (!ok) {
+              cinematicPlaying = false;
+              flushModalQueue();
+            }
+          }).catch(() => {
+            cinematicPlaying = false;
+            flushModalQueue();
+          });
         }
 
         if (action.startDialogue) {
@@ -1294,10 +1322,11 @@
           const cls = isDone ? "done" : (isActive ? "active" : (isJumpOn ? "locked jump-unlocked" : "locked"));
           const badge = isDone ? (skipped ? "Passé" : "Terminé") : (isActive ? "En cours" : "À découvrir");
           const showDetails = isDone || isActive || isJumpOn;
-          const titleTxt = showDetails ? escapeHtml(s.title) : `Étape ${idx + 1} — Verrouillée`;
-          const iconTxt = showDetails ? escapeHtml(s.icon) : "🔒";
+          const stepCtx = `${s.title || ""} ${s.objective || ""}`.trim();
+          const titleTxt = showDetails ? richHtml(s.title, 17, { contextText: s.objective }) : `Étape ${idx + 1} — Verrouillée`;
+          const iconTxt = showDetails ? richHtml(s.icon, 20, { contextText: stepCtx }) : "🔒";
           const objHtml = showDetails && s.objective
-            ? `<div class="sg-j-obj">${toHtmlParagraphs(s.objective)}</div>`
+            ? `<div class="sg-j-obj">${toHtmlParagraphs(s.objective, 16, { contextText: s.title })}</div>`
             : "";
           let subHtml = "";
           const visibleSubs = (showDetails && Array.isArray(s.subObjectives))
@@ -1306,18 +1335,15 @@
           if (visibleSubs.length > 0) {
             const rows = visibleSubs.map((so) => {
               const ev = evalSubObjective(host, so, isDone);
-              const iconPrefix = so.icon ? `${escapeHtml(so.icon)} ` : "";
+              const subTxt = so.icon ? `${so.icon} ${so.label}` : so.label;
               return `<div class="sg-sub-item ${ev.done ? "done" : ""}">
                 <span class="sg-sub-check">${ev.done ? "✅" : "⏳"}</span>
-                <span class="sg-sub-label">${iconPrefix}${escapeHtml(so.label)}</span>
+                <span class="sg-sub-label">${richHtml(subTxt, 15, { contextText: stepCtx })}</span>
                 <span class="sg-sub-pill">${escapeHtml(ev.pillText)}</span>
               </div>`;
             }).join("");
             subHtml = `<div class="sg-sub-list">${rows}</div>`;
           }
-          const hintHtml = isActive && s.hint
-            ? `<div class="sg-j-hint">💡 ${toHtmlParagraphs(s.hint)}</div>`
-            : "";
           let jumpBtnHtml = "";
           if (isJumpOn && !isActive) {
             if (idx < curIdx) {
@@ -1335,7 +1361,6 @@
             </div>
             ${objHtml}
             ${subHtml}
-            ${hintHtml}
           </div>`;
         }).join("");
 
@@ -1437,14 +1462,10 @@
           subsEl.classList.remove("has-items");
         }
 
-        const richHtml = (txt, sz = 16) => (
-          window.AssemblageElements && typeof window.AssemblageElements.formatRichTextHtml === "function"
-            ? window.AssemblageElements.formatRichTextHtml(txt, sz)
-            : escapeHtml(txt)
-        );
         if (activeSteps.length > 0) {
           const cur = activeSteps[0];
-          iconEl.innerHTML = richHtml(cur.icon, 22);
+          const curCtx = `${cur.title || ""} ${cur.objective || ""}`.trim();
+          iconEl.innerHTML = richHtml(cur.icon, 22, { contextText: curCtx });
           kickerEl.innerHTML = richHtml(hudTitle, 14);
           if (showStepCounter) {
             counterEl.style.display = "";
@@ -1452,15 +1473,15 @@
           } else {
             counterEl.style.display = "none";
           }
-          titleEl.innerHTML = richHtml(cur.title, 16);
-          objEl.innerHTML = richHtml(cur.objective || cur.hint || "Ouvrir le journal pour les détails.", 15);
+          titleEl.innerHTML = richHtml(cur.title, 16, { contextText: cur.objective });
+          objEl.innerHTML = richHtml(cur.objective || cur.hint || "Ouvrir le journal pour les détails.", 15, { contextText: cur.title });
           const visibleHudSubs = (subsEl && Array.isArray(cur.subObjectives))
             ? cur.subObjectives.filter((so) => isSubObjectiveVisible(host, so, false))
             : [];
           if (visibleHudSubs.length > 0) {
             subsEl.innerHTML = visibleHudSubs.map((so) => {
               const ev = evalSubObjective(host, so, false);
-              const ic = so.icon ? `${richHtml(so.icon, 14)} ` : "";
+              const ic = so.icon ? `${richHtml(so.icon, 14, { contextText: `${so.label || ""} ${curCtx}` })} ` : "";
               const val = so.target > 0 ? `${ev.current}/${ev.target}` : (ev.done ? "OK" : "…");
               return `<span class="sg-hud-sub ${ev.done ? "done" : ""}">${ev.done ? "✅" : "⏳"} ${ic}${escapeHtml(val)}</span>`;
             }).join("");
@@ -1479,7 +1500,8 @@
           objEl.textContent = "Cliquez pour ouvrir le journal ou recommencer.";
         } else if (isJumpOn) {
           const preview = steps[0];
-          iconEl.innerHTML = richHtml(preview.icon, 22);
+          const prevCtx = `${preview.title || ""} ${preview.objective || ""}`.trim();
+          iconEl.innerHTML = richHtml(preview.icon, 22, { contextText: prevCtx });
           kickerEl.innerHTML = richHtml(hudTitle, 14);
           if (showStepCounter) {
             counterEl.style.display = "";
@@ -1487,8 +1509,8 @@
           } else {
             counterEl.style.display = "none";
           }
-          titleEl.innerHTML = richHtml(preview.title, 16);
-          objEl.innerHTML = richHtml(preview.objective || preview.hint || "Prêt à sauter", 15);
+          titleEl.innerHTML = richHtml(preview.title, 16, { contextText: preview.objective });
+          objEl.innerHTML = richHtml(preview.objective || preview.hint || "Prêt à sauter", 15, { contextText: preview.title });
         } else {
           hudEl.classList.add("hidden");
         }
@@ -1898,7 +1920,7 @@
         host.events.on("settings:joystick_changed", () => evaluateSteps(false));
       }
 
-      // Évaluation initiale + suivi régulier (fonctionne aussi dans le vaisseau / menu craft)
+      // Évaluation initiale + suivi régulier (fonctionne aussi dans le vaisseau / menu assemblage)
       updateHud();
       requestAnimationFrame(onWindowResize);
       evaluateSteps(Boolean(extDef && extDef.isSilentRestore));

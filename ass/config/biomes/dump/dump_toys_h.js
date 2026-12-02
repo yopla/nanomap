@@ -1,4 +1,4 @@
-// Jouets interactifs 36 à 40 du biome La Décharge :
+// Jouets interactifs 36 à 40 du biome Bric-Broc :
 // 36. soundrop_rails (Rails Sonores)
 // 37. gol_music (Synthé Vie & Notes)
 // 38. mosquito_swat (Tapette à Moustiques)
@@ -143,9 +143,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#c084fc", bg: "rgba(18, 12, 32, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Émetteur en haut
       ctx.fillStyle = "#e879f9";
@@ -326,9 +324,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#a78bfa", bg: "rgba(14, 12, 26, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       const cellSize = 16;
       const half = (st.size * cellSize) * 0.5;
@@ -476,9 +472,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#facc15", bg: "rgba(22, 18, 12, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Ampoule chaude centrale attirant les moustiques
       const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 72);
@@ -642,9 +636,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#fbbf24", bg: "rgba(18, 16, 24, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       const tile = 36;
       const half = (st.n * tile) * 0.5;
@@ -776,9 +768,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#fde047", bg: "rgba(38, 28, 20, 0.94)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       const h = st.size * 0.5;
       const drawDoodle = (idx) => {

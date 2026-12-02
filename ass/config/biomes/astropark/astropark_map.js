@@ -6,6 +6,67 @@
   const PORTAL_CLEAR_RADIUS = 235;
   const POND = { x: 420, y: -420, rx: 145, ry: 105 };
   const AURA_RADIUS = 320;
+  const SPRITE_SHEET_ID = "astropark_structures";
+
+  let fallbackSpriteSheet = null;
+  let spriteLoadPromise = null;
+
+  function ensureSprites(assetBase = "") {
+    if (spriteLoadPromise) return spriteLoadPromise;
+    spriteLoadPromise = (async () => {
+      const av = typeof window !== "undefined" ? window.AssemblageVisuals : null;
+      if (av && typeof av.ensureSpriteSheet === "function") {
+        try {
+          const ok = await av.ensureSpriteSheet(SPRITE_SHEET_ID);
+          if (ok) return true;
+        } catch (_e) {}
+      }
+      if (typeof fetch !== "function" || typeof Image === "undefined") return false;
+      try {
+        const base = String(assetBase || "");
+        const isHttp = typeof window !== "undefined" && (window.location.protocol === "http:" || window.location.protocol === "https:");
+        const dirUrl = `${base}config/visuals/sprites/`;
+        const jsonUrl = `${dirUrl}${SPRITE_SHEET_ID}.json${isHttp ? `?_ts=${Date.now()}` : ""}`;
+        const resp = await fetch(jsonUrl, { cache: "no-store" });
+        if (!resp.ok) return false;
+        const meta = await resp.json();
+        if (!meta || !Array.isArray(meta.frames)) return false;
+        const img = await new Promise((resolve) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => resolve(null);
+          im.src = `${dirUrl}${meta.image || `${SPRITE_SHEET_ID}.webp`}`;
+        });
+        if (!img) return false;
+        const framesById = new Map();
+        for (const fr of meta.frames) {
+          if (fr && fr.id) framesById.set(String(fr.id).trim(), fr);
+        }
+        fallbackSpriteSheet = { img, meta, framesById };
+        return true;
+      } catch (_e) {
+        return false;
+      }
+    })();
+    return spriteLoadPromise;
+  }
+
+  function getSpriteFrame(structId) {
+    if (!structId) return null;
+    const av = typeof window !== "undefined" ? window.AssemblageVisuals : null;
+    if (av && typeof av.getSpriteSheet === "function") {
+      const entry = av.getSpriteSheet(SPRITE_SHEET_ID);
+      if (entry && entry.img && entry.framesById) {
+        const fr = entry.framesById.get(structId);
+        if (fr) return { img: entry.img, frame: fr };
+      }
+    }
+    if (fallbackSpriteSheet && fallbackSpriteSheet.img && fallbackSpriteSheet.framesById) {
+      const fr = fallbackSpriteSheet.framesById.get(structId);
+      if (fr) return { img: fallbackSpriteSheet.img, frame: fr };
+    }
+    return null;
+  }
 
   function clamp(v, lo, hi) {
     return Math.max(lo, Math.min(hi, v));
@@ -369,27 +430,80 @@
       ctx.setLineDash([]);
     }
 
-    // Dalle & ombre portée
-    ctx.fillStyle = "rgba(6, 12, 18, 0.38)";
-    ctx.beginPath();
-    ctx.ellipse(4, 7, r * 1.02, r * 0.86, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const sprite = id ? getSpriteFrame(id) : null;
+    let labelTopY = -r * 0.92 - 6;
+    let labelBottomY = r * 0.95;
 
-    ctx.fillStyle = "#1c2838";
-    ctx.strokeStyle = selected ? "#ffd166" : color;
-    ctx.lineWidth = selected ? 3.5 : 2.2;
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    if (sprite) {
+      const fr = sprite.frame;
+      const fw = Math.max(1, Number(fr.w || 1));
+      const fh = Math.max(1, Number(fr.h || 1));
+      const pivX = fr.pivotX !== undefined ? Number(fr.pivotX) : fw * 0.5;
+      const pivY = fr.pivotY !== undefined ? Number(fr.pivotY) : fh * 0.72;
+      const drawScale = (r * 2.35) / Math.max(fw, fh);
+      const dw = fw * drawScale;
+      const dh = fh * drawScale;
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
-    ctx.fill();
+      // Ombre portée douce au sol + anneau discret de sélection / aura
+      ctx.fillStyle = "rgba(6, 12, 18, 0.36)";
+      ctx.beginPath();
+      ctx.ellipse(2, 6, r * 0.94, r * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Dessin spécifique selon l'ID de structure
-    if (id === "parc_stand_frites") {
+      if (selected) {
+        ctx.strokeStyle = "#ffd166";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 4, r * 0.98, r * 0.56, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (structDef && (structDef.auraBonus > 0 || structDef.level >= 4) && !opts.preview) {
+        const pulse = 0.2 + 0.16 * Math.sin(t * 2.6);
+        ctx.strokeStyle = color;
+        ctx.save();
+        ctx.globalAlpha *= pulse;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 4, r * 0.95, r * 0.53, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.drawImage(
+        sprite.img,
+        fr.x,
+        fr.y,
+        fw,
+        fh,
+        -pivX * drawScale,
+        -pivY * drawScale,
+        dw,
+        dh
+      );
+
+      labelTopY = -pivY * drawScale - 6;
+      labelBottomY = Math.max(r * 0.76, (fh - pivY) * drawScale + 4);
+    } else {
+      // Dalle & ombre portée (fallback procédural avant chargement spritesheet)
+      ctx.fillStyle = "rgba(6, 12, 18, 0.38)";
+      ctx.beginPath();
+      ctx.ellipse(4, 7, r * 1.02, r * 0.86, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#1c2838";
+      ctx.strokeStyle = selected ? "#ffd166" : color;
+      ctx.lineWidth = selected ? 3.5 : 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dessin spécifique selon l'ID de structure (fallback procédural)
+      if (id === "parc_stand_frites") {
       ctx.fillStyle = "#e63946";
       ctx.beginPath();
       ctx.roundRect(-r * 0.48, -r * 0.34, r * 0.96, r * 0.68, 8);
@@ -671,11 +785,12 @@
       ctx.restore();
     }
 
-    // Icône centrale lisible
+    // Icône centrale lisible (fallback uniquement)
     ctx.font = `${Math.round(r * 0.54)}px sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(structDef?.icon || "🎡", 0, 2);
+    }
 
     // Badge synergie / label
     if (showLabel && structDef) {
@@ -684,17 +799,17 @@
       const tw = ctx.measureText(label).width + 14;
       ctx.fillStyle = "rgba(8, 14, 24, 0.84)";
       ctx.beginPath();
-      ctx.roundRect(-tw * 0.5, r * 0.95, tw, 19, 8);
+      ctx.roundRect(-tw * 0.5, labelBottomY, tw, 19, 8);
       ctx.fill();
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.2;
       ctx.stroke();
       ctx.fillStyle = "#f8fafc";
-      ctx.fillText(label, 0, r * 0.95 + 10);
+      ctx.fillText(label, 0, labelBottomY + 10);
       if (visits > 0) {
         ctx.font = "bold 10px system-ui, sans-serif";
         ctx.fillStyle = "#fde68a";
-        ctx.fillText(`👥 ${visits}`, 0, -r * 0.92 - 6);
+        ctx.fillText(`👥 ${visits}`, 0, labelTopY);
       }
     }
 
@@ -710,6 +825,18 @@
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = "#0e1726";
     ctx.fillRect(0, 0, w, h);
+    const sprite = structDef ? getSpriteFrame(structDef.id) : null;
+    if (sprite) {
+      const fr = sprite.frame;
+      const fw = Math.max(1, Number(fr.w || 1));
+      const fh = Math.max(1, Number(fr.h || 1));
+      const pad = 8;
+      const scale = Math.min((w - pad) / fw, (h - pad) / fh);
+      const dw = fw * scale;
+      const dh = fh * scale;
+      ctx.drawImage(sprite.img, fr.x, fr.y, fw, fh, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+      return;
+    }
     drawStructure(ctx, structDef, w * 0.5, h * 0.5, Math.min(w, h) * 0.36, timeSec, {
       showLabel: false,
       preview: true,
@@ -774,6 +901,7 @@
     generateChunk,
     drawChunk,
     drawWorldGround,
+    ensureSprites,
     drawStructure,
     drawStructurePreview,
     drawStructure25D,

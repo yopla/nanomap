@@ -1,4 +1,4 @@
-// Utilitaires déterministes, bruit, couleurs et catalogue des 40 jouets interactifs du biome Dump.
+// Utilitaires déterministes, bruit, couleurs et catalogue des 40 jouets interactifs du biome Bric-Broc.
 (function () {
   const D = (window.DumpBiome = window.DumpBiome || {});
 
@@ -139,59 +139,441 @@
     TOY_BY_ID[TOY_CATALOG[i].id] = TOY_CATALOG[i];
   }
 
-  // Dessine le socle industriel circulaire standard d'une zone jouet de la décharge
+  const DEFAULT_DUMP_CONFIG = {
+    dumpShapeMode: "mixed",
+    dumpCircleRatio: 0.25,
+    dumpSquareRatio: 0.30,
+    dumpPolySidesMin: 5,
+    dumpPolySidesMax: 7,
+    dumpShapeIrregularity: 0.18,
+    dumpEdgeDetailDensity: 0.85,
+    dumpEdgeDetailAlpha: 0.38,
+    dumpSpawnDensity: 1.0,
+    dumpSpatialIrregularity: 0.72,
+    dumpSizeVariation: 0.16,
+    dumpMinSeparation: 42,
+  };
+
+  function getDumpConfig(env) {
+    const b = (env && env.biome && typeof env.biome === "object") ? env.biome : null;
+    const rawMode = String((b && b.dumpShapeMode) || DEFAULT_DUMP_CONFIG.dumpShapeMode).trim().toLowerCase();
+    const dumpShapeMode = (rawMode === "circle" || rawMode === "polygon" || rawMode === "pseudo_square" || rawMode === "mixed")
+      ? rawMode
+      : DEFAULT_DUMP_CONFIG.dumpShapeMode;
+    const sidesMin = Math.round(clamp(Number((b && b.dumpPolySidesMin) ?? DEFAULT_DUMP_CONFIG.dumpPolySidesMin), 5, 9));
+    const sidesMax = Math.max(
+      sidesMin,
+      Math.round(clamp(Number((b && b.dumpPolySidesMax) ?? DEFAULT_DUMP_CONFIG.dumpPolySidesMax), 5, 9))
+    );
+    return {
+      dumpShapeMode,
+      dumpCircleRatio: clamp(Number((b && b.dumpCircleRatio) ?? DEFAULT_DUMP_CONFIG.dumpCircleRatio), 0, 1),
+      dumpSquareRatio: clamp(Number((b && b.dumpSquareRatio) ?? DEFAULT_DUMP_CONFIG.dumpSquareRatio), 0, 1),
+      dumpPolySidesMin: sidesMin,
+      dumpPolySidesMax: sidesMax,
+      dumpShapeIrregularity: clamp(Number((b && b.dumpShapeIrregularity) ?? DEFAULT_DUMP_CONFIG.dumpShapeIrregularity), 0, 0.35),
+      dumpEdgeDetailDensity: clamp(Number((b && b.dumpEdgeDetailDensity) ?? DEFAULT_DUMP_CONFIG.dumpEdgeDetailDensity), 0, 1.5),
+      dumpEdgeDetailAlpha: clamp(Number((b && b.dumpEdgeDetailAlpha) ?? DEFAULT_DUMP_CONFIG.dumpEdgeDetailAlpha), 0, 0.75),
+      dumpSpawnDensity: clamp(Number((b && b.dumpSpawnDensity) ?? DEFAULT_DUMP_CONFIG.dumpSpawnDensity), 0.3, 1.8),
+      dumpSpatialIrregularity: clamp(Number((b && b.dumpSpatialIrregularity) ?? DEFAULT_DUMP_CONFIG.dumpSpatialIrregularity), 0, 1),
+      dumpSizeVariation: clamp(Number((b && b.dumpSizeVariation) ?? DEFAULT_DUMP_CONFIG.dumpSizeVariation), 0, 0.35),
+      dumpMinSeparation: clamp(Number((b && b.dumpMinSeparation) ?? DEFAULT_DUMP_CONFIG.dumpMinSeparation), 12, 180),
+    };
+  }
+
+  function samplePerimeterPoint(shape, r, tNorm, radialOffset) {
+    const off = radialOffset || 0;
+    if (!shape || shape.kind === "circle" || !shape.verts || shape.verts.length < 3) {
+      const a = tNorm * Math.PI * 2;
+      const rad = Math.max(8, r + off);
+      return {
+        x: Math.cos(a) * rad,
+        y: Math.sin(a) * rad,
+        nx: Math.cos(a),
+        ny: Math.sin(a),
+        tangent: a + Math.PI * 0.5,
+      };
+    }
+    const verts = shape.verts;
+    const n = verts.length;
+    const f = ((tNorm % 1) + 1) % 1 * n;
+    const idx = Math.floor(f) % n;
+    const u = f - Math.floor(f);
+    const v0 = verts[idx];
+    const v1 = verts[(idx + 1) % n];
+    const s0 = Math.max(0.2, (v0.r + off) / Math.max(1, v0.r));
+    const s1 = Math.max(0.2, (v1.r + off) / Math.max(1, v1.r));
+    const x0 = v0.x * s0;
+    const y0 = v0.y * s0;
+    const x1 = v1.x * s1;
+    const y1 = v1.y * s1;
+    const px = lerp(x0, x1, u);
+    const py = lerp(y0, y1, u);
+    const ex = x1 - x0;
+    const ey = y1 - y0;
+    const elen = Math.hypot(ex, ey) || 1;
+    // Normale sortante (sens horaire en coordonnées canvas)
+    let nx = ey / elen;
+    let ny = -ex / elen;
+    if (nx * px + ny * py < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+    return {
+      x: px,
+      y: py,
+      nx,
+      ny,
+      tangent: Math.atan2(ey, ex),
+    };
+  }
+
+  // Construit la découpe (cercle, pseudo-carré ou polygone irrégulier à arêtes droites sans courbe)
+  // + les petits éléments de bordure en superposition alpha pour l'intégration au sol.
+  function buildToyShape(zone, cfg, rng) {
+    const c = cfg || DEFAULT_DUMP_CONFIG;
+    const r = zone.radius || 130;
+    const irr = c.dumpShapeIrregularity;
+    let kind = c.dumpShapeMode;
+    if (kind === "mixed") {
+      let cW = c.dumpCircleRatio;
+      let sW = c.dumpSquareRatio;
+      const sum = cW + sW;
+      if (sum > 1) {
+        cW /= sum;
+        sW /= sum;
+      }
+      const roll = rng();
+      if (roll < cW) kind = "circle";
+      else if (roll < cW + sW) kind = "pseudo_square";
+      else kind = "polygon";
+    }
+
+    let verts = null;
+    let maxR = r;
+    let topY = -r;
+
+    if (kind === "pseudo_square") {
+      const baseRot = rng() * Math.PI * 0.5 + Math.PI * 0.25;
+      const aspect = 1 + (rng() - 0.5) * clamp(0.10 + irr * 0.7, 0.04, 0.28);
+      const step = Math.PI * 0.5;
+      verts = [];
+      maxR = 0;
+      topY = 0;
+      for (let i = 0; i < 4; i++) {
+        const angJitter = (rng() - 0.5) * step * clamp(0.10 + irr * 0.85, 0.03, 0.30);
+        const a = baseRot + i * step + angJitter;
+        const radBase = r * (1.13 + (rng() - 0.5) * 2 * irr);
+        const rad = clamp(radBase, r * 0.98, r * 1.32);
+        const lx = Math.cos(a) * rad * aspect;
+        const ly = Math.sin(a) * rad / aspect;
+        const vr = Math.hypot(lx, ly);
+        verts.push({ x: lx, y: ly, r: vr, a: Math.atan2(ly, lx) });
+        if (vr > maxR) maxR = vr;
+        if (ly < topY) topY = ly;
+      }
+    } else if (kind === "polygon") {
+      const sidesMin = c.dumpPolySidesMin;
+      const sidesMax = Math.max(sidesMin, c.dumpPolySidesMax);
+      const sides = sidesMin + Math.floor(rng() * (sidesMax - sidesMin + 1));
+      const baseRot = rng() * Math.PI * 2;
+      const step = (Math.PI * 2) / sides;
+      verts = [];
+      maxR = 0;
+      topY = 0;
+      for (let i = 0; i < sides; i++) {
+        const angJitter = (rng() - 0.5) * step * clamp(0.16 + irr * 1.25, 0.04, 0.42);
+        const a = baseRot + i * step + angJitter;
+        const radBase = r * (1.05 + (rng() - 0.5) * 2 * irr);
+        const rad = clamp(radBase, r * 0.88, r * 1.24);
+        const vx = Math.cos(a) * rad;
+        const vy = Math.sin(a) * rad;
+        verts.push({ x: vx, y: vy, r: rad, a });
+        if (rad > maxR) maxR = rad;
+        if (vy < topY) topY = vy;
+      }
+    }
+
+    const shape = { kind, verts, maxR, topY };
+
+    // Génération déterministe des micro-éléments d'intégration sur les bords (sous et sur le bord)
+    const underDecals = [];
+    const overDecals = [];
+    const density = c.dumpEdgeDetailDensity;
+    const maxAlpha = c.dumpEdgeDetailAlpha;
+    if (density > 0.02 && maxAlpha > 0.02) {
+      const underCount = Math.max(0, Math.round((4 + rng() * 4) * density));
+      const underPalette = [
+        [124, 78, 46],   // tôle rouillée
+        [72, 82, 98],    // ferraille froide
+        [46, 56, 50],    // mousse / terre sombre
+        [88, 66, 52],    // poussière chaude
+      ];
+      for (let i = 0; i < underCount; i++) {
+        const t = (i + rng() * 0.8) / Math.max(1, underCount);
+        const pt = samplePerimeterPoint(shape, r, t, 4 + rng() * 8);
+        const col = underPalette[Math.floor(rng() * underPalette.length)];
+        const w = 14 + rng() * 26;
+        const h = 7 + rng() * 14;
+        underDecals.push({
+          x: pt.x,
+          y: pt.y,
+          rot: pt.tangent + (rng() - 0.5) * 0.7,
+          w,
+          h,
+          skew: (rng() - 0.5) * 7,
+          alpha: clamp(maxAlpha * (0.35 + rng() * 0.5), 0.05, 0.65),
+          color: rgbStr(col, 1),
+          stroke: rgbStr([col[0] + 35, col[1] + 28, col[2] + 22], 1),
+        });
+      }
+
+      const overCount = Math.max(0, Math.round((10 + rng() * 7) * density));
+      const overPalette = [
+        [156, 102, 62],  // éclat rouille
+        [136, 150, 170], // éclat tôle claire
+        [96, 124, 92],   // lichen / mousse urbaine
+        [180, 148, 96],  // scotch / poussière sable
+        [74, 84, 102],   // métal sombre
+      ];
+      for (let i = 0; i < overCount; i++) {
+        const t = (i + rng() * 0.85) / Math.max(1, overCount);
+        const radialOff = (rng() - 0.42) * 14; // chevauche la bordure interne & externe
+        const pt = samplePerimeterPoint(shape, r, t, radialOff);
+        const col = overPalette[Math.floor(rng() * overPalette.length)];
+        const kindRoll = rng();
+        const itemKind = kindRoll < 0.44 ? "shard" : (kindRoll < 0.68 ? "fleck" : (kindRoll < 0.86 ? "wire" : "bolt"));
+        overDecals.push({
+          kind: itemKind,
+          x: pt.x,
+          y: pt.y,
+          rot: pt.tangent + (rng() - 0.5) * 1.1,
+          w: itemKind === "shard" ? 9 + rng() * 16 : (itemKind === "wire" ? 12 + rng() * 16 : 3 + rng() * 5),
+          h: itemKind === "shard" ? 4 + rng() * 8 : (itemKind === "wire" ? 4 + rng() * 6 : 2.5 + rng() * 4),
+          bend: (rng() - 0.5) * 8,
+          alpha: clamp(maxAlpha * (0.38 + rng() * 0.62), 0.06, maxAlpha),
+          color: rgbStr(col, 1),
+        });
+      }
+    }
+
+    zone.shape = shape;
+    zone.edgeUnderDecals = underDecals;
+    zone.edgeOverDecals = overDecals;
+    return shape;
+  }
+
+  function traceToyPadPath(ctx, zone, radiusOffset) {
+    const off = radiusOffset || 0;
+    const shape = zone && zone.shape;
+    if (!shape || shape.kind === "circle" || !shape.verts || shape.verts.length < 3) {
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(8, (zone ? zone.radius : 130) + off), 0, Math.PI * 2);
+      return;
+    }
+    const verts = shape.verts;
+    ctx.beginPath();
+    for (let i = 0; i < verts.length; i++) {
+      const v = verts[i];
+      const s = Math.max(0.2, (v.r + off) / Math.max(1, v.r));
+      const px = v.x * s;
+      const py = v.y * s;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function clipToyPad(ctx, zone, radiusOffset) {
+    traceToyPadPath(ctx, zone, radiusOffset === undefined ? -2 : radiusOffset);
+    ctx.clip();
+  }
+
+  function isPointInToyPad(zone, wx, wy, pad) {
+    const extra = pad || 0;
+    const dx = wx - zone.x;
+    const dy = wy - zone.y;
+    const shape = zone && zone.shape;
+    if (!shape || shape.kind === "circle" || !shape.verts || shape.verts.length < 3) {
+      return Math.hypot(dx, dy) <= (zone.radius || 130) + extra;
+    }
+    const bound = (shape.maxR || zone.radius || 130) + extra;
+    if (dx * dx + dy * dy > bound * bound) return false;
+    const verts = shape.verts;
+    let inside = false;
+    for (let i = 0, j = verts.length - 1; i < verts.length; j = i++) {
+      const vi = verts[i];
+      const vj = verts[j];
+      const si = Math.max(0.2, (vi.r + extra) / Math.max(1, vi.r));
+      const sj = Math.max(0.2, (vj.r + extra) / Math.max(1, vj.r));
+      const xi = vi.x * si;
+      const yi = vi.y * si;
+      const xj = vj.x * sj;
+      const yj = vj.y * sj;
+      const intersect = ((yi > dy) !== (yj > dy)) && (dx < ((xj - xi) * (dy - yi)) / ((yj - yi) || 1e-6) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  // Dessine le socle industriel (cercle, pseudo-carré ou polygone irrégulier) d'une zone jouet de Bric-Broc
   function drawToyPadFrame(ctx, zone, timeSec, opts) {
     const r = zone.radius;
     const accent = (opts && opts.accent) || zone.meta.color || "#f59e0b";
     const bgFill = (opts && opts.bg) || "rgba(18, 20, 28, 0.86)";
     const active = Boolean(zone.isInteracting || zone.hoverAlpha > 0.05);
+    const shape = zone.shape;
 
     ctx.save();
     ctx.translate(zone.x, zone.y);
 
+    // Petites plaques / taches d'intégration en alpha sous le pourtour
+    if (zone.edgeUnderDecals && zone.edgeUnderDecals.length > 0) {
+      for (let i = 0; i < zone.edgeUnderDecals.length; i++) {
+        const d = zone.edgeUnderDecals[i];
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.rot);
+        ctx.globalAlpha = d.alpha;
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.moveTo(-d.w * 0.5, -d.h * 0.5);
+        ctx.lineTo(d.w * 0.5 + d.skew, -d.h * 0.42);
+        ctx.lineTo(d.w * 0.44, d.h * 0.5);
+        ctx.lineTo(-d.w * 0.48 - d.skew * 0.5, d.h * 0.44);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = d.stroke;
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
     // Ombre portée
+    ctx.save();
+    ctx.translate(4, 7);
     ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
-    ctx.beginPath();
-    ctx.arc(4, 7, r + 6, 0, Math.PI * 2);
+    traceToyPadPath(ctx, zone, 6);
     ctx.fill();
+    ctx.restore();
 
     // Rebords ferraille extérieure
     ctx.fillStyle = "#2b2833";
-    ctx.beginPath();
-    ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
+    traceToyPadPath(ctx, zone, 6);
     ctx.fill();
 
     // Rivets sur le pourtour
     ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.arc(Math.cos(a) * (r + 3), Math.sin(a) * (r + 3), 1.8, 0, Math.PI * 2);
-      ctx.fill();
+    if (!shape || shape.kind === "circle" || !shape.verts) {
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * (r + 3), Math.sin(a) * (r + 3), 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      const verts = shape.verts;
+      for (let i = 0; i < verts.length; i++) {
+        const v0 = verts[i];
+        const v1 = verts[(i + 1) % verts.length];
+        const s0 = (v0.r + 3) / Math.max(1, v0.r);
+        const s1 = (v1.r + 3) / Math.max(1, v1.r);
+        // Rivet près du sommet + rivet au milieu de l'arête
+        ctx.beginPath();
+        ctx.arc(v0.x * s0, v0.y * s0, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc((v0.x * s0 + v1.x * s1) * 0.5, (v0.y * s0 + v1.y * s1) * 0.5, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // Fond de la zone jouet
     ctx.fillStyle = bgFill;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    traceToyPadPath(ctx, zone, 0);
     ctx.fill();
 
     // Halo néon pulsant si actif / survolé
     ctx.strokeStyle = accent;
     ctx.globalAlpha = active ? 0.92 : (0.38 + 0.14 * Math.sin(timeSec * 2.2 + zone.seed));
     ctx.lineWidth = active ? 3.2 : 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.lineJoin = "miter";
+    traceToyPadPath(ctx, zone, 0);
     ctx.stroke();
 
     ctx.restore();
   }
 
+  // Passe légère en alpha par-dessus le bord du microGD pour l'intégrer au terrain Bric-Broc
+  function drawToyPadEdgeOverlay(ctx, zone) {
+    const list = zone && zone.edgeOverDecals;
+    if (!list || list.length === 0) return;
+    ctx.save();
+    ctx.translate(zone.x, zone.y);
+    for (let i = 0; i < list.length; i++) {
+      const d = list[i];
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      ctx.rotate(d.rot);
+      ctx.globalAlpha = d.alpha;
+      if (d.kind === "shard") {
+        // Petit éclat / bande de tôle anguleuse sans courbe
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.moveTo(-d.w * 0.5, -d.h * 0.45);
+        ctx.lineTo(d.w * 0.46, -d.h * 0.25);
+        ctx.lineTo(d.w * 0.52, d.h * 0.48);
+        ctx.lineTo(-d.w * 0.38, d.h * 0.36);
+        ctx.closePath();
+        ctx.fill();
+      } else if (d.kind === "fleck") {
+        // Petite touche de poussière / mousse / rouille polygonale
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.moveTo(-d.w, -d.h * 0.3);
+        ctx.lineTo(0, -d.h);
+        ctx.lineTo(d.w * 0.9, 0);
+        ctx.lineTo(d.w * 0.2, d.h * 0.9);
+        ctx.lineTo(-d.w * 0.8, d.h * 0.5);
+        ctx.closePath();
+        ctx.fill();
+      } else if (d.kind === "wire") {
+        // Petit bout de câble / fil rigide en segments droits
+        ctx.strokeStyle = d.color;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = "butt";
+        ctx.beginPath();
+        ctx.moveTo(-d.w * 0.5, 0);
+        ctx.lineTo(0, d.bend * 0.45);
+        ctx.lineTo(d.w * 0.5, -d.bend * 0.25);
+        ctx.stroke();
+      } else {
+        // Petit écrou / boulon hexagonal
+        ctx.fillStyle = d.color;
+        const br = d.w * 0.45;
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          const bx = Math.cos(a) * br;
+          const by = Math.sin(a) * br;
+          if (k === 0) ctx.moveTo(bx, by);
+          else ctx.lineTo(bx, by);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   function drawToyBadge(ctx, zone) {
-    const r = zone.radius;
+    const topY = (zone.shape && typeof zone.shape.topY === "number") ? zone.shape.topY : -(zone.radius || 130);
     const meta = zone.meta;
     ctx.save();
-    ctx.translate(zone.x, zone.y - r - 14);
+    ctx.translate(zone.x, zone.y + topY - 14);
     const label = `${meta.icon} ${meta.name}`;
     ctx.font = "700 11px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
     const tw = ctx.measureText(label).width;
@@ -225,7 +607,14 @@
     fbm2D,
     rgbStr,
     mixRgb,
+    DEFAULT_DUMP_CONFIG,
+    getDumpConfig,
+    buildToyShape,
+    traceToyPadPath,
+    clipToyPad,
+    isPointInToyPad,
     drawToyPadFrame,
+    drawToyPadEdgeOverlay,
     drawToyBadge,
   };
   D.TOY_CATALOG = TOY_CATALOG;

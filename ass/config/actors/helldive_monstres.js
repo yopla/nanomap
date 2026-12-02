@@ -17,8 +17,8 @@
   const MONSTER_DEFS = {
     hd_eclaireur: {
       id: "hd_eclaireur",
-      name: "Éclaireur Patrouilleur",
-      icon: "🪲",
+      name: "Feu-Follet Sismique",
+      icon: "☄️",
       hp: 36,
       speed: 118,
       radius: 16,
@@ -27,12 +27,12 @@
       attackRate: 1.0,
       armor: 0,
       tint: "#ff8c42",
-      role: "Patrouille • Déclenche des renforts si non éliminé",
+      role: "Éclaireur igné • Déclenche une éruption de renforts",
     },
     hd_traqueur: {
       id: "hd_traqueur",
-      name: "Traqueur Caméléon",
-      icon: "🦂",
+      name: "Ombre de Cendre",
+      icon: "🌫️",
       hp: 52,
       speed: 165,
       radius: 18,
@@ -40,13 +40,13 @@
       attackPower: 16,
       attackRate: 1.2,
       armor: 0,
-      tint: "#c77dff",
-      role: "Furtif • Embuscade de flanc rapide",
+      tint: "#ff7b00",
+      role: "Spectre d'obsidienne • Embuscade furtive de flanc",
     },
     hd_cracheur: {
       id: "hd_cracheur",
-      name: "Cracheur de Magma",
-      icon: "🦎",
+      name: "Vésicule de Magma",
+      icon: "🌋",
       hp: 62,
       speed: 86,
       radius: 20,
@@ -54,13 +54,13 @@
       attackPower: 14,
       attackRate: 0.75,
       armor: 0,
-      tint: "#aacc00",
-      role: "Distance • Crache acide & flaques brûlantes",
+      tint: "#ff5400",
+      role: "Cracheur de lave • Projette des flaques magmatiques",
     },
     hd_chargeur: {
       id: "hd_chargeur",
-      name: "Chargeur Blindé",
-      icon: "🦏",
+      name: "Bélier d'Obsidienne",
+      icon: "🪨",
       hp: 145,
       speed: 82,
       radius: 28,
@@ -68,13 +68,13 @@
       attackPower: 26,
       attackRate: 0.6,
       armor: 0.65,
-      tint: "#8d99ae",
-      role: "Blindé avant • Charge dévastatrice en ligne droite",
+      tint: "#ff6b35",
+      role: "Blindage basaltique • Charge dévastatrice en ligne",
     },
     hd_scarabee: {
       id: "hd_scarabee",
-      name: "Essaim Cendreux",
-      icon: "🐜",
+      name: "Braise Rampante",
+      icon: "🔥",
       hp: 22,
       speed: 158,
       radius: 12,
@@ -83,12 +83,12 @@
       attackRate: 1.6,
       armor: 0,
       tint: "#ff595e",
-      role: "Essaim • Nuée rapide et agressive",
+      role: "Nuée de braises • Essaim vif de feu et de roche",
     },
     hd_mortier: {
       id: "hd_mortier",
-      name: "Artilleur Pyro-Mortier",
-      icon: "🌋",
+      name: "Caldeira Marcheuse",
+      icon: "💥",
       hp: 95,
       speed: 58,
       radius: 24,
@@ -97,12 +97,12 @@
       attackRate: 0.45,
       armor: 0.15,
       tint: "#ff6b35",
-      role: "Artillerie • Bombardement parabolique longue portée",
+      role: "Volcan vivant • Bombardement de roches enflammées",
     },
     hd_sentinelle: {
       id: "hd_sentinelle",
-      name: "Drone Sentinelle",
-      icon: "🤖",
+      name: "Éclat Météorique",
+      icon: "✨",
       hp: 68,
       speed: 104,
       radius: 18,
@@ -110,12 +110,12 @@
       attackPower: 11,
       attackRate: 0.9,
       armor: 0.1,
-      tint: "#ef233c",
-      role: "Automate • Visée laser et rafale plasma",
+      tint: "#ff4d00",
+      role: "Monolithe incandescent • Visée solaire et rafale ignée",
     },
     hd_titan: {
       id: "hd_titan",
-      name: "Colossus de Caldeira",
+      name: "Colosse Pyroclastique",
       icon: "👹",
       hp: 340,
       speed: 66,
@@ -125,7 +125,7 @@
       attackRate: 0.55,
       armor: 0.30,
       tint: "#d90429",
-      role: "Élite • Blindage lourd, onde de choc & volée magma",
+      role: "Seigneur du Cratère • Séisme de lave et volée pyroclastique",
     },
   };
 
@@ -453,10 +453,10 @@
               y: mon.y + uy * (mon.radius + 4),
               vx: ux * pSpd,
               vy: uy * pSpd,
-              r: 7,
+              r: 7.5,
               dmg: mon.attackPower,
-              col: "#aacc00",
-              glow: "#e9ff70",
+              col: "#ff5400",
+              glow: "#ffbe0b",
               life: 1.45,
               leavesPool: true,
             });
@@ -851,11 +851,66 @@
     }
   }
 
+  // --- Helpers de rendu vectoriel animé (Feu & Roche volcanique) ---
+  function drawFlameTongue(ctx, x, y, len, width, angle, t, phase, outerCol, innerCol) {
+    const sway = Math.sin(t * 14 + phase) * width * 0.45;
+    const flick = 0.85 + 0.25 * Math.sin(t * 21 + phase * 1.7);
+    const L = len * flick;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    // Outer flame
+    ctx.fillStyle = outerCol || "#ff5400";
+    ctx.beginPath();
+    ctx.moveTo(0, -width * 0.55);
+    ctx.quadraticCurveTo(L * 0.45, -width * 0.65 + sway * 0.4, L, sway);
+    ctx.quadraticCurveTo(L * 0.45, width * 0.65 + sway * 0.4, 0, width * 0.55);
+    ctx.closePath();
+    ctx.fill();
+    // Inner hot core
+    ctx.fillStyle = innerCol || "#ffea00";
+    ctx.beginPath();
+    ctx.moveTo(0, -width * 0.28);
+    ctx.quadraticCurveTo(L * 0.32, -width * 0.3 + sway * 0.25, L * 0.62, sway * 0.6);
+    ctx.quadraticCurveTo(L * 0.32, width * 0.3 + sway * 0.25, 0, width * 0.28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRockPoly(ctx, pts, darkFill, lightFill, rimStroke) {
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+      else ctx.lineTo(pts[i][0], pts[i][1]);
+    }
+    ctx.closePath();
+    ctx.fillStyle = darkFill;
+    ctx.fill();
+    if (lightFill) {
+      ctx.save();
+      ctx.scale(0.72, 0.72);
+      ctx.translate(-1.5, -1.5);
+      ctx.fillStyle = lightFill;
+      ctx.fill();
+      ctx.restore();
+    }
+    if (rimStroke) {
+      ctx.strokeStyle = rimStroke;
+      ctx.lineWidth = 1.8;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+    }
+  }
+
   function drawOne(ctx, mon, timeSec, _env) {
     if (!mon || mon.hp <= 0) return;
     const t = timeSec || 0;
     const r = mon.radius;
     const alpha = mon.actorId === "hd_traqueur" ? clamp(mon.cloakAlpha, 0.18, 1) : 1;
+    const hitW = mon.hitFlash > 0.2;
+    const armF = mon.armorFlash > 0.2;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 7 + mon.phase);
 
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -865,17 +920,17 @@
       ctx.save();
       ctx.translate(mon.x, mon.y);
       ctx.rotate(mon.facing);
-      const pulse = 0.35 + 0.35 * Math.sin(t * 22);
-      ctx.fillStyle = `rgba(255, 65, 54, ${pulse.toFixed(3)})`;
+      const p = 0.32 + 0.35 * Math.sin(t * 22);
+      ctx.fillStyle = `rgba(255, 72, 24, ${p.toFixed(3)})`;
       ctx.fillRect(0, -r * 0.85, 290, r * 1.7);
-      ctx.strokeStyle = "rgba(255, 190, 90, 0.9)";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255, 200, 70, 0.92)";
+      ctx.lineWidth = 2.2;
       ctx.strokeRect(0, -r * 0.85, 290, r * 1.7);
       ctx.restore();
     } else if (mon.actorId === "hd_sentinelle" && mon.state === "aiming") {
       ctx.save();
-      ctx.strokeStyle = "rgba(255, 42, 84, 0.8)";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255, 110, 20, 0.88)";
+      ctx.lineWidth = 2.4;
       ctx.setLineDash([8, 6]);
       ctx.beginPath();
       ctx.moveTo(mon.x, mon.y);
@@ -885,9 +940,9 @@
     } else if (mon.actorId === "hd_titan" && mon.state === "stomp_telegraph") {
       const prog = 1 - clamp(mon.stateTimer / 0.75, 0, 1);
       ctx.save();
-      ctx.strokeStyle = "rgba(255, 84, 0, 0.85)";
-      ctx.fillStyle = "rgba(255, 84, 0, 0.16)";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(255, 95, 0, 0.9)";
+      ctx.fillStyle = "rgba(255, 72, 0, 0.18)";
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.arc(mon.x, mon.y, 135 * prog, 0, Math.PI * 2);
       ctx.fill();
@@ -896,168 +951,347 @@
     } else if (mon.actorId === "hd_eclaireur" && mon.state === "flare" && mon.flareChannel > 0.05) {
       const p = clamp(mon.flareChannel / 1.9, 0, 1);
       ctx.save();
-      ctx.strokeStyle = "rgba(255, 90, 50, 0.9)";
+      // Rising magma flare pillar
+      const grad = ctx.createLinearGradient(mon.x, mon.y, mon.x, mon.y - 160 * p);
+      grad.addColorStop(0, "rgba(255, 190, 40, 0.95)");
+      grad.addColorStop(0.5, "rgba(255, 75, 0, 0.65)");
+      grad.addColorStop(1, "rgba(255, 40, 0, 0)");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 6 + 6 * p;
+      ctx.beginPath();
+      ctx.moveTo(mon.x, mon.y);
+      ctx.lineTo(mon.x, mon.y - 160 * p);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 100, 30, 0.9)";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(mon.x, mon.y, r + 10 + ((t * 55) % 42), 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = "rgba(255, 60, 40, 0.95)";
-      ctx.font = "900 16px sans-serif";
+      ctx.fillStyle = "rgba(255, 110, 40, 0.98)";
+      ctx.font = "900 15px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`⚠️ ALERTE ${Math.round(p * 100)}%`, mon.x, mon.y - r - 18);
+      ctx.fillText(`🌋 ÉRUPTION ${Math.round(p * 100)}%`, mon.x, mon.y - r - 18);
       ctx.restore();
     }
 
-    // Shadow
-    ctx.fillStyle = "rgba(0,0,0,0.36)";
+    // Warm volcanic under-glow + shadow
+    ctx.fillStyle = "rgba(0,0,0,0.42)";
     ctx.beginPath();
-    ctx.ellipse(mon.x + 3, mon.y + 6, r * 0.95, r * 0.68, 0, 0, Math.PI * 2);
+    ctx.ellipse(mon.x + 3, mon.y + 6, r * 1.0, r * 0.72, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const glowGrad = ctx.createRadialGradient(mon.x, mon.y, r * 0.15, mon.x, mon.y, r * 1.45);
+    glowGrad.addColorStop(0, `rgba(255, 115, 20, ${(0.24 + 0.12 * pulse).toFixed(3)})`);
+    glowGrad.addColorStop(1, "rgba(255, 60, 0, 0)");
+    ctx.fillStyle = glowGrad;
+    ctx.beginPath();
+    ctx.arc(mon.x, mon.y, r * 1.45, 0, Math.PI * 2);
     ctx.fill();
 
     // Body rendered in local facing coordinates
     ctx.save();
     ctx.translate(mon.x, mon.y);
     ctx.rotate(mon.facing);
-    const wiggle = Math.sin(t * 9 + mon.phase) * 0.18;
 
     if (mon.actorId === "hd_scarabee") {
-      // Fast 6-legged swarmer bug
-      ctx.strokeStyle = "#5c1414";
-      ctx.lineWidth = 2.2;
-      for (let s = -1; s <= 1; s++) {
-        const legOff = s * 4.5 + Math.sin(t * 16 + s + mon.phase) * 2.5;
+      // BRAISE RAMPANTE: leaping magma-coal imp with jagged basalt backplate & trailing flame
+      const hop = Math.abs(Math.sin(t * 14 + mon.phase)) * 2.5;
+      ctx.translate(0, -hop * 0.4);
+      // Trailing vector flames
+      drawFlameTongue(ctx, -r * 0.65, 0, r * 1.35, r * 0.95, Math.PI, t, mon.phase, "#ff4800", "#ffea00");
+      drawFlameTongue(ctx, -r * 0.5, -r * 0.35, r * 0.85, r * 0.5, Math.PI - 0.35, t, mon.phase + 1.2, "#ff6d00", "#ffd166");
+      drawFlameTongue(ctx, -r * 0.5, r * 0.35, r * 0.85, r * 0.5, Math.PI + 0.35, t, mon.phase + 2.4, "#ff6d00", "#ffd166");
+      // Jagged basalt shard legs
+      ctx.strokeStyle = "#2b1d1d";
+      ctx.lineWidth = 2.4;
+      for (let s = -1; s <= 1; s += 2) {
+        const legA = Math.sin(t * 18 + s + mon.phase) * 3.5;
         ctx.beginPath();
-        ctx.moveTo(legOff, -r * 0.5); ctx.lineTo(legOff - 3, -r * 1.15);
-        ctx.moveTo(legOff, r * 0.5); ctx.lineTo(legOff - 3, r * 1.15);
+        ctx.moveTo(2, s * r * 0.45); ctx.lineTo(legA - 2, s * r * 1.15);
+        ctx.moveTo(-4, s * r * 0.45); ctx.lineTo(-legA - 5, s * r * 1.05);
         ctx.stroke();
       }
-      ctx.fillStyle = mon.hitFlash > 0.2 ? "#ffffff" : "#801b1b";
-      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * 0.72, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ff595e";
-      ctx.beginPath(); ctx.ellipse(-r * 0.25, 0, r * 0.45, r * 0.42, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffe66d";
-      ctx.beginPath(); ctx.arc(r * 0.65, -3.5, 2.2, 0, Math.PI * 2); ctx.arc(r * 0.65, 3.5, 2.2, 0, Math.PI * 2); ctx.fill();
-    } else if (mon.actorId === "hd_eclaireur") {
-      // Scout bug with antenna dish
-      ctx.strokeStyle = "#7a3b0e";
-      ctx.lineWidth = 2.5;
-      for (let s = -1; s <= 1; s++) {
-        const l = s * 6 + wiggle * 10;
-        ctx.beginPath();
-        ctx.moveTo(l, -r * 0.55); ctx.lineTo(l + 2, -r * 1.18);
-        ctx.moveTo(l, r * 0.55); ctx.lineTo(l + 2, r * 1.18);
-        ctx.stroke();
-      }
-      ctx.fillStyle = mon.hitFlash > 0.2 ? "#ffffff" : "#d96b27";
-      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.0, r * 0.76, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#ffd166";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      // Sensor antennae
-      ctx.strokeStyle = mon.state === "flare" ? "#ff2a2a" : "#ffbe0b";
+      // Faceted ember-rock shell
+      const pts = [
+        [r * 1.05, 0], [r * 0.45, -r * 0.78], [-r * 0.55, -r * 0.72],
+        [-r * 0.95, 0], [-r * 0.55, r * 0.72], [r * 0.45, r * 0.78],
+      ];
+      drawRockPoly(ctx, pts, hitW ? "#ffffff" : "#2e1a1b", hitW ? "#ffffff" : "#4a2826", "#ff6d00");
+      // Glowing magma crack down spine
+      ctx.strokeStyle = "#ffbe0b";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(r * 0.5, -4); ctx.lineTo(r * 1.25, -8);
-      ctx.moveTo(r * 0.5, 4); ctx.lineTo(r * 1.25, 8);
+      ctx.moveTo(-r * 0.65, 0); ctx.lineTo(0, -2); ctx.lineTo(r * 0.45, 0);
       ctx.stroke();
+      // Fiery eyes
+      ctx.fillStyle = "#fff3b0";
+      ctx.beginPath();
+      ctx.arc(r * 0.55, -3.2, 2.3, 0, Math.PI * 2);
+      ctx.arc(r * 0.55, 3.2, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (mon.actorId === "hd_eclaireur") {
+      // FEU-FOLLET SISMIQUE: blazing fire-crystal orbited by spinning volcanic rocks
+      const spin = t * (mon.state === "flare" ? 8.5 : 3.2) + mon.phase;
+      // Dancing flame crown
+      for (let k = 0; k < 4; k++) {
+        const a = Math.PI + (k - 1.5) * 0.42;
+        drawFlameTongue(ctx, -r * 0.2, 0, r * 1.15, r * 0.55, a, t, mon.phase + k * 1.3, "#ff5400", "#ffea00");
+      }
+      // Incandescent crystal core
+      ctx.fillStyle = hitW ? "#ffffff" : (mon.state === "flare" ? "#ff2a2a" : "#ff7b00");
+      ctx.beginPath();
+      ctx.moveTo(r * 0.85, 0); ctx.lineTo(0, -r * 0.68);
+      ctx.lineTo(-r * 0.75, 0); ctx.lineTo(0, r * 0.68);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#fff3b0";
+      ctx.beginPath(); ctx.arc(r * 0.12, 0, r * 0.34, 0, Math.PI * 2); ctx.fill();
+      // 3 orbiting jagged basalt shards
+      for (let i = 0; i < 3; i++) {
+        const oa = spin + (i * Math.PI * 2) / 3;
+        const ox = Math.cos(oa) * (r * 0.98);
+        const oy = Math.sin(oa) * (r * 0.98);
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.rotate(oa + 0.6);
+        drawRockPoly(ctx, [[5.5, 0], [-2, -4.5], [-5, 1.5], [1, 4.5]], "#2b2126", "#544148", "#ff9f1c");
+        ctx.restore();
+      }
+
     } else if (mon.actorId === "hd_traqueur") {
-      // Predator stalker with scythe claws
-      ctx.fillStyle = mon.hitFlash > 0.2 ? "#ffffff" : "#5a189a";
-      ctx.beginPath(); ctx.ellipse(-2, 0, r * 1.05, r * 0.66, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#e0aaff";
+      // OMBRE DE CENDRE: volcanic-glass wraith with obsidian scythe blades & ember heart
+      const drift = Math.sin(t * 7 + mon.phase) * 2.5;
+      // Smoky ash wake
+      ctx.fillStyle = "rgba(32, 22, 28, 0.72)";
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.65, drift * 0.4, r * 0.75, r * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawFlameTongue(ctx, -r * 0.55, 0, r * 1.1, r * 0.62, Math.PI, t, mon.phase, "#c1121f", "#ff9f1c");
+      // Angular obsidian torso
+      const pts = [
+        [r * 0.95, 0], [r * 0.2, -r * 0.68], [-r * 0.85, -r * 0.4],
+        [-r * 0.55, 0], [-r * 0.85, r * 0.4], [r * 0.2, r * 0.68],
+      ];
+      drawRockPoly(ctx, pts, hitW ? "#ffffff" : "#1c1522", hitW ? "#ffffff" : "#3a2c44", "#ff7b00");
+      // Razor obsidian scythe-shards
+      ctx.fillStyle = "#2b1f33";
+      ctx.strokeStyle = "#ffbe0b";
+      ctx.lineWidth = 2;
+      for (let s = -1; s <= 1; s += 2) {
+        const slash = Math.sin(t * 10 + mon.phase) * 0.14 * s;
+        ctx.save();
+        ctx.rotate(slash);
+        ctx.beginPath();
+        ctx.moveTo(r * 0.35, s * r * 0.42);
+        ctx.lineTo(r * 1.25, s * r * 0.88);
+        ctx.lineTo(r * 1.52, s * r * 0.18);
+        ctx.lineTo(r * 0.82, s * r * 0.35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Glowing ember eyes
+      ctx.fillStyle = "#ffea00";
+      ctx.beginPath();
+      ctx.arc(r * 0.5, -3.5, 2.5, 0, Math.PI * 2);
+      ctx.arc(r * 0.5, 3.5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (mon.actorId === "hd_cracheur") {
+      // VÉSICULE DE MAGMA: pulsing cracked basalt shell with bubbling molten sac
+      const bloat = 1 + 0.09 * Math.sin(t * 6 + mon.phase);
+      // Glowing magma belly underneath cracks
+      ctx.fillStyle = hitW ? "#ffffff" : "#ff4800";
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.12, 0, r * 0.96 * bloat, r * 0.88 * bloat, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffbe0b";
+      ctx.beginPath();
+      ctx.arc(-r * 0.18, 0, r * 0.55 * bloat, 0, Math.PI * 2);
+      ctx.fill();
+      // Cracked volcanic rock plates wrapping the magma sac
+      const plates = [
+        [[r * 0.25, -r * 0.82], [-r * 0.55, -r * 0.78], [-r * 0.75, -r * 0.22], [0, -r * 0.28]],
+        [[r * 0.25, r * 0.82], [-r * 0.55, r * 0.78], [-r * 0.75, r * 0.22], [0, r * 0.28]],
+        [[-r * 0.62, -r * 0.25], [-r * 1.05, 0], [-r * 0.62, r * 0.25], [-r * 0.35, 0]],
+      ];
+      for (const pl of plates) {
+        drawRockPoly(ctx, pl, hitW ? "#ffffff" : "#2f2222", "#4c3836", "#1a1112");
+      }
+      // Bubbling magma nozzle head
+      drawRockPoly(ctx, [
+        [r * 1.05, -r * 0.25], [r * 1.05, r * 0.25], [r * 0.45, r * 0.5], [r * 0.32, 0], [r * 0.45, -r * 0.5],
+      ], hitW ? "#ffffff" : "#3a2626", "#583c38", "#ff6d00");
+      // Bubbling vent animation
+      const bub = 2.5 + 2.2 * Math.sin(t * 9 + mon.phase);
+      ctx.fillStyle = "#fff3b0";
+      ctx.beginPath(); ctx.arc(-r * 0.18, 0, bub, 0, Math.PI * 2); ctx.fill();
+
+    } else if (mon.actorId === "hd_chargeur") {
+      // BÉLIER D'OBSIDIENNE: heavy faceted basalt battering-ram + glowing molten core back
+      const stomp = Math.sin(t * (mon.state === "charging" ? 20 : 8) + mon.phase) * 2.5;
+      // Fiery wake when charging
+      if (mon.state === "charging" || mon.state === "telegraph") {
+        drawFlameTongue(ctx, -r * 0.8, -r * 0.35, r * 1.4, r * 0.65, Math.PI, t, mon.phase, "#ff4800", "#ffea00");
+        drawFlameTongue(ctx, -r * 0.8, r * 0.35, r * 1.4, r * 0.65, Math.PI, t, mon.phase + 1.5, "#ff4800", "#ffea00");
+      }
+      // Exposed molten magma rear (weakspot)
+      ctx.fillStyle = hitW ? "#ffffff" : "#ff5400";
+      ctx.beginPath(); ctx.arc(-r * 0.48, 0, r * 0.56, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffea00";
+      ctx.beginPath(); ctx.arc(-r * 0.52, 0, r * 0.32 + pulse * 2.2, 0, Math.PI * 2); ctx.fill();
+      // Heavy rock legs
+      ctx.fillStyle = "#261d24";
+      ctx.fillRect(-r * 0.15 + stomp, -r * 0.98, 12, 8);
+      ctx.fillRect(-r * 0.15 - stomp, r * 0.90, 12, 8);
+      // Massive angular obsidian shield carapace
+      const shieldPts = [
+        [r * 1.18, 0], [r * 0.48, -r * 0.92], [-r * 0.42, -r * 0.84],
+        [-r * 0.62, -r * 0.42], [-r * 0.35, 0], [-r * 0.62, r * 0.42],
+        [-r * 0.42, r * 0.84], [r * 0.48, r * 0.92],
+      ];
+      drawRockPoly(
+        ctx, shieldPts,
+        armF ? "#ffd166" : (hitW ? "#ffffff" : "#25202b"),
+        armF ? "#fff3b0" : (hitW ? "#ffffff" : "#443a4c"),
+        "#8d99ae"
+      );
+      // Glowing lava cracks across the basalt armor
+      ctx.strokeStyle = "#ff6d00";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.65, 0); ctx.lineTo(r * 0.1, -r * 0.38); ctx.lineTo(-r * 0.35, -r * 0.32);
+      ctx.moveTo(r * 0.65, 0); ctx.lineTo(r * 0.1, r * 0.38); ctx.lineTo(-r * 0.35, r * 0.32);
+      ctx.stroke();
+      // Twin jagged granite/obsidian horns
+      ctx.fillStyle = "#e0d6cc";
+      ctx.strokeStyle = "#ff9f1c";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.72, -r * 0.48); ctx.lineTo(r * 1.44, -r * 0.28); ctx.lineTo(r * 0.88, -r * 0.1); ctx.closePath();
+      ctx.moveTo(r * 0.72, r * 0.48); ctx.lineTo(r * 1.44, r * 0.28); ctx.lineTo(r * 0.88, r * 0.1); ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+    } else if (mon.actorId === "hd_mortier") {
+      // CALDEIRA MARCHEUSE: walking mini-volcano golem with bubbling lava mouth
+      const step = Math.sin(t * 5.5 + mon.phase) * 3.5;
+      // 4 sturdy basalt legs
+      ctx.strokeStyle = "#2b1d1b";
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 4; i++) {
+        const la = (i * Math.PI) / 2 + Math.PI / 4;
+        const off = (i % 2 === 0 ? step : -step) * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(la) * r * 0.6, Math.sin(la) * r * 0.6);
+        ctx.lineTo(Math.cos(la) * (r * 1.18 + off), Math.sin(la) * (r * 1.18 + off));
+        ctx.stroke();
+      }
+      // Octagonal volcanic cone rock body
+      const conePts = [];
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI * 2) / 8 + 0.2;
+        const rad = r * (i % 2 === 0 ? 1.02 : 0.88);
+        conePts.push([Math.cos(a) * rad, Math.sin(a) * rad]);
+      }
+      drawRockPoly(ctx, conePts, hitW ? "#ffffff" : "#342220", "#543832", "#ff6b35");
+      // Caldera rim & glowing bubbling magma core
+      ctx.fillStyle = "#180b0a";
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.56, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(255, 110, 15, ${(0.75 + 0.25 * pulse).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffea00";
+      ctx.beginPath(); ctx.arc(Math.cos(t * 4) * 3, Math.sin(t * 5) * 3, r * 0.2, 0, Math.PI * 2); ctx.fill();
+      // Rising crater flame lick
+      drawFlameTongue(ctx, 0, 0, r * 0.85, r * 0.48, -Math.PI * 0.5 - mon.facing, t, mon.phase, "#ff5400", "#ffea00");
+
+    } else if (mon.actorId === "hd_sentinelle") {
+      // ÉCLAT MÉTÉORIQUE: hovering fractured meteorite crystal with orbiting fire ring
+      const hover = Math.sin(t * 6 + mon.phase) * 3;
+      ctx.translate(0, hover);
+      // Orbiting ember ring
+      ctx.save();
+      ctx.rotate(t * 2.8 + mon.phase);
+      ctx.strokeStyle = "rgba(255, 140, 20, 0.72)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      // 2 small orbiting fire sparks
+      ctx.fillStyle = "#ffea00";
+      ctx.beginPath();
+      ctx.arc(r * 1.15, 0, 3.2, 0, Math.PI * 2);
+      ctx.arc(-r * 1.15, 0, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // Fractured hexagonal meteorite monolith
+      const hexPts = [
+        [r * 1.05, 0], [r * 0.45, -r * 0.88], [-r * 0.58, -r * 0.78],
+        [-r * 0.96, 0], [-r * 0.58, r * 0.78], [r * 0.45, r * 0.88],
+      ];
+      drawRockPoly(ctx, hexPts, hitW ? "#ffffff" : "#261c2c", "#45334d", "#ff7b00");
+      // Glowing solar-magma core eye & nozzle
+      ctx.fillStyle = "#ff4800";
+      ctx.beginPath(); ctx.arc(r * 0.28, 0, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff3b0";
+      ctx.beginPath(); ctx.arc(r * 0.34, 0, 3.2 + pulse * 1.2, 0, Math.PI * 2); ctx.fill();
+      // Trailing meteorite flame
+      drawFlameTongue(ctx, -r * 0.82, 0, r * 0.95, r * 0.55, Math.PI, t, mon.phase, "#ff5400", "#ffd166");
+
+    } else if (mon.actorId === "hd_titan") {
+      // COLOSSE PYROCLASTIQUE: towering elemental boss of basalt rock & roaring lava fire
+      const sw = Math.sin(t * 5 + mon.phase) * 5;
+      // Roaring flame mane behind shoulders
+      for (let k = -2; k <= 2; k++) {
+        drawFlameTongue(ctx, -r * 0.35, k * r * 0.3, r * 1.15, r * 0.52, Math.PI + k * 0.22, t, mon.phase + k * 1.1, "#ff4800", "#ffea00");
+      }
+      // Massive articulated basalt fists / stomping limbs
+      for (let s = -1; s <= 1; s += 2) {
+        const armSwing = s === 1 ? sw : -sw;
+        ctx.save();
+        ctx.translate(r * 0.22 + armSwing, s * r * 0.96);
+        drawRockPoly(ctx, [[14, -7], [16, 7], [-10, 10], [-14, -4], [-4, -12]], hitW ? "#ffffff" : "#2c181a", "#4e2a28", "#ff6d00");
+        ctx.restore();
+        // Rear support rock feet
+        ctx.fillStyle = "#221014";
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.35 - armSwing * 0.6, s * r * 0.85, 11, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Towering jagged volcanic torso
+      const bodyPts = [
+        [r * 1.02, -r * 0.25], [r * 1.02, r * 0.25],
+        [r * 0.52, r * 0.88], [-r * 0.45, r * 0.92],
+        [-r * 0.98, r * 0.42], [-r * 0.98, -r * 0.42],
+        [-r * 0.45, -r * 0.92], [r * 0.52, -r * 0.88],
+      ];
+      drawRockPoly(
+        ctx, bodyPts,
+        armF ? "#ffd166" : (hitW ? "#ffffff" : "#241014"),
+        armF ? "#fff3b0" : (hitW ? "#ffffff" : "#421e22"),
+        "#ff4d00"
+      );
+      // Glowing magma furnace core + fissures
+      ctx.fillStyle = "#ff4800";
+      ctx.beginPath(); ctx.arc(-r * 0.08, 0, r * 0.44 + pulse * 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffea00";
+      ctx.beginPath(); ctx.arc(-r * 0.08, 0, r * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#ff9f1c";
       ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(r * 0.4, -r * 0.45); ctx.lineTo(r * 1.25, -r * 0.85); ctx.lineTo(r * 1.48, -r * 0.2);
-      ctx.moveTo(r * 0.4, r * 0.45); ctx.lineTo(r * 1.25, r * 0.85); ctx.lineTo(r * 1.48, r * 0.2);
+      ctx.moveTo(-r * 0.08, 0); ctx.lineTo(r * 0.45, -r * 0.55);
+      ctx.moveTo(-r * 0.08, 0); ctx.lineTo(r * 0.45, r * 0.55);
+      ctx.moveTo(-r * 0.08, 0); ctx.lineTo(-r * 0.72, -r * 0.25);
+      ctx.moveTo(-r * 0.08, 0); ctx.lineTo(-r * 0.72, r * 0.25);
       ctx.stroke();
-      ctx.fillStyle = "#ff007f";
-      ctx.beginPath(); ctx.arc(r * 0.6, -4, 2.6, 0, Math.PI * 2); ctx.arc(r * 0.6, 4, 2.6, 0, Math.PI * 2); ctx.fill();
-    } else if (mon.actorId === "hd_cracheur") {
-      // Bloated glowing magma/acid spitter
-      const bloat = 1 + 0.08 * Math.sin(t * 5 + mon.phase);
-      ctx.fillStyle = mon.hitFlash > 0.2 ? "#ffffff" : "#4f772d";
-      ctx.beginPath(); ctx.ellipse(-r * 0.2, 0, r * 0.95 * bloat, r * 0.85 * bloat, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#d9ed92";
-      ctx.beginPath(); ctx.arc(-r * 0.3, 0, r * 0.5 * bloat, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#31572c";
-      ctx.beginPath(); ctx.arc(r * 0.55, 0, r * 0.45, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ff9f1c";
-      ctx.beginPath(); ctx.arc(r * 0.72, -4, 2.5, 0, Math.PI * 2); ctx.arc(r * 0.72, 4, 2.5, 0, Math.PI * 2); ctx.fill();
-    } else if (mon.actorId === "hd_chargeur") {
-      // Heavy obsidian armored front shield + glowing orange rear abdomen
-      ctx.fillStyle = mon.hitFlash > 0.2 ? "#ffffff" : "#ff6b00";
-      ctx.beginPath(); ctx.arc(-r * 0.42, 0, r * 0.54, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = mon.armorFlash > 0.2 ? "#ffd166" : (mon.hitFlash > 0.2 ? "#ffffff" : "#2b2d42");
+      // Burning eyes & volcanic crown horns
+      ctx.fillStyle = "#fff3b0";
       ctx.beginPath();
-      ctx.moveTo(r * 1.15, 0);
-      ctx.lineTo(r * 0.25, -r * 0.95);
-      ctx.lineTo(-r * 0.55, -r * 0.72);
-      ctx.lineTo(-r * 0.55, r * 0.72);
-      ctx.lineTo(r * 0.25, r * 0.95);
-      ctx.closePath();
+      ctx.arc(r * 0.58, -9, 4.6, 0, Math.PI * 2);
+      ctx.arc(r * 0.58, 9, 4.6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#8d99ae";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      // Horns
-      ctx.fillStyle = "#edf2f4";
-      ctx.beginPath();
-      ctx.moveTo(r * 0.7, -r * 0.45); ctx.lineTo(r * 1.38, -r * 0.25); ctx.lineTo(r * 0.85, -r * 0.1);
-      ctx.moveTo(r * 0.7, r * 0.45); ctx.lineTo(r * 1.38, r * 0.25); ctx.lineTo(r * 0.85, r * 0.1);
-      ctx.fill();
-    } else if (mon.actorId === "hd_mortier") {
-      // Living volcanic artillery shell
-      ctx.fillStyle = mon.hitFlash > 0.2 ? "#ffffff" : "#3d2622";
-      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#ff6b35";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.fillStyle = "#1a0e0d";
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.55, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = `rgba(255, 130, 30, ${(0.65 + 0.35 * Math.sin(t * 6 + mon.phase)).toFixed(3)})`;
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2); ctx.fill();
-    } else if (mon.actorId === "hd_sentinelle") {
-      // Hovering Automaton Drone
-      const hover = Math.sin(t * 6 + mon.phase) * 2.5;
-      ctx.translate(0, hover);
-      ctx.fillStyle = mon.hitFlash > 0.2 ? "#ffffff" : "#2b2d42";
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const a = (i * Math.PI) / 3;
-        const px = Math.cos(a) * r;
-        const py = Math.sin(a) * r;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#adb5bd";
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-      // Glowing red cyclops eye + gun barrel
-      ctx.fillStyle = "#ef233c";
-      ctx.beginPath(); ctx.arc(r * 0.38, 0, 5.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#6c757d";
-      ctx.fillRect(r * 0.55, -2.5, r * 0.65, 5);
-    } else if (mon.actorId === "hd_titan") {
-      // Towering boss with molten cracks & heavy legs
-      ctx.strokeStyle = "#3a0e0e";
-      ctx.lineWidth = 5;
-      for (let s = -1; s <= 1; s += 2) {
-        const sw = Math.sin(t * 5 + s) * 4;
-        ctx.beginPath();
-        ctx.moveTo(0, s * r * 0.6); ctx.lineTo(-8 + sw, s * r * 1.25);
-        ctx.moveTo(12, s * r * 0.55); ctx.lineTo(18 - sw, s * r * 1.18);
-        ctx.stroke();
-      }
-      ctx.fillStyle = mon.hitFlash > 0.2 ? "#ffffff" : (mon.armorFlash > 0.2 ? "#ffd166" : "#240a0e");
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#ff4d00";
-      ctx.lineWidth = 3.2;
-      ctx.stroke();
-      // Lava core & eyes
-      ctx.fillStyle = "#ff5400";
-      ctx.beginPath(); ctx.arc(-r * 0.15, 0, r * 0.42, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffbe0b";
-      ctx.beginPath(); ctx.arc(r * 0.55, -8, 4.2, 0, Math.PI * 2); ctx.arc(r * 0.55, 8, 4.2, 0, Math.PI * 2); ctx.fill();
     }
 
     ctx.restore();
@@ -1096,27 +1330,42 @@
     ctx.restore();
   }
 
-  function drawEffects(ctx, _env) {
-    // Acid pools on ground
+  function drawEffects(ctx, env) {
+    const t = (env && env.timeSec) || 0;
+    // Bubbling molten magma pools on ground
     for (const pool of acidPools) {
       const a = clamp(pool.life / pool.maxLife, 0, 1);
       ctx.save();
-      ctx.fillStyle = `rgba(170, 204, 0, ${(a * 0.42).toFixed(3)})`;
-      ctx.strokeStyle = `rgba(233, 255, 112, ${(a * 0.7).toFixed(3)})`;
-      ctx.lineWidth = 2;
+      const grad = ctx.createRadialGradient(pool.x, pool.y, pool.r * 0.1, pool.x, pool.y, pool.r);
+      grad.addColorStop(0, `rgba(255, 224, 90, ${(a * 0.72).toFixed(3)})`);
+      grad.addColorStop(0.55, `rgba(255, 84, 0, ${(a * 0.58).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(48, 18, 14, ${(a * 0.75).toFixed(3)})`);
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = `rgba(255, 140, 30, ${(a * 0.78).toFixed(3)})`;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.arc(pool.x, pool.y, pool.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      // Animated lava bubbles
+      ctx.fillStyle = `rgba(255, 240, 150, ${(a * 0.85).toFixed(3)})`;
+      for (let b = 0; b < 3; b++) {
+        const ba = b * 2.1 + pool.x * 0.1;
+        const br = pool.r * 0.48;
+        const bubR = 2 + 2 * Math.abs(Math.sin(t * 5 + b * 1.7 + pool.y));
+        ctx.beginPath();
+        ctx.arc(pool.x + Math.cos(ba) * br, pool.y + Math.sin(ba) * br, bubR, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 
-    // Mortar target warnings & arcing shells
+    // Mortar target warnings & flaming meteor boulders
     for (const m of mortarShells) {
       const p = clamp(m.t, 0, 1);
       ctx.save();
-      ctx.strokeStyle = `rgba(255, 65, 54, ${(0.45 + 0.5 * p).toFixed(3)})`;
-      ctx.fillStyle = `rgba(255, 65, 54, ${(0.10 + 0.20 * p).toFixed(3)})`;
+      ctx.strokeStyle = `rgba(255, 75, 20, ${(0.45 + 0.5 * p).toFixed(3)})`;
+      ctx.fillStyle = `rgba(255, 65, 20, ${(0.10 + 0.22 * p).toFixed(3)})`;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.arc(m.tx, m.ty, m.blastR, 0, Math.PI * 2);
@@ -1128,23 +1377,30 @@
 
       const sx = lerp(m.sx, m.tx, p);
       const sy = lerp(m.sy, m.ty, p) - Math.sin(p * Math.PI) * 145;
-      ctx.fillStyle = "#ff9f1c";
-      ctx.beginPath();
-      ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
-      ctx.fill();
+      // Flaming volcanic rock boulder
+      ctx.fillStyle = "rgba(255, 90, 0, 0.55)";
+      ctx.beginPath(); ctx.arc(sx, sy, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#3a2220";
+      ctx.strokeStyle = "#ffbe0b";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(sx, sy, 6.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
 
     // Enemy projectiles
     for (const p of enemyProjectiles) {
       ctx.save();
-      ctx.fillStyle = p.glow || "#ff99ac";
+      ctx.fillStyle = p.glow || "#ffbe0b";
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * 1.45, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.r * 1.48, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = p.col || "#ff2a54";
+      ctx.fillStyle = p.col || "#ff4800";
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff8d6";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * 0.42, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }

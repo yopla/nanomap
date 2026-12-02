@@ -1,4 +1,4 @@
-// Jouets interactifs 6 à 10 du biome La Décharge :
+// Jouets interactifs 6 à 10 du biome Bric-Broc :
 // 6. perlin_arrows (Girouettes Perlin)
 // 7. zerog_drums (Percussions Zero-G)
 // 8. drawsound_ribbon (Ruban Musical)
@@ -264,9 +264,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#a78bfa", bg: "rgba(18, 14, 30, 0.9)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Portée musicale subtile
       ctx.strokeStyle = "rgba(167, 139, 250, 0.16)";
@@ -363,9 +361,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#fb7185", bg: "rgba(18, 10, 20, 0.92)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Petit lanceur central
       ctx.fillStyle = "#475569";

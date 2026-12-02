@@ -1,4 +1,4 @@
-// Cadre de pré-chargement sur fond transparent pour le biome La Décharge (Dump).
+// Cadre de pré-chargement sur fond transparent pour le biome Bric-Broc.
 // Chargé en priorité (data-preload="true") avant les autres modules du biome.
 (function () {
   const D = (window.DumpBiome = window.DumpBiome || {});
@@ -6,9 +6,9 @@
     id: "dump",
     keys: ["dump/biome_dump", "biome_dump"],
     icon: "♻️",
-    title: "La Décharge",
+    title: "Bric-Broc",
     titlePrefix: "Chargement : ",
-    message: "Décharge géante parsemée de 40 zones de jouets interactifs et de décors tactiles.",
+    message: "Bric-Broc géant parsemé de 40 zones de jouets interactifs et de décors tactiles.",
     defaultStatus: "Chargement des jouets interactifs…",
     accent: "#f59e0b",
     titleColor: "#fffbeb",

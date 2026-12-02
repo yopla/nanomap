@@ -108,6 +108,9 @@
             for (const k of Object.keys(data.gameConfig)) delete data.gameConfig[k];
             Object.assign(data.gameConfig, remoteCfg);
             api.ensureBiomesSpriteSheetLoaded(true);
+            if (typeof api.ensureShipMenuSpriteSheetLoaded === "function") {
+              api.ensureShipMenuSpriteSheetLoaded(true);
+            }
             api.applyGameConfigParams();
             const slotBiomeSeeds = state.slotBiomeSeeds;
             if (slotBiomeSeeds && Object.keys(slotBiomeSeeds).length > 0) {

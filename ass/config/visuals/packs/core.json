@@ -1,392 +1,868 @@
 {
-	"version": 1,
 	"id": "core",
 	"name": "🌌 Core (Base)",
-	"visuals": {
-		"alien_explorateur": {
-			"name": "Alien Explorateur",
+	"symbols": {
+		"alien_idle": {
 			"category": "characters",
-			"tags": ["alien", "joueur", "avatar"],
+			"duration": 60.0,
+			"fps": 60.0,
 			"layers": [
 				{
-					"name": "Ombre sol",
-					"type": "ellipse",
-					"rx": 28,
-					"ry": 9,
 					"fill": "#090d16",
-					"stroke": "",
-					"strokeW": 0,
-					"visible": true,
-					"x": 0,
-					"y": 48,
-					"rot": 0,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 0.45
-				},
-				{
-					"name": "Antenne",
-					"type": "bezier",
-					"closed": false,
-					"nodes": [
-						{"x": 0, "y": -34, "inX": 0, "inY": 10, "outX": 4, "outY": -14},
-						{"x": 14, "y": -60, "inX": -10, "inY": 6, "outX": 8, "outY": -4}
+					"keys": [
+						{
+							"alpha": 0.45,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 50.0
+						},
+						{
+							"alpha": 0.35,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 0.0,
+							"sx": 0.88,
+							"sy": 0.88,
+							"x": 0.0,
+							"y": 50.0
+						},
+						{
+							"alpha": 0.45,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 50.0
+						}
 					],
-					"fill": "",
-					"stroke": "#4dd2ff",
-					"strokeW": 4.5,
-					"visible": true,
-					"x": 0,
-					"y": 0,
-					"rot": 0,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 1
-				},
-				{
-					"name": "Bulbe antenne",
+					"name": "Ombre sol",
+					"rx": 28.0,
+					"ry": 8.0,
+					"stroke": "",
+					"strokeW": 0.0,
 					"type": "ellipse",
-					"rx": 6.5,
-					"ry": 6.5,
-					"fill": "#ffd32a",
-					"stroke": "#ffffff",
-					"strokeW": 2,
-					"visible": true,
-					"x": 15,
-					"y": -61,
-					"rot": 0,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 1
+					"visible": true
 				},
 				{
-					"name": "Corps",
-					"type": "rect",
-					"w": 56,
-					"h": 76,
-					"rx": 28,
+					"closed": false,
+					"fill": "",
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": -4.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 6.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": -5.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": -4.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 0.0
+						}
+					],
+					"name": "Antenne",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 10.0,
+							"outX": 4.0,
+							"outY": -14.0,
+							"x": 0.0,
+							"y": -32.0
+						},
+						{
+							"inX": -10.0,
+							"inY": 6.0,
+							"outX": 8.0,
+							"outY": -4.0,
+							"x": 14.0,
+							"y": -58.0
+						}
+					],
+					"stroke": "#4dd2ff",
+					"strokeW": 4.0,
+					"type": "bezier",
+					"visible": true
+				},
+				{
 					"fill": "$tint",
+					"h": 74.0,
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.02,
+							"sy": 0.98,
+							"x": 0.0,
+							"y": 6.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 0.0,
+							"sx": 0.97,
+							"sy": 1.03,
+							"x": 0.0,
+							"y": 1.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": 0.0,
+							"sx": 1.02,
+							"sy": 0.98,
+							"x": 0.0,
+							"y": 6.0
+						}
+					],
+					"name": "Corps",
+					"rx": 27.0,
 					"stroke": "#182438",
 					"strokeW": 3.5,
+					"type": "rect",
 					"visible": true,
-					"x": 0,
-					"y": 6,
-					"rot": 0,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 1
+					"w": 54.0
 				},
 				{
-					"name": "Visière",
-					"type": "rect",
-					"w": 42,
-					"h": 22,
-					"rx": 11,
 					"fill": "#132238",
+					"h": 22.0,
+					"keys": [
+						{
+							"alpha": 0.92,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": -8.0
+						},
+						{
+							"alpha": 0.92,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": -13.0
+						},
+						{
+							"alpha": 0.92,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": -8.0
+						}
+					],
+					"name": "Visière",
+					"rx": 11.0,
 					"stroke": "#7ce8ff",
 					"strokeW": 2.5,
+					"type": "rect",
 					"visible": true,
-					"x": 0,
-					"y": -8,
-					"rot": 0,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 0.92
+					"w": 42.0
 				},
 				{
+					"firstFrame": 0.0,
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -10.0,
+							"y": -8.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -10.0,
+							"y": -13.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": -10.0,
+							"y": -8.0
+						}
+					],
+					"mode": "clip",
 					"name": "Œil Gauche",
-					"type": "ellipse",
-					"rx": 5.5,
-					"ry": 6.5,
-					"fill": "#ffffff",
-					"stroke": "",
-					"strokeW": 0,
-					"visible": true,
-					"x": -10,
-					"y": -8,
-					"rot": 0,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 1
+					"symbolId": "eye_blink",
+					"type": "instance",
+					"visible": true
 				},
 				{
+					"firstFrame": 0.0,
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 10.0,
+							"y": -8.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 30.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 10.0,
+							"y": -13.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "linear",
+							"f": 60.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 10.0,
+							"y": -8.0
+						}
+					],
+					"mode": "clip",
 					"name": "Œil Droit",
+					"symbolId": "eye_blink",
+					"type": "instance",
+					"visible": true
+				}
+			],
+			"name": "Alien Respiration (Idle)"
+		},
+		"eye_blink": {
+			"category": "clips",
+			"duration": 90.0,
+			"fps": 60.0,
+			"layers": [
+				{
+					"fill": "#ffffff",
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "hold",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 74.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 80.0,
+							"rot": 0.0,
+							"sx": 1.15,
+							"sy": 0.1,
+							"x": 0.0,
+							"y": 0.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "hold",
+							"f": 86.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 0.0,
+							"y": 0.0
+						}
+					],
+					"name": "Œil Blanc",
+					"rx": 7.0,
+					"ry": 8.0,
+					"stroke": "#162033",
+					"strokeW": 2.0,
 					"type": "ellipse",
+					"visible": true
+				},
+				{
+					"fill": "#101a2d",
+					"keys": [
+						{
+							"alpha": 1.0,
+							"ease": "hold",
+							"f": 0.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 1.0,
+							"y": 0.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 74.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 1.0,
+							"y": 0.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "easeInOut",
+							"f": 80.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 0.1,
+							"x": 1.0,
+							"y": 0.0
+						},
+						{
+							"alpha": 1.0,
+							"ease": "hold",
+							"f": 86.0,
+							"rot": 0.0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"x": 1.0,
+							"y": 0.0
+						}
+					],
+					"name": "Pupille",
+					"rx": 3.2,
+					"ry": 3.2,
+					"stroke": "",
+					"strokeW": 0.0,
+					"type": "ellipse",
+					"visible": true
+				}
+			],
+			"name": "Œil Clignant (Clip)"
+		}
+	},
+	"version": 1,
+	"visuals": {
+		"alien_explorateur": {
+			"category": "characters",
+			"layers": [
+				{
+					"alpha": 0.45,
+					"fill": "#090d16",
+					"name": "Ombre sol",
+					"rot": 0.0,
+					"rx": 28.0,
+					"ry": 9.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 0.0,
+					"y": 48.0
+				},
+				{
+					"alpha": 1.0,
+					"closed": false,
+					"fill": "",
+					"name": "Antenne",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 10.0,
+							"outX": 4.0,
+							"outY": -14.0,
+							"x": 0.0,
+							"y": -34.0
+						},
+						{
+							"inX": -10.0,
+							"inY": 6.0,
+							"outX": 8.0,
+							"outY": -4.0,
+							"x": 14.0,
+							"y": -60.0
+						}
+					],
+					"rot": 0.0,
+					"stroke": "#4dd2ff",
+					"strokeW": 4.5,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": 0.0,
+					"y": 0.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#ffd32a",
+					"name": "Bulbe antenne",
+					"rot": 0.0,
+					"rx": 6.5,
+					"ry": 6.5,
+					"stroke": "#ffffff",
+					"strokeW": 2.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 15.0,
+					"y": -61.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "$tint",
+					"h": 76.0,
+					"name": "Corps",
+					"rot": 0.0,
+					"rx": 28.0,
+					"stroke": "#182438",
+					"strokeW": 3.5,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "rect",
+					"visible": true,
+					"w": 56.0,
+					"x": 0.0,
+					"y": 6.0
+				},
+				{
+					"alpha": 0.92,
+					"fill": "#132238",
+					"h": 22.0,
+					"name": "Visière",
+					"rot": 0.0,
+					"rx": 11.0,
+					"stroke": "#7ce8ff",
+					"strokeW": 2.5,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "rect",
+					"visible": true,
+					"w": 42.0,
+					"x": 0.0,
+					"y": -8.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#ffffff",
+					"name": "Œil Gauche",
+					"rot": 0.0,
 					"rx": 5.5,
 					"ry": 6.5,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": -10.0,
+					"y": -8.0
+				},
+				{
+					"alpha": 1.0,
 					"fill": "#ffffff",
+					"name": "Œil Droit",
+					"rot": 0.0,
+					"rx": 5.5,
+					"ry": 6.5,
 					"stroke": "",
-					"strokeW": 0,
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
 					"visible": true,
-					"x": 10,
-					"y": -8,
-					"rot": 0,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 1
+					"x": 10.0,
+					"y": -8.0
 				},
 				{
+					"alpha": 1.0,
+					"fill": "#101a2d",
 					"name": "Pupille Gauche",
-					"type": "ellipse",
+					"rot": 0.0,
 					"rx": 2.5,
 					"ry": 2.5,
-					"fill": "#101a2d",
 					"stroke": "",
-					"strokeW": 0,
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
 					"visible": true,
-					"x": -9,
-					"y": -8,
-					"rot": 0,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 1
+					"x": -9.0,
+					"y": -8.0
 				},
 				{
+					"alpha": 1.0,
+					"fill": "#101a2d",
 					"name": "Pupille Droite",
-					"type": "ellipse",
+					"rot": 0.0,
 					"rx": 2.5,
 					"ry": 2.5,
-					"fill": "#101a2d",
 					"stroke": "",
-					"strokeW": 0,
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
 					"visible": true,
-					"x": 11,
-					"y": -8,
-					"rot": 0,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 1
+					"x": 11.0,
+					"y": -8.0
 				}
+			],
+			"name": "Alien Explorateur",
+			"tags": [
+				"alien",
+				"joueur",
+				"avatar"
+			]
+		},
+		"tete_alien_parametres": {
+			"category": "ui",
+			"layers": [
+				{
+					"alpha": 1.0,
+					"closed": false,
+					"fill": "",
+					"name": "Antenne Gauche",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": -13.75,
+							"y": -15.0
+						},
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": -26.25,
+							"y": -33.75
+						}
+					],
+					"rot": 0.0,
+					"stroke": "#47b852",
+					"strokeW": 6.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": 0.0,
+					"y": 0.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#d1ff6b",
+					"name": "Bulbe Antenne Gauche",
+					"rot": 0.0,
+					"rx": 7.75,
+					"ry": 7.75,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": -26.25,
+					"y": -33.75
+				},
+				{
+					"alpha": 1.0,
+					"closed": false,
+					"fill": "",
+					"name": "Antenne Droite",
+					"nodes": [
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": 13.75,
+							"y": -15.0
+						},
+						{
+							"inX": 0.0,
+							"inY": 0.0,
+							"outX": 0.0,
+							"outY": 0.0,
+							"x": 26.25,
+							"y": -33.75
+						}
+					],
+					"rot": 0.0,
+					"stroke": "#47b852",
+					"strokeW": 6.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "bezier",
+					"visible": true,
+					"x": 0.0,
+					"y": 0.0
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#d1ff6b",
+					"name": "Bulbe Antenne Droite",
+					"rot": 0.0,
+					"rx": 7.75,
+					"ry": 7.75,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 26.25,
+					"y": -33.75
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#5cd661",
+					"name": "Tête",
+					"rot": 0.0,
+					"rx": 31.25,
+					"ry": 31.25,
+					"stroke": "#2f7d3a",
+					"strokeW": 3.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 0.0,
+					"y": 8.75
+				},
+				{
+					"alpha": 0.75,
+					"fill": "#80f07a",
+					"name": "Reflet Tête",
+					"rot": 0.0,
+					"rx": 21.0,
+					"ry": 21.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": -5.5,
+					"y": 2.5
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#0f1424",
+					"name": "Œil Gauche",
+					"rot": 0.0,
+					"rx": 9.0,
+					"ry": 9.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": -12.0,
+					"y": 11.25
+				},
+				{
+					"alpha": 1.0,
+					"fill": "#0f1424",
+					"name": "Œil Droit",
+					"rot": 0.0,
+					"rx": 9.0,
+					"ry": 9.0,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 12.0,
+					"y": 11.25
+				},
+				{
+					"alpha": 0.92,
+					"fill": "#ffffff",
+					"name": "Reflet Œil Gauche",
+					"rot": 0.0,
+					"rx": 3.125,
+					"ry": 3.125,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": -14.75,
+					"y": 8.25
+				},
+				{
+					"alpha": 0.92,
+					"fill": "#ffffff",
+					"name": "Reflet Œil Droit",
+					"rot": 0.0,
+					"rx": 3.125,
+					"ry": 3.125,
+					"stroke": "",
+					"strokeW": 0.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
+					"visible": true,
+					"x": 9.25,
+					"y": 8.25
+				}
+			],
+			"name": "Tête Alien Paramètres",
+			"tags": [
+				"alien",
+				"parametres",
+				"ui",
+				"icone"
 			]
 		},
 		"vaisseau_base": {
-			"name": "Vaisseau Base",
 			"category": "props",
-			"tags": ["vaisseau", "base", "hub"],
 			"layers": [
 				{
+					"alpha": 1.0,
+					"fill": "#576574",
+					"h": 28.0,
 					"name": "Réacteur Gauche",
-					"type": "rect",
-					"w": 18,
-					"h": 28,
-					"rx": 6,
-					"fill": "#576574",
+					"rot": 15.0,
+					"rx": 6.0,
 					"stroke": "#c8d6e5",
-					"strokeW": 2,
+					"strokeW": 2.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "rect",
 					"visible": true,
-					"x": -34,
-					"y": 24,
-					"rot": 15,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 1
+					"w": 18.0,
+					"x": -34.0,
+					"y": 24.0
 				},
 				{
+					"alpha": 1.0,
+					"fill": "#576574",
+					"h": 28.0,
 					"name": "Réacteur Droit",
-					"type": "rect",
-					"w": 18,
-					"h": 28,
-					"rx": 6,
-					"fill": "#576574",
+					"rot": -15.0,
+					"rx": 6.0,
 					"stroke": "#c8d6e5",
-					"strokeW": 2,
+					"strokeW": 2.0,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "rect",
 					"visible": true,
-					"x": 34,
-					"y": 24,
-					"rot": -15,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 1
+					"w": 18.0,
+					"x": 34.0,
+					"y": 24.0
 				},
 				{
-					"name": "Coque Principale",
-					"type": "ellipse",
-					"rx": 58,
-					"ry": 26,
+					"alpha": 1.0,
 					"fill": "#2c3e50",
+					"name": "Coque Principale",
+					"rot": 0.0,
+					"rx": 58.0,
+					"ry": 26.0,
 					"stroke": "#48dbfb",
 					"strokeW": 3.5,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
 					"visible": true,
-					"x": 0,
-					"y": 10,
-					"rot": 0,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 1
+					"x": 0.0,
+					"y": 10.0
 				},
 				{
-					"name": "Dôme Verrière",
-					"type": "ellipse",
-					"rx": 30,
-					"ry": 22,
+					"alpha": 0.88,
 					"fill": "#3ec5f0",
+					"name": "Dôme Verrière",
+					"rot": 0.0,
+					"rx": 30.0,
+					"ry": 22.0,
 					"stroke": "#dff9fb",
 					"strokeW": 2.5,
+					"sx": 1.0,
+					"sy": 1.0,
+					"type": "ellipse",
 					"visible": true,
-					"x": 0,
-					"y": -12,
-					"rot": 0,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 0.88
+					"x": 0.0,
+					"y": -12.0
 				},
 				{
-					"name": "Hublot Central",
-					"type": "ellipse",
-					"rx": 10,
-					"ry": 10,
+					"alpha": 1.0,
 					"fill": "#ffd32a",
+					"name": "Hublot Central",
+					"rot": 0.0,
+					"rx": 10.0,
+					"ry": 10.0,
 					"stroke": "#ffffff",
-					"strokeW": 2,
-					"visible": true,
-					"x": 0,
-					"y": 12,
-					"rot": 0,
-					"sx": 1,
-					"sy": 1,
-					"alpha": 1
-				}
-			]
-		}
-	},
-	"symbols": {
-		"eye_blink": {
-			"name": "Œil Clignant (Clip)",
-			"category": "clips",
-			"fps": 60,
-			"duration": 90,
-			"layers": [
-				{
-					"name": "Œil Blanc",
-					"type": "ellipse",
-					"rx": 7,
-					"ry": 8,
-					"fill": "#ffffff",
-					"stroke": "#162033",
 					"strokeW": 2.0,
-					"visible": true,
-					"keys": [
-						{"f": 0, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "hold"},
-						{"f": 74, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 80, "x": 0, "y": 0, "rot": 0, "sx": 1.15, "sy": 0.1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 86, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "hold"}
-					]
-				},
-				{
-					"name": "Pupille",
+					"sx": 1.0,
+					"sy": 1.0,
 					"type": "ellipse",
-					"rx": 3.2,
-					"ry": 3.2,
-					"fill": "#101a2d",
-					"stroke": "",
-					"strokeW": 0,
 					"visible": true,
-					"keys": [
-						{"f": 0, "x": 1, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "hold"},
-						{"f": 74, "x": 1, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 80, "x": 1, "y": 0, "rot": 0, "sx": 1, "sy": 0.1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 86, "x": 1, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "hold"}
-					]
+					"x": 0.0,
+					"y": 12.0
 				}
-			]
-		},
-		"alien_idle": {
-			"name": "Alien Respiration (Idle)",
-			"category": "characters",
-			"fps": 60,
-			"duration": 60,
-			"layers": [
-				{
-					"name": "Ombre sol",
-					"type": "ellipse",
-					"rx": 28,
-					"ry": 8,
-					"fill": "#090d16",
-					"stroke": "",
-					"strokeW": 0,
-					"visible": true,
-					"keys": [
-						{"f": 0, "x": 0, "y": 50, "rot": 0, "sx": 1.0, "sy": 1.0, "alpha": 0.45, "ease": "easeInOut"},
-						{"f": 30, "x": 0, "y": 50, "rot": 0, "sx": 0.88, "sy": 0.88, "alpha": 0.35, "ease": "easeInOut"},
-						{"f": 60, "x": 0, "y": 50, "rot": 0, "sx": 1.0, "sy": 1.0, "alpha": 0.45, "ease": "linear"}
-					]
-				},
-				{
-					"name": "Antenne",
-					"type": "bezier",
-					"closed": false,
-					"nodes": [
-						{"x": 0, "y": -32, "inX": 0, "inY": 10, "outX": 4, "outY": -14},
-						{"x": 14, "y": -58, "inX": -10, "inY": 6, "outX": 8, "outY": -4}
-					],
-					"fill": "",
-					"stroke": "#4dd2ff",
-					"strokeW": 4.0,
-					"visible": true,
-					"keys": [
-						{"f": 0, "x": 0, "y": 0, "rot": -4, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 30, "x": 0, "y": -5, "rot": 6, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 60, "x": 0, "y": 0, "rot": -4, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
-					]
-				},
-				{
-					"name": "Corps",
-					"type": "rect",
-					"w": 54,
-					"h": 74,
-					"rx": 27,
-					"fill": "$tint",
-					"stroke": "#182438",
-					"strokeW": 3.5,
-					"visible": true,
-					"keys": [
-						{"f": 0, "x": 0, "y": 6, "rot": 0, "sx": 1.02, "sy": 0.98, "alpha": 1, "ease": "easeInOut"},
-						{"f": 30, "x": 0, "y": 1, "rot": 0, "sx": 0.97, "sy": 1.03, "alpha": 1, "ease": "easeInOut"},
-						{"f": 60, "x": 0, "y": 6, "rot": 0, "sx": 1.02, "sy": 0.98, "alpha": 1, "ease": "linear"}
-					]
-				},
-				{
-					"name": "Visière",
-					"type": "rect",
-					"w": 42,
-					"h": 22,
-					"rx": 11,
-					"fill": "#132238",
-					"stroke": "#7ce8ff",
-					"strokeW": 2.5,
-					"visible": true,
-					"keys": [
-						{"f": 0, "x": 0, "y": -8, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.92, "ease": "easeInOut"},
-						{"f": 30, "x": 0, "y": -13, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.92, "ease": "easeInOut"},
-						{"f": 60, "x": 0, "y": -8, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.92, "ease": "linear"}
-					]
-				},
-				{
-					"name": "Œil Gauche",
-					"type": "instance",
-					"symbolId": "eye_blink",
-					"mode": "clip",
-					"firstFrame": 0,
-					"visible": true,
-					"keys": [
-						{"f": 0, "x": -10, "y": -8, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 30, "x": -10, "y": -13, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 60, "x": -10, "y": -8, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
-					]
-				},
-				{
-					"name": "Œil Droit",
-					"type": "instance",
-					"symbolId": "eye_blink",
-					"mode": "clip",
-					"firstFrame": 0,
-					"visible": true,
-					"keys": [
-						{"f": 0, "x": 10, "y": -8, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 30, "x": 10, "y": -13, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 60, "x": 10, "y": -8, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
-					]
-				}
+			],
+			"name": "Vaisseau Base",
+			"tags": [
+				"vaisseau",
+				"base",
+				"hub"
 			]
 		}
 	}

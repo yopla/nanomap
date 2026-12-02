@@ -1,4 +1,4 @@
-// Jouets interactifs 1 à 5 du biome La Décharge :
+// Jouets interactifs 1 à 5 du biome Bric-Broc :
 // 1. tesla_coil (Bobine Tesla)
 // 2. vortex_magnet (Grille Magnétique)
 // 3. marimo_fuzz (Sphère Poilue)
@@ -91,9 +91,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#38bdf8", bg: "rgba(10, 16, 28, 0.9)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       // Anneaux conducteurs
       ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
@@ -259,9 +257,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#c084fc", bg: "rgba(18, 12, 28, 0.9)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       const { cols, rows, pts } = st;
       ctx.strokeStyle = st.repel ? "rgba(244, 114, 182, 0.55)" : "rgba(192, 132, 252, 0.58)";
@@ -537,9 +533,7 @@
       U.drawToyPadFrame(ctx, zone, timeSec, { accent: "#fb923c", bg: "rgba(26, 16, 14, 0.9)" });
       ctx.save();
       ctx.translate(zone.x, zone.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, zone.radius - 2, 0, Math.PI * 2);
-      ctx.clip();
+      U.clipToyPad(ctx, zone, -2);
 
       ctx.strokeStyle = "#fb923c";
       ctx.lineWidth = 2;

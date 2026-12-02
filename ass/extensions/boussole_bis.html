@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8" />
-<title>Extension : Boussole Bis (Points d'intérêt)</title>
+<title>Extension : Boussole (Points d'intérêt)</title>
 </head>
 <body>
 <script type="application/json" data-assemblage-ui-schema>
@@ -145,23 +145,30 @@
   }
 
   function derivePoiTitle(anchor) {
+    const name = String(anchor?.name || "").trim();
+    if (name && !/^ancre\b/i.test(name)) return name;
     const id = String(anchor?.id || "").trim();
     const desc = String(anchor?.description || "").trim();
     if (desc) {
-      const dashParts = desc.split("—");
+      const dashParts = desc.split("—").map((p) => p.trim()).filter(Boolean);
       if (dashParts.length > 1) {
-        const afterDash = dashParts.slice(1).join("—").split("(")[0].trim();
-        if (afterDash.length >= 3 && afterDash.length <= 42) {
+        const beforeDash = dashParts[0].split("(")[0].trim();
+        if (beforeDash.length >= 3 && beforeDash.length <= 46 && !/^(?:ancre|portail\s+minigd)\b/i.test(beforeDash)) {
+          return beforeDash;
+        }
+        const afterDash = dashParts.slice(1).join("—").split("(")[0].trim().replace(/\.$/, "");
+        if (afterDash.length >= 3 && afterDash.length <= 46 && !/^ancre\b/i.test(afterDash)) {
           return afterDash;
         }
       }
-      const beforeParen = desc.split("(")[0].trim();
-      if (beforeParen.length >= 3 && beforeParen.length <= 38) {
+      const beforeParen = desc.split("(")[0].trim().replace(/\.$/, "");
+      if (beforeParen.length >= 3 && beforeParen.length <= 46 && !/^ancre\b/i.test(beforeParen)) {
         return beforeParen;
       }
     }
-    if (!id) return "Point d'intérêt";
-    return id
+    const cleanId = id.replace(/^(?:ancre|anchor)_+/i, "");
+    if (!cleanId) return "Point d'intérêt";
+    return cleanId
       .split("_")
       .filter(Boolean)
       .map((part) => (/^\d+$/.test(part) ? `#${part}` : part.charAt(0).toUpperCase() + part.slice(1)))
@@ -252,7 +259,7 @@
       .bbis-grid {
         width: 100%;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
         gap: 10px;
         max-height: 260px;
         overflow-y: auto;
@@ -322,13 +329,13 @@
         width: 100%;
         font-size: 12px;
         font-weight: 700;
+        line-height: 1.25;
         text-align: center;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap: break-word;
         color: #eaf7ff;
       }
       .bbis-tile-meta {
+        margin-top: auto;
         display: inline-flex;
         align-items: center;
         gap: 3px;
@@ -732,6 +739,10 @@
             emoji: String(a.emoji || "⚓"),
             title: derivePoiTitle(a),
             description: String(a.description || ""),
+            visualId: String(a.visualId || "").trim(),
+            elementId: String(a.elementId || "").trim(),
+            biomeId: String(a.biomeId || "").trim(),
+            tint: String(a.tint || "").trim(),
             x: Number(a.x || 0),
             y: Number(a.y || 0),
             isCustom: false,
@@ -746,6 +757,10 @@
             emoji: String(cp.emoji || "📍"),
             title: String(cp.title || cp.id),
             description: String(cp.description || ""),
+            visualId: String(cp.visualId || "").trim(),
+            elementId: String(cp.elementId || "").trim(),
+            biomeId: String(cp.biomeId || "").trim(),
+            tint: String(cp.tint || "").trim(),
             x: Number(cp.x || 0),
             y: Number(cp.y || 0),
             isCustom: true,
@@ -837,12 +852,18 @@
           for (const t of qTargets) {
             if (!t || !t.hasDirection || !Number.isFinite(Number(t.x)) || !Number.isFinite(Number(t.y))) continue;
             if (t.anchorId) coveredAnchorIds.add(t.anchorId);
+            const linkedPoi = t.anchorId ? poiMap.get(t.anchorId) : null;
             arrows.push({
               id: String(t.id || `quest_${arrows.length}`),
               anchorId: String(t.anchorId || ""),
               emoji: String(t.emoji || (qt.quest && qt.quest.icon) || "📜"),
               title: String(t.title || (qt.quest && qt.quest.title) || "Quête"),
+              description: String(t.description || (linkedPoi && linkedPoi.description) || ""),
               shortLabel: String(t.shortLabel || ""),
+              visualId: String(t.visualId || (linkedPoi && linkedPoi.visualId) || "").trim(),
+              elementId: String(t.elementId || (linkedPoi && linkedPoi.elementId) || "").trim(),
+              biomeId: String(t.biomeId || (linkedPoi && linkedPoi.biomeId) || "").trim(),
+              tint: String(t.tint || (linkedPoi && linkedPoi.tint) || "").trim(),
               x: Number(t.x),
               y: Number(t.y),
               color: questArrowColor,
@@ -868,7 +889,12 @@
                 anchorId: String(ft.anchorId || ""),
                 emoji: String(ft.emoji || "🧿"),
                 title: String(ft.title || "Faille"),
+                description: String(ft.description || ""),
                 shortLabel: String(ft.shortLabel || ""),
+                visualId: String(ft.visualId || "").trim(),
+                elementId: String(ft.elementId || "").trim(),
+                biomeId: String(ft.biomeId || "").trim(),
+                tint: String(ft.tint || "").trim(),
                 x: Number(ft.x),
                 y: Number(ft.y),
                 color: String(ft.color || "#ff6bd6"),
@@ -890,7 +916,12 @@
               anchorId: p.id,
               emoji: p.emoji,
               title: p.title,
+              description: p.description || "",
               shortLabel: "",
+              visualId: p.visualId || "",
+              elementId: p.elementId || "",
+              biomeId: p.biomeId || "",
+              tint: p.tint || "",
               x: p.x,
               y: p.y,
               color: p.channelColor || grp.color || primaryColor,
@@ -901,7 +932,7 @@
           }
         }
 
-        // 4. Points d'intérêt sélectionnés (Boussole Bis)
+        // 4. Points d'intérêt sélectionnés (Boussole)
         if (isChannelEnabled("poi")) {
           const selectedIds = getSelectedIds(bid);
           let poiColorIdx = 0;
@@ -916,7 +947,12 @@
               anchorId: poi.id,
               emoji: poi.emoji,
               title: poi.title,
+              description: poi.description || "",
               shortLabel: "",
+              visualId: poi.visualId || "",
+              elementId: poi.elementId || "",
+              biomeId: poi.biomeId || "",
+              tint: poi.tint || "",
               x: poi.x,
               y: poi.y,
               color: getPaletteColor(poiColorIdx++),
@@ -1130,6 +1166,40 @@
         };
       }
 
+      function buildPoiIconSpec(poi, fallbackEmoji = "") {
+        const p = poi || {};
+        return {
+          emoji: String(p.emoji || p.icon || fallbackEmoji || "").trim(),
+          contextText: [p.title, p.label, p.shortLabel, p.description].filter(Boolean).join(" "),
+          visualId: String(p.visualId || "").trim(),
+          elementId: String(p.elementId || "").trim(),
+          biomeId: String(p.biomeId || "").trim(),
+          tint: String(p.tint || "").trim(),
+          prefer: p.priority === "faille" ? "element" : "",
+        };
+      }
+
+      function drawPoiIconOnCanvas(ctx, spec, x, y, sizePx) {
+        if (!ctx || !spec) return false;
+        if (window.AssemblageElements && typeof window.AssemblageElements.drawIconOnCanvas === "function") {
+          return Boolean(window.AssemblageElements.drawIconOnCanvas(ctx, spec, x, y, sizePx));
+        }
+        return false;
+      }
+
+      function renderSvgPoiIcon(spec, x, y, sizePx, fallbackEmoji, fontSize) {
+        const url = (window.AssemblageElements && typeof window.AssemblageElements.getIconDataUrl === "function")
+          ? window.AssemblageElements.getIconDataUrl(spec)
+          : "";
+        if (url) {
+          const half = sizePx * 0.5;
+          const ix = (Number(x) - half).toFixed(1);
+          const iy = (Number(y) - half).toFixed(1);
+          return `<image href="${escapeHtml(url)}" x="${ix}" y="${iy}" width="${sizePx.toFixed(1)}" height="${sizePx.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>`;
+        }
+        return `<text x="${Number(x).toFixed(1)}" y="${(Number(y) + 0.5).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${fontSize}">${escapeHtml(fallbackEmoji)}</text>`;
+      }
+
       function buildRadarSvg({ items, al, camAngle, sweepDelay, showShipOnRadar, poiChannelOn, questArrows, failleArrows, biomePalette }) {
         const cx = 120;
         const cy = 120;
@@ -1218,14 +1288,22 @@
             const tipY = cy + sdy * 72;
             const baseX = cx + sdx * 63;
             const baseY = cy + sdy * 63;
-            const iconX = (cx + sdx * 97).toFixed(1);
-            const iconY = (cy + sdy * 97).toFixed(1);
+            const iconX = cx + sdx * 97;
+            const iconY = cy + sdy * 97;
             const shipCol = escapeHtml(mainShipInfo.color || "#ff943d");
+            const shipIconSvg = renderSvgPoiIcon(
+              buildPoiIconSpec(mainShipInfo, mainShipInfo.icon || "🛸"),
+              iconX,
+              iconY,
+              14,
+              mainShipInfo.icon || "🛸",
+              11
+            );
             shipSvg = `
               <g opacity="0.82" pointer-events="none">
                 <line x1="${cx}" y1="${cy}" x2="${baseX.toFixed(1)}" y2="${baseY.toFixed(1)}" stroke="${shipCol}" stroke-width="2" stroke-linecap="round"/>
                 <polygon points="${tipX.toFixed(1)},${tipY.toFixed(1)} ${(baseX + spx * 4).toFixed(1)},${(baseY + spy * 4).toFixed(1)} ${(baseX - spx * 4).toFixed(1)},${(baseY - spy * 4).toFixed(1)}" fill="${shipCol}"/>
-                <text x="${iconX}" y="${iconY}" text-anchor="middle" dominant-baseline="central" font-size="11">${escapeHtml(mainShipInfo.icon || "🛸")}</text>
+                ${shipIconSvg}
               </g>
             `;
           }
@@ -1284,15 +1362,23 @@
           const w2x = (cx + ux * shaftLen - px * 4.5).toFixed(1);
           const w2y = (cy + uy * shaftLen - py * 4.5).toFixed(1);
           const col = escapeHtml(ea.color || questArrowColor);
-          const badgeX = (cx + ux * 89).toFixed(1);
-          const badgeY = (cy + uy * 89).toFixed(1);
+          const badgeX = cx + ux * 89;
+          const badgeY = cy + uy * 89;
+          const badgeIconSvg = renderSvgPoiIcon(
+            buildPoiIconSpec(ea, ea.emoji || "📜"),
+            badgeX,
+            badgeY,
+            13,
+            ea.emoji || "📜",
+            10
+          );
           return `
             <g pointer-events="none">
               <line x1="${cx}" y1="${cy}" x2="${shaftX}" y2="${shaftY}" stroke="${col}" stroke-width="5.5" stroke-opacity="0.24" stroke-linecap="round"/>
               <line x1="${cx}" y1="${cy}" x2="${shaftX}" y2="${shaftY}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>
               <polygon points="${tipX},${tipY} ${w1x},${w1y} ${w2x},${w2y}" fill="${col}"/>
-              <circle cx="${badgeX}" cy="${badgeY}" r="8.5" fill="rgba(9,16,30,0.92)" stroke="${col}" stroke-width="1.4"/>
-              <text x="${badgeX}" y="${(Number(badgeY) + 0.5).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="10">${escapeHtml(ea.emoji || "📜")}</text>
+              <circle cx="${badgeX.toFixed(1)}" cy="${badgeY.toFixed(1)}" r="8.5" fill="rgba(9,16,30,0.92)" stroke="${col}" stroke-width="1.4"/>
+              ${badgeIconSvg}
             </g>
           `;
         }).join("") : "";
@@ -1310,13 +1396,21 @@
           const signalRing = item.isSignaledOnly
             ? `<circle class="bbis-blip-signal" cx="${bx}" cy="${by}" r="${(r + 3.5).toFixed(1)}" fill="none" stroke="${escapeHtml(bAccent)}" stroke-width="1.3" stroke-dasharray="3 2.5"/>`
             : "";
+          const blipIconSvg = renderSvgPoiIcon(
+            buildPoiIconSpec(item.poi, item.poi.emoji),
+            x,
+            y,
+            item.isSel ? 21 : 18,
+            item.poi.emoji,
+            item.isSel ? 15 : 13
+          );
           return `
             <g class="bbis-blip${item.isSel ? " selected" : ""}" data-bbis-id="${idEsc}" data-bbis-blip="${idEsc}" role="button" tabindex="0" aria-label="${escapeHtml(item.poi.title)}">
               <title>${escapeHtml(item.poi.title)} (${escapeHtml(item.distLabel)})</title>
               <g class="bbis-blip-inner">
                 ${signalRing}
                 <circle cx="${bx}" cy="${by}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
-                <text x="${bx}" y="${(y + 0.6).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${item.isSel ? "15" : "13"}">${escapeHtml(item.poi.emoji)}</text>
+                ${blipIconSvg}
               </g>
             </g>
           `;
@@ -2114,7 +2208,10 @@
             ctx.stroke();
           }
 
-          if (showTipEmoji && poi.emoji) {
+          const fallbackIcon = poi.emoji || (poi.priority === "quest" ? "📜" : (poi.priority === "faille" ? "🧿" : "🧭"));
+          const iconSpec = buildPoiIconSpec(poi, fallbackIcon);
+
+          if (showTipEmoji && fallbackIcon) {
             // Si la flèche pointe vers le bas, décaler la pastille sur le côté pour ne jamais recouvrir le label du vaisseau
             let bx = cx + dx * (tipReach + 8.5);
             let by = cy + dy * (tipReach + 8.5);
@@ -2123,27 +2220,40 @@
               bx = cx + dx * (tipReach - 5) + px * (10 * side);
               by = cy + dy * (tipReach - 5) + py * (10 * side);
             }
+            const badgeR = 9;
             ctx.fillStyle = "rgba(10, 16, 28, 0.9)";
             ctx.beginPath();
-            ctx.arc(bx, by, 8.5, 0, Math.PI * 2);
+            ctx.arc(bx, by, badgeR, 0, Math.PI * 2);
             ctx.fill();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(bx, by, badgeR - 1, 0, Math.PI * 2);
+            ctx.clip();
+            const drewSkin = drawPoiIconOnCanvas(ctx, iconSpec, bx, by, 14);
+            ctx.restore();
+
+            if (!drewSkin) {
+              ctx.font = "10.5px system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillStyle = "#ffffff";
+              ctx.fillText(fallbackIcon, bx, by + 0.5);
+            }
+
             ctx.strokeStyle = color;
             ctx.lineWidth = poi.priority === "quest" ? 1.9 : 1.5;
             ctx.beginPath();
-            ctx.arc(bx, by, 8.5, 0, Math.PI * 2);
+            ctx.arc(bx, by, badgeR, 0, Math.PI * 2);
             ctx.stroke();
-
-            ctx.font = "10.5px system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillStyle = "#ffffff";
-            ctx.fillText(poi.emoji, bx, by + 0.5);
           }
 
-          const icon = poi.emoji || (poi.priority === "quest" ? "📜" : (poi.priority === "faille" ? "🧿" : "🧭"));
-          const labelBody = isNear ? `${icon} Arrivé` : `${icon} ${Math.round(distM)} m`;
+          const distText = isNear ? "Arrivé" : `${Math.round(distM)} m`;
+          const labelBody = `${fallbackIcon} ${distText}`;
           readouts.push({
-            emoji: icon,
+            emoji: fallbackIcon,
+            iconSpec,
+            distText,
             color,
             text: labelBody,
           });
@@ -2161,15 +2271,38 @@
 
         if (showDistanceReadout && readouts.length > 0) {
           ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-          ctx.textAlign = "center";
           ctx.textBaseline = "top";
           const mainShipDrawn = isChannelEnabled("ship") && getMainShipTargetInfo().available;
           const yOff = cy + r + (mainShipDrawn ? 22 : 5);
           const item = readouts[0];
-          ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-          ctx.fillText(item.text, cx + 1, yOff + 1);
-          ctx.fillStyle = item.color;
-          ctx.fillText(item.text, cx, yOff);
+          const hasSkin = Boolean(
+            window.AssemblageElements
+            && typeof window.AssemblageElements.resolveIconSkin === "function"
+            && window.AssemblageElements.resolveIconSkin(item.iconSpec)
+          );
+          let drewReadoutSkin = false;
+          if (hasSkin) {
+            const iconSz = 13;
+            const gap = 3.5;
+            const textW = ctx.measureText(item.distText).width;
+            const totalW = iconSz + gap + textW;
+            const startX = cx - totalW * 0.5;
+            drewReadoutSkin = drawPoiIconOnCanvas(ctx, item.iconSpec, startX + iconSz * 0.5, yOff + 6, iconSz);
+            if (drewReadoutSkin) {
+              ctx.textAlign = "left";
+              ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+              ctx.fillText(item.distText, startX + iconSz + gap + 1, yOff + 1);
+              ctx.fillStyle = item.color;
+              ctx.fillText(item.distText, startX + iconSz + gap, yOff);
+            }
+          }
+          if (!drewReadoutSkin) {
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+            ctx.fillText(item.text, cx + 1, yOff + 1);
+            ctx.fillStyle = item.color;
+            ctx.fillText(item.text, cx, yOff);
+          }
         }
 
         ctx.restore();

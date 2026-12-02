@@ -6,7 +6,11 @@
 		"alien_explorateur": {
 			"name": "Alien Explorateur",
 			"category": "characters",
-			"tags": ["alien", "joueur", "avatar"],
+			"tags": [
+				"alien",
+				"joueur",
+				"avatar"
+			],
 			"layers": [
 				{
 					"name": "Ombre sol",
@@ -29,8 +33,22 @@
 					"type": "bezier",
 					"closed": false,
 					"nodes": [
-						{"x": 0, "y": -34, "inX": 0, "inY": 10, "outX": 4, "outY": -14},
-						{"x": 14, "y": -60, "inX": -10, "inY": 6, "outX": 8, "outY": -4}
+						{
+							"x": 0,
+							"y": -34,
+							"inX": 0,
+							"inY": 10,
+							"outX": 4,
+							"outY": -14
+						},
+						{
+							"x": 14,
+							"y": -60,
+							"inX": -10,
+							"inY": 6,
+							"outX": 8,
+							"outY": -4
+						}
 					],
 					"fill": "",
 					"stroke": "#4dd2ff",
@@ -162,7 +180,11 @@
 		"vaisseau_base": {
 			"name": "Vaisseau Base",
 			"category": "props",
-			"tags": ["vaisseau", "base", "hub"],
+			"tags": [
+				"vaisseau",
+				"base",
+				"hub"
+			],
 			"layers": [
 				{
 					"name": "Réacteur Gauche",
@@ -247,6 +269,212 @@
 					"alpha": 1
 				}
 			]
+		},
+		"tete_alien_parametres": {
+			"name": "Tête Alien Paramètres",
+			"category": "ui",
+			"tags": [
+				"alien",
+				"parametres",
+				"ui",
+				"icone"
+			],
+			"layers": [
+				{
+					"name": "Antenne Gauche",
+					"type": "bezier",
+					"closed": false,
+					"nodes": [
+						{
+							"x": -13.75,
+							"y": -15,
+							"inX": 0,
+							"inY": 0,
+							"outX": 0,
+							"outY": 0
+						},
+						{
+							"x": -26.25,
+							"y": -33.75,
+							"inX": 0,
+							"inY": 0,
+							"outX": 0,
+							"outY": 0
+						}
+					],
+					"fill": "",
+					"stroke": "#47b852",
+					"strokeW": 6,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Bulbe Antenne Gauche",
+					"type": "ellipse",
+					"rx": 7.75,
+					"ry": 7.75,
+					"fill": "#d1ff6b",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": -26.25,
+					"y": -33.75,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Antenne Droite",
+					"type": "bezier",
+					"closed": false,
+					"nodes": [
+						{
+							"x": 13.75,
+							"y": -15,
+							"inX": 0,
+							"inY": 0,
+							"outX": 0,
+							"outY": 0
+						},
+						{
+							"x": 26.25,
+							"y": -33.75,
+							"inX": 0,
+							"inY": 0,
+							"outX": 0,
+							"outY": 0
+						}
+					],
+					"fill": "",
+					"stroke": "#47b852",
+					"strokeW": 6,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Bulbe Antenne Droite",
+					"type": "ellipse",
+					"rx": 7.75,
+					"ry": 7.75,
+					"fill": "#d1ff6b",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 26.25,
+					"y": -33.75,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Tête",
+					"type": "ellipse",
+					"rx": 31.25,
+					"ry": 31.25,
+					"fill": "#5cd661",
+					"stroke": "#2f7d3a",
+					"strokeW": 3,
+					"visible": true,
+					"x": 0,
+					"y": 8.75,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Reflet Tête",
+					"type": "ellipse",
+					"rx": 21,
+					"ry": 21,
+					"fill": "#80f07a",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": -5.5,
+					"y": 2.5,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.75
+				},
+				{
+					"name": "Œil Gauche",
+					"type": "ellipse",
+					"rx": 9,
+					"ry": 9,
+					"fill": "#0f1424",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": -12,
+					"y": 11.25,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Œil Droit",
+					"type": "ellipse",
+					"rx": 9,
+					"ry": 9,
+					"fill": "#0f1424",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 12,
+					"y": 11.25,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Reflet Œil Gauche",
+					"type": "ellipse",
+					"rx": 3.125,
+					"ry": 3.125,
+					"fill": "#ffffff",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": -14.75,
+					"y": 8.25,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.92
+				},
+				{
+					"name": "Reflet Œil Droit",
+					"type": "ellipse",
+					"rx": 3.125,
+					"ry": 3.125,
+					"fill": "#ffffff",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 9.25,
+					"y": 8.25,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.92
+				}
+			]
 		}
 	},
 	"symbols": {
@@ -266,10 +494,46 @@
 					"strokeW": 2.0,
 					"visible": true,
 					"keys": [
-						{"f": 0, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "hold"},
-						{"f": 74, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 80, "x": 0, "y": 0, "rot": 0, "sx": 1.15, "sy": 0.1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 86, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "hold"}
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "hold"
+						},
+						{
+							"f": 74,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 80,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 1.15,
+							"sy": 0.1,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 86,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "hold"
+						}
 					]
 				},
 				{
@@ -282,10 +546,46 @@
 					"strokeW": 0,
 					"visible": true,
 					"keys": [
-						{"f": 0, "x": 1, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "hold"},
-						{"f": 74, "x": 1, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 80, "x": 1, "y": 0, "rot": 0, "sx": 1, "sy": 0.1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 86, "x": 1, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "hold"}
+						{
+							"f": 0,
+							"x": 1,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "hold"
+						},
+						{
+							"f": 74,
+							"x": 1,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 80,
+							"x": 1,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 0.1,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 86,
+							"x": 1,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "hold"
+						}
 					]
 				}
 			]
@@ -306,9 +606,36 @@
 					"strokeW": 0,
 					"visible": true,
 					"keys": [
-						{"f": 0, "x": 0, "y": 50, "rot": 0, "sx": 1.0, "sy": 1.0, "alpha": 0.45, "ease": "easeInOut"},
-						{"f": 30, "x": 0, "y": 50, "rot": 0, "sx": 0.88, "sy": 0.88, "alpha": 0.35, "ease": "easeInOut"},
-						{"f": 60, "x": 0, "y": 50, "rot": 0, "sx": 1.0, "sy": 1.0, "alpha": 0.45, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 0,
+							"y": 50,
+							"rot": 0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"alpha": 0.45,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 30,
+							"x": 0,
+							"y": 50,
+							"rot": 0,
+							"sx": 0.88,
+							"sy": 0.88,
+							"alpha": 0.35,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 60,
+							"x": 0,
+							"y": 50,
+							"rot": 0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"alpha": 0.45,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -316,17 +643,58 @@
 					"type": "bezier",
 					"closed": false,
 					"nodes": [
-						{"x": 0, "y": -32, "inX": 0, "inY": 10, "outX": 4, "outY": -14},
-						{"x": 14, "y": -58, "inX": -10, "inY": 6, "outX": 8, "outY": -4}
+						{
+							"x": 0,
+							"y": -32,
+							"inX": 0,
+							"inY": 10,
+							"outX": 4,
+							"outY": -14
+						},
+						{
+							"x": 14,
+							"y": -58,
+							"inX": -10,
+							"inY": 6,
+							"outX": 8,
+							"outY": -4
+						}
 					],
 					"fill": "",
 					"stroke": "#4dd2ff",
 					"strokeW": 4.0,
 					"visible": true,
 					"keys": [
-						{"f": 0, "x": 0, "y": 0, "rot": -4, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 30, "x": 0, "y": -5, "rot": 6, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 60, "x": 0, "y": 0, "rot": -4, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"rot": -4,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 30,
+							"x": 0,
+							"y": -5,
+							"rot": 6,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 60,
+							"x": 0,
+							"y": 0,
+							"rot": -4,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -340,9 +708,36 @@
 					"strokeW": 3.5,
 					"visible": true,
 					"keys": [
-						{"f": 0, "x": 0, "y": 6, "rot": 0, "sx": 1.02, "sy": 0.98, "alpha": 1, "ease": "easeInOut"},
-						{"f": 30, "x": 0, "y": 1, "rot": 0, "sx": 0.97, "sy": 1.03, "alpha": 1, "ease": "easeInOut"},
-						{"f": 60, "x": 0, "y": 6, "rot": 0, "sx": 1.02, "sy": 0.98, "alpha": 1, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 0,
+							"y": 6,
+							"rot": 0,
+							"sx": 1.02,
+							"sy": 0.98,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 30,
+							"x": 0,
+							"y": 1,
+							"rot": 0,
+							"sx": 0.97,
+							"sy": 1.03,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 60,
+							"x": 0,
+							"y": 6,
+							"rot": 0,
+							"sx": 1.02,
+							"sy": 0.98,
+							"alpha": 1,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -356,9 +751,36 @@
 					"strokeW": 2.5,
 					"visible": true,
 					"keys": [
-						{"f": 0, "x": 0, "y": -8, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.92, "ease": "easeInOut"},
-						{"f": 30, "x": 0, "y": -13, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.92, "ease": "easeInOut"},
-						{"f": 60, "x": 0, "y": -8, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.92, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 0,
+							"y": -8,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 0.92,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 30,
+							"x": 0,
+							"y": -13,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 0.92,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 60,
+							"x": 0,
+							"y": -8,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 0.92,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -369,9 +791,36 @@
 					"firstFrame": 0,
 					"visible": true,
 					"keys": [
-						{"f": 0, "x": -10, "y": -8, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 30, "x": -10, "y": -13, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 60, "x": -10, "y": -8, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
+						{
+							"f": 0,
+							"x": -10,
+							"y": -8,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 30,
+							"x": -10,
+							"y": -13,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 60,
+							"x": -10,
+							"y": -8,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -382,9 +831,36 @@
 					"firstFrame": 0,
 					"visible": true,
 					"keys": [
-						{"f": 0, "x": 10, "y": -8, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 30, "x": 10, "y": -13, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
-						{"f": 60, "x": 10, "y": -8, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 10,
+							"y": -8,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 30,
+							"x": 10,
+							"y": -13,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 60,
+							"x": 10,
+							"y": -8,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
 					]
 				}
 			]
