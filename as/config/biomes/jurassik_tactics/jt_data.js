@@ -428,6 +428,11 @@
   }
 
   function playSound(kind) {
+    const ba = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio;
+    if (ba && typeof ba.triggerAccent === "function") {
+      if (kind === "crit") ba.triggerAccent("tactical_crit");
+      else if (kind === "victory") ba.triggerAccent("capture_success");
+    }
     const ctx = getAudioCtx();
     if (!ctx) return;
     try {

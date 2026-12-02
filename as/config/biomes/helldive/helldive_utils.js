@@ -120,6 +120,13 @@
   }
 
   function playSound(kind) {
+    const ba = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio;
+    if (ba && typeof ba.triggerAccent === "function") {
+      if (kind === "hellpod") ba.triggerAccent("orbital_drop");
+      else if (kind === "alarm" || kind === "beacon") ba.triggerAccent("tactical_alert");
+      else if (kind === "shuttle") ba.triggerAccent("extraction_swell");
+      else if (kind === "objective") ba.triggerAccent("objective_complete");
+    }
     switch (kind) {
       case "shot_rifle":
         playTone(480, 130, 0.065, "sawtooth", 0.06);

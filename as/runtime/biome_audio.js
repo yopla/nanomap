@@ -1,4 +1,4 @@
-// Moteur d'ambiance sonore procédurale par biome + accents de transition (WebAudio aéré et léger).
+// Moteur d'ambiance sonore procédurale Sci-Fi par biome + transitions + mode pression mini-jeu (WebAudio).
 (function () {
   window.AssemblageRuntime = window.AssemblageRuntime || {};
 
@@ -10,76 +10,78 @@
     return 440 * Math.pow(2, (Number(midi) - 69) / 12);
   }
 
-  // Profils musicaux et atmosphériques distincts pour les 16 biomes + alias/fallbacks
+  // Profils musicaux et atmosphériques Sci-Fi distincts pour les 16 biomes + alias/fallbacks
   const BIOME_PROFILES = {
     plaine_astrale: {
       id: "plaine_astrale",
       label: "Plaines Astrales",
-      rootMidi: 65, // F4 — F Lydian stellaire
+      rootMidi: 65, // F4 — F Lydian cosmique
       scale: [0, 2, 4, 6, 7, 9, 11],
       chords: [
-        [0, 7, 11, 14], // Fmaj7sus2
-        [2, 9, 14, 18], // G/F# couleur lydienne douce
+        [0, 7, 11, 14],
+        [2, 9, 14, 18],
         [4, 11, 16, 19],
         [-5, 2, 7, 11],
       ],
-      primaryVoice: "celesta",
-      secondaryVoice: "harp",
-      pulseSec: 1.55,
-      restChance: 0.50,
-      padIntervalSec: [6.5, 9.5],
+      primaryVoice: "crystalPulse",
+      secondaryVoice: "nebulaVox",
+      pulseSec: 1.50,
+      restChance: 0.48,
+      padIntervalSec: [6.2, 9.2],
       padAttack: 2.3,
-      padRelease: 4.4,
-      padCutoff: 1150,
-      padGain: 0.058,
+      padRelease: 4.5,
+      padCutoff: 1320,
+      padRes: 1.8,
+      padGain: 0.060,
       airType: "bandpass",
-      airFreq: 420,
-      airQ: 0.9,
+      airFreq: 460,
+      airQ: 1.1,
       airLfoHz: 0.08,
-      airLfoDepth: 140,
+      airLfoDepth: 180,
       airGain: 0.020,
-      reverbWet: 0.46,
+      reverbWet: 0.50,
       detailKind: "astral_spores",
-      detailIntervalSec: [9, 15],
+      detailIntervalSec: [8.5, 14.0],
       octaveShift: 0,
     },
 
     caldeira_magma: {
       id: "caldeira_magma",
       label: "Lave Volcanique",
-      rootMidi: 50, // D3 — D Mixolydian chaleureux
-      scale: [0, 2, 4, 5, 7, 9, 10],
+      rootMidi: 50, // D3 — D Phrygian/Mixolydian plasma chaud
+      scale: [0, 1, 4, 5, 7, 9, 10],
       chords: [
         [0, 7, 14, 17],
-        [-2, 5, 10, 14],
+        [1, 7, 12, 16],
         [5, 12, 16, 19],
         [0, 4, 7, 14],
       ],
-      primaryVoice: "marimba",
-      secondaryVoice: "kalimba",
-      pulseSec: 1.35,
-      restChance: 0.48,
-      padIntervalSec: [6.0, 8.8],
-      padAttack: 2.1,
+      primaryVoice: "synthPluck",
+      secondaryVoice: "laserChime",
+      pulseSec: 1.32,
+      restChance: 0.46,
+      padIntervalSec: [5.8, 8.6],
+      padAttack: 2.0,
       padRelease: 4.0,
-      padCutoff: 780,
+      padCutoff: 920,
+      padRes: 2.4,
       padGain: 0.062,
       airType: "lowpass",
-      airFreq: 210,
-      airQ: 0.7,
-      airLfoHz: 0.07,
-      airLfoDepth: 75,
+      airFreq: 230,
+      airQ: 1.0,
+      airLfoHz: 0.075,
+      airLfoDepth: 90,
       airGain: 0.032,
-      reverbWet: 0.36,
+      reverbWet: 0.38,
       detailKind: "magma_bubbles",
-      detailIntervalSec: [7.5, 13.5],
+      detailIntervalSec: [7.0, 12.5],
       octaveShift: 12,
     },
 
     toundra_glaciaire: {
       id: "toundra_glaciaire",
       label: "Toundra Glaciaire",
-      rootMidi: 63, // Eb4 — Eb Lydian cristallin
+      rootMidi: 63, // Eb4 — Eb Lydian cristallin cryo
       scale: [0, 2, 4, 6, 7, 9, 11],
       chords: [
         [0, 7, 14, 19],
@@ -88,30 +90,31 @@
         [-5, 4, 11, 16],
       ],
       primaryVoice: "glassBell",
-      secondaryVoice: "fluteAir",
-      pulseSec: 1.75,
-      restChance: 0.56,
-      padIntervalSec: [7.2, 10.6],
+      secondaryVoice: "nebulaVox",
+      pulseSec: 1.70,
+      restChance: 0.54,
+      padIntervalSec: [7.0, 10.4],
       padAttack: 2.8,
-      padRelease: 5.0,
-      padCutoff: 1450,
-      padGain: 0.050,
+      padRelease: 5.2,
+      padCutoff: 1650,
+      padRes: 2.0,
+      padGain: 0.052,
       airType: "bandpass",
-      airFreq: 960,
-      airQ: 1.5,
+      airFreq: 1040,
+      airQ: 1.7,
       airLfoHz: 0.11,
-      airLfoDepth: 340,
+      airLfoDepth: 380,
       airGain: 0.022,
-      reverbWet: 0.56,
+      reverbWet: 0.58,
       detailKind: "frost_shimmer",
-      detailIntervalSec: [8.5, 14.5],
+      detailIntervalSec: [8.0, 14.0],
       octaveShift: 12,
     },
 
     jungle_fongique: {
       id: "jungle_fongique",
       label: "Jungle Fongique",
-      rootMidi: 55, // G3 — G Dorian organique
+      rootMidi: 55, // G3 — G Dorian bioluminescent
       scale: [0, 2, 3, 5, 7, 9, 10],
       chords: [
         [0, 7, 10, 14],
@@ -121,29 +124,30 @@
       ],
       primaryVoice: "kalimba",
       secondaryVoice: "waterDrop",
-      pulseSec: 1.28,
-      restChance: 0.46,
-      padIntervalSec: [6.2, 9.0],
+      pulseSec: 1.26,
+      restChance: 0.45,
+      padIntervalSec: [6.0, 8.8],
       padAttack: 2.2,
       padRelease: 4.2,
-      padCutoff: 920,
+      padCutoff: 1040,
+      padRes: 2.1,
       padGain: 0.056,
       airType: "bandpass",
-      airFreq: 330,
-      airQ: 1.1,
+      airFreq: 350,
+      airQ: 1.25,
       airLfoHz: 0.065,
-      airLfoDepth: 110,
+      airLfoDepth: 125,
       airGain: 0.024,
-      reverbWet: 0.48,
+      reverbWet: 0.50,
       detailKind: "fongic_spores",
-      detailIntervalSec: [7.0, 12.5],
+      detailIntervalSec: [6.8, 12.0],
       octaveShift: 12,
     },
 
     desert_ionique: {
       id: "desert_ionique",
       label: "Désert Ionique",
-      rootMidi: 57, // A3 — A Mixolydian / Pentatonique aérien
+      rootMidi: 57, // A3 — A Mixolydian électrostatique
       scale: [0, 2, 4, 7, 9, 10, 14],
       chords: [
         [0, 7, 14, 16],
@@ -151,31 +155,32 @@
         [4, 9, 16, 21],
         [0, 7, 10, 14],
       ],
-      primaryVoice: "kotoPluck",
-      secondaryVoice: "glassBell",
-      pulseSec: 1.48,
-      restChance: 0.54,
-      padIntervalSec: [6.8, 10.2],
+      primaryVoice: "laserChime",
+      secondaryVoice: "kotoPluck",
+      pulseSec: 1.44,
+      restChance: 0.52,
+      padIntervalSec: [6.6, 10.0],
       padAttack: 2.4,
       padRelease: 4.6,
-      padCutoff: 1120,
-      padGain: 0.050,
+      padCutoff: 1280,
+      padRes: 2.2,
+      padGain: 0.052,
       airType: "bandpass",
-      airFreq: 680,
-      airQ: 1.45,
+      airFreq: 740,
+      airQ: 1.6,
       airLfoHz: 0.13,
-      airLfoDepth: 280,
+      airLfoDepth: 310,
       airGain: 0.025,
-      reverbWet: 0.44,
+      reverbWet: 0.46,
       detailKind: "ionic_sparks",
-      detailIntervalSec: [8.0, 14.0],
+      detailIntervalSec: [7.5, 13.5],
       octaveShift: 12,
     },
 
     archipel_corallien: {
       id: "archipel_corallien",
       label: "Esplanade",
-      rootMidi: 60, // C4 — C Majeur 9 lumineux
+      rootMidi: 60, // C4 — C Majeur 9 néon-arcade aérien
       scale: [0, 2, 4, 7, 9, 11, 14],
       chords: [
         [0, 7, 11, 14],
@@ -184,30 +189,31 @@
         [7, 14, 19, 21],
       ],
       primaryVoice: "rhodes",
-      secondaryVoice: "toyBox",
-      pulseSec: 1.24,
-      restChance: 0.47,
-      padIntervalSec: [5.8, 8.6],
+      secondaryVoice: "crystalPulse",
+      pulseSec: 1.22,
+      restChance: 0.46,
+      padIntervalSec: [5.6, 8.4],
       padAttack: 1.9,
       padRelease: 3.8,
-      padCutoff: 1380,
-      padGain: 0.054,
+      padCutoff: 1480,
+      padRes: 1.6,
+      padGain: 0.055,
       airType: "bandpass",
-      airFreq: 540,
-      airQ: 0.85,
+      airFreq: 560,
+      airQ: 0.95,
       airLfoHz: 0.09,
-      airLfoDepth: 190,
+      airLfoDepth: 200,
       airGain: 0.017,
-      reverbWet: 0.38,
+      reverbWet: 0.40,
       detailKind: "arcade_breeze",
-      detailIntervalSec: [8.5, 14.0],
+      detailIntervalSec: [8.0, 13.5],
       octaveShift: 0,
     },
 
     marais: {
       id: "marais",
       label: "Les Marais",
-      rootMidi: 52, // E3 — E Dorian lagunaire
+      rootMidi: 52, // E3 — E Dorian bio-lagunaire
       scale: [0, 2, 3, 5, 7, 9, 10],
       chords: [
         [0, 7, 10, 14],
@@ -216,30 +222,31 @@
         [-2, 5, 9, 14],
       ],
       primaryVoice: "waterDrop",
-      secondaryVoice: "marimba",
-      pulseSec: 1.42,
-      restChance: 0.52,
-      padIntervalSec: [6.4, 9.4],
+      secondaryVoice: "synthPluck",
+      pulseSec: 1.40,
+      restChance: 0.50,
+      padIntervalSec: [6.2, 9.2],
       padAttack: 2.3,
       padRelease: 4.4,
-      padCutoff: 860,
+      padCutoff: 960,
+      padRes: 2.0,
       padGain: 0.055,
       airType: "lowpass",
-      airFreq: 310,
-      airQ: 0.9,
+      airFreq: 320,
+      airQ: 1.0,
       airLfoHz: 0.06,
-      airLfoDepth: 95,
+      airLfoDepth: 100,
       airGain: 0.022,
-      reverbWet: 0.50,
+      reverbWet: 0.52,
       detailKind: "lagoon_ripples",
-      detailIntervalSec: [7.0, 12.5],
+      detailIntervalSec: [6.8, 12.0],
       octaveShift: 12,
     },
 
     cratere_helldive: {
       id: "cratere_helldive",
       label: "Cratère",
-      rootMidi: 48, // C3 — C Dorian / Quintes spatiales
+      rootMidi: 48, // C3 — C Dorian orbital tactique
       scale: [0, 2, 3, 7, 9, 10, 14],
       chords: [
         [0, 7, 14, 19],
@@ -248,30 +255,31 @@
         [-5, 2, 7, 14],
       ],
       primaryVoice: "softBrass",
-      secondaryVoice: "glassBell",
-      pulseSec: 1.60,
-      restChance: 0.55,
-      padIntervalSec: [6.8, 10.0],
-      padAttack: 2.4,
+      secondaryVoice: "telemetryPing",
+      pulseSec: 1.52,
+      restChance: 0.52,
+      padIntervalSec: [6.5, 9.6],
+      padAttack: 2.3,
       padRelease: 4.5,
-      padCutoff: 960,
-      padGain: 0.056,
+      padCutoff: 1120,
+      padRes: 2.1,
+      padGain: 0.058,
       airType: "bandpass",
-      airFreq: 460,
-      airQ: 1.05,
+      airFreq: 500,
+      airQ: 1.2,
       airLfoHz: 0.095,
-      airLfoDepth: 170,
+      airLfoDepth: 190,
       airGain: 0.026,
-      reverbWet: 0.48,
+      reverbWet: 0.50,
       detailKind: "meteor_beacon",
-      detailIntervalSec: [9.0, 16.0],
+      detailIntervalSec: [8.0, 14.5],
       octaveShift: 12,
     },
 
     jurassik_decale: {
       id: "jurassik_decale",
       label: "Dino Capture",
-      rootMidi: 67, // G4 — G Majeur Pentatonique léger
+      rootMidi: 67, // G4 — G Majeur Pentatonique rétro-futuriste
       scale: [0, 2, 4, 7, 9, 11, 14],
       chords: [
         [0, 7, 11, 14],
@@ -280,30 +288,31 @@
         [7, 14, 18, 21],
       ],
       primaryVoice: "marimba",
-      secondaryVoice: "fluteAir",
-      pulseSec: 1.22,
-      restChance: 0.46,
-      padIntervalSec: [5.6, 8.5],
+      secondaryVoice: "crystalPulse",
+      pulseSec: 1.20,
+      restChance: 0.45,
+      padIntervalSec: [5.6, 8.4],
       padAttack: 1.8,
       padRelease: 3.7,
-      padCutoff: 1240,
+      padCutoff: 1320,
+      padRes: 1.5,
       padGain: 0.054,
       airType: "bandpass",
-      airFreq: 520,
-      airQ: 0.85,
+      airFreq: 540,
+      airQ: 0.9,
       airLfoHz: 0.08,
-      airLfoDepth: 150,
+      airLfoDepth: 160,
       airGain: 0.018,
-      reverbWet: 0.38,
+      reverbWet: 0.40,
       detailKind: "valley_breeze",
-      detailIntervalSec: [8.0, 13.5],
+      detailIntervalSec: [7.8, 13.0],
       octaveShift: 0,
     },
 
     epave_glitch: {
       id: "epave_glitch",
       label: "Archipel des Épaves",
-      rootMidi: 54, // F#3 — F# Mineur 9 lunaire
+      rootMidi: 54, // F#3 — F# Mineur 9 épave lunaire
       scale: [0, 2, 3, 7, 9, 11, 14],
       chords: [
         [0, 7, 14, 15],
@@ -311,31 +320,32 @@
         [5, 12, 16, 19],
         [2, 9, 14, 18],
       ],
-      primaryVoice: "rhodes",
-      secondaryVoice: "glassBell",
-      pulseSec: 1.72,
-      restChance: 0.58,
-      padIntervalSec: [7.0, 10.5],
+      primaryVoice: "telemetryPing",
+      secondaryVoice: "rhodes",
+      pulseSec: 1.66,
+      restChance: 0.55,
+      padIntervalSec: [6.8, 10.2],
       padAttack: 2.6,
       padRelease: 4.8,
-      padCutoff: 1080,
-      padGain: 0.052,
+      padCutoff: 1200,
+      padRes: 2.3,
+      padGain: 0.054,
       airType: "bandpass",
-      airFreq: 610,
-      airQ: 1.35,
+      airFreq: 660,
+      airQ: 1.5,
       airLfoHz: 0.085,
-      airLfoDepth: 230,
+      airLfoDepth: 260,
       airGain: 0.021,
-      reverbWet: 0.54,
+      reverbWet: 0.56,
       detailKind: "sonar_glitch",
-      detailIntervalSec: [8.5, 15.0],
+      detailIntervalSec: [7.8, 14.0],
       octaveShift: 12,
     },
 
     astropark: {
       id: "astropark",
       label: "AstroPark",
-      rootMidi: 58, // Bb3 — Bb Majeur valse nocturne douce
+      rootMidi: 58, // Bb3 — Bb Majeur valse cosmique
       scale: [0, 2, 4, 5, 7, 9, 11],
       chords: [
         [0, 7, 11, 14],
@@ -344,23 +354,24 @@
         [7, 14, 17, 21],
       ],
       primaryVoice: "toyBox",
-      secondaryVoice: "celesta",
+      secondaryVoice: "crystalPulse",
       pulseSec: 1.18,
-      restChance: 0.45,
-      padIntervalSec: [5.8, 8.4],
+      restChance: 0.44,
+      padIntervalSec: [5.6, 8.2],
       padAttack: 1.9,
       padRelease: 3.9,
-      padCutoff: 1340,
+      padCutoff: 1420,
+      padRes: 1.6,
       padGain: 0.054,
       airType: "bandpass",
-      airFreq: 500,
-      airQ: 0.8,
+      airFreq: 520,
+      airQ: 0.9,
       airLfoHz: 0.075,
-      airLfoDepth: 140,
+      airLfoDepth: 150,
       airGain: 0.015,
-      reverbWet: 0.45,
+      reverbWet: 0.46,
       detailKind: "lantern_waltz",
-      detailIntervalSec: [8.0, 13.0],
+      detailIntervalSec: [7.5, 12.5],
       octaveShift: 12,
       waltzSwing: true,
     },
@@ -368,7 +379,7 @@
     donjon_folklore: {
       id: "donjon_folklore",
       label: "La mine",
-      rootMidi: 50, // D3 — D Dorian souterrain
+      rootMidi: 50, // D3 — D Dorian caverne techno-folklore
       scale: [0, 2, 3, 5, 7, 9, 10],
       chords: [
         [0, 7, 12, 14],
@@ -377,30 +388,31 @@
         [0, 5, 10, 14],
       ],
       primaryVoice: "glassBell",
-      secondaryVoice: "harp",
-      pulseSec: 1.68,
-      restChance: 0.58,
-      padIntervalSec: [7.4, 10.8],
+      secondaryVoice: "telemetryPing",
+      pulseSec: 1.64,
+      restChance: 0.56,
+      padIntervalSec: [7.2, 10.6],
       padAttack: 2.7,
       padRelease: 5.2,
-      padCutoff: 900,
+      padCutoff: 980,
+      padRes: 2.0,
       padGain: 0.052,
       airType: "lowpass",
-      airFreq: 260,
-      airQ: 1.15,
+      airFreq: 280,
+      airQ: 1.25,
       airLfoHz: 0.06,
-      airLfoDepth: 95,
+      airLfoDepth: 105,
       airGain: 0.024,
-      reverbWet: 0.60,
+      reverbWet: 0.62,
       detailKind: "geode_echo",
-      detailIntervalSec: [8.5, 15.5],
+      detailIntervalSec: [8.0, 14.5],
       octaveShift: 12,
     },
 
     titanosaure_ftl: {
       id: "titanosaure_ftl",
       label: "Titanosaure FTL",
-      rootMidi: 49, // Db3 — Db Lydian nébuleuse
+      rootMidi: 49, // Db3 — Db Lydian odyssée FTL
       scale: [0, 2, 4, 6, 7, 9, 11],
       chords: [
         [0, 7, 14, 19],
@@ -408,31 +420,32 @@
         [2, 9, 14, 18],
         [-5, 2, 7, 11],
       ],
-      primaryVoice: "harp",
-      secondaryVoice: "fluteAir",
-      pulseSec: 1.80,
-      restChance: 0.57,
-      padIntervalSec: [7.6, 11.0],
+      primaryVoice: "nebulaVox",
+      secondaryVoice: "crystalPulse",
+      pulseSec: 1.76,
+      restChance: 0.55,
+      padIntervalSec: [7.4, 10.8],
       padAttack: 3.0,
       padRelease: 5.4,
-      padCutoff: 1020,
-      padGain: 0.058,
+      padCutoff: 1180,
+      padRes: 2.2,
+      padGain: 0.060,
       airType: "bandpass",
-      airFreq: 380,
-      airQ: 1.0,
+      airFreq: 400,
+      airQ: 1.15,
       airLfoHz: 0.055,
-      airLfoDepth: 120,
+      airLfoDepth: 140,
       airGain: 0.025,
-      reverbWet: 0.58,
+      reverbWet: 0.60,
       detailKind: "nebula_pulse",
-      detailIntervalSec: [9.0, 16.0],
+      detailIntervalSec: [8.5, 15.0],
       octaveShift: 12,
     },
 
     jurassik_tactics: {
       id: "jurassik_tactics",
       label: "Jurassik Tactics",
-      rootMidi: 57, // A3 — A Dorian ambré contemplatif
+      rootMidi: 57, // A3 — A Dorian holographique ambré
       scale: [0, 2, 3, 5, 7, 9, 10],
       chords: [
         [0, 7, 14, 15],
@@ -442,29 +455,30 @@
       ],
       primaryVoice: "kotoPluck",
       secondaryVoice: "softBrass",
-      pulseSec: 1.52,
-      restChance: 0.54,
-      padIntervalSec: [6.6, 9.8],
+      pulseSec: 1.48,
+      restChance: 0.52,
+      padIntervalSec: [6.4, 9.6],
       padAttack: 2.3,
       padRelease: 4.5,
-      padCutoff: 1000,
-      padGain: 0.052,
+      padCutoff: 1100,
+      padRes: 1.9,
+      padGain: 0.054,
       airType: "bandpass",
-      airFreq: 440,
-      airQ: 0.9,
+      airFreq: 470,
+      airQ: 1.05,
       airLfoHz: 0.075,
-      airLfoDepth: 140,
+      airLfoDepth: 155,
       airGain: 0.019,
-      reverbWet: 0.44,
+      reverbWet: 0.46,
       detailKind: "amber_chimes",
-      detailIntervalSec: [9.0, 15.0],
+      detailIntervalSec: [8.5, 14.5],
       octaveShift: 12,
     },
 
     dump: {
       id: "dump",
       label: "Bric-Broc",
-      rootMidi: 64, // E4 — E Majeur Pentatonique espiègle
+      rootMidi: 64, // E4 — E Majeur Pentatonique gadgets orbitaux
       scale: [0, 2, 4, 7, 9, 12, 14],
       chords: [
         [0, 7, 14, 16],
@@ -472,31 +486,32 @@
         [9, 16, 19, 21],
         [7, 14, 16, 19],
       ],
-      primaryVoice: "toyBox",
-      secondaryVoice: "kalimba",
-      pulseSec: 1.26,
-      restChance: 0.48,
-      padIntervalSec: [5.8, 8.6],
+      primaryVoice: "laserChime",
+      secondaryVoice: "toyBox",
+      pulseSec: 1.24,
+      restChance: 0.46,
+      padIntervalSec: [5.6, 8.4],
       padAttack: 1.8,
       padRelease: 3.6,
-      padCutoff: 1320,
-      padGain: 0.048,
+      padCutoff: 1400,
+      padRes: 1.7,
+      padGain: 0.050,
       airType: "bandpass",
-      airFreq: 580,
-      airQ: 0.9,
+      airFreq: 610,
+      airQ: 1.0,
       airLfoHz: 0.10,
-      airLfoDepth: 200,
+      airLfoDepth: 220,
       airGain: 0.016,
-      reverbWet: 0.40,
+      reverbWet: 0.42,
       detailKind: "toy_spring",
-      detailIntervalSec: [7.5, 13.0],
+      detailIntervalSec: [7.2, 12.5],
       octaveShift: 0,
     },
 
     monde_integre: {
       id: "monde_integre",
       label: "Planète",
-      rootMidi: 60, // C4 — C Lydian horizon
+      rootMidi: 60, // C4 — C Lydian horizon orbital
       scale: [0, 2, 4, 6, 7, 9, 11],
       chords: [
         [0, 7, 11, 14],
@@ -504,24 +519,25 @@
         [7, 14, 19, 23],
         [5, 12, 16, 21],
       ],
-      primaryVoice: "harp",
-      secondaryVoice: "celesta",
-      pulseSec: 1.50,
-      restChance: 0.52,
-      padIntervalSec: [6.6, 9.6],
+      primaryVoice: "crystalPulse",
+      secondaryVoice: "harp",
+      pulseSec: 1.48,
+      restChance: 0.50,
+      padIntervalSec: [6.4, 9.4],
       padAttack: 2.4,
       padRelease: 4.5,
-      padCutoff: 1200,
+      padCutoff: 1300,
+      padRes: 1.8,
       padGain: 0.056,
       airType: "bandpass",
-      airFreq: 480,
-      airQ: 0.95,
+      airFreq: 500,
+      airQ: 1.05,
       airLfoHz: 0.08,
-      airLfoDepth: 160,
+      airLfoDepth: 175,
       airGain: 0.020,
-      reverbWet: 0.48,
+      reverbWet: 0.50,
       detailKind: "astral_spores",
-      detailIntervalSec: [9.0, 15.0],
+      detailIntervalSec: [8.5, 14.5],
       octaveShift: 0,
     },
   };
@@ -575,6 +591,25 @@
     "minigd_lose",
     "pivot_mystery",
     "combat_resolve",
+    "flight_takeoff",
+    "flight_transit",
+    "flight_landing",
+    "volcano_alert",
+    "first_discovery",
+    "quest_step",
+    "craft_fail",
+    "extension_reveal",
+    "ship_boost",
+    "orbital_drop",
+    "tactical_alert",
+    "extraction_swell",
+    "objective_complete",
+    "encounter_alert",
+    "capture_tension",
+    "capture_success",
+    "ko_down",
+    "ftl_jump",
+    "tactical_crit",
   ];
 
   function resolveProfileId(biomeId, biomeObj) {
@@ -594,7 +629,7 @@
     return "plaine_astrale";
   }
 
-  function buildImpulseResponse(ac, durationSec = 2.3, decay = 2.6) {
+  function buildImpulseResponse(ac, durationSec = 2.4, decay = 2.5) {
     const rate = ac.sampleRate || 44100;
     const len = Math.max(1024, Math.floor(rate * durationSec));
     const buf = ac.createBuffer(2, len, rate);
@@ -603,9 +638,9 @@
       let lp = 0;
       for (let i = 0; i < len; i++) {
         const u = i / len;
-        const env = Math.pow(1 - u, decay) * Math.min(1, i / (rate * 0.018));
+        const env = Math.pow(1 - u, decay) * Math.min(1, i / (rate * 0.016));
         const white = Math.random() * 2 - 1;
-        lp = lp * 0.72 + white * 0.28;
+        lp = lp * 0.68 + white * 0.32;
         data[i] = lp * env;
       }
     }
@@ -630,7 +665,6 @@
       b6 = white * 0.115926;
       data[i] = sample;
     }
-    // Fondu circulaire aux extrémités pour une boucle totalement sans clic
     const xf = Math.min(Math.floor(len * 0.08), Math.floor(rate * 0.25));
     for (let i = 0; i < xf; i++) {
       const t = i / xf;
@@ -652,7 +686,7 @@
     const getBiomeGeneratorEnv = typeof deps.getBiomeGeneratorEnv === "function" ? deps.getBiomeGeneratorEnv : () => null;
     const isIntegratedBiome = typeof deps.isIntegratedBiome === "function" ? deps.isIntegratedBiome : () => false;
 
-    const BASE_MASTER_GAIN = 0.24;
+    const BASE_MASTER_GAIN = 0.25;
 
     let ac = null;
     let musicMasterGain = null;
@@ -672,6 +706,13 @@
     let dialogueActive = false;
     let cinematicActive = false;
     let externalFrameActive = false;
+
+    // Mode pression (ex. mini-jeu volcan dinodumb)
+    let tensionMode = "";
+    let tensionTimerId = null;
+    let tensionStep = 0;
+    let tensionStartedAt = 0;
+    let tensionNextTime = 0;
 
     let nextPadAt = 0;
     let nextPhraseAt = 0;
@@ -703,6 +744,7 @@
     function isOverlayDomBlocking() {
       if (typeof document === "undefined") return false;
       if (document.getElementById("assemblage-cinematic-overlay")) return true;
+      if (tensionMode) return false; // En mode pression mini-jeu volcan, on garde la musique active !
       const extFrame = document.getElementById("ext-frame-overlay");
       if (extFrame && extFrame.classList.contains("open")) return true;
       return false;
@@ -711,26 +753,27 @@
     function computeTargetMasterGain() {
       if (isMusicMuted() || suspended || !userUnlocked) return 0.0001;
       if (cinematicActive) return 0.0001;
-      let g = BASE_MASTER_GAIN;
-      if (externalFrameActive || isOverlayDomBlocking()) {
+      let g = tensionMode ? 0.30 : BASE_MASTER_GAIN;
+      if (!tensionMode && (externalFrameActive || isOverlayDomBlocking())) {
         g *= 0.12;
       }
-      if (dialogueActive) {
+      if (dialogueActive && !tensionMode) {
         g *= 0.42;
       }
-      if (insideShip) {
+      if (insideShip && !tensionMode) {
         g *= 0.72;
       }
-      if (hostAudio && typeof hostAudio.isDucked === "function" && hostAudio.isDucked()) {
+      if (hostAudio && typeof hostAudio.isDucked === "function" && hostAudio.isDucked() && !tensionMode) {
         g *= 0.35;
       }
       return Math.max(0.0001, g);
     }
 
     function computeTargetSceneCutoff() {
+      if (tensionMode) return 6800;
       if (dialogueActive) return 1450;
       if (insideShip) return 1250;
-      return 5400;
+      return 5800;
     }
 
     function applyMixTargets(tau = 0.25) {
@@ -767,12 +810,12 @@
         try {
           const hp = ac.createBiquadFilter();
           hp.type = "highpass";
-          hp.frequency.setValueAtTime(45, ac.currentTime);
+          hp.frequency.setValueAtTime(42, ac.currentTime);
 
           sceneFilter = ac.createBiquadFilter();
           sceneFilter.type = "lowpass";
           sceneFilter.frequency.setValueAtTime(computeTargetSceneCutoff(), ac.currentTime);
-          sceneFilter.Q.setValueAtTime(0.65, ac.currentTime);
+          sceneFilter.Q.setValueAtTime(0.7, ac.currentTime);
 
           accentDuckGain = ac.createGain();
           accentDuckGain.gain.setValueAtTime(1.0, ac.currentTime);
@@ -785,14 +828,14 @@
           wetGain.gain.setValueAtTime(prof.reverbWet, ac.currentTime);
 
           reverbNode = ac.createConvolver();
-          reverbNode.buffer = buildImpulseResponse(ac, 2.3, 2.6);
+          reverbNode.buffer = buildImpulseResponse(ac, 2.4, 2.5);
 
           const comp = ac.createDynamicsCompressor();
-          comp.threshold.setValueAtTime(-18, ac.currentTime);
+          comp.threshold.setValueAtTime(-16, ac.currentTime);
           comp.knee.setValueAtTime(18, ac.currentTime);
-          comp.ratio.setValueAtTime(3.2, ac.currentTime);
-          comp.attack.setValueAtTime(0.015, ac.currentTime);
-          comp.release.setValueAtTime(0.24, ac.currentTime);
+          comp.ratio.setValueAtTime(3.5, ac.currentTime);
+          comp.attack.setValueAtTime(0.012, ac.currentTime);
+          comp.release.setValueAtTime(0.22, ac.currentTime);
 
           musicMasterGain = ac.createGain();
           musicMasterGain.gain.setValueAtTime(0.0001, ac.currentTime);
@@ -806,7 +849,6 @@
           comp.connect(musicMasterGain);
           musicMasterGain.connect(ac.destination);
 
-          // Point d'entrée pour les couches (l'air et les pads passent par accentDuckGain -> hp)
           accentDuckGain.connect(hp);
           noiseBuffer = buildLoopingPinkNoiseBuffer(ac, 4.0);
         } catch (_e) {
@@ -818,13 +860,8 @@
 
     function connectVoice(node, bypassDuck = false) {
       if (!ac || !musicMasterGain || !sceneFilter || !accentDuckGain) return;
-      // Les accents peuvent bypasser accentDuckGain pour rester clairs pendant le léger sidechain
-      if (bypassDuck) {
-        // Connecter directement à sceneFilter via le highpass? sceneFilter reçoit déjà hp; on garde le routing via sceneFilter
-        node.connect(sceneFilter);
-      } else {
-        node.connect(accentDuckGain);
-      }
+      if (bypassDuck) node.connect(sceneFilter);
+      else node.connect(accentDuckGain);
     }
 
     function createPanner(panVal) {
@@ -832,7 +869,7 @@
       if (typeof ac.createStereoPanner === "function") {
         try {
           const p = ac.createStereoPanner();
-          p.pan.setValueAtTime(clamp(panVal || 0, -0.75, 0.75), ac.currentTime);
+          p.pan.setValueAtTime(clamp(panVal || 0, -0.78, 0.78), ac.currentTime);
           return p;
         } catch (_e) {}
       }
@@ -854,56 +891,85 @@
         const stopAt = now + fadeSec + 0.08;
         layer.src.stop(stopAt);
         if (layer.lfo) layer.lfo.stop(stopAt);
+        if (layer.lfo2) layer.lfo2.stop(stopAt);
         setTimeout(() => {
           try { layer.src.disconnect(); } catch (_e) {}
           try { layer.filter.disconnect(); } catch (_e) {}
+          if (layer.resFilter) { try { layer.resFilter.disconnect(); } catch (_e) {} }
+          if (layer.resGain) { try { layer.resGain.disconnect(); } catch (_e) {} }
           try { layer.gain.disconnect(); } catch (_e) {}
           if (layer.lfo) { try { layer.lfo.disconnect(); } catch (_e) {} }
           if (layer.lfoGain) { try { layer.lfoGain.disconnect(); } catch (_e) {} }
+          if (layer.lfo2) { try { layer.lfo2.disconnect(); } catch (_e) {} }
+          if (layer.lfo2Gain) { try { layer.lfo2Gain.disconnect(); } catch (_e) {} }
         }, Math.round((fadeSec + 0.25) * 1000));
       } catch (_e) {}
     }
 
+    // Lit d'air sculpté à double bande : souffle large + résonateur spectral "chantant" à LFO asynchrones
     function startAirLayer(profile, fadeSec = 2.4) {
       const c = ensureGraph();
       if (!c || !noiseBuffer || isMusicMuted() || suspended) return;
-      stopAirLayer(2.0);
+      stopAirLayer(1.8);
       try {
         const now = c.currentTime;
         const src = c.createBufferSource();
         src.buffer = noiseBuffer;
         src.loop = true;
 
+        // Bande 1 : air planétaire léger
         const filter = c.createBiquadFilter();
         filter.type = profile.airType || "bandpass";
-        filter.frequency.setValueAtTime(profile.airFreq || 440, now);
-        filter.Q.setValueAtTime(profile.airQ || 0.9, now);
+        filter.frequency.setValueAtTime(profile.airFreq || 460, now);
+        filter.Q.setValueAtTime(Math.max(0.9, profile.airQ || 1.1), now);
 
         const lfo = c.createOscillator();
         lfo.type = "sine";
-        lfo.frequency.setValueAtTime(profile.airLfoHz || 0.08, now);
+        lfo.frequency.setValueAtTime(profile.airLfoHz || 0.073, now);
         const lfoGain = c.createGain();
-        lfoGain.gain.setValueAtTime(profile.airLfoDepth || 120, now);
+        lfoGain.gain.setValueAtTime((profile.airLfoDepth || 150) * 1.25, now);
         lfo.connect(lfoGain);
         lfoGain.connect(filter.frequency);
 
+        // Bande 2 : tube résonant étrange (haut Q) modulé à une vitesse première asynchrone
+        const resFilter = c.createBiquadFilter();
+        resFilter.type = "bandpass";
+        const resCenter = Math.max(180, (profile.airFreq || 460) * 1.95);
+        resFilter.frequency.setValueAtTime(resCenter, now);
+        resFilter.Q.setValueAtTime(profile.id === "toundra_glaciaire" || profile.id === "donjon_folklore" ? 11.0 : 7.5, now);
+
+        const lfo2 = c.createOscillator();
+        lfo2.type = "triangle";
+        lfo2.frequency.setValueAtTime((profile.airLfoHz || 0.08) * 1.618, now);
+        const lfo2Gain = c.createGain();
+        lfo2Gain.gain.setValueAtTime(resCenter * 0.42, now);
+        lfo2.connect(lfo2Gain);
+        lfo2Gain.connect(resFilter.frequency);
+
+        const resGain = c.createGain();
+        resGain.gain.setValueAtTime(0.55, now);
+
         const gain = c.createGain();
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(Math.max(0.002, profile.airGain || 0.02), now + fadeSec);
+        gain.gain.linearRampToValueAtTime(Math.max(0.004, (profile.airGain || 0.022) * 1.35), now + fadeSec);
 
         src.connect(filter);
         filter.connect(gain);
+        src.connect(resFilter);
+        resFilter.connect(resGain);
+        resGain.connect(gain);
         connectVoice(gain, false);
 
         src.start(now, Math.random() * 2.5);
         lfo.start(now);
-        activeAirLayer = { src, filter, gain, lfo, lfoGain };
+        lfo2.start(now);
+        activeAirLayer = { src, filter, resFilter, resGain, gain, lfo, lfoGain, lfo2, lfo2Gain };
       } catch (_e) {}
     }
 
-    // Synthèse des 11 timbres doux & musicaux
+    // Synthèse des timbres Sci-Fi & organiques doux
     function playVoiceNote(voice, freq, startTime, dur, vol, pan = 0, bypassDuck = false) {
-      if (!ac || isMusicMuted() || suspended || !Number.isFinite(freq) || freq < 32) return;
+      if (!ac || isMusicMuted() || suspended || !Number.isFinite(freq) || freq < 28) return;
       const t = Math.max(ac.currentTime + 0.005, startTime);
       const gainPeak = Math.max(0.001, vol);
 
@@ -920,7 +986,132 @@
       };
 
       try {
-        if (voice === "celesta") {
+        if (voice === "crystalPulse") {
+          // Synthé cristallin sci-fi : duo sine/triangle désaccordé + balayage filtre résonant
+          const osc1 = ac.createOscillator();
+          const osc2 = ac.createOscillator();
+          const flt = ac.createBiquadFilter();
+          const g = ac.createGain();
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc1.frequency.setValueAtTime(freq, t);
+          osc2.frequency.setValueAtTime(freq * 2.0, t);
+          osc1.detune.setValueAtTime(-4, t);
+          osc2.detune.setValueAtTime(5, t);
+          const g2 = ac.createGain();
+          g2.gain.setValueAtTime(0.28, t);
+          g2.gain.exponentialRampToValueAtTime(0.001, t + Math.min(0.55, dur * 0.5));
+          flt.type = "lowpass";
+          flt.Q.setValueAtTime(2.6, t);
+          flt.frequency.setValueAtTime(Math.min(6800, freq * 5.0), t);
+          flt.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 1.4), t + dur * 0.85);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc1.connect(flt);
+          osc2.connect(g2);
+          g2.connect(flt);
+          flt.connect(g);
+          routeNode(g);
+          osc1.start(t);
+          osc2.start(t);
+          osc1.stop(t + dur + 0.03);
+          osc2.stop(t + dur + 0.03);
+        } else if (voice === "nebulaVox") {
+          // Voix spatiale vaporeuse : 2 sines + léger vibrato + filtre passe-bande doux
+          const osc1 = ac.createOscillator();
+          const osc2 = ac.createOscillator();
+          const vib = ac.createOscillator();
+          const vibG = ac.createGain();
+          const flt = ac.createBiquadFilter();
+          const g = ac.createGain();
+          osc1.type = "sine";
+          osc2.type = "triangle";
+          osc1.frequency.setValueAtTime(freq, t);
+          osc2.frequency.setValueAtTime(freq * 1.5, t); // quinte éthérée
+          osc2.detune.setValueAtTime(4, t);
+          const g2 = ac.createGain();
+          g2.gain.setValueAtTime(0.18, t);
+          vib.type = "sine";
+          vib.frequency.setValueAtTime(4.8, t);
+          vibG.gain.setValueAtTime(freq * 0.008, t);
+          vib.connect(vibG);
+          vibG.connect(osc1.frequency);
+          flt.type = "lowpass";
+          flt.Q.setValueAtTime(1.8, t);
+          flt.frequency.setValueAtTime(Math.min(3400, freq * 2.6), t);
+          const atk = Math.min(0.38, dur * 0.30);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.85, t + atk);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc1.connect(flt);
+          osc2.connect(g2);
+          g2.connect(flt);
+          flt.connect(g);
+          routeNode(g);
+          osc1.start(t);
+          osc2.start(t);
+          vib.start(t);
+          osc1.stop(t + dur + 0.04);
+          osc2.stop(t + dur + 0.04);
+          vib.stop(t + dur + 0.04);
+        } else if (voice === "laserChime") {
+          // Carillon sci-fi FM lumineux avec micro-glide d'attaque
+          const car = ac.createOscillator();
+          const mod = ac.createOscillator();
+          const modG = ac.createGain();
+          const g = ac.createGain();
+          car.type = "sine";
+          mod.type = "sine";
+          car.frequency.setValueAtTime(freq * 1.035, t);
+          car.frequency.exponentialRampToValueAtTime(freq, t + 0.032);
+          mod.frequency.setValueAtTime(freq * 3.0, t);
+          modG.gain.setValueAtTime(freq * 0.72, t);
+          modG.gain.exponentialRampToValueAtTime(1.0, t + Math.min(0.32, dur * 0.45));
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.88, t + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          mod.connect(modG);
+          modG.connect(car.frequency);
+          car.connect(g);
+          routeNode(g);
+          car.start(t);
+          mod.start(t);
+          car.stop(t + dur + 0.03);
+          mod.stop(t + dur + 0.03);
+        } else if (voice === "synthPluck") {
+          // Pluck analogique sci-fi : sawtooth filtré résonant doux
+          const osc = ac.createOscillator();
+          const flt = ac.createBiquadFilter();
+          const g = ac.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, t);
+          flt.type = "lowpass";
+          flt.Q.setValueAtTime(3.2, t);
+          flt.frequency.setValueAtTime(Math.min(5400, freq * 6.0), t);
+          flt.frequency.exponentialRampToValueAtTime(Math.max(180, freq * 1.1), t + Math.min(0.45, dur * 0.75));
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.72, t + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(flt);
+          flt.connect(g);
+          routeNode(g);
+          osc.start(t);
+          osc.stop(t + dur + 0.03);
+        } else if (voice === "telemetryPing") {
+          // Ping sonar/télémétrie orbital pur + écho harmonique
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.82, t + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g);
+          routeNode(g);
+          osc.start(t);
+          osc.stop(t + dur + 0.03);
+        } else if (voice === "celesta") {
           const osc1 = ac.createOscillator();
           const osc2 = ac.createOscillator();
           const g = ac.createGain();
@@ -949,7 +1140,8 @@
           osc.type = "triangle";
           osc.frequency.setValueAtTime(freq, t);
           flt.type = "lowpass";
-          const startCut = voice === "kotoPluck" ? freq * 5.2 : freq * 3.6;
+          flt.Q.setValueAtTime(voice === "kotoPluck" ? 2.4 : 1.2, t);
+          const startCut = voice === "kotoPluck" ? freq * 5.6 : freq * 3.8;
           flt.frequency.setValueAtTime(Math.min(7200, startCut), t);
           flt.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.15), t + dur * 0.85);
           g.gain.setValueAtTime(0.0001, t);
@@ -1013,7 +1205,7 @@
           mod.type = "sine";
           car.frequency.setValueAtTime(freq, t);
           mod.frequency.setValueAtTime(freq * 2.756, t);
-          modG.gain.setValueAtTime(freq * 0.42, t);
+          modG.gain.setValueAtTime(freq * 0.45, t);
           modG.gain.exponentialRampToValueAtTime(0.5, t + Math.min(0.65, dur * 0.6));
           g.gain.setValueAtTime(0.0001, t);
           g.gain.linearRampToValueAtTime(gainPeak * 0.85, t + 0.018);
@@ -1110,141 +1302,349 @@
           osc.stop(t + dur + 0.03);
           bell.stop(t + 0.11);
         } else {
-          // softBrass & fallback
+          // softBrass — nappe synthé sci-fi cuivrée douce
           const osc = ac.createOscillator();
+          const osc2 = ac.createOscillator();
           const flt = ac.createBiquadFilter();
           const g = ac.createGain();
-          osc.type = "triangle";
+          osc.type = "sawtooth";
+          osc2.type = "triangle";
           osc.frequency.setValueAtTime(freq, t);
+          osc2.frequency.setValueAtTime(freq, t);
+          osc.detune.setValueAtTime(-5, t);
+          osc2.detune.setValueAtTime(5, t);
           flt.type = "lowpass";
-          flt.frequency.setValueAtTime(Math.min(1800, freq * 2.4), t);
+          flt.Q.setValueAtTime(1.6, t);
+          flt.frequency.setValueAtTime(Math.max(240, freq * 1.4), t);
+          flt.frequency.linearRampToValueAtTime(Math.min(2200, freq * 3.2), t + Math.min(0.4, dur * 0.35));
+          flt.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.2), t + dur);
           const atk = Math.min(0.32, dur * 0.3);
           g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(gainPeak * 0.85, t + atk);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.65, t + atk);
           g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
           osc.connect(flt);
+          osc2.connect(flt);
           flt.connect(g);
           routeNode(g);
           osc.start(t);
+          osc2.start(t);
           osc.stop(t + dur + 0.03);
+          osc2.stop(t + dur + 0.03);
         }
       } catch (_e) {}
     }
 
+    // --- Générateurs de textures étranges, bruits sculptés & grains légers ---
+    function playGranularDust(startTime, baseFreq, count, vol, spreadPan = 0.65) {
+      if (!ac || !noiseBuffer || isMusicMuted() || suspended) return;
+      try {
+        for (let i = 0; i < count; i++) {
+          const t = startTime + i * (0.045 + Math.random() * 0.085);
+          const dur = 0.028 + Math.random() * 0.055;
+          const src = ac.createBufferSource();
+          src.buffer = noiseBuffer;
+          const flt = ac.createBiquadFilter();
+          flt.type = "bandpass";
+          const f = clamp(baseFreq * (0.65 + Math.random() * 1.1), 160, 7200);
+          flt.frequency.setValueAtTime(f, t);
+          flt.Q.setValueAtTime(4.5 + Math.random() * 7.0, t);
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vol * (0.6 + Math.random() * 0.6), t + 0.007);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          src.connect(flt);
+          flt.connect(g);
+          const pan = createPanner((Math.random() * 2 - 1) * spreadPan);
+          if (pan) {
+            g.connect(pan);
+            connectVoice(pan, false);
+          } else {
+            connectVoice(g, false);
+          }
+          src.start(t, Math.random() * 3.0, dur + 0.02);
+        }
+      } catch (_e) {}
+    }
+
+    function playSpectralChirp(startTime, f1, f2, dur, vol, panVal = 0) {
+      if (!ac || !noiseBuffer || isMusicMuted() || suspended) return;
+      try {
+        const t = Math.max(ac.currentTime + 0.005, startTime);
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuffer;
+        const flt = ac.createBiquadFilter();
+        flt.type = "bandpass";
+        flt.Q.setValueAtTime(14.0, t);
+        flt.frequency.setValueAtTime(clamp(f1, 140, 6200), t);
+        flt.frequency.exponentialRampToValueAtTime(clamp(f2, 140, 6200), t + dur);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + Math.min(0.04, dur * 0.25));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(flt);
+        flt.connect(g);
+        const pan = createPanner(panVal);
+        if (pan) {
+          g.connect(pan);
+          connectVoice(pan, false);
+        } else {
+          connectVoice(g, false);
+        }
+        src.start(t, Math.random() * 2.5, dur + 0.04);
+      } catch (_e) {}
+    }
+
+    function playRingModGlass(startTime, freq, ratio, dur, vol, panVal = 0) {
+      if (!ac || isMusicMuted() || suspended) return;
+      try {
+        const t = Math.max(ac.currentTime + 0.005, startTime);
+        const car = ac.createOscillator();
+        const mod = ac.createOscillator();
+        const modG = ac.createGain();
+        const g = ac.createGain();
+        car.type = "sine";
+        mod.type = "sine";
+        car.frequency.setValueAtTime(freq, t);
+        mod.frequency.setValueAtTime(freq * ratio, t); // ratios inharmoniques (1.414, 2.31, 3.17)
+        modG.gain.setValueAtTime(freq * 0.9, t);
+        modG.gain.exponentialRampToValueAtTime(1.5, t + dur * 0.75);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        mod.connect(modG);
+        modG.connect(car.frequency);
+        car.connect(g);
+        const pan = createPanner(panVal);
+        if (pan) {
+          g.connect(pan);
+          connectVoice(pan, false);
+        } else {
+          connectVoice(g, false);
+        }
+        car.start(t);
+        mod.start(t);
+        car.stop(t + dur + 0.03);
+        mod.stop(t + dur + 0.03);
+      } catch (_e) {}
+    }
+
+    function playRadioWisp(startTime, baseHz, dur, vol, panVal = 0) {
+      if (!ac || isMusicMuted() || suspended) return;
+      try {
+        const t = Math.max(ac.currentTime + 0.005, startTime);
+        const osc = ac.createOscillator();
+        const flt = ac.createBiquadFilter();
+        const g = ac.createGain();
+        osc.type = "sine";
+        const endHz = baseHz * (Math.random() < 0.5 ? 1.18 : 0.84);
+        osc.frequency.setValueAtTime(baseHz, t);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(120, endHz), t + dur);
+        flt.type = "bandpass";
+        flt.Q.setValueAtTime(6.0, t);
+        flt.frequency.setValueAtTime(baseHz, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + dur * 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(flt);
+        flt.connect(g);
+        const pan = createPanner(panVal);
+        if (pan) {
+          g.connect(pan);
+          connectVoice(pan, false);
+        } else {
+          connectVoice(g, false);
+        }
+        osc.start(t);
+        osc.stop(t + dur + 0.03);
+      } catch (_e) {}
+    }
+
+    function playWeirdBubble(startTime, baseHz, vol, panVal = 0) {
+      if (!ac || isMusicMuted() || suspended) return;
+      try {
+        const t = Math.max(ac.currentTime + 0.005, startTime);
+        const dur = 0.14 + Math.random() * 0.16;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        const up = Math.random() < 0.72;
+        osc.frequency.setValueAtTime(baseHz, t);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(60, up ? baseHz * 1.75 : baseHz * 0.58), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g);
+        const pan = createPanner(panVal);
+        if (pan) {
+          g.connect(pan);
+          connectVoice(pan, false);
+        } else {
+          connectVoice(g, false);
+        }
+        osc.start(t);
+        osc.stop(t + dur + 0.03);
+      } catch (_e) {}
+    }
+
+    // Houle texturale étrange & légère (remplace les accords harmonieux génériques)
     function playPadChord(profile, startTime) {
       if (!ac || isMusicMuted() || suspended) return;
-      const chords = profile.chords || [[0, 7, 14]];
-      const chord = chords[chordIndex % chords.length];
-      chordIndex = (chordIndex + 1) % chords.length;
-      const atk = profile.padAttack || 2.2;
-      const rel = profile.padRelease || 4.2;
+      const atk = profile.padAttack || 2.4;
+      const rel = profile.padRelease || 4.4;
       const totalDur = atk + rel;
-      const voiceGain = (profile.padGain || 0.055) / Math.sqrt(Math.max(1, chord.length));
+      const baseCut = profile.padCutoff || 1050;
+      chordIndex = (chordIndex + 1) % 4;
 
       try {
+        // 1. Nuage de bruit spectral résonant qui glisse lentement en stéréo
+        if (noiseBuffer) {
+          const nSrc = ac.createBufferSource();
+          nSrc.buffer = noiseBuffer;
+          nSrc.loop = true;
+          const nFlt = ac.createBiquadFilter();
+          nFlt.type = "bandpass";
+          nFlt.Q.setValueAtTime(6.5 + (chordIndex % 2) * 3.0, startTime);
+          const fStart = clamp((profile.airFreq || 420) * (1.1 + chordIndex * 0.25), 180, 3200);
+          const fEnd = clamp(fStart * (chordIndex % 2 === 0 ? 1.48 : 0.68), 160, 3600);
+          nFlt.frequency.setValueAtTime(fStart, startTime);
+          nFlt.frequency.exponentialRampToValueAtTime(fEnd, startTime + totalDur);
+          const nG = ac.createGain();
+          nG.gain.setValueAtTime(0.0001, startTime);
+          nG.gain.linearRampToValueAtTime((profile.padGain || 0.05) * 0.72, startTime + atk);
+          nG.gain.exponentialRampToValueAtTime(0.0001, startTime + totalDur);
+          nSrc.connect(nFlt);
+          nFlt.connect(nG);
+          const pan = createPanner((chordIndex % 2 === 0 ? -0.35 : 0.35));
+          if (pan) {
+            nG.connect(pan);
+            connectVoice(pan, false);
+          } else {
+            connectVoice(nG, false);
+          }
+          nSrc.start(startTime, Math.random() * 2.5);
+          nSrc.stop(startTime + totalDur + 0.06);
+        }
+
+        // 2. Dyade alien micro-désaccordée ultra-légère (battement binaural / intervalles ouverts étranges)
+        const ALIEN_INTERVALS = [
+          [0, 6],   // triton suspendu
+          [0, 14],  // neuvième creuse
+          [0, 11],  // septième majeure éthérée
+          [0, 7],   // quinte cosmique battante
+        ];
+        const pair = ALIEN_INTERVALS[chordIndex % ALIEN_INTERVALS.length];
         const flt = ac.createBiquadFilter();
         flt.type = "lowpass";
-        flt.frequency.setValueAtTime(profile.padCutoff || 1050, startTime);
-        flt.Q.setValueAtTime(0.55, startTime);
+        flt.Q.setValueAtTime(2.6, startTime);
+        flt.frequency.setValueAtTime(Math.max(240, baseCut * 0.5), startTime);
+        flt.frequency.linearRampToValueAtTime(baseCut * 0.95, startTime + atk);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(200, baseCut * 0.35), startTime + totalDur);
 
         const g = ac.createGain();
         g.gain.setValueAtTime(0.0001, startTime);
-        g.gain.linearRampToValueAtTime(voiceGain, startTime + atk);
+        g.gain.linearRampToValueAtTime((profile.padGain || 0.05) * 0.42, startTime + atk);
         g.gain.exponentialRampToValueAtTime(0.0001, startTime + totalDur);
-
         flt.connect(g);
         connectVoice(g, false);
 
-        chord.forEach((semi, idx) => {
+        pair.forEach((semi, idx) => {
           const freq = midiToHz(profile.rootMidi + semi);
-          const oscA = ac.createOscillator();
-          const oscB = ac.createOscillator();
-          oscA.type = idx === 0 ? "sine" : "triangle";
-          oscB.type = "sine";
-          oscA.frequency.setValueAtTime(freq, startTime);
-          oscB.frequency.setValueAtTime(freq, startTime);
-          oscA.detune.setValueAtTime(-3.2, startTime);
-          oscB.detune.setValueAtTime(3.2, startTime);
-          oscA.connect(flt);
-          oscB.connect(flt);
-          oscA.start(startTime);
-          oscB.start(startTime);
-          oscA.stop(startTime + totalDur + 0.05);
-          oscB.stop(startTime + totalDur + 0.05);
+          const osc = ac.createOscillator();
+          osc.type = "sine";
+          // Légère dérive micro-tonale + battement lent pour un effet organique/extraterrestre
+          const beatHz = idx === 0 ? 0 : (1.3 + (chordIndex * 0.4));
+          osc.frequency.setValueAtTime(freq + beatHz, startTime);
+          osc.detune.setValueAtTime(idx === 0 ? -14 : 18, startTime);
+          osc.connect(flt);
+          osc.start(startTime);
+          osc.stop(startTime + totalDur + 0.06);
         });
       } catch (_e) {}
     }
 
+    // Micro-textures aléatoires & légères (bruits sculptés, grains, chirps, rares harmoniques inharmoniques)
     function playAiryPhrase(profile, startTime) {
       if (!ac || isMusicMuted() || suspended) return;
-      if (Math.random() < (profile.restChance ?? 0.5)) return;
-      const scale = profile.scale || [0, 2, 4, 7, 9];
-      const count = Math.random() < 0.42 ? 1 : (Math.random() < 0.72 ? 2 : 3);
-      const oct = profile.octaveShift || 0;
-      const useSecondary = Math.random() < 0.34;
-      const voice = useSecondary ? (profile.secondaryVoice || profile.primaryVoice) : profile.primaryVoice;
-      const baseStep = (phraseStep + Math.floor(Math.random() * 3)) % scale.length;
-      phraseStep = (phraseStep + 2) % scale.length;
+      if (Math.random() < (profile.restChance ?? 0.48)) return;
+      const rootHz = midiToHz(profile.rootMidi + (profile.octaveShift || 0));
+      const pan = (Math.random() * 2 - 1) * 0.62;
+      const roll = Math.random();
+      phraseStep = (phraseStep + 1) % 12;
 
-      let cursor = startTime;
-      for (let i = 0; i < count; i++) {
-        const idx = (baseStep + i * (Math.random() < 0.6 ? 1 : 2)) % scale.length;
-        const extraOct = (idx < baseStep && i > 0) ? 12 : 0;
-        const midi = profile.rootMidi + oct + scale[idx] + extraOct;
-        const freq = midiToHz(midi);
-        const dur = (profile.waltzSwing ? 0.95 : 1.15) + Math.random() * 0.65;
-        const vol = 0.055 + Math.random() * 0.025;
-        const pan = (Math.random() * 2 - 1) * 0.45;
-        playVoiceNote(voice, freq, cursor, dur, vol, pan, false);
-        const stepGap = profile.waltzSwing ? (i === 0 ? 0.38 : 0.76) : (0.34 + Math.random() * 0.34);
-        cursor += stepGap;
+      if (roll < 0.34) {
+        // Nuage de micro-grains de bruit filtré (poussière cosmique, givre, cendre, statique)
+        const dustFreq = (profile.airFreq || 500) * (1.8 + Math.random() * 1.6);
+        playGranularDust(startTime, dustFreq, 2 + Math.floor(Math.random() * 4), 0.036, 0.72);
+      } else if (roll < 0.62) {
+        // Chirp spectral résonant (souffle étrange / insecte alien / arc électrique)
+        const f1 = clamp(rootHz * (1.5 + Math.random() * 2.5), 240, 4200);
+        const f2 = clamp(f1 * (Math.random() < 0.5 ? 1.45 : 0.64), 220, 4800);
+        playSpectralChirp(startTime, f1, f2, 0.16 + Math.random() * 0.28, 0.044, pan);
+      } else if (roll < 0.82) {
+        // Harmonique de verre / métal inharmonique (ratios irrationnels √2, 2.31, 3.17)
+        const ratios = [1.414, 2.31, 2.756, 3.17];
+        const ratio = ratios[phraseStep % ratios.length];
+        const f = rootHz * (Math.random() < 0.5 ? 1.0 : 1.5);
+        playRingModGlass(startTime, f, ratio, 0.85 + Math.random() * 0.7, 0.034, pan);
+      } else {
+        // Rare note flottante micro-dérivante issue de la couleur du biome (pour garder un fil conducteur subtil)
+        const scale = profile.scale || [0, 2, 4, 6, 7, 9, 11];
+        const deg = scale[Math.floor(Math.random() * scale.length)];
+        const freq = midiToHz(profile.rootMidi + (profile.octaveShift || 0) + deg) * (0.992 + Math.random() * 0.016);
+        playVoiceNote(profile.primaryVoice || "telemetryPing", freq, startTime, 0.95 + Math.random() * 0.5, 0.038, pan, false);
       }
     }
 
+    // Signatures sonores étranges spécifiques à chaque biome
     function playBiomeDetail(profile, startTime) {
       if (!ac || isMusicMuted() || suspended) return;
-      const scale = profile.scale || [0, 2, 4, 7, 9];
-      const root = profile.rootMidi + (profile.octaveShift || 0);
+      const rootHz = midiToHz(profile.rootMidi + (profile.octaveShift || 0));
       const kind = profile.detailKind || "astral_spores";
 
-      if (kind === "frost_shimmer" || kind === "astral_spores") {
-        [0, 2, 4].forEach((deg, idx) => {
-          const midi = root + 12 + scale[deg % scale.length];
-          playVoiceNote("glassBell", midiToHz(midi), startTime + idx * 0.14, 1.35, 0.032, (idx - 1) * 0.35, false);
-        });
+      if (kind === "frost_shimmer") {
+        // Craquement de givre cristallin + harmonique métallique haute
+        playGranularDust(startTime, 3400, 5, 0.034, 0.75);
+        playRingModGlass(startTime + 0.12, rootHz * 2.0, 2.756, 1.45, 0.030, 0.35);
+      } else if (kind === "astral_spores") {
+        // Spores flottantes : grains doux + souffle spectral ascendant
+        playGranularDust(startTime, 1650, 4, 0.032, 0.70);
+        playSpectralChirp(startTime + 0.08, 620, 1480, 0.45, 0.036, -0.35);
       } else if (kind === "lagoon_ripples" || kind === "fongic_spores") {
-        const deg1 = scale[Math.floor(Math.random() * scale.length)];
-        const deg2 = scale[(Math.floor(Math.random() * scale.length) + 2) % scale.length];
-        playVoiceNote("waterDrop", midiToHz(root + 12 + deg1), startTime, 0.55, 0.048, -0.3, false);
-        playVoiceNote("waterDrop", midiToHz(root + 12 + deg2), startTime + 0.28, 0.62, 0.036, 0.32, false);
-      } else if (kind === "sonar_glitch") {
-        const midi = root + 12 + scale[4 % scale.length];
-        playVoiceNote("glassBell", midiToHz(midi), startTime, 1.8, 0.042, -0.25, false);
-        playVoiceNote("rhodes", midiToHz(midi + 7), startTime + 0.34, 0.9, 0.024, 0.4, false);
+        // Bulles bio-organiques étranges + bruissement humide
+        playWeirdBubble(startTime, 280 + Math.random() * 240, 0.044, -0.35);
+        playWeirdBubble(startTime + 0.19, 360 + Math.random() * 320, 0.036, 0.38);
+        playGranularDust(startTime + 0.05, 880, 3, 0.026, 0.55);
+      } else if (kind === "sonar_glitch" || kind === "meteor_beacon") {
+        // Onde radio courte distance + micro-bégaiement statique
+        playRadioWisp(startTime, 1120 + Math.random() * 520, 0.55, 0.038, -0.32);
+        playGranularDust(startTime + 0.18, 2800, 4, 0.030, 0.6);
       } else if (kind === "lantern_waltz") {
-        [0, 2, 4].forEach((deg, idx) => {
-          const midi = root + scale[deg % scale.length] + (idx === 2 ? 12 : 0);
-          playVoiceNote("toyBox", midiToHz(midi), startTime + idx * 0.36, 0.72, 0.038, (idx - 1) * 0.25, false);
-        });
+        // Boîte à musique légèrement désaccordée + poussière d'étoiles
+        playRingModGlass(startTime, rootHz * 1.5, 2.01, 0.9, 0.034, -0.28);
+        playGranularDust(startTime + 0.15, 2400, 3, 0.026, 0.65);
       } else if (kind === "geode_echo") {
-        const midi = root + 12 + scale[Math.floor(Math.random() * 4)];
-        playVoiceNote("glassBell", midiToHz(midi), startTime, 1.9, 0.044, -0.35, false);
-        playVoiceNote("harp", midiToHz(midi), startTime + 0.45, 1.5, 0.022, 0.35, false);
+        // Cliquetis minier lointain + écho métallique de géode
+        playGranularDust(startTime, 1900, 3, 0.034, -0.4);
+        playRingModGlass(startTime + 0.14, rootHz * 2.0, 3.17, 1.8, 0.036, 0.38);
       } else if (kind === "nebula_pulse") {
-        playVoiceNote("fluteAir", midiToHz(profile.rootMidi), startTime, 2.2, 0.042, 0, false);
-        playVoiceNote("harp", midiToHz(profile.rootMidi + 19), startTime + 0.55, 1.8, 0.032, 0.25, false);
+        // Souffle nébuleux profond + wisp télémétrique lointain
+        playSpectralChirp(startTime, 320, 580, 1.15, 0.040, -0.25);
+        playRadioWisp(startTime + 0.45, 920, 0.72, 0.028, 0.32);
       } else if (kind === "magma_bubbles") {
-        playVoiceNote("marimba", midiToHz(root + scale[0]), startTime, 0.45, 0.045, -0.2, false);
-        playVoiceNote("waterDrop", midiToHz(root + scale[3 % scale.length]), startTime + 0.18, 0.42, 0.038, 0.25, false);
+        // Bulles de magma graves + crépitement de braises
+        playWeirdBubble(startTime, 130 + Math.random() * 90, 0.048, -0.25);
+        playGranularDust(startTime + 0.06, 1350, 5, 0.034, 0.65);
       } else if (kind === "ionic_sparks") {
-        playVoiceNote("kotoPluck", midiToHz(root + 12 + scale[2 % scale.length]), startTime, 0.55, 0.038, 0.38, false);
-        playVoiceNote("glassBell", midiToHz(root + 24), startTime + 0.11, 0.75, 0.022, -0.38, false);
+        // Étincelles électrostatiques rapides + balayage d'arc ionique
+        playGranularDust(startTime, 4200, 6, 0.036, 0.78);
+        playSpectralChirp(startTime + 0.05, 2800, 920, 0.18, 0.038, 0.42);
       } else if (kind === "toy_spring") {
-        playVoiceNote("toyBox", midiToHz(root + scale[2 % scale.length]), startTime, 0.4, 0.042, -0.25, false);
-        playVoiceNote("kalimba", midiToHz(root + scale[4 % scale.length]), startTime + 0.14, 0.55, 0.036, 0.28, false);
+        // Cliquetis d'horlogerie + petit ressort filtré étrange
+        playGranularDust(startTime, 2200, 4, 0.034, -0.35);
+        playWeirdBubble(startTime + 0.10, 420, 0.038, 0.35);
       } else {
-        const midi = root + 12 + scale[Math.floor(Math.random() * scale.length)];
-        playVoiceNote(profile.secondaryVoice || "celesta", midiToHz(midi), startTime, 1.1, 0.035, 0.2, false);
+        playSpectralChirp(startTime, 520, 1180, 0.38, 0.034, 0.25);
+        playGranularDust(startTime + 0.12, 1600, 3, 0.028, 0.55);
       }
     }
 
@@ -1266,9 +1666,193 @@
         const oct = Math.floor(deg / scale.length) * 12;
         const pos = ((deg % scale.length) + scale.length) % scale.length;
         const midi = profile.rootMidi + (profile.octaveShift || 0) + baseOctaveShift + scale[pos] + oct;
-        const pan = offsets.length > 1 ? ((i / (offsets.length - 1)) * 0.6 - 0.3) : 0;
+        const pan = offsets.length > 1 ? ((i / (offsets.length - 1)) * 0.64 - 0.32) : 0;
         playVoiceNote(voice, midiToHz(midi), now + i * stepSec, noteDur, vol, pan, bypassDuck);
       });
+    }
+
+    // Balayage synthé Sci-Fi dédié aux transitions de vol (décollage / hyperespace / atterrissage)
+    function playSciFiSweep(startHz, endHz, dur, vol = 0.085, wave = "sawtooth", res = 3.2) {
+      if (!ac || isMusicMuted() || suspended) return;
+      try {
+        const now = ac.currentTime + 0.01;
+        const osc1 = ac.createOscillator();
+        const osc2 = ac.createOscillator();
+        const flt = ac.createBiquadFilter();
+        const g = ac.createGain();
+        osc1.type = wave;
+        osc2.type = "triangle";
+        osc1.frequency.setValueAtTime(Math.max(32, startHz), now);
+        osc1.frequency.exponentialRampToValueAtTime(Math.max(32, endHz), now + dur);
+        osc2.frequency.setValueAtTime(Math.max(32, startHz * 1.5), now);
+        osc2.frequency.exponentialRampToValueAtTime(Math.max(32, endHz * 1.5), now + dur);
+        flt.type = "lowpass";
+        flt.Q.setValueAtTime(res, now);
+        flt.frequency.setValueAtTime(Math.max(180, startHz * 3.0), now);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(220, endHz * 4.2), now + dur);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(vol, now + Math.min(0.18, dur * 0.25));
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc1.connect(flt);
+        osc2.connect(flt);
+        flt.connect(g);
+        connectVoice(g, true);
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.04);
+        osc2.stop(now + dur + 0.04);
+      } catch (_e) {}
+    }
+
+    // --- Séquenceur de pression Sci-Fi pour les mini-jeux volcaniques ---
+    function playVolcanoPressureStep(stepIdx, t) {
+      if (!ac || isMusicMuted() || suspended || !tensionMode) return;
+      // Progression de pression : le filtre s'ouvre progressivement sur 18 secondes
+      const elapsed = Math.max(0, t - tensionStartedAt);
+      const pressure01 = clamp(elapsed / 18.0, 0, 1);
+
+      // Gamme D Phrygian tendue (D, Eb, F, G, A, Bb, C)
+      const ARP_SEMI = [0, 7, 1, 7, 5, 10, 7, 1, 0, 12, 10, 7, 5, 1, 7, 8];
+      const BASS_ROOTS = [38, 38, 39, 36]; // D2, D2, Eb2, C2 (4 mesures)
+      const bar = Math.floor(stepIdx / 16) % BASS_ROOTS.length;
+      const stepInBar = stepIdx % 16;
+      const rootMidi = BASS_ROOTS[bar];
+
+      try {
+        // 1. Pulsation sub-basse cardiaque sur temps 0, 4, 8, 12 (+ syncope 14)
+        if (stepInBar % 4 === 0 || stepInBar === 14) {
+          const isDownbeat = stepInBar === 0;
+          const subOsc = ac.createOscillator();
+          const subG = ac.createGain();
+          subOsc.type = "sine";
+          const startF = isDownbeat ? 115 : 88;
+          const endF = midiToHz(rootMidi - 12);
+          subOsc.frequency.setValueAtTime(startF, t);
+          subOsc.frequency.exponentialRampToValueAtTime(Math.max(30, endF), t + 0.09);
+          subG.gain.setValueAtTime(0.0001, t);
+          subG.gain.linearRampToValueAtTime(isDownbeat ? 0.24 : 0.16, t + 0.008);
+          subG.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+          subOsc.connect(subG);
+          connectVoice(subG, true);
+          subOsc.start(t);
+          subOsc.stop(t + 0.18);
+        }
+
+        // 2. Arpège synthé Sci-Fi résonant en doubles-croches qui monte en pression
+        const arpMidi = rootMidi + 12 + ARP_SEMI[stepInBar];
+        const arpOsc = ac.createOscillator();
+        const arpFlt = ac.createBiquadFilter();
+        const arpG = ac.createGain();
+        arpOsc.type = "sawtooth";
+        arpOsc.frequency.setValueAtTime(midiToHz(arpMidi), t);
+        arpFlt.type = "lowpass";
+        arpFlt.Q.setValueAtTime(4.2 + pressure01 * 2.5, t);
+        const accentStep = (stepInBar % 4 === 0 || stepInBar === 6 || stepInBar === 10);
+        const baseCut = 680 + pressure01 * 1850 + (accentStep ? 650 : 0);
+        arpFlt.frequency.setValueAtTime(baseCut, t);
+        arpFlt.frequency.exponentialRampToValueAtTime(Math.max(240, baseCut * 0.35), t + 0.11);
+        arpG.gain.setValueAtTime(0.0001, t);
+        arpG.gain.linearRampToValueAtTime(accentStep ? 0.095 : 0.062, t + 0.006);
+        arpG.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+        const panner = createPanner(((stepInBar % 4) - 1.5) * 0.28);
+        arpOsc.connect(arpFlt);
+        arpFlt.connect(arpG);
+        if (panner) {
+          arpG.connect(panner);
+          connectVoice(panner, true);
+        } else {
+          connectVoice(arpG, true);
+        }
+        arpOsc.start(t);
+        arpOsc.stop(t + 0.14);
+
+        // 3. Tic-tac métallique / sonar urgent sur les contre-temps
+        if (stepInBar % 2 === 1 && noiseBuffer) {
+          const nSrc = ac.createBufferSource();
+          nSrc.buffer = noiseBuffer;
+          const nFlt = ac.createBiquadFilter();
+          nFlt.type = "highpass";
+          nFlt.frequency.setValueAtTime(stepInBar % 4 === 3 ? 4600 : 3200, t);
+          const nG = ac.createGain();
+          const hiGain = (stepInBar % 4 === 3 ? 0.055 : 0.032) * (0.85 + pressure01 * 0.45);
+          nG.gain.setValueAtTime(hiGain, t);
+          nG.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+          nSrc.connect(nFlt);
+          nFlt.connect(nG);
+          connectVoice(nG, true);
+          nSrc.start(t, Math.random() * 2.0, 0.055);
+        }
+
+        // 4. Stabs synthé d'alerte volcanique tous les 16 pas
+        if (stepInBar === 0) {
+          const stabFreq = midiToHz(rootMidi + 24 + (bar === 2 ? 1 : 0));
+          playVoiceNote("laserChime", stabFreq, t, 0.42, 0.075 + pressure01 * 0.025, 0, true);
+          playVoiceNote("softBrass", midiToHz(rootMidi + 12), t, 0.55, 0.070, 0, true);
+        }
+      } catch (_e) {}
+    }
+
+    function stopTensionSequencer() {
+      if (tensionTimerId !== null) {
+        clearInterval(tensionTimerId);
+        tensionTimerId = null;
+      }
+    }
+
+    function startTensionSequencer() {
+      stopTensionSequencer();
+      const c = ensureGraph();
+      if (!c || isMusicMuted() || suspended || !tensionMode) return;
+      tensionStartedAt = c.currentTime;
+      tensionNextTime = c.currentTime + 0.04;
+      tensionStep = 0;
+
+      const scheduleAhead = () => {
+        if (!ac || !tensionMode || isMusicMuted() || suspended) return;
+        const now = ac.currentTime;
+        // Accélération légère de 136 BPM -> 152 BPM pour intensifier la pression
+        const elapsed = Math.max(0, now - tensionStartedAt);
+        const bpm = 136 + clamp(elapsed / 22, 0, 1) * 16;
+        const stepDur = (60 / bpm) / 4; // doubles-croches
+        if (tensionNextTime < now - 0.15) tensionNextTime = now + 0.02;
+        while (tensionNextTime <= now + 0.22) {
+          playVolcanoPressureStep(tensionStep, tensionNextTime);
+          tensionStep++;
+          tensionNextTime += stepDur;
+        }
+      };
+
+      scheduleAhead();
+      tensionTimerId = setInterval(scheduleAhead, 70);
+    }
+
+    function setTensionMode(mode, active, meta = {}) {
+      const nextMode = active ? String(mode || "volcano_minigame") : "";
+      if (nextMode === tensionMode) return;
+      tensionMode = nextMode;
+      if (tensionMode) {
+        userUnlocked = true;
+        const c = ensureGraph();
+        if (c && c.state === "suspended") {
+          try { c.resume().catch(() => {}); } catch (_e) {}
+        }
+        applyMixTargets(0.10);
+        triggerAccent("volcano_alert");
+        startTensionSequencer();
+      } else {
+        stopTensionSequencer();
+        applyMixTargets(0.35);
+        if (meta && meta.won !== undefined) {
+          triggerAccent(meta.won ? "minigd_win" : "minigd_lose");
+        }
+      }
+    }
+
+    function triggerFlightPhase(phase, meta = {}) {
+      const p = String(phase || "");
+      if (p === "takeoff") triggerAccent("flight_takeoff", meta);
+      else if (p === "transit") triggerAccent("flight_transit", meta);
+      else if (p === "landing") triggerAccent("flight_landing", meta);
     }
 
     function triggerAccent(kind, meta = {}) {
@@ -1279,73 +1863,180 @@
 
       const nowMs = Date.now();
       const k = String(kind || "");
-      const highPriority = k === "biome_arrival" || k === "quest_complete" || k === "level_up" || k === "anchor_discovered" || k === "unlock_horizon";
-      if (!highPriority && (nowMs - lastGlobalAccentMs) < 420) return;
+      const highPriority = k === "biome_arrival" || k === "quest_complete" || k === "level_up"
+        || k === "anchor_discovered" || k === "unlock_horizon" || k === "flight_takeoff"
+        || k === "flight_transit" || k === "flight_landing" || k === "volcano_alert"
+        || k === "orbital_drop" || k === "extraction_swell" || k === "objective_complete"
+        || k === "encounter_alert" || k === "capture_success" || k === "ftl_jump"
+        || k === "extension_reveal";
+      if (!highPriority && (nowMs - lastGlobalAccentMs) < 380) return;
 
       const perKindCooldowns = {
         region_cross: 6000,
-        ship_enter: 2500,
-        ship_exit: 2500,
+        ship_enter: 2200,
+        ship_exit: 2200,
         combat_resolve: 6500,
-        dialogue_start: 1800,
-        dialogue_end: 1800,
+        dialogue_start: 1600,
+        dialogue_end: 1600,
+        flight_takeoff: 600,
+        flight_transit: 600,
+        flight_landing: 600,
+        volcano_alert: 500,
+        ship_boost: 1600,
+        tactical_alert: 2400,
+        capture_tension: 450,
+        tactical_crit: 900,
+        first_discovery: 1200,
+        quest_step: 1500,
+        craft_fail: 650,
       };
-      const cd = perKindCooldowns[k] || 750;
+      const cd = perKindCooldowns[k] || 700;
       const prevAt = lastAccentByKey.get(k) || 0;
       if ((nowMs - prevAt) < cd) return;
       lastAccentByKey.set(k, nowMs);
       lastGlobalAccentMs = nowMs;
 
       const profile = BIOME_PROFILES[currentProfileId] || BIOME_PROFILES.plaine_astrale;
-      const v1 = profile.primaryVoice || "celesta";
-      const v2 = profile.secondaryVoice || "harp";
+      const v1 = profile.primaryVoice || "crystalPulse";
+      const v2 = profile.secondaryVoice || "nebulaVox";
 
-      if (k === "biome_arrival") {
+      if (k === "flight_takeoff") {
+        // Décollage spatial sci-fi : montée harmonique + arpège d'ignition vers les étoiles
+        duckBackgroundBriefly(0.45, 1.4);
+        playSciFiSweep(110, 440, 0.95, 0.088, "sawtooth", 3.6);
+        playScaledNotes(profile, [0, 2, 4, 7, 9], 0, "crystalPulse", 0.085, 1.15, 0.080);
+      } else if (k === "flight_transit") {
+        // Hyperespace : halo de quinte cosmique chatoyant
+        playSciFiSweep(330, 520, 0.55, 0.055, "triangle", 2.2);
+        playScaledNotes(profile, [0, 4, 7], 12, "nebulaVox", 0.11, 1.4, 0.068);
+      } else if (k === "flight_landing") {
+        // Rentrée atmosphérique + accord de pose dans la tonalité du nouveau biome
+        duckBackgroundBriefly(0.48, 1.4);
+        playSciFiSweep(380, 96, 0.85, 0.075, "triangle", 2.8);
+        playScaledNotes(profile, [7, 4, 2, 0], 0, v1, 0.12, 1.55, 0.082);
+      } else if (k === "volcano_alert") {
+        // Stinger d'alerte volcanique à l'entrée d'un mini-jeu du volcan
+        duckBackgroundBriefly(0.35, 0.9);
+        playSciFiSweep(460, 120, 0.42, 0.11, "sawtooth", 4.5);
+        playVoiceNote("laserChime", midiToHz(62), c.currentTime + 0.02, 0.35, 0.095, -0.3, true);
+        playVoiceNote("laserChime", midiToHz(63), c.currentTime + 0.12, 0.42, 0.105, 0.3, true);
+      } else if (k === "biome_arrival") {
         duckBackgroundBriefly(0.55, 1.3);
-        playScaledNotes(profile, [0, 2, 4, 7], 0, v1, 0.14, 1.65, 0.082);
+        playScaledNotes(profile, [0, 2, 4, 7], 0, v1, 0.13, 1.65, 0.082);
         playScaledNotes(profile, [0, 4], 0, v2, 0.18, 2.0, 0.052);
       } else if (k === "region_cross") {
         duckBackgroundBriefly(0.68, 1.0);
-        playScaledNotes(profile, [0, 4, 7], 0, v2, 0.16, 1.45, 0.064);
+        playScaledNotes(profile, [0, 4, 7], 0, v2, 0.15, 1.45, 0.064);
       } else if (k === "ship_takeoff") {
-        duckBackgroundBriefly(0.65, 0.9);
-        playScaledNotes(profile, [0, 2, 4, 7], 0, "fluteAir", 0.09, 0.95, 0.068);
+        duckBackgroundBriefly(0.62, 0.95);
+        playSciFiSweep(130, 340, 0.55, 0.068, "triangle", 2.8);
+        playScaledNotes(profile, [0, 2, 4, 7], 0, "crystalPulse", 0.085, 0.95, 0.070);
       } else if (k === "ship_land") {
         duckBackgroundBriefly(0.65, 0.9);
-        playScaledNotes(profile, [4, 2, 0], 0, v2, 0.11, 1.15, 0.066);
+        playSciFiSweep(280, 110, 0.50, 0.058, "triangle", 2.4);
+        playScaledNotes(profile, [4, 2, 0], 0, v2, 0.10, 1.15, 0.066);
       } else if (k === "ship_enter") {
-        playScaledNotes(profile, [2, 0], 0, "rhodes", 0.11, 0.85, 0.050);
+        playScaledNotes(profile, [2, 0], 0, "telemetryPing", 0.10, 0.85, 0.054);
       } else if (k === "ship_exit") {
-        playScaledNotes(profile, [0, 4], 0, v1, 0.10, 0.95, 0.056);
+        playScaledNotes(profile, [0, 4], 0, "crystalPulse", 0.095, 0.95, 0.058);
       } else if (k === "anchor_discovered") {
-        duckBackgroundBriefly(0.52, 1.4);
-        playScaledNotes(profile, [0, 2, 4, 7], 12, "glassBell", 0.12, 1.75, 0.085);
-        playScaledNotes(profile, [0, 4], 0, "harp", 0.15, 1.9, 0.055);
+        duckBackgroundBriefly(0.50, 1.4);
+        playScaledNotes(profile, [0, 2, 4, 7], 12, "laserChime", 0.11, 1.75, 0.085);
+        playScaledNotes(profile, [0, 4], 0, "nebulaVox", 0.15, 1.9, 0.058);
       } else if (k === "craft_new") {
-        duckBackgroundBriefly(0.62, 1.0);
-        playScaledNotes(profile, [0, 2, 4, 7], 12, "celesta", 0.085, 1.25, 0.078);
+        duckBackgroundBriefly(0.60, 1.0);
+        playScaledNotes(profile, [0, 2, 4, 7], 12, "crystalPulse", 0.08, 1.25, 0.080);
       } else if (k === "quest_complete" || k === "level_up") {
-        duckBackgroundBriefly(0.45, 1.6);
-        playScaledNotes(profile, [0, 2, 4, 6, 7], 12, "celesta", 0.11, 1.65, 0.088);
-        playScaledNotes(profile, [0, 4, 7], 0, "harp", 0.14, 2.1, 0.056);
+        duckBackgroundBriefly(0.44, 1.6);
+        playScaledNotes(profile, [0, 2, 4, 6, 7], 12, "crystalPulse", 0.10, 1.65, 0.090);
+        playScaledNotes(profile, [0, 4, 7], 0, "nebulaVox", 0.14, 2.1, 0.058);
       } else if (k === "unlock_horizon") {
-        duckBackgroundBriefly(0.50, 1.5);
-        playScaledNotes(profile, [0, 4, 7, 9], 12, v1, 0.13, 1.7, 0.084);
+        duckBackgroundBriefly(0.48, 1.5);
+        playSciFiSweep(190, 520, 0.65, 0.062, "triangle", 2.6);
+        playScaledNotes(profile, [0, 4, 7, 9], 12, "laserChime", 0.12, 1.7, 0.086);
       } else if (k === "dialogue_start") {
-        playScaledNotes(profile, [0, 4], 12, "celesta", 0.09, 0.75, 0.042);
+        playScaledNotes(profile, [0, 4], 12, "telemetryPing", 0.085, 0.72, 0.046);
       } else if (k === "dialogue_end") {
-        playScaledNotes(profile, [4, 0], 12, v2, 0.09, 0.75, 0.038);
+        playScaledNotes(profile, [4, 0], 12, v2, 0.09, 0.75, 0.040);
       } else if (k === "minigd_win") {
         duckBackgroundBriefly(0.50, 1.4);
-        playScaledNotes(profile, [0, 2, 4, 7], 12, "rhodes", 0.10, 1.4, 0.080);
+        playScaledNotes(profile, [0, 2, 4, 7], 12, "crystalPulse", 0.095, 1.45, 0.084);
       } else if (k === "minigd_lose") {
         duckBackgroundBriefly(0.60, 1.1);
-        playScaledNotes(profile, [3, 2, 0], 0, "fluteAir", 0.16, 1.1, 0.060);
+        playScaledNotes(profile, [3, 2, 0], 0, "nebulaVox", 0.15, 1.1, 0.062);
       } else if (k === "pivot_mystery") {
         duckBackgroundBriefly(0.48, 1.6);
-        playScaledNotes(profile, [0, 3, 6, 7], 0, "glassBell", 0.18, 2.1, 0.075);
+        playScaledNotes(profile, [0, 3, 6, 7], 0, "glassBell", 0.17, 2.1, 0.078);
       } else if (k === "combat_resolve") {
-        playScaledNotes(profile, [4, 0], -12, "marimba", 0.09, 0.55, 0.042);
+        playScaledNotes(profile, [4, 0], -12, "synthPluck", 0.085, 0.52, 0.046);
+      } else if (k === "first_discovery") {
+        // Première découverte d'une ressource au sol : étincelle cristalline sci-fi
+        duckBackgroundBriefly(0.68, 0.8);
+        playScaledNotes(profile, [0, 4, 7], 12, "crystalPulse", 0.075, 1.05, 0.072);
+      } else if (k === "quest_step") {
+        // Progression d'étape de quête : carillon télémétrique ascendant
+        duckBackgroundBriefly(0.64, 0.9);
+        playScaledNotes(profile, [0, 2, 4], 12, "telemetryPing", 0.09, 0.95, 0.074);
+      } else if (k === "craft_fail") {
+        // Court-circuit synthé léger sur assemblage raté
+        playSciFiSweep(280, 125, 0.28, 0.062, "sawtooth", 3.4);
+        playVoiceNote("synthPluck", midiToHz(profile.rootMidi - 1), c.currentTime + 0.06, 0.25, 0.055, 0, true);
+      } else if (k === "extension_reveal") {
+        // Révélation d'une nouvelle extension / carte titre
+        duckBackgroundBriefly(0.46, 1.5);
+        playSciFiSweep(170, 540, 0.65, 0.068, "triangle", 2.8);
+        playScaledNotes(profile, [0, 2, 4, 7, 9], 12, "laserChime", 0.095, 1.55, 0.082);
+      } else if (k === "ship_boost") {
+        // Boost plasma en pilotage du vaisseau
+        playSciFiSweep(140, 460, 0.48, 0.078, "sawtooth", 3.8);
+        playScaledNotes(profile, [0, 4], 12, "crystalPulse", 0.07, 0.65, 0.060);
+      } else if (k === "orbital_drop") {
+        // Drop pod orbital (Helldive) : sifflement de descente + impact sub
+        duckBackgroundBriefly(0.50, 1.1);
+        playSciFiSweep(680, 72, 0.58, 0.095, "sawtooth", 4.0);
+        playVoiceNote("softBrass", midiToHz(profile.rootMidi), c.currentTime + 0.35, 0.75, 0.078, 0, true);
+      } else if (k === "tactical_alert") {
+        // Alerte tactique / balise de détresse (Helldive)
+        duckBackgroundBriefly(0.62, 0.9);
+        playVoiceNote("telemetryPing", midiToHz(profile.rootMidi + 19), c.currentTime + 0.01, 0.24, 0.076, -0.3, true);
+        playVoiceNote("telemetryPing", midiToHz(profile.rootMidi + 19), c.currentTime + 0.16, 0.32, 0.082, 0.3, true);
+      } else if (k === "extraction_swell") {
+        // Arrivée navette d'extraction (Helldive)
+        duckBackgroundBriefly(0.44, 1.5);
+        playSciFiSweep(150, 480, 0.82, 0.075, "triangle", 2.6);
+        playScaledNotes(profile, [0, 4, 7, 9], 0, "softBrass", 0.12, 1.5, 0.080);
+      } else if (k === "objective_complete") {
+        // Objectif accompli (Helldive)
+        duckBackgroundBriefly(0.50, 1.3);
+        playScaledNotes(profile, [0, 2, 4, 7], 12, "crystalPulse", 0.09, 1.35, 0.084);
+      } else if (k === "encounter_alert") {
+        // Rencontre dino sauvage (Dino Capture)
+        duckBackgroundBriefly(0.54, 1.0);
+        playSciFiSweep(220, 560, 0.34, 0.075, "sawtooth", 3.5);
+        playScaledNotes(profile, [0, 4, 7], 12, "laserChime", 0.075, 0.85, 0.078);
+      } else if (k === "capture_tension") {
+        // Impulsion montante de verrouillage capsule (Dino Capture)
+        playSciFiSweep(260, 620, 0.24, 0.064, "triangle", 3.2);
+        playVoiceNote("telemetryPing", midiToHz(profile.rootMidi + 19), c.currentTime + 0.08, 0.32, 0.068, 0, true);
+      } else if (k === "capture_success") {
+        // Capture réussie / victoire combat (Dino Capture, FTL, Jurassik Tactics)
+        duckBackgroundBriefly(0.45, 1.5);
+        playScaledNotes(profile, [0, 2, 4, 7, 9], 12, "crystalPulse", 0.095, 1.5, 0.086);
+        playScaledNotes(profile, [0, 4, 7], 0, "nebulaVox", 0.14, 1.85, 0.056);
+      } else if (k === "ko_down") {
+        // KO / extinction système douce
+        duckBackgroundBriefly(0.58, 1.1);
+        playSciFiSweep(320, 88, 0.55, 0.072, "triangle", 2.4);
+        playScaledNotes(profile, [4, 2, 0], 0, "nebulaVox", 0.13, 0.95, 0.058);
+      } else if (k === "ftl_jump") {
+        // Saut hyperespace FTL (Titanosaure FTL)
+        duckBackgroundBriefly(0.42, 1.5);
+        playSciFiSweep(120, 740, 0.88, 0.090, "sawtooth", 3.8);
+        playScaledNotes(profile, [0, 4, 7, 11], 12, "nebulaVox", 0.10, 1.65, 0.076);
+      } else if (k === "tactical_crit") {
+        // Coup critique tactique (Jurassik Tactics)
+        playSciFiSweep(340, 880, 0.22, 0.072, "sawtooth", 3.6);
+        playScaledNotes(profile, [4, 7], 12, "laserChime", 0.06, 0.65, 0.074);
       }
       if (meta && meta.silent) return;
     }
@@ -1361,7 +2052,7 @@
       if (wetGain) {
         try {
           wetGain.gain.cancelScheduledValues(now);
-          wetGain.gain.setTargetAtTime(profile.reverbWet || 0.45, now, 0.65);
+          wetGain.gain.setTargetAtTime(profile.reverbWet || 0.48, now, 0.65);
         } catch (_e) {}
       }
       if (changed || !activeAirLayer) {
@@ -1444,7 +2135,7 @@
       if (c.state === "suspended") return;
 
       applyMixTargets(0.28);
-      if (cinematicActive || isOverlayDomBlocking()) return;
+      if (cinematicActive || tensionMode || isOverlayDomBlocking()) return;
 
       checkIntegratedRegion();
 
@@ -1501,9 +2192,11 @@
       if (nextPadAt <= now) nextPadAt = now + 0.25;
       if (nextPhraseAt <= now) nextPhraseAt = now + 1.0;
       if (nextDetailAt <= now) nextDetailAt = now + 4.5;
-      applyMixTargets(1.4);
+      applyMixTargets(1.2);
       startScheduler();
-      if (!activeAirLayer) {
+      if (tensionMode) {
+        startTensionSequencer();
+      } else if (!activeAirLayer) {
         startAirLayer(BIOME_PROFILES[currentProfileId] || BIOME_PROFILES.plaine_astrale, 2.0);
       }
       return true;
@@ -1537,6 +2230,7 @@
       suspended = true;
       applyMixTargets(0.08);
       stopAirLayer(0.25);
+      stopTensionSequencer();
       stopScheduler();
     }
 
@@ -1553,6 +2247,7 @@
         nextDetailAt = now + 5.0;
         applyMixTargets(0.8);
         startScheduler();
+        if (tensionMode) startTensionSequencer();
       }
     }
 
@@ -1562,6 +2257,7 @@
         if (muted) {
           applyMixTargets(0.10);
           stopAirLayer(0.35);
+          stopTensionSequencer();
           stopScheduler();
         } else {
           unlockAndResume();
@@ -1597,12 +2293,24 @@
 
       onHostEvent("anchor_discovered", () => triggerAccent("anchor_discovered"));
 
+      onHostEvent("element:collected", (payload) => {
+        if (payload && payload.isNew) triggerAccent("first_discovery");
+      });
+
       onHostEvent("element:crafted", (payload) => {
         if (payload && payload.isNew) triggerAccent("craft_new");
       });
 
+      onHostEvent("element:craft_failed", () => triggerAccent("craft_fail"));
+
       onHostEvent("recipe:unlocked", (payload) => {
         if (payload && payload.isNew) triggerAccent("craft_new");
+      });
+
+      onHostEvent("quest:updated", (payload) => {
+        if (payload && payload.status !== "completed" && Number(payload.stage) > Number(payload.prevStage || 0)) {
+          triggerAccent("quest_step");
+        }
       });
 
       onHostEvent("quest:completed", () => triggerAccent("quest_complete"));
@@ -1624,7 +2332,9 @@
 
       onHostEvent("minigd:result", (payload) => {
         if (!payload) return;
-        triggerAccent(payload.won ? "minigd_win" : "minigd_lose");
+        if (!tensionMode) {
+          triggerAccent(payload.won ? "minigd_win" : "minigd_lose");
+        }
       });
 
       onHostEvent("campaign:pivot_boite_noire", () => triggerAccent("pivot_mystery"));
@@ -1637,6 +2347,9 @@
     return {
       syncBiome,
       triggerAccent,
+      triggerFlightPhase,
+      setTensionMode,
+      getTensionMode: () => tensionMode,
       unlockAndResume,
       setCinematicActive,
       setExternalFrameActive,

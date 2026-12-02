@@ -1766,11 +1766,327 @@
     comp.connect(master);
     master.connect(ac.destination);
 
-    // Pre-build 0.4s white noise buffer for swing ride/brush percussion
-    const noiseLen = Math.floor(ac.sampleRate * 0.4);
+    // Pre-build 0.8s white noise buffer for swing percussion & sci-fi cinematic FX
+    const noiseLen = Math.floor(ac.sampleRate * 0.8);
     const noiseBuf = ac.createBuffer(1, noiseLen, ac.sampleRate);
     const nData = noiseBuf.getChannelData(0);
     for (let i = 0; i < noiseLen; i++) nData[i] = Math.random() * 2 - 1;
+
+    const preset = String(musicCfg.preset || "polypode_mystic_swing");
+
+    // --- Bandes-son génératives Sci-Fi (Arrivée, Crash, Victoire, Exploration) ---
+    if (preset.startsWith("scifi_")) {
+      const durationSec = Math.max(3.0, Number(musicCfg.durationSec || 15.0));
+      const shotStarts = Array.isArray(musicCfg.shotStartsSec) && musicCfg.shotStartsSec.length > 0
+        ? musicCfg.shotStartsSec.map((s) => Number(s) || 0)
+        : [0, durationSec / 3, (durationSec * 2) / 3];
+      const stepSec = 0.25; // grille 1/4 s précise pour effets synchronisés aux plans
+      const totalSteps = Math.max(8, Math.round(durationSec / stepSec));
+
+      let stoppedSciFi = false;
+      let nextStep = 0;
+      const tStart = ac.currentTime + 0.03;
+
+      function playSfPad(t, freqs, dur, vol = 0.12, cutStart = 420, cutEnd = 1650) {
+        const flt = ac.createBiquadFilter();
+        flt.type = "lowpass";
+        flt.Q.setValueAtTime(2.2, t);
+        flt.frequency.setValueAtTime(cutStart, t);
+        flt.frequency.linearRampToValueAtTime(cutEnd, t + dur * 0.45);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(180, cutStart * 0.8), t + dur);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + Math.min(0.65, dur * 0.28));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        flt.connect(g);
+        g.connect(comp);
+        freqs.forEach((f, idx) => {
+          const osc = ac.createOscillator();
+          osc.type = idx === 0 ? "sawtooth" : "triangle";
+          osc.frequency.setValueAtTime(f, t);
+          osc.detune.setValueAtTime((idx % 2 === 0 ? -5 : 5), t);
+          osc.connect(flt);
+          osc.start(t);
+          osc.stop(t + dur + 0.04);
+        });
+      }
+
+      function playSfArp(t, freq, dur = 0.34, vol = 0.11, wave = "triangle") {
+        const osc = ac.createOscillator();
+        const flt = ac.createBiquadFilter();
+        const g = ac.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, t);
+        flt.type = "lowpass";
+        flt.Q.setValueAtTime(2.6, t);
+        flt.frequency.setValueAtTime(Math.min(6000, freq * 5.0), t);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(240, freq * 1.3), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(flt);
+        flt.connect(g);
+        g.connect(comp);
+        osc.start(t);
+        osc.stop(t + dur + 0.03);
+      }
+
+      function playSfAlarm(t, f1 = 780, f2 = 520, dur = 0.16, vol = 0.09) {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sawtooth";
+        const flt = ac.createBiquadFilter();
+        flt.type = "bandpass";
+        flt.frequency.setValueAtTime(1100, t);
+        flt.Q.setValueAtTime(2.0, t);
+        osc.frequency.setValueAtTime(f1, t);
+        osc.frequency.exponentialRampToValueAtTime(f2, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(flt);
+        flt.connect(g);
+        g.connect(comp);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      function playSfWhoosh(t, fStart = 900, fEnd = 160, dur = 1.2, vol = 0.14) {
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuf;
+        src.loop = true;
+        const flt = ac.createBiquadFilter();
+        flt.type = "bandpass";
+        flt.Q.setValueAtTime(2.6, t);
+        flt.frequency.setValueAtTime(fStart, t);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(60, fEnd), t + dur);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + dur * 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(comp);
+        src.start(t);
+        src.stop(t + dur + 0.04);
+
+        const osc = ac.createOscillator();
+        const og = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(Math.max(50, fStart * 0.45), t);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(42, fEnd * 0.5), t + dur);
+        og.gain.setValueAtTime(0.0001, t);
+        og.gain.linearRampToValueAtTime(vol * 0.55, t + dur * 0.3);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(og);
+        og.connect(comp);
+        osc.start(t);
+        osc.stop(t + dur + 0.04);
+      }
+
+      function playSfBoom(t, vol = 0.38) {
+        const sub = ac.createOscillator();
+        const sg = ac.createGain();
+        sub.type = "sine";
+        sub.frequency.setValueAtTime(145, t);
+        sub.frequency.exponentialRampToValueAtTime(32, t + 0.55);
+        sg.gain.setValueAtTime(0.0001, t);
+        sg.gain.linearRampToValueAtTime(vol, t + 0.012);
+        sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+        sub.connect(sg);
+        sg.connect(comp);
+        sub.start(t);
+        sub.stop(t + 0.90);
+
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuf;
+        const flt = ac.createBiquadFilter();
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(1900, t);
+        flt.frequency.exponentialRampToValueAtTime(160, t + 0.72);
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(vol * 0.58, t);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
+        src.connect(flt);
+        flt.connect(ng);
+        ng.connect(comp);
+        src.start(t);
+        src.stop(t + 0.78);
+      }
+
+      function playSfAirlock(t, dur = 0.75, vol = 0.11) {
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuf;
+        const flt = ac.createBiquadFilter();
+        flt.type = "bandpass";
+        flt.Q.setValueAtTime(3.0, t);
+        flt.frequency.setValueAtTime(2800, t);
+        flt.frequency.exponentialRampToValueAtTime(900, t + dur);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(comp);
+        src.start(t);
+        src.stop(t + dur + 0.04);
+      }
+
+      const shot1Sec = shotStarts[1] !== undefined ? shotStarts[1] : durationSec * 0.33;
+      const shot2Sec = shotStarts[2] !== undefined ? shotStarts[2] : durationSec * 0.66;
+      const shot3Sec = shotStarts[3] !== undefined ? shotStarts[3] : durationSec * 0.78;
+      const s1Step = Math.round(shot1Sec / stepSec);
+      const s2Step = Math.round(shot2Sec / stepSec);
+      const s3Step = Math.round(shot3Sec / stepSec);
+
+      const LYDIAN_F = [174.61, 196.00, 220.00, 246.94, 261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 659.25, 783.99];
+      const MINOR_D = [146.83, 164.81, 174.61, 196.00, 220.00, 233.08, 261.63, 293.66, 349.23, 440.00, 523.25, 587.33];
+
+      function scheduleSciFiStep(stepIdx) {
+        const localStep = musicCfg.loop ? (stepIdx % totalSteps) : stepIdx;
+        const t = tStart + stepIdx * stepSec;
+
+        if (preset === "scifi_arrival") {
+          // Plan 1 : Approche en panique
+          if (localStep === 0) {
+            playSfPad(t, [174.61, 261.63, 329.63], Math.max(2.5, shot1Sec - 0.3), 0.13, 380, 1400);
+          }
+          if (localStep < s1Step) {
+            if (localStep === 2 || localStep === 6 || localStep === 10) {
+              playSfArp(t, LYDIAN_F[7 + (localStep % 4)], 0.32, 0.09, "sine");
+            }
+            if (localStep >= Math.max(4, s1Step - 12) && localStep < s1Step - 4 && localStep % 2 === 0) {
+              playSfAlarm(t, 820, 540, 0.14, 0.085);
+            }
+            if (localStep === Math.max(2, s1Step - 5)) {
+              playSfWhoosh(t, 1200, 140, 1.25, 0.16);
+            }
+          } else if (localStep === s1Step) {
+            // Plan 2 : BOOM atterrissage mouvementé !
+            playSfBoom(t, 0.40);
+            playSfPad(t + 0.3, [146.83, 220.00, 261.63], Math.max(2.5, shot2Sec - shot1Sec - 0.3), 0.11, 320, 1100);
+          } else if (localStep > s1Step && localStep < s2Step) {
+            const rel = localStep - s1Step;
+            if (rel === 5) playSfAirlock(t, 0.72, 0.11);
+            if (rel === 9 || rel === 11 || rel === 13 || rel === 15) {
+              // Sortie bondissante de l'alien
+              playSfArp(t, LYDIAN_F[5 + ((rel - 9) % 5)], 0.26, 0.11, "triangle");
+            }
+          } else if (localStep === s2Step) {
+            // Plan 3 : Découverte émerveillée du cristal astral
+            playSfPad(t, [174.61, 261.63, 329.63, 392.00], Math.max(3.0, durationSec - shot2Sec), 0.15, 520, 2400);
+            playSfArp(t, LYDIAN_F[7], 0.55, 0.12, "sine");
+          } else {
+            const rel = localStep - s2Step;
+            if (rel === 3 || rel === 5 || rel === 7 || rel === 9 || rel === 12) {
+              const idx = Math.min(LYDIAN_F.length - 1, 7 + Math.floor(rel / 2));
+              playSfArp(t, LYDIAN_F[idx], 0.52, 0.11, "sine");
+            }
+            if (localStep === totalSteps - 5) {
+              playSfPad(t, [174.61, 261.63, 349.23, 440.00, 523.25], 1.3, 0.16, 800, 2600);
+              playSfArp(t, 698.46, 0.9, 0.12, "sine");
+            }
+          }
+        } else if (preset === "scifi_crash") {
+          // Plan 1 : Panne en orbite / Astéroïde
+          if (localStep === 0) {
+            playSfPad(t, [146.83, 220.00, 261.63], Math.max(3.0, shot1Sec), 0.13, 340, 1300);
+          }
+          if (localStep < s1Step) {
+            if (localStep % 4 === 2 && localStep < s1Step - 4) {
+              playSfAlarm(t, 920, 620, 0.15, 0.085);
+            }
+            if (localStep === Math.max(2, s1Step - 5)) {
+              playSfWhoosh(t, 1400, 120, 1.3, 0.18);
+            }
+          } else if (localStep === s1Step) {
+            // Plan 2 : Le Crash !
+            playSfBoom(t, 0.44);
+            playSfPad(t + 0.35, [116.54, 174.61, 220.00], Math.max(3.0, shot2Sec - shot1Sec), 0.12, 280, 980);
+          } else if (localStep > s1Step && localStep < s2Step) {
+            const rel = localStep - s1Step;
+            if (rel === 6) playSfAirlock(t, 0.65, 0.10);
+            if (rel % 6 === 4) {
+              playSfArp(t, MINOR_D[6 + (rel % 4)], 0.38, 0.09, "sine");
+            }
+          } else if (localStep === s2Step) {
+            // Plan 3 : Polypodes / Conseil mystérieux
+            playSfPad(t, [146.83, 220.00, 261.63, 329.63], Math.max(3.0, (shotStarts.length > 3 ? shot3Sec : durationSec) - shot2Sec), 0.13, 420, 1600);
+            playSfArp(t, 587.33, 0.55, 0.10, "sine");
+          } else if (shotStarts.length > 3 && localStep === s3Step) {
+            // Plan 4 : Appel des Dinos / Pacte
+            playSfPad(t, [174.61, 261.63, 349.23, 440.00], Math.max(2.5, durationSec - shot3Sec), 0.15, 500, 2200);
+            playSfArp(t, 523.25, 0.55, 0.12, "triangle");
+          } else if (localStep % 4 === 0) {
+            const pool = localStep >= s3Step ? LYDIAN_F : MINOR_D;
+            playSfArp(t, pool[(localStep / 4) % pool.length], 0.42, 0.09, "sine");
+          }
+        } else if (preset === "scifi_victory") {
+          if (localStep === 0 || localStep === s1Step || localStep === s2Step) {
+            playSfPad(t, [174.61, 261.63, 349.23, 440.00], 4.2, 0.15, 580, 2500);
+          }
+          if (localStep === s1Step - 2) {
+            playSfWhoosh(t, 220, 1400, 1.1, 0.14);
+          }
+          if (localStep % 2 === 0) {
+            const idx = 5 + ((localStep / 2) % 7);
+            playSfArp(t, LYDIAN_F[idx], 0.38, 0.10, "triangle");
+          }
+          if (localStep === totalSteps - 5) {
+            playSfPad(t, [174.61, 261.63, 349.23, 440.00, 659.25], 1.4, 0.17, 900, 2800);
+          }
+        } else {
+          // scifi_wonder : bande-son sci-fi aérée générique
+          if (localStep === 0 || shotStarts.some((ss) => Math.round(ss / stepSec) === localStep)) {
+            playSfPad(t, [174.61, 261.63, 329.63, 392.00], 4.0, 0.13, 440, 1800);
+          }
+          if (localStep % 3 === 0) {
+            playSfArp(t, LYDIAN_F[5 + ((localStep / 3) % 7)], 0.45, 0.095, "sine");
+          }
+        }
+      }
+
+      const sfTimerId = window.setInterval(() => {
+        if (stoppedSciFi) return;
+        const horizon = ac.currentTime + 0.45;
+        while (tStart + nextStep * stepSec <= horizon) {
+          if (!musicCfg.loop && nextStep >= totalSteps) break;
+          scheduleSciFiStep(nextStep);
+          nextStep++;
+        }
+      }, 90);
+
+      const sfInitHorizon = ac.currentTime + 0.45;
+      while (tStart + nextStep * stepSec <= sfInitHorizon && nextStep < totalSteps) {
+        scheduleSciFiStep(nextStep);
+        nextStep++;
+      }
+
+      return {
+        resume() {
+          if (!stoppedSciFi && ac.state === "suspended") {
+            try { ac.resume().catch(() => {}); } catch (_e) {}
+          }
+        },
+        stop() {
+          if (stoppedSciFi) return;
+          stoppedSciFi = true;
+          window.clearInterval(sfTimerId);
+          try {
+            const now = ac.currentTime;
+            master.gain.cancelScheduledValues(now);
+            master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+            master.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+            window.setTimeout(() => {
+              try { ac.close().catch(() => {}); } catch (_e) {}
+            }, 120);
+          } catch (_e) {
+            try { ac.close().catch(() => {}); } catch (_e2) {}
+          }
+        },
+      };
+    }
 
     const bpm = Math.max(60, Math.min(200, Number(musicCfg.bpm || 133.333)));
     const beatDur = 60 / bpm; // 0.45s at 133.333 BPM -> 20 beats = 9.00s
@@ -2274,8 +2590,31 @@
         try { biomeAudio.setCinematicActive(true); } catch (_e) {}
       }
 
-      const musicHandle = (cin.music && opts.muted !== true)
-        ? startCinematicGenerativeMusic(Object.assign({}, cin.music, { loop: Boolean(opts.loop) }))
+      const cinFps = Math.max(1, Number(cin.fps || 30));
+      const cinTotalFrames = totalDuration(cin);
+      const cinDurationSec = Math.max(3.0, cinTotalFrames / cinFps);
+      const shotStartsSec = [];
+      let accFrames = 0;
+      for (const sh of (Array.isArray(cin.shots) ? cin.shots : [])) {
+        shotStartsSec.push(accFrames / cinFps);
+        accFrames += Math.max(1, Number(sh && sh.duration ? sh.duration : 90));
+      }
+
+      let resolvedMusicCfg = cin.music ? Object.assign({}, cin.music) : null;
+      if (!resolvedMusicCfg) {
+        const cid = String(cin.id || "").toLowerCase();
+        let autoPreset = "scifi_wonder";
+        if (cid.includes("arrivee")) autoPreset = "scifi_arrival";
+        else if (cid.includes("crash")) autoPreset = "scifi_crash";
+        else if (cid.includes("redecollage") || cid.includes("climax") || cid.includes("victoire")) autoPreset = "scifi_victory";
+        resolvedMusicCfg = { preset: autoPreset, durationSec: cinDurationSec };
+      }
+      resolvedMusicCfg.loop = Boolean(opts.loop);
+      if (!resolvedMusicCfg.durationSec) resolvedMusicCfg.durationSec = cinDurationSec;
+      if (!resolvedMusicCfg.shotStartsSec) resolvedMusicCfg.shotStartsSec = shotStartsSec;
+
+      const musicHandle = (opts.muted !== true)
+        ? startCinematicGenerativeMusic(resolvedMusicCfg)
         : null;
 
       const designW = Number(cin.width || 960);
@@ -2370,6 +2709,7 @@
 
       const onVisibility = () => { if (document.hidden) cancelHold(); };
       const onKey = (e) => {
+        if (musicHandle && typeof musicHandle.resume === "function") musicHandle.resume();
         if (e.key === "Escape") {
           e.preventDefault();
           e.stopPropagation();

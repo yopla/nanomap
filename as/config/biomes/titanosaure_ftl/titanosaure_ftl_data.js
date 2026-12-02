@@ -725,6 +725,11 @@
   }
 
   function playSound(kind) {
+    const ba = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio;
+    if (ba && typeof ba.triggerAccent === "function") {
+      if (kind === "jump") ba.triggerAccent("ftl_jump");
+      else if (kind === "victory") ba.triggerAccent("capture_success");
+    }
     const ctx = getAudio();
     if (!ctx) return;
     const now = ctx.currentTime;

@@ -521,6 +521,8 @@
     function flashSlotPlaced(targetSlot) {
       const btnEl = targetSlot === "a" ? slotAEl : slotBEl;
       if (!btnEl) return;
+      const ha = (world && world.hostAudio) || (window.AssemblageRuntime && window.AssemblageRuntime.hostAudio) || null;
+      if (ha && typeof ha.playSfx === "function") ha.playSfx("slot_place");
       btnEl.classList.remove("slot-placed-flash");
       void btnEl.offsetWidth;
       btnEl.classList.add("slot-placed-flash");
@@ -1816,12 +1818,16 @@
     }
 
     // Listeners DOM du vaisseau et de l'atelier d'assemblage
-    shipBackBtnEl.addEventListener("click", () => switchShipView("hub"));
-    hubCraftBtnEl.addEventListener("click", () => switchShipView("craft"));
-    hubBiomesBtnEl.addEventListener("click", () => switchShipView("biomes"));
-    hubSavesBtnEl.addEventListener("click", () => switchShipView("saves"));
+    const playUiSfx = (kind) => {
+      const ha = (world && world.hostAudio) || (window.AssemblageRuntime && window.AssemblageRuntime.hostAudio) || null;
+      if (ha && typeof ha.playSfx === "function") ha.playSfx(kind);
+    };
+    shipBackBtnEl.addEventListener("click", () => { playUiSfx("ui_click"); switchShipView("hub"); });
+    hubCraftBtnEl.addEventListener("click", () => { playUiSfx("ui_click"); switchShipView("craft"); });
+    hubBiomesBtnEl.addEventListener("click", () => { playUiSfx("ui_click"); switchShipView("biomes"); });
+    hubSavesBtnEl.addEventListener("click", () => { playUiSfx("ui_click"); switchShipView("saves"); });
     if (hubIntegratorMapBtnEl) {
-      hubIntegratorMapBtnEl.addEventListener("click", () => switchShipView("integrator_map"));
+      hubIntegratorMapBtnEl.addEventListener("click", () => { playUiSfx("ui_click"); switchShipView("integrator_map"); });
     }
     if (hubIntegratorPilotBtnEl) {
       hubIntegratorPilotBtnEl.addEventListener("click", () => {
@@ -2021,7 +2027,10 @@
         }
       });
     }
-    saveNowBtnEl.addEventListener("click", () => api.saveCurrentSlot(false, state.currentSlotId));
+    saveNowBtnEl.addEventListener("click", () => {
+      playUiSfx("save_ok");
+      api.saveCurrentSlot(false, state.currentSlotId);
+    });
     saveExportBtnEl.addEventListener("click", () => api.exportSaveToFile());
     saveImportBtnEl.addEventListener("click", () => saveImportInputEl.click());
     saveImportInputEl.addEventListener("change", () => {
@@ -2048,6 +2057,7 @@
       if (now < suppressClickUntil || now < suppressSlotClickUntil) return;
       if (state.slotA) {
         state.slotA = "";
+        playUiSfx("slot_clear");
         renderWorkbench();
         renderGrid();
       } else if (state.inspectedId) {
@@ -2072,6 +2082,7 @@
       if (now < suppressClickUntil || now < suppressSlotClickUntil) return;
       if (state.slotB) {
         state.slotB = "";
+        playUiSfx("slot_clear");
         renderWorkbench();
         renderGrid();
       } else if (state.inspectedId) {
@@ -2140,6 +2151,7 @@
         renderGrid();
         benchFeedbackEl.textContent = "Aucun assemblage connu pour cette combinaison.";
         benchFeedbackEl.style.color = "#ff8f85";
+        api.emitHostEvent("element:craft_failed", { slotA, slotB });
         return;
       }
       failedRecipes.delete(pairKey(slotA, slotB));

@@ -123,6 +123,13 @@
   }
 
   function playSound(kind) {
+    const ba = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio;
+    if (ba && typeof ba.triggerAccent === "function") {
+      if (kind === "encounter") ba.triggerAccent("encounter_alert");
+      else if (kind === "capture_pulse") ba.triggerAccent("capture_tension");
+      else if (kind === "capture" || kind === "victory") ba.triggerAccent("capture_success");
+      else if (kind === "ko") ba.triggerAccent("ko_down");
+    }
     switch (kind) {
       case "encounter":
         playTone(340, 680, 0.14, "square", 0.07);

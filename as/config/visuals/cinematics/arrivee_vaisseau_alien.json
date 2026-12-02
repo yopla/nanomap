@@ -7,6 +7,10 @@
 	"width": 960,
 	"height": 540,
 	"letterbox": 0.075,
+	"music": {
+		"preset": "scifi_arrival",
+		"durationSec": 15.0
+	},
 	"shots": [
 		{
 			"id": "plan_1_approche",

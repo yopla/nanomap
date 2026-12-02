@@ -249,6 +249,8 @@
       state.autosaveDirty = true;
       closeSettingsUI();
       if (state.uiOpen && typeof api.closeShipUI === "function") api.closeShipUI();
+      const haTp = getHostAudio();
+      if (haTp && typeof haTp.playSfx === "function") haTp.playSfx("teleport");
       api.showToast(`🛸 Retour à ${Math.round(distanceMeters)} m du vaisseau !`);
     }
 
@@ -280,6 +282,8 @@
       }
       refreshSettingsCinematics();
       syncAudioMuteButtons();
+      const haOpen = getHostAudio();
+      if (haOpen && typeof haOpen.playSfx === "function") haOpen.playSfx("ui_open");
     }
 
     function filterScenarioCinematics(list) {
@@ -352,8 +356,13 @@
       if (activeEl && settingsOverlayEl && settingsOverlayEl.contains(activeEl) && typeof activeEl.blur === "function") {
         try { activeEl.blur(); } catch (_) {}
       }
+      const wasOpen = Boolean(state.settingsOpen);
       state.settingsOpen = false;
       settingsOverlayEl.classList.remove("open");
+      if (wasOpen) {
+        const haClose = getHostAudio();
+        if (haClose && typeof haClose.playSfx === "function") haClose.playSfx("ui_close");
+      }
     }
 
     function enableSwipeSwitch(switchEl) {
@@ -801,6 +810,8 @@
     }
     joystickToggleEl.addEventListener("change", () => {
       api.setUseJoystick(joystickToggleEl.checked, true);
+      const haTog = getHostAudio();
+      if (haTog && typeof haTog.playSfx === "function") haTog.playSfx("ui_toggle", { on: joystickToggleEl.checked });
     });
     document.querySelectorAll("#settings-card .switch").forEach(enableSwipeSwitch);
 

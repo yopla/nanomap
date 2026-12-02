@@ -7,6 +7,10 @@
 	"width": 960,
 	"height": 540,
 	"letterbox": 0,
+	"music": {
+		"preset": "scifi_crash",
+		"durationSec": 20.0
+	},
 	"shots": [
 		{
 			"id": "plan_1_panne_orbite",

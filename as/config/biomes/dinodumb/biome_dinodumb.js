@@ -132,6 +132,11 @@
     state.launchPending = true;
     state.rescuesAttempted += 1;
 
+    const biomeAudio = window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio;
+    if (biomeAudio && typeof biomeAudio.setTensionMode === "function") {
+      try { biomeAudio.setTensionMode("volcano_minigame", true, { chainCount }); } catch (_e) {}
+    }
+
     const launchParams = {
       rescueMode: true,
       rescueChainCount: chainCount,
@@ -145,6 +150,9 @@
       if (handled) return;
       handled = true;
       state.launchPending = false;
+      if (biomeAudio && typeof biomeAudio.setTensionMode === "function") {
+        try { biomeAudio.setTensionMode("volcano_minigame", false, { won: Boolean(res && res.won) }); } catch (_e) {}
+      }
       if (state.unloaded) return;
 
       const rawSurvived = res && res.stats && res.stats.survived !== undefined
@@ -335,6 +343,10 @@
 
   function onUnload() {
     state.unloaded = true;
+    const biomeAudio = window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio;
+    if (biomeAudio && typeof biomeAudio.setTensionMode === "function") {
+      try { biomeAudio.setTensionMode("volcano_minigame", false); } catch (_e) {}
+    }
     if (D.loading && typeof D.loading.hide === "function") D.loading.hide();
     detachBigRocksRenderSources();
     closeFallbackOverlay({ won: false, score: 0, stats: {}, cancelled: true });

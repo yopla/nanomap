@@ -860,6 +860,7 @@
       let sfxMuted = false;
       let masterVolume = 0.8;
       let ducked = false;
+      const sfxCooldowns = new Map();
       try {
         const rawMusic = localStorage.getItem("assemblage_music_muted");
         const rawSfx = localStorage.getItem("assemblage_sfx_muted");
@@ -972,6 +973,137 @@
           osc.start(now);
           osc.stop(now + Math.max(0.02, duration) + 0.01);
         },
+        playSfx(kind, opts = {}) {
+          const ac = ensureCtx("sfx");
+          if (!ac) return;
+          const k = String(kind || "");
+          if (!k) return;
+          const nowMs = Date.now();
+          const minGap = k === "step" ? 190 : (k === "hit" ? 65 : (k === "dialogue_blip" ? 90 : 45));
+          const prevMs = sfxCooldowns.get(k) || 0;
+          if ((nowMs - prevMs) < minGap) return;
+          sfxCooldowns.set(k, nowMs);
+
+          const scaleVol = masterVolume * (ducked ? 0.35 : 1);
+          if (scaleVol <= 0.002) return;
+          const t0 = ac.currentTime;
+
+          const sfxTone = (fStart, fEnd, dur, type, vol, delay = 0) => {
+            try {
+              const t = t0 + delay;
+              const osc = ac.createOscillator();
+              const g = ac.createGain();
+              osc.type = type || "sine";
+              osc.frequency.setValueAtTime(Math.max(32, fStart), t);
+              if (fEnd && fEnd !== fStart) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(32, fEnd), t + dur);
+              }
+              const peak = Math.max(0.001, vol * scaleVol);
+              g.gain.setValueAtTime(0.0001, t);
+              g.gain.linearRampToValueAtTime(peak, t + Math.min(0.012, dur * 0.25));
+              g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+              osc.connect(g);
+              g.connect(ac.destination);
+              osc.start(t);
+              osc.stop(t + dur + 0.02);
+            } catch (_e) {}
+          };
+
+          const sfxNoise = (dur, filterFreq, q, vol, delay = 0) => {
+            try {
+              const t = t0 + delay;
+              const len = Math.max(128, Math.floor(ac.sampleRate * dur));
+              const buf = ac.createBuffer(1, len, ac.sampleRate);
+              const d = buf.getChannelData(0);
+              for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+              const src = ac.createBufferSource();
+              src.buffer = buf;
+              const flt = ac.createBiquadFilter();
+              flt.type = "bandpass";
+              flt.frequency.setValueAtTime(filterFreq || 1200, t);
+              flt.Q.setValueAtTime(q || 1.4, t);
+              const g = ac.createGain();
+              g.gain.setValueAtTime(Math.max(0.001, vol * scaleVol), t);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+              src.connect(flt);
+              flt.connect(g);
+              g.connect(ac.destination);
+              src.start(t);
+            } catch (_e) {}
+          };
+
+          if (k === "pickup") {
+            const jitter = 0.96 + Math.random() * 0.08;
+            sfxTone(540 * jitter, 820 * jitter, 0.085, "sine", 0.095, 0);
+            sfxTone(820 * jitter, 1180 * jitter, 0.09, "triangle", 0.06, 0.045);
+          } else if (k === "pickup_new") {
+            sfxTone(587.33, 880, 0.11, "sine", 0.10, 0);
+            sfxTone(880, 1318.5, 0.14, "triangle", 0.085, 0.06);
+            sfxTone(1318.5, 1760, 0.18, "sine", 0.07, 0.12);
+          } else if (k === "step") {
+            const bid = String(opts.biomeId || "");
+            const j = 0.92 + Math.random() * 0.16;
+            if (bid === "toundra_glaciaire") {
+              sfxNoise(0.045, 2400 * j, 2.2, 0.022);
+              sfxTone(980 * j, 620 * j, 0.032, "sine", 0.014);
+            } else if (bid === "marais") {
+              sfxTone(210 * j, 340 * j, 0.045, "sine", 0.022);
+              sfxNoise(0.04, 720 * j, 1.5, 0.018);
+            } else if (bid === "caldeira_magma" || bid === "desert_ionique") {
+              sfxNoise(0.042, 1100 * j, 1.2, 0.024);
+              sfxTone(145 * j, 82 * j, 0.038, "triangle", 0.018);
+            } else {
+              sfxTone(165 * j, 96 * j, 0.038, "sine", 0.022);
+              sfxNoise(0.032, 900 * j, 1.1, 0.014);
+            }
+          } else if (k === "slot_place") {
+            sfxTone(380, 660, 0.075, "triangle", 0.085, 0);
+            sfxTone(760, 960, 0.06, "sine", 0.055, 0.03);
+          } else if (k === "slot_clear") {
+            sfxTone(520, 290, 0.07, "sine", 0.07, 0);
+          } else if (k === "craft_ok") {
+            sfxTone(440, 659.25, 0.10, "triangle", 0.095, 0);
+            sfxTone(659.25, 880, 0.14, "sine", 0.085, 0.065);
+          } else if (k === "craft_new") {
+            sfxTone(523.25, 659.25, 0.10, "triangle", 0.10, 0);
+            sfxTone(659.25, 987.77, 0.12, "triangle", 0.095, 0.065);
+            sfxTone(987.77, 1567.98, 0.22, "sine", 0.09, 0.13);
+          } else if (k === "craft_fail") {
+            sfxTone(230, 150, 0.11, "sawtooth", 0.065, 0);
+            sfxTone(165, 110, 0.13, "triangle", 0.06, 0.07);
+          } else if (k === "ui_click") {
+            sfxTone(620, 740, 0.045, "sine", 0.055, 0);
+          } else if (k === "ui_open") {
+            sfxTone(340, 620, 0.095, "sine", 0.075, 0);
+            sfxTone(520, 880, 0.08, "triangle", 0.045, 0.035);
+          } else if (k === "ui_close") {
+            sfxTone(560, 310, 0.085, "sine", 0.068, 0);
+          } else if (k === "ui_toggle") {
+            const on = opts.on !== false;
+            sfxTone(on ? 460 : 540, on ? 720 : 360, 0.06, "triangle", 0.07, 0);
+          } else if (k === "save_ok") {
+            sfxTone(660, 880, 0.075, "sine", 0.07, 0);
+            sfxTone(880, 1174.66, 0.11, "sine", 0.065, 0.06);
+          } else if (k === "teleport") {
+            sfxTone(240, 1280, 0.28, "sine", 0.095, 0);
+            sfxTone(480, 1760, 0.24, "triangle", 0.06, 0.04);
+            sfxNoise(0.22, 1800, 2.0, 0.04, 0.02);
+          } else if (k === "dialogue_blip") {
+            const j = 0.90 + Math.random() * 0.22;
+            sfxTone(420 * j, 580 * j, 0.055, "sine", 0.05, 0);
+          } else if (k === "ui_confirm") {
+            sfxTone(520, 780, 0.07, "triangle", 0.07, 0);
+          } else if (k === "hit") {
+            sfxTone(210, 72, 0.095, "sawtooth", 0.09, 0);
+            sfxNoise(0.06, 950, 1.2, 0.045, 0);
+          } else if (k === "kill") {
+            sfxTone(340, 120, 0.12, "triangle", 0.09, 0);
+            sfxTone(520, 920, 0.11, "sine", 0.065, 0.045);
+          } else if (k === "anchor_ping") {
+            sfxTone(740, 1110, 0.14, "sine", 0.085, 0);
+            sfxTone(1110, 1480, 0.20, "triangle", 0.065, 0.08);
+          }
+        },
         playUrl(url, volume = 1.0) {
           if (sfxMuted || !url) return null;
           try {
@@ -993,6 +1125,19 @@
         },
       };
       window.AssemblageRuntime.hostAudio = apiObj;
+
+      // Bruitages automatiques sur les événements gameplay du Host v2
+      onHostEvent("element:collected", (p) => apiObj.playSfx(p && p.isNew ? "pickup_new" : "pickup"));
+      onHostEvent("element:crafted", (p) => apiObj.playSfx(p && p.isNew ? "craft_new" : "craft_ok"));
+      onHostEvent("element:craft_failed", () => apiObj.playSfx("craft_fail"));
+      onHostEvent("actor:damaged", () => apiObj.playSfx("hit"));
+      onHostEvent("actor:killed", () => apiObj.playSfx("kill"));
+      onHostEvent("ship:entered", () => apiObj.playSfx("ui_open"));
+      onHostEvent("ship:exited", () => apiObj.playSfx("ui_close"));
+      onHostEvent("dialogue:node", () => apiObj.playSfx("dialogue_blip"));
+      onHostEvent("dialogue:choice", () => apiObj.playSfx("ui_confirm"));
+      onHostEvent("anchor_discovered", () => apiObj.playSfx("anchor_ping"));
+
       return apiObj;
     })();
 

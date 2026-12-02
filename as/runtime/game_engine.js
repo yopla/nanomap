@@ -1131,33 +1131,89 @@
       if (!ac) return;
       if (ac.state === "suspended") ac.resume().catch(() => {});
       const now = ac.currentTime;
+
+      // 1. Turbine plasma sci-fi (duo sawtooth + quinte triangle filtrée résonante)
       const osc = ac.createOscillator();
+      const oscHarm = ac.createOscillator();
+      const filter = ac.createBiquadFilter();
       const gain = ac.createGain();
       osc.type = kind === "takeoff" ? "sawtooth" : "triangle";
-      const filter = ac.createBiquadFilter();
+      oscHarm.type = "sine";
       filter.type = "lowpass";
+      filter.Q.setValueAtTime(3.2, now);
+
+      // 2. Souffle propulseur filtré
+      const noiseDur = kind === "takeoff" ? 1.05 : 0.92;
+      const noiseLen = Math.max(256, Math.floor(ac.sampleRate * noiseDur));
+      const nBuf = ac.createBuffer(1, noiseLen, ac.sampleRate);
+      const nData = nBuf.getChannelData(0);
+      for (let i = 0; i < noiseLen; i++) nData[i] = Math.random() * 2 - 1;
+      const nSrc = ac.createBufferSource();
+      nSrc.buffer = nBuf;
+      const nFlt = ac.createBiquadFilter();
+      nFlt.type = "bandpass";
+      nFlt.Q.setValueAtTime(1.4, now);
+      const nGain = ac.createGain();
+
       if (kind === "takeoff") {
-        osc.frequency.setValueAtTime(75, now);
-        osc.frequency.exponentialRampToValueAtTime(280, now + 0.95);
-        filter.frequency.setValueAtTime(260, now);
-        filter.frequency.exponentialRampToValueAtTime(1400, now + 0.95);
+        osc.frequency.setValueAtTime(68, now);
+        osc.frequency.exponentialRampToValueAtTime(360, now + 0.98);
+        oscHarm.frequency.setValueAtTime(136, now);
+        oscHarm.frequency.exponentialRampToValueAtTime(720, now + 0.98);
+        filter.frequency.setValueAtTime(240, now);
+        filter.frequency.exponentialRampToValueAtTime(2400, now + 0.98);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.075, now + 0.18);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+        gain.gain.linearRampToValueAtTime(0.09, now + 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.06);
+
+        nFlt.frequency.setValueAtTime(320, now);
+        nFlt.frequency.exponentialRampToValueAtTime(2200, now + 0.95);
+        nGain.gain.setValueAtTime(0.001, now);
+        nGain.gain.linearRampToValueAtTime(0.065, now + 0.22);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 1.02);
       } else {
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(68, now + 0.85);
-        filter.frequency.setValueAtTime(1100, now);
-        filter.frequency.exponentialRampToValueAtTime(220, now + 0.85);
+        osc.frequency.setValueAtTime(310, now);
+        osc.frequency.exponentialRampToValueAtTime(62, now + 0.85);
+        oscHarm.frequency.setValueAtTime(620, now);
+        oscHarm.frequency.exponentialRampToValueAtTime(124, now + 0.85);
+        filter.frequency.setValueAtTime(1800, now);
+        filter.frequency.exponentialRampToValueAtTime(200, now + 0.85);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.07, now + 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+        gain.gain.linearRampToValueAtTime(0.082, now + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
+
+        nFlt.frequency.setValueAtTime(1900, now);
+        nFlt.frequency.exponentialRampToValueAtTime(380, now + 0.82);
+        nGain.gain.setValueAtTime(0.001, now);
+        nGain.gain.linearRampToValueAtTime(0.055, now + 0.15);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.90);
+
+        // Petit verrouillage sas pneumatique en fin d'atterrissage
+        const lockOsc = ac.createOscillator();
+        const lockG = ac.createGain();
+        lockOsc.type = "sine";
+        lockOsc.frequency.setValueAtTime(520, now + 0.78);
+        lockOsc.frequency.exponentialRampToValueAtTime(880, now + 0.88);
+        lockG.gain.setValueAtTime(0.0001, now + 0.78);
+        lockG.gain.linearRampToValueAtTime(0.045, now + 0.80);
+        lockG.gain.exponentialRampToValueAtTime(0.0001, now + 0.96);
+        lockOsc.connect(lockG);
+        lockG.connect(ac.destination);
+        lockOsc.start(now + 0.78);
+        lockOsc.stop(now + 0.98);
       }
       osc.connect(filter);
+      oscHarm.connect(filter);
       filter.connect(gain);
       gain.connect(ac.destination);
+      nSrc.connect(nFlt);
+      nFlt.connect(nGain);
+      nGain.connect(ac.destination);
       osc.start(now);
-      osc.stop(now + 1.1);
+      oscHarm.start(now);
+      nSrc.start(now);
+      osc.stop(now + 1.12);
+      oscHarm.stop(now + 1.12);
     } catch (_e) {}
   }
 
@@ -1238,6 +1294,8 @@
         resolveFlight: resolve,
       };
       playShipFlightSfx("takeoff");
+      const ba = (app.world && app.world.biomeAudio) || (window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio) || null;
+      if (ba && typeof ba.triggerFlightPhase === "function") ba.triggerFlightPhase("takeoff");
     });
   }
 
@@ -1273,6 +1331,8 @@
         return true;
       }
       f.phase = "transit";
+      const baTransit = (app.world && app.world.biomeAudio) || (window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio) || null;
+      if (baTransit && typeof baTransit.triggerFlightPhase === "function") baTransit.triggerFlightPhase("transit");
     }
 
     if (f.phase === "transit") {
@@ -1324,6 +1384,8 @@
       if (!f.landingSfxPlayed) {
         f.landingSfxPlayed = true;
         playShipFlightSfx("landing");
+        const baLand = (app.world && app.world.biomeAudio) || (window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio) || null;
+        if (baLand && typeof baLand.triggerFlightPhase === "function") baLand.triggerFlightPhase("landing");
       }
       f.landingElapsed += dt;
       const lt = f.landingElapsed;
@@ -2798,8 +2860,13 @@
           ship.rot = res.rot;
           ship.isPiloting = true;
           ship.thrusterPower = res.thrusterPower;
+          const wasBoosting = Boolean(ship.isBoosting);
           ship.isDrifting = res.isDrifting;
           ship.isBoosting = res.isBoosting;
+          if (!wasBoosting && ship.isBoosting) {
+            const baBoost = (app.world && app.world.biomeAudio) || (window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio) || null;
+            if (baBoost && typeof baBoost.triggerAccent === "function") baBoost.triggerAccent("ship_boost");
+          }
           if (app.state.activeBiomeId) {
             app.state.shipPosByBiome[app.state.activeBiomeId] = { x: ship.x, y: ship.y };
           }
@@ -2980,7 +3047,15 @@
     alien.distance += moved;
     const speedNow = Math.hypot(alien.vx, alien.vy);
     if (speedNow > 15) {
+      const prevStepIdx = Math.floor(alien.walkCycle / Math.PI);
       alien.walkCycle += dt * (speedNow / app.state.moveSpeed) * 12;
+      const nextStepIdx = Math.floor(alien.walkCycle / Math.PI);
+      if (nextStepIdx !== prevStepIdx && !app.state.shipFlightAnim && !ship.isPiloting && !app.state.uiOpen && !app.state.settingsOpen) {
+        const haStep = (app.world && app.world.hostAudio) || (window.AssemblageRuntime && window.AssemblageRuntime.hostAudio) || null;
+        if (haStep && typeof haStep.playSfx === "function") {
+          haStep.playSfx("step", { biomeId: app.state.activeBiomeId });
+        }
+      }
     } else {
       alien.walkCycle = lerp(alien.walkCycle, 0, clamp(dt * 6, 0, 1));
     }
@@ -4258,6 +4333,8 @@
     updateTitleCardSkipBtn();
     app.state.extTitleCardOpen = true;
     extTitleCardOverlayEl.classList.add("open");
+    const baCard = (app.world && app.world.biomeAudio) || (window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio) || null;
+    if (baCard && typeof baCard.triggerAccent === "function") baCard.triggerAccent("extension_reveal");
     if (titleCardTimer) { clearTimeout(titleCardTimer); titleCardTimer = null; }
     const dur = (item.durationMs !== undefined && item.durationMs !== null) ? Number(item.durationMs) : 6500;
     if (Number.isFinite(dur) && dur > 0) {

@@ -3,8 +3,18 @@
   let ctx = null;
   let enabled = true;
 
+  function isHostSfxMuted() {
+    try {
+      const rs = localStorage.getItem("assemblage_sfx_muted");
+      if (rs !== null) return rs === "1";
+      return localStorage.getItem("assemblage_audio_muted") === "1";
+    } catch (_e) {
+      return false;
+    }
+  }
+
   function getCtx() {
-    if (!enabled) return null;
+    if (!enabled || isHostSfxMuted()) return null;
     if (typeof window === "undefined") return null;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
