@@ -368,6 +368,10 @@
       return Boolean(dlgSvc && typeof dlgSvc.isOpen === "function" && dlgSvc.isOpen());
     }
 
+    function isShipFlightActive() {
+      return Boolean(typeof document !== "undefined" && document.body && document.body.classList.contains("assemblage-ship-flight-active"));
+    }
+
     function ensureNotifOverlay() {
       ensureNotifStyles();
       if (!notifOverlayEl) {
@@ -416,7 +420,7 @@
     }
 
     function showNextQuestNotification() {
-      if (activeNotif || notifQueue.length === 0 || journalOpen) return;
+      if (activeNotif || notifQueue.length === 0 || journalOpen || isShipFlightActive()) return;
       ensureNotifOverlay();
       const item = notifQueue.shift();
       activeNotif = item;
@@ -1547,7 +1551,12 @@
     });
     onHostEvent("dialogue:ended", (p) => {
       if (p && p.dialogueId) handleTriggerEvent("dialogue:ended", p.dialogueId);
-      if (notifQueue.length > 0 && !activeNotif && !journalOpen && !isDialogueOpen()) {
+      if (notifQueue.length > 0 && !activeNotif && !journalOpen && !isDialogueOpen() && !isShipFlightActive()) {
+        showNextQuestNotification();
+      }
+    });
+    onHostEvent("ship:flight_ended", () => {
+      if (notifQueue.length > 0 && !activeNotif && !journalOpen && !isDialogueOpen() && !isShipFlightActive()) {
         showNextQuestNotification();
       }
     });

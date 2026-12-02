@@ -13,7 +13,7 @@
       id: "plaine-jeux",
       keys: ["biome_plaine_jeux", "archipel_corallien"],
       icon: "🕹️",
-      title: "Esplanade Ludique",
+      title: "Esplanade",
       message: "Déploiement de l'esplanade et classement des bornes de mini-jeux…",
       defaultStatus: "Préparation des mini-jeux…",
       accent: "#5ef2d6",
@@ -172,7 +172,7 @@
 
   function isAnchorValid(wx, wy, env) {
     const clearR = (env && env.LANDING_CLEAR_RADIUS) || 190;
-    return Math.hypot(wx, wy) >= clearR + 70;
+    return Math.hypot(wx, wy) >= clearR + 35;
   }
 
   // Distribution hiérarchique des ancres mini-jeux selon les votes (meilleurs scores proches du vaisseau)
@@ -183,8 +183,8 @@
     const pxPerM = Math.max(1, Number(opts && opts.ANCHOR_PIXELS_PER_METER) || 18);
     const rng = mulberry32(hashStringSeed(seed, "plaine_jeux_anchor_dist_v1"));
 
-    const minSepM = 22;
-    const poolTarget = Math.max(count, Math.ceil(count * 1.58));
+    const minSepM = 10.5;
+    const poolTarget = Math.max(count, Math.ceil(count * 1.2));
     const candidates = [];
 
     const hasMinSep = (cx, cy, list, sepM) => {
@@ -194,12 +194,12 @@
       return true;
     };
 
-    // 1. Couronne proche (24-38 m) pour les mini-jeux les mieux classés
-    const nearSlotsCount = count >= 8 ? 3 : Math.min(2, count);
+    // 1. Couronne proche (13.5-18.5 m) pour les mini-jeux les mieux classés
+    const nearSlotsCount = count >= 8 ? 5 : Math.min(3, count);
     const nearBaseAng = rng() * Math.PI * 2;
     for (let i = 0; i < nearSlotsCount; i++) {
-      const ang = nearBaseAng + (Math.PI * 2 * i) / nearSlotsCount + (rng() - 0.5) * 0.35;
-      const distM = 24 + rng() * 14;
+      const ang = nearBaseAng + (Math.PI * 2 * i) / nearSlotsCount + (rng() - 0.5) * 0.25;
+      const distM = 13.5 + rng() * 5;
       const xm = Math.cos(ang) * distM;
       const ym = Math.sin(ang) * distM;
       const octant = Math.floor((((ang % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8;
@@ -214,21 +214,27 @@
       });
     }
 
-    // 2. Couronnes concentriques successives de 45 m à 235 m, stratifiées sur 8 octants
-    let ringRadiusM = 48;
+    // 2. Couronnes concentriques denses à partir de 23 m, nombre de secteurs adapté au périmètre
+    let ringRadiusM = 23;
     let ringIdx = 0;
     while (candidates.length < poolTarget && ringIdx < 24) {
-      const ringStep = 24 + Math.min(12, ringIdx * 1.5);
-      const octOrder = shuffleInPlace([0, 1, 2, 3, 4, 5, 6, 7], rng);
-      for (let oi = 0; oi < octOrder.length && candidates.length < poolTarget * 2; oi++) {
-        const oct = octOrder[oi];
+      const ringStep = 10.5 + Math.min(4.5, ringIdx * 0.5);
+      const sectorCount = Math.min(20, Math.max(8, Math.floor((Math.PI * 2 * ringRadiusM) / (minSepM * 1.25))));
+      const sectorIndices = [];
+      for (let s = 0; s < sectorCount; s++) sectorIndices.push(s);
+      const sectorOrder = shuffleInPlace(sectorIndices, rng);
+      const sectorSpan = (Math.PI * 2) / sectorCount;
+      const ringAngOffset = rng() * sectorSpan;
+      for (let oi = 0; oi < sectorOrder.length && candidates.length < poolTarget * 2; oi++) {
+        const sec = sectorOrder[oi];
         for (let attempt = 0; attempt < 6; attempt++) {
-          const ang = (oct + 0.12 + rng() * 0.76) * (Math.PI / 4);
-          const distM = ringRadiusM + (rng() - 0.3) * 14;
+          const ang = ringAngOffset + (sec + 0.15 + rng() * 0.7) * sectorSpan;
+          const distM = ringRadiusM + (rng() - 0.5) * 5.5;
           const xm = Math.cos(ang) * distM;
           const ym = Math.sin(ang) * distM;
           if (!isAnchorValid(xm * pxPerM, ym * pxPerM, env)) continue;
           if (hasMinSep(xm, ym, candidates, minSepM)) {
+            const oct = Math.floor((((ang % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8;
             candidates.push({
               xm,
               ym,
@@ -262,7 +268,7 @@
           isNearRing: false,
         });
         extraAng += 0.9;
-        extraDist += 6;
+        extraDist += 3.5;
       }
     }
 
@@ -557,7 +563,7 @@
       clamp(0, ch.ox, ch.ox + CHUNK_SIZE),
       clamp(0, ch.oy, ch.oy + CHUNK_SIZE)
     );
-    const ringRadii = [165, 560, 1100, 1800, 2600, 3500];
+    const ringRadii = [165, 310, 520, 760, 1040, 1360];
     for (const rr of ringRadii) {
       if (rr + 8 < minD || rr - 8 > maxD) continue;
       g.beginPath();
@@ -667,7 +673,7 @@
   window.AssemblageBiomeGenerators = window.AssemblageBiomeGenerators || {};
   window.AssemblageBiomeGenerators[GENERATOR_ID] = {
     id: GENERATOR_ID,
-    name: "Esplanade Ludique (Mini-jeux par votes)",
+    name: "Esplanade (Mini-jeux par votes)",
     description: "Terrain plat et rapide classant les bornes MiniGD autour du vaisseau selon les votes.",
     sampleBiome,
     sampleElev,

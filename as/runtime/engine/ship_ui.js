@@ -1775,7 +1775,7 @@
         api.updateChunks(alien.x, alien.y);
       }
       api.emitHostEvent("ship:entered", { biomeId: state.activeBiomeId });
-      api.hotRefreshRemoteData(false);
+      api.hotRefreshRemoteData(false, { fromShip: true });
     }
 
     function closeShipUI() {

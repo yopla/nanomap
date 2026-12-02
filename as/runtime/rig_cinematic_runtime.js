@@ -1736,7 +1736,11 @@
   function startCinematicGenerativeMusic(musicCfg) {
     if (!musicCfg || typeof window === "undefined") return null;
     try {
-      if (localStorage.getItem("assemblage_audio_muted") === "1") return null;
+      const ha = window.AssemblageRuntime && window.AssemblageRuntime.hostAudio;
+      if (ha && typeof ha.isMusicMuted === "function" && ha.isMusicMuted()) return null;
+      const rawMusic = localStorage.getItem("assemblage_music_muted");
+      if (rawMusic === "1") return null;
+      if (rawMusic === null && localStorage.getItem("assemblage_audio_muted") === "1") return null;
     } catch (_e) {}
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -2067,7 +2071,19 @@
   // PUBLIC REGISTRIES & HELPERS
   // ============================================================
   const rigsRegistry = new Map();
+  const rigHashes = new Map();
   const cinsRegistry = new Map();
+  const cinHashes = new Map();
+
+  function hashJsonText(str) {
+    const s = String(str || "");
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return `${s.length}:${h.toString(36)}`;
+  }
 
   function getAssetPrefix() {
     const bd = window.__ASSEMBLAGE_BOOT_DATA;
@@ -2084,16 +2100,35 @@
     getRig(id) {
       return rigsRegistry.get(id) || null;
     },
-    async loadRig(id) {
-      if (rigsRegistry.has(id)) return rigsRegistry.get(id);
+    async loadRig(id, forceReload = false) {
+      if (!forceReload && rigsRegistry.has(id)) return rigsRegistry.get(id);
       const url = `${getAssetPrefix()}config/visuals/rigs/${id}.json?_ts=${Date.now()}`;
       try {
         const r = await fetch(url, { cache: "no-store" });
         if (!r.ok) return null;
-        const data = await r.json();
-        if (data && data.id) rigsRegistry.set(data.id, data);
+        const rawText = await r.text();
+        const nextHash = hashJsonText(rawText);
+        if (forceReload && rigHashes.get(id) === nextHash && rigsRegistry.has(id)) {
+          return { unchanged: true, data: rigsRegistry.get(id) };
+        }
+        const data = JSON.parse(rawText);
+        if (data && data.id) {
+          rigsRegistry.set(data.id, data);
+          rigHashes.set(data.id, nextHash);
+          if (data.id !== id) rigHashes.set(id, nextHash);
+        }
         return data;
       } catch (_e) { return null; }
+    },
+    async reloadLoadedRigs() {
+      const ids = Array.from(rigsRegistry.keys());
+      if (!ids.length) return false;
+      let changed = false;
+      await Promise.all(ids.map(async (id) => {
+        const res = await AssemblageRigs.loadRig(id, true);
+        if (res && !res.unchanged) changed = true;
+      }));
+      return changed;
     },
     drawRig(c, rigOrId, x, y, state = {}, opts = {}) {
       const rig = typeof rigOrId === "string" ? rigsRegistry.get(rigOrId) : rigOrId;
@@ -2158,15 +2193,22 @@
         return fallback;
       }
     },
-    async loadCinematic(id) {
-      if (cinsRegistry.has(id)) return cinsRegistry.get(id);
+    async loadCinematic(id, forceReload = false) {
+      if (!forceReload && cinsRegistry.has(id)) return cinsRegistry.get(id);
       const url = `${getAssetPrefix()}config/visuals/cinematics/${id}.json?_ts=${Date.now()}`;
       try {
         const r = await fetch(url, { cache: "no-store" });
         if (!r.ok) return null;
-        const data = await r.json();
+        const rawText = await r.text();
+        const nextHash = hashJsonText(rawText);
+        if (forceReload && cinHashes.get(id) === nextHash && cinsRegistry.has(id)) {
+          return { unchanged: true, data: cinsRegistry.get(id) };
+        }
+        const data = JSON.parse(rawText);
         if (data && data.id) {
           cinsRegistry.set(data.id, data);
+          cinHashes.set(data.id, nextHash);
+          if (data.id !== id) cinHashes.set(id, nextHash);
           const tasks = [];
           const seen = new Set();
           for (const sh of (data.shots || [])) {
@@ -2174,7 +2216,7 @@
               if (!tr) continue;
               if (tr.kind === "rig" && tr.rigId && !seen.has(`r:${tr.rigId}`)) {
                 seen.add(`r:${tr.rigId}`);
-                tasks.push(AssemblageRigs.loadRig(tr.rigId));
+                tasks.push(AssemblageRigs.loadRig(tr.rigId, forceReload));
               } else if (tr.kind === "visual" && tr.visualId && !seen.has(`v:${tr.visualId}`) && window.AssemblageVisuals && typeof window.AssemblageVisuals.ensureVisual === "function") {
                 seen.add(`v:${tr.visualId}`);
                 tasks.push(window.AssemblageVisuals.ensureVisual(tr.visualId));
@@ -2188,6 +2230,16 @@
         }
         return data;
       } catch (_e) { return null; }
+    },
+    async reloadLoadedCinematics() {
+      const ids = Array.from(cinsRegistry.keys());
+      if (!ids.length) return false;
+      let changed = false;
+      await Promise.all(ids.map(async (id) => {
+        const res = await AssemblageCinematics.loadCinematic(id, true);
+        if (res && !res.unchanged) changed = true;
+      }));
+      return changed;
     },
     draw(c, cinOrId, x, y, globalFrame, ctx = {}) {
       const cin = typeof cinOrId === "string" ? cinsRegistry.get(cinOrId) : cinOrId;
@@ -2216,6 +2268,11 @@
       cv.style.cssText = "display:block;width:100%;height:100%;border:none;border-radius:0;background:#050814;";
       wrap.appendChild(cv);
       document.body.appendChild(wrap);
+
+      const biomeAudio = window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio;
+      if (biomeAudio && typeof biomeAudio.setCinematicActive === "function") {
+        try { biomeAudio.setCinematicActive(true); } catch (_e) {}
+      }
 
       const musicHandle = (cin.music && opts.muted !== true)
         ? startCinematicGenerativeMusic(Object.assign({}, cin.music, { loop: Boolean(opts.loop) }))
@@ -2281,6 +2338,9 @@
         }
         cancelAnimationFrame(raf);
         if (musicHandle && typeof musicHandle.stop === "function") musicHandle.stop();
+        if (biomeAudio && typeof biomeAudio.setCinematicActive === "function") {
+          try { biomeAudio.setCinematicActive(false); } catch (_e) {}
+        }
         window.removeEventListener("keydown", onKey, true);
         window.removeEventListener("resize", fitCanvas);
         window.removeEventListener("orientationchange", fitCanvas);

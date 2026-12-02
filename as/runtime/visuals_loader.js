@@ -15,7 +15,9 @@
     const visualDataUrlCache = new Map();
     const visualIconCanvasCache = new Map();
     const packLoadedListeners = new Set();
+    const spriteSheetLoadedListeners = new Set();
     const spriteSheetCache = new Map();
+    const loadedSpriteSheetHashes = new Map();
     const spriteSheetLoading = new Map();
     const tintedSheetCache = new Map();
     const loadedPacks = new Map();
@@ -485,15 +487,35 @@
       img.src = url;
     });
 
+    const hashBufferQuick = (ab) => {
+      if (!ab || !ab.byteLength) return "0:0";
+      const u8 = new Uint8Array(ab);
+      const len = u8.length;
+      const step = Math.max(1, Math.floor(len / 512));
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < len; i += step) {
+        h ^= u8[i];
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      if (len > 1) {
+        h ^= u8[len - 1];
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return `${len}:${h.toString(36)}`;
+    };
+
     const loadImageWithBlobAsync = async (url, forceReload = false) => {
       if (typeof fetch === "function" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
         try {
           const r = await fetch(url, forceReload ? { cache: "no-store" } : undefined);
           if (r && r.ok) {
-            const blob = await r.blob();
+            const ab = await r.arrayBuffer();
+            const byteHash = hashBufferQuick(ab);
+            const mime = (r.headers && r.headers.get && r.headers.get("content-type")) || "image/webp";
+            const blob = new Blob([ab], { type: mime });
             const blobUrl = URL.createObjectURL(blob);
             const img = await loadImageAsync(blobUrl, false);
-            if (img) return { img, displayUrl: blobUrl, blobUrl };
+            if (img) return { img, displayUrl: blobUrl, blobUrl, byteHash };
             try { URL.revokeObjectURL(blobUrl); } catch (_e) {}
           }
         } catch (_e) {
@@ -501,7 +523,7 @@
         }
       }
       const img = await loadImageAsync(url, true);
-      return img ? { img, displayUrl: url, blobUrl: "" } : null;
+      return img ? { img, displayUrl: url, blobUrl: "", byteHash: "" } : null;
     };
 
     const loadSpriteSheet = async (sheetId, forceReload = false) => {
@@ -517,19 +539,106 @@
           const fetchUrl = forceReload ? `${jsonUrl}${sep}_ts=${Date.now()}` : jsonUrl;
           const r = await fetch(fetchUrl, forceReload ? { cache: "no-store" } : undefined);
           if (!r.ok) { failedSpriteSheets.set(sheetId, Date.now()); return null; }
-          const meta = await r.json();
+          const rawMetaText = await r.text();
+          let meta = null;
+          try { meta = JSON.parse(rawMetaText); } catch (_je) { meta = null; }
           if (!meta || !Array.isArray(meta.frames)) { failedSpriteSheets.set(sheetId, Date.now()); return null; }
           const imgFile = meta.image || `${sheetId}.webp`;
           const rawImgUrl = `${baseUrl}${imgFile}`;
           const ts = forceReload ? Date.now() : 0;
           const imgUrl = ts ? `${rawImgUrl}?_ts=${ts}` : rawImgUrl;
+
+          if (forceReload && spriteSheetCache.has(sheetId) && loadedSpriteSheetHashes.has(sheetId) && typeof fetch === "function") {
+            try {
+              const [imgResp, tintResp] = await Promise.all([
+                fetch(imgUrl, { cache: "no-store" }),
+                meta.tintImage ? fetch(`${baseUrl}${meta.tintImage}?_ts=${ts}`, { cache: "no-store" }) : Promise.resolve(null),
+              ]);
+              if (imgResp && imgResp.ok) {
+                const [imgAb, tintAb] = await Promise.all([
+                  imgResp.arrayBuffer(),
+                  (tintResp && tintResp.ok) ? tintResp.arrayBuffer() : Promise.resolve(null),
+                ]);
+                const nextSig = `${hashPackText(rawMetaText)}|${hashBufferQuick(imgAb)}|${hashBufferQuick(tintAb)}`;
+                if (loadedSpriteSheetHashes.get(sheetId) === nextSig) {
+                  failedSpriteSheets.delete(sheetId);
+                  return Object.assign({ unchanged: true }, spriteSheetCache.get(sheetId));
+                }
+                const imgMime = (imgResp.headers && imgResp.headers.get && imgResp.headers.get("content-type")) || "image/webp";
+                const imgBlobUrl = (typeof URL !== "undefined" && typeof URL.createObjectURL === "function")
+                  ? URL.createObjectURL(new Blob([imgAb], { type: imgMime }))
+                  : "";
+                const decodedImg = imgBlobUrl ? await loadImageAsync(imgBlobUrl, false) : await loadImageAsync(imgUrl, true);
+                let decodedTint = null;
+                let tintBlobUrl = "";
+                if (tintAb && tintAb.byteLength) {
+                  const tintMime = (tintResp.headers && tintResp.headers.get && tintResp.headers.get("content-type")) || "image/webp";
+                  tintBlobUrl = (typeof URL !== "undefined" && typeof URL.createObjectURL === "function")
+                    ? URL.createObjectURL(new Blob([tintAb], { type: tintMime }))
+                    : "";
+                  decodedTint = tintBlobUrl ? await loadImageAsync(tintBlobUrl, false) : await loadImageAsync(`${baseUrl}${meta.tintImage}?_ts=${ts}`, true);
+                  if (tintBlobUrl) {
+                    try { URL.revokeObjectURL(tintBlobUrl); } catch (_te) {}
+                  }
+                }
+                if (decodedImg) {
+                  failedSpriteSheets.delete(sheetId);
+                  const framesById = new Map();
+                  const frameIndexById = new Map();
+                  meta.frames.forEach((fr, idx) => {
+                    if (fr && fr.id) {
+                      const fid = String(fr.id).trim();
+                      if (fid) {
+                        framesById.set(fid, fr);
+                        frameIndexById.set(fid, idx);
+                      }
+                    }
+                  });
+                  const prevEntry = spriteSheetCache.get(sheetId);
+                  if (prevEntry && prevEntry.blobUrl && prevEntry.blobUrl !== imgBlobUrl) {
+                    try { URL.revokeObjectURL(prevEntry.blobUrl); } catch (_e) {}
+                  }
+                  const entry = {
+                    id: sheetId,
+                    meta,
+                    img: decodedImg,
+                    imgUrl: imgBlobUrl || imgUrl,
+                    rawImgUrl,
+                    blobUrl: imgBlobUrl,
+                    tintImg: decodedTint,
+                    framesById,
+                    frameIndexById,
+                  };
+                  spriteSheetCache.set(sheetId, entry);
+                  loadedSpriteSheetHashes.set(sheetId, nextSig);
+                  for (const k of Array.from(tintedSheetCache.keys())) {
+                    if (k.startsWith(`${sheetId}|`)) tintedSheetCache.delete(k);
+                  }
+                  for (const cb of Array.from(spriteSheetLoadedListeners)) {
+                    try { cb(sheetId); } catch (_cbErr) {}
+                  }
+                  return entry;
+                }
+                if (imgBlobUrl) {
+                  try { URL.revokeObjectURL(imgBlobUrl); } catch (_ie) {}
+                }
+              }
+            } catch (_checkErr) {
+              // Fallback to standard loader below
+            }
+          }
+
           const tintPromise = meta.tintImage
-            ? loadImageAsync(ts ? `${baseUrl}${meta.tintImage}?_ts=${ts}` : `${baseUrl}${meta.tintImage}`, true)
+            ? loadImageWithBlobAsync(ts ? `${baseUrl}${meta.tintImage}?_ts=${ts}` : `${baseUrl}${meta.tintImage}`, forceReload)
             : Promise.resolve(null);
-          const [imgRes, tintImg] = await Promise.all([
+          const [imgRes, tintRes] = await Promise.all([
             loadImageWithBlobAsync(imgUrl, forceReload),
             tintPromise,
           ]);
+          const tintImg = tintRes ? tintRes.img : null;
+          if (tintRes && tintRes.blobUrl) {
+            try { URL.revokeObjectURL(tintRes.blobUrl); } catch (_trev) {}
+          }
           if (!imgRes || !imgRes.img) { failedSpriteSheets.set(sheetId, Date.now()); return null; }
           failedSpriteSheets.delete(sheetId);
           const framesById = new Map();
@@ -559,8 +668,14 @@
             frameIndexById,
           };
           spriteSheetCache.set(sheetId, entry);
+          if (imgRes.byteHash) {
+            loadedSpriteSheetHashes.set(sheetId, `${hashPackText(rawMetaText)}|${imgRes.byteHash}|${tintRes && tintRes.byteHash ? tintRes.byteHash : "0:0"}`);
+          }
           for (const k of Array.from(tintedSheetCache.keys())) {
             if (k.startsWith(`${sheetId}|`)) tintedSheetCache.delete(k);
+          }
+          for (const cb of Array.from(spriteSheetLoadedListeners)) {
+            try { cb(sheetId); } catch (_cbErr) {}
           }
           return entry;
         } catch (_e) {
@@ -734,8 +849,23 @@
         packLoadedListeners.add(fn);
         return () => packLoadedListeners.delete(fn);
       },
+      onSpriteSheetLoaded: (fn) => {
+        if (typeof fn !== "function") return () => {};
+        spriteSheetLoadedListeners.add(fn);
+        return () => spriteSheetLoadedListeners.delete(fn);
+      },
       ensureSpriteSheet: (sheetId) => loadSpriteSheet(sheetId, false).then((e) => Boolean(e)),
       reloadSpriteSheet: (sheetId) => loadSpriteSheet(sheetId, true),
+      reloadLoadedSpriteSheets: async () => {
+        const ids = Array.from(spriteSheetCache.keys());
+        if (!ids.length) return false;
+        let changed = false;
+        await Promise.all(ids.map(async (sid) => {
+          const res = await loadSpriteSheet(sid, true);
+          if (res && !res.unchanged) changed = true;
+        }));
+        return changed;
+      },
       getSpriteSheet: (sheetId) => spriteSheetCache.get(sheetId) || null,
       drawSpriteSheet: (c, sheetId, x, y, opts = {}) => {
         const entry = spriteSheetCache.get(sheetId);
@@ -888,9 +1018,12 @@
         exts: extractEmbeddedJsonFromHtml(htmlText, "EXTENSIONS_DATA_JSON"),
         anchors: extractEmbeddedJsonFromHtml(htmlText, "ANCHORS_DATA_JSON"),
         actors: extractEmbeddedJsonFromHtml(htmlText, "ACTORS_DATA_JSON"),
+        dialogues: extractEmbeddedJsonFromHtml(htmlText, "DIALOGUES_DATA_JSON"),
+        quests: extractEmbeddedJsonFromHtml(htmlText, "QUESTS_DATA_JSON"),
         tags: extractEmbeddedJsonFromHtml(htmlText, "TAGS_DATA_JSON"),
         rewards: extractEmbeddedJsonFromHtml(htmlText, "REWARDS_DATA_JSON"),
         visualPacks: extractEmbeddedJsonFromHtml(htmlText, "VISUAL_PACKS_MANIFEST_JSON"),
+        minigd: extractEmbeddedJsonFromHtml(htmlText, "MINIGD_MANIFEST_JSON"),
       };
     } catch (_e) {
       return null;

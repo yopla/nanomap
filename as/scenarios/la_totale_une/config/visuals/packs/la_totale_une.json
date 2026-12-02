@@ -306,14 +306,46 @@
 			],
 			"layers": [
 				{
+					"name": "Ombre Sol",
+					"type": "ellipse",
+					"rx": 20,
+					"ry": 7,
+					"fill": "#0d0b1a",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 0,
+					"y": 19,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.42
+				},
+				{
+					"name": "Base Moussue",
+					"type": "ellipse",
+					"rx": 13,
+					"ry": 4.5,
+					"fill": "#4ab27e",
+					"stroke": "#181126",
+					"strokeW": 1.6,
+					"visible": true,
+					"x": 0,
+					"y": 17,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
 					"name": "Pied Fongique",
 					"type": "rect",
-					"w": 16,
+					"w": 15,
 					"h": 20,
-					"rx": 6,
-					"fill": "#d8b4fe",
-					"stroke": "#f3e8ff",
-					"strokeW": 1.8,
+					"rx": 7,
+					"fill": "#e4d0f2",
+					"stroke": "#181126",
+					"strokeW": 1.9,
 					"visible": true,
 					"x": 0,
 					"y": 8,
@@ -323,64 +355,178 @@
 					"alpha": 1
 				},
 				{
-					"name": "Chapeau Cap",
+					"name": "Ombre Pied",
+					"type": "rect",
+					"w": 6,
+					"h": 17,
+					"rx": 3,
+					"fill": "#947aba",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 3.2,
+					"y": 8.5,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.68
+				},
+				{
+					"name": "Reflet Pied",
+					"type": "rect",
+					"w": 4,
+					"h": 15,
+					"rx": 2,
+					"fill": "#faf2ff",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": -3.2,
+					"y": 8,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.85
+				},
+				{
+					"name": "Lamelles Sous Chapeau",
 					"type": "ellipse",
-					"rx": 24,
-					"ry": 13,
-					"fill": "#a855f7",
-					"stroke": "#ffffff",
-					"strokeW": 2,
+					"rx": 22,
+					"ry": 6.5,
+					"fill": "#34185c",
+					"stroke": "#181126",
+					"strokeW": 1.6,
 					"visible": true,
 					"x": 0,
-					"y": -6,
+					"y": -2,
 					"rot": 0,
 					"sx": 1,
 					"sy": 1,
 					"alpha": 1
 				},
 				{
-					"name": "Tache Gauche",
+					"name": "Lueur Lamelles",
 					"type": "ellipse",
-					"rx": 4.5,
-					"ry": 3.5,
-					"fill": "#73fad1",
+					"rx": 15,
+					"ry": 4.2,
+					"fill": "#5ef4d4",
 					"stroke": "",
 					"strokeW": 0,
 					"visible": true,
-					"x": -9,
-					"y": -9,
+					"x": 0,
+					"y": -2,
 					"rot": 0,
 					"sx": 1,
 					"sy": 1,
-					"alpha": 0.95
+					"alpha": 0.42
+				},
+				{
+					"name": "Chapeau Cap",
+					"type": "ellipse",
+					"rx": 24,
+					"ry": 13.5,
+					"fill": "#984ae8",
+					"stroke": "#181126",
+					"strokeW": 2.2,
+					"visible": true,
+					"x": 0,
+					"y": -7,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Reflet Chapeau",
+					"type": "ellipse",
+					"rx": 13,
+					"ry": 6.5,
+					"fill": "#d494ff",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": -5.5,
+					"y": -11.5,
+					"rot": -10,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.65
+				},
+				{
+					"name": "Tache Gauche",
+					"type": "ellipse",
+					"rx": 4.5,
+					"ry": 3.2,
+					"fill": "#70fad6",
+					"stroke": "#4e1e8a",
+					"strokeW": 1,
+					"visible": true,
+					"x": -10,
+					"y": -9,
+					"rot": -16,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.96
 				},
 				{
 					"name": "Tache Droite",
 					"type": "ellipse",
 					"rx": 4.0,
-					"ry": 3.0,
-					"fill": "#73fad1",
-					"stroke": "",
-					"strokeW": 0,
+					"ry": 2.8,
+					"fill": "#70fad6",
+					"stroke": "#4e1e8a",
+					"strokeW": 1,
 					"visible": true,
 					"x": 10,
-					"y": -7,
+					"y": -8,
+					"rot": 16,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.96
+				},
+				{
+					"name": "Tache Sommet",
+					"type": "ellipse",
+					"rx": 3.4,
+					"ry": 2.4,
+					"fill": "#70fad6",
+					"stroke": "#4e1e8a",
+					"strokeW": 0.9,
+					"visible": true,
+					"x": -1,
+					"y": -15,
 					"rot": 0,
 					"sx": 1,
 					"sy": 1,
-					"alpha": 0.95
+					"alpha": 0.96
 				},
 				{
-					"name": "Yeux",
+					"name": "Oeil Gauche",
 					"type": "ellipse",
-					"rx": 2.4,
-					"ry": 2.4,
-					"fill": "#ff5c8a",
-					"stroke": "",
-					"strokeW": 0,
+					"rx": 2.3,
+					"ry": 2.5,
+					"fill": "#ff6698",
+					"stroke": "#181126",
+					"strokeW": 1.1,
 					"visible": true,
-					"x": 0,
-					"y": 4,
+					"x": -3.8,
+					"y": 4.5,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Oeil Droit",
+					"type": "ellipse",
+					"rx": 2.3,
+					"ry": 2.5,
+					"fill": "#ff6698",
+					"stroke": "#181126",
+					"strokeW": 1.1,
+					"visible": true,
+					"x": 3.8,
+					"y": 4.5,
 					"rot": 0,
 					"sx": 1,
 					"sy": 1,
@@ -4792,101 +4938,113 @@
 					"strokeW": 0.55
 				},
 				{
-					"name": "Œil Médaillon",
+					"name": "Œil Gauche Médaillon",
 					"type": "polygon",
 					"closed": true,
 					"pts": [
 						[
-							-5.2,
-							-11.6
-						],
-						[
-							-2.5,
+							-3.85,
 							-8.5
 						],
 						[
-							-5.2,
-							-5.4
+							-4.03,
+							-7.83
 						],
 						[
-							-7.9,
-							-8.5
-						]
-					],
-					"fill": "#f4efe4",
-					"stroke": "#181524",
-					"strokeW": 0.52
-				},
-				{
-					"name": "Pupille Médaillon",
-					"type": "polygon",
-					"closed": true,
-					"pts": [
-						[
-							-5.2,
-							-9.9
-						],
-						[
-							-4.05,
-							-8.5
+							-4.53,
+							-7.33
 						],
 						[
 							-5.2,
-							-7.1
+							-7.15
 						],
 						[
-							-6.35,
+							-5.88,
+							-7.33
+						],
+						[
+							-6.37,
+							-7.83
+						],
+						[
+							-6.55,
 							-8.5
+						],
+						[
+							-6.37,
+							-9.17
+						],
+						[
+							-5.88,
+							-9.67
+						],
+						[
+							-5.2,
+							-9.85
+						],
+						[
+							-4.53,
+							-9.67
+						],
+						[
+							-4.03,
+							-9.18
 						]
 					],
 					"fill": "#181524"
 				},
 				{
-					"name": "Œil Médaillon",
+					"name": "Œil Droit Médaillon",
 					"type": "polygon",
 					"closed": true,
 					"pts": [
 						[
-							5.2,
-							-11.6
-						],
-						[
-							7.9,
+							6.55,
 							-8.5
 						],
 						[
-							5.2,
-							-5.4
+							6.37,
+							-7.83
 						],
 						[
-							2.5,
-							-8.5
-						]
-					],
-					"fill": "#f4efe4",
-					"stroke": "#181524",
-					"strokeW": 0.52
-				},
-				{
-					"name": "Pupille Médaillon",
-					"type": "polygon",
-					"closed": true,
-					"pts": [
-						[
-							5.2,
-							-9.9
-						],
-						[
-							6.35,
-							-8.5
+							5.88,
+							-7.33
 						],
 						[
 							5.2,
-							-7.1
+							-7.15
 						],
 						[
-							4.05,
+							4.53,
+							-7.33
+						],
+						[
+							4.03,
+							-7.83
+						],
+						[
+							3.85,
 							-8.5
+						],
+						[
+							4.03,
+							-9.17
+						],
+						[
+							4.52,
+							-9.67
+						],
+						[
+							5.2,
+							-9.85
+						],
+						[
+							5.88,
+							-9.67
+						],
+						[
+							6.37,
+							-9.18
 						]
 					],
 					"fill": "#181524"
@@ -9981,214 +10139,132 @@
 			"duration": 48,
 			"layers": [
 				{
-					"name": "Pied Fongique",
-					"type": "rect",
-					"w": 16,
-					"h": 20,
-					"rx": 6,
-					"fill": "#d8b4fe",
-					"stroke": "#f3e8ff",
-					"strokeW": 1.8,
+					"name": "Ombre Sol",
+					"type": "ellipse",
+					"rx": 20,
+					"ry": 7,
+					"fill": "#0d0b1a",
+					"stroke": "",
+					"strokeW": 0,
 					"visible": true,
 					"keys": [
-						{
-							"f": 0,
-							"x": 0,
-							"y": 8,
-							"rot": 0,
-							"sx": 1.08,
-							"sy": 0.92,
-							"alpha": 1,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 24,
-							"x": 0,
-							"y": 2,
-							"rot": 0,
-							"sx": 0.94,
-							"sy": 1.08,
-							"alpha": 1,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 48,
-							"x": 0,
-							"y": 8,
-							"rot": 0,
-							"sx": 1.08,
-							"sy": 0.92,
-							"alpha": 1,
-							"ease": "linear"
-						}
+						{ "f": 0, "x": 0, "y": 19, "rot": 0, "sx": 1.12, "sy": 1.05, "alpha": 0.44, "ease": "easeInOut" },
+						{ "f": 20, "x": 0, "y": 19, "rot": 0, "sx": 0.68, "sy": 0.72, "alpha": 0.24, "ease": "easeInOut" },
+						{ "f": 38, "x": 0, "y": 19, "rot": 0, "sx": 1.15, "sy": 1.08, "alpha": 0.46, "ease": "easeInOut" },
+						{ "f": 48, "x": 0, "y": 19, "rot": 0, "sx": 1.12, "sy": 1.05, "alpha": 0.44, "ease": "linear" }
+					]
+				},
+				{
+					"name": "Pied Fongique",
+					"type": "rect",
+					"w": 15,
+					"h": 20,
+					"rx": 7,
+					"fill": "#e4d0f2",
+					"stroke": "#181126",
+					"strokeW": 1.9,
+					"visible": true,
+					"keys": [
+						{ "f": 0, "x": 0, "y": 11, "rot": 0, "sx": 1.18, "sy": 0.78, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 20, "x": 0, "y": -4, "rot": 0, "sx": 0.84, "sy": 1.18, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 38, "x": 0, "y": 11, "rot": 0, "sx": 1.22, "sy": 0.74, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 48, "x": 0, "y": 11, "rot": 0, "sx": 1.18, "sy": 0.78, "alpha": 1, "ease": "linear" }
+					]
+				},
+				{
+					"name": "Lamelles Sous Chapeau",
+					"type": "ellipse",
+					"rx": 22,
+					"ry": 6.5,
+					"fill": "#34185c",
+					"stroke": "#181126",
+					"strokeW": 1.6,
+					"visible": true,
+					"keys": [
+						{ "f": 0, "x": 0, "y": 2, "rot": -2, "sx": 1.08, "sy": 0.92, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 20, "x": 0, "y": -15, "rot": 3, "sx": 0.94, "sy": 1.05, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 38, "x": 0, "y": 2.5, "rot": -2, "sx": 1.10, "sy": 0.90, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 48, "x": 0, "y": 2, "rot": -2, "sx": 1.08, "sy": 0.92, "alpha": 1, "ease": "linear" }
 					]
 				},
 				{
 					"name": "Chapeau Cap",
 					"type": "ellipse",
 					"rx": 24,
-					"ry": 13,
+					"ry": 13.5,
 					"fill": "$tint",
-					"stroke": "#ffffff",
-					"strokeW": 2,
+					"stroke": "#181126",
+					"strokeW": 2.2,
 					"visible": true,
 					"keys": [
-						{
-							"f": 0,
-							"x": 0,
-							"y": -6,
-							"rot": -4,
-							"sx": 1.06,
-							"sy": 0.94,
-							"alpha": 1,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 24,
-							"x": 0,
-							"y": -13,
-							"rot": 4,
-							"sx": 0.96,
-							"sy": 1.06,
-							"alpha": 1,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 48,
-							"x": 0,
-							"y": -6,
-							"rot": -4,
-							"sx": 1.06,
-							"sy": 0.94,
-							"alpha": 1,
-							"ease": "linear"
-						}
+						{ "f": 0, "x": 0, "y": -3, "rot": -3, "sx": 1.09, "sy": 0.91, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 20, "x": 0, "y": -21, "rot": 4, "sx": 0.93, "sy": 1.08, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 38, "x": 0, "y": -2, "rot": -3, "sx": 1.11, "sy": 0.89, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 48, "x": 0, "y": -3, "rot": -3, "sx": 1.09, "sy": 0.91, "alpha": 1, "ease": "linear" }
 					]
 				},
 				{
 					"name": "Tache Gauche",
 					"type": "ellipse",
 					"rx": 4.5,
-					"ry": 3.5,
-					"fill": "#73fad1",
-					"stroke": "",
-					"strokeW": 0,
+					"ry": 3.2,
+					"fill": "#70fad6",
+					"stroke": "#4e1e8a",
+					"strokeW": 1,
 					"visible": true,
 					"keys": [
-						{
-							"f": 0,
-							"x": -9,
-							"y": -9,
-							"rot": 0,
-							"sx": 1,
-							"sy": 1,
-							"alpha": 0.85,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 24,
-							"x": -9,
-							"y": -16,
-							"rot": 0,
-							"sx": 1.25,
-							"sy": 1.25,
-							"alpha": 1,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 48,
-							"x": -9,
-							"y": -9,
-							"rot": 0,
-							"sx": 1,
-							"sy": 1,
-							"alpha": 0.85,
-							"ease": "linear"
-						}
+						{ "f": 0, "x": -10, "y": -5, "rot": -16, "sx": 1.05, "sy": 0.95, "alpha": 0.9, "ease": "easeInOut" },
+						{ "f": 20, "x": -9, "y": -23, "rot": -12, "sx": 1.15, "sy": 1.15, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 38, "x": -10, "y": -4, "rot": -16, "sx": 1.05, "sy": 0.95, "alpha": 0.9, "ease": "easeInOut" },
+						{ "f": 48, "x": -10, "y": -5, "rot": -16, "sx": 1.05, "sy": 0.95, "alpha": 0.9, "ease": "linear" }
 					]
 				},
 				{
 					"name": "Tache Droite",
 					"type": "ellipse",
 					"rx": 4.0,
-					"ry": 3.0,
-					"fill": "#73fad1",
-					"stroke": "",
-					"strokeW": 0,
+					"ry": 2.8,
+					"fill": "#70fad6",
+					"stroke": "#4e1e8a",
+					"strokeW": 1,
 					"visible": true,
 					"keys": [
-						{
-							"f": 0,
-							"x": 10,
-							"y": -7,
-							"rot": 0,
-							"sx": 1,
-							"sy": 1,
-							"alpha": 0.85,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 24,
-							"x": 10,
-							"y": -14,
-							"rot": 0,
-							"sx": 1.25,
-							"sy": 1.25,
-							"alpha": 1,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 48,
-							"x": 10,
-							"y": -7,
-							"rot": 0,
-							"sx": 1,
-							"sy": 1,
-							"alpha": 0.85,
-							"ease": "linear"
-						}
+						{ "f": 0, "x": 10, "y": -4, "rot": 16, "sx": 1.05, "sy": 0.95, "alpha": 0.9, "ease": "easeInOut" },
+						{ "f": 20, "x": 9, "y": -22, "rot": 18, "sx": 1.15, "sy": 1.15, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 38, "x": 10, "y": -3, "rot": 16, "sx": 1.05, "sy": 0.95, "alpha": 0.9, "ease": "easeInOut" },
+						{ "f": 48, "x": 10, "y": -4, "rot": 16, "sx": 1.05, "sy": 0.95, "alpha": 0.9, "ease": "linear" }
 					]
 				},
 				{
-					"name": "Yeux",
+					"name": "Oeil Gauche",
 					"type": "ellipse",
-					"rx": 2.6,
-					"ry": 2.6,
-					"fill": "#ff5c8a",
-					"stroke": "",
-					"strokeW": 0,
+					"rx": 2.3,
+					"ry": 2.5,
+					"fill": "#ff6698",
+					"stroke": "#181126",
+					"strokeW": 1.1,
 					"visible": true,
 					"keys": [
-						{
-							"f": 0,
-							"x": 0,
-							"y": 4,
-							"rot": 0,
-							"sx": 1,
-							"sy": 1,
-							"alpha": 1,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 24,
-							"x": 0,
-							"y": -2,
-							"rot": 0,
-							"sx": 1.15,
-							"sy": 1.15,
-							"alpha": 1,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 48,
-							"x": 0,
-							"y": 4,
-							"rot": 0,
-							"sx": 1,
-							"sy": 1,
-							"alpha": 1,
-							"ease": "linear"
-						}
+						{ "f": 0, "x": -3.8, "y": 7, "rot": 0, "sx": 1.05, "sy": 0.8, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 20, "x": -3.5, "y": -9, "rot": 0, "sx": 1.1, "sy": 1.15, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 38, "x": -3.8, "y": 7.5, "rot": 0, "sx": 1.05, "sy": 0.78, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 48, "x": -3.8, "y": 7, "rot": 0, "sx": 1.05, "sy": 0.8, "alpha": 1, "ease": "linear" }
+					]
+				},
+				{
+					"name": "Oeil Droit",
+					"type": "ellipse",
+					"rx": 2.3,
+					"ry": 2.5,
+					"fill": "#ff6698",
+					"stroke": "#181126",
+					"strokeW": 1.1,
+					"visible": true,
+					"keys": [
+						{ "f": 0, "x": 3.8, "y": 7, "rot": 0, "sx": 1.05, "sy": 0.8, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 20, "x": 3.5, "y": -9, "rot": 0, "sx": 1.1, "sy": 1.15, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 38, "x": 3.8, "y": 7.5, "rot": 0, "sx": 1.05, "sy": 0.78, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 48, "x": 3.8, "y": 7, "rot": 0, "sx": 1.05, "sy": 0.8, "alpha": 1, "ease": "linear" }
 					]
 				}
 			]
@@ -14139,83 +14215,57 @@
 					]
 				},
 				{
-					"name": "Œil Médaillon",
+					"name": "Œil Gauche Médaillon",
 					"type": "polygon",
 					"closed": true,
 					"pts": [
 						[
-							-5.2,
-							-11.6
-						],
-						[
-							-2.5,
+							-3.85,
 							-8.5
 						],
 						[
-							-5.2,
-							-5.4
+							-4.03,
+							-7.83
 						],
 						[
-							-7.9,
-							-8.5
-						]
-					],
-					"fill": "#f4efe4",
-					"stroke": "#181524",
-					"strokeW": 0.52,
-					"keys": [
-						{
-							"f": 0,
-							"x": 0.0,
-							"y": 1.0,
-							"rot": -0.8,
-							"sx": 1.0,
-							"sy": 1.0,
-							"alpha": 1.0,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 30,
-							"x": 0.0,
-							"y": -2.0,
-							"rot": 0.8,
-							"sx": 1.02,
-							"sy": 1.02,
-							"alpha": 1.0,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 60,
-							"x": 0.0,
-							"y": 1.0,
-							"rot": -0.8,
-							"sx": 1.0,
-							"sy": 1.0,
-							"alpha": 1.0,
-							"ease": "linear"
-						}
-					]
-				},
-				{
-					"name": "Pupille Médaillon",
-					"type": "polygon",
-					"closed": true,
-					"pts": [
-						[
-							-5.2,
-							-9.9
-						],
-						[
-							-4.05,
-							-8.5
+							-4.53,
+							-7.33
 						],
 						[
 							-5.2,
-							-7.1
+							-7.15
 						],
 						[
-							-6.35,
+							-5.88,
+							-7.33
+						],
+						[
+							-6.37,
+							-7.83
+						],
+						[
+							-6.55,
 							-8.5
+						],
+						[
+							-6.37,
+							-9.17
+						],
+						[
+							-5.88,
+							-9.67
+						],
+						[
+							-5.2,
+							-9.85
+						],
+						[
+							-4.53,
+							-9.67
+						],
+						[
+							-4.03,
+							-9.18
 						]
 					],
 					"fill": "#181524",
@@ -14253,83 +14303,57 @@
 					]
 				},
 				{
-					"name": "Œil Médaillon",
+					"name": "Œil Droit Médaillon",
 					"type": "polygon",
 					"closed": true,
 					"pts": [
 						[
-							5.2,
-							-11.6
-						],
-						[
-							7.9,
+							6.55,
 							-8.5
 						],
 						[
-							5.2,
-							-5.4
+							6.37,
+							-7.83
 						],
 						[
-							2.5,
-							-8.5
-						]
-					],
-					"fill": "#f4efe4",
-					"stroke": "#181524",
-					"strokeW": 0.52,
-					"keys": [
-						{
-							"f": 0,
-							"x": 0.0,
-							"y": 1.0,
-							"rot": -0.8,
-							"sx": 1.0,
-							"sy": 1.0,
-							"alpha": 1.0,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 30,
-							"x": 0.0,
-							"y": -2.0,
-							"rot": 0.8,
-							"sx": 1.02,
-							"sy": 1.02,
-							"alpha": 1.0,
-							"ease": "easeInOut"
-						},
-						{
-							"f": 60,
-							"x": 0.0,
-							"y": 1.0,
-							"rot": -0.8,
-							"sx": 1.0,
-							"sy": 1.0,
-							"alpha": 1.0,
-							"ease": "linear"
-						}
-					]
-				},
-				{
-					"name": "Pupille Médaillon",
-					"type": "polygon",
-					"closed": true,
-					"pts": [
-						[
-							5.2,
-							-9.9
-						],
-						[
-							6.35,
-							-8.5
+							5.88,
+							-7.33
 						],
 						[
 							5.2,
-							-7.1
+							-7.15
 						],
 						[
-							4.05,
+							4.53,
+							-7.33
+						],
+						[
+							4.03,
+							-7.83
+						],
+						[
+							3.85,
 							-8.5
+						],
+						[
+							4.03,
+							-9.17
+						],
+						[
+							4.52,
+							-9.67
+						],
+						[
+							5.2,
+							-9.85
+						],
+						[
+							5.88,
+							-9.67
+						],
+						[
+							6.37,
+							-9.18
 						]
 					],
 					"fill": "#181524",

@@ -8,8 +8,21 @@
   // Gamme pentatonique japonaise / lumineuse en Hz
   const PENTA = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 
+  function isSfxMuted() {
+    try {
+      const ha = window.AssemblageRuntime && window.AssemblageRuntime.hostAudio;
+      if (ha && typeof ha.isSfxMuted === "function") return Boolean(ha.isSfxMuted());
+      const rs = localStorage.getItem("assemblage_sfx_muted");
+      if (rs !== null) return rs === "1";
+      return localStorage.getItem("assemblage_audio_muted") === "1";
+    } catch (_e) {
+      return false;
+    }
+  }
+
   function ensureCtx() {
     if (typeof window === "undefined") return null;
+    if (isSfxMuted()) return null;
     const Ctor = window.AudioContext || window.webkitAudioContext;
     if (!Ctor) return null;
     if (!audioCtx) {

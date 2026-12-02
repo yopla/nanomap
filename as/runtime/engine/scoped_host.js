@@ -628,6 +628,7 @@
                   if (Number.isFinite(s)) b.worldSeed = s;
                 }
               }
+              if (typeof api.syncIntegratorSeedFromBiomes === "function") api.syncIntegratorSeedFromBiomes();
             }
             const targetBiomeId = String(remoteState.activeBiomeId || state.activeBiomeId);
             const targetB = biomes.find(x => x && x.id === targetBiomeId) || biomes[0];
@@ -719,6 +720,7 @@
                   b.worldSeed = snap.biomeSeeds[b.id];
                 }
               }
+              if (typeof api.syncIntegratorSeedFromBiomes === "function") api.syncIntegratorSeedFromBiomes();
             }
             const targetB = biomes.find(x => x && x.id === snap.activeBiomeId) || biomes[0];
             const targetGenId = targetB ? api.normalizeBiomeGeneratorId(targetB.generator) : "";

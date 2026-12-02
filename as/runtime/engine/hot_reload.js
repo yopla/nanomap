@@ -34,9 +34,26 @@
     let lastRemoteExtsSnap = snaps.exts || "";
     let lastRemoteAnchorsSnap = snaps.anchors || "";
     let lastRemoteActorsSnap = snaps.actors || "";
+    let lastRemoteDialoguesSnap = snaps.dialogues || "";
+    let lastRemoteQuestsSnap = snaps.quests || "";
     let lastRemoteTagsSnap = snaps.tags || "";
     let lastRemoteRewardsSnap = snaps.rewards || "";
     let lastRemoteVisualsManifestSnap = snaps.visuals || "";
+    let lastRemoteMiniGDSnap = snaps.minigd || "";
+    let lastCssHash = "";
+
+    function hashTextQuick(str) {
+      if (window.AssemblageRuntime && typeof window.AssemblageRuntime.hashFnv1a === "function") {
+        return window.AssemblageRuntime.hashFnv1a(str);
+      }
+      const s = String(str || "");
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h.toString(16);
+    }
 
     function isLocalDevEnvironment() {
       if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return false;
@@ -49,38 +66,132 @@
       return false;
     }
 
+    async function hotReloadMainStylesheet() {
+      if (typeof document === "undefined") return false;
+      const linkEl = document.getElementById("assemblage-main-css");
+      if (!linkEl) return false;
+      const baseHref = `${ASSET_BASE}runtime/assemblage.css`;
+      try {
+        const resp = await fetch(`${baseHref}?_ts=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) return false;
+        const cssText = await resp.text();
+        if (!cssText.trim()) return false;
+        const nextHash = hashTextQuick(cssText);
+        if (!lastCssHash) {
+          lastCssHash = nextHash;
+          return false;
+        }
+        if (nextHash === lastCssHash) return false;
+        lastCssHash = nextHash;
+        await new Promise((resolve) => {
+          const nextLink = document.createElement("link");
+          nextLink.rel = "stylesheet";
+          nextLink.href = `${baseHref}?_ts=${Date.now()}`;
+          let settled = false;
+          const finish = (ok) => {
+            if (settled) return;
+            settled = true;
+            if (ok) {
+              linkEl.removeAttribute("id");
+              nextLink.id = "assemblage-main-css";
+              try { linkEl.remove(); } catch (_re) {}
+            } else {
+              try { nextLink.remove(); } catch (_re2) {}
+            }
+            resolve(ok);
+          };
+          nextLink.onload = () => finish(true);
+          nextLink.onerror = () => finish(false);
+          setTimeout(() => finish(true), 1500);
+          linkEl.insertAdjacentElement("afterend", nextLink);
+        });
+        return true;
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    if (isLocalDevEnvironment()) {
+      hotReloadMainStylesheet().catch(() => {});
+    }
+
+    async function checkAndReloadBiomeGenerator(genId) {
+      if (!genId || typeof api.getBiomeGeneratorUrl !== "function") return false;
+      try {
+        const genResp = await fetch(`${api.getBiomeGeneratorUrl(genId)}?_ts=${Date.now()}`, { cache: "no-store" });
+        if (!genResp.ok) return false;
+        const genHtml = await genResp.text();
+        let combined = genHtml;
+        const genDeps = loadedBiomeGenDeps.get(genId) || [];
+        if (genDeps.length > 0) {
+          const depTexts = await Promise.all(genDeps.map(async (depUrl) => {
+            try {
+              const dr = await fetch(`${depUrl}?_ts=${Date.now()}`, { cache: "no-store" });
+              return dr.ok ? await dr.text() : "";
+            } catch (_de) {
+              return "";
+            }
+          }));
+          for (let di = 0; di < genDeps.length; di++) {
+            combined += "\n/*DEP:" + genDeps[di] + "*/\n" + depTexts[di];
+          }
+        }
+        const genHash = api.hashBiomeGenHtml(combined);
+        if (loadedBiomeGenHtmlHash.get(genId) !== genHash) {
+          await api.ensureBiomeGeneratorLoaded(genId, true);
+          return true;
+        }
+      } catch (_e) {}
+      return false;
+    }
+
     async function hotRefreshRemoteData(force = false, opts = null) {
       if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return false;
+      const fromShip = Boolean(opts && typeof opts === "object" && opts.fromShip);
       if (!force && !isLocalDevEnvironment()) return false;
       const silent = Boolean(opts && typeof opts === "object" && opts.silent);
       const deferChunkRefresh = Boolean(opts && typeof opts === "object" && opts.deferChunkRefresh);
+      const forceSubChecks = Boolean(force || fromShip);
+      const cooldownMs = fromShip ? 350 : HOT_REFRESH_COOLDOWN_MS;
       const now = Date.now();
       if (hotRefreshInFlight) return false;
-      if (!force && (now - lastHotRefreshAt) < HOT_REFRESH_COOLDOWN_MS) return false;
+      if (!force && (now - lastHotRefreshAt) < cooldownMs) return false;
       hotRefreshInFlight = true;
       lastHotRefreshAt = now;
 
       try {
-        let [remoteCfg, remoteElems, remoteExts, remoteAnchors, remoteActors, remoteTags, remoteRewards, remoteVisualsManifest, remoteScenarioMiniGD, remoteGlobalMiniGD] = await Promise.all([
+        let [
+          remoteCfg,
+          remoteElems,
+          remoteExts,
+          remoteAnchors,
+          remoteActors,
+          remoteDialogues,
+          remoteQuests,
+          remoteTags,
+          remoteRewards,
+          remoteVisualsManifest,
+          remoteScenarioMiniGD,
+          remoteGlobalMiniGD,
+          cssReloaded,
+        ] = await Promise.all([
           api.fetchJsonNoCache("game_config.json"),
           api.fetchJsonNoCache("config/elements/elements_data.json"),
           api.fetchJsonNoCache("config/extensions.json"),
           api.fetchJsonNoCache("config/anchors.json"),
           api.fetchJsonNoCache("config/actors.json"),
+          api.fetchJsonNoCache("config/dialogues.json"),
+          api.fetchJsonNoCache("config/quests.json"),
           api.fetchJsonNoCache("config/tags.json"),
           api.fetchJsonNoCache("config/rewards.json"),
           api.fetchJsonNoCache("config/visuals/manifest.json"),
           api.fetchJsonNoCache("config/minigd_manifest.json"),
           api.fetchJsonNoCache(`${ASSET_BASE}extensions/minigd/manifest.json`),
+          hotReloadMainStylesheet(),
         ]);
-        const remoteMiniGD = (remoteScenarioMiniGD && Array.isArray(remoteScenarioMiniGD.games)) ? remoteScenarioMiniGD : remoteGlobalMiniGD;
-        if (remoteMiniGD && Array.isArray(remoteMiniGD.games)) {
-          data.minigdManifest = remoteMiniGD;
-          window.AssemblageMiniGDManifest = remoteMiniGD;
-        }
 
         // Fallback si les JSON séparés ne sont pas publiés (ex: seul index.html + extensions/ sur GitHub Pages)
-        if (!remoteCfg || !remoteElems || !remoteExts || !remoteAnchors || !remoteActors || !remoteTags || !remoteRewards || !remoteVisualsManifest) {
+        if (!remoteCfg || !remoteElems || !remoteExts || !remoteAnchors || !remoteActors || !remoteDialogues || !remoteQuests || !remoteTags || !remoteRewards || !remoteVisualsManifest) {
           const embedded = await api.fetchEmbeddedDataFromHtml();
           if (embedded) {
             if (!remoteCfg && embedded.cfg) remoteCfg = embedded.cfg;
@@ -88,23 +199,39 @@
             if (!remoteExts && embedded.exts) remoteExts = embedded.exts;
             if (!remoteAnchors && embedded.anchors) remoteAnchors = embedded.anchors;
             if (!remoteActors && embedded.actors) remoteActors = embedded.actors;
+            if (!remoteDialogues && embedded.dialogues) remoteDialogues = embedded.dialogues;
+            if (!remoteQuests && embedded.quests) remoteQuests = embedded.quests;
             if (!remoteTags && embedded.tags) remoteTags = embedded.tags;
             if (!remoteRewards && embedded.rewards) remoteRewards = embedded.rewards;
             if (!remoteVisualsManifest && embedded.visualPacks) remoteVisualsManifest = embedded.visualPacks;
+            if (!remoteScenarioMiniGD && !remoteGlobalMiniGD && embedded.minigd) remoteScenarioMiniGD = embedded.minigd;
           }
         }
 
-        let uiChanged = false;
+        let uiChanged = Boolean(cssReloaded);
         let baseElementsChanged = false;
         let extManifestChanged = false;
         let extHotReloaded = false;
         let visualsChanged = false;
+        let worldRedrawNeeded = Boolean(cssReloaded);
+
+        const remoteMiniGD = (remoteScenarioMiniGD && Array.isArray(remoteScenarioMiniGD.games)) ? remoteScenarioMiniGD : remoteGlobalMiniGD;
+        if (remoteMiniGD && Array.isArray(remoteMiniGD.games)) {
+          const mgdSnap = JSON.stringify(remoteMiniGD);
+          if (mgdSnap !== lastRemoteMiniGDSnap) {
+            lastRemoteMiniGDSnap = mgdSnap;
+            data.minigdManifest = remoteMiniGD;
+            window.AssemblageMiniGDManifest = remoteMiniGD;
+            uiChanged = true;
+          }
+        }
 
         if (remoteCfg && typeof remoteCfg === "object") {
           const snap = JSON.stringify(remoteCfg);
           if (snap !== lastRemoteCfgSnap) {
             lastRemoteCfgSnap = snap;
             const prevBiomeKey = JSON.stringify(state.activeBiome || {});
+            const prevIntKey = JSON.stringify(data.gameConfig?.biomeIntegrator || {});
             for (const k of Object.keys(data.gameConfig)) delete data.gameConfig[k];
             Object.assign(data.gameConfig, remoteCfg);
             api.ensureBiomesSpriteSheetLoaded(true);
@@ -118,9 +245,13 @@
               api.applyActiveBiomeParams(state.activeBiomeId);
             }
             await api.ensureBiomeGeneratorLoaded(state.activeBiomeGeneratorId, false);
+            if (typeof api.syncBiomeDefaultParallax25D === "function") {
+              api.syncBiomeDefaultParallax25D();
+            }
             api.resolveAnchors();
             const nextBiomeKey = JSON.stringify(state.activeBiome || {});
-            if (prevBiomeKey !== nextBiomeKey) {
+            const nextIntKey = JSON.stringify(data.gameConfig?.biomeIntegrator || {});
+            if (prevBiomeKey !== nextBiomeKey || prevIntKey !== nextIntKey) {
               if (deferChunkRefresh && !state.uiOpen) {
                 state.pendingChunkRefresh = true;
               } else {
@@ -131,46 +262,41 @@
               }
             }
             uiChanged = true;
+            worldRedrawNeeded = true;
           }
         }
 
-        // Recharge à chaud le générateur de biome actif si son fichier HTML ou un de ses scripts a été modifié
-        const curGenId = state.activeBiomeGeneratorId;
-        if (force || loadedBiomeGenHtmlHash.has(curGenId)) {
-          try {
-            const genResp = await fetch(`${api.getBiomeGeneratorUrl(curGenId)}?_ts=${Date.now()}`, { cache: "no-store" });
-            if (genResp.ok) {
-              const genHtml = await genResp.text();
-              let combined = genHtml;
-              const genDeps = loadedBiomeGenDeps.get(curGenId) || [];
-              if (genDeps.length > 0) {
-                const depTexts = await Promise.all(genDeps.map(async (depUrl) => {
-                  try {
-                    const dr = await fetch(`${depUrl}?_ts=${Date.now()}`, { cache: "no-store" });
-                    return dr.ok ? await dr.text() : "";
-                  } catch (_de) {
-                    return "";
-                  }
-                }));
-                for (let di = 0; di < genDeps.length; di++) {
-                  combined += "\n/*DEP:" + genDeps[di] + "*/\n" + depTexts[di];
-                }
-              }
-              const genHash = api.hashBiomeGenHtml(combined);
-              if (loadedBiomeGenHtmlHash.get(curGenId) !== genHash) {
-                await api.ensureBiomeGeneratorLoaded(curGenId, true);
-                api.resolveAnchors();
-                if (deferChunkRefresh && !state.uiOpen) {
-                  state.pendingChunkRefresh = true;
-                } else {
-                  chunks.clear();
-                  state.lastCenterKey = "";
-                  api.updateChunks(alien.x, alien.y);
-                }
-                uiChanged = true;
-              }
+        // Recharge à chaud tous les générateurs de biomes déjà chargés (biome actif, biome_base, sous-biomes)
+        const genIdsToCheck = new Set(loadedBiomeGenHtmlHash.keys());
+        if (forceSubChecks && state.activeBiomeGeneratorId) {
+          genIdsToCheck.add(state.activeBiomeGeneratorId);
+        }
+        if (genIdsToCheck.size > 0) {
+          let anyGenReloaded = false;
+          for (const gid of genIdsToCheck) {
+            if (await checkAndReloadBiomeGenerator(gid)) {
+              anyGenReloaded = true;
             }
-          } catch (_e) {}
+          }
+          if (anyGenReloaded) {
+            if (window.AssemblageBiomeIntegrator && typeof window.AssemblageBiomeIntegrator.invalidateCache === "function") {
+              window.AssemblageBiomeIntegrator.invalidateCache();
+            }
+            if (typeof api.syncBiomeDefaultParallax25D === "function") {
+              api.syncBiomeDefaultParallax25D();
+            }
+            api.resolveAnchors();
+            if (deferChunkRefresh && !state.uiOpen) {
+              state.pendingChunkRefresh = true;
+            } else {
+              if (typeof api.clearAllChunkActors === "function") api.clearAllChunkActors();
+              chunks.clear();
+              state.lastCenterKey = "";
+              api.updateChunks(alien.x, alien.y);
+            }
+            uiChanged = true;
+            worldRedrawNeeded = true;
+          }
         }
 
         // Recharge à chaud les scripts d'acteurs (config/actors/*.js) modifiés sur disque
@@ -187,6 +313,7 @@
             }
           }
           uiChanged = true;
+          worldRedrawNeeded = true;
         }
 
         if (remoteElems && Array.isArray(remoteElems.elements)) {
@@ -196,6 +323,7 @@
             data.baseElementsData = remoteElems;
             baseElementsChanged = true;
             uiChanged = true;
+            worldRedrawNeeded = true;
             api.ensureElementsSpriteSheetLoaded(true);
           }
         }
@@ -219,6 +347,31 @@
           }
         }
 
+        if (remoteDialogues && Array.isArray(remoteDialogues.dialogues)) {
+          const snap = JSON.stringify(remoteDialogues);
+          if (snap !== lastRemoteDialoguesSnap) {
+            lastRemoteDialoguesSnap = snap;
+            data.dialoguesData = remoteDialogues;
+            const dlgSvc = world.hostServicesMap && world.hostServicesMap.get("dialogue");
+            if (dlgSvc && typeof dlgSvc.refreshActive === "function") {
+              dlgSvc.refreshActive();
+            }
+            uiChanged = true;
+          }
+        }
+
+        let questsChanged = false;
+        if (remoteQuests && Array.isArray(remoteQuests.quests)) {
+          const snap = JSON.stringify(remoteQuests);
+          if (snap !== lastRemoteQuestsSnap) {
+            lastRemoteQuestsSnap = snap;
+            data.questsData = remoteQuests;
+            questsChanged = true;
+            uiChanged = true;
+            worldRedrawNeeded = true;
+          }
+        }
+
         if (remoteVisualsManifest && Array.isArray(remoteVisualsManifest.packs)) {
           const snap = JSON.stringify(remoteVisualsManifest);
           if (snap !== lastRemoteVisualsManifestSnap) {
@@ -227,11 +380,30 @@
             visualsChanged = true;
           }
         }
-        if (await AssemblageVisuals.reloadLoadedPacks()) {
+        const [packsReloaded, sheetsReloaded, rigsReloaded, cinsReloaded] = await Promise.all([
+          AssemblageVisuals.reloadLoadedPacks(),
+          typeof AssemblageVisuals.reloadLoadedSpriteSheets === "function"
+            ? AssemblageVisuals.reloadLoadedSpriteSheets()
+            : Promise.resolve(false),
+          (window.AssemblageRigs && typeof window.AssemblageRigs.reloadLoadedRigs === "function")
+            ? window.AssemblageRigs.reloadLoadedRigs()
+            : Promise.resolve(false),
+          (window.AssemblageCinematics && typeof window.AssemblageCinematics.reloadLoadedCinematics === "function")
+            ? window.AssemblageCinematics.reloadLoadedCinematics()
+            : Promise.resolve(false),
+        ]);
+        if (packsReloaded || sheetsReloaded || rigsReloaded || cinsReloaded) {
           visualsChanged = true;
         }
         if (visualsChanged) {
+          if (world.rewardManager && typeof world.rewardManager.clearVisualCaches === "function") {
+            world.rewardManager.clearVisualCaches();
+          }
+          if (typeof api.hydratePendingSpriteIcons === "function") {
+            api.hydratePendingSpriteIcons();
+          }
           uiChanged = true;
+          worldRedrawNeeded = true;
         }
 
         const prevCondSigs = new Map();
@@ -275,6 +447,7 @@
             data.anchorsData = remoteAnchors;
             api.resolveAnchors();
             extManifestChanged = true;
+            worldRedrawNeeded = true;
           }
         }
 
@@ -283,6 +456,20 @@
           if (snap !== lastRemoteActorsSnap) {
             lastRemoteActorsSnap = snap;
             data.actorsData = remoteActors;
+            const hostActorsApi = world.hostActorsApi;
+            if (typeof api.ensureActorsLoadedForList === "function" && hostActorsApi) {
+              if (api.isIntegratedBiome && api.isIntegratedBiome(state.activeBiome)) {
+                const integratedActors = [];
+                for (const ib of (Array.isArray(state.biomes) ? state.biomes : [])) {
+                  if (ib && ib.id && !api.isIntegratedBiome(ib) && ib.integrated === true) {
+                    integratedActors.push(...hostActorsApi.getForBiome(ib.id));
+                  }
+                }
+                await api.ensureActorsLoadedForList(integratedActors, false);
+              } else {
+                await api.ensureActorsLoadedForList(hostActorsApi.getForBiome(state.activeBiomeId), false);
+              }
+            }
             api.respawnAllLoadedChunkActors();
             const curGen = api.getActiveBiomeGenerator();
             if (curGen && Array.isArray(curGen.nativeActorIds) && curGen.nativeActorIds.length > 0) {
@@ -296,6 +483,7 @@
               }
             }
             uiChanged = true;
+            worldRedrawNeeded = true;
           }
         }
 
@@ -359,7 +547,7 @@
         }
         const filesToCheck = Array.from(activeKeysByFile.keys());
         const shouldCheckExtHtml = filesToCheck.length > 0 && (
-          force ||
+          forceSubChecks ||
           extManifestChanged ||
           (filesToCheck.length <= EXT_HTML_AUTO_CHECK_MAX && (now - lastExtHtmlCheckAt) >= EXT_HTML_CHECK_COOLDOWN_MS)
         );
@@ -423,9 +611,26 @@
         if (baseElementsChanged || extHotReloaded || extManifestChanged) {
           statePruned = api.refreshWorldAndUiAfterElementsChange({ pruneState: true, refreshChunks: shouldRefreshChunksNow });
           if (!shouldRefreshChunksNow) state.pendingChunkRefresh = true;
+          worldRedrawNeeded = true;
         } else if (uiChanged && state.uiOpen) {
           api.renderShipUI();
         }
+
+        if (questsChanged || baseElementsChanged || extHotReloaded || extManifestChanged) {
+          const questSvc = world.hostServicesMap && world.hostServicesMap.get("quests");
+          if (questSvc) {
+            if (typeof questSvc.evaluateAutoStarts === "function") questSvc.evaluateAutoStarts();
+            if (typeof questSvc.reconcileAutoTriggers === "function") questSvc.reconcileAutoTriggers(true);
+            if (typeof questSvc.isJournalOpen === "function" && questSvc.isJournalOpen() && typeof questSvc.refreshJournalUi === "function") {
+              questSvc.refreshJournalUi();
+            }
+          }
+        }
+
+        if (worldRedrawNeeded && typeof api.requestPausedRedraw === "function") {
+          api.requestPausedRedraw();
+        }
+
         if (uiChanged || extHotReloaded) {
           api.emitHostEvent("content:hot_reloaded", {
             uiChanged,
@@ -433,6 +638,8 @@
             extManifestChanged,
             extHotReloaded,
             visualsChanged,
+            cssReloaded,
+            questsChanged,
             statePruned,
             deferredChunks: state.pendingChunkRefresh,
           });

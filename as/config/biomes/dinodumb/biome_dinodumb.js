@@ -2,6 +2,7 @@
 (function () {
   const GENERATOR_ID = "dinodumb/biome_dinodumb";
   const MINIGD_PATH = "dinodumb/dinodumb.html";
+  const BIG_ROCKS_RENDER_KEY = "__dinodumb__:big_rocks";
   const D = window.DinoDumbBiome;
 
   const state = D.map.createInitialState();
@@ -10,6 +11,8 @@
   let fallbackMsgHandler = null;
   let fallbackKeyHandler = null;
   let fallbackFinishCallback = null;
+  let p25dRegistered = false;
+  let depth2dRegistered = false;
 
   function closeFallbackOverlay(resultPayload = null) {
     if (fallbackMsgHandler && typeof window !== "undefined") {
@@ -228,19 +231,112 @@
     return true;
   }
 
+  function ensureBigRocksRenderSources() {
+    if (typeof window === "undefined") return;
+    const collectVisibleBigRocks = (cb) => {
+      const env = latestEnv;
+      if (!env || (env.generator !== GENERATOR_ID && env.generator !== "biome_dinodumb") || !env.chunks) return;
+      const cam = env.cam;
+      const zoom = Math.max(0.2, Number(env.currentZoom) || 1);
+      const viewW = Number(env.viewW) || 1280;
+      const viewH = Number(env.viewH) || 720;
+      const visRadius = (Math.hypot(viewW, viewH) * 0.5) / zoom + 260;
+
+      for (const ch of env.chunks.values()) {
+        if (!ch || !Array.isArray(ch.bigRocks) || ch.bigRocks.length === 0) continue;
+        for (const rock of ch.bigRocks) {
+          if (cam && Math.hypot(rock.cx - cam.x, rock.cy - cam.y) > visRadius) continue;
+          cb(rock);
+        }
+      }
+    };
+
+    if (!p25dRegistered) {
+      const collector25d = (pushBillboard) => {
+        collectVisibleBigRocks((rock) => {
+          pushBillboard(rock.cy, (ctx, projectPoint) => {
+            D.map.drawBigRock25D(ctx, rock, projectPoint);
+          }, rock.cx);
+        });
+      };
+      const p25d = window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+      if (p25d && typeof p25d.registerSource === "function") {
+        p25d.registerSource(BIG_ROCKS_RENDER_KEY, collector25d);
+      } else {
+        window.Assemblage25DBillboardSources = window.Assemblage25DBillboardSources || new Map();
+        window.Assemblage25DBillboardSources.set(BIG_ROCKS_RENDER_KEY, collector25d);
+      }
+      p25dRegistered = true;
+    }
+
+    if (!depth2dRegistered) {
+      const collector2d = (push2D) => {
+        collectVisibleBigRocks((rock) => {
+          push2D(rock.cy, (ctx) => {
+            D.map.drawBigRock2D(ctx, rock);
+          }, rock.cx);
+        });
+      };
+      const depth2d = window.AssemblageRuntime && window.AssemblageRuntime.depth2d;
+      if (depth2d && typeof depth2d.registerSource === "function") {
+        depth2d.registerSource(BIG_ROCKS_RENDER_KEY, collector2d);
+      } else {
+        window.Assemblage2DDepthSources = window.Assemblage2DDepthSources || new Map();
+        window.Assemblage2DDepthSources.set(BIG_ROCKS_RENDER_KEY, collector2d);
+      }
+      depth2dRegistered = true;
+    }
+  }
+
+  function detachBigRocksRenderSources() {
+    if (typeof window === "undefined") return;
+    if (p25dRegistered) {
+      const p25d = window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+      if (p25d && typeof p25d.unregisterSource === "function") {
+        p25d.unregisterSource(BIG_ROCKS_RENDER_KEY);
+      } else if (window.Assemblage25DBillboardSources) {
+        window.Assemblage25DBillboardSources.delete(BIG_ROCKS_RENDER_KEY);
+      }
+      p25dRegistered = false;
+    }
+    if (depth2dRegistered) {
+      const depth2d = window.AssemblageRuntime && window.AssemblageRuntime.depth2d;
+      if (depth2d && typeof depth2d.unregisterSource === "function") {
+        depth2d.unregisterSource(BIG_ROCKS_RENDER_KEY);
+      } else if (window.Assemblage2DDepthSources) {
+        window.Assemblage2DDepthSources.delete(BIG_ROCKS_RENDER_KEY);
+      }
+      depth2dRegistered = false;
+    }
+  }
+
   function update(_dt, _timeSec, env) {
     latestEnv = env;
+    ensureBigRocksRenderSources();
+  }
+
+  function drawWorldAfter(ctx, _timeSec, env) {
+    latestEnv = env || latestEnv;
+    if (!latestEnv || !latestEnv.chunks || !ctx) return;
+    const p25d = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+    if ((p25d && typeof p25d.isActive === "function" && p25d.isActive()) || (typeof window !== "undefined" && window.Assemblage25DActive)) {
+      return;
+    }
+    if (depth2dRegistered) return;
+    D.map.drawWorldBigRocksFallback(ctx, latestEnv);
   }
 
   function reset() {
     const fresh = D.map.createInitialState();
     Object.assign(state, fresh);
     state.unloaded = false;
+    if (D.map && typeof D.map.clearCache === "function") D.map.clearCache();
   }
 
   function onUnload() {
     state.unloaded = true;
     if (D.loading && typeof D.loading.hide === "function") D.loading.hide();
+    detachBigRocksRenderSources();
     closeFallbackOverlay({ won: false, score: 0, stats: {}, cancelled: true });
     reset();
     state.unloaded = true;
@@ -263,11 +359,16 @@
     sampleBiome: (wx, wy, env) => D.map.sampleBiome(wx, wy, state, env),
     sampleDetail: (wx, wy, env) => D.map.sampleDetail(wx, wy, state, env),
     sampleGroundColor: (wx, wy, env) => D.map.sampleGroundColor(wx, wy, state, env),
-    isWalkable: () => true,
+    isWalkable: (wx, wy, env) => D.map.isWalkable(wx, wy, state, env),
+    resolveTerrainConstraint: (alien, prevX, prevY, env) => D.map.resolveTerrainConstraint(alien, prevX, prevY, state, env),
     generateChunk: (cx, cy, env) => D.map.generateChunk(cx, cy, env, state),
-    drawChunk: D.map.drawChunk,
+    drawChunk: (ctx, ch, env) => {
+      latestEnv = env || latestEnv;
+      ensureBigRocksRenderSources();
+      D.map.drawChunk(ctx, ch, env);
+    },
     drawWorldBefore: () => {},
-    drawWorldAfter: () => {},
+    drawWorldAfter,
     onBeforeCollectPickup,
     update,
     drawOverlay: () => {},

@@ -50,18 +50,47 @@
     "3,1", "1,3", "-1,3", "-3,1", "-3,-2", "-2,-3", "2,-3", "3,-2",
     "3,2", "2,3", "-2,3", "-3,2", "-3,-3", "3,-3", "-3,3", "3,3",
   ];
-  const GUARANTEED_MAP = new Map();
-  (function buildGuaranteedMap() {
-    const active = getActiveCatalog().filter((t) => t.guaranteed !== false);
-    // Les jouets personnalisés garantis sont placés en priorité près du spawn pour test immédiat
-    const ordered = [
-      ...active.filter((t) => !t.builtin),
-      ...active.filter((t) => t.builtin),
-    ];
-    for (let i = 0; i < GUARANTEED_CHUNKS.length && i < ordered.length; i++) {
-      GUARANTEED_MAP.set(GUARANTEED_CHUNKS[i], ordered[i].id);
+  let cachedGuaranteedKey = "";
+  let cachedGuaranteedMap = null;
+
+  function shuffleSeeded(arr, rng) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
     }
-  })();
+    return out;
+  }
+
+  function getGuaranteedMap(worldSeed) {
+    const active = getActiveCatalog().filter((t) => t.guaranteed !== false);
+    const seedInt = (Number(worldSeed) || 202699) >>> 0;
+    const key = `${seedInt}|${active.map((t) => t.id).join(",")}`;
+    if (cachedGuaranteedMap && cachedGuaranteedKey === key) {
+      return cachedGuaranteedMap;
+    }
+    const rng = U.mulberry32((seedInt ^ 0x4b1d5a39) >>> 0);
+    // Les jouets personnalisés garantis restent prioritaires près du spawn, tout en étant mélangés selon la seed
+    const customToys = shuffleSeeded(active.filter((t) => !t.builtin), rng);
+    const builtinToys = shuffleSeeded(active.filter((t) => t.builtin), rng);
+    const ordered = [...customToys, ...builtinToys];
+
+    const ring0 = GUARANTEED_CHUNKS.slice(0, 1);
+    const ring1 = shuffleSeeded(GUARANTEED_CHUNKS.slice(1, 9), rng);
+    const ring2 = shuffleSeeded(GUARANTEED_CHUNKS.slice(9, 25), rng);
+    const ring3 = shuffleSeeded(GUARANTEED_CHUNKS.slice(25), rng);
+    const chunksOrder = [...ring0, ...ring1, ...ring2, ...ring3];
+
+    const map = new Map();
+    for (let i = 0; i < chunksOrder.length && i < ordered.length; i++) {
+      map.set(chunksOrder[i], ordered[i].id);
+    }
+    cachedGuaranteedKey = key;
+    cachedGuaranteedMap = map;
+    return map;
+  }
 
   // État du joystick flottant réservé à la partie basse de l'écran (indépendant du réglage joystick)
   const JOY_MAX_RADIUS = 56;
@@ -208,6 +237,8 @@
   function reset() {
     chunkStates.clear();
     superChunkPlans.clear();
+    cachedGuaranteedKey = "";
+    cachedGuaranteedMap = null;
     sparks.length = 0;
     ripples.length = 0;
     activePointers.clear();
@@ -320,12 +351,13 @@
     }
 
     // 1. Jouets garantis autour du spawn (placés dans leur chunk respectif, mais avec décalage organique)
+    const guaranteedMap = getGuaranteedMap(worldSeed);
     for (let dy = 0; dy < 2; dy++) {
       for (let dx = 0; dx < 2; dx++) {
         const gcx = sx * 2 + dx;
         const gcy = sy * 2 + dy;
         const gKey = `${gcx},${gcy}`;
-        const gType = GUARANTEED_MAP.get(gKey);
+        const gType = guaranteedMap.get(gKey);
         if (!gType) continue;
         const meta = D.TOY_BY_ID[gType] || D.TOY_CATALOG[0];
         const scale = 1 + (rng() - 0.5) * 2 * sizeVar;

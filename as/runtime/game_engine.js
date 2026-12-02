@@ -122,9 +122,12 @@
         exts: "",
         anchors: "",
         actors: "",
+        dialogues: "",
+        quests: "",
         tags: "",
         rewards: "",
         visuals: "",
+        minigd: "",
       },
     },
     state: {
@@ -304,9 +307,11 @@
     }
     if (remoteDialogues && Array.isArray(remoteDialogues.dialogues)) {
       app.data.dialoguesData = remoteDialogues;
+      app.data.lastRemoteSnaps.dialogues = JSON.stringify(remoteDialogues);
     }
     if (remoteQuests && Array.isArray(remoteQuests.quests)) {
       app.data.questsData = remoteQuests;
+      app.data.lastRemoteSnaps.quests = JSON.stringify(remoteQuests);
     }
     if (remoteTags && Array.isArray(remoteTags.tags)) {
       app.data.tagsData = remoteTags;
@@ -323,6 +328,7 @@
     if (remoteMiniGDManifest && Array.isArray(remoteMiniGDManifest.games)) {
       app.data.minigdManifest = remoteMiniGDManifest;
       window.AssemblageMiniGDManifest = remoteMiniGDManifest;
+      app.data.lastRemoteSnaps.minigd = JSON.stringify(remoteMiniGDManifest);
     }
     await AssemblageVisuals.preloadCore();
   }
@@ -332,9 +338,12 @@
   if (window.AssemblageMinigdVotes) window.AssemblageMinigdVotes.configureFromExtensions(app.data.extensionsData);
   if (!app.data.lastRemoteSnaps.anchors) app.data.lastRemoteSnaps.anchors = JSON.stringify(app.data.anchorsData);
   if (!app.data.lastRemoteSnaps.actors) app.data.lastRemoteSnaps.actors = JSON.stringify(app.data.actorsData);
+  if (!app.data.lastRemoteSnaps.dialogues) app.data.lastRemoteSnaps.dialogues = JSON.stringify(app.data.dialoguesData);
+  if (!app.data.lastRemoteSnaps.quests) app.data.lastRemoteSnaps.quests = JSON.stringify(app.data.questsData);
   if (!app.data.lastRemoteSnaps.tags) app.data.lastRemoteSnaps.tags = JSON.stringify(app.data.tagsData);
   if (!app.data.lastRemoteSnaps.rewards) app.data.lastRemoteSnaps.rewards = JSON.stringify(app.data.rewardsData);
   if (!app.data.lastRemoteSnaps.visuals) app.data.lastRemoteSnaps.visuals = JSON.stringify(app.data.visualPacksManifest);
+  if (!app.data.lastRemoteSnaps.minigd) app.data.lastRemoteSnaps.minigd = JSON.stringify(app.data.minigdManifest);
 
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
@@ -423,6 +432,9 @@
   const settingsOverlayEl = document.getElementById("settings-overlay");
   const settingsCloseBtnEl = document.getElementById("settings-close-btn");
   const joystickToggleEl = document.getElementById("joystick-toggle");
+  const settingsAudioRowEl = document.getElementById("settings-audio-row");
+  const settingsMusicMuteBtnEl = document.getElementById("settings-music-mute-btn");
+  const settingsSfxMuteBtnEl = document.getElementById("settings-sfx-mute-btn");
   const settingsReturnShipBtnEl = document.getElementById("settings-return-ship-btn");
   const settingsScenarioRowEl = document.getElementById("settings-scenario-row");
   const settingsScenarioSelectEl = document.getElementById("settings-scenario-select");
@@ -481,6 +493,7 @@
   const extClaimedTouchIds = new Set();
   const activeExtensions = new Map();
   const loadingExtensions = new Set();
+  const loadingExtensionFiles = new Map();
   const loadedExtensionHtmlHash = new Map();
   const loadedExtensionDeps = new Map();
   const loadedExtensionStyles = new Map();
@@ -505,7 +518,8 @@
     lvlBarEl, gridWrapEl, elementsGridEl, emptyMsgEl,
     descPanelEl, descTitleEl, descBodyEl, descColRightEl, descDetailsBtnEl, descDetailsEl,
     descRecipeEl, descUsesBtnEl, descUsesEl, descExtActionsEl, descCloseBtnEl, dragGhostEl,
-    settingsBtnEl, settingsOverlayEl, settingsCloseBtnEl, joystickToggleEl, settingsReturnShipBtnEl,
+    settingsBtnEl, settingsOverlayEl, settingsCloseBtnEl, joystickToggleEl,
+    settingsAudioRowEl, settingsMusicMuteBtnEl, settingsSfxMuteBtnEl, settingsReturnShipBtnEl,
     settingsScenarioRowEl, settingsScenarioSelectEl, settingsScenarioConfirmEl,
     settingsScenarioCancelBtnEl, settingsScenarioResumeBtnEl, settingsScenarioRestartBtnEl,
     settingsRestartBtnEl, settingsRestartConfirmEl, settingsRestartCancelBtnEl, settingsRestartConfirmBtnEl,
@@ -1105,13 +1119,14 @@
 
   function playShipFlightSfx(kind) {
     try {
-      if (typeof hostAudioApi !== "undefined" && hostAudioApi && typeof hostAudioApi.isMuted === "function" && hostAudioApi.isMuted()) {
+      const ha = (app.world && app.world.hostAudio) || (window.AssemblageRuntime && window.AssemblageRuntime.hostAudio) || null;
+      if (ha && typeof ha.isSfxMuted === "function" && ha.isSfxMuted()) {
         return;
       }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      const ac = (typeof hostAudioApi !== "undefined" && hostAudioApi && typeof hostAudioApi.getContext === "function")
-        ? hostAudioApi.getContext()
+      const ac = (ha && typeof ha.getContext === "function")
+        ? ha.getContext({ channel: "sfx" })
         : new AC();
       if (!ac) return;
       if (ac.state === "suspended") ac.resume().catch(() => {});
@@ -1353,6 +1368,10 @@
     setShipFlightBodyClasses(false, false);
     if (f.showArrivalToast) {
       showToast(`🛸 Atterrissage : ${f.destinationHtml} !`, { html: true });
+    }
+    emitHostEvent("ship:flight_ended", { biomeId: app.state.activeBiomeId });
+    if (titleCardQueue.length > 0 && !app.state.extTitleCardOpen) {
+      showNextTitleCard();
     }
     if (typeof f.resolveFlight === "function") {
       try { f.resolveFlight({ completed: true }); } catch (_e) {}
@@ -2325,6 +2344,9 @@
     ship.isBoosting = false;
     shipPilotCtrl.activate({ x: ship.x, y: ship.y });
     emitHostEvent("ship:pilot_started", { biomeId: app.state.activeBiomeId });
+    if (typeof app.api.hotRefreshRemoteData === "function") {
+      app.api.hotRefreshRemoteData(false, { fromShip: true });
+    }
     return true;
   }
 
@@ -3291,6 +3313,22 @@
     });
     hostServicesMap.set("rewards", rewardManager);
   }
+  const biomeAudio = (typeof window.AssemblageRuntime.createBiomeAudio === "function")
+    ? window.AssemblageRuntime.createBiomeAudio({
+      hostAudio,
+      onHostEvent,
+      getActiveBiome: () => app.state.activeBiome,
+      getActiveBiomeId: () => app.state.activeBiomeId,
+      getAlien: () => alien,
+      getActiveBiomeGenerator,
+      getBiomeGeneratorEnv,
+      isIntegratedBiome,
+    })
+    : null;
+  if (biomeAudio) {
+    window.AssemblageRuntime.biomeAudio = biomeAudio;
+    hostServicesMap.set("biomeAudio", biomeAudio);
+  }
   Object.assign(app.world, {
     rewardManager,
     hostTagsApi,
@@ -3302,7 +3340,11 @@
     actorKillsById,
     hostActorsApi,
     hostAudio,
+    biomeAudio,
   });
+  if (typeof app.api.syncAudioMuteButtons === "function") {
+    app.api.syncAudioMuteButtons();
+  }
   function unlockRecipe(eid) {
     const key = String(eid || "").trim();
     if (!key || !elementsById.has(key)) return false;
@@ -4101,6 +4143,9 @@
     extFrameIframeEl.src = `${ASSET_BASE}extensions/${encodeURIComponent(filename)}`;
     app.state.extFrameOpen = true;
     setGamePaused("ext_frame", true);
+    if (biomeAudio && typeof biomeAudio.setExternalFrameActive === "function") {
+      biomeAudio.setExternalFrameActive(true);
+    }
     extFrameOverlayEl.classList.add("open");
     extFrameIframeEl.onload = () => {
       try {
@@ -4118,6 +4163,9 @@
   function closeExtFrame() {
     app.state.extFrameOpen = false;
     setGamePaused("ext_frame", false);
+    if (biomeAudio && typeof biomeAudio.setExternalFrameActive === "function") {
+      biomeAudio.setExternalFrameActive(false);
+    }
     extFrameOverlayEl.classList.remove("open");
     extFrameIframeEl.src = "about:blank";
   }
@@ -4194,7 +4242,7 @@
   }
 
   function showNextTitleCard() {
-    if (app.state.extTitleCardOpen || titleCardQueue.length === 0) return;
+    if (app.state.extTitleCardOpen || titleCardQueue.length === 0 || app.state.shipFlightAnim) return;
     const item = titleCardQueue.shift();
     app.state.currentTitleCardItem = item;
     setGamePaused("title_card", true);
@@ -4396,49 +4444,71 @@
         return;
       }
 
-      const resp = await fetch(fetchUrl, { cache: "no-store" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const htmlText = await resp.text();
+      // Déduplication des fetchs simultanés du même fichier (ex: 61 instances de visuel_sur_ancre.html)
+      if (!forceReload && loadingExtensionFiles.has(filename)) {
+        await loadingExtensionFiles.get(filename);
+        if (gen !== extSlotGeneration) return;
+        if (window.AssemblageExtensions[filename]) {
+          finishActivateModule(window.AssemblageExtensions[filename]);
+          loadingExtensions.delete(extKey);
+          return;
+        }
+      }
+
+      const fileLoadPromise = (async () => {
+        const resp = await fetch(fetchUrl, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const htmlText = await resp.text();
+        if (gen !== extSlotGeneration) return;
+        const doc = new DOMParser().parseFromString(htmlText, "text/html");
+
+        const extractedStyles = [];
+        doc.querySelectorAll("style").forEach(st => {
+          if (st.textContent) extractedStyles.push(st.textContent);
+        });
+        loadedExtensionStyles.set(filename, extractedStyles);
+
+        const depUrls = [];
+        let combinedSource = htmlText;
+        const scripts = Array.from(doc.querySelectorAll("script"));
+        const scriptBodies = [];
+        for (const sc of scripts) {
+          const stype = String(sc.getAttribute("type") || "").trim().toLowerCase();
+          if (sc.hasAttribute("data-assemblage-ui-schema") || (stype && stype !== "text/javascript" && stype !== "application/javascript")) {
+            continue;
+          }
+          const srcAttr = sc.getAttribute("src");
+          if (srcAttr) {
+            const depUrl = resolveBiomeRelativeUrl(baseDir, srcAttr);
+            if (!depUrl) continue;
+            const depFetchUrl = isHttp ? `${depUrl}?_ts=${Date.now()}` : depUrl;
+            const depResp = await fetch(depFetchUrl, { cache: "no-store" });
+            if (!depResp.ok) throw new Error(`HTTP ${depResp.status} (${depUrl})`);
+            const depCode = await depResp.text();
+            if (gen !== extSlotGeneration) return;
+            depUrls.push(depUrl);
+            combinedSource += "\n/*DEP:" + depUrl + "*/\n" + depCode;
+            if (depCode.trim()) scriptBodies.push(depCode);
+          } else if (sc.textContent && sc.textContent.trim()) {
+            scriptBodies.push(sc.textContent);
+          }
+        }
+        loadedExtensionDeps.set(filename, depUrls);
+        loadedExtensionHtmlHash.set(filename, hashExtensionHtml(combinedSource));
+        for (const code of scriptBodies) {
+          const fn = new Function("host", "ext", code);
+          fn(scopedHost, extDef);
+        }
+      })();
+      loadingExtensionFiles.set(filename, fileLoadPromise);
+      try {
+        await fileLoadPromise;
+      } finally {
+        if (loadingExtensionFiles.get(filename) === fileLoadPromise) {
+          loadingExtensionFiles.delete(filename);
+        }
+      }
       if (gen !== extSlotGeneration) return;
-      const doc = new DOMParser().parseFromString(htmlText, "text/html");
-
-      const extractedStyles = [];
-      doc.querySelectorAll("style").forEach(st => {
-        if (st.textContent) extractedStyles.push(st.textContent);
-      });
-      loadedExtensionStyles.set(filename, extractedStyles);
-
-      const depUrls = [];
-      let combinedSource = htmlText;
-      const scripts = Array.from(doc.querySelectorAll("script"));
-      const scriptBodies = [];
-      for (const sc of scripts) {
-        const stype = String(sc.getAttribute("type") || "").trim().toLowerCase();
-        if (sc.hasAttribute("data-assemblage-ui-schema") || (stype && stype !== "text/javascript" && stype !== "application/javascript")) {
-          continue;
-        }
-        const srcAttr = sc.getAttribute("src");
-        if (srcAttr) {
-          const depUrl = resolveBiomeRelativeUrl(baseDir, srcAttr);
-          if (!depUrl) continue;
-          const depFetchUrl = isHttp ? `${depUrl}?_ts=${Date.now()}` : depUrl;
-          const depResp = await fetch(depFetchUrl, { cache: "no-store" });
-          if (!depResp.ok) throw new Error(`HTTP ${depResp.status} (${depUrl})`);
-          const depCode = await depResp.text();
-          if (gen !== extSlotGeneration) return;
-          depUrls.push(depUrl);
-          combinedSource += "\n/*DEP:" + depUrl + "*/\n" + depCode;
-          if (depCode.trim()) scriptBodies.push(depCode);
-        } else if (sc.textContent && sc.textContent.trim()) {
-          scriptBodies.push(sc.textContent);
-        }
-      }
-      loadedExtensionDeps.set(filename, depUrls);
-      loadedExtensionHtmlHash.set(filename, hashExtensionHtml(combinedSource));
-      for (const code of scriptBodies) {
-        const fn = new Function("host", "ext", code);
-        fn(scopedHost, extDef);
-      }
       finishActivateModule(window.AssemblageExtensions[filename] || null);
     } catch (_fetchErr) {
       if (gen !== extSlotGeneration) return;
@@ -4615,6 +4685,7 @@
     startShipFlightTransition,
     applyGameConfigParams,
     applyActiveBiomeParams,
+    syncBiomeDefaultParallax25D,
     updateChunks,
     updateChunksProgressive,
     cancelActivePointer,
@@ -4855,6 +4926,15 @@
         await loadBootBiomeWithNotice();
       }
     } else {
+      randomizeBiomeSeeds();
+      applyActiveBiomeParams(app.state.activeBiomeId);
+      const bootGen = getActiveBiomeGenerator();
+      if (bootGen && typeof bootGen.reset === "function") {
+        try { bootGen.reset(); } catch (_e) {}
+      }
+      if (typeof clearAllChunkActors === "function") clearAllChunkActors();
+      chunks.clear();
+      app.state.lastCenterKey = "";
       updateChunks(alien.x, alien.y);
       syncUnlockedExtensions(false);
     }
@@ -4868,10 +4948,14 @@
     if (typeof bootQuestSvc.refreshJournalUi === "function") bootQuestSvc.refreshJournalUi();
   }
   syncBiomeDefaultParallax25D();
+  if (biomeAudio && typeof biomeAudio.syncBiome === "function") {
+    biomeAudio.syncBiome(app.state.activeBiomeId, { immediate: true });
+  }
   function handlePageHidden(isUnload) {
     if (!app.state.isSwitchingScenario && hasUnsavedProgress()) saveCurrentSlot(true);
     notifyOpenerState(isUnload ? "assemblage_popup_closed" : "assemblage_state_sync");
     setGamePaused("page_hidden", true);
+    if (biomeAudio && typeof biomeAudio.suspend === "function") biomeAudio.suspend();
     hostAudio.suspend();
     releaseScreenWakeLock();
   }
@@ -4879,6 +4963,7 @@
   function handlePageVisible() {
     setGamePaused("page_hidden", false);
     hostAudio.resume();
+    if (biomeAudio && typeof biomeAudio.resume === "function") biomeAudio.resume();
     requestScreenWakeLock();
   }
 
@@ -4901,7 +4986,8 @@
 
   function frame(now) {
     mainRafId = null;
-    const pausedNow = isGamePaused();
+    const shipFlightRunning = Boolean(app.state.shipFlightAnim) && !gamePausedReasons.has("page_hidden");
+    const pausedNow = isGamePaused() && !shipFlightRunning;
     if (pausedNow && pausedFrameRendered) {
       return;
     }

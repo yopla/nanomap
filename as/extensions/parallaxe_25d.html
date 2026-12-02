@@ -96,6 +96,13 @@
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
+  function getGlacialWind() {
+    const base = typeof window !== "undefined" && window.AssemblageBiomeGenerators && window.AssemblageBiomeGenerators.biome_base;
+    if (!base || typeof base.getGlacialWindState !== "function") return null;
+    const gw = base.getGlacialWindState();
+    return (gw && gw.active && gw.effectiveWind > 0.01) ? gw : null;
+  }
+
   function rgbStr(c, a = 1) {
     if (!c) return `rgba(115,242,217,${a})`;
     return `rgba(${Math.round(clamp(c[0], 0, 255))},${Math.round(clamp(c[1], 0, 255))},${Math.round(clamp(c[2], 0, 255))},${a})`;
@@ -664,7 +671,16 @@
         }
 
         if (theme === "glacial") {
-          const tip = projectPoint(f.x + swayX * 0.35, f.y + swayY * 0.35, 12 + f.r * 1.1);
+          const gw = getGlacialWind();
+          let leanX = swayX * 0.35;
+          let leanY = swayY * 0.35;
+          if (gw) {
+            const flutter = Math.sin(timeSec * 6.5 + f.x * 0.07 + f.y * 0.05) * (1.2 + 3.2 * gw.gustLevel);
+            const leanMag = 3.5 + 5.5 * gw.effectiveWind;
+            leanX += gw.dirX * leanMag - gw.dirY * flutter;
+            leanY += gw.dirY * leanMag + gw.dirX * flutter;
+          }
+          const tip = projectPoint(f.x + leanX, f.y + leanY, 12 + f.r * 1.1);
           ctx.fillStyle = rgbStr(f.rgb || [158, 240, 255], 0.18);
           ctx.beginPath();
           ctx.ellipse(base.x, base.y, f.r * 1.3 * sc, f.r * 0.7 * sc, 0, 0, Math.PI * 2);
@@ -1719,11 +1735,14 @@
           const spanH = viewH + 160;
           const acc = env.accentRgb || [115, 242, 217];
           const moteRgb = `${Math.round(acc[0])},${Math.round(acc[1])},${Math.round(acc[2])}`;
+          const gw = env.theme === "glacial" ? getGlacialWind() : null;
+          const gwScreenX = gw ? (gw.dirX * proj.cosA - gw.dirY * proj.sinA) * 140 * gw.effectiveWind : 0;
+          const gwScreenY = gw ? (gw.dirX * proj.sinA + gw.dirY * proj.cosA) * 140 * gw.effectiveWind : 0;
           ctx.save();
           for (let i = 0; i < fgMotes.length; i++) {
             const m = fgMotes[i];
-            const wx = m.x + timeSec * m.vx + moteOffsetX * m.parallax;
-            const wy = m.y + timeSec * m.vy + moteOffsetY * m.parallax;
+            const wx = m.x + timeSec * (m.vx + gwScreenX * m.parallax) + moteOffsetX * m.parallax;
+            const wy = m.y + timeSec * (m.vy + gwScreenY * m.parallax) + moteOffsetY * m.parallax;
             const sx = (((wx % spanW) + spanW) % spanW) - 80;
             const sy = (((wy % spanH) + spanH) % spanH) - 80;
             const pulse = 0.65 + 0.35 * Math.sin(timeSec * 2.1 + m.phase);

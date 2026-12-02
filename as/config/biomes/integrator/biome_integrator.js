@@ -1514,10 +1514,24 @@
   let regionBannerColor = "#5cebc9";
   let regionBannerTimer = 0;
   let poleCrossCooldown = 0;
+  let glacialWindIntensity = 0;
+  let glacialWindBiome = null;
+
+  function getBaseWindGen() {
+    return typeof window !== "undefined" && window.AssemblageBiomeGenerators
+      ? window.AssemblageBiomeGenerators.biome_base
+      : null;
+  }
 
   function getLayoutFromEnv(env) {
     const allBiomes = Array.isArray(env?.allBiomes) ? env.allBiomes : [];
-    const rawCfg = (env && env.biomeIntegrator) ? env.biomeIntegrator : { seed: env?.worldSeed || 202688 };
+    const baseCfg = (env && env.biomeIntegrator && typeof env.biomeIntegrator === "object")
+      ? env.biomeIntegrator
+      : {};
+    const seedOverride = Number.isFinite(Number(env?.worldSeed)) && Number(env.worldSeed) > 0
+      ? Math.floor(Number(env.worldSeed))
+      : null;
+    const rawCfg = seedOverride ? Object.assign({}, baseCfg, { seed: seedOverride }) : baseCfg;
     return buildLayout(rawCfg, allBiomes);
   }
 
@@ -2025,7 +2039,7 @@
     return null;
   }
 
-  function update(dt, _timeSec, env) {
+  function update(dt, timeSec, env) {
     if (poleCrossCooldown > 0) {
       poleCrossCooldown = Math.max(0, poleCrossCooldown - dt);
     }
@@ -2043,10 +2057,55 @@
     if (regionBannerTimer > 0) {
       regionBannerTimer = Math.max(0, regionBannerTimer - dt);
     }
+
+    let targetGlacial = 0;
+    let nextGlacialBiome = null;
+    if (info && info.inBounds) {
+      const pIsGlacial = info.primary && (info.primary.theme === "glacial" || info.primary.id === "toundra_glaciaire");
+      const sIsGlacial = info.secondary && (info.secondary.theme === "glacial" || info.secondary.id === "toundra_glaciaire");
+      if (pIsGlacial) {
+        targetGlacial += 1 - (info.blend || 0);
+        nextGlacialBiome = info.primary.biome || null;
+      }
+      if (sIsGlacial) {
+        targetGlacial += (info.blend || 0);
+        if (!nextGlacialBiome) nextGlacialBiome = info.secondary.biome || null;
+      }
+    }
+    glacialWindBiome = nextGlacialBiome;
+    glacialWindIntensity = lerp(glacialWindIntensity, clamp(targetGlacial, 0, 1), clamp((dt || 0.016) * 2.4, 0, 1));
+    if (glacialWindIntensity < 0.004 && targetGlacial === 0) {
+      glacialWindIntensity = 0;
+    }
+    const baseGen = getBaseWindGen();
+    if (glacialWindIntensity > 0.004 && baseGen && typeof baseGen.updateGlacialWind === "function") {
+      baseGen.updateGlacialWind(dt, timeSec, env, glacialWindIntensity, glacialWindBiome);
+    } else if (
+      baseGen &&
+      typeof baseGen.getGlacialWindState === "function" &&
+      typeof baseGen.resetGlacialWind === "function" &&
+      baseGen.getGlacialWindState().active
+    ) {
+      baseGen.resetGlacialWind();
+    }
   }
 
-  function drawOverlay(ctx, viewW, _viewH, _timeSec, env) {
+  function drawWorldBefore(ctx, timeSec, env) {
+    if (glacialWindIntensity <= 0.01) return;
+    const baseGen = getBaseWindGen();
+    if (baseGen && typeof baseGen.drawGlacialWindGround === "function") {
+      baseGen.drawGlacialWindGround(ctx, timeSec, env, glacialWindIntensity);
+    }
+  }
+
+  function drawOverlay(ctx, viewW, viewH, timeSec, env) {
     if (!env || !env.alien) return;
+    if (glacialWindIntensity > 0.004) {
+      const baseGen = getBaseWindGen();
+      if (baseGen && typeof baseGen.drawGlacialWindOverlay === "function") {
+        baseGen.drawGlacialWindOverlay(ctx, viewW, viewH, timeSec, env, glacialWindIntensity);
+      }
+    }
     const layout = getLayoutFromEnv(env);
     const info = sampleAt(env.alien.x, env.alien.y, layout);
     const mode = layout.config.sizeMode;
@@ -2133,6 +2192,12 @@
     regionBannerText = "";
     regionBannerTimer = 0;
     poleCrossCooldown = 0;
+    glacialWindIntensity = 0;
+    glacialWindBiome = null;
+    const baseGen = getBaseWindGen();
+    if (baseGen && typeof baseGen.resetGlacialWind === "function") {
+      baseGen.resetGlacialWind();
+    }
     lastMinimapKey = "";
     lastStaticWorldKey = "";
   }
@@ -2175,6 +2240,7 @@
     resolveTerrainConstraint,
     getCompassTarget,
     update,
+    drawWorldBefore,
     drawOverlay,
     onPointerDown,
     reset,

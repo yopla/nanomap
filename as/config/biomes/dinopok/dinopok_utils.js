@@ -82,7 +82,13 @@
   function getAudioCtx() {
     if (typeof window === "undefined") return null;
     try {
-      if (localStorage.getItem("assemblage_audio_muted") === "1") return null;
+      const ha = window.AssemblageRuntime && window.AssemblageRuntime.hostAudio;
+      if (ha && typeof ha.isSfxMuted === "function") {
+        if (ha.isSfxMuted()) return null;
+      } else {
+        const rs = localStorage.getItem("assemblage_sfx_muted");
+        if (rs === "1" || (rs === null && localStorage.getItem("assemblage_audio_muted") === "1")) return null;
+      }
     } catch (_e) {}
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;

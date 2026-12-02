@@ -10,6 +10,23 @@
   let paused = params.get("minigd_paused") === "1";
   let destroyed = false;
   let audioMuted = false;
+  try {
+    const rs = localStorage.getItem("assemblage_sfx_muted");
+    audioMuted = rs !== null ? rs === "1" : localStorage.getItem("assemblage_audio_muted") === "1";
+  } catch (_e) {}
+  window.addEventListener("storage", (ev) => {
+    if (ev && (ev.key === "assemblage_sfx_muted" || ev.key === "assemblage_audio_muted")) {
+      try {
+        const rs = localStorage.getItem("assemblage_sfx_muted");
+        const next = rs !== null ? rs === "1" : localStorage.getItem("assemblage_audio_muted") === "1";
+        if (typeof window.__spawnBridgeSetAudioMuted === "function") {
+          window.__spawnBridgeSetAudioMuted(next);
+        } else {
+          audioMuted = next;
+        }
+      } catch (_e) {}
+    }
+  });
 
   if (isEmbedded) {
     document.documentElement.classList.add("minigd-embedded");

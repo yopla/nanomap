@@ -2043,7 +2043,7 @@
 			"biomes": [
 				"jungle_fongique"
 			],
-			"description": "Créature fongique territoriale qui patrouille sous les grands chapeaux lumineux.",
+			"description": "Champignon sauteur territorial qui bondit sous les grands chapeaux lumineux de la jungle.",
 			"faction": "hostile",
 			"hp": 28,
 			"icon": "🍄",
@@ -2054,7 +2054,7 @@
 			"name": "Rôdeur Fongique",
 			"radius": 18.0,
 			"scale": 1.0,
-			"script": "",
+			"script": "champignon_sauteur.js",
 			"speed": 95.0,
 			"tags": [
 				"acteur",

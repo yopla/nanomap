@@ -145,6 +145,18 @@
           <span class="slider"></span>
         </span>
       </label>
+      <div id="settings-audio-row" class="setting-row action-row audio-mute-row" role="group" aria-label="Contrôles audio">
+        <button id="settings-music-mute-btn" class="settings-audio-btn" type="button" aria-pressed="false">
+          <span class="audio-btn-icon" aria-hidden="true">🎵</span>
+          <span class="audio-btn-label">Musique</span>
+          <span class="audio-btn-state">ON</span>
+        </button>
+        <button id="settings-sfx-mute-btn" class="settings-audio-btn" type="button" aria-pressed="false">
+          <span class="audio-btn-icon" aria-hidden="true">🔊</span>
+          <span class="audio-btn-label">Bruitages</span>
+          <span class="audio-btn-state">ON</span>
+        </button>
+      </div>
       <div id="settings-extensions-slot"></div>
       <div class="setting-row action-row">
         <div class="setting-info">
@@ -8826,6 +8838,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 <script src="runtime/quest_manager.js"></script>
 <script src="runtime/reward_manager.js"></script>
 <script src="runtime/host_core.js"></script>
+<script src="runtime/biome_audio.js"></script>
 <script src="runtime/fullscreen_popup.js"></script>
 <script src="runtime/dev_tools.js"></script>
 <script src="runtime/engine/elements_sprites.js"></script>

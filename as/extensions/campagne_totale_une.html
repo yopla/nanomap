@@ -786,7 +786,7 @@
             syncStat("archipel_minijeux_count", state.archipelPlayed.length);
           }
           if (state.archipelPlayed.length >= ARCHIPEL_TARGET_MINIGAMES) {
-            setFlagOnce("archipel_minijeux_ok", "🕹️ 3 Mini-jeux de l'Esplanade Ludique explorés !");
+            setFlagOnce("archipel_minijeux_ok", "🕹️ 3 Mini-jeux de l'Esplanade explorés !");
           }
         }
 
@@ -860,7 +860,7 @@
             biomeId: "archipel_corallien",
             emoji: String(best.anc.emoji || "🕹️"),
             title: rawDesc ? `${rawDesc} (mini-jeu proche)` : "Mini-jeu le plus proche",
-            description: "Mini-jeu le plus proche dans l'Esplanade Ludique.",
+            description: "Mini-jeu le plus proche dans l'Esplanade.",
             x: Number(best.anc.x),
             y: Number(best.anc.y),
             discovered: true,
@@ -1269,7 +1269,7 @@
             syncStat("archipel_minijeux_count", state.archipelPlayed.length);
           }
           if (String(host.game.activeBiomeId || "") === "archipel_corallien" && state.archipelPlayed.length >= ARCHIPEL_TARGET_MINIGAMES) {
-            setFlagOnce("archipel_minijeux_ok", "🕹️ 3 Mini-jeux de l'Esplanade Ludique joués !");
+            setFlagOnce("archipel_minijeux_ok", "🕹️ 3 Mini-jeux de l'Esplanade joués !");
           }
         }
       });
@@ -2486,8 +2486,10 @@
           const hasGlorious = Boolean(host.progress.getFlag("craft_final_glorieux", false));
           const hasCheat = Boolean(host.progress.getFlag("craft_final_cheate", false));
           const hasLegit = Boolean(host.progress.getFlag("craft_final_legit", false));
-          if (hasGlorious && !hasLegit && !hasCheat) return "glorieux";
-          if (hasCheat && !hasLegit && !hasGlorious) return "cheat";
+          if (!hasLegit) {
+            if (hasGlorious) return "glorieux";
+            if (hasCheat) return "cheat";
+          }
         }
         return "legit";
       }
@@ -2497,6 +2499,7 @@
         const fullTableDone = tp.done || Boolean(host.progress && host.progress.getFlag("table_crafts_complete", false));
         const mainReady = isMainQuestReady();
         const cheatCrafted = Boolean(host.progress && host.progress.getFlag("craft_final_cheate", false));
+        const cheatQuestAccepted = Boolean(host.progress && host.progress.getFlag("quete_voie_cheat_acceptee", false));
         const gloriousCrafted = Boolean(host.progress && host.progress.getFlag("craft_final_glorieux", false));
         const legitCrafted = Boolean(host.progress && host.progress.getFlag("craft_final_legit", false));
         const grandeReady = gloriousCrafted || (mainReady && legitCrafted);
@@ -2508,10 +2511,12 @@
             badge: "RAPIDE",
             unlocked: Boolean(state.victoriesUnlocked.petite),
             ready: cheatCrafted,
-            conditionText: "Forger 🌟 Cœur Stellaire via les 2 anomalies cheat (Volcan & Glace) puis l'échanger.",
+            conditionText: cheatQuestAccepted
+              ? "Assembler ×12 🧿 Sonde de Faille, récolter les 2 anomalies (🌋 Volcan & ❄️ Glace), forger 🌟 Cœur Stellaire puis l'échanger."
+              : "Parler au ⚡ Technicien Ionique (Désert Ionique → Défis → Failles) pour lancer la Voie Cheat, puis récolter les 2 anomalies (🌋 Volcan & ❄️ Glace) et forger 🌟 Cœur Stellaire.",
             progressText: state.victoriesUnlocked.petite
               ? "✅ Obtenue"
-              : (cheatCrafted ? "✨ Prêt à échanger" : "Quête Voie Cheat"),
+              : (cheatCrafted ? "✨ Prêt à échanger" : (cheatQuestAccepted ? "Quête Voie Cheat" : "⚡ Technicien Ionique")),
           },
           {
             tier: "moyenne_1",
@@ -2520,7 +2525,7 @@
             badge: "MOYENNE",
             unlocked: Boolean(state.victoriesUnlocked.moyenne_1),
             ready: legitCrafted,
-            conditionText: "Looter et assembler 🌟 Cœur Stellaire légitimement (sans anomalie cheat) puis l'échanger.",
+            conditionText: "Looter et assembler 🌟 Cœur Stellaire légitimement (🌀 Diapason + ☄️ Cadran, sans anomalie cheat) puis l'échanger. (Suivi chez ⚡ Technicien Ionique)",
             progressText: state.victoriesUnlocked.moyenne_1
               ? "✅ Obtenue"
               : (legitCrafted ? "✨ Prêt à échanger" : "Assemblage légitime"),
@@ -2532,7 +2537,7 @@
             badge: "GRANDE",
             unlocked: Boolean(state.victoriesUnlocked.moyenne_2),
             ready: legitCrafted && fullTableDone,
-            conditionText: `Terminer la quête secondaire Table des Assemblages (${tp.discovered}/${tp.total}) et échanger 🌟 Cœur Stellaire légitime.`,
+            conditionText: `Terminer la quête secondaire Table des Assemblages (${tp.discovered}/${tp.total}, suivi chez 🔭 Savant Dino) et échanger un 🌟 Cœur Stellaire légitime.`,
             progressText: state.victoriesUnlocked.moyenne_2
               ? "✅ Obtenue"
               : `${tp.discovered}/${tp.total} assemblages`,

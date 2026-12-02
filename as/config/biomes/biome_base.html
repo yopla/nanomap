@@ -19,6 +19,8 @@
     fungal: ["#b66dff", "#8ef28d"],
     ionic: ["#3df2ff", "#8c6bff", "#7af6ff"],
   };
+  const JUNGLE_MUSHROOM_SHEET_ID = "champignons_jungle";
+  const JUNGLE_MUSHROOM_GLOW_COLORS = ["#b66dff", "#ff66c7", "#52f2d6", "#66b8ff", "#ff8e6e", "#8ef28d"];
   let latestEnv = null;
   let billboardRegistered = false;
   let depth2dRegistered = false;
@@ -69,6 +71,10 @@
 
   function lerp(a, b, t) { return a + (b - a) * t; }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function smoothstep(edge0, edge1, x) {
+    const t = clamp((x - edge0) / (edge1 - edge0 || 1), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
   function mixRGB(c1, c2, t) {
     return [lerp(c1[0], c2[0], t), lerp(c1[1], c2[1], t), lerp(c1[2], c2[2], t)];
   }
@@ -168,6 +174,7 @@
     const crystals = [];
     const flora = [];
     const rockPlants = [];
+    const jungleMushrooms = [];
     const pickups = [];
     const colliders = [];
 
@@ -391,12 +398,95 @@
       }
     }
 
+    // Champignons illustrés (spritesheet) propres à la Jungle Fongique
+    const rawJmDensity = env.jungleMushroomDensity !== undefined
+      ? Number(env.jungleMushroomDensity)
+      : (env.biome && env.biome.jungleMushroomDensity !== undefined
+        ? Number(env.biome.jungleMushroomDensity)
+        : (activeBiomeTheme === "fungal" ? 1.0 : 0.0));
+    const JUNGLE_MUSHROOM_DENSITY = clamp(Number.isFinite(rawJmDensity) ? rawJmDensity : 0, 0, 2.5);
+    if (JUNGLE_MUSHROOM_DENSITY > 0) {
+      ensureBillboardSource();
+      if (typeof window !== "undefined" && window.AssemblageVisuals && typeof window.AssemblageVisuals.ensureSpriteSheet === "function") {
+        window.AssemblageVisuals.ensureSpriteSheet(JUNGLE_MUSHROOM_SHEET_ID);
+      }
+      const jmRng = mulberry32((h ^ 0x3f9c6d1b) >>> 0);
+      const jmRange = (a, b) => a + jmRng() * (b - a);
+      const jmCount = Math.max(0, Math.round((6 + jmRng() * 5) * JUNGLE_MUSHROOM_DENSITY));
+      const heroFrames = [0, 2, 4];
+      const mediumFrames = [1, 3];
+
+      for (let i = 0; i < jmCount; i++) {
+        let placedX = 0, placedY = 0, valid = false;
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const lx = jmRange(32, CHUNK_SIZE - 32);
+          const ly = jmRange(32, CHUNK_SIZE - 32);
+          const wx = ox + lx, wy = oy + ly;
+          if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS + 18) continue;
+          let tooClose = false;
+          for (let j = 0; j < jungleMushrooms.length; j++) {
+            if (Math.hypot(wx - jungleMushrooms[j].x, wy - jungleMushrooms[j].y) < 48) {
+              tooClose = true;
+              break;
+            }
+          }
+          if (tooClose) continue;
+          for (let j = 0; j < rockPlants.length; j++) {
+            if (Math.hypot(wx - rockPlants[j].x, wy - rockPlants[j].y) < 36) {
+              tooClose = true;
+              break;
+            }
+          }
+          if (tooClose) continue;
+          for (let j = 0; j < colliders.length; j++) {
+            if (Math.hypot(wx - colliders[j].x, wy - colliders[j].y) < (colliders[j].r || 16) + 18) {
+              tooClose = true;
+              break;
+            }
+          }
+          if (tooClose) continue;
+          placedX = wx;
+          placedY = wy;
+          valid = true;
+          break;
+        }
+        if (!valid) continue;
+
+        const tierRoll = jmRng();
+        let frameIdx;
+        let jmScale;
+        if (tierRoll < 0.30) {
+          frameIdx = heroFrames[Math.floor(jmRng() * heroFrames.length)];
+          jmScale = jmRange(0.19, 0.27);
+        } else if (tierRoll < 0.70) {
+          frameIdx = mediumFrames[Math.floor(jmRng() * mediumFrames.length)];
+          jmScale = jmRange(0.13, 0.19);
+        } else {
+          frameIdx = jmRng() < 0.65 ? 5 : Math.floor(jmRng() * 5);
+          jmScale = jmRange(0.11, 0.15);
+        }
+
+        jungleMushrooms.push({
+          x: placedX,
+          y: placedY,
+          frameIdx,
+          scale: jmScale,
+          flipX: jmRng() < 0.5,
+          swayPhase: jmRange(0, Math.PI * 2),
+          swaySpeed: jmRange(1.25, 2.05),
+          glowColor: JUNGLE_MUSHROOM_GLOW_COLORS[frameIdx % JUNGLE_MUSHROOM_GLOW_COLORS.length],
+          wobble: 0,
+          wobbleV: 0,
+        });
+      }
+    }
+
     return {
       cx, cy, ox, oy,
       generator: GENERATOR_ID,
       theme: activeBiomeTheme,
       accent: accentRgb,
-      tiles, craters, rocks, crystals, flora, rockPlants, pickups, colliders
+      tiles, craters, rocks, crystals, flora, rockPlants, jungleMushrooms, pickups, colliders
     };
   }
 
@@ -750,9 +840,14 @@
     }
     ctx.restore();
 
-    const swayRot = growth > 0.75
+    let swayRot = growth > 0.75
       ? Math.sin((timeSec || 0) * 1.9 + (rp.swayPhase || 0)) * 0.025 * ((growth - 0.75) / 0.25)
       : 0;
+    if (growth > 0.35 && latestEnv && isGlacialEnv(latestEnv) && glacialWind.active) {
+      const windLean = (glacialWind.dirX * 0.045 * glacialWind.effectiveWind
+        + Math.sin((timeSec || 0) * 5.2 + (rp.swayPhase || 0)) * 0.02 * glacialWind.gustLevel);
+      swayRot += windLean * clamp((growth - 0.35) / 0.65, 0, 1);
+    }
     av.drawSpriteSheet(ctx, ROCK_PLANT_SHEET_ID, x, y, {
       frame: frameIdx,
       scale: drawScale,
@@ -777,6 +872,34 @@
     }
   }
 
+  function drawJungleMushroom(ctx, jm, x, y, drawScale, timeSec) {
+    const av = typeof window !== "undefined" ? window.AssemblageVisuals : null;
+    if (!av || typeof av.drawSpriteSheet !== "function") return;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(8, 12, 20, 0.34)";
+    ctx.beginPath();
+    ctx.ellipse(x, y + 2 * drawScale, 118 * drawScale, 36 * drawScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const glowSprite = getRockPlantGlowSprite(jm.glowColor || "#b66dff");
+    if (glowSprite) {
+      const pulse = 0.14 + 0.05 * Math.sin((timeSec || 0) * 2.4 + (jm.swayPhase || 0));
+      const gr = 148 * drawScale;
+      ctx.globalAlpha = pulse;
+      ctx.drawImage(glowSprite, x - gr, y - 165 * drawScale - gr, gr * 2, gr * 2);
+    }
+    ctx.restore();
+
+    const rot = Math.sin((timeSec || 0) * (jm.swaySpeed || 1.6) + (jm.swayPhase || 0)) * 0.025 + (jm.wobble || 0) * 0.14;
+    av.drawSpriteSheet(ctx, JUNGLE_MUSHROOM_SHEET_ID, x, y, {
+      frame: jm.frameIdx,
+      scale: drawScale,
+      rot,
+      flipX: Boolean(jm.flipX),
+    });
+  }
+
   function ensureBillboardSource() {
     if (typeof window === "undefined") return;
     if (!billboardRegistered) {
@@ -793,13 +916,24 @@
         const maxY = cam ? cam.y + halfH : Infinity;
 
         for (const ch of env.chunks.values()) {
-          if (!ch || !ch.rockPlants || !ch.rockPlants.length) continue;
-          for (const rp of ch.rockPlants) {
-            if (rp.x < minX || rp.x > maxX || rp.y < minY || rp.y > maxY) continue;
-            pushBillboard(rp.y, (ctx, projectPoint, _blend, timeSec) => {
-              const pt = projectPoint(rp.x, rp.y, 0);
-              drawRockPlant(ctx, rp, pt.x, pt.y, rp.scale * pt.scale, timeSec);
-            }, rp.x);
+          if (!ch) continue;
+          if (ch.rockPlants && ch.rockPlants.length) {
+            for (const rp of ch.rockPlants) {
+              if (rp.x < minX || rp.x > maxX || rp.y < minY || rp.y > maxY) continue;
+              pushBillboard(rp.y, (ctx, projectPoint, _blend, timeSec) => {
+                const pt = projectPoint(rp.x, rp.y, 0);
+                drawRockPlant(ctx, rp, pt.x, pt.y, rp.scale * pt.scale, timeSec);
+              }, rp.x);
+            }
+          }
+          if (ch.jungleMushrooms && ch.jungleMushrooms.length) {
+            for (const jm of ch.jungleMushrooms) {
+              if (jm.x < minX || jm.x > maxX || jm.y < minY || jm.y > maxY) continue;
+              pushBillboard(jm.y, (ctx, projectPoint, _blend, timeSec) => {
+                const pt = projectPoint(jm.x, jm.y, 0);
+                drawJungleMushroom(ctx, jm, pt.x, pt.y, jm.scale * pt.scale, timeSec);
+              }, jm.x);
+            }
           }
         }
       };
@@ -827,12 +961,22 @@
         const maxY = cam ? cam.y + halfH : Infinity;
 
         for (const ch of env.chunks.values()) {
-          if (!ch || !ch.rockPlants || !ch.rockPlants.length) continue;
-          for (const rp of ch.rockPlants) {
-            if (rp.x < minX || rp.x > maxX || rp.y < minY || rp.y > maxY) continue;
-            push2D(rp.y, (ctx, timeSec) => {
-              drawRockPlant(ctx, rp, rp.x, rp.y, rp.scale, timeSec);
-            }, rp.x);
+          if (!ch) continue;
+          if (ch.rockPlants && ch.rockPlants.length) {
+            for (const rp of ch.rockPlants) {
+              if (rp.x < minX || rp.x > maxX || rp.y < minY || rp.y > maxY) continue;
+              push2D(rp.y, (ctx, timeSec) => {
+                drawRockPlant(ctx, rp, rp.x, rp.y, rp.scale, timeSec);
+              }, rp.x);
+            }
+          }
+          if (ch.jungleMushrooms && ch.jungleMushrooms.length) {
+            for (const jm of ch.jungleMushrooms) {
+              if (jm.x < minX || jm.x > maxX || jm.y < minY || jm.y > maxY) continue;
+              push2D(jm.y, (ctx, timeSec) => {
+                drawJungleMushroom(ctx, jm, jm.x, jm.y, jm.scale, timeSec);
+              }, jm.x);
+            }
           }
         }
       };
@@ -869,48 +1013,673 @@
     }
   }
 
-  function update(dt, _timeSec, env) {
+  const GLACIAL_SNOW_COUNT = 96;
+  const GLACIAL_RIBBON_COUNT = 16;
+  const GLACIAL_MIST_COUNT = 5;
+  const GLACIAL_GROUND_STREAK_COUNT = 26;
+  const GLACIAL_GROUND_SPAN = 1100;
+  const GLACIAL_PARALLAX = [0.32, 0.58, 0.92];
+
+  const glacialWind = {
+    initialized: false,
+    active: false,
+    angle: 0.3,
+    dirX: Math.cos(0.3),
+    dirY: Math.sin(0.3),
+    gustLevel: 0,
+    gustTimer: 1.4,
+    gustElapsed: 0,
+    gustDuration: 0,
+    gustPeak: 0,
+    effectiveWind: 0,
+    intensity: 0,
+    windAccX: 0,
+    windAccY: 0,
+    prevCamX: null,
+    prevCamY: null,
+    snowX: null,
+    snowY: null,
+    snowDepth: null,
+    snowSize: null,
+    snowSpeed: null,
+    snowPhase: null,
+    snowSparkle: null,
+    ribbons: [],
+    mistBands: [],
+    groundStreaks: [],
+    mistSprite: null,
+    vignetteCanvas: null,
+  };
+
+  function isGlacialEnv(env) {
+    return Boolean(env && (env.theme === "glacial" || env.biomeId === "toundra_glaciaire"));
+  }
+
+  function getGlacialWindScale(env, biomeOverride) {
+    const b = biomeOverride || (env && env.biome);
+    if (b && b.weatherWind !== undefined && b.weatherWind !== null) {
+      const n = Number(b.weatherWind);
+      if (Number.isFinite(n)) return clamp(n, 0, 2.5);
+    }
+    return 1.0;
+  }
+
+  function respawnGlacialRibbon(r, rngFn, initialFill) {
+    const rand = rngFn || Math.random;
+    const dx = glacialWind.dirX || 1;
+    const dy = glacialWind.dirY || 0;
+    if (initialFill) {
+      r.x = -0.05 + rand() * 1.1;
+      r.y = -0.05 + rand() * 1.1;
+    } else if (rand() < 0.72) {
+      // Spawn along upwind vertical edge
+      r.x = dx >= 0 ? -0.18 - rand() * 0.14 : 1.18 + rand() * 0.14;
+      r.y = -0.08 + rand() * 1.16;
+    } else {
+      // Spawn along upwind horizontal edge
+      r.x = -0.08 + rand() * 1.16;
+      r.y = dy >= 0 ? -0.14 - rand() * 0.12 : 1.14 + rand() * 0.12;
+    }
+    r.len = 0.14 + rand() * 0.18;
+    r.amp = 0.008 + rand() * 0.014;
+    r.freq = 2.0 + rand() * 1.6;
+    r.phase = rand() * Math.PI * 2;
+    r.speed = 0.24 + rand() * 0.18;
+    r.maxLife = 1.4 + rand() * 1.4;
+    r.life = initialFill ? rand() * r.maxLife * 0.85 : 0;
+    r.hasCurl = rand() < 0.30;
+    r.curlDir = rand() < 0.5 ? 1 : -1;
+    r.width = 1.15 + rand() * 1.15;
+    r.baseAlpha = 0.22 + rand() * 0.22;
+  }
+
+  function ensureGlacialWindState() {
+    if (glacialWind.initialized) return;
+    glacialWind.initialized = true;
+    const rng = mulberry32(6351891);
+
+    glacialWind.snowX = new Float32Array(GLACIAL_SNOW_COUNT);
+    glacialWind.snowY = new Float32Array(GLACIAL_SNOW_COUNT);
+    glacialWind.snowDepth = new Uint8Array(GLACIAL_SNOW_COUNT);
+    glacialWind.snowSize = new Float32Array(GLACIAL_SNOW_COUNT);
+    glacialWind.snowSpeed = new Float32Array(GLACIAL_SNOW_COUNT);
+    glacialWind.snowPhase = new Float32Array(GLACIAL_SNOW_COUNT);
+    glacialWind.snowSparkle = new Float32Array(GLACIAL_SNOW_COUNT);
+
+    for (let i = 0; i < GLACIAL_SNOW_COUNT; i++) {
+      const depth = i < 36 ? 0 : (i < 74 ? 1 : 2);
+      glacialWind.snowX[i] = -0.05 + rng() * 1.1;
+      glacialWind.snowY[i] = -0.05 + rng() * 1.1;
+      glacialWind.snowDepth[i] = depth;
+      glacialWind.snowSize[i] = depth === 0 ? (0.9 + rng() * 0.9) : (depth === 1 ? (1.5 + rng() * 1.2) : (2.1 + rng() * 1.6));
+      glacialWind.snowSpeed[i] = depth === 0 ? (0.11 + rng() * 0.06) : (depth === 1 ? (0.21 + rng() * 0.10) : (0.35 + rng() * 0.16));
+      glacialWind.snowPhase[i] = rng() * Math.PI * 2;
+      glacialWind.snowSparkle[i] = depth === 2 && rng() < 0.42 ? (0.5 + rng() * 0.5) : 0;
+    }
+
+    glacialWind.ribbons = [];
+    for (let i = 0; i < GLACIAL_RIBBON_COUNT; i++) {
+      const r = {};
+      respawnGlacialRibbon(r, rng, true);
+      glacialWind.ribbons.push(r);
+    }
+
+    glacialWind.mistBands = [];
+    for (let i = 0; i < GLACIAL_MIST_COUNT; i++) {
+      glacialWind.mistBands.push({
+        x: -0.2 + rng() * 1.4,
+        y: 0.08 + (i / GLACIAL_MIST_COUNT) * 0.84 + (rng() - 0.5) * 0.08,
+        w: 0.40 + rng() * 0.28,
+        h: 0.14 + rng() * 0.12,
+        spd: 0.045 + rng() * 0.045,
+        phase: rng() * Math.PI * 2,
+      });
+    }
+
+    glacialWind.groundStreaks = [];
+    for (let i = 0; i < GLACIAL_GROUND_STREAK_COUNT; i++) {
+      glacialWind.groundStreaks.push({
+        ox: rng() * GLACIAL_GROUND_SPAN,
+        oy: rng() * GLACIAL_GROUND_SPAN,
+        len: 55 + rng() * 75,
+        amp: 4 + rng() * 7,
+        phase: rng() * Math.PI * 2,
+        speedMul: 0.72 + rng() * 0.58,
+        width: 1.6 + rng() * 1.2,
+        bucket: i % 2,
+      });
+    }
+
+    if (typeof document !== "undefined") {
+      const mSize = 192;
+      const mc = document.createElement("canvas");
+      mc.width = mSize;
+      mc.height = mSize;
+      const mg = mc.getContext("2d");
+      if (mg) {
+        const c = mSize * 0.5;
+        const grad = mg.createRadialGradient(c, c, c * 0.06, c, c, c);
+        grad.addColorStop(0, "rgba(198, 238, 255, 1)");
+        grad.addColorStop(0.55, "rgba(176, 228, 255, 0.42)");
+        grad.addColorStop(1, "rgba(176, 228, 255, 0)");
+        mg.fillStyle = grad;
+        mg.fillRect(0, 0, mSize, mSize);
+        glacialWind.mistSprite = mc;
+      }
+
+      const vSize = 256;
+      const vc = document.createElement("canvas");
+      vc.width = vSize;
+      vc.height = vSize;
+      const vg = vc.getContext("2d");
+      if (vg) {
+        const c = vSize * 0.5;
+        const vgrad = vg.createRadialGradient(c, c, c * 0.36, c, c, c * 1.04);
+        vgrad.addColorStop(0, "rgba(123, 227, 255, 0)");
+        vgrad.addColorStop(0.68, "rgba(145, 224, 255, 0.25)");
+        vgrad.addColorStop(1, "rgba(195, 242, 255, 0.88)");
+        vg.fillStyle = vgrad;
+        vg.fillRect(0, 0, vSize, vSize);
+        glacialWind.vignetteCanvas = vc;
+      }
+    }
+  }
+
+  function resetGlacialWind() {
+    glacialWind.active = false;
+    glacialWind.gustLevel = 0;
+    glacialWind.gustTimer = 1.4;
+    glacialWind.gustElapsed = 0;
+    glacialWind.gustDuration = 0;
+    glacialWind.gustPeak = 0;
+    glacialWind.effectiveWind = 0;
+    glacialWind.intensity = 0;
+    glacialWind.prevCamX = null;
+    glacialWind.prevCamY = null;
+    glacialWind.windAccX = 0;
+    glacialWind.windAccY = 0;
+  }
+
+  function updateGlacialWind(dt, timeSec, env, intensityMul = 1, biomeOverride = null) {
+    const safeDt = clamp(dt || 0.016, 0, 0.05);
+    const scale = getGlacialWindScale(env, biomeOverride);
+    const mul = clamp(intensityMul ?? 1, 0, 1);
+    if (scale <= 0.001 || mul <= 0.001) {
+      glacialWind.active = false;
+      glacialWind.effectiveWind = 0;
+      glacialWind.intensity = 0;
+      return;
+    }
+
+    ensureGlacialWindState();
+    glacialWind.active = true;
+    glacialWind.intensity = mul;
+
+    const t = Number.isFinite(timeSec) ? timeSec : 0;
+    const angle = 0.30 + 0.22 * Math.sin(t * 0.13) + 0.10 * Math.cos(t * 0.071);
+    const dirX = Math.cos(angle);
+    const dirY = Math.sin(angle);
+    glacialWind.angle = angle;
+    glacialWind.dirX = dirX;
+    glacialWind.dirY = dirY;
+
+    if (glacialWind.gustDuration > 0) {
+      glacialWind.gustElapsed += safeDt;
+      const p = glacialWind.gustElapsed / glacialWind.gustDuration;
+      if (p >= 1) {
+        glacialWind.gustDuration = 0;
+        glacialWind.gustLevel = 0;
+        glacialWind.gustTimer = 4.5 + Math.random() * 5.5;
+      } else {
+        const envCurve = p < 0.28 ? smoothstep(0, 0.28, p) : 1 - smoothstep(0.28, 1.0, p);
+        glacialWind.gustLevel = envCurve * glacialWind.gustPeak;
+      }
+    } else {
+      glacialWind.gustTimer -= safeDt;
+      if (glacialWind.gustTimer <= 0) {
+        glacialWind.gustElapsed = 0;
+        glacialWind.gustDuration = 2.8 + Math.random() * 2.0;
+        glacialWind.gustPeak = 0.65 + Math.random() * 0.35;
+        glacialWind.gustLevel = 0;
+      }
+    }
+
+    const breeze = 0.5 + 0.3 * Math.sin(t * 0.72) + 0.2 * Math.sin(t * 1.53 + 1.1);
+    const effectiveWind = scale * mul * (0.58 + 0.24 * breeze + 0.92 * glacialWind.gustLevel);
+    glacialWind.effectiveWind = effectiveWind;
+
+    glacialWind.windAccX += dirX * (65 + 145 * effectiveWind) * safeDt;
+    glacialWind.windAccY += dirY * (65 + 145 * effectiveWind) * safeDt;
+
+    const cam = env && env.cam;
+    const viewW = Math.max(320, Number(env && env.viewW) || 1280);
+    const viewH = Math.max(240, Number(env && env.viewH) || 720);
+    const zoom = Math.max(0.25, Number(env && env.currentZoom) || 1);
+
+    let dCamX = 0;
+    let dCamY = 0;
+    if (cam && Number.isFinite(cam.x) && Number.isFinite(cam.y)) {
+      if (glacialWind.prevCamX !== null && glacialWind.prevCamY !== null) {
+        dCamX = cam.x - glacialWind.prevCamX;
+        dCamY = cam.y - glacialWind.prevCamY;
+        if (Math.hypot(dCamX, dCamY) > 260) {
+          dCamX = 0;
+          dCamY = 0;
+        }
+      }
+      glacialWind.prevCamX = cam.x;
+      glacialWind.prevCamY = cam.y;
+    }
+
+    const camAng = cam && Number.isFinite(cam.angle) ? cam.angle : 0;
+    const cosA = camAng ? Math.cos(camAng) : 1;
+    const sinA = camAng ? Math.sin(camAng) : 0;
+    const sDirX = dirX * cosA - dirY * sinA;
+    const sDirY = dirX * sinA + dirY * cosA;
+    const sCamDx = dCamX * cosA - dCamY * sinA;
+    const sCamDy = dCamX * sinA + dCamY * cosA;
+    const perpX = -sDirY;
+    const perpY = sDirX;
+
+    const sxArr = glacialWind.snowX;
+    const syArr = glacialWind.snowY;
+    const sdArr = glacialWind.snowDepth;
+    const spArr = glacialWind.snowSpeed;
+    const sphArr = glacialWind.snowPhase;
+    const windSpeedScale = 0.55 + effectiveWind * 1.15;
+    const camNormX = (sCamDx * zoom) / viewW;
+    const camNormY = (sCamDy * zoom) / viewH;
+
+    for (let i = 0; i < GLACIAL_SNOW_COUNT; i++) {
+      const depth = sdArr[i];
+      const para = GLACIAL_PARALLAX[depth];
+      const spd = spArr[i] * windSpeedScale;
+      const flutter = Math.sin(t * 2.6 + sphArr[i]) * (0.018 + 0.025 * glacialWind.gustLevel);
+      let x = sxArr[i] + (sDirX * spd + perpX * flutter) * safeDt - camNormX * para;
+      let y = syArr[i] + (sDirY * spd + perpY * flutter) * safeDt - camNormY * para;
+      if (x < -0.06) x += 1.12;
+      else if (x > 1.06) x -= 1.12;
+      if (y < -0.06) y += 1.12;
+      else if (y > 1.06) y -= 1.12;
+      sxArr[i] = x;
+      syArr[i] = y;
+    }
+
+    const ribRate = 0.65 + 0.9 * effectiveWind;
+    const lifeMul = 1 + 0.35 * glacialWind.gustLevel;
+    for (let i = 0; i < GLACIAL_RIBBON_COUNT; i++) {
+      const r = glacialWind.ribbons[i];
+      r.life += safeDt * lifeMul;
+      r.x += sDirX * r.speed * ribRate * safeDt - camNormX * 0.68;
+      r.y += sDirY * r.speed * ribRate * safeDt - camNormY * 0.68;
+      if (r.life >= r.maxLife || r.x < -0.38 || r.x > 1.38 || r.y < -0.38 || r.y > 1.38) {
+        respawnGlacialRibbon(r, Math.random, false);
+      }
+    }
+
+    const mistRate = 0.5 + 0.85 * effectiveWind;
+    for (let i = 0; i < GLACIAL_MIST_COUNT; i++) {
+      const m = glacialWind.mistBands[i];
+      m.x += sDirX * m.spd * mistRate * safeDt - camNormX * 0.35;
+      m.y += sDirY * m.spd * mistRate * safeDt - camNormY * 0.35;
+      if (m.x < -0.35) m.x += 1.7;
+      else if (m.x > 1.35) m.x -= 1.7;
+      if (m.y < -0.35) m.y += 1.7;
+      else if (m.y > 1.35) m.y -= 1.7;
+    }
+  }
+
+  function drawGlacialWindGround(ctx, timeSec, env, intensityMul = 1) {
+    if (!ctx || !glacialWind.active || !glacialWind.initialized) return;
+    const mul = clamp(intensityMul ?? glacialWind.intensity, 0, 1);
+    const alphaMul = mul * clamp(glacialWind.effectiveWind / 1.1, 0.25, 1.4);
+    if (alphaMul <= 0.01) return;
+
+    const cam = env && env.cam;
+    const cx = cam && Number.isFinite(cam.x) ? cam.x : 0;
+    const cy = cam && Number.isFinite(cam.y) ? cam.y : 0;
+    const halfSpan = GLACIAL_GROUND_SPAN * 0.5;
+    const originX = cx - halfSpan;
+    const originY = cy - halfSpan;
+
+    const dirX = glacialWind.dirX;
+    const dirY = glacialWind.dirY;
+    const perpX = -dirY;
+    const perpY = dirX;
+    const t = Number.isFinite(timeSec) ? timeSec : 0;
+    const lenBoost = 1 + 0.55 * glacialWind.gustLevel;
+    const streaks = glacialWind.groundStreaks;
+
+    ctx.save();
+    ctx.lineCap = "round";
+
+    for (let bucket = 0; bucket < 2; bucket++) {
+      const a = clamp((bucket === 0 ? 0.16 : 0.11) * alphaMul, 0.02, 0.36);
+      ctx.strokeStyle = bucket === 0
+        ? `rgba(210, 242, 255, ${a.toFixed(3)})`
+        : `rgba(175, 228, 255, ${a.toFixed(3)})`;
+      ctx.lineWidth = bucket === 0 ? 2.2 : 1.7;
+      ctx.beginPath();
+      for (let i = 0; i < streaks.length; i++) {
+        const s = streaks[i];
+        if (s.bucket !== bucket) continue;
+        const rawX = s.ox + glacialWind.windAccX * s.speedMul - originX;
+        const rawY = s.oy + glacialWind.windAccY * s.speedMul - originY;
+        const wx = originX + (((rawX % GLACIAL_GROUND_SPAN) + GLACIAL_GROUND_SPAN) % GLACIAL_GROUND_SPAN);
+        const wy = originY + (((rawY % GLACIAL_GROUND_SPAN) + GLACIAL_GROUND_SPAN) % GLACIAL_GROUND_SPAN);
+        const edgeX = 1 - Math.abs((wx - cx) / halfSpan);
+        const edgeY = 1 - Math.abs((wy - cy) / halfSpan);
+        const edgeFade = smoothstep(0.0, 0.18, Math.min(edgeX, edgeY));
+        if (edgeFade <= 0.04) continue;
+
+        const len = s.len * lenBoost * edgeFade;
+        const wave = Math.sin(t * 2.4 + s.phase) * s.amp * edgeFade;
+        const ex = wx + dirX * len;
+        const ey = wy + dirY * len;
+        const c1x = wx + dirX * len * 0.33 + perpX * wave;
+        const c1y = wy + dirY * len * 0.33 + perpY * wave;
+        const c2x = wx + dirX * len * 0.68 - perpX * wave * 0.75;
+        const c2y = wy + dirY * len * 0.68 - perpY * wave * 0.75;
+
+        ctx.moveTo(wx, wy);
+        ctx.bezierCurveTo(c1x, c1y, c2x, c2y, ex, ey);
+      }
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawGlacialWindOverlay(ctx, viewW, viewH, timeSec, env, intensityMul = 1) {
+    if (!ctx || !glacialWind.active || !glacialWind.initialized || viewW <= 0 || viewH <= 0) return;
+    const mul = clamp(intensityMul ?? glacialWind.intensity, 0, 1);
+    if (mul <= 0.004) return;
+
+    const cam = env && env.cam;
+    const camAng = cam && Number.isFinite(cam.angle) ? cam.angle : 0;
+    const cosA = camAng ? Math.cos(camAng) : 1;
+    const sinA = camAng ? Math.sin(camAng) : 0;
+    const sDirX = glacialWind.dirX * cosA - glacialWind.dirY * sinA;
+    const sDirY = glacialWind.dirX * sinA + glacialWind.dirY * cosA;
+    const perpX = -sDirY;
+    const perpY = sDirX;
+    const sAngle = Math.atan2(sDirY, sDirX);
+    const gust = glacialWind.gustLevel;
+    const eff = glacialWind.effectiveWind;
+    const t = Number.isFinite(timeSec) ? timeSec : 0;
+
+    ctx.save();
+
+    // 1. Nappes de poudrerie / brume glaciale dérivantes
+    const mistAlpha = clamp((0.05 + 0.08 * gust) * mul, 0, 0.22);
+    if (mistAlpha > 0.005) {
+      const bands = glacialWind.mistBands;
+      const sprite = glacialWind.mistSprite;
+      for (let i = 0; i < bands.length; i++) {
+        const m = bands[i];
+        const cx = m.x * viewW;
+        const cy = m.y * viewH;
+        const rx = m.w * viewW * 0.5;
+        const ry = m.h * viewH * 0.5;
+        if (cx + rx < -40 || cx - rx > viewW + 40 || cy + ry < -40 || cy - ry > viewH + 40) continue;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(sAngle * 0.45);
+        if (sprite) {
+          ctx.globalAlpha = mistAlpha * (0.75 + 0.25 * Math.sin(t * 0.8 + m.phase));
+          ctx.drawImage(sprite, -rx, -ry, rx * 2, ry * 2);
+        } else {
+          ctx.fillStyle = `rgba(190, 232, 255, ${(mistAlpha * 0.4).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 2. Rubans & volutes de brise chanteuse
+    const activeRibbons = Math.min(GLACIAL_RIBBON_COUNT, Math.round(10 + 6 * clamp(gust + (eff - 0.6) * 0.4, 0, 1)));
+    const diag = Math.hypot(viewW, viewH);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    for (let i = 0; i < activeRibbons; i++) {
+      const r = glacialWind.ribbons[i];
+      const lifeNorm = clamp(r.life / (r.maxLife || 1), 0, 1);
+      const fade = Math.sin(Math.PI * lifeNorm);
+      const a = r.baseAlpha * fade * (0.45 + 0.75 * gust) * mul;
+      if (a <= 0.015) continue;
+
+      const x0 = r.x * viewW;
+      const y0 = r.y * viewH;
+      const pixLen = r.len * diag * (0.85 + 0.35 * gust);
+      const pixAmp = r.amp * Math.min(viewW, viewH);
+
+      ctx.beginPath();
+      const segs = 7;
+      let headX = x0;
+      let headY = y0;
+      for (let s = 0; s <= segs; s++) {
+        const u = s / segs;
+        const along = u * pixLen;
+        const wave = Math.sin(u * Math.PI * r.freq + r.phase + t * 2.2) * pixAmp * Math.sin(u * Math.PI);
+        const px = x0 + sDirX * along + perpX * wave;
+        const py = y0 + sDirY * along + perpY * wave;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+        if (s === segs) {
+          headX = px;
+          headY = py;
+        }
+      }
+      if (r.hasCurl) {
+        const curlR = 8 + 7 * gust;
+        const baseA = sAngle - Math.PI * 0.5 * r.curlDir;
+        for (let k = 1; k <= 6; k++) {
+          const ku = k / 6;
+          const ca = baseA + ku * Math.PI * 1.45 * r.curlDir;
+          const cr = curlR * (1 - ku * 0.65);
+          const cx = headX + Math.cos(ca) * cr - Math.cos(baseA) * curlR;
+          const cy = headY + Math.sin(ca) * cr - Math.sin(baseA) * curlR;
+          ctx.lineTo(cx, cy);
+        }
+      }
+
+      ctx.strokeStyle = `rgba(150, 226, 255, ${(a * 0.35).toFixed(3)})`;
+      ctx.lineWidth = r.width * 2.5;
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(232, 250, 255, ${clamp(a, 0, 0.65).toFixed(3)})`;
+      ctx.lineWidth = r.width;
+      ctx.stroke();
+    }
+
+    // 3. Flocons et éclats de glace sur 3 profondeurs
+    const sxArr = glacialWind.snowX;
+    const syArr = glacialWind.snowY;
+    const sdArr = glacialWind.snowDepth;
+    const szArr = glacialWind.snowSize;
+    const spArr = glacialWind.snowSpeed;
+    const sphArr = glacialWind.snowPhase;
+    const skArr = glacialWind.snowSparkle;
+
+    // Couche lointaine (points fins)
+    ctx.fillStyle = `rgba(205, 238, 255, ${(0.34 * mul).toFixed(3)})`;
+    ctx.beginPath();
+    for (let i = 0; i < GLACIAL_SNOW_COUNT; i++) {
+      if (sdArr[i] !== 0) continue;
+      const px = sxArr[i] * viewW;
+      const py = syArr[i] * viewH;
+      const sz = szArr[i];
+      ctx.moveTo(px + sz, py);
+      ctx.arc(px, py, sz, 0, Math.PI * 2);
+    }
+    ctx.fill();
+
+    // Couche intermédiaire
+    const midAlpha = (0.48 + 0.14 * gust) * mul;
+    ctx.fillStyle = `rgba(222, 246, 255, ${midAlpha.toFixed(3)})`;
+    ctx.beginPath();
+    for (let i = 0; i < GLACIAL_SNOW_COUNT; i++) {
+      if (sdArr[i] !== 1) continue;
+      const px = sxArr[i] * viewW;
+      const py = syArr[i] * viewH;
+      const sz = szArr[i];
+      ctx.moveTo(px + sz, py);
+      ctx.arc(px, py, sz, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    if (eff > 0.8) {
+      const tail = (3 + 7 * (eff - 0.8)) * clamp(mul, 0.3, 1);
+      ctx.strokeStyle = `rgba(218, 245, 255, ${(0.24 * mul).toFixed(3)})`;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (let i = 0; i < GLACIAL_SNOW_COUNT; i++) {
+        if (sdArr[i] !== 1) continue;
+        const px = sxArr[i] * viewW;
+        const py = syArr[i] * viewH;
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - sDirX * tail, py - sDirY * tail);
+      }
+      ctx.stroke();
+    }
+
+    // Couche proche (traînées glacées inclinées + éclats scintillants)
+    const nearAlpha = clamp((0.52 + 0.25 * gust) * mul, 0, 0.82);
+    ctx.strokeStyle = `rgba(236, 251, 255, ${nearAlpha.toFixed(3)})`;
+    ctx.lineWidth = 1.65;
+    ctx.beginPath();
+    for (let i = 0; i < GLACIAL_SNOW_COUNT; i++) {
+      if (sdArr[i] !== 2) continue;
+      const px = sxArr[i] * viewW;
+      const py = syArr[i] * viewH;
+      const streak = (3 + 12 * gust) * (spArr[i] * 2.2) + szArr[i];
+      ctx.moveTo(px, py);
+      ctx.lineTo(px - sDirX * streak, py - sDirY * streak);
+    }
+    ctx.stroke();
+
+    ctx.beginPath();
+    let hasSparkles = false;
+    for (let i = 0; i < GLACIAL_SNOW_COUNT; i++) {
+      if (sdArr[i] !== 2 || skArr[i] <= 0) continue;
+      const twinkle = 0.5 + 0.5 * Math.sin(t * 7.5 + sphArr[i]);
+      if (twinkle < 0.72) continue;
+      const px = sxArr[i] * viewW;
+      const py = syArr[i] * viewH;
+      const r = 1.6 + 1.4 * twinkle;
+      ctx.moveTo(px - r, py);
+      ctx.lineTo(px + r, py);
+      ctx.moveTo(px, py - r);
+      ctx.lineTo(px, py + r);
+      hasSparkles = true;
+    }
+    if (hasSparkles) {
+      ctx.strokeStyle = `rgba(255, 255, 255, ${clamp(0.68 * mul, 0, 0.85).toFixed(3)})`;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    }
+
+    // 4. Halo de givre subtil en bordure d'écran lors des rafales
+    if (glacialWind.vignetteCanvas) {
+      const vigAlpha = clamp((0.04 + 0.13 * gust) * mul, 0, 0.24);
+      if (vigAlpha > 0.005) {
+        ctx.globalAlpha = vigAlpha;
+        ctx.drawImage(glacialWind.vignetteCanvas, 0, 0, viewW, viewH);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function getGlacialWindState() {
+    return {
+      active: glacialWind.active,
+      dirX: glacialWind.dirX,
+      dirY: glacialWind.dirY,
+      gustLevel: glacialWind.gustLevel,
+      effectiveWind: glacialWind.effectiveWind,
+      intensity: glacialWind.intensity,
+    };
+  }
+
+  function update(dt, timeSec, env) {
     latestEnv = env;
     if (!env || !env.chunks) return;
     ensureBillboardSource();
     const safeDt = clamp(dt || 0.016, 0, 0.05);
+    if (isGlacialEnv(env)) {
+      updateGlacialWind(safeDt, timeSec, env, 1.0);
+    } else if (glacialWind.active) {
+      glacialWind.active = false;
+      glacialWind.effectiveWind = 0;
+      glacialWind.intensity = 0;
+    }
     const alien = env.alien;
 
     for (const ch of env.chunks.values()) {
-      if (!ch || !ch.rockPlants || !ch.rockPlants.length) continue;
-      for (const rp of ch.rockPlants) {
-        if (alien) {
-          const dist = Math.hypot(rp.x - alien.x, rp.y - alien.y);
-          if (dist <= rp.growRadiusPx) rp.targetGrowth = 1;
-          else if (dist >= rp.retractRadiusPx) rp.targetGrowth = 0;
-        }
-        if (rp.growth < rp.targetGrowth) {
-          rp.growth = Math.min(rp.targetGrowth, rp.growth + safeDt / (rp.growDurationSec || 0.65));
-        } else if (rp.growth > rp.targetGrowth) {
-          rp.growth = Math.max(rp.targetGrowth, rp.growth - safeDt / (rp.retractDurationSec || 0.60));
-        }
-        const curFrame = computeRockPlantFrame(rp.growth);
-        if (curFrame !== rp.lastFrameIdx) {
-          const rising = curFrame > rp.lastFrameIdx;
-          if (!alien || Math.hypot(rp.x - alien.x, rp.y - alien.y) < 900) {
-            spawnRockPlantDust(rp, rising);
+      if (!ch) continue;
+      if (ch.rockPlants && ch.rockPlants.length) {
+        for (const rp of ch.rockPlants) {
+          if (alien) {
+            const dist = Math.hypot(rp.x - alien.x, rp.y - alien.y);
+            if (dist <= rp.growRadiusPx) rp.targetGrowth = 1;
+            else if (dist >= rp.retractRadiusPx) rp.targetGrowth = 0;
           }
-          rp.lastFrameIdx = curFrame;
-        }
-        if (rp.pebbles && rp.pebbles.length) {
-          for (let i = rp.pebbles.length - 1; i >= 0; i--) {
-            const p = rp.pebbles[i];
-            p.life -= safeDt;
-            if (p.life <= 0) {
-              rp.pebbles.splice(i, 1);
-              continue;
+          if (rp.growth < rp.targetGrowth) {
+            rp.growth = Math.min(rp.targetGrowth, rp.growth + safeDt / (rp.growDurationSec || 0.65));
+          } else if (rp.growth > rp.targetGrowth) {
+            rp.growth = Math.max(rp.targetGrowth, rp.growth - safeDt / (rp.retractDurationSec || 0.60));
+          }
+          const curFrame = computeRockPlantFrame(rp.growth);
+          if (curFrame !== rp.lastFrameIdx) {
+            const rising = curFrame > rp.lastFrameIdx;
+            if (!alien || Math.hypot(rp.x - alien.x, rp.y - alien.y) < 900) {
+              spawnRockPlantDust(rp, rising);
             }
-            p.vy += 160 * safeDt;
-            p.dx += p.vx * safeDt;
-            p.dy += p.vy * safeDt;
+            rp.lastFrameIdx = curFrame;
+          }
+          if (rp.pebbles && rp.pebbles.length) {
+            for (let i = rp.pebbles.length - 1; i >= 0; i--) {
+              const p = rp.pebbles[i];
+              p.life -= safeDt;
+              if (p.life <= 0) {
+                rp.pebbles.splice(i, 1);
+                continue;
+              }
+              p.vy += 160 * safeDt;
+              p.dx += p.vx * safeDt;
+              p.dy += p.vy * safeDt;
+            }
           }
         }
       }
+      if (ch.jungleMushrooms && ch.jungleMushrooms.length) {
+        for (const jm of ch.jungleMushrooms) {
+          if (alien) {
+            const dx = jm.x - alien.x;
+            const dy = jm.y - alien.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 34) {
+              const pushDir = dx >= 0 ? 1 : -1;
+              const target = pushDir * (1 - dist / 34) * 0.9;
+              jm.wobbleV += (target - jm.wobble) * 55 * safeDt;
+            }
+          }
+          jm.wobbleV += (-75 * jm.wobble - 6.5 * jm.wobbleV) * safeDt;
+          jm.wobble = clamp(jm.wobble + jm.wobbleV * safeDt, -1.1, 1.1);
+        }
+      }
+    }
+  }
+
+  function drawWorldBefore(ctx, timeSec, env) {
+    latestEnv = env;
+    if (!ctx || !env) return;
+    if (isGlacialEnv(env)) {
+      drawGlacialWindGround(ctx, timeSec, env, 1.0);
     }
   }
 
@@ -933,22 +1702,51 @@
 
     const visible = [];
     for (const ch of env.chunks.values()) {
-      if (!ch || !ch.rockPlants || !ch.rockPlants.length) continue;
-      for (const rp of ch.rockPlants) {
-        if (rp.x < minX || rp.x > maxX || rp.y < minY || rp.y > maxY) continue;
-        visible.push(rp);
+      if (!ch) continue;
+      if (ch.rockPlants && ch.rockPlants.length) {
+        for (const rp of ch.rockPlants) {
+          if (rp.x < minX || rp.x > maxX || rp.y < minY || rp.y > maxY) continue;
+          visible.push({ kind: "rp", y: rp.y, item: rp });
+        }
+      }
+      if (ch.jungleMushrooms && ch.jungleMushrooms.length) {
+        for (const jm of ch.jungleMushrooms) {
+          if (jm.x < minX || jm.x > maxX || jm.y < minY || jm.y > maxY) continue;
+          visible.push({ kind: "jm", y: jm.y, item: jm });
+        }
       }
     }
     if (!visible.length) return;
     visible.sort((a, b) => a.y - b.y);
-    for (const rp of visible) {
-      drawRockPlant(ctx, rp, rp.x, rp.y, rp.scale, timeSec);
+    for (const v of visible) {
+      if (v.kind === "jm") {
+        drawJungleMushroom(ctx, v.item, v.item.x, v.item.y, v.item.scale, timeSec);
+      } else {
+        drawRockPlant(ctx, v.item, v.item.x, v.item.y, v.item.scale, timeSec);
+      }
     }
+  }
+
+  function drawOverlay(ctx, viewW, viewH, timeSec, env) {
+    latestEnv = env;
+    if (!ctx || !env) return;
+    if (isGlacialEnv(env)) {
+      drawGlacialWindOverlay(ctx, viewW, viewH, timeSec, env, 1.0);
+    }
+  }
+
+  function reset() {
+    resetGlacialWind();
   }
 
   function onLeave() {
     latestEnv = null;
     detachBillboardSource();
+    resetGlacialWind();
+  }
+
+  function onUnload() {
+    onLeave();
   }
 
   window.AssemblageBiomeGenerators = window.AssemblageBiomeGenerators || {};
@@ -963,8 +1761,17 @@
     generateChunk,
     drawChunk,
     update,
+    drawWorldBefore,
     drawWorldAfter,
+    drawOverlay,
+    reset,
     onLeave,
+    onUnload,
+    updateGlacialWind,
+    drawGlacialWindGround,
+    drawGlacialWindOverlay,
+    getGlacialWindState,
+    resetGlacialWind,
   };
 })();
 </script>

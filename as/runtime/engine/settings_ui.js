@@ -20,6 +20,9 @@
       settingsOverlayEl,
       settingsCloseBtnEl,
       joystickToggleEl,
+      settingsAudioRowEl,
+      settingsMusicMuteBtnEl,
+      settingsSfxMuteBtnEl,
       settingsReturnShipBtnEl,
       settingsScenarioRowEl,
       settingsScenarioSelectEl,
@@ -276,6 +279,7 @@
         renderSettingsScenarioSelector();
       }
       refreshSettingsCinematics();
+      syncAudioMuteButtons();
     }
 
     function filterScenarioCinematics(list) {
@@ -800,6 +804,118 @@
     });
     document.querySelectorAll("#settings-card .switch").forEach(enableSwipeSwitch);
 
+    function getHostAudio() {
+      return (world && world.hostAudio) || (window.AssemblageRuntime && window.AssemblageRuntime.hostAudio) || null;
+    }
+
+    function ensureAudioMuteRowDom() {
+      let row = settingsAudioRowEl || document.getElementById("settings-audio-row");
+      let musicBtn = settingsMusicMuteBtnEl || document.getElementById("settings-music-mute-btn");
+      let sfxBtn = settingsSfxMuteBtnEl || document.getElementById("settings-sfx-mute-btn");
+      if (!row && joystickToggleEl) {
+        const joyRow = joystickToggleEl.closest("label.setting-row");
+        if (joyRow && joyRow.parentNode) {
+          row = document.createElement("div");
+          row.id = "settings-audio-row";
+          row.className = "setting-row action-row audio-mute-row";
+          row.setAttribute("role", "group");
+          row.setAttribute("aria-label", "Contrôles audio");
+          row.innerHTML =
+            '<button id="settings-music-mute-btn" class="settings-audio-btn" type="button" aria-pressed="false">' +
+              '<span class="audio-btn-icon" aria-hidden="true">🎵</span>' +
+              '<span class="audio-btn-label">Musique</span>' +
+              '<span class="audio-btn-state">ON</span>' +
+            '</button>' +
+            '<button id="settings-sfx-mute-btn" class="settings-audio-btn" type="button" aria-pressed="false">' +
+              '<span class="audio-btn-icon" aria-hidden="true">🔊</span>' +
+              '<span class="audio-btn-label">Bruitages</span>' +
+              '<span class="audio-btn-state">ON</span>' +
+            '</button>';
+          joyRow.insertAdjacentElement("afterend", row);
+          musicBtn = row.querySelector("#settings-music-mute-btn");
+          sfxBtn = row.querySelector("#settings-sfx-mute-btn");
+        }
+      }
+      return { row, musicBtn, sfxBtn };
+    }
+
+    function applyAudioBtnVisual(btn, muted, activeIcon, label) {
+      if (!btn) return;
+      btn.classList.toggle("is-muted", Boolean(muted));
+      btn.setAttribute("aria-pressed", muted ? "true" : "false");
+      btn.title = muted ? `${label} coupée (cliquer pour réactiver)` : `${label} active (cliquer pour couper)`;
+      const iconEl = btn.querySelector(".audio-btn-icon");
+      const stateEl = btn.querySelector(".audio-btn-state");
+      if (iconEl) iconEl.textContent = muted ? "🔇" : activeIcon;
+      if (stateEl) stateEl.textContent = muted ? "MUET" : "ON";
+    }
+
+    function syncAudioMuteButtons() {
+      const { musicBtn, sfxBtn } = ensureAudioMuteRowDom();
+      const ha = getHostAudio();
+      let musicMuted = false;
+      let sfxMuted = false;
+      if (ha && typeof ha.isMusicMuted === "function") {
+        musicMuted = Boolean(ha.isMusicMuted());
+      } else {
+        try {
+          const rm = localStorage.getItem("assemblage_music_muted");
+          musicMuted = rm !== null ? rm === "1" : localStorage.getItem("assemblage_audio_muted") === "1";
+        } catch (_e) {}
+      }
+      if (ha && typeof ha.isSfxMuted === "function") {
+        sfxMuted = Boolean(ha.isSfxMuted());
+      } else {
+        try {
+          const rs = localStorage.getItem("assemblage_sfx_muted");
+          sfxMuted = rs !== null ? rs === "1" : localStorage.getItem("assemblage_audio_muted") === "1";
+        } catch (_e) {}
+      }
+      applyAudioBtnVisual(musicBtn, musicMuted, "🎵", "Musique");
+      applyAudioBtnVisual(sfxBtn, sfxMuted, "🔊", "Bruitages");
+    }
+
+    const audioMuteDom = ensureAudioMuteRowDom();
+    if (audioMuteDom.musicBtn) {
+      audioMuteDom.musicBtn.addEventListener("click", () => {
+        const ha = getHostAudio();
+        let nextMuted = false;
+        if (ha && typeof ha.setMusicMuted === "function") {
+          nextMuted = !Boolean(ha.isMusicMuted());
+          ha.setMusicMuted(nextMuted);
+        } else {
+          try {
+            nextMuted = localStorage.getItem("assemblage_music_muted") !== "1";
+            localStorage.setItem("assemblage_music_muted", nextMuted ? "1" : "0");
+          } catch (_e) {}
+        }
+        syncAudioMuteButtons();
+        if (!nextMuted && world && world.biomeAudio && typeof world.biomeAudio.unlockAndResume === "function") {
+          world.biomeAudio.unlockAndResume();
+        }
+      });
+    }
+    if (audioMuteDom.sfxBtn) {
+      audioMuteDom.sfxBtn.addEventListener("click", () => {
+        const ha = getHostAudio();
+        let nextMuted = false;
+        if (ha && typeof ha.setSfxMuted === "function") {
+          nextMuted = !Boolean(ha.isSfxMuted());
+          ha.setSfxMuted(nextMuted);
+        } else {
+          try {
+            nextMuted = localStorage.getItem("assemblage_sfx_muted") !== "1";
+            localStorage.setItem("assemblage_sfx_muted", nextMuted ? "1" : "0");
+          } catch (_e) {}
+        }
+        syncAudioMuteButtons();
+        if (!nextMuted && ha && typeof ha.playTone === "function") {
+          try { ha.playTone({ freq: 587.33, duration: 0.08, type: "sine", gain: 0.06 }); } catch (_e) {}
+        }
+      });
+    }
+    syncAudioMuteButtons();
+
     return {
       resetSettingsRestartConfirm,
       urlExistsHead,
@@ -820,6 +936,7 @@
       isSettingsConfirmBubbleOpen: () => settingsBubbleOpen,
       resetSettingsBtnPosition,
       enableSwipeSwitch,
+      syncAudioMuteButtons,
     };
   };
 })();

@@ -393,6 +393,21 @@
       }
     }
 
+    function syncIntegratorSeedFromBiomes() {
+      const targetId = String(data.gameConfig?.biomeIntegrator?.biomeId || "monde_integre");
+      const intBiome = (Array.isArray(state.biomes) ? state.biomes : []).find(
+        (b) => b && (b.isIntegrator === true || b.id === targetId || String(b.generator || "").toLowerCase().includes("biome_integrator"))
+      );
+      if (intBiome && Number.isFinite(Number(intBiome.worldSeed)) && Number(intBiome.worldSeed) > 0) {
+        if (data.gameConfig && typeof data.gameConfig.biomeIntegrator === "object" && data.gameConfig.biomeIntegrator !== null) {
+          data.gameConfig.biomeIntegrator.seed = Math.floor(Number(intBiome.worldSeed));
+        }
+      }
+      if (window.AssemblageBiomeIntegrator && typeof window.AssemblageBiomeIntegrator.invalidateCache === "function") {
+        window.AssemblageBiomeIntegrator.invalidateCache();
+      }
+    }
+
     function applySlotBiomeSeeds(seedsObj) {
       if (!seedsObj || typeof seedsObj !== "object") return;
       const nextSeeds = {};
@@ -404,6 +419,7 @@
         }
       }
       state.slotBiomeSeeds = nextSeeds;
+      syncIntegratorSeedFromBiomes();
     }
 
     function randomizeBiomeSeeds() {
@@ -414,6 +430,7 @@
         nextSeeds[b.id] = s;
       }
       state.slotBiomeSeeds = nextSeeds;
+      syncIntegratorSeedFromBiomes();
     }
 
     function applySaveObject(parsed, slotId, silentIfValid = false, rawStr = "") {
@@ -851,6 +868,7 @@
       validateAndPrepareSave,
       showSaveFeedback,
       saveCurrentSlot,
+      syncIntegratorSeedFromBiomes,
       applySlotBiomeSeeds,
       randomizeBiomeSeeds,
       applySaveObject,

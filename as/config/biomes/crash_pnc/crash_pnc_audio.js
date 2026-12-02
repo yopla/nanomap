@@ -4,8 +4,21 @@
 
   let ctx = null;
 
+  function isSfxMuted() {
+    try {
+      const ha = window.AssemblageRuntime && window.AssemblageRuntime.hostAudio;
+      if (ha && typeof ha.isSfxMuted === "function") return Boolean(ha.isSfxMuted());
+      const rs = localStorage.getItem("assemblage_sfx_muted");
+      if (rs !== null) return rs === "1";
+      return localStorage.getItem("assemblage_audio_muted") === "1";
+    } catch (_e) {
+      return false;
+    }
+  }
+
   function ensureCtx() {
     if (typeof window === "undefined") return null;
+    if (isSfxMuted()) return null;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
     if (!ctx) {

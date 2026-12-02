@@ -2258,6 +2258,87 @@
   .setting-row.action-row {
     cursor: default;
   }
+  .setting-row.audio-mute-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .settings-audio-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: rgba(24, 72, 96, 0.94);
+    border: 1px solid rgba(102, 224, 248, 0.76);
+    color: #e8fbff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease, opacity 0.14s ease;
+  }
+  .settings-audio-btn:hover {
+    background: rgba(34, 96, 126, 0.98);
+    border-color: rgba(138, 242, 255, 0.96);
+  }
+  .settings-audio-btn:active {
+    transform: scale(0.97);
+  }
+  .settings-audio-btn .audio-btn-icon {
+    font-size: 16px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .settings-audio-btn .audio-btn-label {
+    flex: 1 1 auto;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .settings-audio-btn .audio-btn-state {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    background: rgba(56, 229, 157, 0.22);
+    border: 1px solid rgba(90, 240, 180, 0.72);
+    color: #9effda;
+  }
+  .settings-audio-btn.is-muted {
+    background: rgba(38, 44, 64, 0.86);
+    border-color: rgba(154, 170, 200, 0.42);
+    color: rgba(210, 224, 242, 0.78);
+  }
+  .settings-audio-btn.is-muted:hover {
+    background: rgba(50, 58, 82, 0.94);
+    border-color: rgba(180, 196, 224, 0.68);
+  }
+  .settings-audio-btn.is-muted .audio-btn-state {
+    background: rgba(255, 118, 126, 0.18);
+    border-color: rgba(255, 130, 138, 0.56);
+    color: #ffb8bd;
+  }
+  @media (max-width: 380px) {
+    .setting-row.audio-mute-row {
+      gap: 8px;
+      padding: 9px 10px;
+    }
+    .settings-audio-btn {
+      padding: 9px 9px;
+      font-size: 13px;
+      gap: 6px;
+    }
+  }
   .settings-action-btn {
     background: rgba(26, 74, 98, 0.94);
     color: #e8fbff;

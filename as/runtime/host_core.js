@@ -853,15 +853,38 @@
       }
     });
 
-    // --- Bus Audio central (WebAudio léger + mute/ducking) ---
+    // --- Bus Audio central (WebAudio léger + mute Musique/Bruitages + ducking) ---
     const hostAudio = (() => {
       let audioCtx = null;
-      let muted = false;
+      let musicMuted = false;
+      let sfxMuted = false;
       let masterVolume = 0.8;
       let ducked = false;
-      try { muted = localStorage.getItem("assemblage_audio_muted") === "1"; } catch (_e) {}
-      function ensureCtx() {
-        if (muted) return null;
+      try {
+        const rawMusic = localStorage.getItem("assemblage_music_muted");
+        const rawSfx = localStorage.getItem("assemblage_sfx_muted");
+        if (rawMusic === null && rawSfx === null) {
+          const legacyMuted = localStorage.getItem("assemblage_audio_muted") === "1";
+          musicMuted = legacyMuted;
+          sfxMuted = legacyMuted;
+        } else {
+          musicMuted = rawMusic === "1";
+          sfxMuted = rawSfx === "1";
+        }
+      } catch (_e) {}
+
+      function persistMuteFlags() {
+        try {
+          localStorage.setItem("assemblage_music_muted", musicMuted ? "1" : "0");
+          localStorage.setItem("assemblage_sfx_muted", sfxMuted ? "1" : "0");
+          localStorage.setItem("assemblage_audio_muted", (musicMuted && sfxMuted) ? "1" : "0");
+        } catch (_e) {}
+      }
+
+      function ensureCtx(channel) {
+        if (channel === "music" && musicMuted) return null;
+        if (channel === "sfx" && sfxMuted) return null;
+        if (!channel && musicMuted && sfxMuted) return null;
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
@@ -872,19 +895,69 @@
         }
         return audioCtx;
       }
-      return {
-        isMuted: () => muted,
+
+      function emitMuteSnapshot() {
+        const muted = musicMuted && sfxMuted;
+        emitHostEvent("audio:mute_changed", { muted, musicMuted, sfxMuted });
+      }
+
+      const apiObj = {
+        isMuted: () => musicMuted && sfxMuted,
+        isMusicMuted: () => musicMuted,
+        isSfxMuted: () => sfxMuted,
         setMuted(v) {
-          muted = Boolean(v);
-          try { localStorage.setItem("assemblage_audio_muted", muted ? "1" : "0"); } catch (_e) {}
-          emitHostEvent("audio:mute_changed", { muted });
+          const flag = Boolean(v);
+          musicMuted = flag;
+          sfxMuted = flag;
+          persistMuteFlags();
+          emitHostEvent("audio:music_mute_changed", { muted: musicMuted });
+          emitHostEvent("audio:sfx_mute_changed", { muted: sfxMuted });
+          emitMuteSnapshot();
         },
+        setMusicMuted(v) {
+          musicMuted = Boolean(v);
+          persistMuteFlags();
+          emitHostEvent("audio:music_mute_changed", { muted: musicMuted });
+          emitMuteSnapshot();
+        },
+        setSfxMuted(v) {
+          sfxMuted = Boolean(v);
+          persistMuteFlags();
+          emitHostEvent("audio:sfx_mute_changed", { muted: sfxMuted });
+          emitMuteSnapshot();
+        },
+        getContext: (opts) => ensureCtx(opts && opts.channel ? opts.channel : ""),
         setMasterVolume(v) { masterVolume = Math.max(0, Math.min(1, Number(v) || 0)); },
         getMasterVolume: () => masterVolume,
-        setDucked(v) { ducked = Boolean(v); },
-        playTone({ freq = 440, duration = 0.12, type = "sine", gain = 0.18 } = {}) {
-          const ac = ensureCtx();
+        setDucked(v) {
+          const next = Boolean(v);
+          if (ducked !== next) {
+            ducked = next;
+            emitHostEvent("audio:duck_changed", { ducked });
+          }
+        },
+        isDucked: () => ducked,
+        playTone(arg1, durationArg, typeArg, gainArg) {
+          const ac = ensureCtx("sfx");
           if (!ac) return;
+          let freq = 440;
+          let duration = 0.12;
+          let type = "sine";
+          let gain = 0.18;
+          if (arg1 && typeof arg1 === "object") {
+            freq = Number(arg1.freq ?? 440);
+            duration = Number(arg1.duration ?? 0.12);
+            type = String(arg1.type || "sine");
+            gain = Number(arg1.gain ?? 0.18);
+          } else {
+            if (arg1 !== undefined) freq = Number(arg1);
+            if (durationArg !== undefined) duration = Number(durationArg);
+            if (typeArg !== undefined) type = String(typeArg || "sine");
+            if (gainArg !== undefined) gain = Number(gainArg);
+          }
+          if (!Number.isFinite(freq) || freq <= 0) freq = 440;
+          if (!Number.isFinite(duration) || duration <= 0) duration = 0.12;
+          if (!Number.isFinite(gain)) gain = 0.18;
           const vol = masterVolume * (ducked ? 0.25 : 1) * gain;
           if (vol <= 0.001) return;
           const now = ac.currentTime;
@@ -900,7 +973,7 @@
           osc.stop(now + Math.max(0.02, duration) + 0.01);
         },
         playUrl(url, volume = 1.0) {
-          if (muted || !url) return null;
+          if (sfxMuted || !url) return null;
           try {
             const a = new Audio(url);
             a.volume = Math.max(0, Math.min(1, masterVolume * (ducked ? 0.25 : 1) * volume));
@@ -914,11 +987,13 @@
           }
         },
         resume() {
-          if (!muted && audioCtx && audioCtx.state === "suspended") {
+          if (!(musicMuted && sfxMuted) && audioCtx && audioCtx.state === "suspended") {
             try { audioCtx.resume().catch(() => {}); } catch (_e) {}
           }
         },
       };
+      window.AssemblageRuntime.hostAudio = apiObj;
+      return apiObj;
     })();
 
     // --- Slots HUD centralisés ---

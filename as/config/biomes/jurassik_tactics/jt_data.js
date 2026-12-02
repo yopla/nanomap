@@ -401,7 +401,20 @@
 
   // Synthétiseur WebAudio léger (muet si AudioContext absent/bloqué)
   let audioCtx = null;
+  function isSfxMuted() {
+    try {
+      const ha = window.AssemblageRuntime && window.AssemblageRuntime.hostAudio;
+      if (ha && typeof ha.isSfxMuted === "function") return Boolean(ha.isSfxMuted());
+      const rs = localStorage.getItem("assemblage_sfx_muted");
+      if (rs !== null) return rs === "1";
+      return localStorage.getItem("assemblage_audio_muted") === "1";
+    } catch (_e) {
+      return false;
+    }
+  }
+
   function getAudioCtx() {
+    if (isSfxMuted()) return null;
     if (audioCtx) return audioCtx;
     if (typeof window === "undefined") return null;
     const AC = window.AudioContext || window.webkitAudioContext;

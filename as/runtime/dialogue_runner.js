@@ -888,12 +888,42 @@
       emitHostEvent("dialogue:ended", { dialogueId: closedId });
     }
 
+    function refreshActive() {
+      if (!activeState || !activeState.dialogue || !activeState.dialogue.id) return false;
+      const updated = getDialogue(activeState.dialogue.id);
+      if (!updated) return false;
+      const nodesById = new Map();
+      for (const n of (Array.isArray(updated.nodes) ? updated.nodes : [])) {
+        if (n && n.id) nodesById.set(n.id, n);
+      }
+      activeState.dialogue = updated;
+      activeState.nodesById = nodesById;
+      const targetId = nodesById.has(activeState.currentNodeId)
+        ? activeState.currentNodeId
+        : (updated.startNodeId || (updated.nodes && updated.nodes[0]?.id) || "");
+      if (!targetId || !nodesById.has(targetId)) return false;
+      const node = nodesById.get(targetId);
+      activeState.currentNodeId = node.id;
+      activeState.currentNode = node;
+      activeState.pages = paginateDialogueText(node.text || "", 210);
+      activeState.pageIdx = Math.min(activeState.pageIdx || 0, Math.max(0, activeState.pages.length - 1));
+      if (overlayEl) {
+        const speakerInfo = resolveSpeakerInfo(updated, node, activeState.opts);
+        if (speakerEl) speakerEl.textContent = speakerInfo.label;
+        updateBackButton();
+        renderPortrait(speakerInfo);
+        renderNodePage();
+      }
+      return true;
+    }
+
     return {
       all: () => getList().slice(),
       get: (id) => getDialogue(id),
       getForActor: (actorId) => getForActor(actorId),
       start,
       close,
+      refreshActive,
       isOpen: () => Boolean(activeState),
     };
   };

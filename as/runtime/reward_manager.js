@@ -70,6 +70,15 @@
     const dropIconCanvasCache = new Map();
     let cachedRecipeBadgeCanvas = null;
 
+    if (typeof window !== "undefined" && window.AssemblageVisuals) {
+      if (typeof window.AssemblageVisuals.onSpriteSheetLoaded === "function") {
+        window.AssemblageVisuals.onSpriteSheetLoaded(() => dropIconCanvasCache.clear());
+      }
+      if (typeof window.AssemblageVisuals.onPackLoaded === "function") {
+        window.AssemblageVisuals.onPackLoaded(() => dropIconCanvasCache.clear());
+      }
+    }
+
     function getCachedRecipeBadgeCanvas() {
       if (cachedRecipeBadgeCanvas) return cachedRecipeBadgeCanvas;
       if (typeof document === "undefined") return null;
@@ -1346,6 +1355,7 @@
       createActivityLootTracker,
       spawnRewardDrop,
       onElementCrafted,
+      clearVisualCaches: () => { dropIconCanvasCache.clear(); },
     };
   };
 })();

@@ -563,6 +563,31 @@
     if (window.AssemblageVisuals && typeof window.AssemblageVisuals.onPackLoaded === "function") {
       window.AssemblageVisuals.onPackLoaded(() => {
         hydratePendingSpriteIcons();
+        if (state.uiOpen && typeof api.renderShipUI === "function") {
+          api.renderShipUI();
+        }
+        if (typeof api.requestPausedRedraw === "function") {
+          api.requestPausedRedraw();
+        }
+      });
+    }
+    if (window.AssemblageVisuals && typeof window.AssemblageVisuals.onSpriteSheetLoaded === "function") {
+      window.AssemblageVisuals.onSpriteSheetLoaded((sheetId) => {
+        if (sheetId) {
+          const prefix = `${sheetId}|`;
+          for (const k of Array.from(spriteFrameDataUrlCache.keys())) {
+            if (k.startsWith(prefix)) spriteFrameDataUrlCache.delete(k);
+          }
+        } else {
+          spriteFrameDataUrlCache.clear();
+        }
+        hydratePendingSpriteIcons();
+        if (state.uiOpen && typeof api.renderShipUI === "function") {
+          api.renderShipUI();
+        }
+        if (typeof api.requestPausedRedraw === "function") {
+          api.requestPausedRedraw();
+        }
       });
     }
     hydratePendingSpriteIcons();
@@ -1234,6 +1259,8 @@
       getShipMenuSpriteInfo,
       renderShipMenuIconHtml,
       renderVisualIconHtml,
+      hydratePendingSpriteIcons,
+      clearSpriteFrameDataUrlCache: () => spriteFrameDataUrlCache.clear(),
       formatBiomeInlineHtml,
       formatElementInlineHtml,
       formatRichElementTextHtml,
