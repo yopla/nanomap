@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Guide de Scénario (Étapes, Modales &amp; Toasts)</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "hudEnabled",
+      "label": "Afficher le bandeau d'objectif",
+      "type": "bool",
+      "default": true,
+      "hint": "Affiche en haut à gauche l'objectif en cours du scénario (cliquable pour ouvrir le journal)."
+    },
+    {
+      "key": "hudTitle",
+      "label": "Libellé du bandeau HUD",
+      "type": "text",
+      "default": "Objectif",
+      "placeholder": "Objectif"
+    },
+    {
+      "key": "journalTitle",
+      "label": "Titre du journal",
+      "type": "text",
+      "default": "Journal de mission",
+      "placeholder": "Journal de mission"
+    },
+    {
+      "key": "showStepCounter",
+      "label": "Afficher le compteur d'étapes",
+      "type": "bool",
+      "default": true,
+      "hint": "Affiche l'avancement (ex: 2/6) sur le bandeau HUD."
+    },
+    {
+      "key": "completionToast",
+      "label": "Toast de fin de scénario",
+      "type": "text",
+      "default": "🏆 Toutes les étapes du scénario sont terminées !",
+      "placeholder": "Laisser vide pour ne pas afficher de toast final"
+    },
+    {
+      "key": "allowRestart",
+      "label": "Bouton « Recommencer » dans le menu",
+      "type": "bool",
+      "default": true,
+      "hint": "Ajoute un bouton dans le journal de découverte pour recommencer le scénario depuis l'étape 1."
+    },
+    {
+      "key": "allowSkip",
+      "label": "Bouton « Passer » dans le menu",
+      "type": "bool",
+      "default": true,
+      "hint": "Ajoute un bouton dans le journal pour passer la découverte."
+    },
+    {
+      "key": "skipUnlocksAll",
+      "label": "Tout débloquer au Skip",
+      "type": "bool",
+      "default": true,
+      "hint": "Débloque immédiatement tous les biomes et extensions du scénario lorsque le joueur passe la découverte."
+    },
+    {
+      "key": "allowJumpMode",
+      "label": "Autoriser le Jump Mode dans Paramètres",
+      "type": "bool",
+      "default": true,
+      "hint": "Ajoute un interrupteur Jump Mode dans 👽 Paramètres pour afficher des boutons permettant de sauter à une étape précédente ou suivante du scénario."
+    },
+    {
+      "key": "jumpModeDefault",
+      "label": "Jump Mode activé par défaut",
+      "type": "bool",
+      "default": false,
+      "hint": "Active automatiquement le Jump Mode dès le début d'une nouvelle partie."
+    },
+    {
+      "key": "stepsJson",
+      "label": "Étapes du scénario",
+      "type": "scenario_steps",
+      "default": "[\n  {\n    \"id\": \"etape_1_deplacement\",\n    \"title\": \"Premiers pas\",\n    \"icon\": \"🚀\",\n    \"objective\": \"Explorez les environs sur 20 mètres.\",\n    \"hint\": \"Maintenez le clic ou utilisez le joystick pour déplacer votre alien.\",\n    \"startCondition\": { \"type\": \"always\" },\n    \"completeCondition\": { \"type\": \"distance_traveled\", \"count\": 20 },\n    \"onStart\": {\n      \"modal\": {\n        \"icon\": \"🌌\",\n        \"title\": \"Bienvenue\",\n        \"body\": \"Votre vaisseau vient d'atterrir. Suivez les objectifs en haut à gauche pour découvrir les fonctionnalités étape par étape.\",\n        \"subtext\": \"Cliquez sur le bandeau Objectif à tout moment pour consulter le journal.\"\n      }\n    },\n    \"onComplete\": {\n      \"toast\": \"✅ Bien joué ! Vous maîtrisez le déplacement.\"\n    }\n  },\n  {\n    \"id\": \"etape_2_recolte\",\n    \"title\": \"Première récolte\",\n    \"icon\": \"🪨\",\n    \"objective\": \"Récoltez 2 ressources différentes autour du vaisseau.\",\n    \"hint\": \"Approchez-vous des éléments au sol pour les collecter automatiquement.\",\n    \"completeCondition\": { \"type\": \"discovered_count\", \"count\": 2 },\n    \"onComplete\": {\n      \"toast\": \"🎉 Ressources collectées ! Retournez au vaisseau pour assembler.\"\n    }\n  }\n]",
+      "hint": "Éditez visuellement les étapes (activer/désactiver, réordonner, conditions, guidage Boussole, modales & toasts) ou basculez en vue JSON."
+    }
+  ]
+}
+</script>
+<script>
+// Extension générique Assemblage : guide_scenario.html
+// Orchestre un scénario progressif (modales, toasts, cartons titres, objectifs HUD, journal de mission)
+// à partir d'une liste déclarative d'étapes dans ui.custom.stepsJson (ou ui.custom.steps).
+(() => {
+  const FILENAME = "guide_scenario.html";
+  const STYLE_ID = "assemblage-scenario-guide-style";
+  const HUD_ID = "assemblage-scenario-guide-hud";
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function richHtml(text, sz = 16, opts = null) {
+    if (window.AssemblageElements && typeof window.AssemblageElements.formatRichTextHtml === "function") {
+      return window.AssemblageElements.formatRichTextHtml(text, sz, opts);
+    }
+    return escapeHtml(text);
+  }
+
+  function toHtmlParagraphs(text, sz = 16, opts = null) {
+    return richHtml(text, sz, opts).replaceAll("\n", "<br>");
+  }
+
+  function parseSteps(rawVal) {
+    if (Array.isArray(rawVal)) return rawVal;
+    if (rawVal && typeof rawVal === "object" && Array.isArray(rawVal.steps)) {
+      return rawVal.steps;
+    }
+    const txt = String(rawVal ?? "").trim();
+    if (!txt) return [];
+    try {
+      const parsed = JSON.parse(txt);
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && typeof parsed === "object" && Array.isArray(parsed.steps)) {
+        return parsed.steps;
+      }
+    } catch (err) {
+      console.warn("[guide_scenario] JSON d'étapes invalide :", err);
+    }
+    return [];
+  }
+
+  function normalizeStep(raw, idx) {
+    if (!raw || typeof raw !== "object") return null;
+    const id = String(raw.id || `step_${idx + 1}`).trim();
+    if (!id) return null;
+    return {
+      id,
+      enabled: raw.enabled !== false,
+      title: String(raw.title || `Étape ${idx + 1}`).trim(),
+      icon: String(raw.icon || "🧭").trim() || "🧭",
+      objective: String(raw.objective || "").trim(),
+      hint: String(raw.hint || "").trim(),
+      sequential: raw.sequential !== false,
+      autoComplete: Boolean(raw.autoComplete),
+      startCondition: (raw.startCondition && typeof raw.startCondition === "object")
+        ? raw.startCondition
+        : { type: "always" },
+      completeCondition: (raw.completeCondition && typeof raw.completeCondition === "object")
+        ? raw.completeCondition
+        : null,
+      compassGuidance: (raw.compassGuidance && typeof raw.compassGuidance === "object")
+        ? raw.compassGuidance
+        : null,
+      subObjectives: Array.isArray(raw.subObjectives)
+        ? raw.subObjectives
+            .filter((so) => so && typeof so === "object" && (so.label || so.flagKey || so.condition))
+            .map((so, sIdx) => ({
+              id: String(so.id || `sub_${sIdx + 1}`).trim(),
+              icon: String(so.icon || "").trim(),
+              label: String(so.label || so.flagKey || `Sous-objectif ${sIdx + 1}`).trim(),
+              flagKey: String(so.flagKey || "").trim(),
+              statKey: String(so.statKey || "").trim(),
+              target: Math.max(0, Math.floor(Number(so.target || 0))),
+              showIfFlag: String(so.showIfFlag || "").trim(),
+              hideIfFlag: String(so.hideIfFlag || "").trim(),
+              condition: (so.condition && typeof so.condition === "object") ? so.condition : null,
+            }))
+        : [],
+      onStart: (raw.onStart && typeof raw.onStart === "object") ? raw.onStart : null,
+      onComplete: (raw.onComplete && typeof raw.onComplete === "object") ? raw.onComplete : null,
+    };
+  }
+
+  function isSubObjectiveVisible(host, sub, stepDone) {
+    if (!sub) return false;
+    const getF = (k) => Boolean(host && host.progress && typeof host.progress.getFlag === "function" && host.progress.getFlag(k, false));
+    if (sub.hideIfFlag && (stepDone || getF(sub.hideIfFlag))) return false;
+    if (sub.showIfFlag && !stepDone && !getF(sub.showIfFlag)) return false;
+    return true;
+  }
+
+  // Fallback local si un export plus ancien n'expose pas encore host.game.evaluateCondition
+  function fallbackEvaluateCondition(host, cond, defaultType = "always") {
+    const c = (cond && typeof cond === "object") ? cond : {};
+    const ctype = String(c.type || defaultType);
+    const cnt = Math.max(0, Number(c.count || 0));
+    const g = host.game;
+    let primary = false;
+
+    if (ctype === "none") primary = false;
+    else if (ctype === "always") primary = true;
+    else if (ctype === "crafted_element") primary = Boolean(c.elementId) && Boolean(g.discovered && g.discovered.has(String(c.elementId)));
+    else if (ctype === "element_count") primary = Boolean(c.elementId) && Number(g.getQty(String(c.elementId)) || 0) >= Math.max(1, cnt);
+    else if (ctype === "element_count_below") primary = Boolean(c.elementId) && Number(g.getQty(String(c.elementId)) || 0) < Math.max(1, cnt);
+    else if (ctype === "discovered_count") primary = Number(g.discovered ? g.discovered.size : 0) >= Math.max(1, cnt);
+    else if (ctype === "distance_traveled") primary = Math.floor(Number(g.alien?.distance || 0) / 18) >= Math.max(1, cnt);
+    else if (ctype === "anchor_near") {
+      const d = g.getAnchorDistance(String(c.anchorId || ""));
+      primary = d !== null && d <= Math.max(1, cnt);
+    } else if (ctype === "anchor_far") {
+      const d = g.getAnchorDistance(String(c.anchorId || ""));
+      primary = d !== null && d >= Math.max(1, cnt);
+    } else if (ctype === "biome_visited") {
+      primary = Boolean(c.biomeId) && String(g.activeBiomeId || "") === String(c.biomeId);
+    } else if (ctype === "play_time") {
+      primary = Number(g.playTimeSec || 0) >= Math.max(1, cnt);
+    } else if (ctype === "extension_unlocked") {
+      primary = typeof g.isExtensionUnlocked === "function" ? g.isExtensionUnlocked(String(c.requiredExtension || "")) : false;
+    } else if (ctype === "joystick_enabled") {
+      primary = Boolean(g.useJoystick);
+    }
+
+    const extras = Array.isArray(c.extra) ? c.extra.filter((e) => e && typeof e === "object") : [];
+    if (!extras.length) return primary;
+    if (String(c.logic || "and") === "or") {
+      return primary || extras.some((e) => fallbackEvaluateCondition(host, e, "none"));
+    }
+    return primary && extras.every((e) => fallbackEvaluateCondition(host, e, "none"));
+  }
+
+  function evalCond(host, cond, defaultType = "always") {
+    if (host.game && typeof host.game.evaluateCondition === "function") {
+      return Boolean(host.game.evaluateCondition(cond, defaultType));
+    }
+    return fallbackEvaluateCondition(host, cond, defaultType);
+  }
+
+  function evalSubObjective(host, sub, forceDone = false) {
+    let statVal = 0;
+    if (sub.statKey && host.progress && typeof host.progress.getStat === "function") {
+      statVal = Math.max(0, Math.floor(Number(host.progress.getStat(sub.statKey) || 0)));
+    }
+    let done = Boolean(forceDone);
+    if (!done && sub.flagKey && host.progress && typeof host.progress.getFlag === "function") {
+      done = Boolean(host.progress.getFlag(sub.flagKey, false));
+    }
+    if (!done && sub.condition) {
+      done = evalCond(host, sub.condition, "none");
+    }
+    if (!done && sub.statKey && sub.target > 0 && statVal >= sub.target) {
+      done = true;
+    }
+    const current = sub.target > 0 ? (done ? sub.target : Math.min(sub.target, statVal)) : (done ? 1 : 0);
+    const pillText = sub.target > 0
+      ? `${current}/${sub.target}`
+      : (done ? "Fait" : "À faire");
+    return { done, current, target: sub.target, pillText };
+  }
+
+  function buildCrashModalIllustrationSvg() {
+    return `
+      <div style="margin-bottom:14px;border-radius:16px;border:3px solid #161326;background:#091024;box-shadow:0 4px 0 #161326;overflow:hidden;line-height:0;">
+        <svg viewBox="0 0 360 164" width="100%" height="auto" style="display:block;max-height:176px;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vaisseau écrasé et radio éjectée dans les Plaines Astrales">
+          <defs>
+            <linearGradient id="gs-crash-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#070c1e"/>
+              <stop offset="55%" stop-color="#171338"/>
+              <stop offset="100%" stop-color="#2c1d4a"/>
+            </linearGradient>
+            <radialGradient id="gs-crash-nebula" cx="0.28" cy="0.32" r="0.55">
+              <stop offset="0%" stop-color="#38e0d1" stop-opacity="0.32"/>
+              <stop offset="55%" stop-color="#9c6bff" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#171338" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="gs-crash-impact" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stop-color="#ffd24c" stop-opacity="0.65"/>
+              <stop offset="55%" stop-color="#ff6b81" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#ff6b81" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="gs-crash-hull" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#9ec5ff"/>
+              <stop offset="50%" stop-color="#5a81b8"/>
+              <stop offset="100%" stop-color="#2e4166"/>
+            </linearGradient>
+            <linearGradient id="gs-crash-dome" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b8fff0" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#22b8cf" stop-opacity="0.72"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Ciel astral -->
+          <rect width="360" height="164" fill="url(#gs-crash-sky)"/>
+          <rect width="360" height="164" fill="url(#gs-crash-nebula)"/>
+
+          <!-- Étoiles & traînées de rentrée -->
+          <g fill="#eefcff">
+            <circle cx="34" cy="24" r="1.4" opacity="0.85"/>
+            <circle cx="72" cy="42" r="1.1" opacity="0.6"/>
+            <circle cx="116" cy="18" r="1.7" opacity="0.9"/>
+            <circle cx="212" cy="22" r="1.3" opacity="0.75"/>
+            <circle cx="268" cy="36" r="1.6" opacity="0.85"/>
+            <circle cx="322" cy="20" r="1.4" opacity="0.8"/>
+            <circle cx="338" cy="58" r="1.1" opacity="0.65"/>
+            <circle cx="54" cy="76" r="1.2" opacity="0.55"/>
+          </g>
+          <path d="M92 26 L94 20 L96 26 L102 28 L96 30 L94 36 L92 30 L86 28 Z" fill="#73fad1" opacity="0.85"/>
+          <path d="M292 48 L293.5 44 L295 48 L299 49.5 L295 51 L293.5 55 L292 51 L288 49.5 Z" fill="#ffd24c" opacity="0.85"/>
+
+          <!-- Traînée fumante de chute dans le ciel -->
+          <path d="M46 10 Q105 42 152 84" fill="none" stroke="#ff9f43" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 6" opacity="0.65"/>
+          <path d="M62 6 Q116 36 160 76" fill="none" stroke="#ffd24c" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 7" opacity="0.55"/>
+
+          <!-- Collines lointaines -->
+          <path d="M0 116 Q64 96 132 112 Q218 92 300 108 Q334 102 360 112 L360 164 L0 164 Z" fill="#1e1936"/>
+
+          <!-- Sol des Plaines Astrales -->
+          <path d="M0 124 Q95 114 180 120 Q275 114 360 124 L360 164 L0 164 Z" fill="#2b243d" stroke="#161326" stroke-width="2.5"/>
+          <!-- Touffes bioluminescentes -->
+          <path d="M22 138 Q26 128 30 138 M27 139 Q33 130 35 139" fill="none" stroke="#38e0d1" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M326 136 Q330 126 334 136 M331 137 Q337 129 339 137" fill="none" stroke="#b66dff" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- Cratère d'impact -->
+          <ellipse cx="176" cy="126" rx="74" ry="15" fill="#171226" stroke="#47352e" stroke-width="3"/>
+          <ellipse cx="176" cy="126" rx="58" ry="9" fill="url(#gs-crash-impact)"/>
+
+          <!-- Fumée derrière le vaisseau -->
+          <g stroke="#161326" stroke-width="2.5" stroke-linejoin="round">
+            <circle cx="144" cy="70" r="11" fill="#7c8aa6" opacity="0.82"/>
+            <circle cx="132" cy="54" r="13" fill="#94a3b8" opacity="0.72"/>
+            <circle cx="146" cy="36" r="10" fill="#cbd5e1" opacity="0.58"/>
+            <circle cx="122" cy="32" r="8" fill="#cbd5e1" opacity="0.45"/>
+          </g>
+
+          <!-- Vaisseau spatial écrasé (incliné) -->
+          <g transform="translate(178 106) rotate(-17)">
+            <!-- Réacteur gauche abîmé -->
+            <path d="M-42 6 L-56 14 L-46 20 L-34 12 Z" fill="#3a4e73" stroke="#161326" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Dôme fissuré -->
+            <path d="M-24 -6 C-24 -28 24 -28 24 -6 Z" fill="url(#gs-crash-dome)" stroke="#161326" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M-6 -21 L-2 -14 L-9 -9 L-3 -5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 -18 L13 -12 L8 -8" fill="none" stroke="#e0faff" stroke-width="1.6" stroke-linecap="round"/>
+            <!-- Soucoupe principale -->
+            <ellipse cx="0" cy="4" rx="46" ry="15" fill="url(#gs-crash-hull)" stroke="#161326" stroke-width="3"/>
+            <!-- Bande lumineuse & hublots -->
+            <path d="M-38 3 Q0 12 38 3" fill="none" stroke="#38e0d1" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="-22" cy="6" r="3.2" fill="#ffd24c" stroke="#161326" stroke-width="1.6"/>
+            <circle cx="0" cy="9" r="3.2" fill="#ff6b81" stroke="#161326" stroke-width="1.6"/>
+            <circle cx="22" cy="6" r="3.2" fill="#ffd24c" stroke="#161326" stroke-width="1.6"/>
+          </g>
+
+          <!-- Éclat d'impact & débris au sol -->
+          <path d="M198 118 L205 110 L208 119 L218 117 L211 124 L217 131 L207 128 L202 135 L200 126 L191 125 Z" fill="#ffd24c" stroke="#161326" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="122" cy="134" r="3.5" fill="#7fa6d6" stroke="#161326" stroke-width="2"/>
+          <rect x="234" y="132" width="7" height="5" rx="1.5" transform="rotate(24 234 132)" fill="#94a3b8" stroke="#161326" stroke-width="1.8"/>
+
+          <!-- Petit Alien surpris à gauche -->
+          <g transform="translate(80 122)">
+            <!-- Antenne -->
+            <line x1="0" y1="-22" x2="-4" y2="-31" stroke="#161326" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="-4" cy="-32" r="3.5" fill="#73fad1" stroke="#161326" stroke-width="2"/>
+            <!-- Corps / tête -->
+            <ellipse cx="0" cy="-10" rx="12" ry="13" fill="#73fad1" stroke="#161326" stroke-width="2.8"/>
+            <!-- Yeux -->
+            <ellipse cx="-3.5" cy="-12" rx="3" ry="3.8" fill="#161326"/>
+            <ellipse cx="5" cy="-12" rx="3" ry="3.8" fill="#161326"/>
+            <circle cx="-2.5" cy="-13.5" r="1.1" fill="#ffffff"/>
+            <circle cx="6" cy="-13.5" r="1.1" fill="#ffffff"/>
+            <!-- Bouche surprise -->
+            <circle cx="1" cy="-4.5" r="2.1" fill="#161326"/>
+            <!-- Petit "!" comic -->
+            <path d="M-19 -28 L-17 -19 M-17 -15 L-17 -14" stroke="#ffd24c" stroke-width="3" stroke-linecap="round"/>
+          </g>
+
+          <!-- Radio Galactique éjectée à droite -->
+          <g transform="translate(278 121) rotate(11)">
+            <!-- Antenne -->
+            <line x1="8" y1="-10" x2="14" y2="-28" stroke="#161326" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="14" cy="-29" r="3" fill="#ff4757" stroke="#161326" stroke-width="1.8"/>
+            <!-- Ondes de détresse -->
+            <path d="M21 -34 Q27 -29 22 -23" fill="none" stroke="#ff6b81" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M26 -38 Q35 -29 27 -19" fill="none" stroke="#ffd24c" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            <!-- Boîtier radio -->
+            <rect x="-14" y="-10" width="28" height="20" rx="5" fill="#ff9f43" stroke="#161326" stroke-width="2.8"/>
+            <rect x="-10" y="-6" width="11" height="12" rx="2" fill="#2b243d" stroke="#161326" stroke-width="1.6"/>
+            <circle cx="7" cy="-2" r="3" fill="#73fad1" stroke="#161326" stroke-width="1.6"/>
+            <circle cx="7" cy="5" r="2.2" fill="#ffd24c" stroke="#161326" stroke-width="1.4"/>
+          </g>
+        </svg>
+      </div>
+    `;
+  }
+
+  function buildModalHtml(modalCfg, fallbackIcon = "🧭", stepId = "") {
+    if (!modalCfg || typeof modalCfg !== "object") return "";
+    if (typeof modalCfg.html === "string" && modalCfg.html.trim()) {
+      return modalCfg.html;
+    }
+    const icon = escapeHtml(String(modalCfg.icon || fallbackIcon || "🧭").trim() || "🧭");
+    const body = String(modalCfg.body || modalCfg.text || "").trim();
+    const subtext = String(modalCfg.subtext || "").trim();
+    const useCrashArt = modalCfg.illustration === "crash" || stepId === "etape_1_crash";
+    let html = typeof modalCfg.svg === "string" && modalCfg.svg.trim()
+      ? modalCfg.svg
+      : (useCrashArt
+        ? buildCrashModalIllustrationSvg()
+        : `
+      <div style="display:flex;align-items:center;justify-content:center;padding:16px 14px;margin-bottom:14px;border-radius:16px;border:3px solid #161326;background:radial-gradient(circle at 50% 45%, rgba(115,250,209,0.28), rgba(14,24,44,0.92));background-image:radial-gradient(rgba(255,255,255,0.06) 1.2px, transparent 1.2px),radial-gradient(circle at 50% 45%, rgba(115,250,209,0.28), rgba(14,24,44,0.92));background-size:10px 10px,100% 100%;box-shadow:0 4px 0 #161326;">
+        <div class="no-emoji-skin" style="width:76px;height:76px;border-radius:20px;border:3px solid #161326;background:rgba(20,34,60,0.96);display:flex;align-items:center;justify-content:center;font-size:52px;line-height:1;box-shadow:0 4px 0 #161326;">${icon}</div>
+      </div>
+    `);
+    if (body) {
+      html += `<p style="margin:0 0 10px 0;font-size:17px;line-height:1.55;color:#f1f9ff;font-weight:600;">${toHtmlParagraphs(body)}</p>`;
+    }
+    if (subtext) {
+      html += `<p style="margin:10px 0 0 0;font-size:14.5px;line-height:1.45;color:#a8cce4;">${toHtmlParagraphs(subtext)}</p>`;
+    }
+    return html;
+  }
+
+  function injectStyles() {
+    const existing = document.getElementById(STYLE_ID);
+    if (existing) existing.remove();
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = `
+      #${HUD_ID} {
+        position: fixed;
+        top: var(--settings-safe-top, max(66px, calc(env(safe-area-inset-top, 12px) + 54px)));
+        left: var(--settings-btn-left, max(12px, env(safe-area-inset-left, 12px)));
+        z-index: 35;
+        max-width: min(370px, calc(100vw - 84px));
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 12px 15px;
+        border-radius: 16px;
+        background: rgba(11, 18, 32, 0.72);
+        border: 2px solid rgba(115, 250, 209, 0.45);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        color: #eefcff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+        font-family: inherit;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+        opacity: 0.92;
+        transition: transform 0.16s ease, border-color 0.16s ease, opacity 0.18s ease, background 0.18s ease;
+      }
+      #${HUD_ID}:hover {
+        background: rgba(11, 18, 32, 0.72);
+        border-color: rgba(115, 250, 209, 0.72);
+        opacity: 0.96;
+        transform: translateY(-1px);
+      }
+      #${HUD_ID}.dragging {
+        cursor: grabbing;
+        background: rgba(11, 18, 32, 0.72);
+        border-color: rgba(115, 250, 209, 0.85);
+        opacity: 0.96;
+        transform: none;
+        transition: none;
+      }
+      #${HUD_ID}.hidden {
+        display: none !important;
+      }
+      #${HUD_ID}.jump-mode {
+        border-color: rgba(255, 206, 102, 0.58);
+      }
+      #${HUD_ID} .sg-jump-bar {
+        display: none;
+        align-items: center;
+        gap: 5px;
+        margin-top: 6px;
+      }
+      #${HUD_ID}.jump-mode .sg-jump-bar {
+        display: flex;
+      }
+      #${HUD_ID} .sg-jump-btn {
+        flex: 1 1 0;
+        padding: 5px 8px;
+        border-radius: 8px;
+        border: 1px solid rgba(115, 250, 209, 0.38);
+        background: rgba(115, 250, 209, 0.14);
+        color: #e8fff9;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.25;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+      }
+      #${HUD_ID} .sg-jump-btn:hover {
+        background: rgba(115, 250, 209, 0.28);
+        border-color: rgba(115, 250, 209, 0.72);
+      }
+      #${HUD_ID} .sg-jump-btn:active {
+        transform: scale(0.96);
+      }
+      #${HUD_ID} .sg-jump-btn:disabled {
+        opacity: 0.35;
+        cursor: default;
+        pointer-events: none;
+      }
+      #${HUD_ID} .sg-jump-btn.sg-jump-pick {
+        border-color: rgba(255, 206, 102, 0.45);
+        background: rgba(255, 206, 102, 0.15);
+        color: #ffe8a8;
+      }
+      #${HUD_ID} .sg-jump-btn.sg-jump-pick:hover {
+        background: rgba(255, 206, 102, 0.28);
+        border-color: rgba(255, 206, 102, 0.8);
+      }
+      #${HUD_ID} .sg-icon {
+        font-size: 28px;
+        line-height: 1.1;
+        flex: 0 0 auto;
+        margin-top: 1px;
+      }
+      #${HUD_ID} .sg-content {
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+      #${HUD_ID} .sg-top {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 3px;
+      }
+      #${HUD_ID} .sg-kicker {
+        display: none;
+      }
+      #${HUD_ID} .sg-counter {
+        font-size: 12.5px;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(115, 250, 209, 0.18);
+        color: #b5ffea;
+      }
+      #${HUD_ID} .sg-title {
+        font-size: 15.5px;
+        font-weight: 800;
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #${HUD_ID} .sg-obj {
+        font-size: 14.5px;
+        line-height: 1.4;
+        color: #cfe6f8;
+        margin-top: 3px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      #${HUD_ID} .sg-hide {
+        flex: 0 0 auto;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1.5px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.12);
+        color: #d8ecf8;
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+      }
+      #${HUD_ID} .sg-hide:hover {
+        background: rgba(255, 94, 108, 0.34);
+        border-color: rgba(255, 130, 140, 0.72);
+        color: #ffffff;
+      }
+      #${HUD_ID} .sg-hide:active {
+        transform: scale(0.94);
+      }
+      .sg-journal-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: 58vh;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .sg-j-item {
+        padding: 14px 16px;
+        border-radius: 14px;
+        border: 1.5px solid rgba(130, 175, 215, 0.25);
+        background: rgba(15, 24, 42, 0.78);
+      }
+      .sg-j-item.active {
+        border-color: rgba(115, 250, 209, 0.65);
+        background: rgba(18, 42, 54, 0.85);
+      }
+      .sg-j-item.done {
+        opacity: 0.72;
+        border-color: rgba(115, 250, 209, 0.25);
+      }
+      .sg-j-item.locked {
+        opacity: 0.45;
+      }
+      .sg-j-item.jump-unlocked {
+        opacity: 0.88;
+        border-color: rgba(255, 206, 102, 0.32);
+      }
+      .sg-j-jump-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        padding: 7px 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 206, 102, 0.4);
+        background: rgba(46, 36, 18, 0.55);
+      }
+      .sg-j-jump-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #ffe8a8;
+        margin-right: auto;
+      }
+      .sg-j-jump-btn {
+        flex: 0 0 auto;
+        padding: 4px 8px;
+        border-radius: 7px;
+        border: 1px solid rgba(115, 250, 209, 0.4);
+        background: rgba(20, 42, 54, 0.85);
+        color: #e8fff9;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+      }
+      .sg-j-jump-btn:hover {
+        background: rgba(30, 62, 78, 0.96);
+        border-color: rgba(115, 250, 209, 0.78);
+      }
+      .sg-j-jump-btn:active {
+        transform: scale(0.96);
+      }
+      .sg-j-jump-btn.prev {
+        border-color: rgba(112, 198, 255, 0.45);
+        background: rgba(20, 44, 72, 0.82);
+        color: #cbeaff;
+      }
+      .sg-j-jump-btn.prev:hover {
+        background: rgba(30, 62, 100, 0.95);
+        border-color: rgba(132, 212, 255, 0.82);
+      }
+      .sg-j-jump-btn.next {
+        border-color: rgba(255, 206, 102, 0.48);
+        background: rgba(62, 46, 18, 0.78);
+        color: #ffe8a8;
+      }
+      .sg-j-jump-btn.next:hover {
+        background: rgba(86, 64, 24, 0.94);
+        border-color: rgba(255, 220, 128, 0.85);
+      }
+      .sg-j-jump-btn:disabled {
+        opacity: 0.36;
+        cursor: default;
+        pointer-events: none;
+      }
+      .sg-j-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 16.5px;
+        color: #eefcff;
+      }
+      .sg-j-status {
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 800;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #b7d2e8;
+      }
+      .sg-j-item.active .sg-j-status {
+        background: rgba(115, 250, 209, 0.18);
+        color: #73fad1;
+      }
+      .sg-j-item.done .sg-j-status {
+        background: rgba(88, 224, 152, 0.16);
+        color: #82f5b4;
+      }
+      .sg-j-obj {
+        margin-top: 7px;
+        font-size: 15px;
+        line-height: 1.45;
+        color: #dceefa;
+      }
+      .sg-j-hint {
+        margin-top: 6px;
+        font-size: 14px;
+        line-height: 1.45;
+        color: #9bc4df;
+      }
+      .sg-sub-list {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .sg-sub-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 11px;
+        border-radius: 10px;
+        border: 1px solid rgba(130, 175, 215, 0.25);
+        background: rgba(14, 24, 42, 0.66);
+        font-size: 14px;
+        color: #d8ecf8;
+      }
+      .sg-sub-item.done {
+        border-color: rgba(88, 224, 152, 0.42);
+        background: rgba(20, 52, 42, 0.48);
+        color: #b7f9d4;
+      }
+      .sg-sub-check {
+        flex: 0 0 auto;
+        font-size: 14px;
+        line-height: 1;
+      }
+      .sg-sub-label {
+        flex: 1 1 auto;
+        min-width: 0;
+        line-height: 1.35;
+      }
+      .sg-sub-item.done .sg-sub-label {
+        text-decoration: line-through;
+        text-decoration-color: rgba(130, 245, 180, 0.55);
+      }
+      .sg-sub-pill {
+        flex: 0 0 auto;
+        font-size: 13px;
+        font-weight: 800;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffd98a;
+        white-space: nowrap;
+      }
+      .sg-sub-item.done .sg-sub-pill {
+        background: rgba(88, 224, 152, 0.2);
+        color: #82f5b4;
+      }
+      #${HUD_ID} .sg-hud-subs {
+        display: none;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 7px;
+      }
+      #${HUD_ID} .sg-hud-subs.has-items {
+        display: flex;
+      }
+      #${HUD_ID} .sg-hud-sub {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 800;
+        border: 1px solid rgba(130, 175, 215, 0.35);
+        background: rgba(18, 30, 48, 0.78);
+        color: #d6eaf8;
+        white-space: nowrap;
+      }
+      #${HUD_ID} .sg-hud-sub.done {
+        border-color: rgba(88, 224, 152, 0.55);
+        background: rgba(20, 62, 46, 0.72);
+        color: #8ef7bd;
+      }
+      .sg-journal-actions {
+        margin-top: 14px;
+        padding-top: 13px;
+        border-top: 1px solid rgba(130, 175, 215, 0.22);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .sg-act-btn {
+        flex: 1 1 150px;
+        padding: 11px 14px;
+        border-radius: 11px;
+        border: 1.5px solid rgba(130, 175, 215, 0.38);
+        background: rgba(20, 34, 58, 0.88);
+        color: #eefcff;
+        font-family: inherit;
+        font-size: 14.5px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      }
+      .sg-act-btn:hover {
+        background: rgba(30, 50, 82, 0.95);
+        border-color: rgba(160, 210, 245, 0.65);
+      }
+      .sg-act-btn:active {
+        transform: scale(0.98);
+      }
+      .sg-act-btn.skip {
+        border-color: rgba(255, 200, 92, 0.45);
+        background: rgba(62, 46, 18, 0.72);
+        color: #ffe29e;
+      }
+      .sg-act-btn.skip:hover {
+        background: rgba(84, 62, 22, 0.88);
+        border-color: rgba(255, 212, 118, 0.8);
+      }
+      .sg-act-btn.restart {
+        border-color: rgba(255, 118, 138, 0.45);
+        background: rgba(66, 22, 34, 0.72);
+        color: #ffc2cc;
+      }
+      .sg-act-btn.restart:hover {
+        background: rgba(90, 28, 44, 0.9);
+        border-color: rgba(255, 140, 158, 0.82);
+      }
+      .sg-confirm-box {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 188, 92, 0.45);
+        background: rgba(28, 22, 36, 0.92);
+        display: none;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .sg-confirm-box.open {
+        display: flex;
+      }
+      .sg-confirm-box.danger {
+        border-color: rgba(255, 118, 138, 0.55);
+      }
+      .sg-confirm-text {
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: #f4f9ff;
+      }
+      .sg-confirm-row {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+      .sg-confirm-row .sg-act-btn {
+        flex: 0 0 auto;
+        padding: 7px 12px;
+      }
+      @media (max-width: 600px) {
+        #${HUD_ID} {
+          max-width: calc(100vw - 74px);
+          padding: 9px 12px;
+          gap: 9px;
+        }
+        #${HUD_ID} .sg-icon { font-size: 24px; }
+        #${HUD_ID} .sg-title { font-size: 14.5px; }
+        #${HUD_ID} .sg-obj { font-size: 13.5px; }
+        #${HUD_ID} .sg-jump-btn { padding: 4px 6px; font-size: 12px; }
+      }
+    `;
+    document.head.appendChild(style);
+    return () => style.remove();
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host, extDef) {
+      const cfg = host.ui.getAllConfig();
+      const hudEnabledDefault = cfg.hudEnabled !== false;
+      const hudTitle = String(cfg.hudTitle || "Objectif").trim() || "Objectif";
+      const journalTitle = String(cfg.journalTitle || "Journal de mission").trim() || "Journal de mission";
+      const showStepCounter = cfg.showStepCounter !== false;
+      const completionToast = String(cfg.completionToast ?? "🏆 Toutes les étapes du scénario sont terminées !").trim();
+      const allowRestart = cfg.allowRestart !== false;
+      const allowSkip = cfg.allowSkip !== false;
+      const skipUnlocksAll = cfg.skipUnlocksAll !== false;
+      const allowJumpMode = cfg.allowJumpMode !== false;
+      const jumpModeDefault = Boolean(cfg.jumpModeDefault);
+
+      const rawSteps = (cfg.steps !== undefined && cfg.steps !== null) ? cfg.steps : cfg.stepsJson;
+      const steps = parseSteps(rawSteps).map(normalizeStep).filter((s) => s && s.enabled !== false);
+
+      const saved = host.state.get() || {};
+      const startedSet = new Set(Array.isArray(saved.started) ? saved.started.map(String) : []);
+      const completedSet = new Set(Array.isArray(saved.completed) ? saved.completed.map(String) : []);
+      let hudVisible = (saved.hudVisible !== undefined) ? Boolean(saved.hudVisible) : hudEnabledDefault;
+      let hudPos = (saved.hudPos && Number.isFinite(Number(saved.hudPos.x)) && Number.isFinite(Number(saved.hudPos.y)))
+        ? { x: Number(saved.hudPos.x), y: Number(saved.hudPos.y) }
+        : null;
+      let finishedNotified = Boolean(saved.finishedNotified);
+      let skipped = Boolean(saved.skipped);
+      let jumpMode = allowJumpMode
+        ? (saved.jumpMode !== undefined ? Boolean(saved.jumpMode) : jumpModeDefault)
+        : false;
+      let holdStepId = saved.holdStepId ? String(saved.holdStepId) : "";
+
+      const modalQueue = [];
+      const appliedGuidanceByStep = new Map();
+      let compassUnlockRequested = false;
+      let cinematicPlaying = false;
+      let hudEl = null;
+      let pollTimer = null;
+      let lastHudSubSig = "";
+
+      function normalizeAnchorIdList(rawVal) {
+        const arr = Array.isArray(rawVal) ? rawVal : (rawVal ? [rawVal] : []);
+        return Array.from(new Set(arr.map((x) => String(x || "").trim()).filter(Boolean)));
+      }
+
+      function getBoussoleBisService() {
+        if (!host.services || typeof host.services.get !== "function") return null;
+        return host.services.get("boussole_bis");
+      }
+
+      function syncCompassGuidance() {
+        const activeSteps = getCurrentActiveSteps();
+        if (!activeSteps.length) return;
+
+        for (const step of activeSteps) {
+          const g = step.compassGuidance;
+          if (!g || typeof g !== "object") continue;
+
+          const targetIds = normalizeAnchorIdList(g.anchors);
+          const revealIds = normalizeAnchorIdList(g.revealAnchors);
+          if (!targetIds.length && !revealIds.length) continue;
+
+          const svc = getBoussoleBisService();
+          if (!svc) {
+            if (g.unlockCompass !== false && !compassUnlockRequested) {
+              compassUnlockRequested = true;
+              host.unlockExtension("boussole_bis.html", false);
+            }
+            return;
+          }
+
+          const bid = String(host.game.activeBiomeId || "").trim();
+          if (!bid) continue;
+          let doneBiomes = appliedGuidanceByStep.get(step.id);
+          if (doneBiomes && doneBiomes.has(bid)) continue;
+
+          if (revealIds.length > 0 && typeof svc.revealAnchors === "function") {
+            svc.revealAnchors(revealIds, bid);
+          }
+
+          let applied = true;
+          const questsSvc = (host.services && typeof host.services.get === "function") ? host.services.get("quests") : null;
+          const managedByQuestCompass = Boolean(
+            typeof svc.hasQuestCompass === "function"
+            && svc.hasQuestCompass()
+            && questsSvc
+            && typeof questsSvc.all === "function"
+            && questsSvc.all().length > 0
+          );
+          if (managedByQuestCompass) {
+            if (targetIds.length > 0 && typeof svc.revealAnchors === "function") {
+              svc.revealAnchors(targetIds, bid);
+            }
+          } else if (targetIds.length > 0 && typeof svc.pointAnchors === "function") {
+            const minDistM = Number.isFinite(Number(g.minDistanceM)) ? Number(g.minDistanceM) : 16;
+            const res = svc.pointAnchors(targetIds, {
+              biomeId: bid,
+              minDistanceM: minDistM,
+              replace: g.replace !== false,
+              reveal: true,
+              markFlag: false,
+            });
+            applied = Boolean(res && res.applied);
+          }
+
+          if (applied) {
+            if (!doneBiomes) {
+              doneBiomes = new Set();
+              appliedGuidanceByStep.set(step.id, doneBiomes);
+            }
+            doneBiomes.add(bid);
+          }
+        }
+      }
+
+      function persistState() {
+        host.state.set({
+          started: Array.from(startedSet),
+          completed: Array.from(completedSet),
+          hudVisible,
+          hudPos,
+          finishedNotified,
+          skipped,
+          jumpMode,
+          holdStepId,
+        }, true);
+      }
+
+      function isModalCurrentlyOpen() {
+        const el = document.getElementById("ext-modal-overlay");
+        return Boolean(el && el.classList.contains("open"));
+      }
+
+      function flushModalQueue() {
+        if (!modalQueue.length) return;
+        if (cinematicPlaying || host.ui.isTitleCardOpen() || isModalCurrentlyOpen()) return;
+        const next = modalQueue.shift();
+        if (!next) return;
+        host.ui.showModal(next);
+      }
+
+      function enqueueModal(modalCfg, fallbackIcon, fallbackTitle, stepId = "", defaultCloseButtonOnly = false) {
+        const icon = String(modalCfg.icon || fallbackIcon || extDef.icon || "🧭");
+        const html = buildModalHtml(modalCfg, icon, stepId);
+        if (!html) return;
+        const closeButtonOnly = modalCfg.closeButtonOnly !== undefined
+          ? Boolean(modalCfg.closeButtonOnly)
+          : Boolean(defaultCloseButtonOnly);
+        modalQueue.push({
+          icon,
+          title: String(modalCfg.title || fallbackTitle || extDef.name || "Scénario"),
+          html,
+          closeButtonOnly,
+        });
+        flushModalQueue();
+      }
+
+      function executeAction(action, step, silent = false) {
+        if (!action || typeof action !== "object") return;
+
+        // Déblocage d'extension(s)
+        if (action.unlockExtension) {
+          const targets = Array.isArray(action.unlockExtension)
+            ? action.unlockExtension
+            : [action.unlockExtension];
+          for (const target of targets) {
+            const fname = String(target || "").trim();
+            if (fname) host.unlockExtension(fname, !silent);
+          }
+        }
+
+        // Verrouillage d'extension(s)
+        if (action.lockExtension && typeof host.lockExtension === "function") {
+          const targets = Array.isArray(action.lockExtension)
+            ? action.lockExtension
+            : [action.lockExtension];
+          for (const target of targets) {
+            const fname = String(target || "").trim();
+            if (fname) host.lockExtension(fname, false, false);
+          }
+        }
+
+        // Déblocage / verrouillage de biome(s)
+        if (action.unlockBiome && host.game && typeof host.game.unlockBiome === "function") {
+          const targets = Array.isArray(action.unlockBiome)
+            ? action.unlockBiome
+            : [action.unlockBiome];
+          for (const target of targets) {
+            const bid = String(target || "").trim();
+            if (bid) host.game.unlockBiome(bid, !silent);
+          }
+        }
+        if (action.lockBiome && host.game && typeof host.game.lockBiome === "function") {
+          const targets = Array.isArray(action.lockBiome)
+            ? action.lockBiome
+            : [action.lockBiome];
+          for (const target of targets) {
+            const bid = String(target || "").trim();
+            if (bid) host.game.lockBiome(bid, false);
+          }
+        }
+
+        // Don d'éléments éventuel
+        if (Array.isArray(action.giveItems)) {
+          for (const item of action.giveItems) {
+            if (!item || !item.id) continue;
+            const qty = Math.max(1, Number(item.qty || item.count || 1));
+            host.game.addItem(String(item.id), qty);
+          }
+        }
+
+        // Flags / Stats de campagne (Host v2)
+        if (action.setFlag && host.progress && typeof host.progress.setFlag === "function") {
+          if (typeof action.setFlag === "string") host.progress.setFlag(action.setFlag, true, true);
+          else if (typeof action.setFlag === "object") {
+            for (const [fk, fv] of Object.entries(action.setFlag)) host.progress.setFlag(fk, fv, true);
+          }
+        }
+        if (action.incStat && host.progress && typeof host.progress.incStat === "function") {
+          if (typeof action.incStat === "string") host.progress.incStat(action.incStat, 1, true);
+          else if (typeof action.incStat === "object") {
+            for (const [sk, sv] of Object.entries(action.incStat)) host.progress.incStat(sk, Number(sv || 1), true);
+          }
+        }
+
+        // Quêtes (Host v2 service "quests")
+        const questsSvc = (host.services && typeof host.services.get === "function") ? host.services.get("quests") : null;
+        if (questsSvc) {
+          if (action.startQuest && typeof questsSvc.start === "function") {
+            const qList = Array.isArray(action.startQuest) ? action.startQuest : [action.startQuest];
+            for (const qid of qList) {
+              const cleanQ = String(qid || "").trim();
+              if (cleanQ) questsSvc.start(cleanQ, { silent });
+            }
+          }
+          if (action.setQuestStage && typeof questsSvc.setStage === "function") {
+            const sList = Array.isArray(action.setQuestStage) ? action.setQuestStage : [action.setQuestStage];
+            for (const item of sList) {
+              if (item && item.questId && item.stage !== undefined) {
+                questsSvc.setStage(String(item.questId).trim(), Number(item.stage), { silent });
+              }
+            }
+          }
+        }
+
+        // Recharge à chaud optionnelle (ex: "refreshRemote": true ou { "silent": true, "deferChunkRefresh": true })
+        if (action.refreshRemote && host.game && typeof host.game.refreshRemote === "function") {
+          const rOpts = (typeof action.refreshRemote === "object") ? action.refreshRemote : { silent: true, deferChunkRefresh: true };
+          host.game.refreshRemote(rOpts);
+        }
+
+        // Pilotage optionnel de la Boussole dans onStart / onComplete
+        if (action.compassClear) {
+          const svc = getBoussoleBisService();
+          if (svc && typeof svc.clearAnchors === "function") {
+            svc.clearAnchors(action.compassClear === true ? null : action.compassClear);
+          }
+        }
+        if (action.compassPoint) {
+          const svc = getBoussoleBisService();
+          if (svc && typeof svc.pointAnchors === "function") {
+            if (typeof action.compassPoint === "object" && !Array.isArray(action.compassPoint)) {
+              const cp = action.compassPoint;
+              svc.pointAnchors(cp.anchors || [], {
+                minDistanceM: Number.isFinite(Number(cp.minDistanceM)) ? Number(cp.minDistanceM) : 0,
+                replace: cp.replace !== false,
+                reveal: cp.reveal !== false,
+                markFlag: false,
+              });
+            } else {
+              svc.pointAnchors(action.compassPoint, { replace: false, reveal: true, markFlag: false });
+            }
+          }
+        }
+
+        if (silent) return;
+
+        const interludeSvc = (host.services && typeof host.services.get === "function" ? host.services.get("ingameInterludes") : null)
+          || (window.AssemblageRuntime && window.AssemblageRuntime.ingameInterludes)
+          || null;
+        const rawCinId = String(action.playCinematic || "").trim();
+        const explicitInterludeId = String(action.playIngameInterlude || "").trim();
+        const interludeId = explicitInterludeId
+          || (rawCinId && interludeSvc && typeof interludeSvc.has === "function" && interludeSvc.has(rawCinId) ? rawCinId : "");
+
+        if (interludeId && interludeSvc && typeof interludeSvc.play === "function") {
+          cinematicPlaying = true;
+          Promise.resolve(interludeSvc.play(interludeId, {
+            onComplete() {
+              cinematicPlaying = false;
+              setTimeout(flushModalQueue, 120);
+            },
+          })).then((ok) => {
+            if (!ok) {
+              cinematicPlaying = false;
+              flushModalQueue();
+            }
+          }).catch(() => {
+            cinematicPlaying = false;
+            flushModalQueue();
+          });
+        } else if (rawCinId && window.AssemblageCinematics && typeof window.AssemblageCinematics.playOverlay === "function") {
+          cinematicPlaying = true;
+          if (host.game && typeof host.game.stopMovement === "function") host.game.stopMovement();
+          const hasPause = Boolean(host.game && typeof host.game.pause === "function" && typeof host.game.resume === "function");
+          if (hasPause) host.game.pause("guide_cinematic");
+          const hasAudioDuck = Boolean(host.audio && typeof host.audio.setDucked === "function");
+          if (hasAudioDuck) host.audio.setDucked(true);
+          const isMuted = Boolean(host.audio && typeof host.audio.isMuted === "function" && host.audio.isMuted());
+          let cinFinished = false;
+          const finishCin = (delayMs) => {
+            if (cinFinished) return;
+            cinFinished = true;
+            if (hasAudioDuck) host.audio.setDucked(false);
+            if (hasPause) host.game.resume("guide_cinematic");
+            cinematicPlaying = false;
+            if (delayMs > 0) setTimeout(flushModalQueue, delayMs);
+            else flushModalQueue();
+          };
+          Promise.resolve(window.AssemblageCinematics.playOverlay(rawCinId, {
+            muted: isMuted,
+            onComplete() {
+              finishCin(120);
+            },
+          })).then((ok) => {
+            if (!ok) finishCin(0);
+          }).catch(() => {
+            finishCin(0);
+          });
+        }
+
+        if (action.startDialogue) {
+          const dlgId = String(action.startDialogue || "").trim();
+          const dlgSvc = (host.services && typeof host.services.get === "function") ? host.services.get("dialogue") : null;
+          if (dlgId && dlgSvc && typeof dlgSvc.start === "function") {
+            dlgSvc.start(dlgId);
+          }
+        }
+
+        if (action.toast && String(action.toast).trim()) {
+          host.ui.showToast(String(action.toast).trim());
+        }
+        if (action.titleCard && typeof action.titleCard === "object") {
+          const tc = action.titleCard;
+          host.ui.showTitleCard({
+            badge: String(tc.badge || "ÉTAPE DU SCÉNARIO"),
+            icon: String(tc.icon || step.icon || "🧭"),
+            title: String(tc.title || step.title),
+            description: String(tc.description || step.objective || ""),
+            accentColor: String(tc.accentColor || extDef.accentColor || "#73fad1"),
+            buttonText: String(tc.buttonText || ""),
+            durationMs: Number.isFinite(Number(tc.durationMs)) ? Number(tc.durationMs) : 6500,
+          });
+        }
+        if (action.modal && typeof action.modal === "object") {
+          const isFirstStepStartModal = Boolean(
+            steps.length > 0
+            && step
+            && step.id === steps[0].id
+            && action === step.onStart
+          );
+          enqueueModal(action.modal, step.icon, step.title, step.id, isFirstStepStartModal);
+        }
+      }
+
+      function getCurrentActiveSteps() {
+        return steps.filter((s) => startedSet.has(s.id) && !completedSet.has(s.id));
+      }
+
+      function getCurrentStepIndex() {
+        if (!steps.length) return 0;
+        const activeIdx = steps.findIndex((s) => startedSet.has(s.id) && !completedSet.has(s.id));
+        if (activeIdx >= 0) return activeIdx;
+        if (steps.every((s) => completedSet.has(s.id))) return steps.length;
+        const nextIdx = steps.findIndex((s) => !completedSet.has(s.id));
+        return nextIdx >= 0 ? nextIdx : 0;
+      }
+
+      function clearStepCompassGuidance(step) {
+        if (!step || !step.compassGuidance) return;
+        const svc = getBoussoleBisService();
+        const targetIds = normalizeAnchorIdList(step.compassGuidance.anchors);
+        if (svc && typeof svc.clearAnchors === "function" && targetIds.length) {
+          svc.clearAnchors(targetIds);
+        }
+        appliedGuidanceByStep.delete(step.id);
+      }
+
+      function extractCondClauses(cond, includeOrExtras = false) {
+        if (!cond || typeof cond !== "object") return [];
+        const list = [cond];
+        if (Array.isArray(cond.extra) && (includeOrExtras || String(cond.logic || "and") !== "or")) {
+          for (const ex of cond.extra) {
+            if (ex && typeof ex === "object") list.push(ex);
+          }
+        }
+        return list;
+      }
+
+      function applyStepPrerequisitesForJump(skippedStep) {
+        if (!skippedStep || !skippedStep.completeCondition) return;
+        const clauses = extractCondClauses(skippedStep.completeCondition, false);
+        for (const c of clauses) {
+          const ctype = String(c.type || "");
+          if (ctype === "crafted_element" && c.elementId && host.game) {
+            const eid = String(c.elementId);
+            const hasEl = Boolean(host.game.elementsById && host.game.elementsById.has(eid));
+            const alreadyDisc = Boolean(host.game.discovered && host.game.discovered.has(eid));
+            if (hasEl && !alreadyDisc && typeof host.game.addItem === "function") {
+              host.game.addItem(eid, 1);
+            }
+          } else if (ctype === "flag_set" && c.flagKey && host.progress && typeof host.progress.setFlag === "function") {
+            host.progress.setFlag(String(c.flagKey), true, true);
+          } else if (ctype === "extension_unlocked" && c.requiredExtension) {
+            host.unlockExtension(String(c.requiredExtension), false);
+          } else if (ctype === "biome_visited" && c.biomeId && host.game && typeof host.game.unlockBiome === "function") {
+            host.game.unlockBiome(String(c.biomeId), false);
+          }
+        }
+        const reglesSvc = (host.services && typeof host.services.get === "function")
+          ? host.services.get("regles_deblocage")
+          : null;
+        if (reglesSvc && typeof reglesSvc.triggerMatchingCondition === "function") {
+          reglesSvc.triggerMatchingCondition(skippedStep.completeCondition, true);
+        }
+      }
+
+      function ensureTargetStepAccessible(targetStep) {
+        if (!targetStep || !targetStep.completeCondition) return;
+        const clauses = extractCondClauses(targetStep.completeCondition, true);
+        for (const c of clauses) {
+          if (String(c.type || "") === "biome_visited" && c.biomeId && host.game && typeof host.game.unlockBiome === "function") {
+            host.game.unlockBiome(String(c.biomeId), false);
+          }
+        }
+      }
+
+      function jumpToStep(targetIndex, opts = {}) {
+        if (!steps.length) return;
+        const idx = Math.max(0, Math.min(steps.length, Math.floor(Number(targetIndex))));
+        modalQueue.length = 0;
+        for (const activeStep of getCurrentActiveSteps()) {
+          clearStepCompassGuidance(activeStep);
+        }
+        appliedGuidanceByStep.clear();
+        if (opts.closeModal !== false && typeof host.ui.closeModal === "function") {
+          host.ui.closeModal();
+        }
+
+        const reglesSvc = (host.services && typeof host.services.get === "function")
+          ? host.services.get("regles_deblocage")
+          : null;
+
+        if (idx >= steps.length) {
+          for (const s of steps) {
+            const wasDone = completedSet.has(s.id);
+            startedSet.add(s.id);
+            completedSet.add(s.id);
+            if (!wasDone) {
+              executeAction(s.onStart, s, true);
+              applyStepPrerequisitesForJump(s);
+              executeAction(s.onComplete, s, true);
+            }
+          }
+          if (reglesSvc && typeof reglesSvc.evaluateNow === "function") {
+            reglesSvc.evaluateNow(true);
+          }
+          const questsSvcEnd = (host.services && typeof host.services.get === "function")
+            ? host.services.get("quests")
+            : null;
+          if (questsSvcEnd && typeof questsSvcEnd.reconcileAutoTriggers === "function") {
+            questsSvcEnd.reconcileAutoTriggers(true);
+          }
+          holdStepId = "";
+          skipped = false;
+          finishedNotified = true;
+          persistState();
+          updateHud();
+          host.ui.showToast("🏆 Fin du scénario atteinte (Jump Mode).");
+          return;
+        }
+
+        for (let i = 0; i < idx; i++) {
+          const s = steps[i];
+          const wasDone = completedSet.has(s.id);
+          startedSet.add(s.id);
+          completedSet.add(s.id);
+          if (!wasDone) {
+            executeAction(s.onStart, s, true);
+            applyStepPrerequisitesForJump(s);
+            executeAction(s.onComplete, s, true);
+          }
+        }
+
+        const targetStep = steps[idx];
+        startedSet.add(targetStep.id);
+        completedSet.delete(targetStep.id);
+
+        for (let i = idx + 1; i < steps.length; i++) {
+          startedSet.delete(steps[i].id);
+          completedSet.delete(steps[i].id);
+        }
+
+        skipped = false;
+        finishedNotified = false;
+        executeAction(targetStep.onStart, targetStep, true);
+        ensureTargetStepAccessible(targetStep);
+        if (reglesSvc && typeof reglesSvc.evaluateNow === "function") {
+          reglesSvc.evaluateNow(true);
+        }
+        const questsSvcJump = (host.services && typeof host.services.get === "function")
+          ? host.services.get("quests")
+          : null;
+        if (questsSvcJump && typeof questsSvcJump.reconcileAutoTriggers === "function") {
+          questsSvcJump.reconcileAutoTriggers(true);
+        }
+
+        const hasCompleteCond = Boolean(
+          targetStep.completeCondition &&
+          targetStep.completeCondition.type &&
+          targetStep.completeCondition.type !== "none"
+        );
+        const alreadyMet = hasCompleteCond
+          ? evalCond(host, targetStep.completeCondition, "none")
+          : Boolean(targetStep.autoComplete);
+        holdStepId = alreadyMet ? targetStep.id : "";
+
+        persistState();
+        updateHud();
+        syncCompassGuidance();
+        host.ui.showToast(`⚡ Étape ${idx + 1}/${steps.length} : ${targetStep.icon} ${targetStep.title}`);
+      }
+
+      function performSkipDiscovery() {
+        modalQueue.length = 0;
+        appliedGuidanceByStep.clear();
+        for (const s of steps) {
+          startedSet.add(s.id);
+          completedSet.add(s.id);
+        }
+        holdStepId = "";
+        skipped = true;
+        finishedNotified = true;
+        hudVisible = false;
+        persistState();
+        updateHud();
+
+        if (skipUnlocksAll && host.game) {
+          if (typeof host.game.unlockAllBiomes === "function") {
+            host.game.unlockAllBiomes(true);
+          } else if (host.progress && typeof host.progress.grantRewards === "function" && typeof host.game.getBiomes === "function") {
+            for (const b of host.game.getBiomes()) {
+              if (b && b.id && b.locked) host.progress.grantRewards({ unlockBiome: b.id });
+            }
+          }
+          if (typeof host.game.unlockAllExtensions === "function") {
+            host.game.unlockAllExtensions(true);
+          }
+        }
+
+        if (typeof host.ui.closeModal === "function") host.ui.closeModal();
+        host.ui.showToast(
+          skipUnlocksAll
+            ? "⏭️ Découverte passée — tous les biomes et extensions sont débloqués !"
+            : "⏭️ Découverte passée."
+        );
+      }
+
+      function performRestartDiscovery() {
+        modalQueue.length = 0;
+        appliedGuidanceByStep.clear();
+        compassUnlockRequested = false;
+        if (host.game && typeof host.game.restartGame === "function") {
+          host.game.restartGame();
+          return;
+        }
+        // Fallback si l'export ne fournit pas encore host.game.restartGame
+        startedSet.clear();
+        completedSet.clear();
+        holdStepId = "";
+        skipped = false;
+        finishedNotified = false;
+        hudVisible = hudEnabledDefault;
+        persistState();
+        if (typeof host.ui.closeModal === "function") host.ui.closeModal();
+        updateHud();
+        evaluateSteps(false);
+        host.ui.showToast("🔄 Découverte réinitialisée !");
+      }
+
+      function openJournalModal() {
+        const total = steps.length;
+        if (total > 0 && !hudVisible) {
+          hudVisible = true;
+          persistState();
+          updateHud();
+        }
+        const doneCount = steps.filter((s) => completedSet.has(s.id)).length;
+        const allDone = total > 0 && doneCount >= total;
+        const curIdx = getCurrentStepIndex();
+        const isJumpOn = Boolean(jumpMode && allowJumpMode && total > 0);
+        const itemsHtml = steps.map((s, idx) => {
+          const isDone = completedSet.has(s.id);
+          const isActive = startedSet.has(s.id) && !isDone;
+          const cls = isDone ? "done" : (isActive ? "active" : (isJumpOn ? "locked jump-unlocked" : "locked"));
+          const badge = isDone ? (skipped ? "Passé" : "Terminé") : (isActive ? "En cours" : "À découvrir");
+          const showDetails = isDone || isActive || isJumpOn;
+          const stepCtx = `${s.title || ""} ${s.objective || ""}`.trim();
+          const titleTxt = showDetails ? richHtml(s.title, 17, { contextText: s.objective }) : `Étape ${idx + 1} — Verrouillée`;
+          const iconTxt = showDetails ? richHtml(s.icon, 20, { contextText: stepCtx }) : "🔒";
+          const objHtml = showDetails && s.objective
+            ? `<div class="sg-j-obj">${toHtmlParagraphs(s.objective, 16, { contextText: s.title })}</div>`
+            : "";
+          let subHtml = "";
+          const visibleSubs = (showDetails && Array.isArray(s.subObjectives))
+            ? s.subObjectives.filter((so) => isSubObjectiveVisible(host, so, isDone))
+            : [];
+          if (visibleSubs.length > 0) {
+            const rows = visibleSubs.map((so) => {
+              const ev = evalSubObjective(host, so, isDone);
+              const subTxt = so.icon ? `${so.icon} ${so.label}` : so.label;
+              return `<div class="sg-sub-item ${ev.done ? "done" : ""}">
+                <span class="sg-sub-check">${ev.done ? "✅" : "⏳"}</span>
+                <span class="sg-sub-label">${richHtml(subTxt, 15, { contextText: stepCtx })}</span>
+                <span class="sg-sub-pill">${escapeHtml(ev.pillText)}</span>
+              </div>`;
+            }).join("");
+            subHtml = `<div class="sg-sub-list">${rows}</div>`;
+          }
+          let jumpBtnHtml = "";
+          if (isJumpOn && !isActive) {
+            if (idx < curIdx) {
+              jumpBtnHtml = `<button type="button" class="sg-j-jump-btn prev" data-sg-jump-idx="${idx}" title="Revenir à cette étape">⏪ Revenir</button>`;
+            } else {
+              jumpBtnHtml = `<button type="button" class="sg-j-jump-btn next" data-sg-jump-idx="${idx}" title="Sauter vers cette étape">⏩ Sauter</button>`;
+            }
+          }
+          return `<div class="sg-j-item ${cls}" data-sg-step-idx="${idx}">
+            <div class="sg-j-head">
+              <span>${iconTxt}</span>
+              <span>${titleTxt}</span>
+              <span class="sg-j-status">${badge}</span>
+              ${jumpBtnHtml}
+            </div>
+            ${objHtml}
+            ${subHtml}
+          </div>`;
+        }).join("");
+
+        const summaryText = skipped
+          ? `Découverte passée (<strong style="color:#ffe29e;">${doneCount} / ${total}</strong>). Vous pouvez recommencer à tout moment.`
+          : `Progression : <strong style="color:#73fad1;">${doneCount} / ${total}</strong> étape(s) accomplie(s).`;
+        const summaryHtml = total > 0
+          ? `<p style="margin:0 0 12px 0;font-size:15px;color:#b2d4ec;">${summaryText}</p>`
+          : `<p style="margin:0;font-size:15px;color:#b2d4ec;">Aucune étape configurée dans ce scénario.</p>`;
+
+        const jumpBarHtml = isJumpOn
+          ? `<div class="sg-j-jump-bar">
+              <span class="sg-j-jump-label">⚡ Jump Mode</span>
+              <button type="button" class="sg-j-jump-btn prev" data-sg-jump-rel="-1" ${curIdx <= 0 ? "disabled" : ""}>◀ Précédente</button>
+              <button type="button" class="sg-j-jump-btn next" data-sg-jump-rel="1" ${curIdx >= total ? "disabled" : ""}>Suivante ▶</button>
+            </div>`
+          : "";
+
+        host.ui.showModal({
+          icon: extDef.icon || "🧭",
+          title: journalTitle,
+          html: `${summaryHtml}${jumpBarHtml}<div class="sg-journal-list">${itemsHtml}</div>`,
+          onMount(bodyEl) {
+            bodyEl.querySelectorAll("[data-sg-jump-idx]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const idx = Number(btn.dataset.sgJumpIdx);
+                if (Number.isFinite(idx)) jumpToStep(idx);
+              });
+            });
+            bodyEl.querySelectorAll("[data-sg-jump-rel]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const delta = Number(btn.dataset.sgJumpRel);
+                if (Number.isFinite(delta)) jumpToStep(getCurrentStepIndex() + delta);
+              });
+            });
+
+            const listEl = bodyEl.querySelector(".sg-journal-list");
+            const fallbackIdx = total > 0 ? Math.max(0, Math.min(total - 1, curIdx)) : -1;
+            const targetItem = listEl
+              ? (listEl.querySelector(".sg-j-item.active") || (fallbackIdx >= 0 ? listEl.querySelector(`[data-sg-step-idx="${fallbackIdx}"]`) : null))
+              : null;
+
+            function centerElementInContainer(container, item) {
+              const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+              if (maxScroll <= 0) return;
+              const cRect = container.getBoundingClientRect();
+              const iRect = item.getBoundingClientRect();
+              if (cRect.height <= 0 || iRect.height <= 0) return;
+              const itemTopInContent = container.scrollTop + (iRect.top - cRect.top) - (container.clientTop || 0);
+              const offset = iRect.height < container.clientHeight
+                ? (container.clientHeight - iRect.height) / 2
+                : 0;
+              container.scrollTop = Math.max(0, Math.min(maxScroll, Math.round(itemTopInContent - offset)));
+            }
+
+            function scrollToCurrentStep() {
+              bodyEl.scrollTop = 0;
+              if (!listEl || !targetItem) return;
+              centerElementInContainer(listEl, targetItem);
+              if (bodyEl.scrollHeight > bodyEl.clientHeight) {
+                const bRect = bodyEl.getBoundingClientRect();
+                const iRect = targetItem.getBoundingClientRect();
+                if (iRect.top < bRect.top || iRect.bottom > bRect.bottom) {
+                  centerElementInContainer(bodyEl, targetItem);
+                }
+              }
+            }
+
+            scrollToCurrentStep();
+            requestAnimationFrame(() => {
+              if (document.body.contains(bodyEl)) scrollToCurrentStep();
+            });
+          },
+        });
+      }
+
+      function updateHud() {
+        if (!hudEl) return;
+        const activeSteps = getCurrentActiveSteps();
+        const total = steps.length;
+        const doneCount = steps.filter((s) => completedSet.has(s.id)).length;
+        const isJumpOn = Boolean(jumpMode && allowJumpMode && total > 0);
+        hudEl.classList.toggle("jump-mode", isJumpOn);
+
+        if (!hudVisible || total === 0) {
+          hudEl.classList.add("hidden");
+          return;
+        }
+        hudEl.classList.remove("hidden");
+
+        const iconEl = hudEl.querySelector(".sg-icon");
+        const kickerEl = hudEl.querySelector(".sg-kicker");
+        const counterEl = hudEl.querySelector(".sg-counter");
+        const titleEl = hudEl.querySelector(".sg-title");
+        const objEl = hudEl.querySelector(".sg-obj");
+        const subsEl = hudEl.querySelector(".sg-hud-subs");
+        if (subsEl) {
+          subsEl.innerHTML = "";
+          subsEl.classList.remove("has-items");
+        }
+
+        if (activeSteps.length > 0) {
+          const cur = activeSteps[0];
+          const curCtx = `${cur.title || ""} ${cur.objective || ""}`.trim();
+          iconEl.innerHTML = richHtml(cur.icon, 22, { contextText: curCtx });
+          kickerEl.innerHTML = richHtml(hudTitle, 14);
+          if (showStepCounter) {
+            counterEl.style.display = "";
+            counterEl.textContent = `${Math.min(doneCount + 1, total)}/${total}`;
+          } else {
+            counterEl.style.display = "none";
+          }
+          titleEl.innerHTML = richHtml(cur.title, 16, { contextText: cur.objective });
+          objEl.innerHTML = richHtml(cur.objective || cur.hint || "Ouvrir le journal pour les détails.", 15, { contextText: cur.title });
+          const visibleHudSubs = (subsEl && Array.isArray(cur.subObjectives))
+            ? cur.subObjectives.filter((so) => isSubObjectiveVisible(host, so, false))
+            : [];
+          if (visibleHudSubs.length > 0) {
+            subsEl.innerHTML = visibleHudSubs.map((so) => {
+              const ev = evalSubObjective(host, so, false);
+              const ic = so.icon ? `${richHtml(so.icon, 14, { contextText: `${so.label || ""} ${curCtx}` })} ` : "";
+              const val = so.target > 0 ? `${ev.current}/${ev.target}` : (ev.done ? "OK" : "…");
+              return `<span class="sg-hud-sub ${ev.done ? "done" : ""}">${ev.done ? "✅" : "⏳"} ${ic}${escapeHtml(val)}</span>`;
+            }).join("");
+            subsEl.classList.add("has-items");
+          }
+        } else if (doneCount >= total) {
+          iconEl.innerHTML = richHtml(skipped ? "⏭️" : "🏆", 22);
+          kickerEl.innerHTML = richHtml(hudTitle, 14);
+          if (showStepCounter) {
+            counterEl.style.display = "";
+            counterEl.textContent = `${total}/${total}`;
+          } else {
+            counterEl.style.display = "none";
+          }
+          titleEl.textContent = skipped ? "Découverte passée" : "Scénario terminé";
+          objEl.textContent = "Cliquez pour ouvrir le journal ou recommencer.";
+        } else if (isJumpOn) {
+          const preview = steps[0];
+          const prevCtx = `${preview.title || ""} ${preview.objective || ""}`.trim();
+          iconEl.innerHTML = richHtml(preview.icon, 22, { contextText: prevCtx });
+          kickerEl.innerHTML = richHtml(hudTitle, 14);
+          if (showStepCounter) {
+            counterEl.style.display = "";
+            counterEl.textContent = `1/${total}`;
+          } else {
+            counterEl.style.display = "none";
+          }
+          titleEl.innerHTML = richHtml(preview.title, 16, { contextText: preview.objective });
+          objEl.innerHTML = richHtml(preview.objective || preview.hint || "Prêt à sauter", 15, { contextText: preview.title });
+        } else {
+          hudEl.classList.add("hidden");
+        }
+
+        const prevJumpBtn = hudEl.querySelector(".sg-jump-prev");
+        const nextJumpBtn = hudEl.querySelector(".sg-jump-next");
+        if (prevJumpBtn || nextJumpBtn) {
+          const curIdx = getCurrentStepIndex();
+          if (prevJumpBtn) {
+            prevJumpBtn.disabled = curIdx <= 0;
+            const prevStep = curIdx > 0 ? steps[curIdx - 1] : null;
+            prevJumpBtn.title = prevStep ? `Étape précédente : ${prevStep.title}` : "Aucune étape précédente";
+          }
+          if (nextJumpBtn) {
+            nextJumpBtn.disabled = curIdx >= total;
+            const nextStep = curIdx + 1 < total ? steps[curIdx + 1] : null;
+            nextJumpBtn.title = nextStep
+              ? `Étape suivante : ${nextStep.title}`
+              : (curIdx < total ? "Terminer le scénario" : "Aucune étape suivante");
+          }
+        }
+
+        if (!hudEl.classList.contains("hidden")) {
+          if (hudPos) {
+            const clamped = applyFloatingHudPosition(hudPos.x, hudPos.y);
+            if (clamped) hudPos = clamped;
+          } else if (typeof positionHudDefault === "function") {
+            positionHudDefault();
+            requestAnimationFrame(() => {
+              if (!hudPos && hudEl && !hudEl.classList.contains("hidden")) {
+                positionHudDefault();
+              }
+            });
+          }
+        }
+      }
+
+      function evaluateSteps(silentRestore = false) {
+        if (!steps.length) {
+          updateHud();
+          return;
+        }
+
+        let changed = false;
+        let previousSequentialComplete = true;
+
+        for (const step of steps) {
+          const isCompleted = completedSet.has(step.id);
+          if (isCompleted) {
+            continue;
+          }
+
+          const canStart = step.sequential ? previousSequentialComplete : true;
+
+          if (!startedSet.has(step.id)) {
+            if (canStart && evalCond(host, step.startCondition, "always")) {
+              startedSet.add(step.id);
+              changed = true;
+              executeAction(step.onStart, step, silentRestore);
+            }
+          }
+
+          if (startedSet.has(step.id) && !completedSet.has(step.id)) {
+            const hasCompleteCond = Boolean(step.completeCondition && step.completeCondition.type && step.completeCondition.type !== "none");
+            const shouldComplete = hasCompleteCond
+              ? evalCond(host, step.completeCondition, "none")
+              : step.autoComplete;
+
+            if (holdStepId === step.id) {
+              if (!shouldComplete) {
+                holdStepId = "";
+                changed = true;
+              }
+            } else if (shouldComplete) {
+              completedSet.add(step.id);
+              changed = true;
+              if (step.compassGuidance && step.compassGuidance.clearOnComplete !== false) {
+                const svc = getBoussoleBisService();
+                const targetIds = normalizeAnchorIdList(step.compassGuidance.anchors);
+                if (svc && typeof svc.clearAnchors === "function" && targetIds.length) {
+                  svc.clearAnchors(targetIds);
+                }
+                appliedGuidanceByStep.delete(step.id);
+              }
+              executeAction(step.onComplete, step, silentRestore);
+            }
+          }
+
+          if (step.sequential && !completedSet.has(step.id)) {
+            previousSequentialComplete = false;
+          }
+        }
+
+        const allDone = steps.length > 0 && steps.every((s) => completedSet.has(s.id));
+        if (allDone && !finishedNotified) {
+          finishedNotified = true;
+          changed = true;
+          if (!silentRestore && completionToast) {
+            host.ui.showToast(completionToast);
+          }
+        }
+
+        if (changed) {
+          persistState();
+          updateHud();
+        } else {
+          const activeNow = getCurrentActiveSteps();
+          const cur = activeNow.length > 0 ? activeNow[0] : null;
+          const visibleSigSubs = (cur && Array.isArray(cur.subObjectives))
+            ? cur.subObjectives.filter((so) => isSubObjectiveVisible(host, so, false))
+            : [];
+          const subSig = visibleSigSubs.length > 0
+            ? `${cur.id}|${visibleSigSubs.map((so) => {
+                const ev = evalSubObjective(host, so, false);
+                return `${so.id}:${ev.done ? 1 : 0}:${ev.current}`;
+              }).join(",")}`
+            : "";
+          if (subSig !== lastHudSubSig) {
+            lastHudSubSig = subSig;
+            updateHud();
+          }
+        }
+        syncCompassGuidance();
+        flushModalQueue();
+      }
+
+      // Injection styles + HUD
+      const removeStyles = injectStyles();
+      host.registerCleanup(removeStyles);
+
+      const oldHud = document.getElementById(HUD_ID);
+      if (oldHud) oldHud.remove();
+
+      hudEl = document.createElement("div");
+      hudEl.id = HUD_ID;
+      hudEl.setAttribute("role", "button");
+      hudEl.setAttribute("tabindex", "0");
+      hudEl.setAttribute("aria-label", journalTitle);
+      hudEl.innerHTML = `
+        <span class="sg-icon">🧭</span>
+        <div class="sg-content">
+          <div class="sg-top">
+            <span class="sg-kicker"></span>
+            <span class="sg-counter"></span>
+          </div>
+          <div class="sg-title"></div>
+          <div class="sg-obj"></div>
+          <div class="sg-hud-subs"></div>
+          <div class="sg-jump-bar" aria-label="Navigation Jump Mode">
+            <button type="button" class="sg-jump-btn sg-jump-prev" title="Étape précédente" aria-label="Étape précédente">◀ Préc.</button>
+            <button type="button" class="sg-jump-btn sg-jump-pick" title="Choisir une étape dans le journal" aria-label="Choisir une étape">⚡ Étapes</button>
+            <button type="button" class="sg-jump-btn sg-jump-next" title="Étape suivante" aria-label="Étape suivante">Suiv. ▶</button>
+          </div>
+        </div>
+        <button type="button" class="sg-hide" title="Masquer le bandeau" aria-label="Masquer le bandeau">✕</button>
+      `;
+
+      const hideBtn = hudEl.querySelector(".sg-hide");
+      hideBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        hudVisible = false;
+        persistState();
+        updateHud();
+      });
+
+      const prevJumpHudBtn = hudEl.querySelector(".sg-jump-prev");
+      const pickJumpHudBtn = hudEl.querySelector(".sg-jump-pick");
+      const nextJumpHudBtn = hudEl.querySelector(".sg-jump-next");
+      if (prevJumpHudBtn) {
+        prevJumpHudBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          jumpToStep(getCurrentStepIndex() - 1);
+        });
+      }
+      if (pickJumpHudBtn) {
+        pickJumpHudBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          openJournalModal();
+        });
+      }
+      if (nextJumpHudBtn) {
+        nextJumpHudBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          jumpToStep(getCurrentStepIndex() + 1);
+        });
+      }
+
+      const HUD_MARGIN = 8;
+      const DRAG_THRESHOLD_PX = 5;
+      let dragState = null;
+      let suppressNextClick = false;
+
+      function clampHudCoords(x, y) {
+        const rect = hudEl ? hudEl.getBoundingClientRect() : null;
+        const w = (rect && rect.width > 0) ? rect.width : 260;
+        const h = (rect && rect.height > 0) ? rect.height : 72;
+        const maxX = Math.max(HUD_MARGIN, window.innerWidth - w - HUD_MARGIN);
+        const maxY = Math.max(HUD_MARGIN, window.innerHeight - h - HUD_MARGIN);
+        return {
+          x: Math.round(Math.min(Math.max(HUD_MARGIN, x), maxX)),
+          y: Math.round(Math.min(Math.max(HUD_MARGIN, y), maxY)),
+        };
+      }
+
+      function applyFloatingHudPosition(x, y, pointerIdToKeep = null) {
+        if (!hudEl) return null;
+        const reparented = hudEl.parentNode !== document.body;
+        if (reparented) {
+          document.body.appendChild(hudEl);
+        }
+        hudEl.style.position = "fixed";
+        hudEl.style.right = "auto";
+        hudEl.style.bottom = "auto";
+        hudEl.style.margin = "0";
+        hudEl.style.pointerEvents = "auto";
+        const clamped = clampHudCoords(x, y);
+        hudEl.style.left = `${clamped.x}px`;
+        hudEl.style.top = `${clamped.y}px`;
+        if (reparented && pointerIdToKeep !== null) {
+          try { hudEl.setPointerCapture(pointerIdToKeep); } catch (_e) {}
+        }
+        return clamped;
+      }
+
+      hudEl.addEventListener("pointerdown", (ev) => {
+        if (ev.pointerType === "mouse" && ev.button !== 0) return;
+        if (ev.target && typeof ev.target.closest === "function" && ev.target.closest(".sg-hide, .sg-jump-btn")) return;
+        const rect = hudEl.getBoundingClientRect();
+        dragState = {
+          pointerId: ev.pointerId,
+          startX: ev.clientX,
+          startY: ev.clientY,
+          originLeft: rect.left,
+          originTop: rect.top,
+          moved: false,
+        };
+        try { hudEl.setPointerCapture(ev.pointerId); } catch (_e) {}
+      });
+
+      const onPointerMove = (ev) => {
+        if (!dragState || ev.pointerId !== dragState.pointerId) return;
+        const dx = ev.clientX - dragState.startX;
+        const dy = ev.clientY - dragState.startY;
+        if (!dragState.moved) {
+          if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+          dragState.moved = true;
+          suppressNextClick = true;
+          hudEl.classList.add("dragging");
+        }
+        ev.preventDefault();
+        const clamped = applyFloatingHudPosition(dragState.originLeft + dx, dragState.originTop + dy, dragState.pointerId);
+        if (clamped) hudPos = clamped;
+      };
+
+      const finishHudDrag = (ev) => {
+        if (!dragState || ev.pointerId !== dragState.pointerId) return;
+        const wasMoved = dragState.moved;
+        const pid = dragState.pointerId;
+        dragState = null;
+        if (hudEl) {
+          hudEl.classList.remove("dragging");
+          try {
+            if (hudEl.hasPointerCapture(pid)) hudEl.releasePointerCapture(pid);
+          } catch (_e) {}
+        }
+        if (wasMoved) {
+          persistState();
+          setTimeout(() => { suppressNextClick = false; }, 0);
+        }
+      };
+
+      window.addEventListener("pointermove", onPointerMove, { passive: false });
+      window.addEventListener("pointerup", finishHudDrag);
+      window.addEventListener("pointercancel", finishHudDrag);
+
+      hudEl.addEventListener("click", (ev) => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          ev.preventDefault();
+          ev.stopPropagation();
+          return;
+        }
+        openJournalModal();
+      });
+      hudEl.addEventListener("keydown", (ev) => {
+        if (ev.target && typeof ev.target.closest === "function" && ev.target.closest("button")) return;
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          openJournalModal();
+        }
+      });
+
+      function computeDefaultHudPosition() {
+        const rect = hudEl ? hudEl.getBoundingClientRect() : null;
+        const w = (rect && rect.width > 0) ? rect.width : Math.min(320, Math.max(200, window.innerWidth - 88));
+        const h = (rect && rect.height > 0) ? rect.height : 72;
+        const x = (window.innerWidth - w) / 2;
+        // Alien centré à 50% de la hauteur d'écran : on place le bandeau au-dessus, à mi-chemin entre le haut et l'alien.
+        const targetCenterY = window.innerHeight * 0.24;
+        let y = targetCenterY - h / 2;
+        const safe = (window.AssemblageRuntime && typeof window.AssemblageRuntime.getSettingsSafeZone === "function")
+          ? window.AssemblageRuntime.getSettingsSafeZone()
+          : { clearLeft: 68, clearTop: 68 };
+        if (x < safe.clearLeft) {
+          y = Math.max(safe.clearTop, y);
+        }
+        return clampHudCoords(x, y);
+      }
+
+      function positionHudDefault() {
+        if (!hudEl) return null;
+        if (hudEl.parentNode !== document.body) {
+          document.body.appendChild(hudEl);
+        }
+        const pos = computeDefaultHudPosition();
+        return applyFloatingHudPosition(pos.x, pos.y);
+      }
+
+      if (hudPos) {
+        applyFloatingHudPosition(hudPos.x, hudPos.y);
+      } else {
+        positionHudDefault();
+      }
+
+      const onWindowResize = () => {
+        if (!hudEl || hudEl.classList.contains("hidden")) return;
+        if (hudPos) {
+          const clamped = applyFloatingHudPosition(hudPos.x, hudPos.y);
+          if (clamped) hudPos = clamped;
+        } else {
+          positionHudDefault();
+        }
+      };
+      window.addEventListener("resize", onWindowResize);
+
+      host.registerCleanup(() => {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", finishHudDrag);
+        window.removeEventListener("pointercancel", finishHudDrag);
+        window.removeEventListener("resize", onWindowResize);
+        if (hudEl) hudEl.remove();
+        hudEl = null;
+      });
+
+      // Service exposé pour le QuestManager (réouverture automatique du bandeau & ouverture du journal depuis la quête principale)
+      if (host.services && typeof host.services.provide === "function") {
+        host.services.provide("guide_scenario", {
+          openJournal: openJournalModal,
+          showHud() {
+            if (steps.length > 0 && !hudVisible) {
+              hudVisible = true;
+              persistState();
+              updateHud();
+              requestAnimationFrame(onWindowResize);
+              return true;
+            }
+            return false;
+          },
+          isHudVisible: () => hudVisible,
+          hasSteps: () => steps.length > 0,
+          getActiveCompassGuidance() {
+            const activeSteps = getCurrentActiveSteps();
+            const anchors = [];
+            let stepTitle = "";
+            let stepIcon = "";
+            for (const s of activeSteps) {
+              if (!s || !s.compassGuidance || !Array.isArray(s.compassGuidance.anchors)) continue;
+              if (!stepTitle) {
+                stepTitle = s.title || "";
+                stepIcon = s.icon || "";
+              }
+              for (const aid of normalizeAnchorIdList(s.compassGuidance.anchors)) {
+                if (!anchors.includes(aid)) anchors.push(aid);
+              }
+            }
+            return { anchors, stepTitle, stepIcon };
+          },
+        });
+      }
+
+      if (allowJumpMode && steps.length > 0 && host.ui && typeof host.ui.addSettingToggle === "function") {
+        host.ui.addSettingToggle({
+          id: "guide_scenario_jump_mode",
+          label: "Jump Mode (étapes du scénario)",
+          desc: "Ajoute des boutons sur le bandeau et dans le journal pour sauter à une étape précédente ou suivante du scénario.",
+          checked: jumpMode,
+          position: "end",
+          onChange(checked) {
+            jumpMode = Boolean(checked);
+            if (jumpMode && !hudVisible) hudVisible = true;
+            persistState();
+            updateHud();
+            host.ui.showToast(
+              jumpMode
+                ? "⚡ Jump Mode activé — utilisez ◀ / ▶ sur le bandeau ou le journal pour sauter d'étape."
+                : "🧭 Jump Mode désactivé."
+            );
+          },
+        });
+      }
+
+      // Réactivité dès qu'un carton titre se ferme ou que le joystick change
+      host.ui.onTitleCardClosed(() => {
+        setTimeout(flushModalQueue, 80);
+      }, { filename: "" });
+      if (host.events && typeof host.events.on === "function") {
+        host.events.on("settings:joystick_changed", () => evaluateSteps(false));
+      }
+
+      // Évaluation initiale + suivi régulier (fonctionne aussi dans le vaisseau / menu assemblage)
+      updateHud();
+      requestAnimationFrame(onWindowResize);
+      evaluateSteps(Boolean(extDef && extDef.isSilentRestore));
+      pollTimer = setInterval(() => {
+        if (typeof document !== "undefined" && document.hidden) return;
+        evaluateSteps(false);
+      }, 250);
+      host.registerCleanup(() => {
+        cinematicPlaying = false;
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = null;
+      });
+    },
+
+    onDeactivate() {},
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Déplacer le Vaisseau</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "triggerElementId",
+      "label": "Élément déclencheur (Assemblage)",
+      "type": "element",
+      "default": "moteur_saut_vaisseau",
+      "hint": "Élément permettant de déplacer le vaisseau sur la carte du biome actif."
+    },
+    {
+      "key": "buttonText",
+      "label": "Libellé du bouton dans Assemblage",
+      "type": "text",
+      "default": "🚀 Déplacer le Vaisseau"
+    },
+    {
+      "key": "maxRadiusM",
+      "label": "Rayon radar max (mètres)",
+      "type": "number",
+      "default": 420,
+      "min": 80,
+      "max": 1200,
+      "step": 20
+    }
+  ]
+}
+</script>
+<style>
+  .dv-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .dv-intro {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(212, 236, 255, 0.92);
+  }
+  .dv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dv-btn {
+    appearance: none;
+    border: 1.5px solid rgba(90, 210, 255, 0.45);
+    background: rgba(18, 34, 58, 0.94);
+    color: #eaf7ff;
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .dv-btn:hover {
+    border-color: #73fad1;
+    background: rgba(24, 50, 82, 0.96);
+  }
+  .dv-btn.primary {
+    border-color: #38e0d1;
+    background: rgba(22, 68, 72, 0.94);
+    color: #c8fff4;
+  }
+  .dv-radar-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+  }
+  .dv-radar {
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    border: 1.5px solid rgba(56, 224, 209, 0.45);
+    background: radial-gradient(circle at 50% 50%, #14283e 0%, #091322 100%);
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .dv-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #cfe8ff;
+    cursor: pointer;
+  }
+  .dv-coords {
+    font-size: 12px;
+    color: #93c5fd;
+  }
+</style>
+<script>
+// Extension Assemblage : deplacer_vaisseau.html
+// Permet de rappeler ou déplacer le vaisseau dans le biome actif.
+(() => {
+  const FILENAME = "deplacer_vaisseau.html";
+  const STYLE_ID = "assemblage-dv-style";
+  const PX_PER_M = 18;
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function injectStyle() {
+    const old = document.getElementById(STYLE_ID);
+    if (old) old.remove();
+    const srcStyle = document.querySelector("style");
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    if (srcStyle) style.textContent = srcStyle.textContent;
+    document.head.appendChild(style);
+    return () => {
+      if (style.parentNode) style.remove();
+    };
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host, ext) {
+      const removeStyle = injectStyle();
+      host.registerCleanup(removeStyle);
+
+      const triggerElementId = String(host.ui.getConfig("triggerElementId", "moteur_saut_vaisseau") || "moteur_saut_vaisseau").trim();
+      const buttonText = String(host.ui.getConfig("buttonText", "🚀 Déplacer le Vaisseau") || "🚀 Déplacer le Vaisseau").trim();
+      const maxRadiusM = Math.max(80, Math.min(1200, Number(host.ui.getConfig("maxRadiusM", 420)) || 420));
+
+      function getShipPos() {
+        if (typeof host.game.getShipPosition === "function") {
+          return host.game.getShipPosition();
+        }
+        return { x: 0, y: 0 };
+      }
+
+      function moveShipTo(nx, ny, moveAlien = false, label = "") {
+        if (typeof host.game.setShipPosition !== "function") return;
+        host.game.setShipPosition(nx, ny, { moveAlien: Boolean(moveAlien), clearChunks: false });
+        if (host.progress && typeof host.progress.setFlag === "function") {
+          host.progress.setFlag("vaisseau_deplace", true, true);
+        }
+        if (host.events && typeof host.events.emit === "function") {
+          host.events.emit("ship:relocated", { x: nx, y: ny, biomeId: host.game.activeBiomeId });
+        }
+        const mx = Math.round(nx / PX_PER_M);
+        const my = Math.round(ny / PX_PER_M);
+        host.ui.showToast(label || `🛸 Vaisseau déplacé en (${mx} m, ${my} m) !`);
+      }
+
+      function callShipNearAlien() {
+        const al = host.game.alien;
+        if (!al) return;
+        const offsetPx = 4.6 * PX_PER_M;
+        const ang = Number.isFinite(al.facing) ? (al.facing + Math.PI * 0.5) : 0.4;
+        let tx = al.x + Math.cos(ang) * offsetPx;
+        let ty = al.y + Math.sin(ang) * offsetPx;
+        const gen = typeof host.game.getActiveBiomeGenerator === "function" ? host.game.getActiveBiomeGenerator() : null;
+        const env = typeof host.game.getBiomeGeneratorEnv === "function" ? host.game.getBiomeGeneratorEnv() : {};
+        if (gen && typeof gen.isWalkable === "function") {
+          for (let i = 0; i < 12; i++) {
+            const a = ang + (i * Math.PI * 2) / 12;
+            const cx = al.x + Math.cos(a) * offsetPx;
+            const cy = al.y + Math.sin(a) * offsetPx;
+            if (gen.isWalkable(cx, cy, env)) {
+              tx = cx;
+              ty = cy;
+              break;
+            }
+          }
+        }
+        moveShipTo(tx, ty, false, "🛸 Vaisseau rappelé juste à côté de vous !");
+      }
+
+      function openMoveShipModal() {
+        let followWithAlien = false;
+
+        const render = (bodyEl) => {
+          const sp = getShipPos();
+          const al = host.game.alien || { x: 0, y: 0 };
+          const sxM = Math.round(sp.x / PX_PER_M);
+          const syM = Math.round(sp.y / PX_PER_M);
+          const axM = Math.round(al.x / PX_PER_M);
+          const ayM = Math.round(al.y / PX_PER_M);
+
+          bodyEl.innerHTML = `
+            <div class="dv-wrap">
+              <p class="dv-intro">
+                Téléportez votre <strong>Vaisseau</strong> dans le biome actuel pour garder votre Atelier d'Assemblage à portée !
+              </p>
+              <div class="dv-actions">
+                <button type="button" class="dv-btn primary" data-dv-here="1">📍 Appeler ici (près de l'Alien)</button>
+                <button type="button" class="dv-btn" data-dv-origin="1">🏠 Ramener en (0, 0)</button>
+              </div>
+              <label class="dv-check">
+                <input type="checkbox" data-dv-follow="1" ${followWithAlien ? "checked" : ""} />
+                <span>Accompagner le vaisseau lors d'un clic sur le radar</span>
+              </label>
+              <div class="dv-radar-box">
+                <canvas class="dv-radar" width="340" height="340"></canvas>
+                <div class="dv-coords">
+                  🛸 Vaisseau : (${sxM} m, ${syM} m) • 👽 Alien : (${axM} m, ${ayM} m) • Rayon radar : ${maxRadiusM} m
+                </div>
+              </div>
+            </div>
+          `;
+
+          const followChk = bodyEl.querySelector("[data-dv-follow]");
+          if (followChk) {
+            followChk.addEventListener("change", () => {
+              followWithAlien = Boolean(followChk.checked);
+            });
+          }
+
+          const hereBtn = bodyEl.querySelector("[data-dv-here]");
+          if (hereBtn) {
+            hereBtn.addEventListener("click", () => {
+              callShipNearAlien();
+              render(bodyEl);
+            });
+          }
+
+          const originBtn = bodyEl.querySelector("[data-dv-origin]");
+          if (originBtn) {
+            originBtn.addEventListener("click", () => {
+              moveShipTo(0, 0, followWithAlien, "🏠 Vaisseau ramené au point d'origine (0, 0) !");
+              render(bodyEl);
+            });
+          }
+
+          const radar = bodyEl.querySelector("canvas.dv-radar");
+          if (radar) {
+            const rctx = radar.getContext("2d");
+            const size = 340;
+            const half = size * 0.5;
+            const maxPx = maxRadiusM * PX_PER_M;
+            const toCanvas = (wx, wy) => ({
+              x: half + (wx / maxPx) * (half - 18),
+              y: half + (wy / maxPx) * (half - 18),
+            });
+
+            if (rctx) {
+              rctx.clearRect(0, 0, size, size);
+              for (const frac of [0.25, 0.5, 0.75, 1.0]) {
+                rctx.strokeStyle = frac === 1 ? "rgba(56, 224, 209, 0.42)" : "rgba(56, 224, 209, 0.16)";
+                rctx.lineWidth = 1;
+                rctx.beginPath();
+                rctx.arc(half, half, (half - 18) * frac, 0, Math.PI * 2);
+                rctx.stroke();
+              }
+              rctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+              rctx.beginPath();
+              rctx.moveTo(half, 10);
+              rctx.lineTo(half, size - 10);
+              rctx.moveTo(10, half);
+              rctx.lineTo(size - 10, half);
+              rctx.stroke();
+
+              // Ancres du biome actif
+              const anchors = Array.isArray(host.game.anchors) ? host.game.anchors : [];
+              for (const anc of anchors) {
+                if (!anc || !anc.showOnMap) continue;
+                const p = toCanvas(anc.x, anc.y);
+                rctx.font = "13px system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
+                rctx.textAlign = "center";
+                rctx.textBaseline = "middle";
+                rctx.fillText(anc.emoji || "📍", p.x, p.y);
+              }
+
+              // Vaisseau
+              const spPt = toCanvas(sp.x, sp.y);
+              rctx.fillStyle = "rgba(56, 224, 209, 0.25)";
+              rctx.beginPath();
+              rctx.arc(spPt.x, spPt.y, 13, 0, Math.PI * 2);
+              rctx.fill();
+              rctx.font = "16px system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
+              rctx.textAlign = "center";
+              rctx.textBaseline = "middle";
+              rctx.fillText("🛸", spPt.x, spPt.y);
+
+              // Alien
+              const alPt = toCanvas(al.x, al.y);
+              rctx.fillStyle = "#73fad1";
+              rctx.beginPath();
+              rctx.arc(alPt.x, alPt.y, 5, 0, Math.PI * 2);
+              rctx.fill();
+            }
+
+            radar.addEventListener("click", (ev) => {
+              const rect = radar.getBoundingClientRect();
+              const cx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * size;
+              const cy = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * size;
+              const wx = ((cx - half) / (half - 18)) * maxPx;
+              const wy = ((cy - half) / (half - 18)) * maxPx;
+              moveShipTo(wx, wy, followWithAlien);
+              render(bodyEl);
+            });
+          }
+        };
+
+        host.ui.showModal({
+          icon: "🚀",
+          title: "Saut Orbital — Déplacer le Vaisseau",
+          html: "<div id=\"dv-modal-root\"></div>",
+          onMount(bodyEl) {
+            render(bodyEl);
+          },
+        });
+      }
+
+      if (triggerElementId) {
+        host.ui.addElementAction({
+          id: "deplacer_vaisseau_open",
+          elementId: triggerElementId,
+          icon: "🚀",
+          buttonText,
+          accentColor: ext.accentColor || "#38e0d1",
+          onClick() {
+            openMoveShipModal();
+          },
+        });
+      }
+
+      host.services.provide("deplacer_vaisseau", {
+        callNearAlien: callShipNearAlien,
+        moveTo: moveShipTo,
+        openModal: openMoveShipModal,
+      });
+    },
+    onDeactivate() {},
+  };
+})();
+</script>
+</body>
+</html>

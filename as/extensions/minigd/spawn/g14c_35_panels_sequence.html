@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Archipel MiniGD — 35 Panneaux Séquence (35 Panels)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #070b14; color: #e6f4ff; font-family: system-ui, -apple-system, Segoe UI, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 8px; padding: 8px; overflow: hidden; }
+  .bar { width: min(512px, 96vw); display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #10192b; border: 1px solid #2b597a; padding: 7px 10px; border-radius: 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+  .bar-title { white-space: nowrap; font-weight: 700; color: #38d6ff; }
+  #stat { font-variant-numeric: tabular-nums; font-weight: 600; color: #e2f1ff; text-align: center; flex: 1; }
+  .bar-btns { display: flex; gap: 5px; }
+  button { background: #1a3350; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 7px; padding: 5px 9px; cursor: pointer; font-weight: 700; font-size: 12px; transition: background 0.12s, transform 0.08s; }
+  button:hover { background: #23466d; }
+  button:active { transform: scale(0.95); }
+  canvas { background: #050a12; border: 2px solid #38d6ff; border-radius: 12px; width: min(512px, 96vw); height: min(512px, 96vw); touch-action: none; cursor: crosshair; box-shadow: 0 10px 34px rgba(0,0,0,0.65), 0 0 24px rgba(56,214,255,0.16); }
+  .hint { width: min(512px, 96vw); font-size: 11.5px; color: #8fb4d4; text-align: center; line-height: 1.35; }
+  .hint b { color: #bae6fd; }
+</style>
+<link rel="stylesheet" href="../bd_theme.css" />
+<link rel="stylesheet" href="../spawn_bd.css" />
+<script src="../spawn_bridge.js"></script>
+</head>
+<body>
+<script type="application/json" data-spawn-minigame>
+{
+  "id": "g14c_35_panels_sequence",
+  "name": "35 Panneaux Séquence (35 Panels)",
+  "family": "spawn_cool",
+  "icon": "🔢",
+  "controls": "Clic sur une tuile alignée avec le trou : faire glisser la rangée/colonne (15-puzzle) • Cliquer-glisser orthogonalement sur 6+ tuiles : tracer 1→2→3→4→5→6 (revenir en arrière annule le dernier pas) • Flèches / ZQSD : glisser vers la case vide",
+  "description": "Portage fidèle de tghK.as (35 Panels) : grille 6×6 contenant 35 panneaux filaires néon (1 à 6) et une case vide. Glissez les rangées pour aligner des séquences orthogonales 1-2-3-4-5-6 (ou plus longues !), puis tracez-les d'un trait pour les faire pivoter et marquer avec multiplicateur de sobriété.",
+  "goal": "Atteindre 600 points en traçant des séquences 1-2-3-4-5-6 avant la fin des 90 secondes.",
+  "fields": [
+    {
+      "key": "targetScore",
+      "label": "Score cible",
+      "type": "number",
+      "default": 600
+    },
+    {
+      "key": "durationSec",
+      "label": "Durée (s)",
+      "type": "number",
+      "default": 90
+    }
+  ],
+  "layout": "framed",
+  "ownExit": false,
+  "showSummaryMode": "inherit",
+  "accentColor": "#38d6ff",
+  "tags": [
+    "minijeu",
+    "minigd",
+    "spawn",
+    "ok_cool",
+    "core"
+  ]
+}
+</script>
+
+<div class="bar">
+  <span class="bar-title">🔢 35 Panels</span>
+  <span id="stat">Score 0/600 • Mouv 0 • 90s</span>
+  <div class="bar-btns">
+    <button onclick="toggleSpawnHelp()" title="Explication du mini-jeu">?</button>
+    <button onclick="resetGame()" title="Recommencer">🔄</button>
+    <button onclick="sendResultAndExit(won, score)">✕ Retour</button>
+  </div>
+</div>
+
+<canvas id="cv" width="512" height="512"></canvas>
+<div class="hint">
+  <b>Clic aligné au trou / Flèches</b> : Glisser les tuiles • <b>Glisser-tracer</b> : Relier <b>1→2→3→4→5→6</b> orthogonalement
+</div>
+
+<script>
+const GAME_ID = "g14c_35_panels_sequence";
+const SIZE = 512;
+const N = 6;
+const CELL = 68;
+const BOARD_X = Math.floor((SIZE - N * CELL) / 2);
+const BOARD_Y = 82;
+
+const PANEL_COLORS = [
+  "#0f172a", // 0 unused
+  "#ff3b5c", // 1 red
+  "#fde047", // 2 yellow
+  "#22c55e", // 3 green
+  "#38d6ff", // 4 cyan
+  "#3b82f6", // 5 blue
+  "#e879f9"  // 6 magenta
+];
+
+// 3x5 digital glyphs from tghK.as
+const DIGITS_3X5 = {
+  1: [0,1,0, 0,1,0, 0,1,0, 0,1,0, 0,1,0],
+  2: [1,1,1, 0,0,1, 1,1,1, 1,0,0, 1,1,1],
+  3: [1,1,1, 0,0,1, 1,1,1, 0,0,1, 1,1,1],
+  4: [1,0,1, 1,0,1, 1,1,1, 0,0,1, 0,0,1],
+  5: [1,1,1, 1,0,0, 1,1,1, 0,0,1, 1,1,1],
+  6: [1,1,1, 1,0,0, 1,1,1, 1,0,1, 1,1,1]
+};
+
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+
+let targetScore = 600;
+let durationSec = 90;
+let field = [];
+let blx = 5, bly = 5;
+let clicking = false;
+let ptrX = 256, ptrY = 256;
+let tracestack = [];
+let score = 0;
+let movedpt = 0;
+let befmoved = 0;
+let chains = 0;
+let timeLeft = 90;
+let won = false;
+let over = false;
+let floats = [];
+let particles = [];
+let gt = 0, lastTs = 0;
+
+function sendResultAndExit(didWin, finalScore) {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({
+      type: "spawn_minigame_result",
+      id: GAME_ID,
+      won: !!didWin,
+      score: Math.round(finalScore || 0),
+      resource_deltas: {}
+    }, "*");
+  }
+}
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "spawn_minigame_init") resetGame(e.data);
+});
+
+function cellCenterX(gx) { return BOARD_X + (gx + 0.5) * CELL; }
+function cellCenterY(gy) { return BOARD_Y + (gy + 0.5) * CELL; }
+
+function initBoard() {
+  // tghK.as exact distribution: 6 of each 1..6, one 6 replaced with blank (0)
+  const pool = [];
+  for (let num = 1; num <= 6; num++) {
+    const cnt = num === 6 ? 5 : 6;
+    for (let k = 0; k < cnt; k++) pool.push(num);
+  }
+  pool.push(0);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+  }
+
+  field = [];
+  let idx = 0;
+  for (let x = 0; x < N; x++) {
+    field[x] = [];
+    for (let y = 0; y < N; y++) {
+      const val = pool[idx++];
+      if (val === 0) { blx = x; bly = y; }
+      field[x][y] = {
+        type: val,
+        to: 0,
+        x: cellCenterX(x),
+        y: cellCenterY(y),
+        scale: 1,
+        rot: 0,
+        flipping: false,
+        delay: 0,
+        spinPhase: 0
+      };
+    }
+  }
+}
+
+function resetGame(initData) {
+  const cfg = (initData && (initData.custom || initData)) || {};
+  targetScore = Math.max(100, Number(cfg.targetScore || 600));
+  durationSec = Math.max(25, Number(cfg.durationSec || 90));
+  score = 0;
+  movedpt = 0;
+  befmoved = 0;
+  chains = 0;
+  timeLeft = durationSec;
+  won = false;
+  over = false;
+  clicking = false;
+  tracestack = [];
+  floats = [];
+  particles = [];
+  gt = 0;
+  initBoard();
+  updateStat();
+}
+
+function updateStat() {
+  document.getElementById("stat").textContent =
+    `Score ${score}/${targetScore} • Mouv ${movedpt} • ${Math.ceil(timeLeft)}s`;
+}
+
+function slideTo(posx, posy) {
+  if (over) return false;
+  if (posx < 0 || posx >= N || posy < 0 || posy >= N) return false;
+  if (posx === blx && posy === bly) return false;
+  if (posx !== blx && posy !== bly) return false;
+
+  movedpt++;
+  if (posx === blx) {
+    const dir = posy < bly ? -1 : 1;
+    for (let p = bly; p !== posy; p += dir) {
+      const nextP = p + dir;
+      const tmp = field[posx][nextP];
+      field[posx][nextP] = field[blx][bly];
+      field[blx][bly] = tmp;
+      bly = nextP;
+    }
+  } else {
+    const dir = posx < blx ? -1 : 1;
+    for (let p = blx; p !== posx; p += dir) {
+      const nextP = p + dir;
+      const tmp = field[nextP][posy];
+      field[nextP][posy] = field[blx][bly];
+      field[blx][bly] = tmp;
+      blx = nextP;
+    }
+  }
+  updateStat();
+  return true;
+}
+
+function spawnParticles(cx, cy, color, count) {
+  for (let i = 0; i < count; i++) {
+    const a = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+    const sp = 50 + Math.random() * 110;
+    particles.push({
+      x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      r: 2.5 + Math.random() * 3, color, age: 0, life: 0.45 + Math.random() * 0.25
+    });
+  }
+}
+
+function finishTraceOrSlide(rx, ry) {
+  if (tracestack.length === 1) {
+    const only = tracestack[0];
+    if (only.x === blx || only.y === bly) {
+      slideTo(only.x, only.y);
+    } else if (rx >= 0 && rx < N && ry >= 0 && ry < N && (rx === blx || ry === bly)) {
+      slideTo(rx, ry);
+    }
+  } else if (tracestack.length >= 6) {
+    let ok = true;
+    for (let i = 0; i < tracestack.length; i++) {
+      const p = field[tracestack[i].x][tracestack[i].y];
+      if (p.flipping || p.type !== (i % 6) + 1) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) {
+      const len = tracestack.length;
+      const moveDelta = movedpt - befmoved;
+      const mult = moveDelta < 20 ? (20 - moveDelta) / 20 + 1 : 1;
+      const pts = Math.round((100 + (len - 6) * 20) * mult);
+      score += pts;
+      chains++;
+      befmoved = movedpt;
+
+      // Balanced replacement pool from tghK.as
+      const sel = [0, 0, 0, 0, 0, 0];
+      for (let i = 0; i < len; i++) sel[i % 6]++;
+      const pool = [];
+      for (let n = 0; n < 6; n++) {
+        for (let k = 0; k < sel[n]; k++) pool.push(n + 1);
+      }
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+      }
+
+      let sx = 0, sy = 0;
+      for (let i = 0; i < len; i++) {
+        const cell = field[tracestack[i].x][tracestack[i].y];
+        cell.flipping = true;
+        cell.delay = i * 0.045;
+        cell.spinPhase = 0;
+        cell.to = pool[i];
+        sx += cell.x;
+        sy += cell.y;
+        spawnParticles(cell.x, cell.y, PANEL_COLORS[cell.type], 8);
+      }
+
+      floats.push({
+        x: sx / len, y: sy / len - 12,
+        text: `SÉQUENCE ×${len} +${pts}`,
+        color: "#4ade80",
+        age: 0, life: 1.0
+      });
+
+      if (score >= targetScore) {
+        won = true;
+        over = true;
+        score += Math.ceil(timeLeft) * 5;
+      }
+      updateStat();
+    } else {
+      floats.push({
+        x: SIZE / 2, y: BOARD_Y - 12,
+        text: "Séquence invalide (ordre 1→2→3→4→5→6 requis)",
+        color: "#f87171",
+        age: 0, life: 0.9
+      });
+    }
+  }
+  tracestack = [];
+}
+
+function step(dt) {
+  gt += dt;
+  if (!over) {
+    timeLeft = Math.max(0, timeLeft - dt);
+    if (timeLeft <= 0) {
+      won = false;
+      over = true;
+    }
+    updateStat();
+  }
+
+  const lerp = 1 - Math.pow(0.0005, dt);
+  for (let x = 0; x < N; x++) {
+    for (let y = 0; y < N; y++) {
+      const p = field[x][y];
+      const tx = cellCenterX(x);
+      const ty = cellCenterY(y);
+      p.x += (tx - p.x) * lerp;
+      p.y += (ty - p.y) * lerp;
+      if (p.flipping) {
+        if (p.delay > 0) {
+          p.delay -= dt;
+        } else {
+          p.spinPhase += dt * 4.5;
+          if (p.spinPhase >= 1) {
+            if (p.to > 0) {
+              p.type = p.to;
+              p.to = 0;
+            }
+            p.flipping = false;
+            p.scale = 1;
+            p.rot = 0;
+          } else if (p.spinPhase < 0.5) {
+            const t = p.spinPhase * 2;
+            p.scale = 1 - t;
+            p.rot = t * Math.PI;
+          } else {
+            if (p.to > 0) {
+              p.type = p.to;
+              p.to = 0;
+            }
+            const t = (p.spinPhase - 0.5) * 2;
+            p.scale = t;
+            p.rot = (1 - t) * Math.PI;
+          }
+        }
+      } else {
+        p.scale += (1 - p.scale) * lerp;
+        p.rot *= (1 - lerp);
+      }
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.age += dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.94;
+    p.vy *= 0.94;
+    if (p.age >= p.life) particles.splice(i, 1);
+  }
+
+  for (let i = floats.length - 1; i >= 0; i--) {
+    floats[i].age += dt;
+    floats[i].y -= 28 * dt;
+    if (floats[i].age >= floats[i].life) floats.splice(i, 1);
+  }
+}
+
+function drawTile(p, gx, gy, highlighted, nextExpected) {
+  if (p.type === 0) return;
+  const col = PANEL_COLORS[p.type];
+  const s = (CELL - 10) * Math.max(0.05, p.scale);
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+
+  // Subtle translucent fill + crisp neon frame (tghK.as wireframe motif)
+  ctx.fillStyle = highlighted ? "rgba(255,255,255,0.16)" : "rgba(12, 22, 40, 0.85)";
+  ctx.fillRect(-s / 2, -s / 2, s, s);
+
+  if (highlighted || nextExpected) {
+    ctx.shadowColor = col;
+    ctx.shadowBlur = highlighted ? 16 : 8;
+  }
+  ctx.strokeStyle = col;
+  ctx.lineWidth = highlighted ? 3.5 : 1.8;
+  ctx.strokeRect(-s / 2, -s / 2, s, s);
+  ctx.shadowBlur = 0;
+
+  // Draw 3x5 digital glyph scaled inside tile
+  const glyph = DIGITS_3X5[p.type];
+  const cellW = (s * 0.48) / 3;
+  const cellH = (s * 0.68) / 5;
+  const startX = -cellW * 1.5;
+  const startY = -cellH * 2.5;
+
+  ctx.fillStyle = col;
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 3; c++) {
+      if (glyph[r * 3 + c]) {
+        ctx.fillRect(
+          startX + c * cellW + 0.5,
+          startY + r * cellH + 0.5,
+          Math.max(1, cellW - 1),
+          Math.max(1, cellH - 1)
+        );
+      }
+    }
+  }
+
+  ctx.restore();
+}
+
+function draw() {
+  ctx.fillStyle = "#050a12";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  // Top sequence indicator bar
+  ctx.fillStyle = "#0c1526";
+  ctx.strokeStyle = "#224666";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(18, 12, SIZE - 36, 56, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "bold 11px system-ui, sans-serif";
+  ctx.fillText("SÉQUENCE CIBLE :", 30, 31);
+  ctx.fillStyle = "#bae6fd";
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.fillText(`Chaînes : ${chains} • Glissades : ${movedpt - befmoved}`, 30, 52);
+
+  // 1-2-3-4-5-6 step indicators
+  const traceOk = tracestack.every((pt, i) => field[pt.x][pt.y].type === (i % 6) + 1);
+  for (let n = 1; n <= 6; n++) {
+    const bx = 228 + (n - 1) * 44;
+    const by = 40;
+    const active = tracestack.length >= n && traceOk;
+    const current = tracestack.length === n - 1 && traceOk && clicking;
+    ctx.fillStyle = active ? PANEL_COLORS[n] : "#111c30";
+    ctx.strokeStyle = current ? "#ffffff" : PANEL_COLORS[n];
+    ctx.lineWidth = current ? 2.5 : 1.5;
+    ctx.beginPath();
+    ctx.roundRect(bx - 16, by - 16, 32, 32, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = active ? "#050a12" : PANEL_COLORS[n];
+    ctx.font = "bold 16px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(n), bx, by + 1);
+  }
+  ctx.textBaseline = "alphabetic";
+
+  // Board container
+  ctx.fillStyle = "#070e1b";
+  ctx.strokeStyle = "#1e3a5f";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(BOARD_X - 8, BOARD_Y - 8, N * CELL + 16, N * CELL + 16, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  // Empty hole marker
+  ctx.strokeStyle = "rgba(56, 214, 255, 0.28)";
+  ctx.setLineDash([4, 4]);
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(
+    BOARD_X + blx * CELL + 8,
+    BOARD_Y + bly * CELL + 8,
+    CELL - 16,
+    CELL - 16
+  );
+  ctx.setLineDash([]);
+
+  // Highlight set for traced tiles
+  const traceMap = new Set(tracestack.map(p => `${p.x},${p.y}`));
+  const nextExpectedNum = clicking && traceOk ? (tracestack.length % 6) + 1 : 0;
+
+  for (let x = 0; x < N; x++) {
+    for (let y = 0; y < N; y++) {
+      const p = field[x][y];
+      if (p.type === 0) continue;
+      const inTrace = traceMap.has(`${x},${y}`);
+      drawTile(p, x, y, inTrace, p.type === nextExpectedNum);
+    }
+  }
+
+  // White glowing trace line from tghK.as
+  if (clicking && tracestack.length > 0) {
+    const valid = tracestack.every((pt, i) => field[pt.x][pt.y].type === (i % 6) + 1);
+    const lineCol = valid ? "255,255,255" : "248,113,113";
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(${lineCol}, ${pass === 0 ? 0.45 : 0.95})`;
+      ctx.lineWidth = pass === 0 ? 10 : 4;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      const first = field[tracestack[0].x][tracestack[0].y];
+      ctx.moveTo(first.x, first.y);
+      for (let i = 1; i < tracestack.length; i++) {
+        const node = field[tracestack[i].x][tracestack[i].y];
+        ctx.lineTo(node.x, node.y);
+      }
+      ctx.lineTo(ptrX, ptrY);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Particles
+  for (const p of particles) {
+    const a = 1 - p.age / p.life;
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Floats
+  for (const f of floats) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - f.age / f.life);
+    ctx.fillStyle = f.color;
+    ctx.font = "bold 14px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(f.text, f.x, f.y);
+    ctx.restore();
+  }
+
+  if (over) {
+    ctx.fillStyle = "rgba(5, 8, 18, 0.88)";
+    ctx.fillRect(0, 176, SIZE, 164);
+    ctx.fillStyle = won ? "#4ade80" : "#f87171";
+    ctx.font = "bold 24px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(won ? "OBJECTIF ATTEINT !" : "CHRONO ÉCOULÉ", 256, 230);
+    ctx.fillStyle = "#e6f4ff";
+    ctx.font = "15px sans-serif";
+    ctx.fillText(`Score ${score}/${targetScore} • Chaînes ${chains}`, 256, 265);
+    ctx.fillStyle = "#7dd3fc";
+    ctx.font = "13px sans-serif";
+    ctx.fillText("Cliquez sur le canvas pour revenir au vaisseau", 256, 300);
+  }
+}
+
+function getCanvasCoords(e) {
+  const rect = cv.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  const x = ((t.clientX - rect.left) / rect.width) * SIZE;
+  const y = ((t.clientY - rect.top) / rect.height) * SIZE;
+  return {
+    x, y,
+    gx: Math.floor((x - BOARD_X) / CELL),
+    gy: Math.floor((y - BOARD_Y) / CELL)
+  };
+}
+
+function pushTraceAt(gx, gy) {
+  if (gx < 0 || gx >= N || gy < 0 || gy >= N) return;
+  const cell = field[gx][gy];
+  if (cell.type === 0 || cell.flipping) return;
+
+  const len = tracestack.length;
+  if (len > 0 && tracestack[len - 1].x === gx && tracestack[len - 1].y === gy) return;
+  if (len > 1 && tracestack[len - 2].x === gx && tracestack[len - 2].y === gy) {
+    tracestack.pop();
+    return;
+  }
+  if (len === 0) {
+    tracestack.push({ x: gx, y: gy });
+    return;
+  }
+  const last = tracestack[len - 1];
+  const manhattan = Math.abs(last.x - gx) + Math.abs(last.y - gy);
+  if (manhattan === 1 && !tracestack.some(p => p.x === gx && p.y === gy)) {
+    tracestack.push({ x: gx, y: gy });
+  }
+}
+
+cv.addEventListener("pointerdown", (e) => {
+  if (over) { sendResultAndExit(won, score); return; }
+  const { x, y, gx, gy } = getCanvasCoords(e);
+  ptrX = x; ptrY = y;
+  clicking = true;
+  tracestack = [];
+  pushTraceAt(gx, gy);
+});
+
+cv.addEventListener("pointermove", (e) => {
+  const { x, y, gx, gy } = getCanvasCoords(e);
+  ptrX = x; ptrY = y;
+  if (clicking && !over) {
+    pushTraceAt(gx, gy);
+  }
+});
+
+window.addEventListener("pointerup", (e) => {
+  if (!clicking) return;
+  clicking = false;
+  if (!over) {
+    const { gx, gy } = getCanvasCoords(e);
+    finishTraceOrSlide(gx, gy);
+  } else {
+    tracestack = [];
+  }
+});
+
+window.addEventListener("keydown", (e) => {
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(e.code)) {
+    e.preventDefault();
+  }
+  if (over) return;
+  // Slide adjacent tile INTO the blank cell
+  if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "KeyQ") slideTo(blx + 1, bly);
+  else if (e.code === "ArrowRight" || e.code === "KeyD") slideTo(blx - 1, bly);
+  else if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "KeyZ") slideTo(blx, bly + 1);
+  else if (e.code === "ArrowDown" || e.code === "KeyS") slideTo(blx, bly - 1);
+});
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+resetGame();
+requestAnimationFrame(loop);
+</script>
+
+<!-- SPAWN_HELP_START -->
+<style>
+  #spawn-help-overlay { position: fixed; inset: 0; background: rgba(4,8,18,0.84); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
+  #spawn-help-overlay.open { display: flex; }
+  #spawn-help-card { width: min(440px, 94vw); background: #121a2b; border: 1.5px solid #38d6ff; border-radius: 12px; padding: 16px 18px; color: #e6f4ff; box-shadow: 0 12px 32px rgba(0,0,0,0.65); font-family: system-ui, sans-serif; line-height: 1.45; }
+  #spawn-help-card h3 { font-size: 16px; color: #38d6ff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #spawn-help-card .sh-tag { font-size: 11px; background: #1c3552; color: #aef0ff; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
+  #spawn-help-card .sh-sec { margin-top: 8px; font-size: 13px; }
+  #spawn-help-card .sh-sec b { color: #fde047; }
+  #spawn-help-card .sh-close { margin-top: 14px; width: 100%; padding: 8px; background: #1c3552; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+</style>
+<div id="spawn-help-overlay" onclick="if(event.target===this)toggleSpawnHelp(false)">
+  <div id="spawn-help-card">
+    <h3 id="sh-title"></h3>
+    <div class="sh-sec" id="sh-desc"></div>
+    <div class="sh-sec" id="sh-goal"></div>
+    <div class="sh-sec" id="sh-ctrl"></div>
+    <button class="sh-close" onclick="toggleSpawnHelp(false)">Fermer</button>
+  </div>
+</div>
+<script>
+(function(){
+  var populated = false;
+  function fillHelp(){
+    if (populated) return;
+    populated = true;
+    var el = document.querySelector("script[data-spawn-minigame]");
+    var m = {};
+    try { if (el) m = JSON.parse(el.textContent); } catch(e){}
+    document.getElementById("sh-title").innerHTML = "<span>" + (m.icon || "🕹️") + " " + (m.name || document.title) + "</span><span class='sh-tag'>" + (m.family || "spawn") + "</span>";
+    document.getElementById("sh-desc").innerHTML = m.description ? ("<b>Principe :</b> " + m.description) : "";
+    document.getElementById("sh-goal").innerHTML = m.goal ? ("<b>Objectif :</b> " + m.goal) : "";
+    document.getElementById("sh-ctrl").innerHTML = m.controls ? ("<b>Contrôles :</b> " + m.controls) : "";
+  }
+  window.toggleSpawnHelp = function(force){
+    fillHelp();
+    var ov = document.getElementById("spawn-help-overlay");
+    if (!ov) return;
+    var show = typeof force === "boolean" ? force : !ov.classList.contains("open");
+    ov.classList.toggle("open", show);
+  };
+  window.addEventListener("keydown", function(e){
+    if (e.key === "Escape") window.toggleSpawnHelp(false);
+  });
+})();
+</script>
+<!-- SPAWN_HELP_END -->
+</body>
+</html>

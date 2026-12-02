@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Archipel MiniGD — Infiltration &amp; Perception de Salles (Room Stealth)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #070b14; color: #e6f4ff; font-family: system-ui, -apple-system, Segoe UI, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 8px; padding: 8px; overflow: hidden; }
+  .bar { width: min(512px, 96vw); display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #10192b; border: 1px solid #2b597a; padding: 7px 10px; border-radius: 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+  .bar-title { white-space: nowrap; font-weight: 700; color: #38d6ff; }
+  #stat { font-variant-numeric: tabular-nums; font-weight: 600; color: #e2f1ff; text-align: center; flex: 1; }
+  .bar-btns { display: flex; gap: 5px; }
+  button { background: #1a3350; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 7px; padding: 5px 9px; cursor: pointer; font-weight: 700; font-size: 12px; transition: background 0.12s, transform 0.08s; }
+  button:hover { background: #23466d; }
+  button:active { transform: scale(0.95); }
+  canvas { background: #050a12; border: 2px solid #38d6ff; border-radius: 12px; width: min(512px, 96vw); height: min(512px, 96vw); touch-action: none; cursor: crosshair; box-shadow: 0 10px 34px rgba(0,0,0,0.65), 0 0 24px rgba(56,214,255,0.16); }
+  .hint { width: min(512px, 96vw); font-size: 11.5px; color: #8fb4d4; text-align: center; line-height: 1.35; }
+  .hint b { color: #bae6fd; }
+</style>
+<link rel="stylesheet" href="../bd_theme.css" />
+<link rel="stylesheet" href="../spawn_bd.css" />
+<script src="../spawn_bridge.js"></script>
+</head>
+<body>
+<script type="application/json" data-spawn-minigame>
+{
+  "id": "room_vision_stealth",
+  "name": "Infiltration & Perception de Salles (Room Stealth)",
+  "family": "spawn_cool",
+  "icon": "👁️",
+  "controls": "ZQSD / Flèches ou pointer/glisser : infiltrer les salles connectées • Espace / Clic : impulsion de camouflage temporaire (leurre)",
+  "description": "Fusion de 6ceF.as (donjon de salles connectées et floodRect de visibilité), 6yjJ.as (ligne de vue sur grille 16×16), 8eDd.as (boîte de dégagement sûre), mAVY.as (sentinelles à rayon de vision retournant au poste), tcv5.as (tours IA à double anneau 80/200 px) et fuue.as (décodage progressif des terminaux à l'approche).",
+  "goal": "Pirater 8 terminaux de données (à portée fuue) en moins de 70 secondes tout en évitant les lignes de vue des gardes et tours de guet (3 alertes max).",
+  "fields": [
+    {
+      "key": "targetNodes",
+      "label": "Terminaux à pirater",
+      "type": "number",
+      "default": 8
+    },
+    {
+      "key": "durationSec",
+      "label": "Durée (s)",
+      "type": "number",
+      "default": 70
+    }
+  ],
+  "layout": "framed",
+  "ownExit": false,
+  "showSummaryMode": "inherit",
+  "accentColor": "#a78bfa",
+  "tags": [
+    "minijeu",
+    "minigd",
+    "spawn",
+    "ok_cool",
+    "rogtil"
+  ]
+}
+</script>
+
+<div class="bar">
+  <span class="bar-title">👁️ Room Stealth</span>
+  <span id="stat">Terminaux 0/8 • Alertes 0/3 • 70s</span>
+  <div class="bar-btns">
+    <button onclick="useCloak()" title="Camouflage furtif (Espace)">🕶️ Leurre</button>
+    <button onclick="toggleSpawnHelp()" title="Explication du mini-jeu">?</button>
+    <button onclick="resetGame()" title="Recommencer">🔄</button>
+    <button onclick="sendResultAndExit(won, score)">✕ Retour</button>
+  </div>
+</div>
+
+<canvas id="cv" width="512" height="512"></canvas>
+<div class="hint">
+  <b>ZQSD / Pointeur</b> : naviguer entre les salles (<b>6ceF / 8eDd</b>) • Rester près des terminaux (<b>fuue</b>) hors des cônes <b>mAVY / tcv5 / 6yjJ</b>
+</div>
+
+<script>
+const GAME_ID = "room_vision_stealth";
+const SIZE = 512;
+const GW = 16, GH = 16, CELL = SIZE / GW;
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+
+let targetNodes = 8, durationSec = 70;
+let keys = {};
+let ptr = { x: 64, y: 64, active: false };
+
+let player = { x: 64, y: 64, r: 9, cloak: 0, cloakCd: 0, invuln: 0 };
+let rooms = [];     // 6ceF xRect connected rooms
+let wallGrid = [];  // 6yjJ 16x16 grid walls
+let guards = [];    // mAVY chase-and-return guards
+let towers = [];    // tcv5 dual-ring AI towers
+let terminals = []; // fuue proximity decoding nodes
+let safeBox = { x: 0, y: 0, w: 64, h: 64 }; // 8eDd clearance zone
+
+let hacked = 0, alerts = 0, timeLeft = 70, score = 0, won = false, over = false;
+let tClock = 0, lastTs = 0;
+
+function sendResultAndExit(didWin, finalScore) {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({
+      type: "spawn_minigame_result",
+      id: GAME_ID,
+      won: !!didWin,
+      score: Math.round(finalScore || 0),
+      resource_deltas: {}
+    }, "*");
+  }
+}
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "spawn_minigame_init") resetGame(e.data);
+});
+
+function useCloak() {
+  if (over || player.cloakCd > 0) return;
+  player.cloak = 2.6;
+  player.cloakCd = 7.5;
+}
+
+function buildDungeon() {
+  // 6ceF rooms
+  rooms = [
+    { x: 16, y: 16, w: 150, h: 140, vis: false, links: [1, 3] },
+    { x: 176, y: 16, w: 160, h: 130, vis: false, links: [0, 2, 4] },
+    { x: 346, y: 16, w: 150, h: 150, vis: false, links: [1, 5] },
+    { x: 16, y: 176, w: 150, h: 160, vis: false, links: [0, 4, 6] },
+    { x: 176, y: 166, w: 160, h: 170, vis: false, links: [1, 3, 5, 7] },
+    { x: 346, y: 186, w: 150, h: 150, vis: false, links: [2, 4, 8] },
+    { x: 16, y: 356, w: 150, h: 140, vis: false, links: [3, 7] },
+    { x: 176, y: 356, w: 160, h: 140, vis: false, links: [4, 6, 8] },
+    { x: 346, y: 356, w: 150, h: 140, vis: false, links: [5, 7] }
+  ];
+
+  // 6yjJ 16x16 obstacle pillars
+  wallGrid = new Uint8Array(GW * GH);
+  const pillars = [
+    [3, 3], [7, 2], [12, 3],
+    [2, 8], [7, 7], [8, 8], [13, 8],
+    [3, 12], [8, 13], [12, 12]
+  ];
+  for (const [gx, gy] of pillars) wallGrid[gy * GW + gx] = 1;
+}
+
+// 6yjJ grid line-of-sight raycast
+function hasLineOfSight(x0, y0, x1, y1) {
+  const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8) || 1;
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const x = x0 + (x1 - x0) * t;
+    const y = y0 + (y1 - y0) * t;
+    const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL);
+    if (gx >= 0 && gx < GW && gy >= 0 && gy < GH && wallGrid[gy * GW + gx] === 1) return false;
+  }
+  return true;
+}
+
+function spawnTerminal() {
+  for (let tries = 0; tries < 25; tries++) {
+    const rm = rooms[Math.floor(Math.random() * rooms.length)];
+    const x = rm.x + 28 + Math.random() * (rm.w - 56);
+    const y = rm.y + 28 + Math.random() * (rm.h - 56);
+    const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL);
+    if (wallGrid[gy * GW + gx] === 0 && Math.hypot(x - player.x, y - player.y) > 90) {
+      terminals.push({ x, y, progress: 0, msg: "01011001" });
+      return;
+    }
+  }
+}
+
+function resetGame(cfg) {
+  const custom = (cfg && cfg.custom) || cfg || {};
+  targetNodes = Math.max(4, Number(custom.targetNodes || 8));
+  durationSec = Math.max(20, Number(custom.durationSec || 70));
+
+  buildDungeon();
+  player = { x: 64, y: 64, r: 9, cloak: 0, cloakCd: 0, invuln: 0.8 };
+  ptr = { x: 64, y: 64, active: false };
+
+  // mAVY guards
+  guards = [
+    { x: 256, y: 80, homeX: 256, homeY: 80, vx: 0, vy: 0, range: 135, ang: 0 },
+    { x: 420, y: 260, homeX: 420, homeY: 260, vx: 0, vy: 0, range: 140, ang: Math.PI },
+    { x: 180, y: 420, homeX: 180, homeY: 420, vx: 0, vy: 0, range: 135, ang: 0 }
+  ];
+
+  // tcv5 towers with 80 / 160 dual rings
+  towers = [
+    { x: 256, y: 250, inner: 72, outer: 150, sweep: 0 },
+    { x: 420, y: 420, inner: 68, outer: 135, sweep: 1.5 }
+  ];
+
+  terminals = [];
+  for (let i = 0; i < 3; i++) spawnTerminal();
+
+  hacked = 0;
+  alerts = 0;
+  timeLeft = durationSec;
+  score = 0;
+  won = false;
+  over = false;
+  tClock = 0;
+  updateStat();
+}
+
+function updateStat() {
+  const cloakStr = player.cloak > 0 ? "🕶️" : (player.cloakCd > 0 ? `${Math.ceil(player.cloakCd)}s` : "Prêt");
+  document.getElementById("stat").textContent =
+    `Terminaux ${hacked}/${targetNodes} • Alertes ${alerts}/3 • Leurre ${cloakStr} • ${Math.ceil(timeLeft)}s`;
+}
+
+function step(dt) {
+  if (over) return;
+  tClock += dt;
+  timeLeft = Math.max(0, timeLeft - dt);
+  if (player.cloak > 0) player.cloak = Math.max(0, player.cloak - dt);
+  if (player.cloakCd > 0) player.cloakCd = Math.max(0, player.cloakCd - dt);
+  if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+
+  let mvx = 0, mvy = 0;
+  if (keys["ArrowLeft"] || keys["KeyA"] || keys["KeyQ"]) mvx -= 1;
+  if (keys["ArrowRight"] || keys["KeyD"]) mvx += 1;
+  if (keys["ArrowUp"] || keys["KeyW"] || keys["KeyZ"]) mvy -= 1;
+  if (keys["ArrowDown"] || keys["KeyS"]) mvy += 1;
+  if (mvx !== 0 || mvy !== 0) {
+    const l = Math.hypot(mvx, mvy) || 1;
+    player.x += (mvx / l) * 185 * dt;
+    player.y += (mvy / l) * 185 * dt;
+  } else if (ptr.active) {
+    const dx = ptr.x - player.x, dy = ptr.y - player.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 4) {
+      const spd = Math.min(185, d * 5);
+      player.x += (dx / d) * spd * dt;
+      player.y += (dy / d) * spd * dt;
+    }
+  }
+
+  player.x = Math.max(18, Math.min(SIZE - 18, player.x));
+  player.y = Math.max(18, Math.min(SIZE - 18, player.y));
+
+  // Push out of wallGrid pillars
+  for (let gy = 0; gy < GH; gy++) {
+    for (let gx = 0; gx < GW; gx++) {
+      if (wallGrid[gy * GW + gx] === 1) {
+        const rx = gx * CELL, ry = gy * CELL;
+        const ix = Math.max(rx, Math.min(rx + CELL, player.x));
+        const iy = Math.max(ry, Math.min(ry + CELL, player.y));
+        const dx = player.x - ix, dy = player.y - iy;
+        const d = Math.hypot(dx, dy);
+        if (d < player.r) {
+          const ux = d > 0.001 ? dx / d : 0, uy = d > 0.001 ? dy / d : -1;
+          player.x += ux * (player.r - d);
+          player.y += uy * (player.r - d);
+        }
+      }
+    }
+  }
+
+  // 8eDd clearance box around player
+  safeBox = { x: player.x - 42, y: player.y - 42, w: 84, h: 84 };
+  for (let gy = 0; gy < GH; gy++) {
+    for (let gx = 0; gx < GW; gx++) {
+      if (wallGrid[gy * GW + gx] === 1) {
+        const rx = gx * CELL, ry = gy * CELL;
+        if (player.y + 12 < ry) safeBox.h = Math.min(safeBox.h, ry - safeBox.y);
+      }
+    }
+  }
+
+  // 6ceF room visibility flood
+  for (const r of rooms) r.vis = false;
+  let curIdx = -1;
+  for (let i = 0; i < rooms.length; i++) {
+    const r = rooms[i];
+    if (player.x >= r.x && player.x <= r.x + r.w && player.y >= r.y && player.y <= r.y + r.h) {
+      curIdx = i; break;
+    }
+  }
+  if (curIdx >= 0) {
+    rooms[curIdx].vis = true;
+    for (const ni of rooms[curIdx].links) rooms[ni].vis = true;
+  }
+
+  // mAVY guards: chase if visible within range, else return home
+  const hidden = player.cloak > 0;
+  for (const g of guards) {
+    const d = Math.hypot(player.x - g.x, player.y - g.y);
+    const sees = !hidden && d < g.range && hasLineOfSight(g.x, g.y, player.x, player.y);
+    const tx = sees ? player.x : g.homeX + Math.cos(tClock * 0.9) * 32;
+    const ty = sees ? player.y : g.homeY + Math.sin(tClock * 0.9) * 32;
+    const dx = tx - g.x, dy = ty - g.y;
+    const td = Math.hypot(dx, dy) || 1;
+    const spd = sees ? 118 : 62;
+    if (td > 3) {
+      g.x += (dx / td) * spd * dt;
+      g.y += (dy / td) * spd * dt;
+      g.ang = Math.atan2(dy, dx);
+    }
+    if (!hidden && player.invuln <= 0 && Math.hypot(player.x - g.x, player.y - g.y) < player.r + 12) {
+      alerts++;
+      player.invuln = 1.6;
+      player.x = 58; player.y = 58;
+    }
+  }
+
+  // tcv5 towers: approach / scan if player enters outer ring with LOS
+  for (const tw of towers) {
+    tw.sweep += dt * 1.3;
+    const d = Math.hypot(player.x - tw.x, player.y - tw.y);
+    const los = !hidden && d < tw.outer && hasLineOfSight(tw.x, tw.y, player.x, player.y);
+    if (los && d < tw.inner && player.invuln <= 0) {
+      alerts++;
+      player.invuln = 1.6;
+      player.x = 58; player.y = 58;
+    }
+  }
+
+  // fuue proximity hacking
+  for (let i = terminals.length - 1; i >= 0; i--) {
+    const tm = terminals[i];
+    const d = Math.hypot(player.x - tm.x, player.y - tm.y);
+    if (d < 56) {
+      tm.progress = Math.min(1, tm.progress + dt * 0.95);
+      if (tm.progress >= 1) {
+        terminals.splice(i, 1);
+        hacked++;
+        score += 140;
+        if (hacked + terminals.length < targetNodes) spawnTerminal();
+      }
+    } else {
+      tm.progress = Math.max(0, tm.progress - dt * 0.15);
+    }
+  }
+  while (terminals.length < 3 && hacked + terminals.length < targetNodes) spawnTerminal();
+
+  if (hacked >= targetNodes) {
+    won = true;
+    over = true;
+    score += Math.round(timeLeft * 14) + (3 - alerts) * 90;
+  } else if (alerts >= 3 || timeLeft <= 0) {
+    won = false;
+    over = true;
+  }
+  updateStat();
+}
+
+function draw() {
+  ctx.fillStyle = "#050a12";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  // 6ceF rooms
+  for (const r of rooms) {
+    ctx.fillStyle = r.vis ? "rgba(22, 46, 74, 0.45)" : "rgba(10, 17, 30, 0.55)";
+    ctx.strokeStyle = r.vis ? "rgba(56, 214, 255, 0.45)" : "rgba(56, 214, 255, 0.12)";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+  }
+
+  // 6yjJ obstacle pillars
+  for (let gy = 0; gy < GH; gy++) {
+    for (let gx = 0; gx < GW; gx++) {
+      if (wallGrid[gy * GW + gx] === 1) {
+        ctx.fillStyle = "#16263f";
+        ctx.strokeStyle = "#38d6ff";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(gx * CELL + 2, gy * CELL + 2, CELL - 4, CELL - 4);
+        ctx.strokeRect(gx * CELL + 2, gy * CELL + 2, CELL - 4, CELL - 4);
+      }
+    }
+  }
+
+  // 8eDd clearance box
+  ctx.strokeStyle = "rgba(74, 222, 128, 0.28)";
+  ctx.setLineDash([4, 4]);
+  ctx.strokeRect(safeBox.x, safeBox.y, safeBox.w, safeBox.h);
+  ctx.setLineDash([]);
+
+  // tcv5 towers
+  for (const tw of towers) {
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.22)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(tw.x, tw.y, tw.outer, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.fillStyle = "rgba(248, 113, 113, 0.14)";
+    ctx.strokeStyle = "rgba(248, 113, 113, 0.65)";
+    ctx.beginPath(); ctx.arc(tw.x, tw.y, tw.inner, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.strokeStyle = "#fde047";
+    ctx.beginPath();
+    ctx.moveTo(tw.x, tw.y);
+    ctx.lineTo(tw.x + Math.cos(tw.sweep) * tw.outer, tw.y + Math.sin(tw.sweep) * tw.outer);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath(); ctx.arc(tw.x, tw.y, 9, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // fuue terminals
+  for (const tm of terminals) {
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.3)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(tm.x, tm.y, 56, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.fillStyle = "#0f2e24";
+    ctx.strokeStyle = "#4ade80";
+    ctx.lineWidth = 2;
+    ctx.fillRect(tm.x - 10, tm.y - 10, 20, 20);
+    ctx.strokeRect(tm.x - 10, tm.y - 10, 20, 20);
+
+    if (tm.progress > 0.01) {
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(tm.x, tm.y, 18, -Math.PI / 2, -Math.PI / 2 + tm.progress * Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#bbf7d0";
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(Math.round(tm.progress * 100) + "%", tm.x, tm.y - 22);
+    }
+  }
+
+  // mAVY guards
+  for (const g of guards) {
+    ctx.strokeStyle = "rgba(248, 113, 113, 0.25)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(g.x, g.y, g.range, 0, Math.PI * 2); ctx.stroke();
+
+    if (player.cloak <= 0 && Math.hypot(player.x - g.x, player.y - g.y) < g.range && hasLineOfSight(g.x, g.y, player.x, player.y)) {
+      ctx.strokeStyle = "rgba(248, 113, 113, 0.7)";
+      ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(player.x, player.y); ctx.stroke();
+    }
+
+    ctx.fillStyle = "#ef4444";
+    ctx.strokeStyle = "#fecaca";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(g.x, g.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  // Player
+  if (player.invuln <= 0 || Math.floor(tClock * 16) % 2 === 0) {
+    ctx.fillStyle = player.cloak > 0 ? "rgba(167, 139, 250, 0.45)" : "#38bdf8";
+    ctx.strokeStyle = player.cloak > 0 ? "#c084fc" : "#e0f2fe";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  if (over) {
+    ctx.fillStyle = "rgba(5, 8, 18, 0.86)";
+    ctx.fillRect(0, 176, SIZE, 160);
+    ctx.fillStyle = won ? "#4ade80" : "#f87171";
+    ctx.font = "bold 25px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(won ? "RÉSEAU INFILTRÉ !" : "COUVERTURE GRILLÉE", 256, 232);
+    ctx.fillStyle = "#e6f4ff";
+    ctx.font = "15px sans-serif";
+    ctx.fillText(`Terminaux ${hacked}/${targetNodes} • Alertes ${alerts}/3 • Score ${score}`, 256, 266);
+    ctx.fillStyle = "#7dd3fc";
+    ctx.font = "13px sans-serif";
+    ctx.fillText("Cliquez sur le canvas pour revenir au vaisseau", 256, 300);
+  }
+}
+
+function getPos(e) {
+  const rect = cv.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return {
+    x: ((t.clientX - rect.left) / rect.width) * SIZE,
+    y: ((t.clientY - rect.top) / rect.height) * SIZE
+  };
+}
+
+cv.addEventListener("pointerdown", (e) => {
+  if (over) { sendResultAndExit(won, score); return; }
+  const p = getPos(e);
+  ptr.x = p.x; ptr.y = p.y; ptr.active = true;
+  if (e.button === 2) useCloak();
+});
+cv.addEventListener("pointermove", (e) => {
+  const p = getPos(e);
+  ptr.x = p.x; ptr.y = p.y;
+  if (e.buttons > 0) ptr.active = true;
+});
+window.addEventListener("pointerup", () => { ptr.active = false; });
+cv.addEventListener("contextmenu", (e) => e.preventDefault());
+
+window.addEventListener("keydown", (e) => {
+  keys[e.code] = true;
+  if (e.code === "Space") { e.preventDefault(); useCloak(); }
+});
+window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+resetGame();
+requestAnimationFrame(loop);
+</script>
+
+<!-- SPAWN_HELP_START -->
+<style>
+  #spawn-help-overlay { position: fixed; inset: 0; background: rgba(4,8,18,0.84); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
+  #spawn-help-overlay.open { display: flex; }
+  #spawn-help-card { width: min(440px, 94vw); background: #121a2b; border: 1.5px solid #38d6ff; border-radius: 12px; padding: 16px 18px; color: #e6f4ff; box-shadow: 0 12px 32px rgba(0,0,0,0.65); font-family: system-ui, sans-serif; line-height: 1.45; }
+  #spawn-help-card h3 { font-size: 16px; color: #38d6ff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #spawn-help-card .sh-tag { font-size: 11px; background: #1c3552; color: #aef0ff; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
+  #spawn-help-card .sh-sec { margin-top: 8px; font-size: 13px; }
+  #spawn-help-card .sh-sec b { color: #fde047; }
+  #spawn-help-card .sh-close { margin-top: 14px; width: 100%; padding: 8px; background: #1c3552; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+</style>
+<div id="spawn-help-overlay" onclick="if(event.target===this)toggleSpawnHelp(false)">
+  <div id="spawn-help-card">
+    <h3 id="sh-title"></h3>
+    <div class="sh-sec" id="sh-desc"></div>
+    <div class="sh-sec" id="sh-goal"></div>
+    <div class="sh-sec" id="sh-ctrl"></div>
+    <button class="sh-close" onclick="toggleSpawnHelp(false)">Fermer</button>
+  </div>
+</div>
+<script>
+(function(){
+  var populated = false;
+  function fillHelp(){
+    if (populated) return;
+    populated = true;
+    var el = document.querySelector("script[data-spawn-minigame]");
+    var m = {};
+    try { if (el) m = JSON.parse(el.textContent); } catch(e){}
+    document.getElementById("sh-title").innerHTML = "<span>" + (m.icon || "🕹️") + " " + (m.name || document.title) + "</span><span class='sh-tag'>" + (m.family || "spawn") + "</span>";
+    document.getElementById("sh-desc").innerHTML = m.description ? ("<b>Principe :</b> " + m.description) : "";
+    document.getElementById("sh-goal").innerHTML = m.goal ? ("<b>Objectif :</b> " + m.goal) : "";
+    document.getElementById("sh-ctrl").innerHTML = m.controls ? ("<b>Contrôles :</b> " + m.controls) : "";
+  }
+  window.toggleSpawnHelp = function(force){
+    fillHelp();
+    var ov = document.getElementById("spawn-help-overlay");
+    if (!ov) return;
+    var show = typeof force === "boolean" ? force : !ov.classList.contains("open");
+    ov.classList.toggle("open", show);
+  };
+  window.addEventListener("keydown", function(e){
+    if (e.key === "Escape") window.toggleSpawnHelp(false);
+  });
+})();
+</script>
+<!-- SPAWN_HELP_END -->
+</body>
+</html>

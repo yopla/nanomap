@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : God Param Mode</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "enabledAtLaunch",
+      "label": "Actif au lancement (afficher dans Paramètres)",
+      "type": "bool",
+      "default": true,
+      "hint": "Décochez pour désactiver complètement God Param Mode au lancement dans l'export (masqué tout en bas du menu Paramètres)."
+    },
+    {
+      "key": "defaultActive",
+      "label": "Activer toutes les options dès le lancement",
+      "type": "bool",
+      "default": false,
+      "hint": "Démarre une nouvelle partie avec God Param Mode déjà activé sur ON."
+    },
+    {
+      "key": "toggleLabel",
+      "label": "Libellé dans Paramètres",
+      "type": "text",
+      "default": "👑 God Param Mode",
+      "hint": "Texte de l'interrupteur affiché tout en bas du menu Paramètres."
+    },
+    {
+      "key": "toggleDesc",
+      "label": "Description dans Paramètres",
+      "type": "text",
+      "default": "Débloque et active toutes les options du menu Paramètres d'un coup.",
+      "hint": "Description affichée sous le libellé dans le menu Paramètres."
+    },
+    {
+      "key": "alsoEnableSwitches",
+      "label": "Basculer aussi tous les interrupteurs sur ON",
+      "type": "bool",
+      "default": false,
+      "hint": "Si coché, activer God Param Mode coche aussi automatiquement tous les interrupteurs d'extensions dans Paramètres."
+    },
+    {
+      "key": "extraFilenames",
+      "label": "Extensions supplémentaires à débloquer",
+      "type": "extensions_multi",
+      "default": "",
+      "hint": "Optionnel : extensions additionnelles à débloquer en plus des options du menu Paramètres détectées automatiquement."
+    }
+  ]
+}
+</script>
+<style>
+  #ext-setting-god_param_mode {
+    order: 9999;
+    border-color: rgba(255, 209, 102, 0.58);
+    background: linear-gradient(135deg, rgba(44, 34, 18, 0.92), rgba(24, 32, 54, 0.94));
+  }
+  #ext-setting-god_param_mode .setting-label {
+    color: #ffe394;
+  }
+  #settings-card #ext-setting-guide_scenario_jump_mode {
+    display: none !important;
+  }
+  #settings-card.god-param-mode-active #ext-setting-guide_scenario_jump_mode {
+    display: flex !important;
+  }
+  #settings-card #settings-cinematic-row:not(.ppe-cinematic-visible) {
+    display: none !important;
+  }
+  #settings-card.god-param-mode-active #settings-cinematic-row:not([style*="display: none"]) {
+    display: flex !important;
+  }
+  #settings-card.god-param-mode-active #settings-extensions-slot [data-ext-setting].ext-setting-hidden-by-rule:not([style*="display: none"]),
+  #settings-card.god-param-mode-active #settings-extensions-slot [data-ext-setting].ext-setting-hidden-by-anchor:not([style*="display: none"]) {
+    display: flex !important;
+  }
+  #settings-card.god-param-mode-active #settings-extensions-slot .settings-ext-heading.ext-setting-hidden-by-rule {
+    display: block !important;
+  }
+  #settings-card.god-param-mode-active #settings-extensions-slot .settings-ext-search.ext-setting-hidden-by-rule {
+    display: block !important;
+  }
+</style>
+<script>
+// Extension Assemblage : god_param_mode.html
+// Ajoute tout en bas du menu Paramètres un interrupteur God Param Mode qui débloque
+// et affiche toutes les options du menu Paramètres d'un coup. Désactivable au lancement
+// depuis le menu personnalisé de l'extension dans l'éditeur Godot.
+(() => {
+  const FILENAME = "god_param_mode.html";
+  const STYLE_ID = "assemblage-god-param-mode-style";
+  const ACTIVE_CLASS = "god-param-mode-active";
+
+  const KNOWN_SETTINGS_EXTENSIONS = [
+    "avatar_reskin.html",
+    "alien_noir_et_blanc.html",
+    "parallaxe_25d.html",
+    "camera_rotative.html",
+    "compteur_fps.html",
+    "affichage_chunks.html",
+    "transition_vers_minigd.html",
+    "p2p_coop.html",
+    "demo_bienvenue.html",
+    "mode_bateau_nage.html",
+  ];
+
+  function parseCsvList(raw) {
+    if (Array.isArray(raw)) {
+      return raw.map((x) => String(x || "").trim()).filter(Boolean);
+    }
+    return String(raw || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  function injectStyle() {
+    const old = document.getElementById(STYLE_ID);
+    if (old) old.remove();
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = `
+      #ext-setting-god_param_mode {
+        order: 9999;
+        border-color: rgba(255, 209, 102, 0.58);
+        background: linear-gradient(135deg, rgba(44, 34, 18, 0.92), rgba(24, 32, 54, 0.94));
+      }
+      #ext-setting-god_param_mode .setting-label {
+        color: #ffe394;
+      }
+      #settings-card #ext-setting-guide_scenario_jump_mode {
+        display: none !important;
+      }
+      #settings-card.${ACTIVE_CLASS} #ext-setting-guide_scenario_jump_mode {
+        display: flex !important;
+      }
+      #settings-card #settings-cinematic-row:not(.ppe-cinematic-visible) {
+        display: none !important;
+      }
+      #settings-card.${ACTIVE_CLASS} #settings-cinematic-row:not([style*="display: none"]) {
+        display: flex !important;
+      }
+      #settings-card.${ACTIVE_CLASS} #settings-extensions-slot [data-ext-setting].ext-setting-hidden-by-rule:not([style*="display: none"]),
+      #settings-card.${ACTIVE_CLASS} #settings-extensions-slot [data-ext-setting].ext-setting-hidden-by-anchor:not([style*="display: none"]) {
+        display: flex !important;
+      }
+      #settings-card.${ACTIVE_CLASS} #settings-extensions-slot .settings-ext-heading.ext-setting-hidden-by-rule {
+        display: block !important;
+      }
+      #settings-card.${ACTIVE_CLASS} #settings-extensions-slot .settings-ext-search.ext-setting-hidden-by-rule {
+        display: block !important;
+      }
+    `;
+    document.head.appendChild(style);
+    return () => {
+      if (style.parentNode) style.remove();
+    };
+  }
+
+  function collectTargetFilenames(host, extraFilenames) {
+    const allExts = (host.game && typeof host.game.getExtensions === "function")
+      ? host.game.getExtensions()
+      : [];
+    const enabledByFile = new Set();
+    const ppeTargets = new Set();
+
+    for (const extDef of allExts) {
+      if (!extDef || extDef.enabled === false || !extDef.filename) continue;
+      const fn = String(extDef.filename).trim();
+      if (!fn || fn === FILENAME) continue;
+      enabledByFile.add(fn);
+
+      if (fn === "parametres_par_elements.html") {
+        const rawRules = extDef.ui && extDef.ui.custom ? extDef.ui.custom.rulesJson : "";
+        let rules = [];
+        if (Array.isArray(rawRules)) {
+          rules = rawRules;
+        } else if (typeof rawRules === "string" && rawRules.trim()) {
+          try {
+            const parsed = JSON.parse(rawRules);
+            if (Array.isArray(parsed)) rules = parsed;
+          } catch (_) {}
+        }
+        for (const r of rules) {
+          if (!r || !Array.isArray(r.targetFilenames)) continue;
+          for (const tfn of r.targetFilenames) {
+            const clean = String(tfn || "").trim();
+            if (clean && clean !== FILENAME && !clean.startsWith("__")) ppeTargets.add(clean);
+          }
+        }
+      }
+    }
+
+    const candidates = new Set([...KNOWN_SETTINGS_EXTENSIONS, ...ppeTargets, ...extraFilenames]);
+    if (enabledByFile.size > 0) {
+      return [...candidates].filter((fn) => enabledByFile.has(fn));
+    }
+    return [...candidates];
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host) {
+      const removeStyle = injectStyle();
+      host.registerCleanup(removeStyle);
+
+      function provideGodService(serviceApi) {
+        if (!host.services) return;
+        if (typeof host.services.provide === "function") {
+          host.services.provide("god_param_mode", serviceApi);
+        } else if (typeof host.services.register === "function") {
+          host.services.register("god_param_mode", serviceApi);
+        }
+      }
+
+      const enabledAtLaunch = host.ui.getConfig("enabledAtLaunch", true) !== false;
+      if (!enabledAtLaunch) {
+        provideGodService({
+          isActive: () => false,
+          setActive: () => {},
+        });
+        return;
+      }
+
+      const defaultActive = Boolean(host.ui.getConfig("defaultActive", false));
+      const toggleLabel = String(host.ui.getConfig("toggleLabel", "👑 God Param Mode") || "👑 God Param Mode").trim();
+      const toggleDesc = String(
+        host.ui.getConfig("toggleDesc", "Débloque et active toutes les options du menu Paramètres d'un coup.")
+        || "Débloque et active toutes les options du menu Paramètres d'un coup."
+      ).trim();
+      const alsoEnableSwitches = Boolean(host.ui.getConfig("alsoEnableSwitches", false));
+      const extraFilenames = parseCsvList(host.ui.getConfig("extraFilenames", ""));
+
+      const saved = host.state.get() || {};
+      let active = (saved.active !== undefined) ? Boolean(saved.active) : defaultActive;
+      let toggleInputEl = null;
+      const autoEnabledSwitchIds = new Set();
+      let godForcedWaterFallback = false;
+      let prevBoatSwimActive = false;
+      let prevBoatSwimMode = "foot";
+
+      function syncArchipelBoatMode() {
+        const boatSvc = host.services && typeof host.services.get === "function"
+          ? host.services.get("mode_bateau_nage")
+          : null;
+        if (active) {
+          if (boatSvc && typeof boatSvc.setMode === "function") {
+            godForcedWaterFallback = false;
+            if (typeof boatSvc.getMode !== "function" || boatSvc.getMode() !== "boat") {
+              boatSvc.setMode("boat", false);
+            }
+          } else {
+            if (!godForcedWaterFallback) {
+              prevBoatSwimActive = Boolean(window.AssemblageBoatSwimActive);
+              prevBoatSwimMode = String(window.AssemblageBoatSwimMode || "foot");
+              godForcedWaterFallback = true;
+            }
+            window.AssemblageBoatSwimActive = true;
+            window.AssemblageBoatSwimMode = "boat";
+          }
+        } else if (godForcedWaterFallback) {
+          if (!boatSvc) {
+            window.AssemblageBoatSwimActive = prevBoatSwimActive;
+            window.AssemblageBoatSwimMode = prevBoatSwimMode;
+          }
+          godForcedWaterFallback = false;
+        }
+      }
+
+      function persistState() {
+        host.state.set({ active: Boolean(active) }, true);
+      }
+
+      function enablePendingSwitchesInSlot() {
+        if (!active || !alsoEnableSwitches) return;
+        const slotEl = document.getElementById("settings-extensions-slot");
+        if (!slotEl) return;
+        const inputs = slotEl.querySelectorAll('[data-ext-setting] input[type="checkbox"]');
+        inputs.forEach((inp) => {
+          const key = inp.id || inp.closest("[data-ext-setting]")?.dataset?.extSetting || "";
+          if (!key || autoEnabledSwitchIds.has(key)) return;
+          autoEnabledSwitchIds.add(key);
+          if (!inp.checked) {
+            inp.checked = true;
+            inp.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        });
+      }
+
+      function syncSearchVisibility() {
+        const slotEl = document.getElementById("settings-extensions-slot");
+        if (!slotEl) return;
+        const sec = slotEl.querySelector(".settings-ext-section");
+        if (!sec) return;
+        const searchEl = sec.querySelector(".settings-ext-search");
+        if (!searchEl) return;
+        if (active) {
+          const totalRows = sec.querySelectorAll("[data-ext-setting]").length;
+          searchEl.style.display = totalRows >= 6 ? "" : "none";
+        }
+      }
+
+      function unlockAllSettingsExtensions() {
+        const targets = collectTargetFilenames(host, extraFilenames);
+        let unlockedNow = 0;
+        for (const fn of targets) {
+          const already = (host.game && typeof host.game.isExtensionUnlocked === "function")
+            ? host.game.isExtensionUnlocked(fn)
+            : false;
+          if (!already && typeof host.unlockExtension === "function") {
+            if (host.unlockExtension(fn, false)) unlockedNow++;
+          }
+        }
+        return unlockedNow;
+      }
+
+      function applyGodMode(showFeedback = false) {
+        const cardEl = document.getElementById("settings-card");
+        if (cardEl) {
+          cardEl.classList.toggle(ACTIVE_CLASS, active);
+        }
+        if (active) {
+          unlockAllSettingsExtensions();
+          setTimeout(() => {
+            syncSearchVisibility();
+            enablePendingSwitchesInSlot();
+          }, 60);
+        } else {
+          autoEnabledSwitchIds.clear();
+        }
+        if (host.events && typeof host.events.emit === "function") {
+          host.events.emit("god_param_mode:changed", { active });
+        }
+        syncArchipelBoatMode();
+        if (showFeedback && host.ui && typeof host.ui.showToast === "function") {
+          host.ui.showToast(
+            active
+              ? "👑 God Param Mode activé — toutes les options de Paramètres et le mode Bateau (Archipel) sont actifs !"
+              : "🔒 God Param Mode désactivé — règles normales restaurées."
+          );
+        }
+      }
+
+      function setActive(nextVal, showFeedback = false) {
+        const next = Boolean(nextVal);
+        if (next === active && !showFeedback) {
+          applyGodMode(false);
+          return;
+        }
+        active = next;
+        if (toggleInputEl && toggleInputEl.checked !== active) {
+          toggleInputEl.checked = active;
+        }
+        persistState();
+        applyGodMode(showFeedback);
+      }
+
+      provideGodService({
+        isActive: () => active,
+        setActive: (v) => setActive(v, false),
+      });
+
+      if (host.ui && typeof host.ui.addSettingToggle === "function") {
+        toggleInputEl = host.ui.addSettingToggle({
+          id: "god_param_mode",
+          label: toggleLabel,
+          desc: toggleDesc,
+          checked: active,
+          position: "end",
+          onChange(checked) {
+            setActive(checked, true);
+          },
+        });
+      }
+
+      const slotEl = document.getElementById("settings-extensions-slot");
+      if (slotEl && typeof MutationObserver === "function") {
+        const observer = new MutationObserver(() => {
+          if (!active) return;
+          syncSearchVisibility();
+          enablePendingSwitchesInSlot();
+        });
+        observer.observe(slotEl, { childList: true, subtree: true });
+        host.registerCleanup(() => observer.disconnect());
+      }
+
+      host.registerCleanup(() => {
+        active = false;
+        syncArchipelBoatMode();
+        const cardEl = document.getElementById("settings-card");
+        if (cardEl) cardEl.classList.remove(ACTIVE_CLASS);
+        if (host.events && typeof host.events.emit === "function") {
+          host.events.emit("god_param_mode:changed", { active: false });
+        }
+      });
+
+      applyGodMode(false);
+    },
+    onDeactivate() {},
+  };
+})();
+</script>
+</body>
+</html>

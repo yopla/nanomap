@@ -1,0 +1,34 @@
+{
+	"version": 1,
+	"enabled": true,
+	"progression": {
+		"minCraftLevel": 2,
+		"recipeOnlyBeforeCraft": true,
+		"advanceOnLevelComplete": true,
+		"selectionMode": "smart_level",
+		"whenAllLevelsComplete": "max_level"
+	},
+	"mobs": {
+		"enabled": true,
+		"defaultChance": 0.5,
+		"defaultCount": 1,
+		"useActorLootChance": true,
+		"allowSpecificActorBonusLoot": true,
+		"overrides": {}
+	},
+	"minigames": {
+		"enabled": true,
+		"defaultWinChance": 1.0,
+		"defaultWinCount": 1,
+		"defaultFirstWinBonus": 1,
+		"rewardOnDefeat": false,
+		"defeatChance": 0.0,
+		"minScoreForReward": 0,
+		"overrides": {}
+	},
+	"biomes": {
+		"enabled": true,
+		"defaultMissionCount": 2,
+		"overrides": {}
+	}
+}

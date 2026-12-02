@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Interludes (Cinématiques &amp; Interactifs)</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "interludes",
+      "label": "Interludes configurés (onglet 🎬 Interludes)",
+      "type": "list",
+      "default": [],
+      "hint": "Éditez vos interludes cinématiques et interactifs depuis l'onglet dédié « 🎬 Interludes » dans le menu Extensions."
+    }
+  ]
+}
+</script>
+<style>
+  #interlude-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 990;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: max(8px, env(safe-area-inset-top, 8px)) max(8px, env(safe-area-inset-right, 8px)) max(8px, env(safe-area-inset-bottom, 8px)) max(8px, env(safe-area-inset-left, 8px));
+    background: var(--interlude-backdrop, rgba(8, 10, 22, 0.78));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    touch-action: none;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #interlude-stage {
+    --interlude-size: min(580px, calc(100vw - 16px), calc(100dvh - 150px));
+    --interlude-accent: #38d6ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+
+  #interlude-overlay.is-fullframe #interlude-stage {
+    width: 100%;
+    height: 100%;
+    --interlude-size: 100%;
+  }
+
+  #interlude-top-bar {
+    width: var(--interlude-size);
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+  }
+
+  #interlude-overlay.is-fullframe #interlude-top-bar {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top, 12px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    z-index: 70;
+    padding: 4px 8px;
+    border-radius: 16px;
+    background: rgba(16, 14, 32, 0.72);
+  }
+
+  .interlude-top-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    height: 44px;
+    min-width: 48px;
+    padding: 0 14px;
+    border-radius: 13px;
+    border: 3px solid #161326;
+    background: #fff8e7;
+    color: #161326;
+    font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    box-shadow: 0 4px 0 #161326, 0 8px 16px rgba(0, 0, 0, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.1s ease, background 0.12s ease;
+  }
+
+  .interlude-top-btn:hover { transform: translateY(-2px); }
+  .interlude-top-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #161326; }
+  .interlude-top-btn.skip { background: #ff5e6c; color: #ffffff; }
+  .interlude-top-btn.reset { background: #ffd23f; color: #161326; }
+  .interlude-top-btn.audio { background: #7dd3fc; color: #161326; }
+  .interlude-top-btn.audio.is-muted { background: #cbd5e1; color: #475569; }
+  .interlude-top-btn.skin { background: #6ee7b7; color: #161326; padding: 0; width: 44px; }
+  .interlude-top-btn.info { background: #c4b5fd; color: #161326; margin-left: auto; }
+
+  .interlude-top-btn.reset.is-spinning span {
+    display: inline-block;
+    animation: interludeSpinOnce 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  @keyframes interludeSpinOnce {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(-360deg); }
+  }
+
+  .interlude-skin-wrap {
+    position: relative;
+    overflow: hidden;
+  }
+  .interlude-skin-wrap select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  #interlude-stats-pill {
+    width: var(--interlude-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: #fff8e7;
+    border: 3px solid #161326;
+    color: #161326;
+    font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    box-shadow: 0 4px 0 #161326;
+  }
+
+  #interlude-overlay.is-fullframe #interlude-stats-pill {
+    display: none;
+  }
+
+  #interlude-frame-shell {
+    position: relative;
+    width: var(--interlude-size);
+    height: var(--interlude-size);
+    border-radius: 18px;
+    border: 4px solid #161326;
+    box-shadow: 0 0 0 2px var(--interlude-accent, #38d6ff), 0 8px 0 #161326, 0 18px 38px rgba(0, 0, 0, 0.58);
+    overflow: hidden;
+    background: #161326;
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+
+  #interlude-overlay.layout-circle #interlude-frame-shell {
+    border-radius: 50%;
+  }
+  #interlude-overlay.layout-rectangle #interlude-frame-shell {
+    width: min(680px, calc(100vw - 26px));
+    height: min(440px, calc(100dvh - 210px));
+  }
+  #interlude-overlay.is-fullframe #interlude-frame-shell {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  #interlude-frame-shell iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #161326;
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  #interlude-subtitle {
+    width: var(--interlude-size);
+    text-align: center;
+    font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #dbeafe;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+    line-height: 1.35;
+  }
+
+  #interlude-info-card {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    background: rgba(16, 13, 32, 0.94);
+    color: #fff8e7;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    gap: 12px;
+  }
+  #interlude-info-card.open { display: flex; }
+  #interlude-info-card h3 {
+    font-size: 22px;
+    color: #ffd23f;
+    margin: 0;
+  }
+  #interlude-info-card p {
+    font-size: 15.5px;
+    line-height: 1.45;
+    max-width: 420px;
+    color: #e2e8f0;
+  }
+  #interlude-info-card .info-start-btn {
+    margin-top: 6px;
+    padding: 11px 26px;
+    border-radius: 12px;
+    border: 3px solid #161326;
+    background: #38e59d;
+    color: #161326;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 900;
+    box-shadow: 0 4px 0 #161326;
+    cursor: pointer;
+  }
+
+  #interlude-cinematic-controls {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top, 14px));
+    right: max(14px, env(safe-area-inset-right, 14px));
+    z-index: 100002;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+  }
+</style>
+<script>
+(() => {
+  const FILENAME = "interludes.html";
+  const STYLE_ID = "assemblage-interludes-style";
+
+  function injectStyle() {
+    if (document.querySelector(`style[data-ext-file="${FILENAME}"]`)) {
+      return () => {};
+    }
+    const old = document.getElementById(STYLE_ID);
+    if (old) old.remove();
+    const styles = Array.from(document.querySelectorAll("style"));
+    const src = styles.find((el) => el.textContent && el.textContent.includes("#interlude-overlay"));
+    if (!src) return () => {};
+    const st = document.createElement("style");
+    st.id = STYLE_ID;
+    st.textContent = src.textContent;
+    document.head.appendChild(st);
+    return () => { if (st.parentNode) st.remove(); };
+  }
+
+  function parseJsonSafe(raw, fallback) {
+    if (Array.isArray(raw) || (raw && typeof raw === "object")) return raw;
+    const txt = String(raw ?? "").trim();
+    if (!txt) return fallback;
+    try { return JSON.parse(txt); } catch (_e) { return fallback; }
+  }
+
+  function normalizePath(rawPath) {
+    return String(rawPath || "")
+      .trim()
+      .replace(/^extensions\/minigd\//i, "")
+      .replace(/^minigd\//i, "")
+      .replace(/^\/+/, "");
+  }
+
+  function normalizeInterlude(raw, idx) {
+    const src = (raw && typeof raw === "object") ? raw : {};
+    const trig = (src.trigger && typeof src.trigger === "object") ? src.trigger : {};
+    const id = String(src.id || ("interlude_" + (idx + 1))).trim();
+    const mode = String(src.mode || "interactive").trim().toLowerCase() === "cinematic" ? "cinematic" : "interactive";
+    return {
+      id,
+      name: String(src.name || id).trim(),
+      icon: String(src.icon || (mode === "cinematic" ? "🎞️" : "🎮")).trim(),
+      accentColor: String(src.accentColor || "#38d6ff").trim(),
+      enabled: src.enabled !== false,
+      once: src.once !== false,
+      mode,
+      cinematicId: String(src.cinematicId || "").trim(),
+      cinematicLoop: Boolean(src.cinematicLoop),
+      cinematicMuted: Boolean(src.cinematicMuted),
+      minigamePath: normalizePath(src.minigamePath || "atterrissage/atterrissage.html"),
+      displayMode: String(src.displayMode || "auto").trim().toLowerCase(),
+      showSummaryOnStart: Boolean(src.showSummaryOnStart),
+      skin: String(src.skin || "").trim(),
+      introCinematicId: String(src.introCinematicId || "").trim(),
+      outroCinematicId: String(src.outroCinematicId || "").trim(),
+      paramsJson: String(src.paramsJson || "").trim(),
+      trigger: {
+        type: String(trig.type || "manual").trim(),
+        fromBiomeId: String(trig.fromBiomeId || "").trim(),
+        toBiomeId: String(trig.toBiomeId || "").trim(),
+        timing: String(trig.timing || "before_travel").trim(),
+        elementId: String(trig.elementId || "").trim(),
+        flagKey: String(trig.flagKey || "").trim(),
+        stopWhenElementId: String(trig.stopWhenElementId || "").trim(),
+        stopWhenFlagKey: String(trig.stopWhenFlagKey || "").trim(),
+      },
+      allowSkip: src.allowSkip !== false,
+      allowRestart: src.allowRestart !== false,
+      allowInfo: src.allowInfo !== false,
+      allowAudio: src.allowAudio !== false,
+      hideStatsBar: Boolean(src.hideStatsBar),
+      showInSettings: src.showInSettings !== false,
+      subtitle: String(src.subtitle || "").trim(),
+      victoryToast: String(src.victoryToast || "").trim(),
+      skipToast: String(src.skipToast || "").trim(),
+      settingsButtonLabel: String(src.settingsButtonLabel || "").trim(),
+    };
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host) {
+      const removeStyle = injectStyle();
+      host.registerCleanup(removeStyle);
+
+      let destroyedExt = false;
+      let activePlayback = null;
+      const rawList = parseJsonSafe(host.ui.getConfig("interludes", []), []);
+      const interludes = (Array.isArray(rawList) ? rawList : [])
+        .map((item, idx) => normalizeInterlude(item, idx))
+        .filter((it) => it && it.id);
+
+      const saved = host.state.get() || {};
+      const playedIds = new Set(Array.isArray(saved.playedIds) ? saved.playedIds.map(String) : []);
+      const visitedBiomesByInterlude = {};
+      if (saved.visitedBiomesByInterlude && typeof saved.visitedBiomesByInterlude === "object") {
+        for (const k of Object.keys(saved.visitedBiomesByInterlude)) {
+          const arr = saved.visitedBiomesByInterlude[k];
+          visitedBiomesByInterlude[k] = new Set(Array.isArray(arr) ? arr.map(String) : []);
+        }
+      }
+      const initialBiomeId = String((host.game && host.game.activeBiomeId) || "").trim();
+      for (const it of interludes) {
+        if (host.progress && typeof host.progress.getFlag === "function") {
+          if (host.progress.getFlag(`interlude_done_${it.id}`, false)) {
+            playedIds.add(it.id);
+          }
+        }
+        if (it.trigger && it.trigger.type === "first_visit_each_biome" && initialBiomeId) {
+          if (!visitedBiomesByInterlude[it.id]) visitedBiomesByInterlude[it.id] = new Set();
+          visitedBiomesByInterlude[it.id].add(initialBiomeId);
+        }
+      }
+
+      function persistPlayed() {
+        const plainVisited = {};
+        for (const k of Object.keys(visitedBiomesByInterlude)) {
+          plainVisited[k] = Array.from(visitedBiomesByInterlude[k]);
+        }
+        host.state.set({ playedIds: Array.from(playedIds), visitedBiomesByInterlude: plainVisited }, true);
+      }
+
+      function hasVisitedBiomeFor(id, biomeId) {
+        const key = String(id || "").trim();
+        const bid = String(biomeId || "").trim();
+        if (!key || !bid) return false;
+        if (visitedBiomesByInterlude[key] && visitedBiomesByInterlude[key].has(bid)) return true;
+        if (host.progress && typeof host.progress.getFlag === "function") {
+          return Boolean(host.progress.getFlag(`interlude_biome_${key}_${bid}`, false));
+        }
+        return false;
+      }
+
+      function markVisitedBiomeFor(id, biomeId) {
+        const key = String(id || "").trim();
+        const bid = String(biomeId || "").trim();
+        if (!key || !bid) return;
+        if (!visitedBiomesByInterlude[key]) visitedBiomesByInterlude[key] = new Set();
+        visitedBiomesByInterlude[key].add(bid);
+        persistPlayed();
+        if (host.progress && typeof host.progress.setFlag === "function") {
+          host.progress.setFlag(`interlude_biome_${key}_${bid}`, true, true);
+        }
+      }
+
+      function hasPlayed(id) {
+        const key = String(id || "").trim();
+        if (!key) return false;
+        if (playedIds.has(key)) return true;
+        if (host.progress && typeof host.progress.getFlag === "function") {
+          return Boolean(host.progress.getFlag(`interlude_done_${key}`, false));
+        }
+        return false;
+      }
+
+      function markPlayed(id) {
+        const key = String(id || "").trim();
+        if (!key) return;
+        playedIds.add(key);
+        persistPlayed();
+        if (host.progress && typeof host.progress.setFlag === "function") {
+          host.progress.setFlag(`interlude_done_${key}`, true, true);
+        }
+      }
+
+      function resetPlayed(id) {
+        if (id) {
+          const key = String(id).trim();
+          playedIds.delete(key);
+          if (host.progress && typeof host.progress.setFlag === "function") {
+            host.progress.setFlag(`interlude_done_${key}`, false, true);
+          }
+        } else {
+          for (const key of Array.from(playedIds)) {
+            if (host.progress && typeof host.progress.setFlag === "function") {
+              host.progress.setFlag(`interlude_done_${key}`, false, false);
+            }
+          }
+          playedIds.clear();
+        }
+        persistPlayed();
+      }
+
+      function getById(id) {
+        const key = String(id || "").trim();
+        return interludes.find((it) => it.id === key) || null;
+      }
+
+      function isStoppedByProgression(it) {
+        const trig = (it && it.trigger) || {};
+        const stopEl = String(trig.stopWhenElementId || "").trim();
+        if (stopEl && host.game) {
+          const disc = host.game.discovered;
+          const cr = host.game.crafted;
+          if (
+            (disc && typeof disc.has === "function" && disc.has(stopEl)) ||
+            (cr && typeof cr.has === "function" && cr.has(stopEl)) ||
+            (typeof host.game.getQty === "function" && host.game.getQty(stopEl) > 0)
+          ) {
+            return true;
+          }
+        }
+        const stopFlag = String(trig.stopWhenFlagKey || "").trim();
+        if (stopFlag && host.progress && typeof host.progress.getFlag === "function") {
+          if (host.progress.getFlag(stopFlag, false)) return true;
+        }
+        return false;
+      }
+
+      function getAssetBase() {
+        return (host && host.ASSEMBLAGE_ASSET_BASE) || window.ASSEMBLAGE_ASSET_BASE || "";
+      }
+
+      async function getMiniGDManifestEntry(relPath) {
+        const clean = normalizePath(relPath);
+        let manifest = window.AssemblageMiniGDManifest || null;
+        if (!manifest || !Array.isArray(manifest.games)) {
+          try {
+            const resp = await fetch(`${getAssetBase()}extensions/minigd/manifest.json?_ts=${Date.now()}`, { cache: "no-store" });
+            if (resp.ok) manifest = await resp.json();
+          } catch (_e) {}
+        }
+        const games = (manifest && Array.isArray(manifest.games)) ? manifest.games : [];
+        const entry = games.find((g) => g && normalizePath(g.path) === clean) || null;
+        const sharedTexts = (manifest && typeof manifest.sharedTexts === "object" && manifest.sharedTexts) ? manifest.sharedTexts : {};
+        return { entry, sharedTexts };
+      }
+
+      function playCinematicWithControls(cinematicId, interlude, opts = {}) {
+        return new Promise((resolve) => {
+          const cinApi = window.AssemblageCinematics;
+          if (!cinApi || typeof cinApi.playOverlay !== "function" || !cinematicId) {
+            resolve({ completed: true, skipped: false, reason: "no_cinematic" });
+            return;
+          }
+          const allowSkip = opts.allowSkip !== undefined ? Boolean(opts.allowSkip) : (interlude ? interlude.allowSkip : true);
+          const allowRestart = opts.allowRestart !== undefined ? Boolean(opts.allowRestart) : (interlude ? interlude.allowRestart : true);
+          const loop = Boolean(opts.loop !== undefined ? opts.loop : (interlude && interlude.cinematicLoop));
+          const muted = Boolean(opts.muted !== undefined ? opts.muted : (interlude && interlude.cinematicMuted));
+
+          let finished = false;
+          let restarting = false;
+          let ctrlBar = null;
+
+          const removeBar = () => {
+            if (ctrlBar && ctrlBar.parentNode) ctrlBar.remove();
+            ctrlBar = null;
+          };
+
+          const finish = (skipped, reason) => {
+            if (finished) return;
+            finished = true;
+            removeBar();
+            resolve({ completed: !skipped, skipped, won: !skipped, score: 0, reason });
+          };
+
+          const forceCloseOverlay = () => {
+            const ov = document.getElementById("assemblage-cinematic-overlay");
+            if (ov) {
+              window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+            }
+          };
+
+          const startPlay = () => {
+            restarting = false;
+            removeBar();
+            if (allowSkip || allowRestart) {
+              ctrlBar = document.createElement("div");
+              ctrlBar.id = "interlude-cinematic-controls";
+              if (allowRestart) {
+                const rBtn = document.createElement("button");
+                rBtn.type = "button";
+                rBtn.className = "interlude-top-btn reset";
+                rBtn.innerHTML = "<span>🔄</span> Recommencer";
+                rBtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  if (finished) return;
+                  restarting = true;
+                  forceCloseOverlay();
+                  setTimeout(() => {
+                    if (!finished && !destroyedExt) startPlay();
+                  }, 30);
+                });
+                ctrlBar.appendChild(rBtn);
+              }
+              if (allowSkip) {
+                const sBtn = document.createElement("button");
+                sBtn.type = "button";
+                sBtn.className = "interlude-top-btn skip";
+                sBtn.textContent = "⏭ Passer";
+                sBtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  restarting = false;
+                  forceCloseOverlay();
+                  finish(true, "skipped");
+                });
+                ctrlBar.appendChild(sBtn);
+              }
+              document.body.appendChild(ctrlBar);
+            }
+
+            Promise.resolve(cinApi.playOverlay(cinematicId, {
+              loop,
+              muted,
+              onComplete: () => {
+                if (restarting) return;
+                finish(false, "completed");
+              },
+            })).then((ok) => {
+              if (!ok && !restarting) finish(false, "missing");
+            }).catch(() => {
+              if (!restarting) finish(false, "error");
+            });
+          };
+
+          startPlay();
+        });
+      }
+
+      async function playInteractiveInterlude(interlude, context = {}) {
+        if (destroyedExt || activePlayback) {
+          return { completed: false, skipped: false, reason: "busy" };
+        }
+        const relPath = normalizePath(interlude.minigamePath || "atterrissage/atterrissage.html");
+        if (!relPath) return { completed: false, skipped: false, reason: "missing_path" };
+
+        if (interlude.introCinematicId) {
+          const introRes = await playCinematicWithControls(interlude.introCinematicId, interlude, { loop: false });
+          if (introRes.skipped && interlude.allowSkip) {
+            return { completed: false, skipped: true, won: false, score: 0, reason: "intro_skipped" };
+          }
+        }
+
+        try { host.game.closeShipUI(); } catch (_e) {}
+        try { host.game.closeSettingsUI(); } catch (_e) {}
+        if (typeof host.game.stopMovement === "function") host.game.stopMovement();
+        host.game.pause("interlude_session");
+        if (host.audio && typeof host.audio.setDucked === "function") {
+          host.audio.setDucked(true);
+        }
+
+        const { entry: manifestMeta, sharedTexts } = await getMiniGDManifestEntry(relPath);
+        const meta = Object.assign({}, manifestMeta || {}, {
+          id: (manifestMeta && manifestMeta.id) || relPath.split("/").pop().replace(/\.html?$/i, ""),
+          name: (manifestMeta && manifestMeta.name) || interlude.name,
+          icon: (manifestMeta && manifestMeta.icon) || interlude.icon,
+          accentColor: interlude.accentColor || (manifestMeta && manifestMeta.accentColor) || "#38d6ff",
+        });
+
+        const parsedParams = parseJsonSafe(interlude.paramsJson, {});
+        const baseParams = Object.assign(
+          {},
+          (manifestMeta && typeof manifestMeta.params === "object") ? manifestMeta.params : {},
+          (parsedParams && typeof parsedParams === "object") ? parsedParams : {}
+        );
+        if (interlude.skin) {
+          baseParams.skin = interlude.skin;
+          baseParams.defaultSkin = interlude.skin;
+        }
+        if (context && context.fromBiome) {
+          baseParams.originId = context.fromBiome.id || "";
+          baseParams.originName = context.fromBiome.name || context.fromBiome.id || "";
+          baseParams.originAccent = context.fromBiome.accentColor || "";
+          baseParams.originIcon = context.fromBiome.icon || "";
+          baseParams.originTheme = context.fromBiome.theme || "";
+          baseParams.originGroundA = context.fromBiome.groundColorA || "";
+          baseParams.originGroundB = context.fromBiome.groundColorB || "";
+          baseParams.originGroundC = context.fromBiome.groundColorC || "";
+        }
+        if (context && context.toBiome) {
+          baseParams.destinationId = context.toBiome.id || "";
+          baseParams.destinationName = context.toBiome.name || context.toBiome.id || "";
+          baseParams.destinationAccent = context.toBiome.accentColor || "";
+          baseParams.destinationIcon = context.toBiome.icon || "";
+          baseParams.destinationTheme = context.toBiome.theme || "";
+          baseParams.destinationGroundA = context.toBiome.groundColorA || "";
+          baseParams.destinationGroundB = context.toBiome.groundColorB || "";
+          baseParams.destinationGroundC = context.toBiome.groundColorC || "";
+        }
+        const resolvedAccent = (context && context.toBiome && context.toBiome.accentColor)
+          ? String(context.toBiome.accentColor).trim()
+          : (meta.accentColor || "#38d6ff");
+        const resolvedBgHex = (context && context.toBiome && context.toBiome.groundColorA)
+          ? String(context.toBiome.groundColorA).trim()
+          : "";
+        const resolvedTexts = Object.assign(
+          {},
+          sharedTexts || {},
+          (manifestMeta && typeof manifestMeta.texts === "object") ? manifestMeta.texts : {}
+        );
+
+        let layoutMode = interlude.displayMode && interlude.displayMode !== "auto"
+          ? interlude.displayMode
+          : String((meta && meta.layout) || "framed").toLowerCase();
+        if (!["framed", "fullframe", "circle", "rectangle"].includes(layoutMode)) layoutMode = "framed";
+
+        return await new Promise((resolve) => {
+          const overlay = document.createElement("div");
+          overlay.id = "interlude-overlay";
+          if (layoutMode === "fullframe") overlay.classList.add("is-fullframe");
+          if (layoutMode === "circle") overlay.classList.add("layout-circle");
+          if (layoutMode === "rectangle") overlay.classList.add("layout-rectangle");
+          if (/^#[0-9a-f]{6}$/i.test(resolvedBgHex)) {
+            const r = parseInt(resolvedBgHex.slice(1, 3), 16);
+            const g = parseInt(resolvedBgHex.slice(3, 5), 16);
+            const b = parseInt(resolvedBgHex.slice(5, 7), 16);
+            overlay.style.setProperty("--interlude-backdrop", `radial-gradient(circle at 50% 45%, rgba(${r}, ${g}, ${b}, 0.84), rgba(6, 8, 18, 0.90))`);
+          }
+
+          const stage = document.createElement("div");
+          stage.id = "interlude-stage";
+          stage.style.setProperty("--interlude-accent", resolvedAccent);
+
+          const topBar = document.createElement("div");
+          topBar.id = "interlude-top-bar";
+
+          const skipBtn = document.createElement("button");
+          skipBtn.type = "button";
+          skipBtn.className = "interlude-top-btn skip";
+          skipBtn.innerHTML = "⏭ Passer";
+          skipBtn.title = "Passer l'interlude";
+          if (!interlude.allowSkip) skipBtn.style.display = "none";
+          topBar.appendChild(skipBtn);
+
+          const resetBtn = document.createElement("button");
+          resetBtn.type = "button";
+          resetBtn.className = "interlude-top-btn reset";
+          resetBtn.innerHTML = "<span>🔄</span>";
+          resetBtn.title = "Recommencer";
+          if (!interlude.allowRestart) resetBtn.style.display = "none";
+          topBar.appendChild(resetBtn);
+
+          const infoBtn = document.createElement("button");
+          infoBtn.type = "button";
+          infoBtn.className = "interlude-top-btn info";
+          infoBtn.textContent = "?";
+          infoBtn.title = "Aide et contrôles";
+          if (!interlude.allowInfo) infoBtn.style.display = "none";
+          topBar.appendChild(infoBtn);
+
+          stage.appendChild(topBar);
+
+          const hideStatsBar = Boolean(interlude.hideStatsBar || baseParams.hideStatsBar || relPath.includes("atterrissage"));
+          let statsPill = null;
+          if (!hideStatsBar) {
+            statsPill = document.createElement("div");
+            statsPill.id = "interlude-stats-pill";
+            statsPill.textContent = `${meta.icon || "🛸"} ${meta.name || interlude.name}`;
+            stage.appendChild(statsPill);
+          }
+
+          const shell = document.createElement("div");
+          shell.id = "interlude-frame-shell";
+
+          const infoCard = document.createElement("div");
+          infoCard.id = "interlude-info-card";
+          const infoTitle = document.createElement("h3");
+          infoTitle.textContent = `${meta.icon || "🛸"} ${meta.name || interlude.name}`;
+          const infoGoal = document.createElement("p");
+          infoGoal.innerHTML = meta.goal ? `<b>Objectif :</b> ${meta.goal}` : (interlude.subtitle || "");
+          const infoCtrl = document.createElement("p");
+          infoCtrl.innerHTML = meta.controls ? `<b>Contrôles :</b> ${meta.controls}` : "";
+          const infoCloseBtn = document.createElement("button");
+          infoCloseBtn.type = "button";
+          infoCloseBtn.className = "info-start-btn";
+          infoCloseBtn.textContent = "▶ Reprendre";
+          infoCard.appendChild(infoTitle);
+          if (infoGoal.innerHTML) infoCard.appendChild(infoGoal);
+          if (infoCtrl.innerHTML) infoCard.appendChild(infoCtrl);
+          infoCard.appendChild(infoCloseBtn);
+          shell.appendChild(infoCard);
+
+          const iframe = document.createElement("iframe");
+          const sep = relPath.includes("?") ? "&" : "?";
+          const iframeSrc = `${getAssetBase()}extensions/minigd/${relPath}${sep}minigd_embedded=1&minigd_paused=1&interlude=1&_ts=${Date.now()}`;
+          iframe.allow = "autoplay";
+          shell.appendChild(iframe);
+          stage.appendChild(shell);
+
+          if (interlude.subtitle) {
+            const sub = document.createElement("div");
+            sub.id = "interlude-subtitle";
+            sub.textContent = interlude.subtitle;
+            stage.appendChild(sub);
+          }
+
+          overlay.appendChild(stage);
+          for (const evName of ["mousedown", "touchstart", "pointerdown"]) {
+            overlay.addEventListener(evName, (ev) => ev.stopPropagation());
+          }
+
+          let done = false;
+          let infoOpen = Boolean(interlude.showSummaryOnStart);
+          let configSent = false;
+          let startedSent = false;
+
+          const postToIframe = (payload) => {
+            try {
+              if (iframe.contentWindow) iframe.contentWindow.postMessage(payload, "*");
+            } catch (_e) {}
+          };
+
+          const sendInitAndStartIfNeeded = () => {
+            if (done) return;
+            if (!configSent) {
+              configSent = true;
+              postToIframe({
+                type: "spawn_minigame_init",
+                meta,
+                params: baseParams,
+                texts: resolvedTexts,
+                custom: Object.assign({}, baseParams, { texts: resolvedTexts }),
+              });
+              postToIframe({
+                type: "minigd_config",
+                meta,
+                params: baseParams,
+                texts: resolvedTexts,
+                custom: Object.assign({}, baseParams, { texts: resolvedTexts }),
+              });
+            }
+            if (!infoOpen && !startedSent) {
+              startedSent = true;
+              postToIframe({ type: "minigd_start" });
+              try { if (iframe.contentWindow) iframe.contentWindow.focus(); } catch (_e) {}
+            }
+          };
+
+          const setInfoOpen = (open) => {
+            infoOpen = Boolean(open);
+            infoCard.classList.toggle("open", infoOpen);
+            postToIframe({ type: infoOpen ? "minigd_pause" : "minigd_resume" });
+            if (!infoOpen) {
+              try { if (iframe.contentWindow) iframe.contentWindow.focus(); } catch (_e) {}
+            }
+          };
+
+          if (infoOpen) {
+            infoCloseBtn.textContent = "▶ Commencer";
+            infoCard.classList.add("open");
+          }
+
+          const cleanupAndResolve = (res) => {
+            if (done) return;
+            done = true;
+            activePlayback = null;
+            postToIframe({ type: "minigd_destroy" });
+            window.removeEventListener("message", onMessage);
+            window.removeEventListener("keydown", onKeyDown, true);
+            try { iframe.src = "about:blank"; } catch (_e) {}
+            if (overlay.parentNode) overlay.remove();
+            if (host.audio && typeof host.audio.setDucked === "function") {
+              host.audio.setDucked(false);
+            }
+            host.game.resume("interlude_session");
+            resolve(res);
+          };
+
+          const onMessage = (ev) => {
+            if (done) return;
+            if (ev && ev.source && iframe.contentWindow && ev.source !== iframe.contentWindow) return;
+            const d = ev && ev.data;
+            if (!d || typeof d !== "object") return;
+            if (d.type === "minigd_ready") {
+              sendInitAndStartIfNeeded();
+            } else if (d.type === "minigd_stats" && typeof d.text === "string") {
+              if (statsPill) statsPill.textContent = d.text;
+            } else if (d.type === "spawn_minigame_result" || d.type === "minigd_exit") {
+              const isSkip = d.type === "minigd_exit" && d.won === undefined;
+              const won = Boolean(d.won);
+              const score = Number.isFinite(Number(d.score)) ? Number(d.score) : 0;
+              if (!isSkip && host.progress && typeof host.progress.recordMiniGDResult === "function") {
+                host.progress.recordMiniGDResult(relPath, { won, score, stats: d.stats || {} });
+              }
+              if (won && interlude.outroCinematicId) {
+                cleanupAndResolve({ completed: true, skipped: false, won: true, score, reason: "won" });
+                return;
+              }
+              cleanupAndResolve({
+                completed: !isSkip,
+                skipped: isSkip,
+                won,
+                score,
+                reason: isSkip ? "skipped" : (won ? "won" : "finished"),
+              });
+            }
+          };
+
+          const onKeyDown = (e) => {
+            if (done) return;
+            if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              if (infoOpen) {
+                setInfoOpen(false);
+              } else if (interlude.allowSkip) {
+                cleanupAndResolve({ completed: false, skipped: true, won: false, score: 0, reason: "escape_skip" });
+              }
+            }
+          };
+
+          window.addEventListener("message", onMessage);
+          window.addEventListener("keydown", onKeyDown, true);
+          iframe.addEventListener("load", () => {
+            if (done) return;
+            setTimeout(() => {
+              if (!done && !configSent) sendInitAndStartIfNeeded();
+            }, 60);
+          });
+          iframe.src = iframeSrc;
+          document.body.appendChild(overlay);
+          requestAnimationFrame(() => { stage.style.opacity = "1"; });
+
+          skipBtn.addEventListener("click", () => {
+            if (!interlude.allowSkip) return;
+            cleanupAndResolve({ completed: false, skipped: true, won: false, score: 0, reason: "skipped" });
+          });
+
+          resetBtn.addEventListener("click", () => {
+            if (!interlude.allowRestart) return;
+            resetBtn.classList.remove("is-spinning");
+            void resetBtn.offsetWidth;
+            resetBtn.classList.add("is-spinning");
+            postToIframe({
+              type: "minigd_reset",
+              meta,
+              params: baseParams,
+              texts: resolvedTexts,
+              custom: Object.assign({}, baseParams, { texts: resolvedTexts }),
+            });
+            try { if (iframe.contentWindow) iframe.contentWindow.focus(); } catch (_e) {}
+          });
+
+          infoBtn.addEventListener("click", () => {
+            infoCloseBtn.textContent = "▶ Reprendre";
+            setInfoOpen(!infoOpen);
+          });
+
+          infoCloseBtn.addEventListener("click", () => {
+            const wasStart = infoCloseBtn.textContent.includes("Commencer");
+            setInfoOpen(false);
+            if (wasStart) postToIframe({ type: "minigd_start" });
+          });
+
+          activePlayback = {
+            cancel() {
+              cleanupAndResolve({ completed: false, skipped: true, won: false, score: 0, reason: "cancelled" });
+            },
+          };
+        }).then(async (res) => {
+          if (res && res.won && interlude.outroCinematicId) {
+            await playCinematicWithControls(interlude.outroCinematicId, interlude, { loop: false });
+          }
+          return res;
+        });
+      }
+
+      async function play(interludeOrId, context = {}) {
+        const it = typeof interludeOrId === "string" ? getById(interludeOrId) : interludeOrId;
+        if (!it || destroyedExt) return { completed: false, skipped: false, reason: "not_found" };
+        const isPerBiomeFirst = Boolean(it.trigger && it.trigger.type === "first_visit_each_biome");
+        const targetBiomeId = String((context && context.toBiomeId) || "").trim();
+        if (!context.manual) {
+          if (isStoppedByProgression(it)) {
+            return { completed: false, skipped: false, reason: "stopped_by_progression" };
+          }
+          if (isPerBiomeFirst && targetBiomeId) {
+            if (hasVisitedBiomeFor(it.id, targetBiomeId)) {
+              return { completed: false, skipped: false, reason: "already_visited_biome" };
+            }
+          } else if (it.once && hasPlayed(it.id)) {
+            return { completed: false, skipped: false, reason: "already_played" };
+          }
+        }
+
+        let res;
+        if (it.mode === "cinematic") {
+          res = await playCinematicWithControls(it.cinematicId, it);
+        } else {
+          res = await playInteractiveInterlude(it, context);
+        }
+
+        if (!context.manual) {
+          if (isPerBiomeFirst && targetBiomeId) {
+            markVisitedBiomeFor(it.id, targetBiomeId);
+          } else if (it.once) {
+            markPlayed(it.id);
+          }
+        }
+        if (res && res.skipped) {
+          if (it.skipToast) host.ui.showToast(it.skipToast);
+        } else if (res && res.won) {
+          if (it.victoryToast) host.ui.showToast(it.victoryToast);
+        }
+        return res;
+      }
+
+      function matchesBiomeTrigger(it, triggerTypes, fromId, toId) {
+        if (!it || !it.enabled) return false;
+        if (isStoppedByProgression(it)) return false;
+        const trig = it.trigger || {};
+        if (!triggerTypes.includes(trig.type)) return false;
+        if (trig.type === "first_visit_each_biome") {
+          if (!toId || fromId === toId) return false;
+          if (hasVisitedBiomeFor(it.id, toId)) return false;
+          if (trig.fromBiomeId && trig.fromBiomeId !== fromId) return false;
+          if (trig.toBiomeId && trig.toBiomeId !== toId) return false;
+          return true;
+        }
+        if (it.once && hasPlayed(it.id)) return false;
+        if (trig.fromBiomeId && trig.fromBiomeId !== fromId) return false;
+        if (trig.toBiomeId && trig.toBiomeId !== toId) return false;
+        if (trig.type === "first_biome_takeoff" && fromId === toId) return false;
+        return true;
+      }
+
+      async function runBeforeBiomeTravel(ctx = {}) {
+        const fromId = String(ctx.fromBiomeId || "").trim();
+        const toId = String(ctx.toBiomeId || "").trim();
+        if (!fromId || !toId || fromId === toId) return [];
+        const results = [];
+        for (const it of interludes) {
+          if (!matchesBiomeTrigger(it, ["first_visit_each_biome", "first_biome_takeoff", "biome_takeoff"], fromId, toId)) continue;
+          if ((it.trigger && it.trigger.timing) === "after_arrival") continue;
+          results.push(await play(it, ctx));
+        }
+        return results;
+      }
+
+      async function runAfterBiomeTravel(ctx = {}) {
+        const fromId = String(ctx.fromBiomeId || "").trim();
+        const toId = String(ctx.toBiomeId || "").trim();
+        const results = [];
+        for (const it of interludes) {
+          if (!it || !it.enabled) continue;
+          if (isStoppedByProgression(it)) continue;
+          const trig = it.trigger || {};
+          const isAfterPerBiome = trig.type === "first_visit_each_biome" && trig.timing === "after_arrival"
+            && toId && fromId !== toId && !hasVisitedBiomeFor(it.id, toId)
+            && (!trig.fromBiomeId || trig.fromBiomeId === fromId)
+            && (!trig.toBiomeId || trig.toBiomeId === toId);
+          const isAfterTakeoff = trig.type === "biome_takeoff" && trig.timing === "after_arrival"
+            && !(it.once && hasPlayed(it.id))
+            && (!trig.fromBiomeId || trig.fromBiomeId === fromId)
+            && (!trig.toBiomeId || trig.toBiomeId === toId);
+          const isBiomeEnter = trig.type === "biome_enter"
+            && !(it.once && hasPlayed(it.id))
+            && (!trig.toBiomeId || trig.toBiomeId === toId);
+          if (isAfterPerBiome || isAfterTakeoff || isBiomeEnter) {
+            results.push(await play(it, ctx));
+          }
+        }
+        return results;
+      }
+
+      host.events.on("element:crafted", (ev) => {
+        if (destroyedExt || !ev || !ev.id) return;
+        const eid = String(ev.id).trim();
+        for (const it of interludes) {
+          if (!it.enabled || (it.once && hasPlayed(it.id))) continue;
+          if (it.trigger && it.trigger.type === "element_crafted" && it.trigger.elementId === eid) {
+            play(it, { elementId: eid });
+            break;
+          }
+        }
+      });
+
+      host.events.on("progress:flag", (ev) => {
+        if (destroyedExt || !ev || !ev.key || !ev.value) return;
+        const fk = String(ev.key).trim();
+        for (const it of interludes) {
+          if (!it.enabled || (it.once && hasPlayed(it.id))) continue;
+          if (it.trigger && it.trigger.type === "flag_set" && it.trigger.flagKey === fk) {
+            play(it, { flagKey: fk });
+            break;
+          }
+        }
+      });
+
+      for (const it of interludes) {
+        if (!it.enabled || !it.showInSettings) continue;
+        host.ui.addSettingButton({
+          id: `interlude_${it.id}`,
+          label: `${it.icon || "🎬"} ${it.name}`,
+          desc: it.subtitle || (it.mode === "cinematic" ? "Interlude cinématique" : "Interlude interactif"),
+          buttonText: it.settingsButtonLabel || "Rejouer",
+          onClick: () => {
+            try { host.game.closeSettingsUI(); } catch (_e) {}
+            play(it, { manual: true });
+          },
+        });
+      }
+
+      const api = {
+        _owner: FILENAME,
+        list: () => interludes.map((it) => Object.assign({}, it)),
+        getById,
+        hasPlayed,
+        markPlayed,
+        resetPlayed,
+        play,
+        runBeforeBiomeTravel,
+        runAfterBiomeTravel,
+      };
+
+      window.AssemblageInterludes = api;
+      if (host.services && typeof host.services.provide === "function") {
+        host.services.provide("interludes", api);
+      }
+
+      host.registerCleanup(() => {
+        destroyedExt = true;
+        if (activePlayback && typeof activePlayback.cancel === "function") {
+          try { activePlayback.cancel(); } catch (_e) {}
+        }
+        if (window.AssemblageInterludes === api) {
+          delete window.AssemblageInterludes;
+        }
+      });
+    },
+  };
+})();
+</script>
+</body>
+</html>

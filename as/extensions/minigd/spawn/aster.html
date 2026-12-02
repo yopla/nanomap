@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Archipel MiniGD — Atterrisseur Caverne (Aster)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body { background: #0a0e18; color: #e6f4ff; font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 8px; padding: 8px; }
+  .bar { width: min(512px, 96vw); display: flex; justify-content: space-between; align-items: center; background: #121a2b; border: 1px solid #2d5b7b; padding: 8px 12px; border-radius: 10px; font-size: 13px; }
+  canvas { background: #0d1422; border: 2px solid #38d6ff; border-radius: 10px; width: min(512px, 96vw); height: min(512px, 96vw); touch-action: none; }
+  button { background: #1c3552; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 6px; padding: 5px 10px; cursor: pointer; font-weight: 600; font-size: 12px; }
+</style>
+<link rel="stylesheet" href="../bd_theme.css" />
+<link rel="stylesheet" href="../spawn_bd.css" />
+<script src="../spawn_bridge.js"></script>
+</head>
+<body>
+<script type="application/json" data-spawn-minigame>
+{
+  "id": "aster",
+  "name": "Atterrisseur Caverne (Aster)",
+  "family": "spawn_cool",
+  "icon": "🛸",
+  "controls": "Flèche Haut (propulseur) + Gauche/Droite (ou maintenir clic/doigt pour pousser)",
+  "description": "Pilotage lunaire fin sous gravité dans une caverne à corniches.",
+  "goal": "Se poser en douceur sur les 4 plateformes dorées.",
+  "fields": [
+    {
+      "key": "durationSec",
+      "label": "Durée (s)",
+      "type": "number",
+      "default": 45
+    }
+  ],
+  "layout": "framed",
+  "ownExit": false,
+  "showSummaryMode": "inherit",
+  "accentColor": "#38d6ff",
+  "tags": [
+    "minijeu",
+    "minigd",
+    "spawn",
+    "ok_cool",
+    "sideclavsimple"
+  ]
+}
+</script>
+<div class="bar">
+  <span>🛸 <b>Atterrisseur Aster</b></span>
+  <span id="stat">Pads: 0/4 • 45s</span>
+  <div>
+    <button onclick="toggleSpawnHelp()" title="Explication du mini-jeu">?</button>
+    <button onclick="resetGame()">🔄</button>
+    <button onclick="sendResultAndExit(won, score)">✕ Retour</button>
+  </div>
+</div>
+<canvas id="cv" width="512" height="512"></canvas>
+<script>
+const GAME_ID = "aster";
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+let keys = {}, p = {}, pads = [], ledges = [], down = false, mx = 256, timeLeft = 45, score = 0, won = false, over = false;
+
+function sendResultAndExit(didWin, finalScore) {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "spawn_minigame_result", id: GAME_ID, won: !!didWin, score: Math.round(finalScore || 0), resource_deltas: {} }, "*");
+  }
+}
+window.addEventListener("message", (e) => { if (e.data && e.data.type === "spawn_minigame_init") resetGame(e.data); });
+window.addEventListener("keydown", (e) => { keys[e.code] = true; });
+window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+cv.addEventListener("pointerdown", (e) => {
+  if (over) { sendResultAndExit(won, score); return; }
+  down = true; const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) * (512 / r.width);
+});
+cv.addEventListener("pointermove", (e) => { const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) * (512 / r.width); });
+window.addEventListener("pointerup", () => { down = false; });
+
+function randRange(min, max) { return min + Math.random() * (max - min); }
+function rectsOverlap(a, b, pad = 0) {
+  return a.x - pad < b.x + b.w && a.x + a.w + pad > b.x && a.y - pad < b.y + b.h && a.y + a.h + pad > b.y;
+}
+function generateAsterMap() {
+  const PAD_W = 76, PAD_H = 12, LEDGE_H = 16;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const flip = Math.random() < 0.5;
+    const sx = Math.round(flip ? randRange(404, 454) : randRange(58, 108));
+    const sy = 66;
+    const l1w = Math.round(randRange(108, 144));
+    const l1x = Math.round(randRange(32, 512 - 32 - l1w));
+    const l1y = Math.round(randRange(190, 255));
+    const l2w = Math.round(randRange(108, 148));
+    const l2x = Math.round(randRange(32, 512 - 32 - l2w));
+    const l2y = Math.round(randRange(305, 382));
+    const candLedges = [{ x: l1x, y: l1y, w: l1w, h: LEDGE_H }, { x: l2x, y: l2y, w: l2w, h: LEDGE_H }];
+    const candPads = [
+      { x: Math.round(randRange(32, 512 - 32 - PAD_W)), y: Math.round(randRange(432, 466)), w: PAD_W, h: PAD_H, done: false },
+      { x: Math.round(l1x + randRange(8, Math.max(8, l1w - PAD_W - 8))), y: l1y - PAD_H, w: PAD_W, h: PAD_H, done: false },
+      { x: Math.round(l2x + randRange(8, Math.max(8, l2w - PAD_W - 8))), y: l2y - PAD_H, w: PAD_W, h: PAD_H, done: false },
+      { x: Math.round(flip ? randRange(36, 215) : randRange(230, 512 - 36 - PAD_W)), y: Math.round(randRange(118, 170)), w: PAD_W, h: PAD_H, done: false }
+    ];
+    let ok = !rectsOverlap(candLedges[0], candLedges[1], 28);
+    for (let i = 0; i < candPads.length && ok; i++) {
+      const a = candPads[i];
+      if (Math.hypot(a.x + a.w * 0.5 - sx, a.y + a.h * 0.5 - sy) < 92) ok = false;
+      for (let j = i + 1; j < candPads.length && ok; j++) {
+        const b = candPads[j];
+        if (Math.hypot((a.x + a.w * 0.5) - (b.x + b.w * 0.5), (a.y + a.h * 0.5) - (b.y + b.h * 0.5)) < 128) ok = false;
+      }
+    }
+    for (let li = 0; li < candLedges.length && ok; li++) {
+      const l = candLedges[li];
+      if (Math.hypot(sx - Math.max(l.x, Math.min(sx, l.x + l.w)), sy - Math.max(l.y, Math.min(sy, l.y + l.h))) < 74) { ok = false; break; }
+      for (let pi = 0; pi < candPads.length; pi++) {
+        const pd = candPads[pi];
+        if (rectsOverlap(l, { x: pd.x - 16, y: pd.y - 72, w: pd.w + 32, h: 70 }, 0)) { ok = false; break; }
+        const isHost = (li === 0 && pi === 1) || (li === 1 && pi === 2);
+        if (!isHost && rectsOverlap(l, pd, 14)) { ok = false; break; }
+      }
+    }
+    if (!ok) continue;
+    if (Math.random() < 0.6) {
+      for (let k = 0; k < 12; k++) {
+        const ew = Math.round(randRange(76, 108));
+        const ex = Math.round(randRange(36, 512 - 36 - ew));
+        const ey = Math.round(randRange(150, 390));
+        const extra = { x: ex, y: ey, w: ew, h: LEDGE_H };
+        let extraOk = Math.hypot(sx - Math.max(ex, Math.min(sx, ex + ew)), sy - Math.max(ey, Math.min(sy, ey + LEDGE_H))) >= 78;
+        for (const l of candLedges) if (rectsOverlap(extra, l, 30)) extraOk = false;
+        for (const pd of candPads) if (rectsOverlap(extra, { x: pd.x - 20, y: pd.y - 76, w: pd.w + 40, h: pd.h + 96 }, 0)) extraOk = false;
+        if (extraOk) { candLedges.push(extra); break; }
+      }
+    }
+    return { spawnX: sx, spawnY: sy, ledges: candLedges, pads: candPads };
+  }
+  return {
+    spawnX: 80, spawnY: 70,
+    ledges: [{ x: 140, y: 220, w: 120, h: 16 }, { x: 300, y: 340, w: 130, h: 16 }],
+    pads: [
+      { x: 40, y: 455, w: 76, h: 12, done: false },
+      { x: 162, y: 208, w: 76, h: 12, done: false },
+      { x: 326, y: 328, w: 76, h: 12, done: false },
+      { x: 390, y: 140, w: 76, h: 12, done: false }
+    ]
+  };
+}
+
+function resetGame(initCtx) {
+  const custom = (initCtx && initCtx.custom) || (window.__SPAWN_INIT_CTX && window.__SPAWN_INIT_CTX.custom) || {};
+  timeLeft = Number(custom.durationSec) || 45;
+  const map = generateAsterMap();
+  p = { x: map.spawnX, y: map.spawnY, vx: 0, vy: 0, thrust: false }; score = 0; won = false; over = false;
+  ledges = map.ledges;
+  pads = map.pads;
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!over) {
+    timeLeft = Math.max(0, timeLeft - dt);
+    if (timeLeft <= 0) over = true;
+    p.vy += 155 * dt;
+    p.thrust = !!(keys.ArrowUp || keys.KeyW || keys.KeyZ || down);
+    if (p.thrust) p.vy -= 330 * dt;
+    if (keys.ArrowLeft || keys.KeyA || keys.KeyQ) p.vx -= 220 * dt;
+    if (keys.ArrowRight || keys.KeyD) p.vx += 220 * dt;
+    if (down) p.vx += Math.max(-180, Math.min(180, (mx - p.x) * 2.2)) * dt;
+    p.vx *= 0.99; p.vy *= 0.99;
+    p.x = Math.max(14, Math.min(498, p.x + p.vx * dt));
+    p.y += p.vy * dt;
+    if (p.y < 14) { p.y = 14; p.vy = 0; }
+    if (p.y > 498) { over = true; won = false; }
+
+    for (const l of ledges) {
+      if (p.x + 10 > l.x && p.x - 10 < l.x + l.w && p.y + 10 > l.y && p.y - 10 < l.y + l.h) {
+        if (p.vy > 0 && p.y < l.y + 8) { p.y = l.y - 10; p.vy = 0; p.vx *= 0.85; }
+        else { p.vy *= -0.5; }
+      }
+    }
+    for (const pd of pads) {
+      if (p.x + 10 > pd.x && p.x - 10 < pd.x + pd.w && p.y + 10 >= pd.y && p.y - 10 < pd.y + pd.h) {
+        if (Math.abs(p.vy) < 125 && p.vy >= -20) {
+          p.y = pd.y - 10; p.vy = 0; p.vx *= 0.8;
+          if (!pd.done) { pd.done = true; score += 60; }
+        } else { over = true; won = false; }
+      }
+    }
+    if (pads.every(pd => pd.done)) { won = true; over = true; score += Math.round(timeLeft * 5); }
+  }
+  const doneN = pads.filter(pd => pd.done).length;
+  document.getElementById("stat").textContent = `Pads: ${doneN}/${pads.length} • Vy:${Math.round(p.vy)} • ${Math.ceil(timeLeft)}s`;
+  ctx.fillStyle = "#0d1422"; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = "#334155";
+  for (const l of ledges) ctx.fillRect(l.x, l.y, l.w, l.h);
+  for (const pd of pads) {
+    ctx.fillStyle = pd.done ? "#4ade80" : "#fde047";
+    ctx.fillRect(pd.x, pd.y, pd.w, pd.h);
+  }
+  if (p.thrust && !over) {
+    ctx.fillStyle = "#f97316";
+    ctx.beginPath(); ctx.moveTo(p.x - 6, p.y + 10); ctx.lineTo(p.x + 6, p.y + 10); ctx.lineTo(p.x, p.y + 24 + Math.random() * 8); ctx.fill();
+  }
+  ctx.fillStyle = "#38d6ff"; ctx.fillRect(p.x - 10, p.y - 10, 20, 20);
+  ctx.strokeStyle = "#ffffff"; ctx.strokeRect(p.x - 10, p.y - 10, 20, 20);
+  if (over) {
+    ctx.fillStyle = "rgba(6,10,20,0.85)"; ctx.fillRect(0, 180, 512, 150);
+    ctx.fillStyle = won ? "#4ade80" : "#f87171"; ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(won ? "TOUS LES PADS VALIDÉS !" : "CRASH / EXPIRÉ", 256, 238);
+    ctx.fillStyle = "#e6f4ff"; ctx.font = "15px sans-serif";
+    ctx.fillText(`Score ${score} — Cliquez pour revenir au vaisseau`, 256, 282);
+  }
+  requestAnimationFrame(loop);
+}
+resetGame();
+requestAnimationFrame(loop);
+</script>
+<!-- SPAWN_HELP_START -->
+<style>
+  #spawn-help-overlay { position: fixed; inset: 0; background: rgba(4,8,18,0.84); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
+  #spawn-help-overlay.open { display: flex; }
+  #spawn-help-card { width: min(440px, 94vw); background: #121a2b; border: 1.5px solid #38d6ff; border-radius: 12px; padding: 16px 18px; color: #e6f4ff; box-shadow: 0 12px 32px rgba(0,0,0,0.65); font-family: system-ui, sans-serif; line-height: 1.45; }
+  #spawn-help-card h3 { font-size: 16px; color: #38d6ff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #spawn-help-card .sh-tag { font-size: 11px; background: #1c3552; color: #aef0ff; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
+  #spawn-help-card .sh-sec { margin-top: 8px; font-size: 13px; }
+  #spawn-help-card .sh-sec b { color: #fde047; }
+  #spawn-help-card .sh-close { margin-top: 14px; width: 100%; padding: 8px; background: #1c3552; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+</style>
+<div id="spawn-help-overlay" onclick="if(event.target===this)toggleSpawnHelp(false)">
+  <div id="spawn-help-card">
+    <h3 id="sh-title"></h3>
+    <div class="sh-sec" id="sh-desc"></div>
+    <div class="sh-sec" id="sh-goal"></div>
+    <div class="sh-sec" id="sh-ctrl"></div>
+    <button class="sh-close" onclick="toggleSpawnHelp(false)">Fermer</button>
+  </div>
+</div>
+<script>
+(function(){
+  var populated = false;
+  function fillHelp(){
+    if (populated) return;
+    populated = true;
+    var el = document.querySelector("script[data-spawn-minigame]");
+    var m = {};
+    try { if (el) m = JSON.parse(el.textContent); } catch(e){}
+    document.getElementById("sh-title").innerHTML = "<span>" + (m.icon || "🕹️") + " " + (m.name || document.title) + "</span><span class='sh-tag'>" + (m.family || "spawn") + "</span>";
+    document.getElementById("sh-desc").innerHTML = m.description ? ("<b>Principe :</b> " + m.description) : "";
+    document.getElementById("sh-goal").innerHTML = m.goal ? ("<b>Objectif :</b> " + m.goal) : "";
+    document.getElementById("sh-ctrl").innerHTML = m.controls ? ("<b>Contrôles :</b> " + m.controls) : "";
+  }
+  window.toggleSpawnHelp = function(force){
+    fillHelp();
+    var ov = document.getElementById("spawn-help-overlay");
+    if (!ov) return;
+    var show = typeof force === "boolean" ? force : !ov.classList.contains("open");
+    ov.classList.toggle("open", show);
+  };
+  window.addEventListener("keydown", function(e){
+    if (e.key === "Escape") window.toggleSpawnHelp(false);
+  });
+})();
+</script>
+<!-- SPAWN_HELP_END -->
+</body>
+</html>

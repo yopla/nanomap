@@ -1,0 +1,940 @@
+{
+	"version": 1,
+	"name": "Pacte Puyos & Dinos — Alchimie de Réalité (42 éléments)",
+	"description": "Table thématique dédiée au scénario Le Pacte des Puyos & des Dinos : 14 ressources, 15 assemblages de niveau 2, 8 recettes de niveau 3 (dont 2 par #tags), 4 reliques de niveau 4 et 1 Prisme de Réalité Absolue (niveau 5).",
+	"spriteSheet": "",
+	"elements": [
+		{
+			"id": "gel_astral",
+			"name": "Gel Astral",
+			"level": 1,
+			"biome": "plaine_astrale",
+			"biomes": [
+				"plaine_astrale",
+				"marais"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "plaine_astrale",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "marais",
+					"showInBiomeMenu": true,
+					"weight": 25.0
+				}
+			],
+			"icon": "🫧",
+			"color": "#ff7eb6",
+			"tags": [
+				"ressource",
+				"fluide",
+				"puyo",
+				"astral"
+			],
+			"description": "Goutte de gelée stellaire laissée par les Puyos éclaireurs dans les cratères des Plaines Astrales.",
+			"recipe": []
+		},
+		{
+			"id": "ferraille_coque",
+			"name": "Ferraille de Coque",
+			"level": 1,
+			"biome": "plaine_astrale",
+			"biomes": [
+				"plaine_astrale",
+				"desert_ionique"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "plaine_astrale",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "desert_ionique",
+					"showInBiomeMenu": true,
+					"weight": 25.0
+				}
+			],
+			"icon": "🔩",
+			"color": "#9fc4dc",
+			"tags": [
+				"ressource",
+				"metal",
+				"vaisseau",
+				"astral"
+			],
+			"description": "Alliage léger arraché à votre coque lors du crash. Indispensable pour les premiers outils de réparation.",
+			"recipe": []
+		},
+		{
+			"id": "spores_echo_puyo",
+			"name": "Spore de Résonance",
+			"level": 1,
+			"biome": "plaine_astrale",
+			"biomes": [
+				"plaine_astrale",
+				"jungle_fongique"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "plaine_astrale",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "jungle_fongique",
+					"showInBiomeMenu": true,
+					"weight": 25.0
+				}
+			],
+			"icon": "🌸",
+			"color": "#52e585",
+			"tags": [
+				"ressource",
+				"flore",
+				"signal",
+				"astral"
+			],
+			"description": "Fleur bioluminescente qui vibre au diapason des balises Puyos et des signaux de détresse.",
+			"recipe": []
+		},
+		{
+			"id": "magma_noyau",
+			"name": "Noyau de Magma",
+			"level": 1,
+			"biome": "caldeira_magma",
+			"biomes": [
+				"caldeira_magma"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "caldeira_magma",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "🔥",
+			"color": "#ff7a45",
+			"tags": [
+				"ressource",
+				"energie",
+				"volcan"
+			],
+			"description": "Cœur thermique incandescent récolté autour des failles de la Lave Volcanique.",
+			"recipe": []
+		},
+		{
+			"id": "ecaille_titan",
+			"name": "Écaille de Titan",
+			"level": 1,
+			"biome": "caldeira_magma",
+			"biomes": [
+				"caldeira_magma",
+				"desert_ionique"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "caldeira_magma",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "desert_ionique",
+					"showInBiomeMenu": true,
+					"weight": 20.0
+				}
+			],
+			"icon": "🦖",
+			"color": "#4ade80",
+			"tags": [
+				"ressource",
+				"minéral",
+				"dino",
+				"volcan"
+			],
+			"description": "Plaque fossilisée ultra-résistante offerte par les forges jurassiques pour encaisser la chaleur.",
+			"recipe": []
+		},
+		{
+			"id": "quartz_sismique",
+			"name": "Quartz Sismique",
+			"level": 1,
+			"biome": "caldeira_magma",
+			"biomes": [
+				"caldeira_magma"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "caldeira_magma",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "💎",
+			"color": "#ff9f43",
+			"tags": [
+				"ressource",
+				"cristal",
+				"volcan"
+			],
+			"description": "Cristal volcanique formé par les secousses de l'astéroïde. Pur composant #cristal.",
+			"recipe": []
+		},
+		{
+			"id": "corail_resonance",
+			"name": "Corail Harmonique",
+			"level": 1,
+			"biome": "archipel_corallien",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "archipel_corallien",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "🪸",
+			"color": "#48e5c2",
+			"tags": [
+				"ressource",
+				"cristal",
+				"flore",
+				"archipel"
+			],
+			"description": "Concrétion marine translucide capable de démultiplier la portée d'un rayon déflecteur.",
+			"recipe": []
+		},
+		{
+			"id": "ecume_alizes",
+			"name": "Écume des Alizés",
+			"level": 1,
+			"biome": "archipel_corallien",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "archipel_corallien",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "🌊",
+			"color": "#6be5ff",
+			"tags": [
+				"ressource",
+				"fluide",
+				"energie",
+				"archipel"
+			],
+			"description": "Vapeur marine chargée de courants aériens dans les îlots de l'Archipel.",
+			"recipe": []
+		},
+		{
+			"id": "givre_optique",
+			"name": "Givre Optique",
+			"level": 1,
+			"biome": "toundra_glaciaire",
+			"biomes": [
+				"toundra_glaciaire"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "toundra_glaciaire",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "🧊",
+			"color": "#9ee7ff",
+			"tags": [
+				"ressource",
+				"cristal",
+				"givre"
+			],
+			"description": "Lentille de glace parfaite taillée pour l'Observatoire des Dinosaures.",
+			"recipe": []
+		},
+		{
+			"id": "ether_boreal",
+			"name": "Éther Boréal",
+			"level": 1,
+			"biome": "toundra_glaciaire",
+			"biomes": [
+				"toundra_glaciaire"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "toundra_glaciaire",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "❄️",
+			"color": "#dff6ff",
+			"tags": [
+				"ressource",
+				"fluide",
+				"signal",
+				"givre"
+			],
+			"description": "Condensation polaire qui transporte les calculs de trajectoire d'astéroïde.",
+			"recipe": []
+		},
+		{
+			"id": "gelee_royale_puyo",
+			"name": "Gelée Royale Puyo",
+			"level": 1,
+			"biome": "marais",
+			"biomes": [
+				"marais"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "marais",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "🟣",
+			"color": "#c084fc",
+			"tags": [
+				"ressource",
+				"fluide",
+				"puyo",
+				"marais"
+			],
+			"description": "Substance sacrée du Conseil de Réalité des Puyos, secrétée dans les bassins des Marais.",
+			"recipe": []
+		},
+		{
+			"id": "liane_visqueuse",
+			"name": "Liane des Marais",
+			"level": 1,
+			"biome": "marais",
+			"biomes": [
+				"marais",
+				"jungle_fongique"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "marais",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				},
+				{
+					"biome": "jungle_fongique",
+					"showInBiomeMenu": true,
+					"weight": 25.0
+				}
+			],
+			"icon": "🪷",
+			"color": "#9be564",
+			"tags": [
+				"ressource",
+				"flore",
+				"marais"
+			],
+			"description": "Fibre souple utilisée par les maîtres martiaux et les bâtisseurs de digues.",
+			"recipe": []
+		},
+		{
+			"id": "mycene_luciole",
+			"name": "Mycène Luciole",
+			"level": 1,
+			"biome": "jungle_fongique",
+			"biomes": [
+				"jungle_fongique"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "jungle_fongique",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "🍄",
+			"color": "#d977ff",
+			"tags": [
+				"ressource",
+				"flore",
+				"signal",
+				"fongique"
+			],
+			"description": "Champignon émetteur de pulsations lumineuses à travers toute la Jungle Fongique.",
+			"recipe": []
+		},
+		{
+			"id": "fulminite_orbitale",
+			"name": "Fulminite Orbitale",
+			"level": 1,
+			"biome": "desert_ionique",
+			"biomes": [
+				"desert_ionique"
+			],
+			"biomeSpawns": [
+				{
+					"biome": "desert_ionique",
+					"showInBiomeMenu": true,
+					"weight": 100.0
+				}
+			],
+			"icon": "⚡",
+			"color": "#ffd24c",
+			"tags": [
+				"ressource",
+				"energie",
+				"metal",
+				"ionique"
+			],
+			"description": "Métal foudroyé du Désert Ionique capable d'alimenter un déflecteur planétaire.",
+			"recipe": []
+		},
+		{
+			"id": "radar_puyo",
+			"name": "Radar Puyo",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🧭",
+			"color": "#38e0ff",
+			"tags": [
+				"navigation",
+				"instrument",
+				"puyo"
+			],
+			"description": "Détecteur accordé sur la gelée stellaire. Active la Boussole pour localiser le Héraut Puyo et les points d'intérêt.",
+			"recipe": [
+				"ferraille_coque",
+				"gel_astral"
+			]
+		},
+		{
+			"id": "vernis_cameleon",
+			"name": "Vernis Caméléon",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🎨",
+			"color": "#ff8ce6",
+			"tags": [
+				"optique",
+				"avatar",
+				"visuel"
+			],
+			"description": "Enduit chromatique issu des spores et du gel astral. Ouvre l'Atelier Chroma, la Lave Volcanique 🌋 et l'Épave 🛸.",
+			"recipe": [
+				"gel_astral",
+				"spores_echo_puyo"
+			]
+		},
+		{
+			"id": "mastic_coque",
+			"name": "Mastic de Coque",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🔧",
+			"color": "#64f5c8",
+			"tags": [
+				"structure",
+				"vaisseau"
+			],
+			"description": "Composé d'urgence colmatant les fissures du fuselage après un atterrissage brutal.",
+			"recipe": [
+				"ferraille_coque",
+				"spores_echo_puyo"
+			]
+		},
+		{
+			"id": "condensateur_thermique",
+			"name": "Condensateur Thermique",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🔋",
+			"color": "#ff9e44",
+			"tags": [
+				"energie",
+				"instrument",
+				"vaisseau"
+			],
+			"description": "Accumulateur blindé au magma : stabilise les propulseurs et ouvre la route de l'Archipel Corallien 🏝️.",
+			"recipe": [
+				"magma_noyau",
+				"ferraille_coque"
+			]
+		},
+		{
+			"id": "blindage_jurassique",
+			"name": "Blindage Jurassique",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🛡️",
+			"color": "#4ade80",
+			"tags": [
+				"structure",
+				"dino"
+			],
+			"description": "Bouclier d'écailles trempé au magma, conçu pour résister aux ondes de choc d'astéroïdes.",
+			"recipe": [
+				"ecaille_titan",
+				"magma_noyau"
+			]
+		},
+		{
+			"id": "balise_sismique",
+			"name": "Balise Sismique",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "📡",
+			"color": "#ffbe55",
+			"tags": [
+				"signal",
+				"instrument"
+			],
+			"description": "Transmetteur piézo-électrique synchronisant les stations d'alerte planétaires.",
+			"recipe": [
+				"quartz_sismique",
+				"spores_echo_puyo"
+			]
+		},
+		{
+			"id": "prisme_corail",
+			"name": "Prisme Corallien",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🔭",
+			"color": "#48e5c2",
+			"tags": [
+				"optique",
+				"archipel"
+			],
+			"description": "Réfracteur naturel capable de concentrer un faisceau déflecteur à longue portée.",
+			"recipe": [
+				"corail_resonance",
+				"ecume_alizes"
+			]
+		},
+		{
+			"id": "voile_ecume",
+			"name": "Voile d'Écume",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "⛵",
+			"color": "#7ce8ff",
+			"tags": [
+				"navigation",
+				"archipel"
+			],
+			"description": "Membrane aérodynamique glissant sur les vents marins et les courants de l'Archipel.",
+			"recipe": [
+				"ecume_alizes",
+				"gel_astral"
+			]
+		},
+		{
+			"id": "lentille_boreale",
+			"name": "Lentille Boréale",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🪞",
+			"color": "#b5f0ff",
+			"tags": [
+				"optique",
+				"givre"
+			],
+			"description": "Optique cryogénique de l'Observatoire Dino permettant de viser un astéroïde en orbite.",
+			"recipe": [
+				"givre_optique",
+				"ether_boreal"
+			]
+		},
+		{
+			"id": "socle_defense_dino",
+			"name": "Socle de Défense Dino",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🏛️",
+			"color": "#80b8d9",
+			"tags": [
+				"structure",
+				"habillage",
+				"dino"
+			],
+			"description": "Assise monumentale utilisée par l'Habillage de Map pour bâtir des bastions pérennes.",
+			"recipe": [
+				"ecaille_titan",
+				"givre_optique"
+			]
+		},
+		{
+			"id": "essence_puyo",
+			"name": "Essence Puyo Concentrée",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🫧",
+			"color": "#d977ff",
+			"tags": [
+				"alchimie",
+				"puyo",
+				"marais"
+			],
+			"description": "Élixir souple et rebondissant vénéré par les sages du Conseil de Réalité.",
+			"recipe": [
+				"gelee_royale_puyo",
+				"liane_visqueuse"
+			]
+		},
+		{
+			"id": "ceinture_martiale",
+			"name": "Ceinture du Maître",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🥋",
+			"color": "#f7c924",
+			"tags": [
+				"combat",
+				"marais"
+			],
+			"description": "Emblème ardent respecté par Jean-Claude Lee Chan Norris lors des assauts du Marais.",
+			"recipe": [
+				"liane_visqueuse",
+				"magma_noyau"
+			]
+		},
+		{
+			"id": "relais_mycelium",
+			"name": "Relais Mycélium",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🏮",
+			"color": "#ff9ee0",
+			"tags": [
+				"signal",
+				"fongique"
+			],
+			"description": "Lanterne biologique amplifiant les communications à travers les forêts fongiques.",
+			"recipe": [
+				"mycene_luciole",
+				"corail_resonance"
+			]
+		},
+		{
+			"id": "bobine_deflectrice",
+			"name": "Bobine Déflectrice",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🧲",
+			"color": "#ffe066",
+			"tags": [
+				"energie",
+				"ionique"
+			],
+			"description": "Inducteur magnétique haute tension forgé pour repousser les débris spatiaux.",
+			"recipe": [
+				"fulminite_orbitale",
+				"ferraille_coque"
+			]
+		},
+		{
+			"id": "sceau_conseil_puyo",
+			"name": "Sceau du Conseil Puyo",
+			"level": 2,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "⚖️",
+			"color": "#ff7eb6",
+			"tags": [
+				"puyo",
+				"realite"
+			],
+			"description": "Insigne diplomatique reconnu par le Conseil de Réalité des Puyos.",
+			"recipe": [
+				"gelee_royale_puyo",
+				"quartz_sismique"
+			]
+		},
+		{
+			"id": "noyau_flux_puyo",
+			"name": "Noyau de Flux Puyo",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🔮",
+			"color": "#ff7eb6",
+			"tags": [
+				"puyo",
+				"energie",
+				"realite"
+			],
+			"description": "Cœur énergétique harmonisant le Radar Puyo et le Condensateur Thermique.",
+			"recipe": [
+				"radar_puyo",
+				"condensateur_thermique"
+			]
+		},
+		{
+			"id": "catalyseur_realite",
+			"name": "Catalyseur de Réalité",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "⚗️",
+			"color": "#b97bff",
+			"tags": [
+				"alchimie",
+				"realite"
+			],
+			"description": "Recette par #tags : combinez N'IMPORTE QUEL #cristal (Quartz Sismique, Corail, Givre Optique…) avec N'IMPORTE QUEL #fluide (Gel Astral, Écume, Éther, Gelée Royale) !",
+			"recipe": [
+				"#cristal",
+				"#fluide"
+			]
+		},
+		{
+			"id": "resonateur_cosmique",
+			"name": "Résonateur Cosmique",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🔔",
+			"color": "#ff9f43",
+			"tags": [
+				"signal",
+				"realite"
+			],
+			"description": "Recette par #tags : combinez N'IMPORTE QUEL #signal (Spore de Résonance, Éther Boréal, Mycène…) avec N'IMPORTE QUELLE #energie (Noyau de Magma, Écume des Alizés, Fulminite…) !",
+			"recipe": [
+				"#signal",
+				"#energie"
+			]
+		},
+		{
+			"id": "canon_impulsion_dino",
+			"name": "Canon à Impulsion Dino",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "☄️",
+			"color": "#ff6a2b",
+			"tags": [
+				"dino",
+				"asteroide",
+				"combat"
+			],
+			"description": "Pièce d'artillerie lourde unissant le Blindage Jurassique et le Condensateur Thermique.",
+			"recipe": [
+				"blindage_jurassique",
+				"condensateur_thermique"
+			]
+		},
+		{
+			"id": "miroir_orbital",
+			"name": "Miroir Orbital",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🛰️",
+			"color": "#7be3ff",
+			"tags": [
+				"optique",
+				"asteroide",
+				"dino"
+			],
+			"description": "Optique de visée orbitale combinant Prisme Corallien et Lentille Boréale.",
+			"recipe": [
+				"prisme_corail",
+				"lentille_boreale"
+			]
+		},
+		{
+			"id": "elixir_symbiose",
+			"name": "Élixir de Symbiose",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🧬",
+			"color": "#64f5c8",
+			"tags": [
+				"alchimie",
+				"puyo"
+			],
+			"description": "Gelée chromatique stabilisée née de l'Essence Puyo et du Vernis Caméléon.",
+			"recipe": [
+				"essence_puyo",
+				"vernis_cameleon"
+			]
+		},
+		{
+			"id": "stabilisateur_coque",
+			"name": "Stabilisateur de Coque",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🛠️",
+			"color": "#ffd166",
+			"tags": [
+				"vaisseau",
+				"structure"
+			],
+			"description": "Compensateur gravitationnel assemblant Mastic de Coque et Bobine Déflectrice.",
+			"recipe": [
+				"mastic_coque",
+				"bobine_deflectrice"
+			]
+		},
+		{
+			"id": "harmoniseur_equilibre",
+			"name": "Harmoniseur du Conseil",
+			"level": 3,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🏛️",
+			"color": "#ffd32a",
+			"tags": [
+				"puyo",
+				"signal"
+			],
+			"description": "Instrument d'arbitrage combinant Sceau du Conseil Puyo et Balise Sismique.",
+			"recipe": [
+				"sceau_conseil_puyo",
+				"balise_sismique"
+			]
+		},
+		{
+			"id": "matrice_realite_puyo",
+			"name": "Matrice de Réalité Puyo",
+			"level": 4,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🌀",
+			"color": "#b97bff",
+			"tags": [
+				"puyo",
+				"realite",
+				"relique"
+			],
+			"description": "Cœur fractal unissant le Noyau de Flux Puyo et le Catalyseur de Réalité (#cristal + #fluide).",
+			"recipe": [
+				"noyau_flux_puyo",
+				"catalyseur_realite"
+			]
+		},
+		{
+			"id": "coeur_harmonique_astral",
+			"name": "Cœur Harmonique Astral",
+			"level": 4,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "💠",
+			"color": "#6be8ff",
+			"tags": [
+				"realite",
+				"relique",
+				"astral"
+			],
+			"description": "Diapason astral forgeant l'alliance entre le Vernis Caméléon et le Résonateur Cosmique (#signal + #energie).",
+			"recipe": [
+				"vernis_cameleon",
+				"resonateur_cosmique"
+			]
+		},
+		{
+			"id": "bouclier_anti_asteroide",
+			"name": "Bouclier Anti-Astéroïde Dino",
+			"level": 4,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "🛡️",
+			"color": "#4ade80",
+			"tags": [
+				"dino",
+				"asteroide",
+				"relique"
+			],
+			"description": "Défense planétaire ultime des Dinosaures (Canon à Impulsion + Miroir Orbital). Débloque la fin secrète Alliance Totale au Bastion Dino !",
+			"recipe": [
+				"canon_impulsion_dino",
+				"miroir_orbital"
+			]
+		},
+		{
+			"id": "coeur_hyper_propulsion",
+			"name": "Cœur d'Hyper-Propulsion",
+			"level": 4,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "⚙️",
+			"color": "#5cebc9",
+			"tags": [
+				"vaisseau",
+				"relique",
+				"puyo"
+			],
+			"description": "Pièce maîtresse intacte conservée par le Conseil de Réalité des Puyos. Remise uniquement en échange du Prisme de Réalité Absolue (Niveau 5).",
+			"recipe": []
+		},
+		{
+			"id": "prisme_realite_absolue",
+			"name": "Prisme de Réalité Absolue",
+			"level": 5,
+			"biome": "",
+			"biomeSpawns": [],
+			"biomes": [],
+			"icon": "👑",
+			"color": "#ffd32a",
+			"tags": [
+				"realite",
+				"relique",
+				"puyo"
+			],
+			"description": "Chef-d'œuvre ultime de Niveau 5 (Matrice de Réalité Puyo + Cœur Harmonique Astral). Exigé par le Conseil de Réalité des Puyos pour céder le Cœur d'Hyper-Propulsion.",
+			"recipe": [
+				"matrice_realite_puyo",
+				"coeur_harmonique_astral"
+			]
+		}
+	]
+}

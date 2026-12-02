@@ -1,0 +1,1175 @@
+{
+	"version": 1,
+	"id": "arrivee_vaisseau_alien",
+	"name": "🛸 L'Atterrissage de l'Alien (3 Plans)",
+	"description": "Mini-dramaturgie en 3 plans : Approche en panique, atterrissage mouvementé et découverte du Cristal Astral.",
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0.075,
+	"shots": [
+		{
+			"id": "plan_1_approche",
+			"title": "Plan 1 — Approche en Panique",
+			"note": "Le vaisseau file dans l'espace, toussote et plonge vers la planète.",
+			"duration": 150,
+			"bgTop": "#070b1a",
+			"bgMid": "#141d3b",
+			"bgBottom": "#253b6e",
+			"vignette": 0.28,
+			"transition": {
+				"type": "flash_white",
+				"duration": 10
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 0.96,
+					"rot": 0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 70,
+					"x": 20,
+					"y": -10,
+					"zoom": 1.08,
+					"rot": 1.5,
+					"shake": 0.4,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 76,
+					"x": 30,
+					"y": 0,
+					"zoom": 1.18,
+					"rot": -3.0,
+					"shake": 9.5,
+					"ease": "easeOut"
+				},
+				{
+					"f": 120,
+					"x": 40,
+					"y": 30,
+					"zoom": 1.24,
+					"rot": 4.0,
+					"shake": 5.0,
+					"ease": "easeIn"
+				},
+				{
+					"f": 150,
+					"x": 60,
+					"y": 60,
+					"zoom": 1.38,
+					"rot": 7.0,
+					"shake": 11.0,
+					"ease": "linear"
+				}
+			],
+			"markers": [
+				{
+					"f": 0,
+					"label": "Vol calme",
+					"color": "#4dd2ff"
+				},
+				{
+					"f": 72,
+					"label": "Panne moteur !",
+					"color": "#ff4757"
+				},
+				{
+					"f": 115,
+					"label": "Plongée",
+					"color": "#ffa502"
+				}
+			],
+			"tracks": [
+				{
+					"id": "p1_stars",
+					"name": "Étoiles Cosmos",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"locked": false,
+					"startFrame": 0,
+					"endFrame": 150,
+					"parallax": 0.25,
+					"params": {
+						"count": 85,
+						"seed": 17,
+						"twinkle": 1.2,
+						"speedX": -9.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p1_nebula",
+					"name": "Nébuleuse & Planète",
+					"kind": "preset_vector",
+					"preset": "space_nebula",
+					"visible": true,
+					"locked": false,
+					"startFrame": 0,
+					"endFrame": 150,
+					"parallax": 0.45,
+					"params": {
+						"planetX": 230,
+						"planetY": -115,
+						"planetR": 52
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p1_horizon",
+					"name": "Horizon Planète",
+					"kind": "preset_vector",
+					"preset": "planet_horizon",
+					"visible": true,
+					"locked": false,
+					"startFrame": 0,
+					"endFrame": 150,
+					"parallax": 0.7,
+					"params": {
+						"radius": 680,
+						"centerY": 760
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 140,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 0.9,
+							"ease": "easeIn"
+						},
+						{
+							"f": 150,
+							"x": 0,
+							"y": -50,
+							"rot": 0,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p1_speed",
+					"name": "Lignes de Vitesse",
+					"kind": "preset_vector",
+					"preset": "speedlines",
+					"visible": true,
+					"locked": false,
+					"startFrame": 72,
+					"endFrame": 150,
+					"parallax": 0.1,
+					"params": {
+						"count": 20,
+						"color": "#ff9f43"
+					},
+					"keys": [
+						{
+							"f": 72,
+							"x": 0,
+							"y": 0,
+							"rot": 18,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p1_ship",
+					"name": "Vaisseau Spatial",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"locked": false,
+					"startFrame": 0,
+					"endFrame": 150,
+					"parallax": 1.0,
+					"params": {
+						"thruster": 1.0,
+						"smoke": 0.0,
+						"rampOpen": 0.0,
+						"beam": 0.0,
+						"cockpitAlien": true,
+						"cockpitPanic": true
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -380,
+							"y": -60,
+							"rot": 8,
+							"sx": 0.85,
+							"sy": 0.85,
+							"alpha": 1,
+							"thruster": 1.0,
+							"smoke": 0.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 68,
+							"x": -30,
+							"y": -40,
+							"rot": 4,
+							"sx": 1.05,
+							"sy": 1.05,
+							"alpha": 1,
+							"thruster": 0.9,
+							"smoke": 0.0,
+							"ease": "anticipate"
+						},
+						{
+							"f": 76,
+							"x": 10,
+							"y": -25,
+							"rot": -16,
+							"sx": 1.12,
+							"sy": 0.92,
+							"alpha": 1,
+							"thruster": 0.15,
+							"smoke": 1.2,
+							"ease": "easeOut"
+						},
+						{
+							"f": 115,
+							"x": 110,
+							"y": 20,
+							"rot": 24,
+							"sx": 1.0,
+							"sy": 1.0,
+							"alpha": 1,
+							"thruster": 0.25,
+							"smoke": 1.4,
+							"ease": "easeIn"
+						},
+						{
+							"f": 150,
+							"x": 240,
+							"y": 170,
+							"rot": 36,
+							"sx": 0.72,
+							"sy": 0.72,
+							"alpha": 1,
+							"thruster": 0.1,
+							"smoke": 1.5,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p1_sfx",
+					"name": "Onomatopée Panne",
+					"kind": "callout",
+					"style": "sfx_burst",
+					"text": "PFFFT-KRAK !",
+					"bgColor": "#ffd32a",
+					"textColor": "#141d2e",
+					"borderColor": "#ff4757",
+					"fontSize": 18,
+					"visible": true,
+					"locked": false,
+					"startFrame": 70,
+					"endFrame": 108,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 70,
+							"x": 5,
+							"y": -90,
+							"rot": -10,
+							"sx": 0.2,
+							"sy": 0.2,
+							"alpha": 0.0,
+							"ease": "overshoot"
+						},
+						{
+							"f": 78,
+							"x": 15,
+							"y": -105,
+							"rot": -6,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 108,
+							"x": 20,
+							"y": -115,
+							"rot": -4,
+							"sx": 0.85,
+							"sy": 0.85,
+							"alpha": 0.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p1_sub_1",
+					"name": "Sous-titre 1 (Confiant)",
+					"kind": "subtitle",
+					"speaker": "ALIEN",
+					"text": "Bip-bop… Pilotage automatique : 99 % fiable !",
+					"fontSize": 15,
+					"visible": true,
+					"locked": false,
+					"startFrame": 6,
+					"endFrame": 68,
+					"parallax": 0.0,
+					"keys": [
+						{
+							"f": 6,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p1_sub_2",
+					"name": "Sous-titre 2 (Panique)",
+					"kind": "subtitle",
+					"speaker": "ALIEN",
+					"text": "…Erreur 404 : FREINS INTROUVABLES !!",
+					"fontSize": 16,
+					"visible": true,
+					"locked": false,
+					"startFrame": 76,
+					"endFrame": 146,
+					"parallax": 0.0,
+					"keys": [
+						{
+							"f": 76,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "plan_2_atterrissage",
+			"title": "Plan 2 — Atterrissage Mouvementé",
+			"note": "BOOM dans les Plaines Astrales ! La rampe s'ouvre et l'Alien sort en rebondissant.",
+			"duration": 150,
+			"bgTop": "#0e1a36",
+			"bgMid": "#1a3554",
+			"bgBottom": "#25526b",
+			"vignette": 0.24,
+			"transition": {
+				"type": "iris",
+				"duration": 12
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -30,
+					"y": 0,
+					"zoom": 0.98,
+					"rot": 0,
+					"shake": 0.0,
+					"ease": "easeOut"
+				},
+				{
+					"f": 18,
+					"x": -40,
+					"y": 12,
+					"zoom": 1.06,
+					"rot": -2.5,
+					"shake": 13.0,
+					"ease": "easeOut"
+				},
+				{
+					"f": 48,
+					"x": -30,
+					"y": 8,
+					"zoom": 1.02,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 110,
+					"x": 20,
+					"y": 24,
+					"zoom": 1.18,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 150,
+					"x": 35,
+					"y": 28,
+					"zoom": 1.24,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"markers": [
+				{
+					"f": 18,
+					"label": "CRASH BOOM !",
+					"color": "#ff4757"
+				},
+				{
+					"f": 55,
+					"label": "Rampe ouverte",
+					"color": "#4dd2ff"
+				},
+				{
+					"f": 74,
+					"label": "Sortie Alien",
+					"color": "#5ef2c2"
+				}
+			],
+			"tracks": [
+				{
+					"id": "p2_stars",
+					"name": "Ciel Étoilé",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"locked": false,
+					"startFrame": 0,
+					"endFrame": 150,
+					"parallax": 0.2,
+					"params": {
+						"count": 48,
+						"seed": 91,
+						"twinkle": 0.9,
+						"speedX": -1.5
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -60,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p2_ground",
+					"name": "Sol Plaines Astrales",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"locked": false,
+					"startFrame": 0,
+					"endFrame": 150,
+					"parallax": 0.95,
+					"params": {
+						"groundY": 95,
+						"crater": true,
+						"craterX": -110
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p2_ship",
+					"name": "Vaisseau (Crash + Rampe)",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"locked": false,
+					"startFrame": 0,
+					"endFrame": 150,
+					"parallax": 1.0,
+					"params": {
+						"thruster": 0.0,
+						"smoke": 0.8,
+						"rampOpen": 0.0,
+						"beam": 0.0,
+						"cockpitAlien": false,
+						"cockpitPanic": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -220,
+							"y": -230,
+							"rot": 22,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 1,
+							"thruster": 0.5,
+							"smoke": 1.1,
+							"rampOpen": 0.0,
+							"beam": 0.0,
+							"ease": "easeIn"
+						},
+						{
+							"f": 18,
+							"x": -110,
+							"y": 62,
+							"rot": -10,
+							"sx": 1.32,
+							"sy": 0.88,
+							"alpha": 1,
+							"thruster": 0.0,
+							"smoke": 1.2,
+							"rampOpen": 0.0,
+							"beam": 0.0,
+							"ease": "bounce"
+						},
+						{
+							"f": 36,
+							"x": -110,
+							"y": 54,
+							"rot": -6,
+							"sx": 1.2,
+							"sy": 1.2,
+							"alpha": 1,
+							"thruster": 0.0,
+							"smoke": 0.7,
+							"rampOpen": 0.0,
+							"beam": 0.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 68,
+							"x": -110,
+							"y": 54,
+							"rot": -6,
+							"sx": 1.2,
+							"sy": 1.2,
+							"alpha": 1,
+							"thruster": 0.0,
+							"smoke": 0.45,
+							"rampOpen": 1.0,
+							"beam": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p2_dust",
+					"name": "Nuage de Poussière",
+					"kind": "preset_vector",
+					"preset": "dust_burst",
+					"visible": true,
+					"locked": false,
+					"startFrame": 17,
+					"endFrame": 70,
+					"parallax": 1.0,
+					"params": {
+						"progress": 0.0
+					},
+					"keys": [
+						{
+							"f": 17,
+							"x": -110,
+							"y": 100,
+							"sx": 0.6,
+							"sy": 0.6,
+							"alpha": 1.0,
+							"progress": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 68,
+							"x": -110,
+							"y": 100,
+							"sx": 1.25,
+							"sy": 1.25,
+							"alpha": 0.0,
+							"progress": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p2_sfx_boom",
+					"name": "Onomatopée BOOM",
+					"kind": "callout",
+					"style": "sfx_burst",
+					"text": "BOOM !",
+					"bgColor": "#ff6b81",
+					"textColor": "#ffffff",
+					"borderColor": "#141d2e",
+					"fontSize": 22,
+					"visible": true,
+					"locked": false,
+					"startFrame": 16,
+					"endFrame": 48,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 16,
+							"x": -105,
+							"y": -10,
+							"rot": 8,
+							"sx": 0.25,
+							"sy": 0.25,
+							"alpha": 0.0,
+							"ease": "overshoot"
+						},
+						{
+							"f": 24,
+							"x": -100,
+							"y": -32,
+							"rot": 6,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 48,
+							"x": -95,
+							"y": -44,
+							"rot": 4,
+							"sx": 0.9,
+							"sy": 0.9,
+							"alpha": 0.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p2_alien",
+					"name": "Alien Rigolo (Sortie)",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "panique_boss",
+					"clip": "saut_boing",
+					"mood": "panique",
+					"flipX": false,
+					"springStrength": 1.4,
+					"visible": true,
+					"locked": false,
+					"startFrame": 70,
+					"endFrame": 150,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 70,
+							"x": -95,
+							"y": 82,
+							"rot": -8,
+							"sx": 0.55,
+							"sy": 0.55,
+							"alpha": 0.0,
+							"lookX": 80,
+							"lookY": 60,
+							"variant": "panique_boss",
+							"clip": "saut_boing",
+							"mood": "panique",
+							"ease": "overshoot"
+						},
+						{
+							"f": 92,
+							"x": 15,
+							"y": 112,
+							"rot": 0,
+							"sx": 0.95,
+							"sy": 0.95,
+							"alpha": 1.0,
+							"lookX": 180,
+							"lookY": 40,
+							"variant": "panique_boss",
+							"clip": "panique_surplace",
+							"mood": "etourdi",
+							"ease": "easeInOut"
+						},
+						{
+							"f": 118,
+							"x": 55,
+							"y": 114,
+							"rot": 0,
+							"sx": 0.98,
+							"sy": 0.98,
+							"alpha": 1.0,
+							"lookX": 220,
+							"lookY": 55,
+							"variant": "explorateur_classique",
+							"clip": "idle_curieux",
+							"mood": "curieux",
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p2_sub",
+					"name": "Sous-titre Plan 2",
+					"kind": "subtitle",
+					"speaker": "ALIEN",
+					"text": "…Tout va bien ! C'était… prévu dans le protocole !",
+					"fontSize": 15,
+					"visible": true,
+					"locked": false,
+					"startFrame": 90,
+					"endFrame": 148,
+					"parallax": 0.0,
+					"keys": [
+						{
+							"f": 90,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "plan_3_decouverte",
+			"title": "Plan 3 — La Découverte Émerveillée",
+			"note": "L'Alien repère un Cristal Astral, l'éveille et célèbre la victoire !",
+			"duration": 150,
+			"bgTop": "#0b1730",
+			"bgMid": "#173654",
+			"bgBottom": "#1f596b",
+			"vignette": 0.2,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 0.96,
+					"rot": 0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 70,
+					"x": 45,
+					"y": 15,
+					"zoom": 1.12,
+					"rot": 0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 135,
+					"x": 30,
+					"y": 5,
+					"zoom": 1.24,
+					"rot": 0,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"markers": [
+				{
+					"f": 0,
+					"label": "Repérage cristal",
+					"color": "#4dd2ff"
+				},
+				{
+					"f": 64,
+					"label": "Éveil cristal !",
+					"color": "#ffd32a"
+				},
+				{
+					"f": 96,
+					"label": "Danse victoire",
+					"color": "#5ef2c2"
+				}
+			],
+			"tracks": [
+				{
+					"id": "p3_stars",
+					"name": "Ciel Astral",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"locked": false,
+					"startFrame": 0,
+					"endFrame": 150,
+					"parallax": 0.2,
+					"params": {
+						"count": 55,
+						"seed": 123,
+						"twinkle": 1.1,
+						"speedX": -1.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -70,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p3_ground",
+					"name": "Plaine Astrale",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"locked": false,
+					"startFrame": 0,
+					"endFrame": 150,
+					"parallax": 0.95,
+					"params": {
+						"groundY": 100,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p3_ship_bg",
+					"name": "Vaisseau au Loin",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"locked": false,
+					"startFrame": 0,
+					"endFrame": 150,
+					"parallax": 0.72,
+					"params": {
+						"thruster": 0.0,
+						"smoke": 0.35,
+						"rampOpen": 1.0,
+						"beam": 0.0,
+						"cockpitAlien": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -270,
+							"y": 62,
+							"rot": -5,
+							"sx": 0.62,
+							"sy": 0.62,
+							"alpha": 0.92,
+							"smoke": 0.35,
+							"rampOpen": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p3_crystal",
+					"name": "Cristal Astral",
+					"kind": "preset_vector",
+					"preset": "astral_crystal",
+					"visible": true,
+					"locked": false,
+					"startFrame": 0,
+					"endFrame": 150,
+					"parallax": 1.0,
+					"params": {
+						"pulse": 1.0,
+						"awakened": 0.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 155,
+							"y": 115,
+							"rot": 0,
+							"sx": 0.95,
+							"sy": 0.95,
+							"alpha": 1.0,
+							"pulse": 0.9,
+							"awakened": 0.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 60,
+							"x": 155,
+							"y": 115,
+							"rot": 0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"alpha": 1.0,
+							"pulse": 1.1,
+							"awakened": 0.1,
+							"ease": "overshoot"
+						},
+						{
+							"f": 78,
+							"x": 155,
+							"y": 115,
+							"rot": 0,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1.0,
+							"pulse": 1.5,
+							"awakened": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 150,
+							"x": 155,
+							"y": 115,
+							"rot": 0,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1.0,
+							"pulse": 1.3,
+							"awakened": 0.7,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p3_alien",
+					"name": "Alien Explorateur",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "course_rigolote",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"locked": false,
+					"startFrame": 0,
+					"endFrame": 150,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -185,
+							"y": 110,
+							"rot": 0,
+							"sx": 0.98,
+							"sy": 0.98,
+							"alpha": 1.0,
+							"lookX": 155,
+							"lookY": 45,
+							"variant": "explorateur_classique",
+							"clip": "course_rigolote",
+							"mood": "curieux",
+							"clipSpeed": 1.1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 50,
+							"x": 28,
+							"y": 112,
+							"rot": 0,
+							"sx": 1.04,
+							"sy": 1.04,
+							"alpha": 1.0,
+							"lookX": 155,
+							"lookY": 40,
+							"variant": "explorateur_classique",
+							"clip": "idle_curieux",
+							"mood": "curieux",
+							"clipSpeed": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 72,
+							"x": 38,
+							"y": 112,
+							"rot": 0,
+							"sx": 1.06,
+							"sy": 1.06,
+							"alpha": 1.0,
+							"lookX": 155,
+							"lookY": 30,
+							"variant": "disco_victoire",
+							"clip": "danse_victoire",
+							"mood": "heureux",
+							"clipSpeed": 1.1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 114,
+							"x": 38,
+							"y": 112,
+							"rot": 0,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1.0,
+							"lookX": 40,
+							"lookY": -10,
+							"variant": "disco_victoire",
+							"clip": "salut_coucou",
+							"mood": "heureux",
+							"clipSpeed": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p3_bubble",
+					"name": "Bulle Émerveillement",
+					"kind": "callout",
+					"style": "bubble",
+					"text": "Ooh ! Un Cristal Astral !",
+					"bgColor": "#ffffff",
+					"textColor": "#101a2d",
+					"borderColor": "#48dbfb",
+					"fontSize": 14,
+					"visible": true,
+					"locked": false,
+					"startFrame": 48,
+					"endFrame": 88,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 48,
+							"x": -10,
+							"y": -20,
+							"rot": 0,
+							"sx": 0.3,
+							"sy": 0.3,
+							"alpha": 0.0,
+							"ease": "overshoot"
+						},
+						{
+							"f": 56,
+							"x": -10,
+							"y": -28,
+							"rot": 0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 88,
+							"x": -10,
+							"y": -34,
+							"rot": 0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"alpha": 0.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p3_title",
+					"name": "Carton Titre Final",
+					"kind": "callout",
+					"style": "title_card",
+					"text": "ASSEMBLAGE — L'Exploration Commence !",
+					"bgColor": "#101a2d",
+					"textColor": "#5ef2c2",
+					"borderColor": "#ffd32a",
+					"fontSize": 16,
+					"visible": true,
+					"locked": false,
+					"startFrame": 102,
+					"endFrame": 150,
+					"parallax": 0.0,
+					"keys": [
+						{
+							"f": 102,
+							"x": 0,
+							"y": -145,
+							"rot": 0,
+							"sx": 0.7,
+							"sy": 0.7,
+							"alpha": 0.0,
+							"ease": "overshoot"
+						},
+						{
+							"f": 116,
+							"x": 0,
+							"y": -145,
+							"rot": 0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "p3_sub",
+					"name": "Sous-titre Plan 3",
+					"kind": "subtitle",
+					"speaker": "ALIEN",
+					"text": "Ohhh ! Un Cristal Astral ! Allez, au boulot !",
+					"fontSize": 15,
+					"visible": true,
+					"locked": false,
+					"startFrame": 56,
+					"endFrame": 146,
+					"parallax": 0.0,
+					"keys": [
+						{
+							"f": 56,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		}
+	],
+	"noFade": true
+}

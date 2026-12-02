@@ -1,0 +1,2187 @@
+{
+	"version": 1,
+	"id": "danse_polypodes_7_1",
+	"name": "🐙 La Danse des Polypodes (3 Plans)",
+	"description": "Cinématique musicale purement visuelle : entrée rythmique des 5 Polypodes multicolores, grande vague chorégraphiée ample et posée avec l'Alien, et bouquet final luminescent.",
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0,
+	"shots": [
+		{
+			"id": "dp_1_entree_scene",
+			"title": "Plan 1 — Entrée en Scène",
+			"note": "Les cinq Polypodes multicolores entrent en souplesse autour de la Radio Boombox.",
+			"duration": 165,
+			"bgTop": "#0d0f30",
+			"bgMid": "#211952",
+			"bgBottom": "#273566",
+			"vignette": 0.2,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": -6,
+					"zoom": 0.95,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 90,
+					"x": 0,
+					"y": 2,
+					"zoom": 1.03,
+					"rot": 0,
+					"shake": 0.3,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 165,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.06,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "dp1_stars",
+					"name": "Ciel Étoilé",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 0.2,
+					"params": {
+						"count": 90,
+						"seed": 710,
+						"twinkle": 1.3,
+						"speedX": -1.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -55,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_aurora",
+					"name": "Aurores de Scène",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 0.35,
+					"params": {
+						"colors": [
+							"#ff6bd6",
+							"#9c6bff",
+							"#38e0d1"
+						],
+						"waves": 3,
+						"yOffset": -130,
+						"amplitude": 38,
+						"speed": 0.95
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.78,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_rays",
+					"name": "Faisceaux Scéniques",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 0.4,
+					"params": {
+						"rays": 6,
+						"color": "#9c6bff",
+						"length": 540,
+						"speed": 0.35,
+						"spread": 0.14
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -230,
+							"alpha": 0.65,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_beam_l",
+					"name": "Projecteur Gauche",
+					"kind": "preset_vector",
+					"preset": "tractor_beam",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 0.5,
+					"params": {
+						"width": 115,
+						"height": 420,
+						"color": "#ff6bd6"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -275,
+							"y": -260,
+							"rot": -28,
+							"alpha": 0.65,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 85,
+							"x": -275,
+							"y": -260,
+							"rot": -10,
+							"alpha": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 165,
+							"x": -275,
+							"y": -260,
+							"rot": -22,
+							"alpha": 0.75,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_beam_r",
+					"name": "Projecteur Droite",
+					"kind": "preset_vector",
+					"preset": "tractor_beam",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 0.5,
+					"params": {
+						"width": 115,
+						"height": 420,
+						"color": "#38e0d1"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 275,
+							"y": -260,
+							"rot": 28,
+							"alpha": 0.65,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 85,
+							"x": 275,
+							"y": -260,
+							"rot": 10,
+							"alpha": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 165,
+							"x": 275,
+							"y": -260,
+							"rot": 22,
+							"alpha": 0.75,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_eq",
+					"name": "Égaliseur d'Ouverture",
+					"kind": "preset_vector",
+					"preset": "dance_equalizer",
+					"visible": true,
+					"startFrame": 45,
+					"endFrame": 165,
+					"parallax": 0.85,
+					"params": {
+						"bars": 22,
+						"radius": 165,
+						"colors": [
+							"#ff6bd6",
+							"#38e0d1",
+							"#ffd32a",
+							"#9c6bff"
+						],
+						"speed": 0.8
+					},
+					"keys": [
+						{
+							"f": 45,
+							"x": 0,
+							"y": 24,
+							"alpha": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 95,
+							"x": 0,
+							"y": 24,
+							"alpha": 0.82,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_ground",
+					"name": "Piste Astrale",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 0.95,
+					"params": {
+						"groundY": 102,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_radio_waves",
+					"name": "Ondes Boombox",
+					"kind": "preset_vector",
+					"preset": "radio_waves",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 1.0,
+					"params": {
+						"color": "#ff6bd6",
+						"accent": "#38e0d1",
+						"arcs": 4,
+						"radius": 92,
+						"speed": 0.028,
+						"fullCircle": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 78,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_radio",
+					"name": "Radio Boombox",
+					"kind": "visual",
+					"visualId": "radio_spatiale_visuel",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 165,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 88,
+							"rot": -3,
+							"sx": 1.06,
+							"sy": 0.98,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 40,
+							"x": 0,
+							"y": 84,
+							"rot": 3,
+							"sx": 1.14,
+							"sy": 1.08,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 82,
+							"x": 0,
+							"y": 88,
+							"rot": -3,
+							"sx": 1.06,
+							"sy": 0.98,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 124,
+							"x": 0,
+							"y": 84,
+							"rot": 3,
+							"sx": 1.14,
+							"sy": 1.08,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 165,
+							"x": 0,
+							"y": 88,
+							"rot": 0,
+							"sx": 1.1,
+							"sy": 1.04,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_poly_1",
+					"name": "Polypode Rose",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#ff6bd6",
+					"visible": true,
+					"startFrame": 10,
+					"endFrame": 165,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 10,
+							"x": -450,
+							"y": 78,
+							"rot": 10,
+							"sx": 0.95,
+							"sy": 0.95,
+							"alpha": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 52,
+							"x": -300,
+							"y": 32,
+							"rot": -7,
+							"sx": 0.94,
+							"sy": 1.1,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 78,
+							"x": -235,
+							"y": 76,
+							"rot": 5,
+							"sx": 1.12,
+							"sy": 0.9,
+							"alpha": 1.0,
+							"ease": "bounce"
+						},
+						{
+							"f": 122,
+							"x": -235,
+							"y": 66,
+							"rot": -6,
+							"sx": 1.04,
+							"sy": 1.04,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 165,
+							"x": -235,
+							"y": 74,
+							"rot": 5,
+							"sx": 1.05,
+							"sy": 0.98,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_poly_2",
+					"name": "Polypode Turquoise",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#38e0d1",
+					"visible": true,
+					"startFrame": 22,
+					"endFrame": 165,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 22,
+							"x": -450,
+							"y": 68,
+							"rot": 8,
+							"sx": 1.0,
+							"sy": 1.0,
+							"alpha": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 64,
+							"x": -185,
+							"y": 24,
+							"rot": -8,
+							"sx": 0.96,
+							"sy": 1.12,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 92,
+							"x": -120,
+							"y": 68,
+							"rot": 4,
+							"sx": 1.14,
+							"sy": 0.9,
+							"alpha": 1.0,
+							"ease": "bounce"
+						},
+						{
+							"f": 130,
+							"x": -120,
+							"y": 58,
+							"rot": -7,
+							"sx": 1.06,
+							"sy": 1.06,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 165,
+							"x": -120,
+							"y": 66,
+							"rot": 5,
+							"sx": 1.08,
+							"sy": 1.0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_poly_3",
+					"name": "Émissaire Polypode (Chef)",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#9c6bff",
+					"visible": true,
+					"startFrame": 36,
+					"endFrame": 165,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 36,
+							"x": 0,
+							"y": -160,
+							"rot": 0,
+							"sx": 0.92,
+							"sy": 1.2,
+							"alpha": 0.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 80,
+							"x": 0,
+							"y": 48,
+							"rot": 0,
+							"sx": 1.34,
+							"sy": 0.9,
+							"alpha": 1.0,
+							"ease": "bounce"
+						},
+						{
+							"f": 122,
+							"x": 0,
+							"y": 30,
+							"rot": -6,
+							"sx": 1.22,
+							"sy": 1.26,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 165,
+							"x": 0,
+							"y": 44,
+							"rot": 5,
+							"sx": 1.24,
+							"sy": 1.2,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_poly_4",
+					"name": "Polypode Doré",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#ffd32a",
+					"visible": true,
+					"startFrame": 22,
+					"endFrame": 165,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 22,
+							"x": 450,
+							"y": 68,
+							"rot": -8,
+							"sx": 1.0,
+							"sy": 1.0,
+							"alpha": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 64,
+							"x": 185,
+							"y": 24,
+							"rot": 8,
+							"sx": 0.96,
+							"sy": 1.12,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 92,
+							"x": 120,
+							"y": 68,
+							"rot": -4,
+							"sx": 1.14,
+							"sy": 0.9,
+							"alpha": 1.0,
+							"ease": "bounce"
+						},
+						{
+							"f": 130,
+							"x": 120,
+							"y": 58,
+							"rot": 7,
+							"sx": 1.06,
+							"sy": 1.06,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 165,
+							"x": 120,
+							"y": 66,
+							"rot": -5,
+							"sx": 1.08,
+							"sy": 1.0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp1_poly_5",
+					"name": "Polypode Émeraude",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#6be5b8",
+					"visible": true,
+					"startFrame": 10,
+					"endFrame": 165,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 10,
+							"x": 450,
+							"y": 78,
+							"rot": -10,
+							"sx": 0.95,
+							"sy": 0.95,
+							"alpha": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 52,
+							"x": 300,
+							"y": 32,
+							"rot": 7,
+							"sx": 0.94,
+							"sy": 1.1,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 78,
+							"x": 235,
+							"y": 76,
+							"rot": -5,
+							"sx": 1.12,
+							"sy": 0.9,
+							"alpha": 1.0,
+							"ease": "bounce"
+						},
+						{
+							"f": 122,
+							"x": 235,
+							"y": 66,
+							"rot": 6,
+							"sx": 1.04,
+							"sy": 1.04,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 165,
+							"x": 235,
+							"y": 74,
+							"rot": -5,
+							"sx": 1.05,
+							"sy": 0.98,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dp_2_vague_tentaculaire",
+			"title": "Plan 2 — La Grande Vague Tentaculaire",
+			"note": "Chorégraphie ample, posée et gracieuse sur 8 secondes : vague gauche-droite, pirouette lente du Chef et arrivée dansée de l'Alien.",
+			"duration": 240,
+			"bgTop": "#160c36",
+			"bgMid": "#321963",
+			"bgBottom": "#1b4b6b",
+			"vignette": 0.16,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.0,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 60,
+					"x": -10,
+					"y": -4,
+					"zoom": 1.05,
+					"rot": -1.0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 120,
+					"x": 10,
+					"y": -4,
+					"zoom": 1.05,
+					"rot": 1.0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 185,
+					"x": 0,
+					"y": -2,
+					"zoom": 1.08,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 240,
+					"x": 0,
+					"y": -6,
+					"zoom": 1.1,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "dp2_stars",
+					"name": "Ciel Disco",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 240,
+					"parallax": 0.2,
+					"params": {
+						"count": 100,
+						"seed": 712,
+						"twinkle": 1.4,
+						"speedX": -1.8
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -55,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_aurora",
+					"name": "Aurores Groove",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 240,
+					"parallax": 0.35,
+					"params": {
+						"colors": [
+							"#38e0d1",
+							"#ff6bd6",
+							"#ffd32a"
+						],
+						"waves": 3,
+						"yOffset": -130,
+						"amplitude": 40,
+						"speed": 0.85
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_eq",
+					"name": "Égaliseur Chorégraphique",
+					"kind": "preset_vector",
+					"preset": "dance_equalizer",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 240,
+					"parallax": 0.65,
+					"params": {
+						"bars": 26,
+						"radius": 185,
+						"colors": [
+							"#ff6bd6",
+							"#38e0d1",
+							"#ffd32a",
+							"#9c6bff"
+						],
+						"speed": 0.8
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 24,
+							"alpha": 0.92,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_beam_1",
+					"name": "Spot Disco Gauche",
+					"kind": "preset_vector",
+					"preset": "tractor_beam",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 240,
+					"parallax": 0.45,
+					"params": {
+						"width": 125,
+						"height": 440,
+						"color": "#ff6bd6"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -260,
+							"y": -260,
+							"rot": -28,
+							"alpha": 0.8,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 80,
+							"x": -260,
+							"y": -260,
+							"rot": 6,
+							"alpha": 0.9,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 160,
+							"x": -260,
+							"y": -260,
+							"rot": -24,
+							"alpha": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 240,
+							"x": -260,
+							"y": -260,
+							"rot": 4,
+							"alpha": 0.88,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_beam_2",
+					"name": "Spot Disco Droite",
+					"kind": "preset_vector",
+					"preset": "tractor_beam",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 240,
+					"parallax": 0.45,
+					"params": {
+						"width": 125,
+						"height": 440,
+						"color": "#38e0d1"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 260,
+							"y": -260,
+							"rot": 28,
+							"alpha": 0.8,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 80,
+							"x": 260,
+							"y": -260,
+							"rot": -6,
+							"alpha": 0.9,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 160,
+							"x": 260,
+							"y": -260,
+							"rot": 24,
+							"alpha": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 240,
+							"x": 260,
+							"y": -260,
+							"rot": -4,
+							"alpha": 0.88,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_crystal",
+					"name": "Cristal Disco",
+					"kind": "preset_vector",
+					"preset": "astral_crystal",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 240,
+					"parallax": 0.8,
+					"params": {
+						"pulse": 1.1,
+						"awakened": 0.4
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 100,
+							"sx": 0.95,
+							"sy": 0.95,
+							"alpha": 0.72,
+							"awakened": 0.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 120,
+							"x": 0,
+							"y": 100,
+							"sx": 1.06,
+							"sy": 1.06,
+							"alpha": 0.85,
+							"awakened": 0.65,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 240,
+							"x": 0,
+							"y": 100,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 0.92,
+							"awakened": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_ground",
+					"name": "Piste Astrale",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 240,
+					"parallax": 0.95,
+					"params": {
+						"groundY": 104,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_poly_1",
+					"name": "Polypode Rose (Danse)",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#ff6bd6",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 240,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -245,
+							"y": 72,
+							"rot": -6,
+							"sx": 1.06,
+							"sy": 0.96,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 26,
+							"x": -245,
+							"y": 4,
+							"rot": 10,
+							"sx": 0.94,
+							"sy": 1.18,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 54,
+							"x": -245,
+							"y": 74,
+							"rot": -6,
+							"sx": 1.16,
+							"sy": 0.88,
+							"alpha": 1,
+							"ease": "bounce"
+						},
+						{
+							"f": 110,
+							"x": -230,
+							"y": 62,
+							"rot": -12,
+							"sx": 1.06,
+							"sy": 1.06,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 155,
+							"x": -250,
+							"y": 24,
+							"rot": 12,
+							"sx": 1.08,
+							"sy": 1.14,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 198,
+							"x": -245,
+							"y": 72,
+							"rot": -8,
+							"sx": 1.1,
+							"sy": 0.94,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 240,
+							"x": -240,
+							"y": 68,
+							"rot": 6,
+							"sx": 1.08,
+							"sy": 1.02,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_poly_2",
+					"name": "Polypode Turquoise (Danse)",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#38e0d1",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 240,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -125,
+							"y": 68,
+							"rot": 5,
+							"sx": 1.08,
+							"sy": 0.98,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 18,
+							"x": -125,
+							"y": 72,
+							"rot": -5,
+							"sx": 1.14,
+							"sy": 0.9,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 44,
+							"x": -125,
+							"y": -6,
+							"rot": -10,
+							"sx": 0.94,
+							"sy": 1.2,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 72,
+							"x": -125,
+							"y": 68,
+							"rot": 7,
+							"sx": 1.18,
+							"sy": 0.88,
+							"alpha": 1,
+							"ease": "bounce"
+						},
+						{
+							"f": 125,
+							"x": -145,
+							"y": 54,
+							"rot": 12,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 168,
+							"x": -138,
+							"y": 12,
+							"rot": -10,
+							"sx": 1.1,
+							"sy": 1.16,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 208,
+							"x": -142,
+							"y": 66,
+							"rot": 8,
+							"sx": 1.12,
+							"sy": 0.94,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 240,
+							"x": -142,
+							"y": 62,
+							"rot": -5,
+							"sx": 1.1,
+							"sy": 1.02,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_poly_3",
+					"name": "Émissaire Polypode (Solo)",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#9c6bff",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 240,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 46,
+							"rot": 0,
+							"sx": 1.22,
+							"sy": 1.18,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 34,
+							"x": 0,
+							"y": 54,
+							"rot": -6,
+							"sx": 1.28,
+							"sy": 1.02,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 62,
+							"x": 0,
+							"y": -28,
+							"rot": 8,
+							"sx": 1.08,
+							"sy": 1.36,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 92,
+							"x": 0,
+							"y": 48,
+							"rot": -5,
+							"sx": 1.32,
+							"sy": 1.0,
+							"alpha": 1,
+							"ease": "bounce"
+						},
+						{
+							"f": 115,
+							"x": 0,
+							"y": -14,
+							"rot": 120,
+							"sx": 1.26,
+							"sy": 1.26,
+							"alpha": 1,
+							"ease": "linear"
+						},
+						{
+							"f": 135,
+							"x": 0,
+							"y": -32,
+							"rot": 240,
+							"sx": 1.24,
+							"sy": 1.24,
+							"alpha": 1,
+							"ease": "linear"
+						},
+						{
+							"f": 156,
+							"x": 0,
+							"y": -44,
+							"rot": 360,
+							"sx": 1.22,
+							"sy": 1.22,
+							"alpha": 1,
+							"ease": "easeOut"
+						},
+						{
+							"f": 200,
+							"x": 0,
+							"y": -54,
+							"rot": 354,
+							"sx": 1.24,
+							"sy": 1.2,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 240,
+							"x": 0,
+							"y": -46,
+							"rot": 360,
+							"sx": 1.22,
+							"sy": 1.22,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_poly_4",
+					"name": "Polypode Doré (Danse)",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#ffd32a",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 240,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 125,
+							"y": 68,
+							"rot": -5,
+							"sx": 1.08,
+							"sy": 0.98,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 52,
+							"x": 125,
+							"y": 72,
+							"rot": 5,
+							"sx": 1.14,
+							"sy": 0.9,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 78,
+							"x": 125,
+							"y": -6,
+							"rot": 10,
+							"sx": 0.94,
+							"sy": 1.2,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 106,
+							"x": 125,
+							"y": 68,
+							"rot": -7,
+							"sx": 1.18,
+							"sy": 0.88,
+							"alpha": 1,
+							"ease": "bounce"
+						},
+						{
+							"f": 145,
+							"x": 145,
+							"y": 54,
+							"rot": -12,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 182,
+							"x": 138,
+							"y": 12,
+							"rot": 10,
+							"sx": 1.1,
+							"sy": 1.16,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 216,
+							"x": 142,
+							"y": 66,
+							"rot": -8,
+							"sx": 1.12,
+							"sy": 0.94,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 240,
+							"x": 142,
+							"y": 62,
+							"rot": 5,
+							"sx": 1.1,
+							"sy": 1.02,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_poly_5",
+					"name": "Polypode Émeraude (Danse)",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#6be5b8",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 240,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 245,
+							"y": 72,
+							"rot": 6,
+							"sx": 1.06,
+							"sy": 0.96,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 68,
+							"x": 245,
+							"y": 74,
+							"rot": -5,
+							"sx": 1.14,
+							"sy": 0.9,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 94,
+							"x": 245,
+							"y": 4,
+							"rot": -10,
+							"sx": 0.94,
+							"sy": 1.18,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 122,
+							"x": 245,
+							"y": 74,
+							"rot": 6,
+							"sx": 1.16,
+							"sy": 0.88,
+							"alpha": 1,
+							"ease": "bounce"
+						},
+						{
+							"f": 160,
+							"x": 230,
+							"y": 62,
+							"rot": 12,
+							"sx": 1.06,
+							"sy": 1.06,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 195,
+							"x": 250,
+							"y": 24,
+							"rot": -12,
+							"sx": 1.08,
+							"sy": 1.14,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 240,
+							"x": 240,
+							"y": 68,
+							"rot": -6,
+							"sx": 1.08,
+							"sy": 1.02,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_alien_ring",
+					"name": "Onde Entrée Alien",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 138,
+					"endFrame": 205,
+					"parallax": 1.0,
+					"params": {
+						"count": 2,
+						"maxRadius": 140,
+						"color": "#6be5b8",
+						"accent": "#ffd32a",
+						"tilt": 0.35
+					},
+					"keys": [
+						{
+							"f": 138,
+							"x": 0,
+							"y": 98,
+							"alpha": 0.85,
+							"progress": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 205,
+							"x": 0,
+							"y": 98,
+							"alpha": 0.0,
+							"progress": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_alien",
+					"name": "Alien Danseur",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "disco_victoire",
+					"clip": "danse_victoire",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 1.25,
+					"visible": true,
+					"startFrame": 136,
+					"endFrame": 240,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 136,
+							"x": 0,
+							"y": 155,
+							"rot": 0,
+							"sx": 0.65,
+							"sy": 1.25,
+							"alpha": 0.0,
+							"clipSpeed": 0.85,
+							"ease": "overshoot"
+						},
+						{
+							"f": 168,
+							"x": 0,
+							"y": 82,
+							"rot": -3,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 1.0,
+							"clipSpeed": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 205,
+							"x": 0,
+							"y": 78,
+							"rot": 3,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1.0,
+							"clipSpeed": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 240,
+							"x": 0,
+							"y": 82,
+							"rot": 0,
+							"sx": 1.16,
+							"sy": 1.16,
+							"alpha": 1.0,
+							"clipSpeed": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp2_confetti",
+					"name": "Confettis Galactiques",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 136,
+					"endFrame": 240,
+					"parallax": 0.75,
+					"params": {
+						"mode": "confetti",
+						"count": 42,
+						"colors": [
+							"#ff6bd6",
+							"#38e0d1",
+							"#ffd32a",
+							"#9c6bff",
+							"#73fad1"
+						],
+						"seed": 712,
+						"speed": 0.85
+					},
+					"keys": [
+						{
+							"f": 136,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 165,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "dp_3_bouquet_final",
+			"title": "Plan 3 — Bouquet Final des Polypodes",
+			"note": "Tableau final harmonieux en arc-en-ciel autour de l'Alien sous des aurores dorées et un astrolabe céleste.",
+			"duration": 210,
+			"bgTop": "#0e1033",
+			"bgMid": "#251f5e",
+			"bgBottom": "#1b4a69",
+			"vignette": 0.14,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 4,
+					"zoom": 1.02,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 100,
+					"x": 0,
+					"y": -6,
+					"zoom": 0.96,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 210,
+					"x": 0,
+					"y": -10,
+					"zoom": 0.93,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "dp3_stars",
+					"name": "Ciel Festif",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.2,
+					"params": {
+						"count": 110,
+						"seed": 713,
+						"twinkle": 1.6,
+						"speedX": -1.4
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -55,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_aurora",
+					"name": "Aurores Finales",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.3,
+					"params": {
+						"colors": [
+							"#ffd32a",
+							"#ff6bd6",
+							"#38e0d1"
+						],
+						"waves": 3,
+						"yOffset": -135,
+						"amplitude": 42,
+						"speed": 0.85
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_orbit",
+					"name": "Astrolabe Doré",
+					"kind": "preset_vector",
+					"preset": "sacred_orbit",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.55,
+					"params": {
+						"radius": 185,
+						"rings": 3,
+						"color": "#ffd32a",
+						"accent": "#73fad1",
+						"speed": 0.65
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -10,
+							"sx": 0.85,
+							"sy": 0.85,
+							"alpha": 0.35,
+							"ease": "easeOut"
+						},
+						{
+							"f": 70,
+							"x": 0,
+							"y": -10,
+							"sx": 1.05,
+							"sy": 1.05,
+							"alpha": 0.72,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_rays",
+					"name": "Rayons de Gloire",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.6,
+					"params": {
+						"rays": 8,
+						"color": "#ffd32a",
+						"length": 520,
+						"speed": 0.3,
+						"spread": 0.12
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 40,
+							"alpha": 0.65,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_crystal",
+					"name": "Cristal Rayonnant",
+					"kind": "preset_vector",
+					"preset": "astral_crystal",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.85,
+					"params": {
+						"pulse": 1.2,
+						"awakened": 1.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 102,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 0.9,
+							"awakened": 0.85,
+							"ease": "easeOut"
+						},
+						{
+							"f": 95,
+							"x": 0,
+							"y": 102,
+							"sx": 1.24,
+							"sy": 1.24,
+							"alpha": 0.96,
+							"awakened": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_ground",
+					"name": "Sol Plaines",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.95,
+					"params": {
+						"groundY": 104,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_shock",
+					"name": "Onde Finale",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 12,
+					"endFrame": 110,
+					"parallax": 1.0,
+					"params": {
+						"count": 3,
+						"maxRadius": 260,
+						"color": "#ffd32a",
+						"accent": "#73fad1",
+						"tilt": 1.0
+					},
+					"keys": [
+						{
+							"f": 12,
+							"x": 0,
+							"y": 10,
+							"alpha": 0.85,
+							"progress": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 110,
+							"x": 0,
+							"y": 10,
+							"alpha": 0.0,
+							"progress": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_poly_1",
+					"name": "Polypode Rose (Final)",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#ff6bd6",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -240,
+							"y": 68,
+							"rot": -8,
+							"sx": 1.06,
+							"sy": 1.06,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 60,
+							"x": -250,
+							"y": 14,
+							"rot": 8,
+							"sx": 1.1,
+							"sy": 1.12,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 135,
+							"x": -246,
+							"y": 28,
+							"rot": -6,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 210,
+							"x": -250,
+							"y": 16,
+							"rot": 6,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_poly_2",
+					"name": "Polypode Turquoise (Final)",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#38e0d1",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -142,
+							"y": 62,
+							"rot": 6,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 64,
+							"x": -146,
+							"y": -24,
+							"rot": -8,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 138,
+							"x": -142,
+							"y": -10,
+							"rot": 6,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 210,
+							"x": -146,
+							"y": -22,
+							"rot": -6,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_poly_3",
+					"name": "Émissaire Polypode (Sommet)",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#9c6bff",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -44,
+							"rot": 0,
+							"sx": 1.22,
+							"sy": 1.22,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 68,
+							"x": 0,
+							"y": -78,
+							"rot": -5,
+							"sx": 1.28,
+							"sy": 1.28,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 140,
+							"x": 0,
+							"y": -64,
+							"rot": 5,
+							"sx": 1.26,
+							"sy": 1.26,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 210,
+							"x": 0,
+							"y": -74,
+							"rot": 0,
+							"sx": 1.28,
+							"sy": 1.28,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_poly_4",
+					"name": "Polypode Doré (Final)",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#ffd32a",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 142,
+							"y": 62,
+							"rot": -6,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 64,
+							"x": 146,
+							"y": -24,
+							"rot": 8,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 138,
+							"x": 142,
+							"y": -10,
+							"rot": -6,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 210,
+							"x": 146,
+							"y": -22,
+							"rot": 6,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_poly_5",
+					"name": "Polypode Émeraude (Final)",
+					"kind": "symbol",
+					"symbolId": "emissaire_polypode_anime",
+					"tint": "#6be5b8",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 240,
+							"y": 68,
+							"rot": 8,
+							"sx": 1.06,
+							"sy": 1.06,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 60,
+							"x": 250,
+							"y": 14,
+							"rot": -8,
+							"sx": 1.1,
+							"sy": 1.12,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 135,
+							"x": 246,
+							"y": 28,
+							"rot": 6,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 210,
+							"x": 250,
+							"y": 16,
+							"rot": -6,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_alien",
+					"name": "Alien Triomphant",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "disco_victoire",
+					"clip": "salut_coucou",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 82,
+							"rot": 0,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1,
+							"clip": "danse_victoire",
+							"clipSpeed": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 95,
+							"x": 0,
+							"y": 78,
+							"rot": 0,
+							"sx": 1.22,
+							"sy": 1.22,
+							"alpha": 1,
+							"clip": "salut_coucou",
+							"clipSpeed": 0.9,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 210,
+							"x": 0,
+							"y": 80,
+							"rot": 0,
+							"sx": 1.2,
+							"sy": 1.2,
+							"alpha": 1,
+							"clip": "salut_coucou",
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "dp3_confetti",
+					"name": "Pluie d'Étoiles Festives",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 210,
+					"parallax": 0.75,
+					"params": {
+						"mode": "confetti",
+						"count": 48,
+						"colors": [
+							"#ffd32a",
+							"#ff6bd6",
+							"#38e0d1",
+							"#73fad1",
+							"#9c6bff"
+						],
+						"seed": 713,
+						"speed": 0.8
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		}
+	],
+	"noFade": true
+}

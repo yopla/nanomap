@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Générateur de Biome : biome_base</title>
+</head>
+<body>
+<script>
+// Générateur de terrain Assemblage : biome_base (config/biomes/biome_base.html)
+// Méthode de génération procédurale de base (bruit FBM, cratères/bassins, rochers, cristaux, flore et ressources).
+(function () {
+  const GENERATOR_ID = "biome_base";
+  const ROCK_PLANT_SHEET_ID = "plante_roche";
+  const ROCK_PLANT_BILLBOARD_KEY = "__biome_base__:rock_plants";
+  const ROCK_PLANT_TINTS = {
+    astral: ["#6be5b8", "#58d4c8", "#7cf0a8"],
+    volcanic: ["#ff8a4c", "#ffb84d"],
+    glacial: ["#8cebff", "#a6d8ff"],
+    fungal: ["#b66dff", "#8ef28d"],
+  };
+  let latestEnv = null;
+  let billboardRegistered = false;
+  let depth2dRegistered = false;
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Smooth deterministic 2D value noise + FBM
+  function hash2(ix, iy, seed) {
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+    n = (n ^ (n >>> 13)) >>> 0;
+    n = Math.imul(n, 1274126177) >>> 0;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296 * 2 - 1;
+  }
+
+  function valueNoise2D(x, y, seed) {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy, seed);
+    const b = hash2(ix + 1, iy, seed);
+    const c = hash2(ix, iy + 1, seed);
+    const d = hash2(ix + 1, iy + 1, seed);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  }
+
+  function fbm(x, y, seed, octaves) {
+    let val = 0, amp = 0.5, freq = 1, norm = 0;
+    for (let i = 0; i < octaves; i++) {
+      val += valueNoise2D(x * freq, y * freq, seed + i * 31) * amp;
+      norm += amp;
+      amp *= 0.5;
+      freq *= 2.02;
+    }
+    return val / norm;
+  }
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function mixRGB(c1, c2, t) {
+    return [lerp(c1[0], c2[0], t), lerp(c1[1], c2[1], t), lerp(c1[2], c2[2], t)];
+  }
+  function shadeRGB(c, amount) {
+    if (amount >= 0) {
+      return [lerp(c[0], 255, amount), lerp(c[1], 255, amount), lerp(c[2], 255, amount)];
+    }
+    const f = 1 + amount;
+    return [c[0] * f, c[1] * f, c[2] * f];
+  }
+  function rgbStr(c, a = 1) {
+    return `rgba(${Math.round(clamp(c[0], 0, 255))},${Math.round(clamp(c[1], 0, 255))},${Math.round(clamp(c[2], 0, 255))},${a})`;
+  }
+
+  function sampleBiome(wx, wy, env) {
+    const scale = env.biomeScale || 1.0;
+    const seed = env.worldSeed || 0;
+    return fbm(wx * (0.0007 / scale), wy * (0.0007 / scale), seed + 101, 2);
+  }
+
+  function sampleElev(wx, wy, env) {
+    const scale = env.biomeScale || 1.0;
+    const seed = env.worldSeed || 0;
+    return fbm(wx * (0.0018 / scale), wy * (0.0018 / scale), seed, 3);
+  }
+
+  function sampleDetail(wx, wy, env) {
+    const seed = env.worldSeed || 0;
+    return valueNoise2D(wx * 0.01, wy * 0.01, seed + 202);
+  }
+
+  function sampleGroundColor(wx, wy, env) {
+    const elev = sampleElev(wx, wy, env);
+    const biome = sampleBiome(wx, wy, env);
+    const detail = sampleDetail(wx, wy, env);
+
+    let col = biome < 0
+      ? mixRGB(env.groundColA, env.groundColB, clamp(-biome * 1.4, 0, 1))
+      : mixRGB(env.groundColA, env.groundColC, clamp(biome * 1.4, 0, 1));
+
+    col = shadeRGB(col, elev * 0.14 + detail * 0.05);
+
+    const dist = Math.hypot(wx, wy);
+    if (dist < env.LANDING_CLEAR_RADIUS) {
+      const t = clamp(1 - dist / env.LANDING_CLEAR_RADIUS, 0, 1);
+      const theme = env.theme || "astral";
+      const padRgb = theme === "volcanic"
+        ? [61, 46, 46]
+        : (theme === "glacial"
+          ? [46, 64, 87]
+          : (theme === "fungal" ? [46, 61, 56] : [51, 54, 69]));
+      col = mixRGB(col, padRgb, t * 0.75);
+    }
+    return rgbStr(col);
+  }
+
+  function generateChunk(cx, cy, env) {
+    const CHUNK_SIZE = env.CHUNK_SIZE;
+    const TILE_COUNT = env.TILE_COUNT;
+    const TILE_SIZE = env.TILE_SIZE;
+    const LANDING_CLEAR_RADIUS = env.LANDING_CLEAR_RADIUS;
+    const WORLD_SEED = env.worldSeed;
+    const ROCK_DENSITY = env.rockDensity;
+    const CRYSTAL_DENSITY = env.crystalDensity;
+    const activeBiomeTheme = env.theme || "astral";
+    const activeBiomeId = env.biomeId;
+    const accentRgb = env.accentRgb;
+    const activeLevel1Elements = Array.isArray(env.spawnableElements) ? env.spawnableElements : [];
+
+    const ox = cx * CHUNK_SIZE;
+    const oy = cy * CHUNK_SIZE;
+    const tiles = [];
+    for (let ty = 0; ty < TILE_COUNT; ty++) {
+      for (let tx = 0; tx < TILE_COUNT; tx++) {
+        const wx = ox + (tx + 0.5) * TILE_SIZE;
+        const wy = oy + (ty + 0.5) * TILE_SIZE;
+        tiles.push(sampleGroundColor(wx, wy, env));
+      }
+    }
+
+    const h = ((WORLD_SEED * 73856093) ^ (cx * 19349663) ^ (cy * 83492791)) >>> 0;
+    const rng = mulberry32(h);
+    const randRange = (a, b) => a + rng() * (b - a);
+    const randInt = (a, b) => Math.floor(a + rng() * (b - a + 1));
+
+    const craters = [];
+    const rocks = [];
+    const crystals = [];
+    const flora = [];
+    const rockPlants = [];
+    const pickups = [];
+    const colliders = [];
+
+    const craterCount = randInt(1, 3);
+    for (let i = 0; i < craterCount; i++) {
+      const lx = randRange(48, CHUNK_SIZE - 48);
+      const ly = randRange(48, CHUNK_SIZE - 48);
+      if (Math.hypot(ox + lx, oy + ly) < LANDING_CLEAR_RADIUS) continue;
+      craters.push({ x: ox + lx, y: oy + ly, r: randRange(20, 52) });
+    }
+
+    const rockCount = Math.round(randInt(3, 7) * ROCK_DENSITY);
+    for (let i = 0; i < rockCount; i++) {
+      const lx = randRange(28, CHUNK_SIZE - 28);
+      const ly = randRange(28, CHUNK_SIZE - 28);
+      const wx = ox + lx, wy = oy + ly;
+      if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS) continue;
+      const radius = randRange(8, 22);
+      const sides = randInt(5, 8);
+      const pts = [];
+      for (let s = 0; s < sides; s++) {
+        const a = (Math.PI * 2 * s) / sides + randRange(-0.2, 0.2);
+        const r = radius * randRange(0.75, 1.1);
+        pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+      }
+      const b = sampleBiome(wx, wy, env);
+      const isVolc = activeBiomeTheme === "volcanic";
+      const isGlac = activeBiomeTheme === "glacial";
+      const isFung = activeBiomeTheme === "fungal";
+      const base = shadeRGB(
+        isVolc ? (b > 0 ? [36, 31, 41] : [61, 36, 33]) : (isGlac ? (b > 0 ? [107, 143, 179] : [82, 112, 148]) : (isFung ? (b > 0 ? [51, 77, 66] : [71, 51, 87]) : (b > 0 ? [71, 61, 87] : [97, 74, 66]))),
+        randRange(-0.08, 0.1)
+      );
+      rocks.push({
+        x: wx, y: wy, pts,
+        col: rgbStr(base),
+        hi: rgbStr(isVolc ? mixRGB(base, [242, 92, 36], 0.28) : (isGlac ? mixRGB(base, [219, 245, 255], 0.48) : (isFung ? mixRGB(base, [158, 250, 117], 0.32) : shadeRGB(base, 0.18))))
+      });
+      if (radius >= 15) {
+        colliders.push({ x: wx, y: wy, r: radius * 0.78 });
+      }
+    }
+
+    const crystalCount = Math.round(randInt(1, 3) * CRYSTAL_DENSITY);
+    for (let i = 0; i < crystalCount; i++) {
+      const lx = randRange(32, CHUNK_SIZE - 32);
+      const ly = randRange(32, CHUNK_SIZE - 32);
+      const wx = ox + lx, wy = oy + ly;
+      if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS) continue;
+      const b = sampleBiome(wx, wy, env);
+      const rgb = activeBiomeTheme === "volcanic"
+        ? (b > 0.15 ? [255, 122, 41] : (b < -0.15 ? [250, 61, 56] : [255, 199, 61]))
+        : (activeBiomeTheme === "glacial"
+          ? (b > 0.15 ? [140, 235, 255] : (b < -0.15 ? [199, 230, 255] : [107, 214, 245]))
+          : (activeBiomeTheme === "fungal"
+            ? (b > 0.15 ? [189, 112, 255] : (b < -0.15 ? [255, 102, 199] : [173, 250, 92]))
+            : (b > 0.15 ? [56, 224, 209] : (b < -0.15 ? [214, 89, 235] : [115, 242, 140]))));
+      const sc = randRange(0.75, 1.35);
+      const rot = randRange(0, Math.PI * 2);
+      crystals.push({ x: wx, y: wy, rgb, sc, rot });
+      if (sc >= 1.1) {
+        colliders.push({ x: wx, y: wy, r: 11 * sc });
+      }
+    }
+
+    const floraCount = randInt(3, 8);
+    for (let i = 0; i < floraCount; i++) {
+      const lx = randRange(20, CHUNK_SIZE - 20);
+      const ly = randRange(20, CHUNK_SIZE - 20);
+      const wx = ox + lx, wy = oy + ly;
+      if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS - 30) continue;
+      if (sampleElev(wx, wy, env) < -0.15) continue;
+      const rgb = activeBiomeTheme === "volcanic"
+        ? (rng() > 0.4 ? [255, 107, 31] : [255, 199, 56])
+        : (activeBiomeTheme === "glacial"
+          ? (rng() > 0.4 ? [158, 240, 255] : [128, 245, 217])
+          : (activeBiomeTheme === "fungal"
+            ? (rng() > 0.45 ? [214, 107, 255] : [158, 250, 97])
+            : (rng() > 0.4 ? [82, 199, 148] : [235, 173, 82])));
+      flora.push({
+        x: wx, y: wy, r: randRange(4, 9),
+        rgb,
+        dark: rgbStr(shadeRGB(rgb, -0.25)),
+        light: rgbStr(shadeRGB(rgb, 0.2))
+      });
+    }
+
+    if (activeLevel1Elements.length > 0) {
+      let totalWeight = 0;
+      for (const elW of activeLevel1Elements) {
+        totalWeight += Math.max(0, Number(elW.spawnWeight ?? 100));
+      }
+      const pickupCount = randInt(3, 5);
+      const chunkMask = typeof env.getChunkMask === "function" ? env.getChunkMask(activeBiomeId, cx, cy) : 0;
+      for (let i = 0; i < pickupCount; i++) {
+        const lx = randRange(40, CHUNK_SIZE - 40);
+        const ly = randRange(40, CHUNK_SIZE - 40);
+        const wx = ox + lx, wy = oy + ly;
+        if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS - 35) continue;
+        let elIdx = 0;
+        if (totalWeight > 0) {
+          const roll = rng() * totalWeight;
+          let acc = 0;
+          elIdx = activeLevel1Elements.length - 1;
+          for (let j = 0; j < activeLevel1Elements.length; j++) {
+            acc += Math.max(0, Number(activeLevel1Elements[j].spawnWeight ?? 100));
+            if (roll <= acc) { elIdx = j; break; }
+          }
+        } else {
+          elIdx = randInt(0, activeLevel1Elements.length - 1);
+        }
+        const el = activeLevel1Elements[elIdx];
+        if ((chunkMask & (1 << i)) !== 0) continue;
+        pickups.push({
+          index: i,
+          x: wx, y: wy,
+          elementId: el.id,
+          icon: el.icon || "",
+          color: el.color || "#66d9ff",
+          collected: false
+        });
+      }
+    }
+
+    // Petites plantes de roche d'ambiance (génératives, plus petites que la principale, hors boussole)
+    const rawRpDensity = env.rockPlantDensity !== undefined
+      ? Number(env.rockPlantDensity)
+      : (env.biome && env.biome.rockPlantDensity !== undefined
+        ? Number(env.biome.rockPlantDensity)
+        : (activeBiomeId === "plaine_astrale" ? 1.0 : 0.0));
+    const ROCK_PLANT_DENSITY = clamp(Number.isFinite(rawRpDensity) ? rawRpDensity : 0, 0, 2.5);
+    if (ROCK_PLANT_DENSITY > 0) {
+      ensureBillboardSource();
+      if (typeof window !== "undefined" && window.AssemblageVisuals && typeof window.AssemblageVisuals.ensureSpriteSheet === "function") {
+        window.AssemblageVisuals.ensureSpriteSheet(ROCK_PLANT_SHEET_ID);
+      }
+      const rpRng = mulberry32((h ^ 0x51a7b3c9) >>> 0);
+      const rpRange = (a, b) => a + rpRng() * (b - a);
+      const expected = (1.0 + rpRng() * 2.0) * ROCK_PLANT_DENSITY;
+      const rpCount = Math.floor(expected) + (rpRng() < (expected - Math.floor(expected)) ? 1 : 0);
+      const palette = ROCK_PLANT_TINTS[activeBiomeTheme] || ROCK_PLANT_TINTS.astral;
+
+      for (let i = 0; i < rpCount; i++) {
+        let placedX = 0, placedY = 0, valid = false;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const lx = rpRange(36, CHUNK_SIZE - 36);
+          const ly = rpRange(36, CHUNK_SIZE - 36);
+          const wx = ox + lx, wy = oy + ly;
+          if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS + 18) continue;
+          let tooClose = false;
+          for (let j = 0; j < rockPlants.length; j++) {
+            if (Math.hypot(wx - rockPlants[j].x, wy - rockPlants[j].y) < 74) {
+              tooClose = true;
+              break;
+            }
+          }
+          if (tooClose) continue;
+          for (let j = 0; j < colliders.length; j++) {
+            if (Math.hypot(wx - colliders[j].x, wy - colliders[j].y) < (colliders[j].r || 16) + 22) {
+              tooClose = true;
+              break;
+            }
+          }
+          if (tooClose) continue;
+          placedX = wx;
+          placedY = wy;
+          valid = true;
+          break;
+        }
+        if (!valid) continue;
+        const growRadiusPx = rpRange(120, 160);
+        rockPlants.push({
+          x: placedX,
+          y: placedY,
+          // Plus petites que la plante principale (scale 0.52)
+          scale: rpRange(0.20, 0.36),
+          flipX: rpRng() < 0.5,
+          tint: palette[Math.floor(rpRng() * palette.length)],
+          tintStrength: 0.85,
+          growRadiusPx,
+          retractRadiusPx: growRadiusPx + rpRange(45, 65),
+          growDurationSec: rpRange(0.52, 0.82),
+          retractDurationSec: rpRange(0.48, 0.76),
+          swayPhase: rpRange(0, Math.PI * 2),
+          growth: 0,
+          targetGrowth: 0,
+          lastFrameIdx: 0,
+          pebbles: [],
+        });
+      }
+    }
+
+    return {
+      cx, cy, ox, oy,
+      generator: GENERATOR_ID,
+      theme: activeBiomeTheme,
+      accent: accentRgb,
+      tiles, craters, rocks, crystals, flora, rockPlants, pickups, colliders
+    };
+  }
+
+  const CHUNK_CACHE_PAD = 48;
+
+  function renderStaticChunkCanvas(ch, env) {
+    if (typeof document === "undefined") return null;
+    const CHUNK_SIZE = env.CHUNK_SIZE;
+    const TILE_COUNT = env.TILE_COUNT;
+    const TILE_SIZE = env.TILE_SIZE;
+    const LANDING_CLEAR_RADIUS = env.LANDING_CLEAR_RADIUS;
+    const pad = CHUNK_CACHE_PAD;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = CHUNK_SIZE + pad * 2;
+    canvas.height = CHUNK_SIZE + pad * 2;
+    const g = canvas.getContext("2d");
+    if (!g) return null;
+
+    g.save();
+    g.translate(pad - ch.ox, pad - ch.oy);
+
+    // Tiles
+    for (let ty = 0; ty < TILE_COUNT; ty++) {
+      for (let tx = 0; tx < TILE_COUNT; tx++) {
+        g.fillStyle = ch.tiles[ty * TILE_COUNT + tx];
+        g.fillRect(ch.ox + tx * TILE_SIZE, ch.oy + ty * TILE_SIZE, TILE_SIZE + 1, TILE_SIZE + 1);
+      }
+    }
+
+    // Landing markings if chunk overlaps origin
+    if (ch.ox <= LANDING_CLEAR_RADIUS && ch.ox + CHUNK_SIZE >= -LANDING_CLEAR_RADIUS &&
+        ch.oy <= LANDING_CLEAR_RADIUS && ch.oy + CHUNK_SIZE >= -LANDING_CLEAR_RADIUS) {
+      const acc = ch.accent || env.accentRgb;
+      g.beginPath();
+      g.arc(0, 0, 165, 0, Math.PI * 2);
+      g.strokeStyle = rgbStr(acc, 0.22);
+      g.lineWidth = 2.5;
+      g.stroke();
+
+      g.beginPath();
+      g.arc(0, 0, 130, 0, Math.PI * 2);
+      g.strokeStyle = rgbStr(acc, 0.14);
+      g.lineWidth = 1.5;
+      g.stroke();
+    }
+
+    // Craters / Magma pools / Frozen lakes
+    for (const c of ch.craters) {
+      if (ch.theme === "volcanic") {
+        g.fillStyle = "rgba(20, 10, 10, 0.55)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 1.08, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(242, 71, 20, 0.62)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 0.76, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(255, 189, 46, 0.72)";
+        g.beginPath(); g.arc(c.x - c.r * 0.1, c.y - c.r * 0.08, c.r * 0.44, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(255, 115, 36, 0.28)";
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.stroke();
+      } else if (ch.theme === "glacial") {
+        g.fillStyle = "rgba(173, 230, 255, 0.24)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 1.04, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(82, 173, 230, 0.46)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 0.86, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(219, 247, 255, 0.34)";
+        g.beginPath(); g.arc(c.x - c.r * 0.16, c.y - c.r * 0.14, c.r * 0.42, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(209, 245, 255, 0.35)";
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.stroke();
+      } else if (ch.theme === "fungal") {
+        g.fillStyle = "rgba(20, 36, 26, 0.50)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 1.06, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(107, 219, 87, 0.44)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 0.80, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(194, 122, 255, 0.42)";
+        g.beginPath(); g.arc(c.x - c.r * 0.14, c.y - c.r * 0.10, c.r * 0.40, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(168, 250, 107, 0.26)";
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.stroke();
+      } else {
+        g.fillStyle = "rgba(15, 13, 25, 0.28)";
+        g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(10, 8, 20, 0.22)";
+        g.beginPath(); g.arc(c.x + c.r * 0.08, c.y + c.r * 0.08, c.r * 0.78, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(217, 209, 242, 0.12)";
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(c.x, c.y, c.r, -Math.PI * 0.85, -Math.PI * 0.15); g.stroke();
+      }
+    }
+
+    // Flora / Ember fumaroles / Frost tufts
+    for (const f of ch.flora) {
+      if (ch.theme === "volcanic") {
+        g.fillStyle = rgbStr(f.rgb || [255, 107, 31], 0.18);
+        g.beginPath(); g.arc(f.x, f.y, f.r * 1.45, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(26, 15, 15, 0.75)";
+        g.beginPath(); g.arc(f.x, f.y, f.r * 0.95, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.light;
+        g.beginPath(); g.arc(f.x, f.y, f.r * 0.48, 0, Math.PI * 2); g.fill();
+      } else if (ch.theme === "glacial") {
+        g.fillStyle = rgbStr(f.rgb || [158, 240, 255], 0.16);
+        g.beginPath(); g.arc(f.x, f.y, f.r * 1.4, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.dark;
+        g.beginPath(); g.arc(f.x, f.y, f.r * 0.9, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(235, 250, 255, 0.9)";
+        g.beginPath(); g.arc(f.x - f.r * 0.15, f.y - f.r * 0.15, f.r * 0.52, 0, Math.PI * 2); g.fill();
+      } else if (ch.theme === "fungal") {
+        g.fillStyle = rgbStr(f.rgb || [214, 107, 255], 0.16);
+        g.beginPath(); g.arc(f.x, f.y, f.r * 1.6, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(5, 10, 8, 0.30)";
+        g.beginPath(); g.arc(f.x + 2, f.y + 3, f.r * 1.15, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.dark;
+        g.beginPath(); g.arc(f.x, f.y, f.r * 1.12, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.light;
+        g.beginPath(); g.arc(f.x - f.r * 0.28, f.y - f.r * 0.22, f.r * 0.32, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(f.x + f.r * 0.32, f.y + f.r * 0.12, f.r * 0.22, 0, Math.PI * 2); g.fill();
+      } else {
+        g.fillStyle = "rgba(0,0,0,0.22)";
+        g.beginPath(); g.arc(f.x + 2, f.y + 3, f.r * 1.1, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.dark;
+        g.beginPath(); g.arc(f.x, f.y, f.r, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.light;
+        g.beginPath(); g.arc(f.x - f.r * 0.2, f.y - f.r * 0.2, f.r * 0.55, 0, Math.PI * 2); g.fill();
+      }
+    }
+
+    // Rocks
+    for (const r of ch.rocks) {
+      g.fillStyle = "rgba(5, 5, 13, 0.35)";
+      g.beginPath();
+      r.pts.forEach((p, idx) => idx ? g.lineTo(r.x + p[0] + 4, r.y + p[1] + 5) : g.moveTo(r.x + p[0] + 4, r.y + p[1] + 5));
+      g.closePath(); g.fill();
+
+      g.fillStyle = r.col;
+      g.beginPath();
+      r.pts.forEach((p, idx) => idx ? g.lineTo(r.x + p[0], r.y + p[1]) : g.moveTo(r.x + p[0], r.y + p[1]));
+      g.closePath(); g.fill();
+
+      g.fillStyle = r.hi;
+      g.beginPath();
+      r.pts.forEach((p, idx) => idx ? g.lineTo(r.x + p[0] * 0.55 - 2, r.y + p[1] * 0.55 - 2) : g.moveTo(r.x + p[0] * 0.55 - 2, r.y + p[1] * 0.55 - 2));
+      g.closePath(); g.fill();
+    }
+
+    // Crystals
+    for (const cr of ch.crystals) {
+      g.fillStyle = rgbStr(cr.rgb, 0.14);
+      g.beginPath(); g.arc(cr.x, cr.y, 20 * cr.sc, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 3; i++) {
+        const a = cr.rot + i * 2.1;
+        const len = (14 - i * 2.5) * cr.sc;
+        const wid = 4.5 * cr.sc;
+        const dx = Math.cos(a), dy = Math.sin(a);
+        const px = -dy, py = dx;
+        g.fillStyle = rgbStr(shadeRGB(cr.rgb, -0.15 * i));
+        g.beginPath();
+        g.moveTo(cr.x - dx * 3 * cr.sc, cr.y - dy * 3 * cr.sc);
+        g.lineTo(cr.x + px * wid, cr.y + py * wid);
+        g.lineTo(cr.x + dx * len, cr.y + dy * len);
+        g.lineTo(cr.x - px * wid, cr.y - py * wid);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = rgbStr(shadeRGB(cr.rgb, 0.5));
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(cr.x, cr.y);
+        g.lineTo(cr.x + dx * len * 0.85, cr.y + dy * len * 0.85);
+        g.stroke();
+      }
+    }
+
+    g.restore();
+    return canvas;
+  }
+
+  function drawChunk(ctx, ch, env) {
+    const cacheTag = (ch.theme || "") + "|" + env.CHUNK_SIZE;
+    if (!ch._staticCanvas || ch._staticCanvasTag !== cacheTag) {
+      ch._staticCanvas = renderStaticChunkCanvas(ch, env);
+      ch._staticCanvasTag = cacheTag;
+    }
+    if (ch._staticCanvas) {
+      ctx.drawImage(ch._staticCanvas, ch.ox - CHUNK_CACHE_PAD, ch.oy - CHUNK_CACHE_PAD);
+    }
+
+    // Collectible resources
+    if (typeof env.drawPickups === "function") {
+      env.drawPickups(ctx, ch);
+    } else if (ch.pickups) {
+      for (const p of ch.pickups) {
+        if (p.collected) continue;
+        ctx.save();
+        ctx.globalAlpha = 0.18;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 21, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.88;
+        ctx.fillStyle = "#141c30";
+        ctx.beginPath(); ctx.arc(p.x, p.y, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.82;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 15.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (p.icon) {
+          ctx.font = '17px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(p.icon, p.x, p.y + 1);
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - 6.5);
+          ctx.lineTo(p.x + 5.5, p.y);
+          ctx.lineTo(p.x, p.y + 6.5);
+          ctx.lineTo(p.x - 5.5, p.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.beginPath(); ctx.arc(p.x - 1.5, p.y - 2, 2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  function computeRockPlantFrame(growth) {
+    const av = typeof window !== "undefined" ? window.AssemblageVisuals : null;
+    const sheet = av && typeof av.getSpriteSheet === "function" ? av.getSpriteSheet(ROCK_PLANT_SHEET_ID) : null;
+    const n = sheet && sheet.meta && Array.isArray(sheet.meta.frames) ? sheet.meta.frames.length : 6;
+    if (n <= 1) return 0;
+    const g = clamp(growth || 0, 0, 1);
+    const eased = g < 0.5 ? 2 * g * g : 1 - Math.pow(-2 * g + 2, 2) * 0.5;
+    return Math.min(n - 1, Math.max(0, Math.round(eased * (n - 1))));
+  }
+
+  function spawnRockPlantDust(rp, rising) {
+    const count = rising ? 3 : 2;
+    const sc = rp.scale || 0.28;
+    for (let i = 0; i < count; i++) {
+      const ang = -Math.PI * (0.15 + Math.random() * 0.7);
+      const spd = ((rising ? 28 : 18) + Math.random() * 32) * (sc / 0.35);
+      const isCrystal = Math.random() < 0.35;
+      rp.pebbles.push({
+        dx: (Math.random() - 0.5) * 34 * sc,
+        dy: (Math.random() - 0.5) * 6 * sc,
+        vx: Math.cos(ang) * spd * (Math.random() < 0.5 ? 1 : -1),
+        vy: Math.sin(ang) * spd - (rising ? 14 : 5),
+        r: ((isCrystal ? 1.8 : 2.2) + Math.random() * 1.5) * clamp(sc / 0.35, 0.55, 1.1),
+        color: isCrystal ? rp.tint : "#566378",
+        life: 0.28 + Math.random() * 0.20,
+        maxLife: 0.48,
+      });
+    }
+  }
+
+  const rockPlantGlowCache = new Map();
+  function getRockPlantGlowSprite(tint) {
+    const key = String(tint || "#6be5b8");
+    if (rockPlantGlowCache.has(key)) return rockPlantGlowCache.get(key);
+    if (typeof document === "undefined") return null;
+    if (rockPlantGlowCache.size >= 32) {
+      const oldest = rockPlantGlowCache.keys().next().value;
+      if (oldest !== undefined) rockPlantGlowCache.delete(oldest);
+    }
+    const sz = 96;
+    const half = sz * 0.5;
+    const cv = document.createElement("canvas");
+    cv.width = sz;
+    cv.height = sz;
+    const g = cv.getContext("2d");
+    if (!g) return null;
+    const grad = g.createRadialGradient(half, half, 2, half, half, half);
+    grad.addColorStop(0, key);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, sz, sz);
+    rockPlantGlowCache.set(key, cv);
+    return cv;
+  }
+
+  function drawRockPlant(ctx, rp, x, y, drawScale, timeSec) {
+    const av = typeof window !== "undefined" ? window.AssemblageVisuals : null;
+    if (!av || typeof av.drawSpriteSheet !== "function") return;
+    const growth = rp.growth || 0;
+    const frameIdx = computeRockPlantFrame(growth);
+
+    ctx.save();
+    ctx.fillStyle = "rgba(8, 12, 22, 0.32)";
+    ctx.beginPath();
+    ctx.ellipse(x, y + 2 * drawScale, (72 + 24 * growth) * drawScale, (20 + 6 * growth) * drawScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (growth > 0.35) {
+      const glowAlpha = ((growth - 0.35) / 0.65) * (0.15 + 0.05 * Math.sin((timeSec || 0) * 3.0 + (rp.swayPhase || 0)));
+      const gy = y - 155 * drawScale * growth;
+      const gr = (58 + 38 * growth) * drawScale;
+      const glowSprite = getRockPlantGlowSprite(rp.tint || "#6be5b8");
+      if (glowSprite) {
+        ctx.globalAlpha = glowAlpha;
+        ctx.drawImage(glowSprite, x - gr, gy - gr, gr * 2, gr * 2);
+      }
+    }
+    ctx.restore();
+
+    const swayRot = growth > 0.75
+      ? Math.sin((timeSec || 0) * 1.9 + (rp.swayPhase || 0)) * 0.025 * ((growth - 0.75) / 0.25)
+      : 0;
+    av.drawSpriteSheet(ctx, ROCK_PLANT_SHEET_ID, x, y, {
+      frame: frameIdx,
+      scale: drawScale,
+      rot: swayRot,
+      flipX: Boolean(rp.flipX),
+      tint: rp.tint || "#6be5b8",
+      tintStrength: rp.tintStrength ?? 0.85,
+    });
+
+    if (rp.pebbles && rp.pebbles.length) {
+      const ratio = drawScale / (rp.scale || 0.28);
+      ctx.save();
+      for (const p of rp.pebbles) {
+        const a = clamp(p.life / p.maxLife, 0, 1);
+        ctx.globalAlpha = a * 0.82;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(x + p.dx * ratio, y + p.dy * ratio, p.r * ratio, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function ensureBillboardSource() {
+    if (typeof window === "undefined") return;
+    if (!billboardRegistered) {
+      const collector = (pushBillboard) => {
+        const env = latestEnv;
+        if (!env || env.generator !== GENERATOR_ID || !env.chunks || !window.AssemblageVisuals) return;
+        const cam = env.cam;
+        const zoom = Math.max(0.2, Number(env.currentZoom) || 1);
+        const halfW = ((Number(env.viewW) || 1280) * 0.5) / zoom + 220;
+        const halfH = ((Number(env.viewH) || 720) * 0.5) / zoom + 240;
+        const minX = cam ? cam.x - halfW : -Infinity;
+        const maxX = cam ? cam.x + halfW : Infinity;
+        const minY = cam ? cam.y - halfH : -Infinity;
+        const maxY = cam ? cam.y + halfH : Infinity;
+
+        for (const ch of env.chunks.values()) {
+          if (!ch || !ch.rockPlants || !ch.rockPlants.length) continue;
+          for (const rp of ch.rockPlants) {
+            if (rp.x < minX || rp.x > maxX || rp.y < minY || rp.y > maxY) continue;
+            pushBillboard(rp.y, (ctx, projectPoint, _blend, timeSec) => {
+              const pt = projectPoint(rp.x, rp.y, 0);
+              drawRockPlant(ctx, rp, pt.x, pt.y, rp.scale * pt.scale, timeSec);
+            }, rp.x);
+          }
+        }
+      };
+      const p25d = window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+      if (p25d && typeof p25d.registerSource === "function") {
+        p25d.registerSource(ROCK_PLANT_BILLBOARD_KEY, collector);
+      } else {
+        window.Assemblage25DBillboardSources = window.Assemblage25DBillboardSources || new Map();
+        window.Assemblage25DBillboardSources.set(ROCK_PLANT_BILLBOARD_KEY, collector);
+      }
+      billboardRegistered = true;
+    }
+
+    if (!depth2dRegistered) {
+      const collector2d = (push2D) => {
+        const env = latestEnv;
+        if (!env || env.generator !== GENERATOR_ID || !env.chunks || !window.AssemblageVisuals) return;
+        const cam = env.cam;
+        const zoom = Math.max(0.2, Number(env.currentZoom) || 1);
+        const halfW = ((Number(env.viewW) || 1280) * 0.5) / zoom + 220;
+        const halfH = ((Number(env.viewH) || 720) * 0.5) / zoom + 240;
+        const minX = cam ? cam.x - halfW : -Infinity;
+        const maxX = cam ? cam.x + halfW : Infinity;
+        const minY = cam ? cam.y - halfH : -Infinity;
+        const maxY = cam ? cam.y + halfH : Infinity;
+
+        for (const ch of env.chunks.values()) {
+          if (!ch || !ch.rockPlants || !ch.rockPlants.length) continue;
+          for (const rp of ch.rockPlants) {
+            if (rp.x < minX || rp.x > maxX || rp.y < minY || rp.y > maxY) continue;
+            push2D(rp.y, (ctx, timeSec) => {
+              drawRockPlant(ctx, rp, rp.x, rp.y, rp.scale, timeSec);
+            }, rp.x);
+          }
+        }
+      };
+      const depth2d = window.AssemblageRuntime && window.AssemblageRuntime.depth2d;
+      if (depth2d && typeof depth2d.registerSource === "function") {
+        depth2d.registerSource(ROCK_PLANT_BILLBOARD_KEY, collector2d);
+      } else {
+        window.Assemblage2DDepthSources = window.Assemblage2DDepthSources || new Map();
+        window.Assemblage2DDepthSources.set(ROCK_PLANT_BILLBOARD_KEY, collector2d);
+      }
+      depth2dRegistered = true;
+    }
+  }
+
+  function detachBillboardSource() {
+    if (typeof window === "undefined") return;
+    if (billboardRegistered) {
+      const p25d = window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+      if (p25d && typeof p25d.unregisterSource === "function") {
+        p25d.unregisterSource(ROCK_PLANT_BILLBOARD_KEY);
+      } else if (window.Assemblage25DBillboardSources) {
+        window.Assemblage25DBillboardSources.delete(ROCK_PLANT_BILLBOARD_KEY);
+      }
+      billboardRegistered = false;
+    }
+    if (depth2dRegistered) {
+      const depth2d = window.AssemblageRuntime && window.AssemblageRuntime.depth2d;
+      if (depth2d && typeof depth2d.unregisterSource === "function") {
+        depth2d.unregisterSource(ROCK_PLANT_BILLBOARD_KEY);
+      } else if (window.Assemblage2DDepthSources) {
+        window.Assemblage2DDepthSources.delete(ROCK_PLANT_BILLBOARD_KEY);
+      }
+      depth2dRegistered = false;
+    }
+  }
+
+  function update(dt, _timeSec, env) {
+    latestEnv = env;
+    if (!env || !env.chunks) return;
+    ensureBillboardSource();
+    const safeDt = clamp(dt || 0.016, 0, 0.05);
+    const alien = env.alien;
+
+    for (const ch of env.chunks.values()) {
+      if (!ch || !ch.rockPlants || !ch.rockPlants.length) continue;
+      for (const rp of ch.rockPlants) {
+        if (alien) {
+          const dist = Math.hypot(rp.x - alien.x, rp.y - alien.y);
+          if (dist <= rp.growRadiusPx) rp.targetGrowth = 1;
+          else if (dist >= rp.retractRadiusPx) rp.targetGrowth = 0;
+        }
+        if (rp.growth < rp.targetGrowth) {
+          rp.growth = Math.min(rp.targetGrowth, rp.growth + safeDt / (rp.growDurationSec || 0.65));
+        } else if (rp.growth > rp.targetGrowth) {
+          rp.growth = Math.max(rp.targetGrowth, rp.growth - safeDt / (rp.retractDurationSec || 0.60));
+        }
+        const curFrame = computeRockPlantFrame(rp.growth);
+        if (curFrame !== rp.lastFrameIdx) {
+          const rising = curFrame > rp.lastFrameIdx;
+          if (!alien || Math.hypot(rp.x - alien.x, rp.y - alien.y) < 900) {
+            spawnRockPlantDust(rp, rising);
+          }
+          rp.lastFrameIdx = curFrame;
+        }
+        if (rp.pebbles && rp.pebbles.length) {
+          for (let i = rp.pebbles.length - 1; i >= 0; i--) {
+            const p = rp.pebbles[i];
+            p.life -= safeDt;
+            if (p.life <= 0) {
+              rp.pebbles.splice(i, 1);
+              continue;
+            }
+            p.vy += 160 * safeDt;
+            p.dx += p.vx * safeDt;
+            p.dy += p.vy * safeDt;
+          }
+        }
+      }
+    }
+  }
+
+  function drawWorldAfter(ctx, timeSec, env) {
+    latestEnv = env;
+    if (!env || !env.chunks || !ctx) return;
+    const p25d = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+    if ((p25d && typeof p25d.isActive === "function" && p25d.isActive()) || (typeof window !== "undefined" && window.Assemblage25DActive)) {
+      return;
+    }
+    if (depth2dRegistered) return;
+    const cam = env.cam;
+    const zoom = Math.max(0.2, Number(env.currentZoom) || 1);
+    const halfW = ((Number(env.viewW) || 1280) * 0.5) / zoom + 220;
+    const halfH = ((Number(env.viewH) || 720) * 0.5) / zoom + 240;
+    const minX = cam ? cam.x - halfW : -Infinity;
+    const maxX = cam ? cam.x + halfW : Infinity;
+    const minY = cam ? cam.y - halfH : -Infinity;
+    const maxY = cam ? cam.y + halfH : Infinity;
+
+    const visible = [];
+    for (const ch of env.chunks.values()) {
+      if (!ch || !ch.rockPlants || !ch.rockPlants.length) continue;
+      for (const rp of ch.rockPlants) {
+        if (rp.x < minX || rp.x > maxX || rp.y < minY || rp.y > maxY) continue;
+        visible.push(rp);
+      }
+    }
+    if (!visible.length) return;
+    visible.sort((a, b) => a.y - b.y);
+    for (const rp of visible) {
+      drawRockPlant(ctx, rp, rp.x, rp.y, rp.scale, timeSec);
+    }
+  }
+
+  function onLeave() {
+    latestEnv = null;
+    detachBillboardSource();
+  }
+
+  window.AssemblageBiomeGenerators = window.AssemblageBiomeGenerators || {};
+  window.AssemblageBiomeGenerators[GENERATOR_ID] = {
+    id: GENERATOR_ID,
+    name: "Biome Base",
+    description: "Génération procédurale de base (bruit FBM, cratères, rochers, cristaux, flore, plantes de roche d'ambiance et ressources).",
+    sampleBiome,
+    sampleElev,
+    sampleDetail,
+    sampleGroundColor,
+    generateChunk,
+    drawChunk,
+    update,
+    drawWorldAfter,
+    onLeave,
+  };
+})();
+</script>
+</body>
+</html>

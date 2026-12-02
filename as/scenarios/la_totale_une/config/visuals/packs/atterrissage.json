@@ -1,0 +1,548 @@
+{
+	"version": 1,
+	"id": "atterrissage",
+	"name": "☄️ Atterrissage (Interlude)",
+	"visuals": {
+		"atterrissage_vaisseau_lander": {
+			"name": "Atterrisseur Spatial",
+			"category": "vehicles",
+			"tags": [
+				"vaisseau",
+				"atterrissage",
+				"interlude"
+			],
+			"layers": [
+				{
+					"name": "Pied Gauche",
+					"type": "polygon",
+					"closed": false,
+					"pts": [
+						[-20, 14],
+						[-32, 34],
+						[-40, 34]
+					],
+					"fill": "",
+					"stroke": "#94a3b8",
+					"strokeW": 4,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Pied Droit",
+					"type": "polygon",
+					"closed": false,
+					"pts": [
+						[20, 14],
+						[32, 34],
+						[40, 34]
+					],
+					"fill": "",
+					"stroke": "#94a3b8",
+					"strokeW": 4,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Tuyere Centrale",
+					"type": "polygon",
+					"closed": true,
+					"pts": [
+						[-12, 18],
+						[12, 18],
+						[16, 30],
+						[-16, 30]
+					],
+					"fill": "#334155",
+					"stroke": "#161326",
+					"strokeW": 3,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Coque Principale",
+					"type": "ellipse",
+					"rx": 38,
+					"ry": 22,
+					"fill": "$tint",
+					"stroke": "#161326",
+					"strokeW": 3.5,
+					"visible": true,
+					"x": 0,
+					"y": 4,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Bande Accent",
+					"type": "rect",
+					"w": 60,
+					"h": 8,
+					"rx": 4,
+					"fill": "#ffd23f",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": 8,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.95
+				},
+				{
+					"name": "Verriere Dome",
+					"type": "ellipse",
+					"rx": 22,
+					"ry": 16,
+					"fill": "#7be3ff",
+					"stroke": "#161326",
+					"strokeW": 3,
+					"visible": true,
+					"x": 0,
+					"y": -14,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.95
+				},
+				{
+					"name": "Reflet Verriere",
+					"type": "ellipse",
+					"rx": 8,
+					"ry": 4,
+					"fill": "#ffffff",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": -7,
+					"y": -19,
+					"rot": -18,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.72
+				},
+				{
+					"name": "Hublot Central",
+					"type": "ellipse",
+					"rx": 7,
+					"ry": 7,
+					"fill": "#ffd23f",
+					"stroke": "#161326",
+					"strokeW": 2.5,
+					"visible": true,
+					"x": 0,
+					"y": 7,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				}
+			]
+		},
+		"atterrissage_roche_asteroide": {
+			"name": "Roche Astéroïde Cristalline",
+			"category": "biomes",
+			"tags": [
+				"asteroide",
+				"roche",
+				"atterrissage"
+			],
+			"layers": [
+				{
+					"name": "Corps Rocheux",
+					"type": "polygon",
+					"closed": true,
+					"pts": [
+						[-42, -16],
+						[-14, -36],
+						[24, -32],
+						[44, -8],
+						[34, 24],
+						[-6, 36],
+						[-38, 18]
+					],
+					"fill": "#4a3f6b",
+					"stroke": "#161326",
+					"strokeW": 3.5,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Facette Claire",
+					"type": "polygon",
+					"closed": true,
+					"pts": [
+						[-14, -36],
+						[24, -32],
+						[16, -6],
+						[-24, -10]
+					],
+					"fill": "#6d5d96",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.8
+				},
+				{
+					"name": "Cratere A",
+					"type": "ellipse",
+					"rx": 10,
+					"ry": 7,
+					"fill": "#2a224a",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": -14,
+					"y": 8,
+					"rot": -12,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.9
+				},
+				{
+					"name": "Cratere B",
+					"type": "ellipse",
+					"rx": 7,
+					"ry": 5,
+					"fill": "#2a224a",
+					"stroke": "#161326",
+					"strokeW": 1.8,
+					"visible": true,
+					"x": 16,
+					"y": 6,
+					"rot": 14,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.85
+				},
+				{
+					"name": "Veine Cristalline",
+					"type": "polygon",
+					"closed": false,
+					"pts": [
+						[-22, -20],
+						[-4, -6],
+						[10, -14],
+						[24, 2]
+					],
+					"fill": "",
+					"stroke": "#38d6ff",
+					"strokeW": 3,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.88
+				}
+			]
+		},
+		"atterrissage_balise_pad": {
+			"name": "Balise Plateforme d'Atterrissage",
+			"category": "ui",
+			"tags": [
+				"balise",
+				"pad",
+				"atterrissage"
+			],
+			"layers": [
+				{
+					"name": "Halo Sol",
+					"type": "ellipse",
+					"rx": 34,
+					"ry": 12,
+					"fill": "$tint",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 0,
+					"y": 8,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.25
+				},
+				{
+					"name": "Socle Balise",
+					"type": "rect",
+					"w": 56,
+					"h": 14,
+					"rx": 6,
+					"fill": "$tint",
+					"stroke": "#161326",
+					"strokeW": 3,
+					"visible": true,
+					"x": 0,
+					"y": 4,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Chevron",
+					"type": "polygon",
+					"closed": false,
+					"pts": [
+						[-12, -16],
+						[0, -6],
+						[12, -16]
+					],
+					"fill": "",
+					"stroke": "#fff8e7",
+					"strokeW": 4,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.95
+				}
+			]
+		},
+		"atterrissage_flamme_plasma": {
+			"name": "Flamme Propulseur Plasma",
+			"category": "fx",
+			"tags": [
+				"flamme",
+				"propulseur",
+				"fx"
+			],
+			"layers": [
+				{
+					"name": "Halo Externe",
+					"type": "polygon",
+					"closed": true,
+					"pts": [
+						[-14, 0],
+						[14, 0],
+						[6, 32],
+						[0, 44],
+						[-6, 32]
+					],
+					"fill": "#ff9248",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.92
+				},
+				{
+					"name": "Coeur Plasma",
+					"type": "polygon",
+					"closed": true,
+					"pts": [
+						[-7, 2],
+						[7, 2],
+						[0, 28]
+					],
+					"fill": "#ffe57f",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.98
+				}
+			]
+		}
+	},
+	"symbols": {
+		"atterrissage_propulseur_anime": {
+			"name": "Propulseur Plasma Animé",
+			"category": "fx",
+			"fps": 60,
+			"duration": 24,
+			"layers": [
+				{
+					"name": "Panache Externe",
+					"type": "polygon",
+					"closed": true,
+					"pts": [
+						[-13, 0],
+						[13, 0],
+						[6, 28],
+						[0, 42],
+						[-6, 28]
+					],
+					"fill": "#ff9248",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 0, "rot": 0, "sx": 0.95, "sy": 0.88, "alpha": 0.92, "ease": "easeInOut"},
+						{"f": 12, "x": 0, "y": 2, "rot": 0, "sx": 1.12, "sy": 1.24, "alpha": 1.0, "ease": "easeInOut"},
+						{"f": 24, "x": 0, "y": 0, "rot": 0, "sx": 0.95, "sy": 0.88, "alpha": 0.92, "ease": "linear"}
+					]
+				},
+				{
+					"name": "Coeur Lumineux",
+					"type": "polygon",
+					"closed": true,
+					"pts": [
+						[-7, 2],
+						[7, 2],
+						[0, 25]
+					],
+					"fill": "$tint",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 0, "rot": 0, "sx": 0.9, "sy": 0.9, "alpha": 0.95, "ease": "easeInOut"},
+						{"f": 12, "x": 0, "y": 2, "rot": 0, "sx": 1.15, "sy": 1.3, "alpha": 1.0, "ease": "easeInOut"},
+						{"f": 24, "x": 0, "y": 0, "rot": 0, "sx": 0.9, "sy": 0.9, "alpha": 0.95, "ease": "linear"}
+					]
+				}
+			]
+		},
+		"atterrissage_balise_anime": {
+			"name": "Balise d'Atterrissage Pulsée",
+			"category": "ui",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{
+					"name": "Halo Signal",
+					"type": "ellipse",
+					"rx": 36,
+					"ry": 12,
+					"fill": "$tint",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 4, "rot": 0, "sx": 0.85, "sy": 0.85, "alpha": 0.16, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": 4, "rot": 0, "sx": 1.25, "sy": 1.25, "alpha": 0.42, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 4, "rot": 0, "sx": 0.85, "sy": 0.85, "alpha": 0.16, "ease": "linear"}
+					]
+				},
+				{
+					"name": "Chevron Haut",
+					"type": "polygon",
+					"closed": false,
+					"pts": [
+						[-12, -24],
+						[0, -14],
+						[12, -24]
+					],
+					"fill": "",
+					"stroke": "#fff8e7",
+					"strokeW": 3.5,
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": -6, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.4, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": 2, "rot": 0, "sx": 1.06, "sy": 1.06, "alpha": 1.0, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": -6, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.4, "ease": "linear"}
+					]
+				},
+				{
+					"name": "Chevron Bas",
+					"type": "polygon",
+					"closed": false,
+					"pts": [
+						[-9, -14],
+						[0, -6],
+						[9, -14]
+					],
+					"fill": "",
+					"stroke": "$tint",
+					"strokeW": 3.5,
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": -2, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.95, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": 5, "rot": 0, "sx": 1.08, "sy": 1.08, "alpha": 0.55, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": -2, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.95, "ease": "linear"}
+					]
+				}
+			]
+		},
+		"atterrissage_asteroide_derive": {
+			"name": "Astéroïde en Dérive",
+			"category": "biomes",
+			"fps": 60,
+			"duration": 120,
+			"layers": [
+				{
+					"name": "Asteroide",
+					"type": "polygon",
+					"closed": true,
+					"pts": [
+						[-28, -12],
+						[-10, -26],
+						[18, -22],
+						[30, -4],
+						[20, 20],
+						[-8, 26],
+						[-26, 12]
+					],
+					"fill": "#4a3f6b",
+					"stroke": "#161326",
+					"strokeW": 3,
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": -3, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"},
+						{"f": 60, "x": 0, "y": 4, "rot": 180, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"},
+						{"f": 120, "x": 0, "y": -3, "rot": 360, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
+					]
+				},
+				{
+					"name": "Cristal Incruste",
+					"type": "polygon",
+					"closed": true,
+					"pts": [
+						[-4, -14],
+						[6, -6],
+						[0, 6],
+						[-8, -2]
+					],
+					"fill": "$tint",
+					"stroke": "#fff8e7",
+					"strokeW": 1.5,
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": -3, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.9, "ease": "linear"},
+						{"f": 60, "x": 0, "y": 4, "rot": 180, "sx": 1.12, "sy": 1.12, "alpha": 1, "ease": "linear"},
+						{"f": 120, "x": 0, "y": -3, "rot": 360, "sx": 1, "sy": 1, "alpha": 0.9, "ease": "linear"}
+					]
+				}
+			]
+		}
+	}
+}

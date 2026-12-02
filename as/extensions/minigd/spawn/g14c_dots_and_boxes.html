@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Archipel MiniGD — P'tits Carrés Tactiques (Dots &amp; Boxes)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #070b14; color: #e6f4ff; font-family: system-ui, -apple-system, Segoe UI, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 8px; padding: 8px; overflow: hidden; }
+  .bar { width: min(512px, 96vw); display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #10192b; border: 1px solid #2b597a; padding: 7px 10px; border-radius: 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+  .bar-title { white-space: nowrap; font-weight: 700; color: #38d6ff; }
+  #stat { font-variant-numeric: tabular-nums; font-weight: 600; color: #e2f1ff; text-align: center; flex: 1; }
+  .bar-btns { display: flex; gap: 5px; }
+  button { background: #1a3350; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 7px; padding: 5px 9px; cursor: pointer; font-weight: 700; font-size: 12px; transition: background 0.12s, transform 0.08s; }
+  button:hover { background: #23466d; }
+  button:active { transform: scale(0.95); }
+  canvas { background: #050a12; border: 2px solid #38d6ff; border-radius: 12px; width: min(512px, 96vw); height: min(512px, 96vw); touch-action: none; cursor: pointer; box-shadow: 0 10px 34px rgba(0,0,0,0.65), 0 0 24px rgba(56,214,255,0.16); }
+  .hint { width: min(512px, 96vw); font-size: 11.5px; color: #8fb4d4; text-align: center; line-height: 1.35; }
+  .hint b { color: #bae6fd; }
+</style>
+<link rel="stylesheet" href="../bd_theme.css" />
+<link rel="stylesheet" href="../spawn_bd.css" />
+<script src="../spawn_bridge.js"></script>
+</head>
+<body>
+<script type="application/json" data-spawn-minigame>
+{
+  "id": "g14c_dots_and_boxes",
+  "name": "P'tits Carrés Tactiques (Dots & Boxes)",
+  "family": "spawn_cool",
+  "icon": "🟦",
+  "controls": "Souris / Tactile : survoler puis cliquer entre deux points pour tracer un segment • Flèches / ZQSD : déplacer le curseur • Espace / Entrée : tracer le segment surligné",
+  "description": "Adaptation directe de A0Bu.as (JintoriModel / Reciever / AI) : tracez à tour de rôle des segments horizontaux ou verticaux sur une grille de points. Fermer un ou deux carrés d'un coup vous attribue la zone et rejoue immédiatement votre tour face à une IA tactique.",
+  "goal": "Capturer strictement plus de carrés que l'IA avant que toute la grille ne soit remplie et avant la fin du chrono.",
+  "fields": [
+    {
+      "key": "gridSize",
+      "label": "Taille grille (cases)",
+      "type": "number",
+      "default": 4
+    },
+    {
+      "key": "durationSec",
+      "label": "Durée (s)",
+      "type": "number",
+      "default": 90
+    }
+  ],
+  "layout": "framed",
+  "ownExit": false,
+  "showSummaryMode": "inherit",
+  "accentColor": "#a78bfa",
+  "tags": [
+    "minijeu",
+    "minigd",
+    "spawn",
+    "ok_cool",
+    "tactical"
+  ]
+}
+</script>
+
+<div class="bar">
+  <span class="bar-title">🟦 Dots &amp; Boxes</span>
+  <span id="stat">Vous 0 • IA 0 • 90s</span>
+  <div class="bar-btns">
+    <button onclick="placeCurrentEdge()" title="Tracer le segment sélectionné (Espace)">✏️ Tracer</button>
+    <button onclick="toggleSpawnHelp()" title="Explication du mini-jeu">?</button>
+    <button onclick="resetGame()" title="Recommencer">🔄</button>
+    <button onclick="sendResultAndExit(won, score)">✕ Retour</button>
+  </div>
+</div>
+
+<canvas id="cv" width="512" height="512"></canvas>
+<div class="hint">
+  <b>Clic / Espace</b> : Tracer un segment (<b>A0Bu</b>) • Fermez un carré pour rejouer ! • Battez l'IA avant la fin du temps
+</div>
+
+<script>
+const GAME_ID = "g14c_dots_and_boxes";
+const SIZE = 512;
+const BOARD_PAD = 76;
+const BOARD_WH = SIZE - BOARD_PAD * 2;
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+
+const PLAYER = 1;
+const AI = 2;
+
+let gridSize = 4;
+let durationSec = 90;
+let lines = []; // lines[x][y][z] (z=0 horiz, z=1 vert) -> 0 none, 1 player, 2 ai
+let rects = []; // rects[x][y] -> 0 neutral, 1 player, 2 ai
+let rectAnim = [];
+let lineAnim = [];
+let turn = PLAYER;
+let aiTimer = 0;
+let timeLeft = 90;
+let score = 0;
+let won = false;
+let over = false;
+let ptr = { x: BOARD_PAD + 45, y: BOARD_PAD, active: false };
+let hoverEdge = null;
+let lastMove = null;
+let particles = [];
+let keys = {};
+let gt = 0;
+let lastTs = 0;
+
+function sendResultAndExit(didWin, finalScore) {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({
+      type: "spawn_minigame_result",
+      id: GAME_ID,
+      won: !!didWin,
+      score: Math.round(finalScore || 0),
+      resource_deltas: {}
+    }, "*");
+  }
+}
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "spawn_minigame_init") resetGame(e.data);
+});
+
+function initModel() {
+  lines = [];
+  for (let i = 0; i <= gridSize; i++) {
+    lines[i] = [];
+    for (let j = 0; j <= gridSize; j++) {
+      lines[i][j] = [
+        i < gridSize ? 0 : null,
+        j < gridSize ? 0 : null
+      ];
+    }
+  }
+  rects = [];
+  rectAnim = [];
+  for (let i = 0; i < gridSize; i++) {
+    rects[i] = [];
+    rectAnim[i] = [];
+    for (let j = 0; j < gridSize; j++) {
+      rects[i][j] = 0;
+      rectAnim[i][j] = 0;
+    }
+  }
+  lineAnim = [];
+}
+
+function resetGame(initData) {
+  const custom = (initData && (initData.custom || initData)) || {};
+  gridSize = Math.max(2, Math.min(7, Math.round(Number(custom.gridSize || 4))));
+  durationSec = Math.max(25, Number(custom.durationSec || 90));
+  timeLeft = durationSec;
+  turn = PLAYER;
+  aiTimer = 0;
+  score = 0;
+  won = false;
+  over = false;
+  hoverEdge = null;
+  lastMove = null;
+  particles = [];
+  gt = 0;
+  initModel();
+  const interval = BOARD_WH / gridSize;
+  ptr.x = BOARD_PAD + interval * 0.5;
+  ptr.y = BOARD_PAD;
+  hoverEdge = findEdgeAt(ptr.x, ptr.y);
+  updateStat();
+}
+
+function countBoxes(who) {
+  let c = 0;
+  for (let i = 0; i < gridSize; i++) {
+    for (let j = 0; j < gridSize; j++) {
+      if (rects[i][j] === who) c++;
+    }
+  }
+  return c;
+}
+
+function updateStat() {
+  const p = countBoxes(PLAYER);
+  const a = countBoxes(AI);
+  const whoStr = over ? (won ? "VICTOIRE" : "DÉFAITE") : (turn === PLAYER ? "À vous" : "IA...");
+  document.getElementById("stat").textContent = `Vous ${p} • IA ${a} • ${whoStr} • ${Math.ceil(timeLeft)}s`;
+}
+
+function spawnBurst(cx, cy, color) {
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 + Math.random() * 0.3;
+    const sp = 55 + Math.random() * 95;
+    particles.push({
+      x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: 0.45 + Math.random() * 0.2, maxLife: 0.65, col: color, r: 2.5 + Math.random() * 2
+    });
+  }
+}
+
+// A0Bu JintoriModel.put(x, y, z, who)
+function putLine(x, y, z, who) {
+  if (x < 0 || y < 0 || x > gridSize || y > gridSize) return [];
+  if (lines[x][y][z] === null || lines[x][y][z] !== 0) return [];
+  lines[x][y][z] = who;
+  lastMove = { x, y, z, who, age: 0 };
+  lineAnim.push({ x, y, z, t: 0 });
+
+  const interval = BOARD_WH / gridSize;
+  const captured = [];
+  if (z === 0) {
+    if (y > 0 && lines[x][y - 1][0] && lines[x][y - 1][1] && lines[x + 1][y - 1][1]) {
+      rects[x][y - 1] = who;
+      rectAnim[x][y - 1] = 0.01;
+      captured.push({ x, y: y - 1 });
+    }
+    if (y < gridSize && lines[x][y][1] && lines[x][y + 1][0] && lines[x + 1][y][1]) {
+      rects[x][y] = who;
+      rectAnim[x][y] = 0.01;
+      captured.push({ x, y });
+    }
+  } else {
+    if (x > 0 && lines[x - 1][y][0] && lines[x - 1][y][1] && lines[x - 1][y + 1][0]) {
+      rects[x - 1][y] = who;
+      rectAnim[x - 1][y] = 0.01;
+      captured.push({ x: x - 1, y });
+    }
+    if (x < gridSize && lines[x][y][0] && lines[x][y + 1][0] && lines[x + 1][y][1]) {
+      rects[x][y] = who;
+      rectAnim[x][y] = 0.01;
+      captured.push({ x, y });
+    }
+  }
+  for (const c of captured) {
+    const cx = BOARD_PAD + (c.x + 0.5) * interval;
+    const cy = BOARD_PAD + (c.y + 0.5) * interval;
+    spawnBurst(cx, cy, who === PLAYER ? "#4ade80" : "#fb7185");
+  }
+  return captured;
+}
+
+function boxSidesCount(bx, by) {
+  let n = 0;
+  if (lines[bx][by][0]) n++;
+  if (lines[bx][by + 1][0]) n++;
+  if (lines[bx][by][1]) n++;
+  if (lines[bx + 1][by][1]) n++;
+  return n;
+}
+
+function adjacentBoxesForEdge(x, y, z) {
+  const list = [];
+  if (z === 0) {
+    if (y > 0) list.push([x, y - 1]);
+    if (y < gridSize) list.push([x, y]);
+  } else {
+    if (x > 0) list.push([x - 1, y]);
+    if (x < gridSize) list.push([x, y]);
+  }
+  return list;
+}
+
+function allFreeEdges() {
+  const edges = [];
+  for (let x = 0; x <= gridSize; x++) {
+    for (let y = 0; y <= gridSize; y++) {
+      if (x < gridSize && lines[x][y][0] === 0) edges.push({ x, y, z: 0 });
+      if (y < gridSize && lines[x][y][1] === 0) edges.push({ x, y, z: 1 });
+    }
+  }
+  return edges;
+}
+
+// Tactical AI (upgraded from A0Bu.as AI.think)
+function chooseAIMove() {
+  const free = allFreeEdges();
+  if (free.length === 0) return null;
+
+  // 1. Capture any 3-sided box (prefer double capture)
+  let bestCapture = null;
+  let bestCapCount = 0;
+  for (const e of free) {
+    const adj = adjacentBoxesForEdge(e.x, e.y, e.z);
+    let caps = 0;
+    for (const [bx, by] of adj) {
+      if (boxSidesCount(bx, by) === 3) caps++;
+    }
+    if (caps > bestCapCount) {
+      bestCapCount = caps;
+      bestCapture = e;
+    }
+  }
+  if (bestCapture) return bestCapture;
+
+  // 2. Safe moves (do not create a 3-sided box)
+  const safe = free.filter(e => {
+    const adj = adjacentBoxesForEdge(e.x, e.y, e.z);
+    return adj.every(([bx, by]) => boxSidesCount(bx, by) < 2);
+  });
+  if (safe.length > 0) {
+    return safe[Math.floor(Math.random() * safe.length)];
+  }
+
+  // 3. Otherwise minimize immediate 3-sided giveaways
+  let minGive = 99;
+  let candidates = [];
+  for (const e of free) {
+    const adj = adjacentBoxesForEdge(e.x, e.y, e.z);
+    let gives = 0;
+    for (const [bx, by] of adj) {
+      if (boxSidesCount(bx, by) === 2) gives++;
+    }
+    if (gives < minGive) {
+      minGive = gives;
+      candidates = [e];
+    } else if (gives === minGive) {
+      candidates.push(e);
+    }
+  }
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+// A0Bu Reciever.range adapted to centered BOARD_PAD..BOARD_PAD+BOARD_WH
+function findEdgeAt(px, py) {
+  const interval = BOARD_WH / gridSize;
+  const sens = Math.max(18, interval * 0.34);
+  const lx = px - BOARD_PAD;
+  const ly = py - BOARD_PAD;
+  if (lx < -sens || lx > BOARD_WH + sens || ly < -sens || ly > BOARD_WH + sens) return null;
+
+  let best = null;
+  let bestDist = sens;
+  for (let x = 0; x <= gridSize; x++) {
+    for (let y = 0; y <= gridSize; y++) {
+      if (x < gridSize && lines[x][y][0] === 0) {
+        const ax = x * interval, bx = (x + 1) * interval, ey = y * interval;
+        const cx = Math.max(ax, Math.min(bx, lx));
+        const d = Math.hypot(lx - cx, ly - ey);
+        if (d < bestDist) { bestDist = d; best = { x, y, z: 0 }; }
+      }
+      if (y < gridSize && lines[x][y][1] === 0) {
+        const ex = x * interval, ay = y * interval, by = (y + 1) * interval;
+        const cy = Math.max(ay, Math.min(by, ly));
+        const d = Math.hypot(lx - ex, ly - cy);
+        if (d < bestDist) { bestDist = d; best = { x, y, z: 1 }; }
+      }
+    }
+  }
+  return best;
+}
+
+function checkEnd() {
+  const p = countBoxes(PLAYER);
+  const a = countBoxes(AI);
+  if (p + a >= gridSize * gridSize) {
+    over = true;
+    won = p > a;
+    score = p * 160 + (won ? Math.ceil(timeLeft) * 10 + (p - a) * 80 : 0);
+    updateStat();
+    return true;
+  }
+  return false;
+}
+
+function playPlayerEdge(edge) {
+  if (over || turn !== PLAYER || !edge) return;
+  if (lines[edge.x][edge.y][edge.z] !== 0) return;
+  const captured = putLine(edge.x, edge.y, edge.z, PLAYER);
+  if (captured.length > 0) {
+    score += captured.length * 160;
+  }
+  hoverEdge = findEdgeAt(ptr.x, ptr.y);
+  if (checkEnd()) return;
+  if (captured.length === 0) {
+    turn = AI;
+    aiTimer = 0.28;
+  }
+  updateStat();
+}
+
+function placeCurrentEdge() {
+  if (over || turn !== PLAYER) return;
+  const e = hoverEdge || findEdgeAt(ptr.x, ptr.y);
+  if (e) playPlayerEdge(e);
+}
+
+function step(dt) {
+  if (over) return;
+  gt += dt;
+  timeLeft = Math.max(0, timeLeft - dt);
+
+  const kSpd = 260;
+  let movedKey = false;
+  if (keys["ArrowLeft"] || keys["KeyA"] || keys["KeyQ"]) { ptr.x -= kSpd * dt; movedKey = true; }
+  if (keys["ArrowRight"] || keys["KeyD"]) { ptr.x += kSpd * dt; movedKey = true; }
+  if (keys["ArrowUp"] || keys["KeyW"] || keys["KeyZ"]) { ptr.y -= kSpd * dt; movedKey = true; }
+  if (keys["ArrowDown"] || keys["KeyS"]) { ptr.y += kSpd * dt; movedKey = true; }
+  if (movedKey) {
+    ptr.x = Math.max(BOARD_PAD - 16, Math.min(SIZE - BOARD_PAD + 16, ptr.x));
+    ptr.y = Math.max(BOARD_PAD - 16, Math.min(SIZE - BOARD_PAD + 16, ptr.y));
+    hoverEdge = findEdgeAt(ptr.x, ptr.y);
+  }
+
+  if (turn === AI) {
+    aiTimer -= dt;
+    if (aiTimer <= 0) {
+      const move = chooseAIMove();
+      if (move) {
+        const captured = putLine(move.x, move.y, move.z, AI);
+        if (!checkEnd()) {
+          if (captured.length > 0) {
+            aiTimer = 0.34;
+          } else {
+            turn = PLAYER;
+            hoverEdge = findEdgeAt(ptr.x, ptr.y);
+          }
+        }
+      } else {
+        checkEnd();
+      }
+    }
+  }
+
+  for (let i = 0; i < gridSize; i++) {
+    for (let j = 0; j < gridSize; j++) {
+      if (rectAnim[i][j] > 0 && rectAnim[i][j] < 1) {
+        rectAnim[i][j] = Math.min(1, rectAnim[i][j] + dt * 4.5);
+      }
+    }
+  }
+  for (let i = lineAnim.length - 1; i >= 0; i--) {
+    lineAnim[i].t += dt * 6;
+    if (lineAnim[i].t >= 1) lineAnim.splice(i, 1);
+  }
+  if (lastMove) lastMove.age += dt;
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.94;
+    p.vy *= 0.94;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  if (!over && timeLeft <= 0) {
+    const p = countBoxes(PLAYER);
+    const a = countBoxes(AI);
+    over = true;
+    won = p > a;
+    score = p * 160;
+  }
+  updateStat();
+}
+
+function draw() {
+  ctx.fillStyle = "#050a12";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  const interval = BOARD_WH / gridSize;
+
+  // Board backdrop
+  ctx.fillStyle = "#0b1424";
+  ctx.strokeStyle = "#1d3b5c";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(BOARD_PAD - 26, BOARD_PAD - 26, BOARD_WH + 52, BOARD_WH + 52, 16);
+  ctx.fill();
+  ctx.stroke();
+
+  // Subtle dashed guide grid
+  ctx.strokeStyle = "rgba(56, 214, 255, 0.12)";
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 6]);
+  for (let i = 0; i <= gridSize; i++) {
+    const pos = BOARD_PAD + i * interval;
+    ctx.beginPath();
+    ctx.moveTo(BOARD_PAD, pos);
+    ctx.lineTo(BOARD_PAD + BOARD_WH, pos);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(pos, BOARD_PAD);
+    ctx.lineTo(pos, BOARD_PAD + BOARD_WH);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Captured boxes (A0Bu JintoriView.addRect)
+  for (let i = 0; i < gridSize; i++) {
+    for (let j = 0; j < gridSize; j++) {
+      const owner = rects[i][j];
+      if (!owner) continue;
+      const sc = Math.min(1, rectAnim[i][j] || 1);
+      const pad = 5;
+      const cx = BOARD_PAD + (i + 0.5) * interval;
+      const cy = BOARD_PAD + (j + 0.5) * interval;
+      const w = (interval - pad * 2) * sc;
+      ctx.save();
+      ctx.fillStyle = owner === PLAYER ? "rgba(34, 197, 94, 0.28)" : "rgba(244, 63, 94, 0.28)";
+      ctx.strokeStyle = owner === PLAYER ? "rgba(74, 222, 128, 0.7)" : "rgba(251, 113, 133, 0.7)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - w * 0.5, cy - w * 0.5, w, w, 8);
+      ctx.fill();
+      ctx.stroke();
+      if (sc > 0.6) {
+        ctx.fillStyle = owner === PLAYER ? "#86efac" : "#fda4af";
+        ctx.font = `bold ${Math.round(interval * 0.28)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(owner === PLAYER ? "VOUS" : "IA", cx, cy);
+      }
+      ctx.restore();
+    }
+  }
+
+  // Drawn lines (A0Bu JintoriView.addLine)
+  ctx.lineCap = "round";
+  for (let x = 0; x <= gridSize; x++) {
+    for (let y = 0; y <= gridSize; y++) {
+      for (let z = 0; z < 2; z++) {
+        const owner = lines[x][y][z];
+        if (!owner) continue;
+        const ax = BOARD_PAD + x * interval;
+        const ay = BOARD_PAD + y * interval;
+        const bx = z === 0 ? ax + interval : ax;
+        const by = z === 1 ? ay + interval : ay;
+        const isLast = lastMove && lastMove.x === x && lastMove.y === y && lastMove.z === z && lastMove.age < 1.2;
+
+        ctx.save();
+        ctx.strokeStyle = owner === PLAYER ? "#facc15" : "#fb7185";
+        ctx.lineWidth = isLast ? 7 : 5.5;
+        ctx.shadowColor = owner === PLAYER ? "#fde047" : "#f43f5e";
+        ctx.shadowBlur = isLast ? 14 : 6;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  // Hover suggestion (A0Bu JintoriView.showSuggestion)
+  if (!over && turn === PLAYER && hoverEdge) {
+    const ax = BOARD_PAD + hoverEdge.x * interval;
+    const ay = BOARD_PAD + hoverEdge.y * interval;
+    const bx = hoverEdge.z === 0 ? ax + interval : ax;
+    const by = hoverEdge.z === 1 ? ay + interval : ay;
+    const pulse = 0.65 + 0.35 * Math.sin(gt * 8);
+    ctx.save();
+    ctx.strokeStyle = `rgba(56, 214, 255, ${pulse})`;
+    ctx.lineWidth = 6;
+    ctx.shadowColor = "#38d6ff";
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Dots (A0Bu JintoriView.init)
+  for (let i = 0; i <= gridSize; i++) {
+    for (let j = 0; j <= gridSize; j++) {
+      const dx = BOARD_PAD + i * interval;
+      const dy = BOARD_PAD + j * interval;
+      ctx.fillStyle = "#38d6ff";
+      ctx.beginPath();
+      ctx.arc(dx, dy, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath();
+      ctx.arc(dx, dy, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Virtual cursor dot (subtle)
+  if (!over && turn === PLAYER) {
+    ctx.strokeStyle = "rgba(174, 240, 255, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(ptr.x, ptr.y, 7, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Particles
+  for (const p of particles) {
+    ctx.fillStyle = p.col;
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Footer status inside canvas
+  const pScore = countBoxes(PLAYER);
+  const aScore = countBoxes(AI);
+  ctx.font = "bold 13px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = turn === PLAYER ? "#86efac" : "#fda4af";
+  ctx.fillText(
+    turn === PLAYER ? "Votre tour — cliquez ou pressez Espace pour tracer" : "L'IA réfléchit...",
+    SIZE * 0.5, SIZE - 20
+  );
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillText(`Grille ${gridSize}×${gridSize} • Restant: ${gridSize * gridSize - pScore - aScore} carrés`, SIZE * 0.5, 28);
+
+  if (over) {
+    ctx.fillStyle = "rgba(5, 8, 18, 0.86)";
+    ctx.fillRect(0, 176, SIZE, 160);
+    ctx.fillStyle = won ? "#4ade80" : "#f87171";
+    ctx.font = "bold 24px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      won ? "TERRITOIRE CONQUIS !" : (pScore === aScore ? "ÉGALITÉ — INSUFFISANT" : "L'IA DOMINE LA GRILLE"),
+      256, 232
+    );
+    ctx.fillStyle = "#e6f4ff";
+    ctx.font = "15px sans-serif";
+    ctx.fillText(`Vous ${pScore} — ${aScore} IA • Score ${score}`, 256, 266);
+    ctx.fillStyle = "#7dd3fc";
+    ctx.font = "13px sans-serif";
+    ctx.fillText("Cliquez sur le canvas pour revenir au vaisseau", 256, 300);
+  }
+}
+
+function getPos(e) {
+  const rect = cv.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return {
+    x: ((t.clientX - rect.left) / rect.width) * SIZE,
+    y: ((t.clientY - rect.top) / rect.height) * SIZE
+  };
+}
+
+cv.addEventListener("pointermove", (e) => {
+  const p = getPos(e);
+  ptr.x = p.x;
+  ptr.y = p.y;
+  hoverEdge = findEdgeAt(ptr.x, ptr.y);
+});
+
+cv.addEventListener("pointerdown", (e) => {
+  if (over) { sendResultAndExit(won, score); return; }
+  const p = getPos(e);
+  ptr.x = p.x;
+  ptr.y = p.y;
+  hoverEdge = findEdgeAt(ptr.x, ptr.y);
+  playPlayerEdge(hoverEdge);
+});
+cv.addEventListener("contextmenu", (e) => e.preventDefault());
+
+window.addEventListener("keydown", (e) => {
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+    e.preventDefault();
+  }
+  keys[e.code] = true;
+  if (e.code === "Space" || e.code === "Enter") {
+    if (over) sendResultAndExit(won, score);
+    else placeCurrentEdge();
+  }
+});
+window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+resetGame();
+requestAnimationFrame(loop);
+</script>
+
+<!-- SPAWN_HELP_START -->
+<style>
+  #spawn-help-overlay { position: fixed; inset: 0; background: rgba(4,8,18,0.84); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
+  #spawn-help-overlay.open { display: flex; }
+  #spawn-help-card { width: min(440px, 94vw); background: #121a2b; border: 1.5px solid #38d6ff; border-radius: 12px; padding: 16px 18px; color: #e6f4ff; box-shadow: 0 12px 32px rgba(0,0,0,0.65); font-family: system-ui, sans-serif; line-height: 1.45; }
+  #spawn-help-card h3 { font-size: 16px; color: #38d6ff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #spawn-help-card .sh-tag { font-size: 11px; background: #1c3552; color: #aef0ff; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
+  #spawn-help-card .sh-sec { margin-top: 8px; font-size: 13px; }
+  #spawn-help-card .sh-sec b { color: #fde047; }
+  #spawn-help-card .sh-close { margin-top: 14px; width: 100%; padding: 8px; background: #1c3552; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+</style>
+<div id="spawn-help-overlay" onclick="if(event.target===this)toggleSpawnHelp(false)">
+  <div id="spawn-help-card">
+    <h3 id="sh-title"></h3>
+    <div class="sh-sec" id="sh-desc"></div>
+    <div class="sh-sec" id="sh-goal"></div>
+    <div class="sh-sec" id="sh-ctrl"></div>
+    <button class="sh-close" onclick="toggleSpawnHelp(false)">Fermer</button>
+  </div>
+</div>
+<script>
+(function(){
+  var populated = false;
+  function fillHelp(){
+    if (populated) return;
+    populated = true;
+    var el = document.querySelector("script[data-spawn-minigame]");
+    var m = {};
+    try { if (el) m = JSON.parse(el.textContent); } catch(e){}
+    document.getElementById("sh-title").innerHTML = "<span>" + (m.icon || "🕹️") + " " + (m.name || document.title) + "</span><span class='sh-tag'>" + (m.family || "spawn") + "</span>";
+    document.getElementById("sh-desc").innerHTML = m.description ? ("<b>Principe :</b> " + m.description) : "";
+    document.getElementById("sh-goal").innerHTML = m.goal ? ("<b>Objectif :</b> " + m.goal) : "";
+    document.getElementById("sh-ctrl").innerHTML = m.controls ? ("<b>Contrôles :</b> " + m.controls) : "";
+  }
+  window.toggleSpawnHelp = function(force){
+    fillHelp();
+    var ov = document.getElementById("spawn-help-overlay");
+    if (!ov) return;
+    var show = typeof force === "boolean" ? force : !ov.classList.contains("open");
+    ov.classList.toggle("open", show);
+  };
+  window.addEventListener("keydown", function(e){
+    if (e.key === "Escape") window.toggleSpawnHelp(false);
+  });
+})();
+</script>
+<!-- SPAWN_HELP_END -->
+</body>
+</html>

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Archipel MiniGD — PushRight Frogger (Frogger × 90yq × a45e)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #070b14; color: #e6f4ff; font-family: system-ui, -apple-system, Segoe UI, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 8px; padding: 8px; overflow: hidden; }
+  .bar { width: min(512px, 96vw); display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #10192b; border: 1px solid #2b597a; padding: 7px 10px; border-radius: 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+  .bar-title { white-space: nowrap; font-weight: 700; color: #38d6ff; }
+  #stat { font-variant-numeric: tabular-nums; font-weight: 600; color: #e2f1ff; text-align: center; flex: 1; }
+  .bar-btns { display: flex; gap: 5px; }
+  button { background: #1a3350; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 7px; padding: 5px 9px; cursor: pointer; font-weight: 700; font-size: 12px; transition: background 0.12s, transform 0.08s; }
+  button:hover { background: #23466d; }
+  button:active { transform: scale(0.95); }
+  canvas { background: #050a12; border: 2px solid #38d6ff; border-radius: 12px; width: min(512px, 96vw); height: min(512px, 96vw); touch-action: none; cursor: pointer; box-shadow: 0 10px 34px rgba(0,0,0,0.65), 0 0 24px rgba(56,214,255,0.16); }
+  .hint { width: min(512px, 96vw); font-size: 11.5px; color: #8fb4d4; text-align: center; line-height: 1.35; }
+  .hint b { color: #bae6fd; }
+</style>
+<link rel="stylesheet" href="../bd_theme.css" />
+<link rel="stylesheet" href="../spawn_bd.css" />
+<script src="../spawn_bridge.js"></script>
+</head>
+<body>
+<script type="application/json" data-spawn-minigame>
+{
+  "id": "g14b_pushright_frogger",
+  "name": "PushRight Frogger (Frogger × 90yq × a45e)",
+  "family": "spawn_cool",
+  "icon": "🛣️",
+  "controls": "Flèches / ZQSD (ou Clic directionnel autour du personnage) : sauter case par case • Espace (ou bouton Tir) : tirer un laser horizontal",
+  "description": "Fusion de Frogger.as (traversée orthogonale de 4 voies routières et 3 voies fluviales sur rondins dérivants pour occuper les 5 bases au sommet), de 90yq.as (zone bonus ambrée à droite x > 2/3 générant des points continus + drones sinusoïdaux qui vous repoussent physiquement vers la gauche) et de a45e.as (tir laser destructeur de drones avec gerbes de particules).",
+  "goal": "Occuper les 5 bases d'arrivée en haut de l'écran en moins de 75 secondes sans perdre vos 4 boucliers (attention aux voitures, à l'eau sans rondin et aux drones pousseurs).",
+  "fields": [
+    {
+      "key": "targetHomes",
+      "label": "Bases à atteindre",
+      "type": "number",
+      "default": 5
+    },
+    {
+      "key": "durationSec",
+      "label": "Durée (s)",
+      "type": "number",
+      "default": 75
+    }
+  ],
+  "layout": "framed",
+  "ownExit": false,
+  "showSummaryMode": "inherit",
+  "accentColor": "#38e59d",
+  "tags": [
+    "minijeu",
+    "minigd",
+    "spawn",
+    "ok_cool",
+    "toporthoclav"
+  ]
+}
+</script>
+
+<div class="bar">
+  <span class="bar-title">🛣️ PushRight Frogger</span>
+  <span id="stat">Bases 0/5 • 🛡️ 4 • 75s</span>
+  <div class="bar-btns">
+    <button onclick="shootLaser()" title="Tirer un laser (Espace)">🔫 Tir</button>
+    <button onclick="toggleSpawnHelp()" title="Explication du mini-jeu">?</button>
+    <button onclick="resetGame()" title="Recommencer">🔄</button>
+    <button onclick="sendResultAndExit(won, score)">✕ Retour</button>
+  </div>
+</div>
+
+<canvas id="cv" width="512" height="512"></canvas>
+<div class="hint">
+  <b>Flèches / ZQSD / Tap</b> : Sauter (<b>Frogger</b>) • <b>Espace</b> : Laser (<b>a45e</b>) • Restez à droite pour le bonus ambré et contrez les drones <b>90yq</b> !
+</div>
+
+<script>
+const GAME_ID = "g14b_pushright_frogger";
+const SIZE = 512;
+const LANE_H = 48;
+const TOP_PAD = 16; // 10 lanes: 16..496
+const BONUS_X = Math.round((SIZE * 2) / 3); // 90yq right third amber zone (341px)
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+
+let targetHomes = 5, durationSec = 75;
+let homesOccupied = 0, shields = 4, timeLeft = 75, score = 0, won = false, over = false;
+let player = { x: 256, y: TOP_PAD + 9 * LANE_H + 24, row: 9, r: 14, aimDir: 1, faceAngle: -Math.PI / 2, pushVx: 0 };
+let homes = [];   // 5 Frogger home pads on row 0
+let cars = [];    // 4 Frogger highway lanes (rows 5..8)
+let logs = [];    // 3 Frogger river lanes (rows 1..3)
+let aliens = [];  // 90yq cosine-weaving pushing drones
+let bullets = []; // a45e horizontal laser shots
+let particles = []; // a45e particle bursts
+let alienTimer = 1.2, alienInterval = 1.9, zoneTick = 0, invulnTimer = 0, shootCd = 0, gt = 0, lastTs = 0;
+
+function sendResultAndExit(didWin, finalScore) {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({
+      type: "spawn_minigame_result",
+      id: GAME_ID,
+      won: !!didWin,
+      score: Math.round(finalScore || 0),
+      resource_deltas: {}
+    }, "*");
+  }
+}
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "spawn_minigame_init") resetGame(e.data);
+});
+
+function laneCenterY(row) {
+  return TOP_PAD + row * LANE_H + LANE_H * 0.5;
+}
+
+function addParticles(x, y, col, count) {
+  for (let i = 0; i < (count || 12); i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 70 + Math.random() * 190;
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, col: col || "#4ade80", life: 0.45 + Math.random() * 0.25 });
+  }
+}
+
+function initLanes() {
+  homes = [56, 156, 256, 356, 456].map((x) => ({ x, y: laneCenterY(0), w: 56, h: 36, occupied: false }));
+
+  cars = [];
+  const carConfigs = [
+    { row: 5, spd: 118, count: 3, w: 46, col: "#f43f5e" },
+    { row: 6, spd: -102, count: 3, w: 54, col: "#fb923c" },
+    { row: 7, spd: 142, count: 2, w: 44, col: "#facc15" },
+    { row: 8, spd: -92, count: 3, w: 58, col: "#ec4899" }
+  ];
+  for (const cfg of carConfigs) {
+    const step = (SIZE + 120) / cfg.count;
+    for (let i = 0; i < cfg.count; i++) {
+      cars.push({
+        x: i * step + Math.random() * 35,
+        y: laneCenterY(cfg.row),
+        row: cfg.row, w: cfg.w, h: 28,
+        vx: cfg.spd, col: cfg.col
+      });
+    }
+  }
+
+  logs = [];
+  const logConfigs = [
+    { row: 1, spd: 86, count: 3, w: 102 },
+    { row: 2, spd: -96, count: 3, w: 112 },
+    { row: 3, spd: 76, count: 3, w: 118 }
+  ];
+  for (const cfg of logConfigs) {
+    const step = (SIZE + 150) / cfg.count;
+    for (let i = 0; i < cfg.count; i++) {
+      logs.push({
+        x: i * step,
+        y: laneCenterY(cfg.row),
+        row: cfg.row, w: cfg.w, h: 32,
+        vx: cfg.spd
+      });
+    }
+  }
+}
+
+function resetPlayerPos() {
+  player.row = 9;
+  player.x = 256;
+  player.y = laneCenterY(9);
+  player.pushVx = 0;
+  player.faceAngle = -Math.PI / 2;
+}
+
+function resetGame(initData) {
+  const cfg = (initData && (initData.custom || initData)) || {};
+  targetHomes = Math.max(2, Math.min(5, Number(cfg.targetHomes || 5)));
+  durationSec = Math.max(25, Number(cfg.durationSec || 75));
+  homesOccupied = 0;
+  shields = 4;
+  timeLeft = durationSec;
+  score = 0;
+  won = false;
+  over = false;
+  aliens = [];
+  bullets = [];
+  particles = [];
+  alienTimer = 1.4;
+  alienInterval = 1.9;
+  zoneTick = 0;
+  invulnTimer = 0.8;
+  shootCd = 0;
+  gt = 0;
+  initLanes();
+  resetPlayerPos();
+  player.aimDir = 1;
+  updateStat();
+}
+
+function updateStat() {
+  document.getElementById("stat").textContent =
+    `Bases ${homesOccupied}/${targetHomes} • 🛡️ ${shields} • Score ${score} • ${Math.ceil(timeLeft)}s`;
+}
+
+function hop(dx, dy) {
+  if (over) return;
+  if (dx !== 0) {
+    player.x = Math.max(24, Math.min(SIZE - 24, player.x + dx * 48));
+    player.aimDir = dx > 0 ? 1 : -1;
+    player.faceAngle = dx > 0 ? 0 : Math.PI;
+  }
+  if (dy !== 0) {
+    const nextRow = Math.max(0, Math.min(9, player.row + dy));
+    if (nextRow === 0) {
+      // Check if aligned with an open Home pad
+      const openPad = homes.find(h => !h.occupied && Math.abs(player.x - h.x) <= h.w * 0.65);
+      if (!openPad) return; // Blocked by bank divider between pads
+      player.x = openPad.x;
+    }
+    player.row = nextRow;
+    player.y = laneCenterY(nextRow);
+    player.faceAngle = dy < 0 ? -Math.PI / 2 : Math.PI / 2;
+    if (dy < 0) score += 5;
+  }
+}
+
+function shootLaser() {
+  if (over || shootCd > 0) return;
+  shootCd = 0.18;
+  bullets.push({
+    x: player.x + player.aimDir * 14,
+    y: player.y,
+    vx: player.aimDir * 740,
+    w: 16, h: 4
+  });
+}
+
+function hurtPlayer(reasonX, reasonY) {
+  if (invulnTimer > 0 || over) return;
+  shields--;
+  invulnTimer = 1.1;
+  score = Math.max(0, score - 25);
+  addParticles(reasonX, reasonY, "#f87171", 16);
+  resetPlayerPos();
+}
+
+function step(dt) {
+  if (over) return;
+  gt += dt;
+  timeLeft = Math.max(0, timeLeft - dt);
+  if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
+  if (shootCd > 0) shootCd = Math.max(0, shootCd - dt);
+
+  // Apply 90yq push impulse decay
+  if (Math.abs(player.pushVx) > 1) {
+    player.x = Math.max(20, Math.min(SIZE - 20, player.x + player.pushVx * dt));
+    player.pushVx *= Math.pow(0.02, dt);
+  }
+
+  // Frogger cars
+  for (const c of cars) {
+    c.x += c.vx * dt;
+    if (c.vx > 0 && c.x - c.w * 0.5 > SIZE + 40) c.x = -c.w;
+    if (c.vx < 0 && c.x + c.w * 0.5 < -40) c.x = SIZE + c.w;
+    if (player.row === c.row && Math.abs(player.x - c.x) < c.w * 0.5 + player.r * 0.7) {
+      hurtPlayer(player.x, player.y);
+    }
+  }
+
+  // Frogger logs & river check
+  let onLog = false;
+  for (const l of logs) {
+    l.x += l.vx * dt;
+    if (l.vx > 0 && l.x - l.w * 0.5 > SIZE + 60) l.x = -l.w;
+    if (l.vx < 0 && l.x + l.w * 0.5 < -60) l.x = SIZE + l.w;
+    if (player.row === l.row && Math.abs(player.x - l.x) <= l.w * 0.5 + 4) {
+      onLog = true;
+      player.x = Math.max(16, Math.min(SIZE - 16, player.x + l.vx * dt));
+    }
+  }
+  if (player.row >= 1 && player.row <= 3 && !onLog) {
+    hurtPlayer(player.x, player.y);
+  }
+
+  // Check Frogger home pads
+  if (player.row === 0) {
+    for (const h of homes) {
+      if (!h.occupied && Math.abs(player.x - h.x) <= h.w * 0.65) {
+        h.occupied = true;
+        homesOccupied++;
+        score += 120;
+        addParticles(h.x, h.y, "#4ade80", 20);
+        resetPlayerPos();
+        break;
+      }
+    }
+  }
+
+  // 90yq right-side amber zone score bonus (x > 2/3 width)
+  if (player.x > BONUS_X) {
+    zoneTick += dt;
+    if (zoneTick >= 0.16) {
+      zoneTick -= 0.16;
+      score += 2;
+    }
+  }
+
+  // 90yq cosine-weaving pusher drones
+  alienTimer -= dt;
+  if (alienTimer <= 0) {
+    alienTimer = alienInterval;
+    alienInterval = Math.max(0.75, alienInterval * 0.96);
+    const lanePick = 1 + Math.floor(Math.random() * 8);
+    aliens.push({
+      x: SIZE + 20,
+      y: laneCenterY(lanePick),
+      vx: -145 - Math.random() * 45,
+      r: 13
+    });
+  }
+  for (let i = aliens.length - 1; i >= 0; i--) {
+    const al = aliens[i];
+    al.x += al.vx * dt;
+    al.y += Math.cos(al.x / 50) * 55 * dt;
+    if (al.x < -28) { aliens.splice(i, 1); continue; }
+
+    // 90yq physical push on collision (pushes player leftward!)
+    if (Math.hypot(al.x - player.x, al.y - player.y) < al.r + player.r) {
+      player.pushVx = -240;
+      player.x = Math.max(20, player.x - 18);
+      addParticles(al.x, al.y, "#fbbf24", 8);
+      aliens.splice(i, 1);
+    }
+  }
+
+  // a45e bullets vs 90yq drones
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.x += b.vx * dt;
+    if (b.x < -24 || b.x > SIZE + 24) { bullets.splice(i, 1); continue; }
+    for (let j = aliens.length - 1; j >= 0; j--) {
+      const al = aliens[j];
+      if (Math.abs(b.x - al.x) < al.r + 8 && Math.abs(b.y - al.y) < al.r + 6) {
+        score += 25;
+        addParticles(al.x, al.y, "#4ade80", 14);
+        aliens.splice(j, 1);
+        bullets.splice(i, 1);
+        break;
+      }
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  if (homesOccupied >= targetHomes) {
+    won = true;
+    over = true;
+    score += Math.ceil(timeLeft) * 12 + shields * 60;
+  } else if (shields <= 0 || timeLeft <= 0) {
+    won = false;
+    over = true;
+  }
+  updateStat();
+}
+
+function draw() {
+  ctx.fillStyle = "#050a12";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  // River (rows 1..3)
+  ctx.fillStyle = "#082f49";
+  ctx.fillRect(0, TOP_PAD + LANE_H, SIZE, LANE_H * 3);
+  // Safe median & start bank (rows 4 and 9)
+  ctx.fillStyle = "#0f2238";
+  ctx.fillRect(0, TOP_PAD + 4 * LANE_H, SIZE, LANE_H);
+  ctx.fillRect(0, TOP_PAD + 9 * LANE_H, SIZE, LANE_H);
+  // Highway (rows 5..8)
+  ctx.fillStyle = "#0d1322";
+  ctx.fillRect(0, TOP_PAD + 5 * LANE_H, SIZE, LANE_H * 4);
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+  ctx.setLineDash([16, 16]);
+  ctx.lineWidth = 2;
+  for (let r = 6; r <= 8; r++) {
+    const y = TOP_PAD + r * LANE_H;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(SIZE, y); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // 90yq right-side amber bonus zone (x > 2/3 width)
+  ctx.fillStyle = "rgba(255, 170, 55, 0.16)";
+  ctx.fillRect(BONUS_X, TOP_PAD, SIZE - BONUS_X, LANE_H * 10);
+  ctx.strokeStyle = "rgba(255, 190, 70, 0.55)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(BONUS_X, TOP_PAD); ctx.lineTo(BONUS_X, TOP_PAD + LANE_H * 10); ctx.stroke();
+  ctx.fillStyle = "rgba(253, 224, 71, 0.55)";
+  ctx.font = "bold 10px sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText("BONUS x2", SIZE - 8, TOP_PAD + LANE_H * 9 + 14);
+
+  // Top Home Bank & Pads (row 0)
+  ctx.fillStyle = "#0b192c";
+  ctx.fillRect(0, TOP_PAD, SIZE, LANE_H);
+  for (const h of homes) {
+    ctx.save();
+    ctx.fillStyle = h.occupied ? "rgba(74, 222, 128, 0.35)" : "rgba(56, 214, 255, 0.14)";
+    ctx.strokeStyle = h.occupied ? "#4ade80" : "#38d6ff";
+    ctx.lineWidth = 2;
+    ctx.fillRect(h.x - h.w * 0.5, h.y - h.h * 0.5, h.w, h.h);
+    ctx.strokeRect(h.x - h.w * 0.5, h.y - h.h * 0.5, h.w, h.h);
+    ctx.fillStyle = h.occupied ? "#4ade80" : "#7dd3fc";
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(h.occupied ? "OK" : "BASE", h.x, h.y + 1);
+    ctx.restore();
+  }
+
+  // Frogger Logs
+  for (const l of logs) {
+    ctx.save();
+    ctx.fillStyle = "#92400e";
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 2;
+    ctx.fillRect(l.x - l.w * 0.5, l.y - l.h * 0.5, l.w, l.h);
+    ctx.strokeRect(l.x - l.w * 0.5, l.y - l.h * 0.5, l.w, l.h);
+    ctx.restore();
+  }
+
+  // Frogger Cars
+  for (const c of cars) {
+    ctx.save();
+    ctx.fillStyle = c.col;
+    ctx.shadowColor = c.col;
+    ctx.shadowBlur = 8;
+    ctx.fillRect(c.x - c.w * 0.5, c.y - c.h * 0.5, c.w, c.h);
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(c.x - c.w * 0.25, c.y - c.h * 0.32, c.w * 0.5, c.h * 0.64);
+    ctx.restore();
+  }
+
+  // 90yq cosine pusher drones
+  for (const al of aliens) {
+    ctx.save();
+    ctx.translate(al.x, al.y);
+    ctx.fillStyle = "#facc15";
+    ctx.shadowColor = "#f59e0b";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(-al.r, 0);
+    ctx.lineTo(al.r * 0.7, -al.r * 0.75);
+    ctx.lineTo(al.r * 0.4, 0);
+    ctx.lineTo(al.r * 0.7, al.r * 0.75);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // a45e laser bullets
+  for (const b of bullets) {
+    ctx.fillStyle = "#4ade80";
+    ctx.fillRect(b.x - b.w * 0.5, b.y - b.h * 0.5, b.w, b.h);
+  }
+
+  // a45e particles
+  for (const p of particles) {
+    ctx.fillStyle = p.col;
+    ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+  }
+
+  // Player Frog-Runner
+  const blink = invulnTimer > 0 && Math.floor(gt * 16) % 2 === 0;
+  if (!blink) {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.rotate(player.faceAngle);
+    ctx.fillStyle = "#4ade80";
+    ctx.shadowColor = "#22c55e";
+    ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#e6f4ff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Eyes forward
+    ctx.fillStyle = "#050a12";
+    ctx.beginPath(); ctx.arc(6, -5, 3, 0, Math.PI * 2); ctx.arc(6, 5, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  if (over) {
+    ctx.fillStyle = "rgba(5, 8, 18, 0.86)";
+    ctx.fillRect(0, 176, SIZE, 160);
+    ctx.fillStyle = won ? "#4ade80" : "#f87171";
+    ctx.font = "bold 24px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(won ? "TRAVERSÉE RÉUSSIE !" : (shields <= 0 ? "ÉCRASÉ / NOYÉ" : "CHRONO ÉCOULÉ"), 256, 232);
+    ctx.fillStyle = "#e6f4ff";
+    ctx.font = "15px sans-serif";
+    ctx.fillText(`Bases ${homesOccupied}/${targetHomes} • Score ${score}`, 256, 266);
+    ctx.fillStyle = "#7dd3fc";
+    ctx.font = "13px sans-serif";
+    ctx.fillText("Cliquez sur le canvas pour revenir au vaisseau", 256, 300);
+  }
+}
+
+function getPos(e) {
+  const rect = cv.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return {
+    x: ((t.clientX - rect.left) / rect.width) * SIZE,
+    y: ((t.clientY - rect.top) / rect.height) * SIZE
+  };
+}
+
+cv.addEventListener("pointerdown", (e) => {
+  if (over) { sendResultAndExit(won, score); return; }
+  const p = getPos(e);
+  const dx = p.x - player.x, dy = p.y - player.y;
+  if (Math.hypot(dx, dy) < 20) {
+    shootLaser();
+    return;
+  }
+  if (Math.abs(dx) > Math.abs(dy)) hop(dx > 0 ? 1 : -1, 0);
+  else hop(0, dy > 0 ? 1 : -1);
+});
+cv.addEventListener("contextmenu", (e) => e.preventDefault());
+
+window.addEventListener("keydown", (e) => {
+  if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+  if (e.repeat && e.code !== "Space") return;
+  if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "KeyZ") hop(0, -1);
+  else if (e.code === "ArrowDown" || e.code === "KeyS") hop(0, 1);
+  else if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "KeyQ") hop(-1, 0);
+  else if (e.code === "ArrowRight" || e.code === "KeyD") hop(1, 0);
+  else if (e.code === "Space") shootLaser();
+});
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+resetGame();
+requestAnimationFrame(loop);
+</script>
+
+<!-- SPAWN_HELP_START -->
+<style>
+  #spawn-help-overlay { position: fixed; inset: 0; background: rgba(4,8,18,0.84); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
+  #spawn-help-overlay.open { display: flex; }
+  #spawn-help-card { width: min(440px, 94vw); background: #121a2b; border: 1.5px solid #38d6ff; border-radius: 12px; padding: 16px 18px; color: #e6f4ff; box-shadow: 0 12px 32px rgba(0,0,0,0.65); font-family: system-ui, sans-serif; line-height: 1.45; }
+  #spawn-help-card h3 { font-size: 16px; color: #38d6ff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #spawn-help-card .sh-tag { font-size: 11px; background: #1c3552; color: #aef0ff; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
+  #spawn-help-card .sh-sec { margin-top: 8px; font-size: 13px; }
+  #spawn-help-card .sh-sec b { color: #fde047; }
+  #spawn-help-card .sh-close { margin-top: 14px; width: 100%; padding: 8px; background: #1c3552; color: #aef0ff; border: 1px solid #38d6ff; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+</style>
+<div id="spawn-help-overlay" onclick="if(event.target===this)toggleSpawnHelp(false)">
+  <div id="spawn-help-card">
+    <h3 id="sh-title"></h3>
+    <div class="sh-sec" id="sh-desc"></div>
+    <div class="sh-sec" id="sh-goal"></div>
+    <div class="sh-sec" id="sh-ctrl"></div>
+    <button class="sh-close" onclick="toggleSpawnHelp(false)">Fermer</button>
+  </div>
+</div>
+<script>
+(function(){
+  var populated = false;
+  function fillHelp(){
+    if (populated) return;
+    populated = true;
+    var el = document.querySelector("script[data-spawn-minigame]");
+    var m = {};
+    try { if (el) m = JSON.parse(el.textContent); } catch(e){}
+    document.getElementById("sh-title").innerHTML = "<span>" + (m.icon || "🕹️") + " " + (m.name || document.title) + "</span><span class='sh-tag'>" + (m.family || "spawn") + "</span>";
+    document.getElementById("sh-desc").innerHTML = m.description ? ("<b>Principe :</b> " + m.description) : "";
+    document.getElementById("sh-goal").innerHTML = m.goal ? ("<b>Objectif :</b> " + m.goal) : "";
+    document.getElementById("sh-ctrl").innerHTML = m.controls ? ("<b>Contrôles :</b> " + m.controls) : "";
+  }
+  window.toggleSpawnHelp = function(force){
+    fillHelp();
+    var ov = document.getElementById("spawn-help-overlay");
+    if (!ov) return;
+    var show = typeof force === "boolean" ? force : !ov.classList.contains("open");
+    ov.classList.toggle("open", show);
+  };
+  window.addEventListener("keydown", function(e){
+    if (e.key === "Escape") window.toggleSpawnHelp(false);
+  });
+})();
+</script>
+<!-- SPAWN_HELP_END -->
+</body>
+</html>

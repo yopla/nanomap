@@ -1,0 +1,2074 @@
+{
+	"version": 1,
+	"id": "decouverte_jungle_ions_4_2",
+	"name": "🍄⚡ Découverte : La Jungle & les Ions (5 Plans)",
+	"description": "Cinématique de fin de quête 4.2 en 5 plans sans fondu : rien trouvé au Volcan ni dans la Glace, l'Alien s'aventure plus loin et découvre la Jungle Fongique bioluminescente puis le Désert Ionique parcouru d'éclairs.",
+	"category": "story",
+	"chapter": "Acte II — Fin 4.2 → Quête 5.1",
+	"tags": [
+		"4.2",
+		"5.1",
+		"jungle",
+		"jungle_fongique",
+		"ions",
+		"desert_ionique",
+		"decouverte"
+	],
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0.05,
+	"noFade": true,
+	"shots": [
+		{
+			"id": "p42_1_rien_volcan_glace",
+			"title": "Plan 1 — Rien au Volcan ni dans la Glace",
+			"note": "Entre lave volcanique et toundra glaciaire, l'Alien cherche partout mais ne trouve rien.",
+			"duration": 65,
+			"bgTop": "#1b1018",
+			"bgMid": "#281e30",
+			"bgBottom": "#1b2e42",
+			"vignette": 0.2,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -35,
+					"y": 14,
+					"zoom": 1.08,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 32,
+					"x": 35,
+					"y": 14,
+					"zoom": 1.12,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 65,
+					"x": 0,
+					"y": 10,
+					"zoom": 1.15,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s1_stars",
+					"name": "Ciel Étoilé",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.18,
+					"params": {
+						"count": 70,
+						"seed": 421,
+						"twinkle": 1.1,
+						"speedX": -0.8
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -55,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_volcan_peak",
+					"name": "Mont Volcanique Gauche",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[-520, 150],
+							[-390, -18],
+							[-320, -24],
+							[-265, -10],
+							[-120, 150]
+						],
+						"fill": "#361816",
+						"stroke": "#ff6a2b",
+						"strokeW": 2.5
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.55,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 10,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_lava_glow",
+					"name": "Lueur de Lave",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 64,
+						"ry": 20,
+						"fill": "#ff6a2b",
+						"stroke": "#ffd24c",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.55,
+					"keys": [
+						{
+							"f": 0,
+							"x": -330,
+							"y": -14,
+							"alpha": 0.55,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 32,
+							"x": -330,
+							"y": -14,
+							"alpha": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 65,
+							"x": -330,
+							"y": -14,
+							"alpha": 0.55,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_ice_peak",
+					"name": "Pics Glaciaires Droite",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[110, 150],
+							[255, -26],
+							[325, 22],
+							[410, -48],
+							[530, 150]
+						],
+						"fill": "#1b344d",
+						"stroke": "#7be3ff",
+						"strokeW": 2.5
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.55,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 10,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_ground_left",
+					"name": "Sol Volcanique",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 600,
+						"h": 240,
+						"fill": "#2a1715",
+						"stroke": "#ff6a2b",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.92,
+					"keys": [
+						{
+							"f": 0,
+							"x": -295,
+							"y": 248,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_ground_right",
+					"name": "Sol Glaciaire",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 600,
+						"h": 240,
+						"fill": "#1a3047",
+						"stroke": "#7be3ff",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.92,
+					"keys": [
+						{
+							"f": 0,
+							"x": 295,
+							"y": 248,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_alien",
+					"name": "Alien Bredouille",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "idle_curieux",
+					"mood": "etourdi",
+					"flipX": false,
+					"springStrength": 1.0,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -10,
+							"y": 86,
+							"rot": -4,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": -220,
+							"lookY": -15,
+							"clipSpeed": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 24,
+							"x": 12,
+							"y": 86,
+							"rot": 5,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1,
+							"lookX": 230,
+							"lookY": -15,
+							"clipSpeed": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 46,
+							"x": 0,
+							"y": 90,
+							"rot": -2,
+							"sx": 1.12,
+							"sy": 1.06,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": 40,
+							"clipSpeed": 0.7,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 65,
+							"x": 0,
+							"y": 88,
+							"rot": 0,
+							"sx": 1.12,
+							"sy": 1.1,
+							"alpha": 1,
+							"lookX": 140,
+							"lookY": -25,
+							"clipSpeed": 0.75,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_bubble_dot1",
+					"name": "Bulle Vide Point 1",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 6,
+						"ry": 6,
+						"fill": "#f8fafc",
+						"stroke": "#94a3b8",
+						"strokeW": 2.4
+					},
+					"visible": true,
+					"startFrame": 18,
+					"endFrame": 65,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 18,
+							"x": 52,
+							"y": -28,
+							"sx": 0.2,
+							"sy": 0.2,
+							"alpha": 0,
+							"ease": "overshoot"
+						},
+						{
+							"f": 28,
+							"x": 52,
+							"y": -28,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_bubble_dot2",
+					"name": "Bulle Vide Point 2",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 10,
+						"ry": 10,
+						"fill": "#f8fafc",
+						"stroke": "#94a3b8",
+						"strokeW": 2.8
+					},
+					"visible": true,
+					"startFrame": 22,
+					"endFrame": 65,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 22,
+							"x": 72,
+							"y": -54,
+							"sx": 0.2,
+							"sy": 0.2,
+							"alpha": 0,
+							"ease": "overshoot"
+						},
+						{
+							"f": 32,
+							"x": 72,
+							"y": -54,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_bubble_main",
+					"name": "Bulle Rien Trouvé",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 58,
+						"ry": 42,
+						"fill": "#f8fafc",
+						"stroke": "#64748b",
+						"strokeW": 3.8
+					},
+					"visible": true,
+					"startFrame": 26,
+					"endFrame": 65,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 26,
+							"x": 122,
+							"y": -108,
+							"sx": 0.2,
+							"sy": 0.2,
+							"alpha": 0,
+							"ease": "overshoot"
+						},
+						{
+							"f": 38,
+							"x": 122,
+							"y": -108,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_empty_ring",
+					"name": "Symbole Vide Cercle",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 20,
+						"ry": 20,
+						"fill": "",
+						"stroke": "#ef4444",
+						"strokeW": 5
+					},
+					"visible": true,
+					"startFrame": 30,
+					"endFrame": 65,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 30,
+							"x": 122,
+							"y": -108,
+							"sx": 0.3,
+							"sy": 0.3,
+							"alpha": 0,
+							"ease": "overshoot"
+						},
+						{
+							"f": 40,
+							"x": 122,
+							"y": -108,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_empty_slash",
+					"name": "Symbole Vide Barre",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 46,
+						"h": 5,
+						"rx": 2,
+						"fill": "#ef4444",
+						"stroke": "",
+						"strokeW": 0
+					},
+					"visible": true,
+					"startFrame": 30,
+					"endFrame": 65,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 30,
+							"x": 122,
+							"y": -108,
+							"rot": -45,
+							"sx": 0.3,
+							"sy": 0.3,
+							"alpha": 0,
+							"ease": "overshoot"
+						},
+						{
+							"f": 40,
+							"x": 122,
+							"y": -108,
+							"rot": -45,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "p42_2_decouverte_jungle",
+			"title": "Plan 2 — Découverte de la Jungle Fongique",
+			"note": "L'Alien s'avance dans la brume phosphorescente et découvre la Jungle Fongique, ses champignons géants et ses habitants.",
+			"duration": 70,
+			"bgTop": "#0d1f18",
+			"bgMid": "#221633",
+			"bgBottom": "#17332a",
+			"vignette": 0.18,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -80,
+					"y": 14,
+					"zoom": 1.08,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 70,
+					"x": 75,
+					"y": 6,
+					"zoom": 1.16,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s2_stars",
+					"name": "Ciel de Spores",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.2,
+					"params": {
+						"count": 80,
+						"seed": 422,
+						"twinkle": 1.4,
+						"speedX": -1.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -60,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_aurora",
+					"name": "Brume Phosphorescente",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.35,
+					"params": {
+						"colors": [
+							"#b66dff",
+							"#38e0d1",
+							"#4ade80"
+						],
+						"waves": 3,
+						"yOffset": -75,
+						"amplitude": 32,
+						"speed": 1.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.78,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_ground",
+					"name": "Sol de la Jungle Fongique",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 1320,
+						"h": 260,
+						"fill": "#192d22",
+						"stroke": "#4ade80",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.92,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 258,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_mush_stem_1",
+					"name": "Pied Champignon Géant 1",
+					"kind": "shape",
+					"shape": {
+						"type": "capsule",
+						"w": 38,
+						"h": 175,
+						"fill": "#d8c8f0",
+						"stroke": "#7c3aed",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.78,
+					"keys": [
+						{
+							"f": 0,
+							"x": 195,
+							"y": 46,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_mush_cap_1",
+					"name": "Chapeau Champignon Géant 1",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 120,
+						"ry": 56,
+						"fill": "#9333ea",
+						"stroke": "#d8b4fe",
+						"strokeW": 3.5
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.78,
+					"keys": [
+						{
+							"f": 0,
+							"x": 195,
+							"y": -44,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_mush_spot_1",
+					"name": "Tache Lumineuse 1",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 18,
+						"ry": 12,
+						"fill": "#5eead4",
+						"stroke": "",
+						"strokeW": 0
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.78,
+					"keys": [
+						{
+							"f": 0,
+							"x": 150,
+							"y": -56,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_mush_spot_2",
+					"name": "Tache Lumineuse 2",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 14,
+						"ry": 10,
+						"fill": "#fde047",
+						"stroke": "",
+						"strokeW": 0
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.78,
+					"keys": [
+						{
+							"f": 0,
+							"x": 238,
+							"y": -48,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_mush_stem_2",
+					"name": "Pied Champignon Géant 2",
+					"kind": "shape",
+					"shape": {
+						"type": "capsule",
+						"w": 28,
+						"h": 135,
+						"fill": "#c4f1e0",
+						"stroke": "#0d9488",
+						"strokeW": 2.8
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.84,
+					"keys": [
+						{
+							"f": 0,
+							"x": -220,
+							"y": 66,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_mush_cap_2",
+					"name": "Chapeau Champignon Géant 2",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 88,
+						"ry": 40,
+						"fill": "#10b981",
+						"stroke": "#a7f3d0",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.84,
+					"keys": [
+						{
+							"f": 0,
+							"x": -220,
+							"y": -4,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_bosquet",
+					"name": "Bosquet Bioluminescent",
+					"kind": "visual",
+					"visualId": "habillage_bosquet_biolum",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.88,
+					"keys": [
+						{
+							"f": 0,
+							"x": 30,
+							"y": 95,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_plante",
+					"name": "Plante Biolum",
+					"kind": "symbol",
+					"symbolId": "plante_ondule",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.94,
+					"keys": [
+						{
+							"f": 0,
+							"x": 310,
+							"y": 100,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_eclaireur",
+					"name": "Éclaireur Fongique",
+					"kind": "symbol",
+					"symbolId": "eclaireur_fongique_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.98,
+					"keys": [
+						{
+							"f": 0,
+							"x": 168,
+							"y": 86,
+							"sx": 1.22,
+							"sy": 1.22,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 35,
+							"x": 160,
+							"y": 80,
+							"sx": 1.24,
+							"sy": 1.24,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 70,
+							"x": 168,
+							"y": 86,
+							"sx": 1.22,
+							"sy": 1.22,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_spore_rodeur",
+					"name": "Spore Rôdeur",
+					"kind": "symbol",
+					"symbolId": "spore_rodeur_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.99,
+					"keys": [
+						{
+							"f": 0,
+							"x": 270,
+							"y": 92,
+							"sx": 1.05,
+							"sy": 1.05,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 35,
+							"x": 246,
+							"y": 84,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 70,
+							"x": 262,
+							"y": 92,
+							"sx": 1.05,
+							"sy": 1.05,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_alien",
+					"name": "Alien Émerveillé",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "course_rigolote",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.15,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -310,
+							"y": 88,
+							"rot": 3,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"lookX": 180,
+							"lookY": -45,
+							"clipSpeed": 0.95,
+							"ease": "easeOut"
+						},
+						{
+							"f": 38,
+							"x": -95,
+							"y": 84,
+							"rot": -2,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1,
+							"lookX": 210,
+							"lookY": -65,
+							"clipSpeed": 0.6,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 70,
+							"x": -75,
+							"y": 88,
+							"rot": 0,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1,
+							"lookX": 220,
+							"lookY": -50,
+							"clipSpeed": 0.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_particles",
+					"name": "Spores Bioluminescentes",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 1.08,
+					"params": {
+						"count": 48,
+						"seed": 4220,
+						"colors": [
+							"#b66dff",
+							"#4ade80",
+							"#5eead4"
+						],
+						"driftY": -0.7,
+						"size": 3.5
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "p42_3_gros_plan_jungle",
+			"title": "Plan 3 — Gros Plan : La Vie de la Jungle",
+			"note": "Gros plan lumineux sur la faune fongique tandis que l'Alien observe avec enthousiasme.",
+			"duration": 45,
+			"bgTop": "#160d29",
+			"bgMid": "#281947",
+			"bgBottom": "#133328",
+			"vignette": 0.22,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 20,
+					"y": 8,
+					"zoom": 1.24,
+					"rot": -1,
+					"shake": 0,
+					"ease": "easeOut"
+				},
+				{
+					"f": 45,
+					"x": 40,
+					"y": 0,
+					"zoom": 1.34,
+					"rot": 1,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s3_rays",
+					"name": "Rayons Fongiques",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 45,
+					"parallax": 0.4,
+					"params": {
+						"rays": 10,
+						"color": "#b66dff",
+						"speed": 0.8
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 70,
+							"y": -20,
+							"alpha": 0.52,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_rings",
+					"name": "Ondes de Spores",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 45,
+					"parallax": 0.85,
+					"params": {
+						"count": 3,
+						"color": "#4ade80",
+						"maxRadius": 210
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 85,
+							"y": 15,
+							"alpha": 0.65,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_eclaireur",
+					"name": "Éclaireur Fongique Gros Plan",
+					"kind": "symbol",
+					"symbolId": "eclaireur_fongique_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 45,
+					"parallax": 0.96,
+					"keys": [
+						{
+							"f": 0,
+							"x": 95,
+							"y": 42,
+							"sx": 1.65,
+							"sy": 1.65,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 45,
+							"x": 85,
+							"y": 32,
+							"sx": 1.75,
+							"sy": 1.75,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_spore",
+					"name": "Spore Rôdeur Gros Plan",
+					"kind": "symbol",
+					"symbolId": "spore_rodeur_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 45,
+					"parallax": 0.98,
+					"keys": [
+						{
+							"f": 0,
+							"x": 225,
+							"y": 65,
+							"sx": 1.32,
+							"sy": 1.32,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 22,
+							"x": 205,
+							"y": 50,
+							"sx": 1.38,
+							"sy": 1.38,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 45,
+							"x": 215,
+							"y": 60,
+							"sx": 1.35,
+							"sy": 1.35,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_alien",
+					"name": "Alien Curieux Premier Plan",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "saut_boing",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 1.2,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 45,
+					"parallax": 1.05,
+					"keys": [
+						{
+							"f": 0,
+							"x": -140,
+							"y": 95,
+							"rot": 4,
+							"sx": 1.3,
+							"sy": 1.3,
+							"alpha": 1,
+							"lookX": 220,
+							"lookY": -25,
+							"clipSpeed": 0.9,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 45,
+							"x": -120,
+							"y": 88,
+							"rot": 2,
+							"sx": 1.34,
+							"sy": 1.34,
+							"alpha": 1,
+							"lookX": 220,
+							"lookY": -35,
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_particles",
+					"name": "Lucioles de Spores",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 45,
+					"parallax": 1.1,
+					"params": {
+						"count": 40,
+						"seed": 4230,
+						"colors": [
+							"#d8b4fe",
+							"#4ade80",
+							"#38e0d1"
+						],
+						"driftY": -0.9,
+						"size": 4.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "p42_4_decouverte_ions",
+			"title": "Plan 4 — Découverte du Désert Ionique",
+			"note": "Puis l'horizon s'illumine d'éclairs dorés : l'Alien découvre le Désert Ionique, ses dunes chargées d'ions et le Technicien Ionique.",
+			"duration": 70,
+			"bgTop": "#16120c",
+			"bgMid": "#382916",
+			"bgBottom": "#1b2b3d",
+			"vignette": 0.16,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -85,
+					"y": 14,
+					"zoom": 1.08,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 28,
+					"x": 0,
+					"y": 10,
+					"zoom": 1.14,
+					"rot": 0,
+					"shake": 4,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 70,
+					"x": 85,
+					"y": 6,
+					"zoom": 1.18,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s4_constellation",
+					"name": "Réseau Ionique Céleste",
+					"kind": "preset_vector",
+					"preset": "constellation_web",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.25,
+					"params": {
+						"count": 22,
+						"seed": 424,
+						"color": "#ffd24c"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -55,
+							"alpha": 0.72,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_radio_waves",
+					"name": "Ondes Ioniques",
+					"kind": "preset_vector",
+					"preset": "radio_waves",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.55,
+					"params": {
+						"color": "#ffd24c",
+						"rings": 4,
+						"speed": 1.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 180,
+							"y": 10,
+							"alpha": 0.75,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_dune_far",
+					"name": "Dune Ionique Lointaine",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 520,
+						"ry": 120,
+						"fill": "#4d381e",
+						"stroke": "#f59e0b",
+						"strokeW": 2.5
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.7,
+					"keys": [
+						{
+							"f": 0,
+							"x": 120,
+							"y": 175,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_dune_front",
+					"name": "Dunes d'Or Électrique",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 1340,
+						"h": 250,
+						"fill": "#362715",
+						"stroke": "#ffd24c",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.92,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 254,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_bolt_1",
+					"name": "Éclair Ionique 1",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[0, -190],
+							[-26, -85],
+							[8, -85],
+							[-24, 15],
+							[18, -10],
+							[-12, 110],
+							[32, -22],
+							[-2, -22],
+							[28, -110],
+							[-4, -110]
+						],
+						"fill": "#fef08a",
+						"stroke": "#38bdf8",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.82,
+					"keys": [
+						{
+							"f": 0,
+							"x": 45,
+							"y": -20,
+							"alpha": 0.15,
+							"ease": "linear"
+						},
+						{
+							"f": 22,
+							"x": 45,
+							"y": -20,
+							"alpha": 0.2,
+							"ease": "linear"
+						},
+						{
+							"f": 27,
+							"x": 45,
+							"y": -20,
+							"alpha": 1,
+							"ease": "linear"
+						},
+						{
+							"f": 34,
+							"x": 45,
+							"y": -20,
+							"alpha": 0.15,
+							"ease": "linear"
+						},
+						{
+							"f": 52,
+							"x": 45,
+							"y": -20,
+							"alpha": 0.95,
+							"ease": "linear"
+						},
+						{
+							"f": 62,
+							"x": 45,
+							"y": -20,
+							"alpha": 0.2,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_bolt_2",
+					"name": "Éclair Ionique 2",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[0, -150],
+							[22, -60],
+							[-8, -60],
+							[20, 30],
+							[-12, 5],
+							[10, 95],
+							[-24, -12],
+							[4, -12],
+							[-22, -85],
+							[6, -85]
+						],
+						"fill": "#38bdf8",
+						"stroke": "#fef08a",
+						"strokeW": 2.5
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.85,
+					"keys": [
+						{
+							"f": 0,
+							"x": 295,
+							"y": -10,
+							"alpha": 0.85,
+							"ease": "linear"
+						},
+						{
+							"f": 14,
+							"x": 295,
+							"y": -10,
+							"alpha": 0.15,
+							"ease": "linear"
+						},
+						{
+							"f": 38,
+							"x": 295,
+							"y": -10,
+							"alpha": 0.95,
+							"ease": "linear"
+						},
+						{
+							"f": 48,
+							"x": 295,
+							"y": -10,
+							"alpha": 0.2,
+							"ease": "linear"
+						},
+						{
+							"f": 70,
+							"x": 295,
+							"y": -10,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_relais",
+					"name": "Relais Ionique",
+					"kind": "symbol",
+					"symbolId": "relais_p2p_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.94,
+					"keys": [
+						{
+							"f": 0,
+							"x": 255,
+							"y": 78,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_technicien",
+					"name": "Technicien Ionique",
+					"kind": "symbol",
+					"symbolId": "technicien_ionique_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 0.98,
+					"keys": [
+						{
+							"f": 0,
+							"x": 145,
+							"y": 86,
+							"sx": 1.24,
+							"sy": 1.24,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 35,
+							"x": 140,
+							"y": 80,
+							"sx": 1.26,
+							"sy": 1.26,
+							"alpha": 1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 70,
+							"x": 145,
+							"y": 86,
+							"sx": 1.24,
+							"sy": 1.24,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_alien",
+					"name": "Alien face aux Ions",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "course_rigolote",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.15,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -300,
+							"y": 88,
+							"rot": 3,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"lookX": 190,
+							"lookY": -40,
+							"clipSpeed": 0.95,
+							"ease": "easeOut"
+						},
+						{
+							"f": 38,
+							"x": -90,
+							"y": 84,
+							"rot": -3,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1,
+							"lookX": 210,
+							"lookY": -55,
+							"clipSpeed": 0.55,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 70,
+							"x": -70,
+							"y": 88,
+							"rot": 0,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1,
+							"lookX": 220,
+							"lookY": -30,
+							"clipSpeed": 0.35,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_sparks",
+					"name": "Particules d'Ions",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 70,
+					"parallax": 1.08,
+					"params": {
+						"count": 52,
+						"seed": 4240,
+						"colors": [
+							"#ffd24c",
+							"#38bdf8",
+							"#fef08a"
+						],
+						"driftY": -0.5,
+						"size": 3.4
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "p42_5_cap_jungle_ions",
+			"title": "Plan 5 — Cap sur la Jungle & les Ions !",
+			"note": "Deux nouveaux horizons s'ouvrent : Jungle Fongique à gauche, Désert Ionique à droite — l'Alien bondit prêt pour la suite !",
+			"duration": 65,
+			"bgTop": "#0e1b29",
+			"bgMid": "#21213a",
+			"bgBottom": "#1b3332",
+			"vignette": 0.14,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 12,
+					"zoom": 1.02,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeOut"
+				},
+				{
+					"f": 65,
+					"x": 0,
+					"y": 2,
+					"zoom": 1.14,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s5_stars",
+					"name": "Ciel Étoilé",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.2,
+					"params": {
+						"count": 90,
+						"seed": 425,
+						"twinkle": 1.5,
+						"speedX": -1.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -60,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_aurora",
+					"name": "Aurore Jungle & Ions",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.35,
+					"params": {
+						"colors": [
+							"#b66dff",
+							"#4ade80",
+							"#ffd24c"
+						],
+						"waves": 3,
+						"yOffset": -86,
+						"amplitude": 30,
+						"speed": 1.1
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.8,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_rays",
+					"name": "Rayons Héroïques",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.45,
+					"params": {
+						"rays": 12,
+						"color": "#ffd24c",
+						"speed": 0.9
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 15,
+							"alpha": 0.42,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_ground_jungle",
+					"name": "Horizon Jungle Gauche",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 620,
+						"h": 240,
+						"fill": "#182e23",
+						"stroke": "#b66dff",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.92,
+					"keys": [
+						{
+							"f": 0,
+							"x": -305,
+							"y": 252,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_ground_ions",
+					"name": "Horizon Ionique Droite",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 620,
+						"h": 240,
+						"fill": "#362715",
+						"stroke": "#ffd24c",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.92,
+					"keys": [
+						{
+							"f": 0,
+							"x": 305,
+							"y": 252,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_mush_cap",
+					"name": "Chapeau Jungle",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 82,
+						"ry": 36,
+						"fill": "#9333ea",
+						"stroke": "#d8b4fe",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.85,
+					"keys": [
+						{
+							"f": 0,
+							"x": -275,
+							"y": -6,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_bosquet",
+					"name": "Bosquet Gauche",
+					"kind": "visual",
+					"visualId": "habillage_bosquet_biolum",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.9,
+					"keys": [
+						{
+							"f": 0,
+							"x": -265,
+							"y": 90,
+							"sx": 0.98,
+							"sy": 0.98,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_eclaireur",
+					"name": "Éclaireur Fongique",
+					"kind": "symbol",
+					"symbolId": "eclaireur_fongique_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.96,
+					"keys": [
+						{
+							"f": 0,
+							"x": -180,
+							"y": 86,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_bolt_right",
+					"name": "Éclair Ionique Droite",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[0, -145],
+							[-20, -58],
+							[8, -58],
+							[-18, 22],
+							[12, 0],
+							[-8, 86],
+							[22, -16],
+							[-4, -16],
+							[20, -82],
+							[-4, -82]
+						],
+						"fill": "#fef08a",
+						"stroke": "#38bdf8",
+						"strokeW": 2.6
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.86,
+					"keys": [
+						{
+							"f": 0,
+							"x": 275,
+							"y": -14,
+							"alpha": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 32,
+							"x": 275,
+							"y": -14,
+							"alpha": 0.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 65,
+							"x": 275,
+							"y": -14,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_relais",
+					"name": "Relais Ionique Droite",
+					"kind": "symbol",
+					"symbolId": "relais_p2p_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.92,
+					"keys": [
+						{
+							"f": 0,
+							"x": 285,
+							"y": 82,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_technicien",
+					"name": "Technicien Ionique Droite",
+					"kind": "symbol",
+					"symbolId": "technicien_ionique_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 0.96,
+					"keys": [
+						{
+							"f": 0,
+							"x": 182,
+							"y": 86,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_rings",
+					"name": "Onde de Départ",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 12,
+					"endFrame": 65,
+					"parallax": 0.95,
+					"params": {
+						"count": 3,
+						"color": "#38e0d1",
+						"maxRadius": 240
+					},
+					"keys": [
+						{
+							"f": 12,
+							"x": 0,
+							"y": 55,
+							"alpha": 0.6,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_alien",
+					"name": "Alien En Route",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "saut_boing",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 1.25,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 1.02,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 92,
+							"rot": 0,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1,
+							"lookX": -150,
+							"lookY": -25,
+							"clipSpeed": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 30,
+							"x": 0,
+							"y": 56,
+							"rot": 4,
+							"sx": 1.2,
+							"sy": 1.2,
+							"alpha": 1,
+							"lookX": 150,
+							"lookY": -35,
+							"clipSpeed": 1.05,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 65,
+							"x": 0,
+							"y": 86,
+							"rot": 0,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -20,
+							"clipSpeed": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_particles",
+					"name": "Particules Jungle & Ions",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 65,
+					"parallax": 1.1,
+					"params": {
+						"count": 56,
+						"seed": 4250,
+						"colors": [
+							"#b66dff",
+							"#4ade80",
+							"#ffd24c",
+							"#38bdf8"
+						],
+						"driftY": -0.65,
+						"size": 3.6
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		}
+	]
+}

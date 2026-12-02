@@ -1,0 +1,86 @@
+{
+	"version": 1,
+	"cinematics": [
+		{
+			"id": "arrivee_vaisseau_alien",
+			"name": "🛸 L'Atterrissage de l'Alien (3 Plans)",
+			"description": "Mini-dramaturgie en 3 plans : Approche en panique, atterrissage mouvementé et découverte du Cristal Astral."
+		},
+		{
+			"id": "crash_piece_puyos",
+			"name": "💥 Le Crash, la Pièce Brisée & les Puyos (4 Plans)",
+			"description": "Dramaturgie en 4 plans : frôlement de l'astéroïde et rupture du Cœur d'Hyper-Propulsion, crash dans les Plaines Astrales, piste du Conseil de Réalité des Puyos, et pacte d'alerte des Dinos."
+		},
+		{
+			"id": "climax_bouclier_asteroide",
+			"name": "🛡️ L'Astéroïde & le Pacte Triomphant (3 Plans)",
+			"description": "Climax en 3 plans : alerte d'impact atmosphérique, déviation de l'astéroïde grâce au Bouclier Dino et au Cœur d'Hyper-Propulsion, et célébration commune des Puyos et Dinos."
+		},
+		{
+			"id": "crash_radio_polypodes",
+			"name": "💥 Le Crash & la Radio des Polypodes (3 Plans)",
+			"description": "Cinématique d'ouverture : panne en orbite, crash dans les Plaines Astrales et récupération de la Radio Spatiale par les Polypodes."
+		},
+		{
+			"id": "redecollage_petite_victoire",
+			"name": "🚀 Redécollage — Victoire Rapide (Voie Cheat, 3 Plans)",
+			"description": "Cinématique de fin Victoire Rapide : voie cheat par anomalies de faille, échange de la Radio Spatiale et redécollage."
+		},
+		{
+			"id": "redecollage_victoire_moyenne_1",
+			"name": "🔧 Redécollage — Victoire Moyenne (Assemblage, 3 Plans)",
+			"description": "Cinématique de fin Victoire Moyenne : loot et assemblage légitime du Cœur Stellaire puis envolée vers l'horizon astral."
+		},
+		{
+			"id": "redecollage_victoire_moyenne_2",
+			"name": "🏆 Redécollage — Grande Victoire (Table 30/30, 3 Plans)",
+			"description": "Cinématique de fin Grande Victoire : table des 30 assemblages complète et apothéose du Maître-Artisan."
+		},
+		{
+			"id": "redecollage_grande_victoire",
+			"name": "🌟 Redécollage — Victoire Historique (Quête Principale, 4 Plans)",
+			"description": "Cinématique de fin de la quête principale : grand rassemblement des peuples alliés et envolée légendaire."
+		},
+		{
+			"id": "danse_polypodes_7_1",
+			"name": "🐙 La Danse des Polypodes (Interlude In-Game 10s)",
+			"description": "Interlude cinématique in-game de 10 secondes (fin étape 7.1) : 6 Polypodes multicolores arrivent sur la carte, entourent l'Alien en dansant puis repartent ; déplacement libre mais interactions verrouillées."
+		},
+		{
+			"id": "danse_talisman_polypodes",
+			"name": "🐙 La Danse Mystique du Talisman (7 Plans)",
+			"description": "Cinématique de danse de 9 secondes en 7 plans sans fondu enchaîné (du très grand plan large au très gros plan tentacules) avec musique générative swing mystique.",
+			"category": "story",
+			"chapter": "Acte III — Pacte du Talisman",
+			"tags": ["polypode", "danse", "talisman", "musique"],
+			"shotsCount": 7,
+			"durationFrames": 270,
+			"fps": 30,
+			"durationSec": 9.0
+		},
+		{
+			"id": "promenade_polypodes_dinos_6_1",
+			"name": "🚶 Promenade : Polypodes & Dinos (6 Plans)",
+			"description": "Cinématique de fin de mission 6.1 en 6 plans sans fondu : l'Alien se promène, croise les Polypodes (Médaillon) et les Dinos (Lunette), comprend leurs requêtes et s'élance vers 6.2.",
+			"category": "story",
+			"chapter": "Acte III — Fin 6.1 → Quête 6.2",
+			"tags": ["promenade", "polypode", "dino", "6.1", "6.2"],
+			"shotsCount": 6,
+			"durationFrames": 345,
+			"fps": 30,
+			"durationSec": 11.5
+		},
+		{
+			"id": "decouverte_jungle_ions_4_2",
+			"name": "🍄⚡ Découverte : La Jungle & les Ions (5 Plans)",
+			"description": "Cinématique de fin de quête 4.2 en 5 plans sans fondu : rien trouvé au Volcan ni dans la Glace, l'Alien découvre la Jungle Fongique et le Désert Ionique.",
+			"category": "story",
+			"chapter": "Acte II — Fin 4.2 → Quête 5.1",
+			"tags": ["4.2", "5.1", "jungle", "ions", "decouverte"],
+			"shotsCount": 5,
+			"durationFrames": 315,
+			"fps": 30,
+			"durationSec": 10.5
+		}
+	]
+}

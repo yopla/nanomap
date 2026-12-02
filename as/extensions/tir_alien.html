@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Tir de l'Alien</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "shotColor",
+      "label": "Couleur des tirs",
+      "type": "color",
+      "default": "#ff9a3c",
+      "hint": "Couleur principale des projectiles continus."
+    },
+    {
+      "key": "finisherColor",
+      "label": "Couleur de l'effet final",
+      "type": "color",
+      "default": "#ff4fd8",
+      "hint": "Couleur de la grosse décharge au relâchement du doigt de tir."
+    },
+    {
+      "key": "fireRate",
+      "label": "Cadence de tir (tirs/sec)",
+      "type": "number",
+      "default": 7,
+      "min": 2,
+      "max": 20,
+      "step": 0.5
+    },
+    {
+      "key": "projectileSpeed",
+      "label": "Vitesse des projectiles",
+      "type": "number",
+      "default": 680,
+      "min": 250,
+      "max": 1400,
+      "step": 20
+    },
+    {
+      "key": "disabledBiomes",
+      "label": "Tir disponible par biome",
+      "type": "biomes_toggles",
+      "storeMode": "disabled",
+      "default": [],
+      "hint": "Active ou désactive la disponibilité du tir de l'alien dans chaque biome (synchronisé avec le menu Biomes)."
+    }
+  ]
+}
+</script>
+<script>
+// Extension Assemblage : tir_alien.html
+// Active le tir au deuxième doigt pendant un déplacement :
+// - Mode normal : vise la position du deuxième doigt (le tir continue si on lâche le 1er doigt,
+//   et le déplacement reprend si on rappuie avec le 1er doigt).
+// - Mode joystick de direction : commence dans la direction de l'alien puis tourne comme un
+//   twin-stick shooter selon le deuxième doigt.
+// - Au relâchement du doigt de tir : déclenche un effet plus gros de fin de tir.
+(function () {
+  const FILENAME = "tir_alien.html";
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function lerpAngle(a, b, t) {
+    let d = (b - a + Math.PI) % (Math.PI * 2) - Math.PI;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return a + d * t;
+  }
+
+  function hexToRgb(hex, fallback) {
+    const s = String(hex || "").trim();
+    if (s.charCodeAt(0) === 35) {
+      const h = s.slice(1);
+      if (h.length === 3) {
+        return [
+          parseInt(h[0] + h[0], 16),
+          parseInt(h[1] + h[1], 16),
+          parseInt(h[2] + h[2], 16),
+        ];
+      }
+      if (h.length === 6) {
+        return [
+          parseInt(h.slice(0, 2), 16),
+          parseInt(h.slice(2, 4), 16),
+          parseInt(h.slice(4, 6), 16),
+        ];
+      }
+    }
+    return fallback;
+  }
+
+  function rgbaStr(rgb, a) {
+    return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${clamp(a, 0, 1).toFixed(3)})`;
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host) {
+      const canvas = host.game.canvas;
+      if (!canvas) return;
+
+      const shotColorHex = String(host.ui.getConfig("shotColor", "#ff9a3c") || "#ff9a3c");
+      const finisherColorHex = String(host.ui.getConfig("finisherColor", "#ff4fd8") || "#ff4fd8");
+      const shotRgb = hexToRgb(shotColorHex, [255, 154, 60]);
+      const finisherRgb = hexToRgb(finisherColorHex, [255, 79, 216]);
+
+      const fireRate = clamp(Number(host.ui.getConfig("fireRate", 7)) || 7, 2, 20);
+      const shotInterval = 1 / fireRate;
+      const projectileSpeed = clamp(Number(host.ui.getConfig("projectileSpeed", 680)) || 680, 250, 1400);
+
+      function parseDisabledBiomes() {
+        const raw = host.ui.getConfig("disabledBiomes", []);
+        const out = new Set();
+        if (Array.isArray(raw)) {
+          for (const item of raw) {
+            const s = String(item || "").trim();
+            if (s) out.add(s);
+          }
+        } else if (typeof raw === "string" && raw.trim()) {
+          for (const part of raw.split(",")) {
+            const s = part.trim();
+            if (s) out.add(s);
+          }
+        }
+        return out;
+      }
+
+      function isShotAvailableInCurrentBiome() {
+        const activeId = String(host.game.activeBiomeId || "").trim();
+        if (!activeId) return true;
+        const disabledSet = parseDisabledBiomes();
+        if (disabledSet.has(activeId)) return false;
+        if (typeof host.game.getBiomes === "function") {
+          const biomes = host.game.getBiomes();
+          if (Array.isArray(biomes)) {
+            const activeBiome = biomes.find((b) => b && String(b.id || "").trim() === activeId);
+            if (activeBiome && activeBiome.alienShotEnabled === false) return false;
+          }
+        }
+        return true;
+      }
+
+      const FIRE_JOY_MAX_RADIUS = 56;
+      const FIRE_JOY_DEADZONE = 8;
+      const MUZZLE_OFFSET = 22;
+      const AIM_MODE_STORAGE_KEY = "assemblage_tir_alien_joystick_aim_mode";
+
+      function normalizeAimMode(val) {
+        return val === "map" ? "map" : "joystick";
+      }
+
+      function loadInitialAimMode() {
+        try {
+          if (host.state && typeof host.state.get === "function") {
+            const saved = host.state.get();
+            if (saved && (saved.joystickAimMode === "joystick" || saved.joystickAimMode === "map")) {
+              return saved.joystickAimMode;
+            }
+          }
+        } catch (_) {}
+        try {
+          const raw = localStorage.getItem(AIM_MODE_STORAGE_KEY);
+          if (raw === "joystick" || raw === "map") return raw;
+        } catch (_) {}
+        return "joystick";
+      }
+
+      let joystickAimMode = loadInitialAimMode();
+
+      // --- Paramètre de visée du 2e doigt (affiché sous « Joystick de direction » quand actif) ---
+      let aimSettingRowEl = null;
+      let aimSettingStyleEl = null;
+      const aimModeButtons = new Map();
+
+      function updateAimSettingButtons() {
+        for (const [mode, btn] of aimModeButtons.entries()) {
+          const isActive = mode === joystickAimMode;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        }
+      }
+
+      function syncAimSettingVisibility() {
+        if (!aimSettingRowEl) return;
+        const visible = Boolean(host.game.useJoystick) && isShotAvailableInCurrentBiome();
+        aimSettingRowEl.style.display = visible ? "" : "none";
+      }
+
+      function setJoystickAimMode(mode, persist = true) {
+        joystickAimMode = normalizeAimMode(mode);
+        if (persist) {
+          try {
+            if (host.state && typeof host.state.set === "function") {
+              host.state.set({ joystickAimMode }, true);
+            }
+          } catch (_) {}
+          try {
+            localStorage.setItem(AIM_MODE_STORAGE_KEY, joystickAimMode);
+          } catch (_) {}
+        }
+        updateAimSettingButtons();
+      }
+
+      function mountAimModeSetting() {
+        const joyToggle = document.getElementById("joystick-toggle");
+        const joyRow = joyToggle ? joyToggle.closest(".setting-row") : null;
+        if (!joyRow || !joyRow.parentNode) return;
+
+        const existingRow = document.getElementById("tir-alien-joystick-aim-row");
+        if (existingRow) existingRow.remove();
+        const existingStyle = document.getElementById("tir-alien-joystick-aim-style");
+        if (existingStyle) existingStyle.remove();
+
+        const style = document.createElement("style");
+        style.id = "tir-alien-joystick-aim-style";
+        style.textContent = `
+          #tir-alien-joystick-aim-row {
+            margin-left: 12px;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 9px;
+            cursor: default;
+            border-left: 3px solid rgba(255, 154, 60, 0.85);
+            background: rgba(20, 32, 56, 0.9);
+          }
+          #tir-alien-joystick-aim-row .tir-aim-segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+          }
+          #tir-alien-joystick-aim-row .tir-aim-btn {
+            appearance: none;
+            background: rgba(14, 24, 44, 0.88);
+            color: rgba(214, 232, 250, 0.88);
+            border: 1px solid rgba(92, 160, 206, 0.45);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
+          }
+          #tir-alien-joystick-aim-row .tir-aim-btn:hover {
+            border-color: rgba(135, 224, 255, 0.85);
+            color: #f4fbff;
+          }
+          #tir-alien-joystick-aim-row .tir-aim-btn:active {
+            transform: scale(0.97);
+          }
+          #tir-alien-joystick-aim-row .tir-aim-btn.active {
+            background: rgba(255, 154, 60, 0.24);
+            border-color: rgba(255, 178, 96, 0.96);
+            color: #fff6e8;
+            box-shadow: 0 0 12px rgba(255, 154, 60, 0.28);
+          }
+        `;
+        document.head.appendChild(style);
+        aimSettingStyleEl = style;
+
+        const row = document.createElement("div");
+        row.id = "tir-alien-joystick-aim-row";
+        row.className = "setting-row action-row";
+
+        const info = document.createElement("div");
+        info.className = "setting-info";
+        const lbl = document.createElement("div");
+        lbl.className = "setting-label";
+        lbl.textContent = "🔫 Visée du tir (2e doigt)";
+        info.appendChild(lbl);
+
+        const group = document.createElement("div");
+        group.className = "tir-aim-segmented";
+        group.setAttribute("role", "group");
+        group.setAttribute("aria-label", "Mode de visée du tir au deuxième doigt");
+
+        const options = [
+          { mode: "joystick", label: "🕹️ Joystick" },
+          { mode: "map", label: "🎯 Cible map" },
+        ];
+        for (const opt of options) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tir-aim-btn";
+          btn.textContent = opt.label;
+          btn.dataset.aimMode = opt.mode;
+          btn.addEventListener("click", () => {
+            setJoystickAimMode(opt.mode, true);
+          });
+          aimModeButtons.set(opt.mode, btn);
+          group.appendChild(btn);
+        }
+
+        row.appendChild(info);
+        row.appendChild(group);
+        joyRow.insertAdjacentElement("afterend", row);
+        aimSettingRowEl = row;
+
+        updateAimSettingButtons();
+        syncAimSettingVisibility();
+      }
+
+      mountAimModeSetting();
+
+      // État du tir actif
+      let fireActive = false;
+      let fireTouchId = null;     // identifiant tactile du 2e doigt (null si souris/clavier desktop)
+      let fireIsMouse = false;
+      let fireMouseButton = null; // 0 ou 2
+      let fireIsKey = false;      // tir maintenu via Espace
+      let fireMode = "normal";    // "normal" ou "joystick"
+      let fireOriginX = 0;
+      let fireOriginY = 0;
+      let fireScreenX = 0;
+      let fireScreenY = 0;
+      let fireKnobX = 0;
+      let fireKnobY = 0;
+      let fireStickMoved = false;
+      let aimAngle = 0;
+      let targetAimAngle = 0;
+      let fireCooldown = 0;
+      let fireHoldTime = 0;
+      let muzzlePulse = 0;
+      let lastMouseScreenX = 0;
+      let lastMouseScreenY = 0;
+      let hasMousePos = false;
+      let lastMouseMoveMs = 0;
+      const moveKeysDown = new Set();
+      const MOVE_KEY_SET = new Set(["arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s", "q", "z"]);
+
+      function isEditableTarget(el) {
+        if (!el || typeof el !== "object") return false;
+        const tag = String(el.tagName || "").toUpperCase();
+        return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || Boolean(el.isContentEditable);
+      }
+
+      function shouldKeyFireAimAtMouse() {
+        return hasMousePos && (performance.now() - lastMouseMoveMs < 3500);
+      }
+
+      // Entités visuelles (monde)
+      const projectiles = [];
+      const particles = [];
+      const shockwaves = [];
+      const flashes = [];
+
+      function getMuzzlePos(angle) {
+        const al = host.game.alien;
+        return {
+          x: al.x + Math.cos(angle) * MUZZLE_OFFSET,
+          y: al.y + Math.sin(angle) * MUZZLE_OFFSET,
+        };
+      }
+
+      function spawnSparks(x, y, count, rgb, speedMin, speedMax, sizeMin, sizeMax, lifeMin, lifeMax, baseAngle = null, spread = Math.PI * 2) {
+        for (let i = 0; i < count; i++) {
+          const ang = baseAngle === null
+            ? Math.random() * Math.PI * 2
+            : baseAngle + (Math.random() - 0.5) * spread;
+          const spd = speedMin + Math.random() * (speedMax - speedMin);
+          const life = lifeMin + Math.random() * (lifeMax - lifeMin);
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: sizeMin + Math.random() * (sizeMax - sizeMin),
+            life,
+            maxLife: life,
+            rgb,
+            drag: 3.4,
+          });
+        }
+      }
+
+      function spawnRegularShot(angle) {
+        const m = getMuzzlePos(angle);
+        const spread = (Math.random() - 0.5) * 0.05;
+        const a = angle + spread;
+        const vx = Math.cos(a) * projectileSpeed;
+        const vy = Math.sin(a) * projectileSpeed;
+
+        projectiles.push({
+          x: m.x,
+          y: m.y,
+          vx,
+          vy,
+          angle: a,
+          radius: 4.5,
+          hitRadius: 5,
+          tailLen: 26,
+          life: 0.75,
+          maxLife: 0.75,
+          isFinisher: false,
+          rgb: shotRgb,
+          scale: 1,
+          trailTimer: 0,
+        });
+
+        flashes.push({
+          x: m.x,
+          y: m.y,
+          angle: a,
+          radius: 13,
+          life: 0.08,
+          maxLife: 0.08,
+          rgb: shotRgb,
+          isFinisher: false,
+        });
+
+        spawnSparks(m.x, m.y, 3, shotRgb, 70, 170, 1.5, 2.8, 0.10, 0.22, a, 0.9);
+        muzzlePulse = Math.max(muzzlePulse, 0.85);
+        host.events.emit("p2p:tir_shot", {
+          x: m.x, y: m.y, vx, vy, angle: a, isFinisher: false, scale: 1, rgb: shotRgb,
+        });
+      }
+
+      function spawnFinisherExplosion(x, y, scale) {
+        shockwaves.push({
+          x,
+          y,
+          r: 10 * scale,
+          maxR: 78 * scale,
+          life: 0.36,
+          maxLife: 0.36,
+          lineWidth: 5.5 * scale,
+          rgb: finisherRgb,
+        });
+        shockwaves.push({
+          x,
+          y,
+          r: 6 * scale,
+          maxR: 48 * scale,
+          life: 0.26,
+          maxLife: 0.26,
+          lineWidth: 3.5 * scale,
+          rgb: [255, 245, 255],
+        });
+        flashes.push({
+          x,
+          y,
+          angle: 0,
+          radius: 36 * scale,
+          life: 0.20,
+          maxLife: 0.20,
+          rgb: finisherRgb,
+          isFinisher: true,
+        });
+        spawnSparks(x, y, Math.round(18 * scale), finisherRgb, 90, 320 * scale, 2.5, 5.5 * scale, 0.22, 0.52, null, Math.PI * 2);
+        spawnSparks(x, y, Math.round(10 * scale), shotRgb, 60, 220 * scale, 2.0, 4.2 * scale, 0.18, 0.40, null, Math.PI * 2);
+      }
+
+      function spawnFinisherBlast(angle) {
+        const charge = clamp(fireHoldTime / 0.8, 0, 1);
+        const scale = 1.0 + charge * 0.42;
+        const m = getMuzzlePos(angle);
+        const speed = projectileSpeed * 0.82;
+        const vx = Math.cos(angle) * speed;
+        const vy = Math.sin(angle) * speed;
+
+        // Gros projectile de fin de tir
+        projectiles.push({
+          x: m.x,
+          y: m.y,
+          vx,
+          vy,
+          angle,
+          radius: 13.5 * scale,
+          hitRadius: 14 * scale,
+          tailLen: 58 * scale,
+          life: 0.62,
+          maxLife: 0.62,
+          isFinisher: true,
+          rgb: finisherRgb,
+          scale,
+          trailTimer: 0,
+        });
+
+        // Grosse onde de choc + flash au départ du tir final
+        shockwaves.push({
+          x: m.x,
+          y: m.y,
+          r: 8,
+          maxR: 54 * scale,
+          life: 0.28,
+          maxLife: 0.28,
+          lineWidth: 4.5 * scale,
+          rgb: finisherRgb,
+        });
+        flashes.push({
+          x: m.x,
+          y: m.y,
+          angle,
+          radius: 30 * scale,
+          life: 0.18,
+          maxLife: 0.18,
+          rgb: finisherRgb,
+          isFinisher: true,
+        });
+
+        // Gerbe directionnelle de particules
+        spawnSparks(m.x, m.y, Math.round(14 * scale), finisherRgb, 120, 340 * scale, 2.4, 5.2 * scale, 0.18, 0.42, angle, 1.35);
+        spawnSparks(m.x, m.y, Math.round(8 * scale), [255, 240, 210], 90, 240 * scale, 1.8, 3.6 * scale, 0.14, 0.30, angle, 0.85);
+        muzzlePulse = 1.4;
+        host.events.emit("p2p:tir_shot", {
+          x: m.x, y: m.y, vx, vy, angle, isFinisher: true, scale, rgb: finisherRgb,
+        });
+      }
+
+      // Pont P2P : réception des tirs du 2e joueur
+      host.events.on("p2p:remote_tir_shot", (shot) => {
+        if (!shot || !Number.isFinite(shot.x) || !Number.isFinite(shot.y)) return;
+        const isFin = Boolean(shot.isFinisher);
+        const sc = clamp(Number(shot.scale) || 1, 0.6, 2.0);
+        const rgb = Array.isArray(shot.rgb) && shot.rgb.length === 3 ? shot.rgb : (isFin ? finisherRgb : shotRgb);
+        const ang = Number(shot.angle) || Math.atan2(Number(shot.vy) || 0, Number(shot.vx) || 1);
+        projectiles.push({
+          x: shot.x,
+          y: shot.y,
+          vx: Number(shot.vx) || Math.cos(ang) * projectileSpeed,
+          vy: Number(shot.vy) || Math.sin(ang) * projectileSpeed,
+          angle: ang,
+          radius: isFin ? 13.5 * sc : 4.5,
+          hitRadius: isFin ? 14 * sc : 5,
+          tailLen: isFin ? 58 * sc : 26,
+          life: isFin ? 0.62 : 0.75,
+          maxLife: isFin ? 0.62 : 0.75,
+          isFinisher: isFin,
+          isRemote: true,
+          rgb,
+          scale: sc,
+          trailTimer: 0,
+        });
+        flashes.push({
+          x: shot.x,
+          y: shot.y,
+          angle: ang,
+          radius: isFin ? 30 * sc : 13,
+          life: isFin ? 0.18 : 0.08,
+          maxLife: isFin ? 0.18 : 0.08,
+          rgb,
+          isFinisher: isFin,
+        });
+        if (isFin) {
+          shockwaves.push({
+            x: shot.x,
+            y: shot.y,
+            r: 8,
+            maxR: 54 * sc,
+            life: 0.28,
+            maxLife: 0.28,
+            lineWidth: 4.5 * sc,
+            rgb,
+          });
+          spawnSparks(shot.x, shot.y, Math.round(12 * sc), rgb, 110, 310 * sc, 2.2, 4.8 * sc, 0.16, 0.38, ang, 1.3);
+        } else {
+          spawnSparks(shot.x, shot.y, 3, rgb, 70, 170, 1.5, 2.8, 0.10, 0.22, ang, 0.9);
+        }
+      });
+
+      function beginFire(screenX, screenY, touchId, isMouse, opts = null) {
+        fireActive = true;
+        fireTouchId = touchId;
+        fireIsMouse = Boolean(isMouse);
+        fireMouseButton = (isMouse && opts && typeof opts.mouseButton === "number")
+          ? opts.mouseButton
+          : (isMouse ? 2 : null);
+        fireIsKey = Boolean(opts && opts.isKey);
+        const useTouchAimJoystick = !fireIsMouse && !fireIsKey && Boolean(host.game.useJoystick) && joystickAimMode === "joystick";
+        fireMode = useTouchAimJoystick ? "joystick" : "normal";
+        fireOriginX = screenX;
+        fireOriginY = screenY;
+        fireScreenX = screenX;
+        fireScreenY = screenY;
+        fireKnobX = screenX;
+        fireKnobY = screenY;
+        fireStickMoved = false;
+        fireHoldTime = 0;
+
+        if (!isMouse && !fireIsKey && touchId !== null) {
+          host.game.claimTouch(touchId);
+        }
+
+        const al = host.game.alien;
+        if (fireMode === "joystick" || (fireIsKey && !shouldKeyFireAimAtMouse())) {
+          // Commence dans la direction actuelle de l'alien
+          aimAngle = al.facing;
+          targetAimAngle = al.facing;
+        } else {
+          // Mode normal : vise directement le pointeur / deuxième doigt posé
+          const w = host.game.screenToWorld(screenX, screenY);
+          const dx = w.x - al.x;
+          const dy = w.y - al.y;
+          aimAngle = Math.hypot(dx, dy) > 2 ? Math.atan2(dy, dx) : al.facing;
+          targetAimAngle = aimAngle;
+        }
+
+        spawnRegularShot(aimAngle);
+        fireCooldown = shotInterval;
+      }
+
+      function updateFirePointer(screenX, screenY) {
+        fireScreenX = screenX;
+        fireScreenY = screenY;
+        if (fireMode === "joystick") {
+          const dx = screenX - fireOriginX;
+          const dy = screenY - fireOriginY;
+          const dist = Math.hypot(dx, dy);
+          const clamped = Math.min(dist, FIRE_JOY_MAX_RADIUS);
+          fireKnobX = fireOriginX + (dist > 0.001 ? (dx / dist) * clamped : 0);
+          fireKnobY = fireOriginY + (dist > 0.001 ? (dy / dist) * clamped : 0);
+          if (dist > FIRE_JOY_DEADZONE) {
+            fireStickMoved = true;
+            const camAng = Number(host.game.cam && host.game.cam.angle) || 0;
+            targetAimAngle = Math.atan2(dy, dx) - camAng;
+          }
+        }
+      }
+
+      const isInteractionBlocked = () => Boolean(
+        host.game.isAnyUIOpen() || (host.game.isInteractionsLocked && host.game.isInteractionsLocked())
+      );
+
+      function endFire(triggerFinisher) {
+        if (!fireActive) return;
+        const releaseAngle = aimAngle;
+        const shouldFinish = Boolean(triggerFinisher) && !isInteractionBlocked();
+        if (fireTouchId !== null) {
+          host.game.releaseTouch(fireTouchId);
+        }
+        fireActive = false;
+        fireTouchId = null;
+        fireIsMouse = false;
+        fireMouseButton = null;
+        fireIsKey = false;
+        fireStickMoved = false;
+        if (shouldFinish) {
+          spawnFinisherBlast(releaseAngle);
+        }
+      }
+
+      // --- Écouteurs tactiles (2e doigt) ---
+      const onTouchStart = (e) => {
+        if (isInteractionBlocked()) return;
+        if (!isShotAvailableInCurrentBiome()) return;
+        if (fireActive) return;
+        // Le tir ne se déclenche que lorsqu'un premier doigt est en cours de déplacement
+        if (!host.game.isMoveActive()) return;
+        const moveId = host.game.getMoveTouchId();
+        if (moveId === null) return;
+
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === moveId) continue;
+          const pos = host.game.getCanvasPos(t.clientX, t.clientY);
+          beginFire(pos.x, pos.y, t.identifier, false);
+          break;
+        }
+      };
+
+      const onTouchMove = (e) => {
+        if (!fireActive || fireIsMouse || fireTouchId === null) return;
+        for (let i = 0; i < e.touches.length; i++) {
+          const t = e.touches[i];
+          if (t.identifier === fireTouchId) {
+            const pos = host.game.getCanvasPos(t.clientX, t.clientY);
+            updateFirePointer(pos.x, pos.y);
+            break;
+          }
+        }
+      };
+
+      const onTouchEnd = (e) => {
+        if (!fireActive || fireIsMouse || fireTouchId === null) return;
+        let ended = e.touches.length === 0;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === fireTouchId) {
+            ended = true;
+            break;
+          }
+        }
+        if (ended) endFire(true);
+      };
+
+      const onTouchCancel = (e) => {
+        if (!fireActive || fireIsMouse || fireTouchId === null) return;
+        let ended = e.touches.length === 0;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === fireTouchId) {
+            ended = true;
+            break;
+          }
+        }
+        if (ended) endFire(false);
+      };
+
+      // --- Souris & clavier desktop : clic droit (ou Ctrl+clic), clic gauche pendant déplacement clavier, ou Espace ---
+      const onContextMenu = (e) => {
+        if (fireIsMouse || e.target === canvas || !isInteractionBlocked()) {
+          e.preventDefault();
+        }
+      };
+
+      const onMouseDown = (e) => {
+        if (!isShotAvailableInCurrentBiome()) return;
+        if (isInteractionBlocked() || fireActive) return;
+        const isRightClick = (e.button === 2);
+        const isCtrlLeftClick = (e.button === 0 && e.ctrlKey);
+        const isMoveLeftClick = (e.button === 0 && !e.ctrlKey && moveKeysDown.size > 0);
+        if (!isRightClick && !isCtrlLeftClick && !isMoveLeftClick) return;
+
+        const pos = host.game.getCanvasPos(e.clientX, e.clientY);
+        lastMouseScreenX = pos.x;
+        lastMouseScreenY = pos.y;
+        hasMousePos = true;
+        lastMouseMoveMs = performance.now();
+
+        if (isMoveLeftClick) {
+          if ((typeof host.game.isPointOnCompass === "function" && host.game.isPointOnCompass(pos.x, pos.y)) || host.game.isHoveredShip) {
+            return;
+          }
+        }
+
+        e.preventDefault();
+        if (e.button === 0) {
+          e.stopImmediatePropagation();
+        }
+        beginFire(pos.x, pos.y, null, true, { mouseButton: e.button });
+      };
+
+      const onMouseMove = (e) => {
+        const pos = host.game.getCanvasPos(e.clientX, e.clientY);
+        lastMouseScreenX = pos.x;
+        lastMouseScreenY = pos.y;
+        hasMousePos = true;
+        lastMouseMoveMs = performance.now();
+        if (!fireActive || (!fireIsMouse && !fireIsKey)) return;
+        updateFirePointer(pos.x, pos.y);
+      };
+
+      const onMouseUp = (e) => {
+        if (!fireActive || !fireIsMouse) return;
+        if (fireMouseButton !== null && e.button !== fireMouseButton) return;
+        endFire(true);
+      };
+
+      const onKeyDown = (e) => {
+        if (isEditableTarget(e.target)) return;
+        const k = String(e.key || "").toLowerCase();
+        if (MOVE_KEY_SET.has(k)) {
+          if (!isInteractionBlocked()) {
+            moveKeysDown.add(k);
+          }
+          return;
+        }
+        if (e.code === "Space" || e.key === " ") {
+          if (isInteractionBlocked() || !isShotAvailableInCurrentBiome()) return;
+          e.preventDefault();
+          if (e.repeat || fireActive) return;
+          const sx = hasMousePos ? lastMouseScreenX : ((Number(host.game.viewW) || 0) * 0.5);
+          const sy = hasMousePos ? lastMouseScreenY : ((Number(host.game.viewH) || 0) * 0.5);
+          beginFire(sx, sy, null, false, { isKey: true });
+        }
+      };
+
+      const onKeyUp = (e) => {
+        const k = String(e.key || "").toLowerCase();
+        if (MOVE_KEY_SET.has(k)) {
+          moveKeysDown.delete(k);
+          return;
+        }
+        if ((e.code === "Space" || e.key === " ") && fireActive && fireIsKey) {
+          endFire(true);
+        }
+      };
+
+      const onWindowBlur = () => {
+        moveKeysDown.clear();
+        if (fireActive && (fireIsMouse || fireIsKey)) {
+          endFire(false);
+        }
+      };
+
+      canvas.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
+      window.addEventListener("touchend", onTouchEnd, { passive: true });
+      window.addEventListener("touchcancel", onTouchCancel, { passive: true });
+      window.addEventListener("contextmenu", onContextMenu, true);
+      canvas.addEventListener("mousedown", onMouseDown, true);
+      window.addEventListener("mousemove", onMouseMove);
+      window.addEventListener("mouseup", onMouseUp);
+      window.addEventListener("keydown", onKeyDown);
+      window.addEventListener("keyup", onKeyUp);
+      window.addEventListener("blur", onWindowBlur);
+
+      host.registerCleanup(() => {
+        endFire(false);
+        moveKeysDown.clear();
+        if (aimSettingRowEl) {
+          aimSettingRowEl.remove();
+          aimSettingRowEl = null;
+        }
+        if (aimSettingStyleEl) {
+          aimSettingStyleEl.remove();
+          aimSettingStyleEl = null;
+        }
+        aimModeButtons.clear();
+        canvas.removeEventListener("touchstart", onTouchStart);
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("touchend", onTouchEnd);
+        window.removeEventListener("touchcancel", onTouchCancel);
+        window.removeEventListener("contextmenu", onContextMenu, true);
+        canvas.removeEventListener("mousedown", onMouseDown, true);
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", onMouseUp);
+        window.removeEventListener("keydown", onKeyDown);
+        window.removeEventListener("keyup", onKeyUp);
+        window.removeEventListener("blur", onWindowBlur);
+      });
+
+      host.events.on("settings:joystick_changed", () => {
+        syncAimSettingVisibility();
+      });
+
+      host.events.on("biome:changed", () => {
+        syncAimSettingVisibility();
+        if (fireActive && !isShotAvailableInCurrentBiome()) {
+          endFire(false);
+        }
+      });
+
+      // --- Boucle de mise à jour ---
+      host.hooks.after("update", (_, dt) => {
+        if (isInteractionBlocked() || !isShotAvailableInCurrentBiome()) {
+          moveKeysDown.clear();
+          if (fireActive) endFire(false);
+        }
+
+        if (muzzlePulse > 0) {
+          muzzlePulse = Math.max(0, muzzlePulse - dt * 5.5);
+        }
+
+        if (fireActive && !isInteractionBlocked()) {
+          fireHoldTime += dt;
+          const al = host.game.alien;
+
+          if (fireMode === "normal") {
+            if (fireIsKey && !shouldKeyFireAimAtMouse()) {
+              aimAngle = al.facing;
+            } else {
+              const sx = fireIsKey ? lastMouseScreenX : fireScreenX;
+              const sy = fireIsKey ? lastMouseScreenY : fireScreenY;
+              const w = host.game.screenToWorld(sx, sy);
+              const dx = w.x - al.x;
+              const dy = w.y - al.y;
+              if (Math.hypot(dx, dy) > 4) {
+                aimAngle = Math.atan2(dy, dx);
+              }
+            }
+          } else if (fireMode === "joystick") {
+            if (fireStickMoved) {
+              aimAngle = lerpAngle(aimAngle, targetAimAngle, clamp(dt * 24, 0, 1));
+            } else {
+              aimAngle = al.facing;
+            }
+          }
+
+          fireCooldown -= dt;
+          let guard = 0;
+          while (fireCooldown <= 0 && guard < 4) {
+            spawnRegularShot(aimAngle);
+            fireCooldown += shotInterval;
+            guard++;
+          }
+        }
+
+        // Mise à jour des projectiles
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const p = projectiles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+
+          if (p.isFinisher) {
+            p.trailTimer -= dt;
+            if (p.trailTimer <= 0) {
+              p.trailTimer = 0.022;
+              particles.push({
+                x: p.x + (Math.random() - 0.5) * p.radius * 0.8,
+                y: p.y + (Math.random() - 0.5) * p.radius * 0.8,
+                vx: -p.vx * 0.08 + (Math.random() - 0.5) * 35,
+                vy: -p.vy * 0.08 + (Math.random() - 0.5) * 35,
+                r: (2.6 + Math.random() * 2.8) * p.scale,
+                life: 0.24,
+                maxLife: 0.24,
+                rgb: Math.random() < 0.65 ? finisherRgb : shotRgb,
+                drag: 2.5,
+              });
+            }
+          }
+
+          const hit = host.game.checkColliderHit(p.x, p.y, p.hitRadius, {
+            damage: p.isFinisher ? 35 : 15,
+            knockX: p.vx,
+            knockY: p.vy,
+            source: "tir_alien",
+            remote: Boolean(p.isRemote),
+          });
+          if (hit || p.life <= 0) {
+            if (p.isFinisher) {
+              spawnFinisherExplosion(p.x, p.y, p.scale);
+            } else if (hit) {
+              shockwaves.push({
+                x: p.x,
+                y: p.y,
+                r: 3,
+                maxR: 18,
+                life: 0.16,
+                maxLife: 0.16,
+                lineWidth: 2,
+                rgb: p.rgb,
+              });
+              spawnSparks(p.x, p.y, 5, p.rgb, 50, 160, 1.5, 3.0, 0.10, 0.22, p.angle + Math.PI, 1.8);
+            }
+            projectiles.splice(i, 1);
+          }
+        }
+
+        // Mise à jour des particules
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          const damp = Math.exp(-pt.drag * dt);
+          pt.vx *= damp;
+          pt.vy *= damp;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        // Mise à jour des ondes de choc
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.life -= dt;
+          if (sw.life <= 0) shockwaves.splice(i, 1);
+        }
+
+        // Mise à jour des flashs
+        for (let i = flashes.length - 1; i >= 0; i--) {
+          const fl = flashes[i];
+          fl.life -= dt;
+          if (fl.life <= 0) flashes.splice(i, 1);
+        }
+      });
+
+      // --- Rendu dans l'espace monde ---
+      host.hooks.after("drawWorldAfter", (_, timeSec) => {
+        const ctx = host.game.ctx;
+        if (!ctx) return;
+
+        // Visée & lueur de canon quand le tir est actif
+        if (fireActive && !isInteractionBlocked()) {
+          const al = host.game.alien;
+          const m = getMuzzlePos(aimAngle);
+
+          ctx.save();
+          if (fireMode === "normal" && (!fireIsKey || shouldKeyFireAimAtMouse())) {
+            const sx = fireIsKey ? lastMouseScreenX : fireScreenX;
+            const sy = fireIsKey ? lastMouseScreenY : fireScreenY;
+            const w = host.game.screenToWorld(sx, sy);
+            // Ligne de visée discrète
+            ctx.strokeStyle = rgbaStr(shotRgb, 0.28);
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([6, 7]);
+            ctx.beginPath();
+            ctx.moveTo(m.x, m.y);
+            ctx.lineTo(w.x, w.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Réticule sur le 2e doigt
+            const pulse = 0.5 + 0.5 * Math.sin(timeSec * 10);
+            const rOuter = 13 + pulse * 3;
+            ctx.strokeStyle = rgbaStr(shotRgb, 0.78);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(w.x, w.y, rOuter, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = rgbaStr(finisherRgb, 0.65);
+            ctx.lineWidth = 1.6;
+            const tick = 6;
+            for (let k = 0; k < 4; k++) {
+              const a = k * Math.PI * 0.5 + timeSec * 1.8;
+              ctx.beginPath();
+              ctx.moveTo(w.x + Math.cos(a) * (rOuter - 3), w.y + Math.sin(a) * (rOuter - 3));
+              ctx.lineTo(w.x + Math.cos(a) * (rOuter + tick), w.y + Math.sin(a) * (rOuter + tick));
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = "rgba(255,255,255,0.88)";
+            ctx.beginPath();
+            ctx.arc(w.x, w.y, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Lueur de charge au canon de l'alien
+          const charge = clamp(fireHoldTime / 0.8, 0, 1);
+          const glowR = 8 + charge * 7 + muzzlePulse * 4;
+          const grad = ctx.createRadialGradient(m.x, m.y, 1, m.x, m.y, glowR);
+          grad.addColorStop(0, "rgba(255,255,255,0.92)");
+          grad.addColorStop(0.45, rgbaStr(charge > 0.35 ? finisherRgb : shotRgb, 0.7));
+          grad.addColorStop(1, rgbaStr(shotRgb, 0));
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, glowR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Flashs de tir / d'impact
+        for (const fl of flashes) {
+          const t = clamp(fl.life / fl.maxLife, 0, 1);
+          const r = fl.radius * (0.65 + 0.55 * (1 - t));
+          ctx.save();
+          const grad = ctx.createRadialGradient(fl.x, fl.y, 0.5, fl.x, fl.y, r);
+          grad.addColorStop(0, `rgba(255,255,255,${(0.95 * t).toFixed(3)})`);
+          grad.addColorStop(0.4, rgbaStr(fl.rgb, 0.78 * t));
+          grad.addColorStop(1, rgbaStr(fl.rgb, 0));
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(fl.x, fl.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Ondes de choc
+        for (const sw of shockwaves) {
+          const progress = 1 - clamp(sw.life / sw.maxLife, 0, 1);
+          const eased = 1 - Math.pow(1 - progress, 2.2);
+          const r = sw.r + (sw.maxR - sw.r) * eased;
+          const alpha = (1 - progress) * 0.88;
+          ctx.save();
+          ctx.strokeStyle = rgbaStr(sw.rgb, alpha);
+          ctx.lineWidth = Math.max(1, sw.lineWidth * (1 - progress * 0.7));
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Projectiles
+        for (const p of projectiles) {
+          const fade = clamp(p.life / Math.min(0.14, p.maxLife), 0, 1);
+          const dx = Math.cos(p.angle);
+          const dy = Math.sin(p.angle);
+          const tailX = p.x - dx * p.tailLen;
+          const tailY = p.y - dy * p.tailLen;
+
+          ctx.save();
+          if (p.isFinisher) {
+            // Traînée lumineuse épaisse
+            const trailGrad = ctx.createLinearGradient(p.x, p.y, tailX, tailY);
+            trailGrad.addColorStop(0, rgbaStr(p.rgb, 0.92 * fade));
+            trailGrad.addColorStop(0.5, rgbaStr(shotRgb, 0.55 * fade));
+            trailGrad.addColorStop(1, rgbaStr(p.rgb, 0));
+            ctx.strokeStyle = trailGrad;
+            ctx.lineWidth = p.radius * 1.45;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(tailX, tailY);
+            ctx.stroke();
+
+            // Halo externe pulsant
+            const auraR = p.radius * (2.2 + 0.25 * Math.sin(timeSec * 28));
+            const aura = ctx.createRadialGradient(p.x, p.y, p.radius * 0.2, p.x, p.y, auraR);
+            aura.addColorStop(0, `rgba(255,255,255,${(0.98 * fade).toFixed(3)})`);
+            aura.addColorStop(0.38, rgbaStr(p.rgb, 0.85 * fade));
+            aura.addColorStop(1, rgbaStr(p.rgb, 0));
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, auraR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Anneau d'énergie autour du gros tir
+            ctx.strokeStyle = `rgba(255,255,255,${(0.75 * fade).toFixed(3)})`;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius * 1.05, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Noyau blanc intense
+            ctx.fillStyle = `rgba(255,255,255,${(0.98 * fade).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius * 0.58, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Projectile normal : trait énergétique + noyau lumineux
+            const trailGrad = ctx.createLinearGradient(p.x, p.y, tailX, tailY);
+            trailGrad.addColorStop(0, rgbaStr(p.rgb, 0.92 * fade));
+            trailGrad.addColorStop(1, rgbaStr(p.rgb, 0));
+            ctx.strokeStyle = trailGrad;
+            ctx.lineWidth = p.radius * 1.5;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(tailX, tailY);
+            ctx.stroke();
+
+            ctx.fillStyle = rgbaStr(p.rgb, 0.45 * fade);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius * 1.7, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(255,255,255,${(0.96 * fade).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Particules d'étincelles
+        for (const pt of particles) {
+          const t = clamp(pt.life / pt.maxLife, 0, 1);
+          ctx.save();
+          ctx.fillStyle = rgbaStr(pt.rgb, t * 0.95);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, Math.max(0.6, pt.r * (0.4 + 0.6 * t)), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      // --- Rendu HUD (twin-stick droit en mode joystick de direction) ---
+      host.hooks.after("drawHudAfter", () => {
+        if (!fireActive || fireMode !== "joystick" || isInteractionBlocked()) return;
+        const ctx = host.game.ctx;
+        if (!ctx) return;
+
+        ctx.save();
+        // Base translucide du stick de tir
+        ctx.fillStyle = "rgba(28, 18, 36, 0.36)";
+        ctx.beginPath();
+        ctx.arc(fireOriginX, fireOriginY, FIRE_JOY_MAX_RADIUS, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = rgbaStr(shotRgb, 0.72);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(fireOriginX, fireOriginY, FIRE_JOY_MAX_RADIUS, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Point central
+        ctx.fillStyle = rgbaStr(shotRgb, 0.42);
+        ctx.beginPath();
+        ctx.arc(fireOriginX, fireOriginY, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Indicateur de direction de tir sur le pourtour
+        const camAng = Number(host.game.cam && host.game.cam.angle) || 0;
+        const dirX = Math.cos(aimAngle + camAng);
+        const dirY = Math.sin(aimAngle + camAng);
+        const tipX = fireOriginX + dirX * (FIRE_JOY_MAX_RADIUS + 8);
+        const tipY = fireOriginY + dirY * (FIRE_JOY_MAX_RADIUS + 8);
+        const perpX = -dirY;
+        const perpY = dirX;
+        ctx.fillStyle = rgbaStr(finisherRgb, 0.9);
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(fireOriginX + dirX * (FIRE_JOY_MAX_RADIUS - 2) + perpX * 6, fireOriginY + dirY * (FIRE_JOY_MAX_RADIUS - 2) + perpY * 6);
+        ctx.lineTo(fireOriginX + dirX * (FIRE_JOY_MAX_RADIUS - 2) - perpX * 6, fireOriginY + dirY * (FIRE_JOY_MAX_RADIUS - 2) - perpY * 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tige vers le pouce
+        if (fireStickMoved) {
+          ctx.strokeStyle = rgbaStr(finisherRgb, 0.48);
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(fireOriginX, fireOriginY);
+          ctx.lineTo(fireKnobX, fireKnobY);
+          ctx.stroke();
+        }
+
+        // Halo + bouton du stick de tir
+        ctx.fillStyle = rgbaStr(shotRgb, 0.24);
+        ctx.beginPath();
+        ctx.arc(fireKnobX, fireKnobY, 28, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = rgbaStr(shotRgb, 0.86);
+        ctx.beginPath();
+        ctx.arc(fireKnobX, fireKnobY, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255, 232, 200, 0.92)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(fireKnobX, fireKnobY, 22, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+        ctx.beginPath();
+        ctx.arc(fireKnobX - 5, fireKnobY - 5, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      });
+    },
+    onDeactivate() {
+      // Tous les hooks, écouteurs et identifiants tactiles sont nettoyés automatiquement par AssemblageHost
+    },
+  };
+})();
+</script>
+</body>
+</html>

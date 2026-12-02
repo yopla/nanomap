@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Paramètres conditionnés par Éléments</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "buttonText",
+      "label": "Libellé du bouton sur l'élément",
+      "type": "text",
+      "default": "👽 Option Paramètres",
+      "hint": "Bouton affiché dans le menu Assemblage sur les éléments associés à une option du menu Paramètres."
+    },
+    {
+      "key": "rulesJson",
+      "label": "Règles Éléments ↔ Options Paramètres",
+      "type": "param_element_rules",
+      "default": "[]",
+      "hint": "Associe chaque option de 👽 Paramètres à un élément et au nombre d'exemplaires requis."
+    }
+  ]
+}
+</script>
+<style>
+  .ext-setting-hidden-by-rule {
+    display: none !important;
+  }
+  .ppe-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .ppe-intro {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.5;
+    color: rgba(214, 236, 252, 0.92);
+  }
+  .ppe-card {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(18, 30, 52, 0.94);
+    border: 1.5px solid rgba(90, 195, 245, 0.38);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .ppe-card.unlocked {
+    border-color: rgba(115, 250, 209, 0.55);
+  }
+  .ppe-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ppe-title {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: #eefcff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ppe-badge {
+    font-size: 13px;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 193, 7, 0.16);
+    border: 1px solid rgba(255, 193, 7, 0.45);
+    color: #ffe082;
+    white-space: nowrap;
+  }
+  .ppe-badge.ok {
+    background: rgba(115, 250, 209, 0.16);
+    border-color: rgba(115, 250, 209, 0.5);
+    color: #73fad1;
+  }
+  .ppe-desc {
+    font-size: 14.5px;
+    line-height: 1.48;
+    color: rgba(198, 224, 246, 0.9);
+  }
+  .ppe-progress-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ppe-progress-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #bfe8ff;
+    display: flex;
+    justify-content: space-between;
+  }
+  .ppe-progress-track {
+    width: 100%;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(10, 18, 32, 0.9);
+    border: 1px solid rgba(115, 250, 209, 0.25);
+    overflow: hidden;
+  }
+  .ppe-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38e0d1, #73fad1);
+    transition: width 0.2s ease;
+  }
+  .ppe-locked-note {
+    padding: 11px 13px;
+    border-radius: 11px;
+    background: rgba(255, 170, 64, 0.12);
+    border: 1px solid rgba(255, 170, 64, 0.4);
+    color: #ffd599;
+    font-size: 14.5px;
+    line-height: 1.48;
+  }
+  .ppe-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: rgba(11, 20, 36, 0.88);
+    border: 1px solid rgba(115, 250, 209, 0.3);
+    cursor: pointer;
+  }
+  .ppe-toggle-text {
+    font-size: 15px;
+    font-weight: 700;
+    color: #eefcff;
+  }
+  .ppe-toggle-sub {
+    font-size: 13.5px;
+    color: #a8cce6;
+    margin-top: 3px;
+  }
+  .ppe-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .ppe-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .ppe-slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: rgba(70, 92, 120, 0.7);
+    border: 1px solid rgba(140, 180, 215, 0.4);
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+  .ppe-slider::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 2px;
+    top: 2px;
+    border-radius: 50%;
+    background: #eefcff;
+    transition: transform 0.18s ease;
+  }
+  .ppe-switch input:checked + .ppe-slider {
+    background: rgba(56, 224, 209, 0.85);
+    border-color: #73fad1;
+  }
+  .ppe-switch input:checked + .ppe-slider::before {
+    transform: translateX(20px);
+  }
+</style>
+<script>
+// Extension Assemblage : parametres_par_elements.html
+// Associe des éléments du jeu (avec seuil x d'exemplaires) à l'affichage ou au masquage
+// d'options dans le menu Paramètres.
+(() => {
+  const FILENAME = "parametres_par_elements.html";
+  const STYLE_ID = "assemblage-ppe-style";
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function parseRules(rawVal) {
+    let arr = [];
+    if (Array.isArray(rawVal)) arr = rawVal;
+    else {
+      const txt = String(rawVal ?? "").trim();
+      if (txt) {
+        try {
+          const parsed = JSON.parse(txt);
+          if (Array.isArray(parsed)) arr = parsed;
+        } catch (err) {
+          console.warn("[parametres_par_elements] rulesJson invalide :", err);
+        }
+      }
+    }
+    return arr
+      .filter((r) => r && typeof r === "object" && r.id && r.elementId)
+      .map((r) => ({
+        id: String(r.id).trim(),
+        elementId: String(r.elementId).trim(),
+        requiredCount: Math.max(1, Math.floor(Number(r.requiredCount || 1))),
+        label: String(r.label || r.id).trim(),
+        icon: String(r.icon || "👽").trim(),
+        desc: String(r.desc || "").trim(),
+        targetFilenames: Array.isArray(r.targetFilenames)
+          ? r.targetFilenames.map((f) => String(f || "").trim()).filter(Boolean)
+          : [],
+        unlockOnEnable: r.unlockOnEnable !== false,
+      }));
+  }
+
+  function injectStyle() {
+    const old = document.getElementById(STYLE_ID);
+    if (old) old.remove();
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = `
+      .ext-setting-hidden-by-rule {
+        display: none !important;
+      }
+    `;
+    document.head.appendChild(style);
+    return () => {
+      if (style.parentNode) style.remove();
+    };
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host, ext) {
+      const removeStyle = injectStyle();
+      host.registerCleanup(removeStyle);
+
+      const buttonText = String(host.ui.getConfig("buttonText", "👽 Option Paramètres") || "👽 Option Paramètres").trim();
+      const rules = parseRules(host.ui.getConfig("rulesJson", "[]"));
+
+      const rulesByElement = new Map();
+      const rulesByFilename = new Map();
+      for (const r of rules) {
+        if (!rulesByElement.has(r.elementId)) rulesByElement.set(r.elementId, []);
+        rulesByElement.get(r.elementId).push(r);
+        for (const fn of r.targetFilenames) {
+          rulesByFilename.set(fn, r);
+        }
+      }
+
+      const saved = host.state.get() || {};
+      const state = {
+        visible: Object.assign({}, (saved.visible && typeof saved.visible === "object") ? saved.visible : {}),
+        unlocked: Object.assign({}, (saved.unlocked && typeof saved.unlocked === "object") ? saved.unlocked : {}),
+      };
+
+      function persistState() {
+        host.state.set({
+          visible: Object.assign({}, state.visible),
+          unlocked: Object.assign({}, state.unlocked),
+        }, true);
+      }
+
+      function syncUnlockedFromInventory() {
+        let changed = false;
+        for (const r of rules) {
+          if (state.unlocked[r.id]) continue;
+          const qty = Number(host.game.getQty(r.elementId) || 0);
+          if (qty >= r.requiredCount) {
+            state.unlocked[r.id] = true;
+            changed = true;
+          }
+        }
+        if (changed) persistState();
+        return changed;
+      }
+
+      function ensureTargetExtensionsForVisibleRules() {
+        for (const r of rules) {
+          if (!state.visible[r.id] || !r.unlockOnEnable) continue;
+          for (const fn of r.targetFilenames) {
+            if (!fn || fn.startsWith("__")) continue;
+            if (typeof host.game.isExtensionUnlocked === "function" && !host.game.isExtensionUnlocked(fn)) {
+              host.unlockExtension(fn, false);
+            }
+          }
+        }
+      }
+
+      let applyingDom = false;
+      function applySettingsVisibility() {
+        if (applyingDom) return;
+        applyingDom = true;
+        try {
+          const godSvc = host.services && typeof host.services.get === "function" ? host.services.get("god_param_mode") : null;
+          const godActive = Boolean(godSvc && typeof godSvc.isActive === "function" && godSvc.isActive());
+
+          const cinematicRowEl = document.getElementById("settings-cinematic-row");
+          const cinematicRule = rulesByFilename.get("__cinematics__");
+          if (cinematicRowEl && cinematicRule) {
+            const cinVisible = Boolean(state.visible[cinematicRule.id]);
+            cinematicRowEl.classList.toggle("ppe-cinematic-visible", cinVisible);
+            cinematicRowEl.classList.toggle("ext-setting-hidden-by-rule", !(godActive || cinVisible));
+          }
+
+          const slotEl = document.getElementById("settings-extensions-slot");
+          if (!slotEl) return;
+          const sec = slotEl.querySelector(".settings-ext-section");
+          const rows = slotEl.querySelectorAll("[data-ext-setting]");
+          let visibleCount = 0;
+
+          rows.forEach((row) => {
+            const fn = String(row.dataset.extSetting || "").trim();
+            const rule = rulesByFilename.get(fn);
+            if (rule) {
+              row.dataset.ppeManaged = "1";
+              row.classList.remove("ext-setting-hidden-by-anchor");
+              const isVisible = godActive || Boolean(state.visible[rule.id]);
+              row.classList.toggle("ext-setting-hidden-by-rule", !isVisible);
+              if (isVisible) visibleCount++;
+            } else {
+              delete row.dataset.ppeManaged;
+              const hiddenByGodCss = !godActive && row.id === "ext-setting-guide_scenario_jump_mode";
+              if (godActive || (!hiddenByGodCss && !row.classList.contains("ext-setting-hidden-by-rule") && !row.classList.contains("ext-setting-hidden-by-anchor"))) {
+                visibleCount++;
+              }
+            }
+          });
+
+          if (sec) {
+            const heading = sec.querySelector(".settings-ext-heading");
+            const search = sec.querySelector(".settings-ext-search");
+            if (heading) heading.classList.toggle("ext-setting-hidden-by-rule", visibleCount === 0);
+            if (search) {
+              search.classList.toggle("ext-setting-hidden-by-rule", visibleCount === 0);
+              if (visibleCount > 0) {
+                search.style.display = visibleCount >= 6 ? "" : "none";
+              }
+            }
+          }
+        } finally {
+          applyingDom = false;
+        }
+      }
+
+      syncUnlockedFromInventory();
+      ensureTargetExtensionsForVisibleRules();
+      applySettingsVisibility();
+
+      const slotEl = document.getElementById("settings-extensions-slot");
+      if (slotEl && typeof MutationObserver === "function") {
+        const observer = new MutationObserver(() => {
+          applySettingsVisibility();
+        });
+        observer.observe(slotEl, { childList: true, subtree: true });
+        host.registerCleanup(() => observer.disconnect());
+      }
+
+      const settingsBtnEl = document.getElementById("settings-btn");
+      if (settingsBtnEl) {
+        const onSettingsOpen = () => {
+          setTimeout(applySettingsVisibility, 0);
+        };
+        settingsBtnEl.addEventListener("click", onSettingsOpen);
+        host.registerCleanup(() => settingsBtnEl.removeEventListener("click", onSettingsOpen));
+      }
+
+      const settingsOverlayEl = document.getElementById("settings-overlay");
+      if (settingsOverlayEl && typeof MutationObserver === "function") {
+        const overlayObs = new MutationObserver(() => {
+          if (settingsOverlayEl.classList.contains("open")) {
+            applySettingsVisibility();
+          }
+        });
+        overlayObs.observe(settingsOverlayEl, { attributes: true, attributeFilter: ["class"] });
+        host.registerCleanup(() => overlayObs.disconnect());
+      }
+
+      const watchEvents = ["extension:unlocked", "element:collected", "element:crafted", "biome:changed", "god_param_mode:changed"];
+      for (const evName of watchEvents) {
+        host.events.on(evName, () => {
+          syncUnlockedFromInventory();
+          applySettingsVisibility();
+        });
+      }
+
+      function renderModalBody(bodyEl, el) {
+        syncUnlockedFromInventory();
+        const matching = rulesByElement.get(el.id) || [];
+        const qty = Number(host.game.getQty(el.id) || 0);
+
+        const cardsHtml = matching.map((r) => {
+          const unlocked = Boolean(state.unlocked[r.id]) || qty >= r.requiredCount;
+          const isVisible = Boolean(state.visible[r.id]);
+          const pct = Math.max(0, Math.min(100, Math.round((qty / r.requiredCount) * 100)));
+          const missing = Math.max(0, r.requiredCount - qty);
+
+          const controlHtml = unlocked
+            ? `
+              <label class="ppe-toggle-row">
+                <div>
+                  <div class="ppe-toggle-text">Afficher dans 👽 Paramètres</div>
+                  <div class="ppe-toggle-sub">${isVisible ? "Visible dans le menu Paramètres." : "Masqué du menu Paramètres."}</div>
+                </div>
+                <span class="ppe-switch">
+                  <input type="checkbox" data-ppe-toggle="${escapeHtml(r.id)}" ${isVisible ? "checked" : ""} />
+                  <span class="ppe-slider"></span>
+                </span>
+              </label>
+            `
+            : `
+              <div class="ppe-locked-note">
+                🔒 Il faut <strong>${r.requiredCount}</strong> exemplaire(s) de <strong>${escapeHtml(el.name || el.id)}</strong> avant de pouvoir choisir d'afficher ou masquer « ${escapeHtml(r.label)} » dans 👽 Paramètres (manque <strong>${missing}</strong>).
+              </div>
+            `;
+
+          return `
+            <div class="ppe-card ${unlocked ? "unlocked" : ""}">
+              <div class="ppe-card-head">
+                <div class="ppe-title"><span>${escapeHtml(r.icon)}</span><span>${escapeHtml(r.label)}</span></div>
+                <span class="ppe-badge ${unlocked ? "ok" : ""}">${unlocked ? "✅ Débloqué" : `🔒 ${qty}/${r.requiredCount}`}</span>
+              </div>
+              ${r.desc ? `<div class="ppe-desc">${escapeHtml(r.desc)}</div>` : ""}
+              <div class="ppe-progress-wrap">
+                <div class="ppe-progress-label">
+                  <span>Stock de ${escapeHtml(el.icon || "")} ${escapeHtml(el.name || el.id)}</span>
+                  <span>${qty} / ${r.requiredCount}</span>
+                </div>
+                <div class="ppe-progress-track">
+                  <div class="ppe-progress-fill" style="width:${pct}%"></div>
+                </div>
+              </div>
+              ${controlHtml}
+            </div>
+          `;
+        }).join("");
+
+        bodyEl.innerHTML = `
+          <div class="ppe-wrap">
+            <p class="ppe-intro">
+              Associez vos ressources et artefacts au menu <strong>👽 Paramètres</strong> : une fois le seuil atteint, vous pouvez afficher ou masquer l'option correspondante à volonté.
+            </p>
+            ${cardsHtml}
+          </div>
+        `;
+
+        bodyEl.querySelectorAll("input[data-ppe-toggle]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const ruleId = String(inp.dataset.ppeToggle || "");
+            const rule = rules.find((x) => x.id === ruleId);
+            if (!rule) return;
+            const nextVisible = Boolean(inp.checked);
+            state.visible[rule.id] = nextVisible;
+            state.unlocked[rule.id] = true;
+            persistState();
+
+            if (nextVisible && rule.unlockOnEnable) {
+              for (const fn of rule.targetFilenames) {
+                if (!fn || fn.startsWith("__")) continue;
+                host.unlockExtension(fn, false);
+              }
+            }
+            applySettingsVisibility();
+            renderModalBody(bodyEl, el);
+            host.ui.showToast(
+              nextVisible
+                ? `👽 « ${rule.label} » affiché dans Paramètres !`
+                : `🙈 « ${rule.label} » masqué des Paramètres.`
+            );
+          });
+        });
+      }
+
+      if (rulesByElement.size > 0) {
+        host.ui.addElementAction({
+          id: "ppe_element_settings",
+          match: (el) => Boolean(el && el.id && rulesByElement.has(el.id)),
+          icon: "👽",
+          buttonText,
+          accentColor: ext.accentColor || "#73fad1",
+          onClick(el) {
+            if (!el) return;
+            host.ui.showModal({
+              icon: el.icon || "👽",
+              title: `Paramètres liés à ${el.name || el.id}`,
+              html: "<div id=\"ppe-modal-root\"></div>",
+              onMount(bodyEl) {
+                renderModalBody(bodyEl, el);
+              },
+            });
+          },
+        });
+      }
+    },
+    onDeactivate() {},
+  };
+})();
+</script>
+</body>
+</html>

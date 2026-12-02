@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>3 Choix — Le Conseil Astral</title>
+<link rel="stylesheet" href="../bd_theme.css" />
+<link rel="stylesheet" href="3choix.css" />
+</head>
+<body>
+<script type="application/json" data-spawn-minigame>
+{
+  "id": "3choix",
+  "name": "3 Choix — Le Conseil Astral",
+  "family": "3choix",
+  "icon": "👑",
+  "layout": "fullframe",
+  "ownExit": true,
+  "accentColor": "#f59e0b",
+  "showSummaryMode": "never",
+  "tags": ["minijeu", "3choix"],
+  "description": "Jeu de décisions royales inspiré de Reigns : maintenez l'équilibre entre 4 ressources à travers 50 questions à 3 choix, consultez vos 5 conseillers et débloquez ou bloquez des arcs entiers.",
+  "goal": "Survivez et gouvernez le plus longtemps possible sans laisser aucune des 4 ressources tomber à 0 ni monter à 100.",
+  "controls": "Souris / Tactile (choisir A, B ou C, ouvrir le Conseil ou l'Éditeur) • Clavier (1/2/3 ou Flèches + C pour Conseil).",
+  "fields": [
+    { "key": "targetTurns", "label": "Tours pour victoire légendaire (0 = infini)", "type": "number", "default": 25, "min": 0, "max": 100, "step": 5, "group": "Partie" },
+    { "key": "showExactDeltas", "label": "Afficher les valeurs exactes au survol", "type": "bool", "default": false, "group": "Interface" },
+    { "key": "councilHints", "label": "Afficher l'aide du Conseil", "type": "bool", "default": true, "group": "Interface" },
+    { "key": "soundEnabled", "label": "Effets sonores", "type": "bool", "default": true, "group": "Audio" }
+  ],
+  "texts": [
+    { "key": "victoryTitle", "label": "Titre de victoire", "type": "text", "default": "RÈGNE LÉGENDAIRE !" },
+    { "key": "defeatTitle", "label": "Titre de défaite", "type": "text", "default": "FIN DU RÈGNE" },
+    { "key": "returnButtonLabel", "label": "Bouton retour", "type": "text", "default": "🚀 Retour au biome" }
+  ]
+}
+</script>
+
+<canvas id="fxCanvas"></canvas>
+
+<!-- ==================== VUE JEU ==================== -->
+<div id="gameView">
+  <div class="top-hud">
+    <div class="hud-group">
+      <div class="hud-pill" id="turnPill">👑 Tour 1</div>
+    </div>
+    <div class="hud-group">
+      <button class="hud-btn edit" id="btnOpenEditor" title="Éditer questions, influences et liens">✏️ Éditer</button>
+      <button class="hud-btn exit" id="btnExit" title="Retour au biome">✕</button>
+    </div>
+  </div>
+
+  <div class="resources-bar" id="resourcesBar"></div>
+
+  <div class="stage-wrap" id="stageWrap">
+    <div class="card-frame" id="cardFrame">
+      <div class="card-stamp" id="cardStamp"></div>
+      <div class="card-illus" id="cardIllus" aria-hidden="true"></div>
+      <div class="card-top-meta">
+        <span class="card-cat-pill" id="cardCategory">Cour</span>
+        <span class="card-arc-pill hidden" id="cardArcBadge">✨ Suite d'arc débloquée</span>
+      </div>
+      <div class="card-speaker-row">
+        <div class="card-avatar" id="cardAvatar">📜</div>
+        <div>
+          <div class="card-speaker" id="cardSpeaker">Chancelière Lyra</div>
+          <div class="card-title" id="cardTitle">Titre de la question</div>
+        </div>
+      </div>
+      <div class="card-text" id="cardText">Chargement du conseil…</div>
+    </div>
+
+    <div class="result-banner hidden" id="resultBanner"></div>
+  </div>
+
+  <div class="choices-row" id="choicesRow"></div>
+
+  <div class="bottom-actions advisor-dock" id="advisorDock"></div>
+
+  <!-- Tiroir Conseil -->
+  <div class="overlay" id="councilOverlay">
+    <div class="modal-card">
+      <div class="council-head">
+        <div class="council-title">🏛️ Le Conseil des Sages</div>
+        <button type="button" class="hud-btn exit" id="councilCloseBtn">✕</button>
+      </div>
+      <div class="advisor-tabs" id="advisorTabs"></div>
+      <div class="advisor-body">
+        <div class="advisor-id-row">
+          <div class="advisor-portrait" id="advisorPortrait">📜</div>
+          <div>
+            <div class="advisor-name" id="advisorName">Chancelière Lyra</div>
+            <div class="advisor-role" id="advisorRole">Maîtresse des Comptes</div>
+          </div>
+        </div>
+        <div class="advisor-quote" id="advisorQuote">…</div>
+        <div class="advisor-rec-badge" id="advisorRecBadge">Recommande : Choix A</div>
+        <div class="advisor-impacts" id="advisorImpacts"></div>
+      </div>
+      <button type="button" class="btn-primary" id="btnHighlightChoice">✨ Mettre en avant ce choix</button>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div class="overlay" id="pauseOverlay">
+    <div class="modal-card go-center">
+      <div class="go-icon">⏸</div>
+      <div class="go-title" style="color:#38bdf8;">CONSEIL SUSPENDU</div>
+      <div class="go-subtitle">Les conseillers retiennent leur souffle en attendant votre retour.</div>
+    </div>
+  </div>
+
+  <!-- Game Over / Victoire -->
+  <div class="overlay" id="gameoverOverlay">
+    <div class="modal-card go-center">
+      <div class="go-icon" id="goIcon">👑</div>
+      <div class="go-title" id="goTitle">FIN DU RÈGNE</div>
+      <div class="go-subtitle" id="goSubtitle">Résumé de votre règne</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="goTurns">0</div><div class="stat-lbl">Tours</div></div>
+        <div class="stat-box"><div class="stat-val" id="goUnlockedCount">0</div><div class="stat-lbl">Débloquées</div></div>
+        <div class="stat-box"><div class="stat-val" id="goBlockedCount">0</div><div class="stat-lbl">Bloquées</div></div>
+      </div>
+      <div class="go-history" id="goHistory"></div>
+      <div class="card-actions">
+        <button type="button" class="btn-primary" id="btnReplay">↻ Nouveau règne</button>
+        <button type="button" class="btn-secondary" id="btnGoEditor">✏️ Éditer les questions</button>
+        <button type="button" class="btn-secondary" id="btnReturnBiome">🚀 Retour au biome</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== VUE ÉDITEUR ==================== -->
+<div id="editorView" class="hidden">
+  <div class="ed-topbar">
+    <div class="ed-title-wrap">
+      <span class="ed-title">✏️ Éditeur 3 Choix</span>
+      <span class="ed-stats" id="edStatsPill">50 questions</span>
+      <span class="ed-dirty" id="edDirtyBadge">✓ Synchronisé</span>
+    </div>
+    <div class="ed-actions">
+      <button type="button" class="btn-primary" id="edBtnPlay">▶ Jouer</button>
+      <button type="button" class="hud-btn" id="edBtnSave">💾 Sauvegarder</button>
+      <button type="button" class="hud-btn" id="edBtnExport">⬇️ Export JSON</button>
+      <button type="button" class="hud-btn" id="edBtnImport">⬆️ Import JSON</button>
+      <input type="file" id="edImportInput" accept=".json,application/json" class="hidden" />
+      <button type="button" class="hud-btn" id="edBtnResetDefaults">↩️ Défauts</button>
+      <button type="button" class="hud-btn exit" id="edBtnExit">✕ Quitter</button>
+    </div>
+  </div>
+
+  <div class="ed-tabs">
+    <button type="button" class="ed-tab active" data-tab="questions">📋 Questions & Influences</button>
+    <button type="button" class="ed-tab" data-tab="graph">🕸️ Déblocages & Blocages</button>
+    <button type="button" class="ed-tab" data-tab="resources">⚖️ 4 Ressources</button>
+    <button type="button" class="ed-tab" data-tab="advisors">🏛️ Conseillers</button>
+  </div>
+
+  <div class="ed-body">
+    <div class="ed-pane" id="edTabQuestions">
+      <div class="ed-split">
+        <div class="ed-left">
+          <div class="ed-toolbar">
+            <input type="text" id="edSearchInput" placeholder="🔍 Filtrer (id, titre, texte)..." />
+            <div class="ed-toolbar-row">
+              <select id="edCategoryFilter"></select>
+              <select id="edStatusFilter">
+                <option value="all">Toutes</option>
+                <option value="initial">Initiales</option>
+                <option value="locked">Déblocables</option>
+              </select>
+            </div>
+            <div class="ed-toolbar-row">
+              <button type="button" class="ed-mini-btn" id="edBtnNewQ">+ Ajouter</button>
+              <button type="button" class="ed-mini-btn" id="edBtnDupQ">📋 Dupliquer</button>
+              <button type="button" class="ed-mini-btn danger" id="edBtnDelQ">🗑️ Supprimer</button>
+              <span class="ed-stats" id="edQCount" style="margin-left:auto">0</span>
+            </div>
+          </div>
+          <div class="ed-q-list" id="edQList"></div>
+        </div>
+        <div class="ed-form" id="edQForm"></div>
+      </div>
+    </div>
+
+    <div class="ed-pane hidden" id="edTabGraph">
+      <div class="ed-scroll-pane">
+        <div class="g-toolbar">
+          <div class="g-summary" id="edGraphSummary"></div>
+          <select id="edGraphFilter" style="width:auto;min-width:190px"></select>
+        </div>
+        <svg class="ed-graph-svg" id="edGraphSvg"></svg>
+        <div class="g-list" id="edGraphList"></div>
+      </div>
+    </div>
+
+    <div class="ed-pane hidden" id="edTabResources">
+      <div class="ed-scroll-pane" id="edResourcesList"></div>
+    </div>
+
+    <div class="ed-pane hidden" id="edTabAdvisors">
+      <div class="ed-scroll-pane">
+        <div>
+          <button type="button" class="btn-primary" id="edBtnNewAdvisor">➕ Ajouter un conseiller</button>
+        </div>
+        <div id="edAdvisorsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../sdk.js"></script>
+<script src="data/default_data.js"></script>
+<script src="core/audio.js"></script>
+<script src="core/fx.js"></script>
+<script src="core/advisor_logic.js"></script>
+<script src="core/editor.js"></script>
+<script src="core/engine.js"></script>
+</body>
+</html>

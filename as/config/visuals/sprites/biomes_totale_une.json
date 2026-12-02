@@ -1,0 +1,154 @@
+{
+	"version": 1,
+	"id": "biomes_totale_une",
+	"name": "Biomes — La totale une (Vecto + Pixel)",
+	"category": "biomes",
+	"tags": [
+		"biomes",
+		"icons",
+		"spritesheet",
+		"vecto_pixel",
+		"la_totale_une"
+	],
+	"image": "biomes_totale_une.webp",
+	"tintImage": "",
+	"tintStrength": 0.0,
+	"frames": [
+		{
+			"id": "plaine_astrale",
+			"x": 0,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "caldeira_magma",
+			"x": 160,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "toundra_glaciaire",
+			"x": 320,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "jungle_fongique",
+			"x": 480,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "desert_ionique",
+			"x": 640,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "marais",
+			"x": 0,
+			"y": 160,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "cratere_helldive",
+			"x": 160,
+			"y": 160,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "jurassik_decale",
+			"x": 320,
+			"y": 160,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "astropark",
+			"x": 480,
+			"y": 160,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "archipel_corallien",
+			"x": 640,
+			"y": 160,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "dump",
+			"x": 0,
+			"y": 320,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "epave_glitch",
+			"x": 160,
+			"y": 320,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "donjon_folklore",
+			"x": 320,
+			"y": 320,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "3choix",
+			"x": 480,
+			"y": 320,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "monde_integre",
+			"x": 640,
+			"y": 320,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		}
+	],
+	"clips": {}
+}

@@ -1,0 +1,89 @@
+{
+	"version": 1,
+	"dialogues": [
+		{
+			"id": "dlg_eclaireur_base",
+			"title": "Rencontre avec l'Éclaireur",
+			"actorId": "",
+			"speakerName": "Éclaireur des Plaines",
+			"speakerIcon": "🧭",
+			"description": "Dialogue d'exemple : pose des questions sur la zone et donne un flag de campagne.",
+			"startNodeId": "start",
+			"tags": [
+				"narration",
+				"quete"
+			],
+			"nodes": [
+				{
+					"id": "start",
+					"speaker": "",
+					"text": "Hé, voyageur ! Les plaines sont instables ce soir. Tu cherches quelque chose ?",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Que sais-tu sur les cristaux du secteur ?",
+							"nextNodeId": "info_cristaux",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "[Déjà informé] J'y retourne.",
+							"nextNodeId": "",
+							"condition": {
+								"type": "flag",
+								"key": "eclaireur_rencontre",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "Rien, bonne route.",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "info_cristaux",
+					"speaker": "",
+					"text": "Les gisements pulsent plus fort près des balises. Prends note, ça pourrait te servir.",
+					"onEnterEffects": [
+						{
+							"type": "set_flag",
+							"key": "eclaireur_rencontre",
+							"value": "true",
+							"count": 1
+						},
+						{
+							"type": "toast",
+							"key": "💬 Indice noté : eclaireur_rencontre",
+							"value": "",
+							"count": 1
+						}
+					],
+					"choices": [
+						{
+							"label": "Merci pour l'info.",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				}
+			]
+		}
+	]
+}
