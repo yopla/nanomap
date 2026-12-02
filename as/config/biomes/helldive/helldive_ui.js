@@ -1571,11 +1571,16 @@
         const card = document.createElement("div");
         card.className = "hd-card" + (state.selectedMissionId === m.id ? " selected" : "");
         const stars = "★".repeat(m.difficulty) + "☆".repeat(5 - m.difficulty);
+        const cheatBadge = m.noMobs || m.difficulty === 0
+          ? `<span style="font-size:11px;font-weight:800;color:#80ed99;background:rgba(128,237,153,0.14);border:1px solid rgba(128,237,153,0.45);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;">CHEAT · Sans mob</span>`
+          : "";
 
         card.innerHTML = `
           <div style="display:flex;flex-direction:column;gap:8px;">
             <strong style="color:#ffb703;font-size:18px;line-height:1.25;">${m.icon} ${m.typeName}</strong>
-            <span style="font-size:16px;color:#ffd166;letter-spacing:1px;white-space:nowrap;">${stars}</span>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
+              <span style="font-size:16px;color:#ffd166;letter-spacing:1px;white-space:nowrap;">${stars}</span>${cheatBadge}
+            </div>
           </div>
         `;
         card.addEventListener("click", () => {
@@ -1596,10 +1601,12 @@
           const objChips = (selected.objectives || []).map((o) => (
             `<span class="hd-briefing-chip">${o.icon || "🎯"} ${o.label}</span>`
           )).join("");
-          const threatChips = (selected.monsterIds || []).slice(0, 2).map((id) => {
-            const d = defs[id];
-            return `<span class="hd-briefing-chip" style="border-color:rgba(255,77,109,0.35);color:#ffd6de;">${d ? d.icon : "👾"} ${d ? d.name : id}</span>`;
-          }).join("");
+          const threatChips = (selected.noMobs || selected.difficulty === 0 || !selected.monsterIds || selected.monsterIds.length === 0)
+            ? `<span class="hd-briefing-chip" style="border-color:rgba(128,237,153,0.45);color:#80ed99;">🕊️ Aucun mob (Cheat 0★)</span>`
+            : (selected.monsterIds || []).slice(0, 2).map((id) => {
+                const d = defs[id];
+                return `<span class="hd-briefing-chip" style="border-color:rgba(255,77,109,0.35);color:#ffd6de;">${d ? d.icon : "👾"} ${d ? d.name : id}</span>`;
+              }).join("");
 
           els.missionBriefing.style.display = "flex";
           els.missionBriefing.innerHTML = `
@@ -2124,7 +2131,7 @@
             <span>${m.icon} ${m.typeName}</span>
             <span style="font-size:11px;opacity:0.8;">${descOpen ? "▴" : "ℹ️"}</span>
           </strong>
-          <span style="color:#ffd166;white-space:nowrap;">${"★".repeat(m.difficulty)}</span>
+          <span style="color:#ffd166;white-space:nowrap;">${m.difficulty > 0 ? "★".repeat(m.difficulty) : "☆☆☆☆☆ · CHEAT"}</span>
         `;
         if (els.loadoutDesc) {
           els.loadoutDesc.classList.toggle("open", descOpen);

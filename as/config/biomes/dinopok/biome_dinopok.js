@@ -434,12 +434,7 @@
         }
       }
 
-      const trappedUids = new Set();
-      for (const c of state.capsules) {
-        if (c.t >= 1) trappedUids.add(c.wildUid);
-      }
       for (const w of state.wildDinos) {
-        if (trappedUids.has(w.uid)) continue;
         if (w.x < minX || w.x > maxX || w.y < minY || w.y > maxY) continue;
         push(w.y, (ctx, projectPoint, eased, timeSec) => actorsMod.drawDino25D(ctx, w, projectPoint, eased, timeSec), w.x);
       }

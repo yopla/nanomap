@@ -954,7 +954,7 @@
         ctx2d.save();
         ctx2d.strokeStyle = "rgba(56, 214, 255, 0.22)";
         ctx2d.lineWidth = 1.5;
-        ctx2d.beginPath(); ctx2d.moveTo(w * 0.5, 58); ctx2d.lineTo(w * 0.5, h * 0.8); ctx2d.stroke();
+        ctx2d.beginPath(); ctx2d.moveTo(w * 0.5, 96); ctx2d.lineTo(w * 0.5, h * 0.8); ctx2d.stroke();
         ctx2d.fillStyle = "rgba(174, 240, 255, 0.52)";
         ctx2d.font = "700 12px system-ui, sans-serif";
         ctx2d.textAlign = "center";

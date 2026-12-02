@@ -679,12 +679,15 @@
       `;
     }).join("");
 
+    const pendingCount = Math.max(0, Number(state.pendingCardCount || 0));
+    const pendingLabel = pendingCount > 1 ? ` • ${pendingCount} notifs` : "";
+
     cardOverlayEl.innerHTML = `
       <div class="df-ext-shell" role="dialog" aria-modal="true" aria-label="Conseil extérieur — 3 Choix">
         <div class="df-ext-head">
-          <span class="df-ext-badge">📡 L'EXTÉRIEUR • Tour ${state.cardTurn || 1}</span>
+          <span class="df-ext-badge">📡 L'EXTÉRIEUR • Tour ${state.cardTurn || 1}${pendingLabel}</span>
           <div class="df-ext-head-right">
-            <span class="df-ext-sub">Influence mutuelle avec La mine</span>
+            <span class="df-ext-sub">Mine en pause</span>
             <button type="button" class="df-ext-close" id="df-ext-defer" title="Retourner à la mine (la notification reste disponible)">✕ Plus tard</button>
           </div>
         </div>
@@ -872,6 +875,18 @@
     resultTimer = setTimeout(() => {
       resultTimer = null;
       resolving = false;
+      const hasMore = Number(state.pendingCardCount || 0) > 0;
+      if (hasMore && state.cardOpen) {
+        highlightedChoiceIdx = -1;
+        const nextCard = state.pendingCard || pickQuestion(state);
+        state.pendingCard = nextCard;
+        state.activeCard = nextCard;
+        renderCardOverlay(state);
+        if (currentCallbacks && typeof currentCallbacks.onResolved === "function") {
+          currentCallbacks.onResolved(state, choice);
+        }
+        return;
+      }
       closeCardModal(state);
       if (currentCallbacks && typeof currentCallbacks.onResolved === "function") {
         currentCallbacks.onResolved(state, choice);

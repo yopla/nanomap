@@ -643,7 +643,7 @@
               <div style="font-size:15px; color:#cbd5e1; margin-top:2px;">${state.team.length > 0 ? "Choisissez quel dino sortir (max 2 dehors)." : "Allez voir le Savant Dino près du vaisseau pour obtenir votre premier dino."}</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${inCombat && wildCombat ? `<button class="dp-btn dp-btn-warn" id="dp-p-capture">🥚 Dino-Capsule (${capPct}%)</button>` : ""}
+              ${inCombat && wildCombat ? `<button class="dp-btn dp-btn-warn" id="dp-p-capture">⚡ Laser de Capture (${capPct}%)</button>` : ""}
               ${inCombat ? `<button class="dp-btn dp-btn-danger" id="dp-p-flee">🏃 Fuir</button>` : ""}
               <button class="dp-btn" id="dp-p-dex">📖 Dinodex (${state.capturedIds.size}/20)</button>
               <button class="dp-btn dp-btn-primary" id="dp-p-resume">▶ Reprendre</button>
@@ -751,7 +751,7 @@
               </div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${inCombat ? `<button class="dp-btn dp-btn-warn" id="dp-p-capture">🥚 Dino-Capsule (${capPct}%)</button>` : `<button class="dp-btn dp-btn-warn" id="dp-p-engage">⚔️ Engager le combat</button>`}
+              ${inCombat ? `<button class="dp-btn dp-btn-warn" id="dp-p-capture">⚡ Laser de Capture (${capPct}%)</button>` : `<button class="dp-btn dp-btn-warn" id="dp-p-engage">⚔️ Engager le combat</button>`}
               <button class="dp-btn dp-btn-primary" id="dp-p-resume">▶ Reprendre</button>
             </div>
           </div>

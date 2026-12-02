@@ -645,14 +645,19 @@
                 try { prevGen.onUnload(); } catch (_e) {}
               }
               if (targetB) {
-                await api.ensureBiomeGeneratorLoaded(targetGenId, false, targetB);
+                const loadedGen = await api.ensureBiomeGeneratorLoaded(targetGenId, false, targetB);
                 loadingUi = api.getBiomeLoadingUi(targetGenId);
+                const useProg = Boolean((loadedGen && loadedGen.showLoadingDuringTransit) || targetGenId === "biome_archipel");
                 if (loadingUi) {
                   if (api.fallbackBiomeLoadingUi) api.fallbackBiomeLoadingUi.hide({ immediate: true });
-                  loadingUi.update("Génération du terrain…");
+                  if (useProg) {
+                    await loadingUi.show(targetB, "Génération du terrain…", { delayMs: 0, progress: 0 });
+                  } else {
+                    loadingUi.update("Génération du terrain…");
+                  }
                   await loadingUi.waitFrame();
                 } else if (api.fallbackBiomeLoadingUi && api.fallbackBiomeLoadingUi.isActive()) {
-                  api.fallbackBiomeLoadingUi.update("Génération du terrain…");
+                  api.fallbackBiomeLoadingUi.update("Génération du terrain…", useProg ? 0 : undefined);
                   await api.fallbackBiomeLoadingUi.waitFrame();
                 }
                 api.applyActiveBiomeParams(targetB.id);
@@ -683,7 +688,16 @@
               cam.y = alien.y;
               state.hasTarget = false;
               state.shipContactLocked = false;
-              api.updateChunks(alien.x, alien.y);
+              if (nextGen && nextGen.showLoadingDuringTransit && typeof api.updateChunksProgressive === "function") {
+                await api.updateChunksProgressive(alien.x, alien.y, (pct) => {
+                  if (loadingUi) loadingUi.update("Génération du terrain…", pct);
+                  else if (api.fallbackBiomeLoadingUi && api.fallbackBiomeLoadingUi.isActive()) {
+                    api.fallbackBiomeLoadingUi.update("Génération du terrain…", pct);
+                  }
+                });
+              } else {
+                api.updateChunks(alien.x, alien.y);
+              }
               return true;
             } finally {
               const loadingUi = targetGenId ? api.getBiomeLoadingUi(targetGenId) : null;
@@ -718,14 +732,19 @@
                 try { prevGen.onUnload(); } catch (_e) {}
               }
               if (targetB) {
-                await api.ensureBiomeGeneratorLoaded(targetGenId, false, targetB);
+                const loadedGen = await api.ensureBiomeGeneratorLoaded(targetGenId, false, targetB);
                 loadingUi = api.getBiomeLoadingUi(targetGenId);
+                const useProg = Boolean((loadedGen && loadedGen.showLoadingDuringTransit) || targetGenId === "biome_archipel");
                 if (loadingUi) {
                   if (api.fallbackBiomeLoadingUi) api.fallbackBiomeLoadingUi.hide({ immediate: true });
-                  loadingUi.update("Génération du terrain…");
+                  if (useProg) {
+                    await loadingUi.show(targetB, "Génération du terrain…", { delayMs: 0, progress: 0 });
+                  } else {
+                    loadingUi.update("Génération du terrain…");
+                  }
                   await loadingUi.waitFrame();
                 } else if (api.fallbackBiomeLoadingUi && api.fallbackBiomeLoadingUi.isActive()) {
-                  api.fallbackBiomeLoadingUi.update("Génération du terrain…");
+                  api.fallbackBiomeLoadingUi.update("Génération du terrain…", useProg ? 0 : undefined);
                   await api.fallbackBiomeLoadingUi.waitFrame();
                 }
                 api.applyActiveBiomeParams(targetB.id);
@@ -749,7 +768,16 @@
               cam.y = alien.y;
               state.hasTarget = false;
               state.shipContactLocked = false;
-              api.updateChunks(alien.x, alien.y);
+              if (nextGen && nextGen.showLoadingDuringTransit && typeof api.updateChunksProgressive === "function") {
+                await api.updateChunksProgressive(alien.x, alien.y, (pct) => {
+                  if (loadingUi) loadingUi.update("Génération du terrain…", pct);
+                  else if (api.fallbackBiomeLoadingUi && api.fallbackBiomeLoadingUi.isActive()) {
+                    api.fallbackBiomeLoadingUi.update("Génération du terrain…", pct);
+                  }
+                });
+              } else {
+                api.updateChunks(alien.x, alien.y);
+              }
               api.saveCurrentSlot(true);
               return true;
             } finally {

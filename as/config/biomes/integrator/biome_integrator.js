@@ -2059,14 +2059,30 @@
     const safe = (window.AssemblageRuntime && typeof window.AssemblageRuntime.getSettingsSafeZone === "function")
       ? window.AssemblageRuntime.getSettingsSafeZone()
       : { top: 12, clearLeft: 66, clearTop: 66 };
+    const isPiloting = Boolean(
+      (env.ship && env.ship.isPiloting)
+      || (typeof document !== "undefined" && document.body && document.body.classList.contains("ship-pilot-active"))
+    );
+    let pilotBarBottom = 0;
+    if (isPiloting && typeof document !== "undefined") {
+      const pilotBarEl = document.querySelector("#ship-pilot-hud.active .ship-pilot-bar");
+      if (pilotBarEl) {
+        const rect = pilotBarEl.getBoundingClientRect();
+        if (rect && rect.height > 0) pilotBarBottom = Math.ceil(rect.bottom);
+      }
+      if (pilotBarBottom <= 0) pilotBarBottom = safe.top + 44;
+    }
     const tw = ctx.measureText(label).width;
     const rawPw = tw + 24;
     const maxCenterW = Math.max(120, viewW - 2 * safe.clearLeft);
     const fitsTopCenter = rawPw <= maxCenterW;
-    const pw = fitsTopCenter ? rawPw : Math.min(rawPw, Math.max(120, viewW - 24));
+    const basePy = fitsTopCenter ? Math.max(14, safe.top + 8) : safe.clearTop;
+    const py = isPiloting ? Math.max(basePy, pilotBarBottom + 8) : basePy;
+    const pw = (fitsTopCenter || py < safe.clearTop)
+      ? Math.min(rawPw, maxCenterW)
+      : Math.min(rawPw, Math.max(120, viewW - 24));
     const ph = 28;
     const px = viewW * 0.5 - pw * 0.5;
-    const py = fitsTopCenter ? Math.max(14, safe.top + 8) : safe.clearTop;
     ctx.globalAlpha = regionBannerTimer > 0 ? 0.96 : 0.76;
     ctx.fillStyle = "rgba(10, 16, 30, 0.84)";
     ctx.strokeStyle = accent;

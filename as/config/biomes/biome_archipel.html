@@ -5,6 +5,39 @@
 <title>Générateur de Biome : biome_archipel</title>
 </head>
 <body>
+<script data-preload="true">
+// Écran de pré-chargement dédié de l'Archipel (affiché immédiatement avec % avant la génération des chunks)
+(function () {
+  const AR = (window.ArchipelBiome = window.ArchipelBiome || {});
+  if (window.AssemblageRuntime && typeof window.AssemblageRuntime.registerBiomePreloader === "function") {
+    AR.loading = window.AssemblageRuntime.registerBiomePreloader({
+      id: "archipel",
+      keys: ["biome_archipel", "archipel_corallien"],
+      icon: "🌙",
+      title: "Archipel Lunaire",
+      message: "Formation des îlots, des ponts d'argent et de la mer étoilée…",
+      defaultStatus: "Préparation de l'archipel…",
+      accent: "#9cc6ff",
+      overlayBg: "rgba(10, 14, 30, 0.78)",
+      cardBg: "rgba(18, 25, 52, 0.97)",
+      cardShadow: "0 18px 48px rgba(6, 10, 26, 0.78), 0 0 32px rgba(156, 198, 255, 0.28)",
+      textColor: "#f0f7ff",
+      msgColor: "rgba(214, 232, 255, 0.92)",
+      pillBg: "rgba(156, 198, 255, 0.14)",
+      pillBorder: "rgba(156, 198, 255, 0.52)",
+      pillText: "#dbeeff",
+      spinnerTrack: "rgba(156, 198, 255, 0.24)",
+      spinnerColor: "#9cc6ff",
+      dynamicFromBiome: true,
+      useBiomeDescription: true,
+      useCssAccentVar: true,
+      showProgress: true,
+      defaultDelayMs: 0,
+      minVisibleMs: 320,
+    });
+  }
+})();
+</script>
 <script>
 // Générateur de terrain Assemblage : biome_archipel (config/biomes/biome_archipel.html)
 // Archipel lunaire procédural composé d'îlots cratérisés reliés par des ponts d'argent,
@@ -3028,6 +3061,32 @@
     drawOverlay,
     reset,
     onUnload: reset,
+    showLoadingDuringTransit: true,
+    showLoading: (biomeObj, statusText, opts) => (
+      window.ArchipelBiome && window.ArchipelBiome.loading
+        ? window.ArchipelBiome.loading.show(biomeObj, statusText, opts)
+        : Promise.resolve()
+    ),
+    updateLoading: (statusText, pct) => {
+      if (window.ArchipelBiome && window.ArchipelBiome.loading) {
+        window.ArchipelBiome.loading.update(statusText, pct);
+      }
+    },
+    setLoadingProgress: (pct, statusText) => {
+      if (window.ArchipelBiome && window.ArchipelBiome.loading) {
+        window.ArchipelBiome.loading.setProgress(pct, statusText);
+      }
+    },
+    hideLoading: (opts) => {
+      if (window.ArchipelBiome && window.ArchipelBiome.loading) {
+        window.ArchipelBiome.loading.hide(opts);
+      }
+    },
+    waitLoadingFrame: () => (
+      window.ArchipelBiome && window.ArchipelBiome.loading
+        ? window.ArchipelBiome.loading.waitFrame()
+        : Promise.resolve()
+    ),
   };
 })();
 </script>

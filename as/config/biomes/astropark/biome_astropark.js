@@ -8,6 +8,7 @@
   let ui = null;
   let keyboardAttached = false;
   let p25dAttached = false;
+  let alienBubblesAttached = false;
   let techLoaded = false;
   let hydratedSeed = null;
   let unloaded = false;
@@ -72,6 +73,8 @@
   }
 
   const P25D_KEY = "astropark_biome_25d";
+  const BUBBLE_BUILD_ID = "astropark_build";
+  const BUBBLE_MAP_ID = "astropark_map";
 
   function storageKey(seed) {
     return `assemblage_astropark_v1_${seed || 202629}`;
@@ -444,6 +447,43 @@
     p25dAttached = false;
   }
 
+  function attachAlienBubbles(env) {
+    if (alienBubblesAttached) return;
+    const svc = env && typeof env.getService === "function" ? env.getService("alien_bubbles") : null;
+    if (!svc || typeof svc.register !== "function") return;
+    alienBubblesAttached = true;
+    svc.register({
+      id: BUBBLE_BUILD_ID,
+      icon: "🏗️",
+      color: "#ffd23f",
+      order: 25,
+      isVisible: () => !unloaded && !state.modalOpen && !state.minimapOpen,
+      badge: () => {
+        const n = state.tech && state.tech.newlyUnlockedIds ? state.tech.newlyUnlockedIds.size : 0;
+        return n > 0 ? `+${n}` : null;
+      },
+      onClick: () => openModal("build"),
+    });
+    svc.register({
+      id: BUBBLE_MAP_ID,
+      icon: "🗺️",
+      color: "#38f2d4",
+      order: 26,
+      isVisible: () => !unloaded && !state.modalOpen && !state.minimapOpen,
+      onClick: () => openMinimapManage(),
+    });
+  }
+
+  function detachAlienBubbles() {
+    if (!alienBubblesAttached) return;
+    const svc = latestEnv && typeof latestEnv.getService === "function" ? latestEnv.getService("alien_bubbles") : null;
+    if (svc && typeof svc.unregister === "function") {
+      svc.unregister(BUBBLE_BUILD_ID);
+      svc.unregister(BUBBLE_MAP_ID);
+    }
+    alienBubblesAttached = false;
+  }
+
   function ensureReady(env) {
     latestEnv = env;
     const seed = (env && env.worldSeed) || 202629;
@@ -505,6 +545,7 @@
     ensureUI();
     attachListeners();
     attach25D();
+    attachAlienBubbles(env);
 
     if (state.unlockBanner && state.unlockBanner.timer > 0) {
       state.unlockBanner.timer -= dt;
@@ -717,6 +758,7 @@
     if (A.loading && typeof A.loading.hide === "function") A.loading.hide();
     detachListeners();
     detach25D();
+    detachAlienBubbles();
     state.modalOpen = false;
     state.minimapOpen = false;
     state.inspectedTarget = null;

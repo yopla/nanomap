@@ -990,7 +990,7 @@
 			"title": "Secondaire — Barque de Corail (Bateau/Nage)",
 			"icon": "⛵",
 			"category": "side",
-			"description": "Assemblez la ⛵ Barque de Corail (🐚+🔩) et activez le mode Bateau/Nage pour naviguer librement dans l’Archipel Corallien.",
+			"description": "Assemblez la ⛵ Barque de Corail (🐚+🔩) et activez le mode Bateau/Nage pour naviguer librement dans l’Archipel Lunaire.",
 			"autoStart": false,
 			"startFlag": "archipel_corallien_visite",
 			"giverActorId": "",

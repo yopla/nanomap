@@ -237,6 +237,14 @@
   function spawnBreachWave(state, bx, by, count) {
     const actorMod = window.AssemblageActors && window.AssemblageActors["helldive_monstres"];
     if (!actorMod || !state.mission) return;
+    if (
+      state.mission.noMobs ||
+      state.mission.difficulty === 0 ||
+      !Array.isArray(state.mission.monsterIds) ||
+      state.mission.monsterIds.length === 0
+    ) {
+      return;
+    }
     const roster = state.mission.monsterIds || ["hd_scarabee", "hd_eclaireur"];
     const nonBoss = roster.filter((id) => id !== "hd_titan");
     const pool = nonBoss.length > 0 ? nonBoss : roster;
@@ -697,7 +705,17 @@
     if (c.phase === "hellpod_drop") {
       c.dropTimer -= dt;
       if (c.dropTimer <= 0) {
-        c.phase = "active";
+        if (state.shuttle && state.shuttle.active) {
+          if (state.shuttle.state === "landed") {
+            c.phase = "boarding";
+          } else if (state.shuttle.state === "inbound") {
+            c.phase = "extracting";
+          } else {
+            c.phase = "active";
+          }
+        } else {
+          c.phase = "active";
+        }
         state.orbitalEffects.push({ kind: "boom", x: alien.x, y: alien.y, r: 78, life: 0.35, maxLife: 0.35, col: "#ffb703" });
       }
       return;

@@ -384,7 +384,8 @@
   }
 
   function selectStratagemSlot(slotIdx) {
-    if ((state.mode !== "mission" && state.mode !== "training") || !state.combat || state.manualPaused) return;
+    if ((state.mode !== "mission" && state.mode !== "training") || !state.combat) return;
+    if (state.minimapOpen || state.debriefOpen || state.telescopeOpen || state.loadoutOpen) return;
     if (slotIdx === 99) {
       if (state.mode !== "mission") return;
       const alien = latestEnv && latestEnv.alien ? latestEnv.alien : { x: 0, y: 0 };
@@ -461,6 +462,9 @@
     state.extractionKeypad = [];
     if (slot === 99) {
       H.combat.throwStratagemBeacon(state, 99, undefined, undefined, latestEnv);
+      if (state.manualPaused && latestEnv && typeof latestEnv.setGamePaused === "function") {
+        latestEnv.setGamePaused("helldive_redraw", false);
+      }
     } else {
       state.stratagemReadyIdx = slot;
       H.playSound("objective");
@@ -509,8 +513,8 @@
     if (e.key === "Escape") {
       if (state.minimapOpen) closeMinimap();
       else if (state.telescopeOpen || state.loadoutOpen) closeModals();
-      else if (state.manualPaused) toggleManualPause();
       else if (state.armedStratagemIdx >= 0 || state.stratagemReadyIdx >= 0) cancelStratagemInput();
+      else if (state.manualPaused) toggleManualPause();
       return;
     }
     if ((e.key === "p" || e.key === "P") && !state.minimapOpen && !state.debriefOpen && !state.telescopeOpen && !state.loadoutOpen) {
@@ -524,15 +528,7 @@
       else openMinimap();
       return;
     }
-    if (state.manualPaused || state.minimapOpen || state.debriefOpen || state.telescopeOpen || state.loadoutOpen) return;
-
-    if (state.mode === "training" && (e.key === "e" || e.key === "E")) {
-      const alien = latestEnv && latestEnv.alien;
-      if (alien && Math.hypot(alien.x - H.map.TELESCOPE_POS.x, alien.y - H.map.TELESCOPE_POS.y) <= 95) {
-        openTelescope();
-        return;
-      }
-    }
+    if (state.minimapOpen || state.debriefOpen || state.telescopeOpen || state.loadoutOpen) return;
 
     if (state.armedStratagemIdx === 99) {
       if (e.key >= "1" && e.key <= "9") {
@@ -548,9 +544,23 @@
 
     if (e.key >= "1" && e.key <= "4") {
       selectStratagemSlot(Number(e.key) - 1);
+      return;
     } else if (e.key === "5" && state.mode === "mission") {
       selectStratagemSlot(99);
-    } else if (e.key === "r" || e.key === "R") {
+      return;
+    }
+
+    if (state.manualPaused) return;
+
+    if (state.mode === "training" && (e.key === "e" || e.key === "E")) {
+      const alien = latestEnv && latestEnv.alien;
+      if (alien && Math.hypot(alien.x - H.map.TELESCOPE_POS.x, alien.y - H.map.TELESCOPE_POS.y) <= 95) {
+        openTelescope();
+        return;
+      }
+    }
+
+    if (e.key === "r" || e.key === "R") {
       H.combat.startReload(state);
     } else if (e.key === " " || e.key === "f" || e.key === "F") {
       if (state.combat) state.combat.isFiring = true;
@@ -583,6 +593,37 @@
     }
   }
 
+  function onPausedCanvasPointerDown(e) {
+    if (!state.manualPaused) return;
+    if (state.mode !== "mission" && state.mode !== "training") return;
+    if (state.minimapOpen || state.debriefOpen || state.telescopeOpen || state.loadoutOpen) return;
+    if (latestEnv && typeof latestEnv.isPausedExternally === "function" && latestEnv.isPausedExternally("helldive_modal")) {
+      return;
+    }
+    if (!latestEnv || !latestEnv.canvas || typeof latestEnv.screenToWorld !== "function") return;
+    if (e.target !== latestEnv.canvas) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
+    const rect = latestEnv.canvas.getBoundingClientRect();
+    const w = latestEnv.screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    if (state.combat && state.stratagemReadyIdx >= 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      H.combat.throwStratagemBeacon(state, state.stratagemReadyIdx, w.x, w.y, latestEnv);
+      if (ui) ui.sync(state, latestEnv, true);
+      if (typeof latestEnv.setGamePaused === "function") {
+        latestEnv.setGamePaused("helldive_redraw", false);
+      }
+      return;
+    }
+    const alien = latestEnv.alien;
+    if (alien && Math.hypot(w.x - alien.x, w.y - alien.y) <= 42) {
+      e.preventDefault();
+      e.stopPropagation();
+      openMinimap();
+    }
+  }
+
   function attachListeners() {
     if (typeof window === "undefined") return;
     if (!keyboardAttached) {
@@ -594,6 +635,7 @@
       mouseAttached = true;
       window.addEventListener("mousedown", onMouseDown);
       window.addEventListener("mouseup", onMouseUp);
+      window.addEventListener("pointerdown", onPausedCanvasPointerDown);
     }
   }
 
@@ -608,6 +650,7 @@
       mouseAttached = false;
       window.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("pointerdown", onPausedCanvasPointerDown);
     }
   }
 

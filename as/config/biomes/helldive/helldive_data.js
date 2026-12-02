@@ -475,10 +475,16 @@
     }
 
     const batch = [];
+    const cheatIdx = Math.floor(rng() * 3);
+    const nonBossPool = pool.filter((mt) => mt.objectiveType !== "kill_boss");
     for (let i = 0; i < 3; i++) {
-      const mType = pool[i % pool.length];
+      const isCheat = i === cheatIdx;
+      let mType = pool[i % pool.length];
+      if (isCheat && mType.objectiveType === "kill_boss" && nonBossPool.length > 0) {
+        mType = nonBossPool[Math.floor(rng() * nonBossPool.length)];
+      }
       const terrain = TERRAIN_STYLES[Math.floor(rng() * TERRAIN_STYLES.length)];
-      const difficulty = Math.min(5, Math.max(1, i + 1 + Math.floor(rng() * 3)));
+      const difficulty = isCheat ? 0 : Math.min(5, Math.max(1, i + 1 + Math.floor(rng() * 3)));
       const missionSeed = (baseSeed + Math.imul(i + 1, 2654435761)) >>> 0;
       const mRng = H.mulberry32(missionSeed);
 
@@ -487,8 +493,8 @@
       const sectorCode = `${String.fromCharCode(65 + Math.floor(mRng() * 26))}-${10 + Math.floor(mRng() * 89)}`;
 
       // Select monster roster from the 8 monster types based on mission type + difficulty
-      const monsterIds = mType.monsterIds.slice();
-      if (difficulty >= 4 && mType.eliteMonsterId && !monsterIds.includes(mType.eliteMonsterId)) {
+      const monsterIds = isCheat ? [] : mType.monsterIds.slice();
+      if (!isCheat && difficulty >= 4 && mType.eliteMonsterId && !monsterIds.includes(mType.eliteMonsterId)) {
         monsterIds.push(mType.eliteMonsterId);
       }
 
@@ -502,8 +508,12 @@
         typeId: mType.id,
         typeName: mType.name,
         icon: mType.icon,
-        description: mType.description,
+        description: isCheat
+          ? `${mType.description} (Mission Cheat 0★ : aucun ennemi sur la carte.)`
+          : mType.description,
         difficulty,
+        isCheat,
+        noMobs: isCheat,
         terrainStyle: terrain,
         monsterIds,
         objectives,

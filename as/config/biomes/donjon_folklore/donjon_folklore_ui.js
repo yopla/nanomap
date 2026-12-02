@@ -1,5 +1,5 @@
-// Interface de « La mine » : HUD épuré (4 variables du royaume + ressources mine), dock 3 boutons (Creuser / Pièce / Bouger) & Fiche d'inspection
-// Sans boutons Gestion ni Plan de donjon (remplacés par le menu classique sur l'alien et les cartes 3 Choix régulières)
+// Interface de « La mine » : HUD épuré (ressources mine + bouton 3 Choix), menu Construire (ouvert via bulle alien) & Fiche d'inspection
+// Les 3 outils (Creuser / Fabriquer / Observer) sont des bulles cliquables au-dessus de l'alien via le service alien_bubbles.
 // (config/biomes/donjon_folklore/donjon_folklore_ui.js)
 (function () {
   const DF = (window.DonjonFolkloreBiome = window.DonjonFolkloreBiome || {});
@@ -20,7 +20,7 @@
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
-      /* ===== BARRE SUPÉRIEURE : 4 VARIABLES DU ROYAUME + RESSOURCES MINE ===== */
+      /* ===== BARRE SUPÉRIEURE : RESSOURCES MINE ===== */
       #df-hud-top {
         position: fixed;
         top: max(10px, env(safe-area-inset-top, 10px));
@@ -30,7 +30,7 @@
         display: none;
         flex-direction: column;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
         max-width: calc(100vw - 2 * var(--settings-safe-left, 68px));
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         color: #f8fafc;
@@ -83,36 +83,8 @@
         border-color: rgba(251, 113, 133, 0.78);
         color: #fecdd3;
       }
-      .df-pill.kg {
-        gap: 6px;
-        padding: 4px 9px;
-        background: rgba(20, 26, 42, 0.95);
-        border-color: rgba(56, 189, 248, 0.35);
-      }
-      .df-pill.kg.danger {
-        border-color: #f87171;
-        color: #fecaca;
-      }
-      .df-kg-mini-bar {
-        width: 28px;
-        height: 6px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.14);
-        overflow: hidden;
-      }
-      .df-kg-mini-fill {
-        height: 100%;
-        border-radius: 999px;
-      }
-      .df-res-sep {
-        width: 1px;
-        height: 18px;
-        background: rgba(245, 158, 11, 0.35);
-        flex: 0 0 auto;
-        margin: 0 1px;
-      }
 
-      /* ===== NOTIFICATION CLIQUABLE : CARTE 3 CHOIX EN ATTENTE ===== */
+      /* ===== NOTIFICATION CLIQUABLE : OUVRIR LE MENU 3 CHOIX ===== */
       .df-res-bar-wrap {
         max-width: 100%;
         display: flex;
@@ -130,86 +102,53 @@
         pointer-events: auto;
         display: inline-flex;
         align-items: center;
-        gap: 9px;
-        max-width: min(460px, 100%);
-        padding: 7px 12px 7px 10px;
+        justify-content: center;
+        gap: 14px;
+        min-height: 58px;
+        padding: 12px 26px 12px 18px;
         border-radius: 999px;
-        border: 2px solid #f59e0b;
+        border: 2.5px solid #f59e0b;
         background: linear-gradient(135deg, rgba(30, 38, 62, 0.96), rgba(18, 22, 36, 0.96));
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
         color: #fef3c7;
         cursor: pointer;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52), 0 0 0 0 rgba(245, 158, 11, 0.55);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.56), 0 0 0 0 rgba(245, 158, 11, 0.55);
         animation: dfCardNotifIn 0.24s ease-out, dfCardNotifPulse 2.4s ease-in-out infinite;
         transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
         -webkit-tap-highlight-color: transparent;
       }
       .df-card-notif:hover {
-        transform: translateY(-1px) scale(1.015);
+        transform: translateY(-1px) scale(1.03);
         border-color: #fde68a;
         background: linear-gradient(135deg, rgba(46, 56, 88, 0.98), rgba(24, 30, 48, 0.98));
       }
       .df-card-notif:active {
-        transform: scale(0.97);
-      }
-      .df-card-notif-ico {
-        width: 28px;
-        height: 28px;
-        border-radius: 999px;
-        background: rgba(245, 158, 11, 0.22);
-        border: 1.5px solid rgba(251, 191, 36, 0.85);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 16px;
-        flex: 0 0 auto;
-      }
-      .df-card-notif-body {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        min-width: 0;
-        text-align: left;
-        line-height: 1.15;
-      }
-      .df-card-notif-kicker {
-        font-size: 10.5px;
-        font-weight: 900;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: #fbbf24;
-      }
-      .df-card-notif-title {
-        font-size: 13.5px;
-        font-weight: 800;
-        color: #fff;
-        max-width: 240px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        transform: scale(0.96);
       }
       .df-card-notif-count {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 22px;
-        height: 22px;
-        padding: 0 6px;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 9px;
         border-radius: 999px;
         background: #ef4444;
         color: #fff;
-        font-size: 12px;
+        font-size: 17px;
         font-weight: 900;
         flex: 0 0 auto;
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.45);
       }
       .df-card-notif-cta {
-        padding: 4px 10px;
+        padding: 6px 18px;
         border-radius: 999px;
         background: linear-gradient(135deg, #f59e0b, #d97706);
         color: #111827;
-        font-size: 12px;
+        font-size: 18px;
         font-weight: 900;
+        letter-spacing: 0.01em;
         white-space: nowrap;
         flex: 0 0 auto;
       }
@@ -218,143 +157,157 @@
         to { opacity: 1; transform: translateY(0) scale(1); }
       }
       @keyframes dfCardNotifPulse {
-        0%, 100% { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52), 0 0 0 0 rgba(245, 158, 11, 0.45); }
-        50% { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52), 0 0 0 7px rgba(245, 158, 11, 0); }
+        0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.56), 0 0 0 0 rgba(245, 158, 11, 0.45); }
+        50% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.56), 0 0 0 8px rgba(245, 158, 11, 0); }
       }
 
-      /* ===== DOCK INFÉRIEUR TACTILE (3 OUTILS UNIQUEMENT) ===== */
-      #df-hud-bottom {
+      /* ===== GRAND MENU CONSTRUIRE / FABRIQUER ===== */
+      #df-build-overlay {
         position: fixed;
-        bottom: max(12px, env(safe-area-inset-bottom, 12px));
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 42;
+        inset: 0;
+        z-index: 950;
         display: none;
-        flex-direction: column;
-        align-items: center;
-        gap: 7px;
-        max-width: calc(100vw - 148px);
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: #f8fafc;
-        pointer-events: none;
-      }
-      #df-hud-bottom.open { display: flex; }
-
-      .df-dock-bar {
-        display: flex;
-        flex-wrap: nowrap;
         align-items: center;
         justify-content: center;
-        gap: 8px;
-        padding: 6px 10px;
-        border-radius: 16px;
-        background: rgba(16, 20, 30, 0.94);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1.5px solid rgba(245, 158, 11, 0.58);
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58);
-        pointer-events: auto;
-        max-width: 100%;
+        padding: max(14px, env(safe-area-inset-top, 14px)) max(14px, env(safe-area-inset-right, 14px)) max(14px, env(safe-area-inset-bottom, 14px)) max(14px, env(safe-area-inset-left, 14px));
+        background: rgba(8, 11, 20, 0.78);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #f8fafc;
       }
+      #df-build-overlay.open { display: flex; }
 
-      .df-dock-btn {
+      .df-build-shell {
+        width: min(880px, 100%);
+        max-height: 90dvh;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px 18px 18px;
+        border-radius: 22px;
+        background: linear-gradient(165deg, #1a2033 0%, #101522 100%);
+        border: 2.5px solid rgba(245, 158, 11, 0.78);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+        overflow: hidden;
+      }
+      .df-build-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+      .df-build-title {
+        font-size: 20px;
+        font-weight: 900;
+        color: #fef3c7;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .df-build-sub {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-top: 2px;
+      }
+      .df-build-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+        gap: 10px;
+        overflow-y: auto;
+        padding-right: 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .df-build-card {
         appearance: none;
         font-family: inherit;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding: 12px 14px;
+        border-radius: 15px;
+        border: 2px solid rgba(148, 163, 184, 0.28);
+        background: rgba(22, 29, 46, 0.96);
+        color: #f1f5f9;
+        cursor: pointer;
+        transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .df-build-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--room-col, #fbbf24);
+        background: rgba(34, 44, 70, 0.98);
+      }
+      .df-build-card:active { transform: scale(0.98); }
+      .df-build-card.active {
+        border-color: #fbbf24;
+        background: rgba(120, 53, 15, 0.42);
+        box-shadow: 0 0 16px rgba(251, 191, 36, 0.28);
+      }
+      .df-build-card.unaffordable { opacity: 0.72; }
+      .df-build-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .df-build-card-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15.5px;
+        font-weight: 900;
+        color: #fff;
+      }
+      .df-build-card-ico {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1.5px solid var(--room-col, rgba(245, 158, 11, 0.55));
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
-        min-height: 44px;
-        padding: 8px 16px;
-        border-radius: 12px;
-        border: 1.5px solid rgba(148, 163, 184, 0.38);
-        background: rgba(30, 38, 56, 0.94);
-        color: #f1f5f9;
-        font-size: 14.5px;
-        font-weight: 800;
-        cursor: pointer;
-        white-space: nowrap;
-        transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-        -webkit-tap-highlight-color: transparent;
+        font-size: 19px;
+        flex-shrink: 0;
       }
-      .df-dock-btn:hover { background: rgba(46, 58, 84, 0.98); }
-      .df-dock-btn:active { transform: scale(0.95); }
-      .df-dock-btn.active {
-        border-color: #fbbf24;
-        background: linear-gradient(135deg, #d97706, #92400e);
-        color: #fffbeb;
-        box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+      .df-build-card-count {
+        font-size: 12px;
+        font-weight: 900;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.2);
+        color: #bae6fd;
+        flex-shrink: 0;
       }
-      .df-dock-ico { font-size: 17px; line-height: 1; }
-      .df-dock-lbl { line-height: 1.1; }
-      .df-mobile-only { display: none; }
-      .df-desktop-only { display: inline-flex; }
-
-      /* Carrousel horizontal des 12 pièces */
-      .df-room-strip {
-        display: none;
-        flex-wrap: nowrap;
-        align-items: center;
+      .df-build-card-desc {
+        font-size: 12.8px;
+        line-height: 1.38;
+        color: #cbd5e1;
+        flex: 1;
+      }
+      .df-build-card-costs {
+        display: flex;
+        flex-wrap: wrap;
         gap: 6px;
-        padding: 6px 8px;
-        border-radius: 14px;
-        background: rgba(16, 20, 30, 0.95);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1.5px solid rgba(56, 189, 248, 0.55);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-        pointer-events: auto;
-        max-width: min(760px, 100%);
-        overflow-x: auto;
-        overflow-y: hidden;
-        touch-action: pan-x;
-        -webkit-overflow-scrolling: touch;
-        scroll-snap-type: x proximity;
-        scrollbar-width: none;
+        margin-top: 2px;
       }
-      .df-room-strip::-webkit-scrollbar { display: none; }
-      .df-room-strip.open { display: flex; }
-
-      .df-room-chip {
-        appearance: none;
-        font-family: inherit;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 3px;
-        min-height: 48px;
-        padding: 8px 13px;
-        border-radius: 11px;
-        border: 1.5px solid rgba(148, 163, 184, 0.28);
-        background: rgba(24, 31, 48, 0.95);
-        color: #e2e8f0;
-        font-size: 14px;
-        font-weight: 800;
-        cursor: pointer;
-        white-space: nowrap;
-        flex: 0 0 auto;
-        scroll-snap-align: start;
-        transition: transform 0.08s ease, border-color 0.14s ease, background 0.14s ease;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .df-room-chip:active { transform: scale(0.96); }
-      .df-room-chip.active {
-        border-color: #fbbf24;
-        background: rgba(146, 64, 14, 0.65);
-        color: #fef3c7;
-        box-shadow: 0 0 12px rgba(251, 191, 36, 0.28);
-      }
-      .df-room-chip.unaffordable { opacity: 0.68; }
-      .df-room-chip-sub {
+      .df-cost-tag {
         font-size: 12.5px;
-        font-weight: 700;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 8px;
+        background: rgba(251, 191, 36, 0.16);
+        border: 1px solid rgba(251, 191, 36, 0.4);
         color: #fde68a;
-        display: flex;
-        align-items: center;
-        gap: 4px;
       }
-      .df-room-chip.unaffordable .df-room-chip-sub { color: #fda4af; }
+      .df-cost-tag.missing {
+        background: rgba(244, 63, 94, 0.16);
+        border-color: rgba(251, 113, 133, 0.55);
+        color: #fda4af;
+      }
 
       .df-btn {
         appearance: none;
@@ -407,12 +360,12 @@
       /* ===== FICHE D'INSPECTION ===== */
       #df-inspect-card {
         position: fixed;
-        bottom: calc(max(12px, env(safe-area-inset-bottom, 12px)) + 70px);
+        bottom: max(16px, env(safe-area-inset-bottom, 16px));
         left: 50%;
         transform: translateX(-50%);
         z-index: 44;
         display: none;
-        width: min(440px, calc(100vw - 20px));
+        width: min(440px, calc(100vw - 24px));
         padding: 12px 14px;
         border-radius: 16px;
         background: rgba(16, 20, 30, 0.97);
@@ -425,9 +378,6 @@
         pointer-events: auto;
       }
       #df-inspect-card.open { display: block; }
-      #df-inspect-card.room-open {
-        bottom: calc(max(12px, env(safe-area-inset-bottom, 12px)) + 132px);
-      }
 
       @media (max-width: 767px) {
         #df-hud-top {
@@ -438,47 +388,12 @@
         }
         .df-res-bar { padding: 4px 7px; gap: 4px; }
         .df-pill { font-size: 11.5px; padding: 3px 7px; }
-        .df-kg-mini-bar { width: 18px; }
-        .df-card-notif { padding: 5px 9px 5px 7px; gap: 7px; }
-        .df-card-notif-ico { width: 24px; height: 24px; font-size: 14px; }
-        .df-card-notif-kicker { font-size: 9.5px; }
-        .df-card-notif-title { font-size: 12px; max-width: 150px; }
-        .df-card-notif-cta { padding: 3px 8px; font-size: 11px; }
-
-        #df-hud-bottom {
-          left: max(10px, env(safe-area-inset-left, 10px));
-          right: max(68px, calc(env(safe-area-inset-right, 0px) + 68px));
-          bottom: max(10px, env(safe-area-inset-bottom, 10px));
-          transform: none;
-          max-width: none;
-          align-items: stretch;
-        }
-        .df-dock-bar {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 6px;
-          padding: 5px;
-          border-radius: 16px;
-          width: 100%;
-        }
-        .df-mobile-only { display: inline-flex; }
-        .df-desktop-only { display: none; }
-        .df-dock-btn {
-          flex-direction: column;
-          gap: 2px;
-          min-height: 48px;
-          padding: 5px 2px;
-          border-radius: 12px;
-          font-size: 11px;
-        }
-        .df-dock-ico { font-size: 19px; }
-        .df-room-strip { max-width: 100%; padding: 5px 6px; }
-        #df-inspect-card {
-          bottom: calc(max(10px, env(safe-area-inset-bottom, 10px)) + 68px);
-        }
-        #df-inspect-card.room-open {
-          bottom: calc(max(10px, env(safe-area-inset-bottom, 10px)) + 132px);
-        }
+        .df-card-notif { min-height: 52px; padding: 10px 20px 10px 14px; gap: 12px; }
+        .df-card-notif-count { min-width: 30px; height: 30px; font-size: 15px; }
+        .df-card-notif-cta { padding: 5px 15px; font-size: 16px; }
+        .df-build-shell { padding: 14px; }
+        .df-build-title { font-size: 17.5px; }
+        .df-build-grid { grid-template-columns: 1fr; gap: 8px; }
       }
     `;
     (document.head || document.documentElement).appendChild(style);
@@ -504,14 +419,19 @@
     return true;
   }
 
-  function formatRoomCostShort(state, room) {
+  function buildRoomCostTagsHtml(state, room) {
     const goldCost = DF.grid.getRoomEffectiveGoldCost ? DF.grid.getRoomEffectiveGoldCost(state, room) : (room.costGold || 0);
-    const parts = [`${goldCost}🪙`];
+    const hasGold = (state.gold || 0) >= goldCost;
+    const tags = [`<span class="df-cost-tag ${hasGold ? "" : "missing"}">${goldCost} 🪙</span>`];
+    const st = state.stock || {};
     for (const [eid, qty] of Object.entries(room.costItems || {})) {
       const el = DF.data ? DF.data.getElementById(eid) : null;
-      parts.push(`${qty}${el ? el.icon : ""}`);
+      const have = st[eid] || 0;
+      const ok = have >= qty;
+      const label = el ? `${qty} ${el.icon} ${el.name}` : `${qty}`;
+      tags.push(`<span class="df-cost-tag ${ok ? "" : "missing"}">${escapeHtml(label)}</span>`);
     }
-    return parts.join(" ");
+    return tags.join("");
   }
 
   function createUI(actions) {
@@ -519,11 +439,10 @@
     let hudTopEl = null;
     let resBarWrapEl = null;
     let cardNotifWrapEl = null;
-    let hudBottomEl = null;
+    let buildOverlayEl = null;
     let inspectEl = null;
     let lastHudSnap = "";
     let lastNotifSnap = "";
-    let roomStripScrollLeft = 0;
     let resBarScrollLeft = 0;
 
     function ensureDom() {
@@ -540,11 +459,16 @@
         hudTopEl.appendChild(cardNotifWrapEl);
         document.body.appendChild(hudTopEl);
       }
-      if (!hudBottomEl) {
-        hudBottomEl = document.createElement("div");
-        hudBottomEl.id = "df-hud-bottom";
-        stopCanvasLeak(hudBottomEl);
-        document.body.appendChild(hudBottomEl);
+      if (!buildOverlayEl) {
+        buildOverlayEl = document.createElement("div");
+        buildOverlayEl.id = "df-build-overlay";
+        stopCanvasLeak(buildOverlayEl);
+        buildOverlayEl.addEventListener("click", (e) => {
+          if (e.target === buildOverlayEl && actions && typeof actions.closeBuildMenu === "function") {
+            actions.closeBuildMenu();
+          }
+        });
+        document.body.appendChild(buildOverlayEl);
       }
       if (!inspectEl) {
         inspectEl = document.createElement("div");
@@ -560,11 +484,8 @@
       if (count > 0 && !state.pendingCard && DF.cards && typeof DF.cards.prepareNextCard === "function") {
         state.pendingCard = DF.cards.prepareNextCard(state);
       }
-      const card = state.pendingCard || null;
-      const visible = !state.cardOpen && count > 0;
-      const notifSnap = visible
-        ? [count, card ? card.id : "", card ? card.title : "", card ? card.speakerIcon : ""].join("|")
-        : "hidden";
+      const visible = !state.cardOpen && !state.buildMenuOpen && count > 0;
+      const notifSnap = visible ? String(count) : "hidden";
       if (notifSnap === lastNotifSnap) return;
       lastNotifSnap = notifSnap;
 
@@ -573,19 +494,9 @@
         return;
       }
 
-      const ico = (card && card.speakerIcon) ? card.speakerIcon : "📡";
-      const title = (card && card.title) ? card.title : "Nouvelle décision du Conseil";
-      const countBadge = count > 1
-        ? `<span class="df-card-notif-count" aria-label="${count} cartes en attente">${count}</span>`
-        : "";
       cardNotifWrapEl.innerHTML = `
-        <button type="button" class="df-card-notif" id="df-open-card-notif" aria-label="Ouvrir la carte 3 Choix : ${escapeHtml(title)}">
-          <span class="df-card-notif-ico" aria-hidden="true">${escapeHtml(ico)}</span>
-          <span class="df-card-notif-body">
-            <span class="df-card-notif-kicker">📡 Conseil extérieur • 3 Choix</span>
-            <span class="df-card-notif-title">${escapeHtml(title)}</span>
-          </span>
-          ${countBadge}
+        <button type="button" class="df-card-notif" id="df-open-card-notif" aria-label="Ouvrir le menu 3 Choix (${count} notification${count > 1 ? "s" : ""})">
+          <span class="df-card-notif-count" aria-hidden="true">${count}</span>
           <span class="df-card-notif-cta">Ouvrir</span>
         </button>
       `;
@@ -599,22 +510,77 @@
       }
     }
 
+    function renderBuildMenu(state) {
+      ensureDom();
+      if (!buildOverlayEl) return;
+      const open = Boolean(state.buildMenuOpen) && !state.cardOpen;
+      buildOverlayEl.classList.toggle("open", open);
+      if (!open) {
+        buildOverlayEl.innerHTML = "";
+        return;
+      }
+
+      const rooms = DF.data ? DF.data.ROOMS : [];
+      const cardsHtml = rooms.map((r) => {
+        const affordable = canAffordRoom(state, r);
+        const built = (state.roomCounts && state.roomCounts[r.id]) || 0;
+        const isSelected = state.toolMode === "room" && state.selectedRoomId === r.id;
+        return `
+          <button type="button" class="df-build-card ${isSelected ? "active" : ""} ${affordable ? "" : "unaffordable"}" style="--room-col:${escapeHtml(r.color || "#fbbf24")}" data-df-build-room="${escapeHtml(r.id)}">
+            <div class="df-build-card-top">
+              <div class="df-build-card-name">
+                <span class="df-build-card-ico" aria-hidden="true">${escapeHtml(r.icon)}</span>
+                <span>${escapeHtml(r.name)}</span>
+              </div>
+              ${built > 0 ? `<span class="df-build-card-count">×${built}</span>` : ""}
+            </div>
+            <div class="df-build-card-desc">${escapeHtml(r.description)}</div>
+            <div class="df-build-card-costs">${buildRoomCostTagsHtml(state, r)}</div>
+          </button>
+        `;
+      }).join("");
+
+      buildOverlayEl.innerHTML = `
+        <div class="df-build-shell" role="dialog" aria-modal="true" aria-label="Construire un secteur">
+          <div class="df-build-head">
+            <div>
+              <div class="df-build-title">🏗️ Construire / Fabriquer</div>
+              <div class="df-build-sub">Choisissez un secteur puis cliquez sur une case de sol pour le poser (🪙 ${Math.floor(state.gold)})</div>
+            </div>
+            <button type="button" class="df-btn secondary icon-close" id="df-build-close" aria-label="Fermer">✕</button>
+          </div>
+          <div class="df-build-grid">${cardsHtml}</div>
+        </div>
+      `;
+
+      const closeBtn = buildOverlayEl.querySelector("#df-build-close");
+      if (closeBtn) {
+        closeBtn.addEventListener("click", () => {
+          if (actions && typeof actions.closeBuildMenu === "function") {
+            actions.closeBuildMenu();
+          }
+        });
+      }
+      buildOverlayEl.querySelectorAll("[data-df-build-room]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rid = btn.getAttribute("data-df-build-room");
+          if (actions && typeof actions.selectRoom === "function") {
+            actions.selectRoom(rid);
+          }
+        });
+      });
+    }
+
     function syncHud(state) {
       ensureDom();
-      if (!hudTopEl || !hudBottomEl || !resBarWrapEl) return;
-      const hidden = Boolean(state.cardOpen);
+      if (!hudTopEl || !resBarWrapEl) return;
+      const hidden = Boolean(state.cardOpen || state.buildMenuOpen);
       hudTopEl.classList.toggle("open", !hidden);
-      hudBottomEl.classList.toggle("open", !hidden);
-      if (inspectEl) {
-        inspectEl.classList.toggle("room-open", state.toolMode === "room");
-      }
       syncCardNotif(state);
       if (hidden) return;
 
       const cap = DF.grid.getPopCapacity(state);
-      const selRoom = DF.data ? DF.data.getRoomById(state.selectedRoomId) : null;
       const st = state.stock || {};
-      const kg = state.kingdom || { peuple: 50, tresor: 50, armee: 50, savoir: 50 };
       const snap = [
         Math.floor(state.gold),
         st.df_pierre || 0,
@@ -624,44 +590,17 @@
         st.df_eclat_mana || 0,
         state.creatures.length,
         cap,
-        Math.round(kg.peuple),
-        Math.round(kg.tresor),
-        Math.round(kg.armee),
-        Math.round(kg.savoir),
-        state.toolMode,
-        state.selectedRoomId,
       ].join("|");
       if (snap === lastHudSnap) return;
       lastHudSnap = snap;
 
       const prevRes = resBarWrapEl.querySelector(".df-res-bar");
       if (prevRes) resBarScrollLeft = prevRes.scrollLeft;
-      const prevStrip = hudBottomEl.querySelector(".df-room-strip");
-      if (prevStrip) roomStripScrollLeft = prevStrip.scrollLeft;
 
       const popFull = state.creatures.length >= cap;
-      const kgMeta = [
-        { id: "peuple", icon: "👥", label: "Peuple", col: "#4ade80" },
-        { id: "tresor", icon: "💰", label: "Trésor", col: "#fbbf24" },
-        { id: "armee", icon: "🛡️", label: "Armée", col: "#f87171" },
-        { id: "savoir", icon: "🔮", label: "Savoir", col: "#a78bfa" },
-      ];
-      const kgPills = kgMeta.map((m) => {
-        const val = Math.max(0, Math.min(100, Math.round(Number(kg[m.id] !== undefined ? kg[m.id] : 50))));
-        const danger = val <= 18 || val >= 82;
-        return `
-          <span class="df-pill kg ${danger ? "danger" : ""}" title="${m.label} (${val}/100) — Variable générale du royaume liée à La mine">
-            <span>${m.icon}</span>
-            <span class="df-kg-mini-bar"><span class="df-kg-mini-fill" style="width:${val}%;background:${m.col};display:block;"></span></span>
-            <span>${val}</span>
-          </span>
-        `;
-      }).join("");
 
       resBarWrapEl.innerHTML = `
         <div class="df-res-bar">
-          ${kgPills}
-          <span class="df-res-sep" aria-hidden="true"></span>
           <span class="df-pill gold" title="Or de La mine">🪙 ${Math.floor(state.gold)}</span>
           <span class="df-pill ${popFull ? "full" : ""}" title="Mineurs / Capacité">🤖 ${state.creatures.length}/${cap}</span>
           <span class="df-pill" title="Pierre Brute">🪨 ${st.df_pierre || 0}</span>
@@ -672,58 +611,15 @@
         </div>
       `;
 
-      const rooms = DF.data ? DF.data.ROOMS : [];
-      const roomChips = rooms.map((r) => {
-        const affordable = canAffordRoom(state, r);
-        return `
-          <button type="button" class="df-room-chip ${state.selectedRoomId === r.id ? "active" : ""} ${affordable ? "" : "unaffordable"}" data-df-room="${escapeHtml(r.id)}" title="${escapeHtml(r.description)}">
-            <span>${escapeHtml(r.icon)} ${escapeHtml(r.name)}</span>
-            <span class="df-room-chip-sub">${escapeHtml(formatRoomCostShort(state, r))}</span>
-          </button>
-        `;
-      }).join("");
-
-      const roomIco = selRoom ? escapeHtml(selRoom.icon) : "🏗️";
-      const roomDesktopLbl = selRoom ? `${escapeHtml(selRoom.icon)} ${escapeHtml(selRoom.name)}` : "Pièce";
-
-      hudBottomEl.innerHTML = `
-        <div class="df-room-strip ${state.toolMode === "room" ? "open" : ""}">${roomChips}</div>
-        <div class="df-dock-bar">
-          <button type="button" class="df-dock-btn ${state.toolMode === "dig" ? "active" : ""}" data-df-tool="dig" aria-label="Creuser">
-            <span class="df-dock-ico">⛏️</span>
-            <span class="df-dock-lbl">Creuser</span>
-          </button>
-          <button type="button" class="df-dock-btn ${state.toolMode === "room" ? "active" : ""}" data-df-tool="room" aria-label="Construire une pièce">
-            <span class="df-dock-ico">${roomIco}</span>
-            <span class="df-dock-lbl df-mobile-only">Pièce</span>
-            <span class="df-dock-lbl df-desktop-only">${roomDesktopLbl}</span>
-          </button>
-          <button type="button" class="df-dock-btn ${state.toolMode === "move" ? "active" : ""}" data-df-tool="move" aria-label="Déplacer et inspecter">
-            <span class="df-dock-ico">👁️</span>
-            <span class="df-dock-lbl">Bouger</span>
-          </button>
-        </div>
-      `;
-
       const newRes = resBarWrapEl.querySelector(".df-res-bar");
       if (newRes && resBarScrollLeft > 0) newRes.scrollLeft = resBarScrollLeft;
-      const newStrip = hudBottomEl.querySelector(".df-room-strip");
-      if (newStrip && roomStripScrollLeft > 0) newStrip.scrollLeft = roomStripScrollLeft;
-
-      hudBottomEl.querySelectorAll("[data-df-tool]").forEach((btn) => {
-        btn.addEventListener("click", () => actions.setToolMode(btn.getAttribute("data-df-tool")));
-      });
-      hudBottomEl.querySelectorAll("[data-df-room]").forEach((btn) => {
-        btn.addEventListener("click", () => actions.selectRoom(btn.getAttribute("data-df-room")));
-      });
     }
 
     function renderInspect(state) {
       ensureDom();
       if (!inspectEl) return;
-      inspectEl.classList.toggle("room-open", state.toolMode === "room");
       const target = state.inspectedTarget;
-      if (!target || state.cardOpen) {
+      if (!target || state.cardOpen || state.buildMenuOpen) {
         inspectEl.classList.remove("open");
         return;
       }
@@ -783,9 +679,9 @@
 
     function destroy() {
       if (hudTopEl && hudTopEl.parentNode) hudTopEl.parentNode.removeChild(hudTopEl);
-      if (hudBottomEl && hudBottomEl.parentNode) hudBottomEl.parentNode.removeChild(hudBottomEl);
+      if (buildOverlayEl && buildOverlayEl.parentNode) buildOverlayEl.parentNode.removeChild(buildOverlayEl);
       if (inspectEl && inspectEl.parentNode) inspectEl.parentNode.removeChild(inspectEl);
-      hudTopEl = resBarWrapEl = cardNotifWrapEl = hudBottomEl = inspectEl = null;
+      hudTopEl = resBarWrapEl = cardNotifWrapEl = buildOverlayEl = inspectEl = null;
       lastHudSnap = "";
       lastNotifSnap = "";
     }
@@ -793,10 +689,13 @@
     return {
       ensureDom,
       syncHud,
+      renderBuildMenu,
       renderInspect,
       destroy,
     };
   }
 
-  DF.ui = { createUI };
+  DF.ui = {
+    createUI,
+  };
 })();

@@ -865,6 +865,14 @@
     const actorMod = window.AssemblageActors && window.AssemblageActors["helldive_monstres"];
     if (!actorMod || !state.mission || !state.world) return;
     state.monsters.length = 0;
+    if (
+      state.mission.noMobs ||
+      state.mission.difficulty === 0 ||
+      !Array.isArray(state.mission.monsterIds) ||
+      state.mission.monsterIds.length === 0
+    ) {
+      return;
+    }
 
     const rng = H.mulberry32(state.mission.seed + 919);
     const roster = state.mission.monsterIds || ["hd_scarabee", "hd_eclaireur"];

@@ -2822,6 +2822,9 @@
     top: max(12px, env(safe-area-inset-top, 12px));
     right: max(12px, env(safe-area-inset-right, 12px));
   }
+  body.ship-pilot-active #toast {
+    top: calc(max(10px, env(safe-area-inset-top, 10px)) + 90px);
+  }
   .ship-pilot-bar {
     pointer-events: auto;
     align-self: center;
@@ -3093,6 +3096,9 @@
     pointer-events: none;
   }
   @media (max-width: 720px), (max-height: 540px) {
+    body.ship-pilot-active #toast {
+      top: calc(max(8px, env(safe-area-inset-top, 8px)) + 92px);
+    }
     .ship-pilot-bar {
       margin: max(8px, env(safe-area-inset-top, 8px)) 56px 0 54px;
       max-width: calc(100vw - 110px);

@@ -1,4 +1,4 @@
-// Interface AstroPark : HUD compact, Dock pouce mobile, Modale Bottom-Sheet (Arbre Tech 20 éléments), Mini-map pinch-to-zoom et Fiche d'inspection
+// Interface AstroPark : HUD compact, Modale Construire cartoon, Plan tactile pinch-to-zoom cartoon et Fiche d'inspection
 (function () {
   const A = (window.AstroParkBiome = window.AstroParkBiome || {});
   const STYLE_ID = "astropark-ui-style";
@@ -16,7 +16,7 @@
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
-      /* ===== HUD supérieur (stats compactes) ===== */
+      /* ===== HUD supérieur (stats compactes cartoon) ===== */
       #ap-hud {
         position: fixed;
         top: max(10px, env(safe-area-inset-top, 10px));
@@ -30,13 +30,11 @@
         gap: 6px;
         max-width: calc(100vw - 220px);
         padding: 6px 10px;
-        border-radius: 15px;
-        background: rgba(20, 27, 54, 0.92);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 2px solid #38f2d4;
-        box-shadow: 0 5px 0 #14182b, 0 10px 24px rgba(8, 10, 26, 0.55);
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #222d5a 0%, #171e3f 100%);
+        border: 3px solid #161326;
+        box-shadow: 0 0 0 2px #38f2d4, 0 5px 0 #161326, 0 10px 22px rgba(8, 10, 26, 0.52);
+        font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, sans-serif;
         color: #f8fafc;
         pointer-events: auto;
         overflow-x: auto;
@@ -46,100 +44,33 @@
       #ap-hud::-webkit-scrollbar { display: none; }
       #ap-hud.open { display: flex; }
       body.ap-hud-active #toast {
-        top: max(60px, calc(env(safe-area-inset-top, 10px) + 50px));
+        top: max(64px, calc(env(safe-area-inset-top, 10px) + 54px));
       }
       .ap-pill {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 5px 11px;
+        padding: 5px 12px;
         border-radius: 999px;
-        background: rgba(20, 32, 48, 0.92);
-        border: 1px solid rgba(148, 163, 184, 0.28);
+        background: #243361;
+        border: 2.5px solid #161326;
+        box-shadow: 0 3px 0 #161326, inset 0 2px 0 rgba(255, 255, 255, 0.16);
         font-size: 14.5px;
         font-weight: 800;
         white-space: nowrap;
         flex-shrink: 0;
         font-variant-numeric: tabular-nums;
+        text-shadow: 0 1.5px 0 #161326;
       }
       .ap-pill.gold {
-        border-color: rgba(255, 183, 3, 0.65);
-        background: rgba(58, 38, 12, 0.88);
-        color: #fde68a;
+        background: linear-gradient(180deg, #ffe066 0%, #ffb703 100%);
+        border-color: #161326;
+        color: #161326;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
       }
       .ap-pill-detail { display: inline; }
 
-      /* ===== Dock d'actions bas (zone pouce) ===== */
-      #ap-dock {
-        position: fixed;
-        bottom: max(14px, env(safe-area-inset-bottom, 14px));
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 43;
-        display: none;
-        align-items: center;
-        gap: 8px;
-        padding: 6px;
-        border-radius: 17px;
-        background: rgba(20, 27, 54, 0.94);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 2px solid #38f2d4;
-        box-shadow: 0 5px 0 #14182b, 0 12px 28px rgba(8, 10, 26, 0.58);
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        pointer-events: auto;
-      }
-      #ap-dock.open { display: flex; }
-      .ap-dock-btn {
-        position: relative;
-        appearance: none;
-        font-family: inherit;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        min-height: 46px;
-        padding: 0 17px;
-        border-radius: 13px;
-        border: 1px solid rgba(56, 224, 209, 0.55);
-        background: rgba(18, 52, 60, 0.94);
-        color: #e6fff9;
-        font-size: 15px;
-        font-weight: 800;
-        cursor: pointer;
-        white-space: nowrap;
-        touch-action: manipulation;
-        transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
-      }
-      .ap-dock-btn:hover { background: rgba(26, 74, 84, 0.98); }
-      .ap-dock-btn:active { transform: scale(0.96); }
-      .ap-dock-btn.primary {
-        border-color: rgba(255, 183, 3, 0.88);
-        background: linear-gradient(135deg, #e07b08, #b45309);
-        color: #fffbeb;
-        box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
-      }
-      .ap-dock-btn.primary:hover { background: linear-gradient(135deg, #f59e0b, #c2590c); }
-      .ap-dock-dot {
-        display: none;
-        position: absolute;
-        top: -4px;
-        right: -4px;
-        min-width: 18px;
-        height: 18px;
-        padding: 0 5px;
-        border-radius: 999px;
-        background: #fde047;
-        color: #1c1917;
-        font-size: 10.5px;
-        font-weight: 900;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-      }
-      .ap-dock-dot.show { display: inline-flex; }
-
-      /* ===== Modale Choix de Structure + Arbre Tech ===== */
+      /* ===== Modale Construire (style Cartoon) ===== */
       #ap-modal-overlay {
         position: fixed;
         inset: 0;
@@ -148,10 +79,10 @@
         align-items: center;
         justify-content: center;
         padding: var(--settings-safe-top, 66px) max(14px, env(safe-area-inset-right, 14px)) max(14px, env(safe-area-inset-bottom, 14px)) max(14px, env(safe-area-inset-left, 14px));
-        background: rgba(5, 10, 18, 0.78);
-        backdrop-filter: blur(5px);
-        -webkit-backdrop-filter: blur(5px);
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: rgba(10, 8, 24, 0.72);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, sans-serif;
         color: #f8fafc;
         overscroll-behavior: contain;
       }
@@ -161,18 +92,24 @@
         max-height: 100%;
         display: flex;
         flex-direction: column;
-        border-radius: 18px;
-        background: rgba(13, 21, 34, 0.98);
-        border: 2px solid rgba(255, 183, 3, 0.6);
-        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+        border-radius: 26px;
+        background:
+          radial-gradient(rgba(255, 255, 255, 0.05) 1.5px, transparent 1.5px) 0 0 / 12px 12px,
+          linear-gradient(160deg, #252f63 0%, #192045 100%);
+        border: 3.5px solid #161326;
+        box-shadow:
+          0 0 0 2.5px #ffd23f,
+          7px 9px 0 #0d0a1a,
+          0 24px 56px rgba(0, 0, 0, 0.72);
         overflow: hidden;
       }
       .ap-sheet-handle {
         display: none;
-        width: 42px;
-        height: 4px;
+        width: 48px;
+        height: 6px;
         border-radius: 999px;
-        background: rgba(148, 163, 184, 0.38);
+        background: #ffd23f;
+        border: 2px solid #161326;
         margin: 8px auto 2px;
         flex-shrink: 0;
       }
@@ -181,92 +118,93 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 16px 20px;
-        background: rgba(18, 30, 48, 0.96);
-        border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+        padding: 15px 20px;
+        background: linear-gradient(180deg, #324285 0%, #243068 100%);
+        border-bottom: 3.5px solid #161326;
+        box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.16);
         flex-shrink: 0;
       }
       .ap-modal-head-info { min-width: 0; flex: 1; }
       .ap-modal-title {
-        font-size: 20px;
+        font-size: 22px;
         font-weight: 900;
-        color: #fde68a;
+        letter-spacing: 0.6px;
+        color: #ffd23f;
+        text-shadow:
+          -1.5px -1.5px 0 #161326,
+           1.5px -1.5px 0 #161326,
+          -1.5px  1.5px 0 #161326,
+           1.5px  1.5px 0 #161326,
+           0 3px 0 #161326;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       .ap-modal-sub {
-        font-size: 14.5px;
-        color: #b8cde3;
-        margin-top: 3px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #d6e9ff;
+        text-shadow: 0 1.5px 0 #161326;
+        margin-top: 2px;
       }
       .ap-modal-head-right {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
         flex-shrink: 0;
       }
       .ap-icon-close {
+        position: relative;
+        overflow: hidden;
         appearance: none;
         font-family: inherit;
-        width: 42px;
-        height: 42px;
+        width: 44px;
+        height: 44px;
         padding: 0;
-        border-radius: 11px;
-        border: 1px solid rgba(102, 184, 232, 0.65);
-        background: rgba(24, 42, 70, 0.94);
-        color: #eef8ff;
-        font-size: 18px;
-        font-weight: 800;
+        border-radius: 14px;
+        border: 3px solid #161326;
+        background: #ff5e6c;
+        box-shadow: 0 4px 0 #161326;
+        color: #ffffff;
+        font-size: 19px;
+        font-weight: 900;
+        text-shadow: 0 1.5px 0 #161326;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         flex-shrink: 0;
         touch-action: manipulation;
-        transition: transform 0.1s ease, background 0.15s ease;
+        transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.09s ease, filter 0.12s ease;
       }
-      .ap-icon-close:hover { background: rgba(34, 58, 96, 0.98); }
-      .ap-icon-close:active { transform: scale(0.94); }
-
-      .ap-tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        padding: 9px 16px;
-        background: rgba(15, 24, 38, 0.95);
-        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-        flex-shrink: 0;
+      .ap-icon-close::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 6px;
+        right: 6px;
+        height: 34%;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.3);
+        pointer-events: none;
       }
-      .ap-tab-btn {
-        appearance: none;
-        font-family: inherit;
-        min-height: 44px;
-        padding: 9px 14px;
-        border-radius: 12px;
-        border: 1px solid rgba(148, 163, 184, 0.3);
-        background: rgba(24, 37, 58, 0.9);
-        color: #cbd5e1;
-        font-size: 15px;
-        font-weight: 800;
-        cursor: pointer;
-        touch-action: manipulation;
-        transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      .ap-icon-close:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 0 #161326;
+        filter: brightness(1.06);
       }
-      .ap-tab-btn:active { transform: scale(0.98); }
-      .ap-tab-btn.active {
-        border-color: #ffb703;
-        background: rgba(180, 83, 9, 0.45);
-        color: #fffbeb;
+      .ap-icon-close:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #161326;
       }
 
       .ap-cat-bar {
         display: flex;
         flex-wrap: nowrap;
-        gap: 7px;
-        margin-bottom: 12px;
+        gap: 8px;
+        margin-bottom: 14px;
         overflow-x: auto;
-        padding-bottom: 2px;
+        padding: 2px 2px 6px;
         scrollbar-width: none;
         touch-action: pan-x;
         -webkit-overflow-scrolling: touch;
@@ -275,71 +213,89 @@
       .ap-cat-chip {
         appearance: none;
         font-family: inherit;
-        min-height: 38px;
-        padding: 7px 14px;
+        min-height: 40px;
+        padding: 7px 15px;
         border-radius: 999px;
-        border: 1px solid rgba(102, 217, 255, 0.35);
-        background: rgba(20, 32, 52, 0.9);
-        color: #d8e8f8;
+        border: 2.5px solid #161326;
+        background: #2b3b73;
+        box-shadow: 0 3px 0 #161326, inset 0 2px 0 rgba(255, 255, 255, 0.16);
+        color: #eef6ff;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 800;
+        text-shadow: 0 1.5px 0 #161326;
         cursor: pointer;
         white-space: nowrap;
         flex-shrink: 0;
         touch-action: manipulation;
+        transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.09s ease, background 0.12s ease;
+      }
+      .ap-cat-chip:hover {
+        transform: translateY(-1.5px);
+        box-shadow: 0 5px 0 #161326, inset 0 2px 0 rgba(255, 255, 255, 0.2);
+      }
+      .ap-cat-chip:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #161326;
       }
       .ap-cat-chip.active {
-        border-color: #38e0d1;
-        background: rgba(20, 72, 74, 0.94);
-        color: #ccfbf1;
+        background: linear-gradient(180deg, #5fffe6 0%, #2dd4bf 100%);
+        color: #161326;
+        text-shadow: none;
+        box-shadow: 0 4px 0 #161326, inset 0 2px 0 rgba(255, 255, 255, 0.45);
       }
 
       .ap-modal-body {
         flex: 1;
         min-height: 0;
         overflow-y: auto;
-        padding: 18px 22px 22px;
+        padding: 16px 20px 22px;
         touch-action: pan-y;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
       }
       .ap-struct-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(242px, 1fr));
+        gap: 13px;
       }
       .ap-card {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        padding: 11px 12px;
-        border-radius: 14px;
-        background: rgba(20, 32, 52, 0.95);
-        border: 1.5px solid rgba(100, 180, 220, 0.32);
-        transition: transform 0.12s ease, border-color 0.12s ease;
+        gap: 10px;
+        padding: 12px 13px;
+        border-radius: 20px;
+        background: linear-gradient(180deg, #2a3970 0%, #1f2a56 100%);
+        border: 3px solid #161326;
+        box-shadow: 0 5px 0 #161326, inset 0 3px 0 rgba(255, 255, 255, 0.13);
+        transition: transform 0.11s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.11s ease;
       }
       .ap-card.unlocked:hover {
-        transform: translateY(-1px);
-        border-color: #ffb703;
+        transform: translateY(-2px);
+        box-shadow: 0 0 0 2px #ffd23f, 0 7px 0 #161326, inset 0 3px 0 rgba(255, 255, 255, 0.18);
       }
       .ap-card.locked {
-        opacity: 0.72;
+        background: linear-gradient(180deg, #21284e 0%, #191e3c 100%);
+        opacity: 0.82;
         border-style: dashed;
+        border-color: #6b7ab8;
+        box-shadow: 0 4px 0 #161326;
       }
-      .ap-card-top { display: flex; gap: 10px; align-items: center; }
+      .ap-card-top { display: flex; gap: 11px; align-items: center; }
       .ap-card-meta { min-width: 0; flex: 1; }
       .ap-preview {
-        width: 64px;
-        height: 64px;
-        border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        background: #0e1726;
+        width: 66px;
+        height: 66px;
+        border-radius: 16px;
+        border: 2.5px solid #161326;
+        box-shadow: 0 3px 0 #161326, inset 0 2px 6px rgba(255, 255, 255, 0.12);
+        background: radial-gradient(circle at 50% 42%, #2c3f7a 0%, #141a38 100%);
         flex-shrink: 0;
       }
       .ap-card-title {
-        font-size: 14.5px;
-        font-weight: 800;
-        color: #fff;
+        font-size: 15px;
+        font-weight: 900;
+        color: #ffffff;
+        text-shadow: 0 1.5px 0 #161326;
         display: flex;
         align-items: center;
         gap: 5px;
@@ -348,90 +304,114 @@
       }
       .ap-badge {
         font-size: 11.5px;
-        font-weight: 800;
-        padding: 2px 7px;
-        border-radius: 7px;
-        background: rgba(56, 224, 209, 0.18);
-        color: #5eead4;
+        font-weight: 900;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 2px solid #161326;
+        box-shadow: 0 2px 0 #161326;
+        background: #38f2d4;
+        color: #161326;
+        text-shadow: none;
       }
-      .ap-badge.size { background: rgba(148, 163, 184, 0.22); color: #e2e8f0; }
-      .ap-badge.new { background: rgba(255, 183, 3, 0.25); color: #fde047; }
-      .ap-badge.built { background: rgba(74, 222, 128, 0.2); color: #86efac; }
-      .ap-card-desc { font-size: 13px; color: #b8cde3; line-height: 1.35; }
+      .ap-badge.size { background: #c4b5fd; color: #161326; }
+      .ap-badge.new { background: #ffd23f; color: #161326; }
+      .ap-badge.built { background: #4ade80; color: #161326; }
+      .ap-card-desc { font-size: 13px; color: #c7d9f2; line-height: 1.35; }
       .ap-card-stats {
         display: flex;
         flex-wrap: wrap;
         gap: 5px 8px;
-        font-size: 12.5px;
-        color: #dbeafe;
-        margin-top: 4px;
+        font-size: 13px;
+        font-weight: 800;
+        color: #e6f2ff;
+        text-shadow: 0 1.5px 0 #161326;
+        margin-top: 5px;
       }
-      .ap-req-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12px; }
+      .ap-req-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; }
       .ap-req-pill {
-        padding: 3px 7px;
-        border-radius: 8px;
-        border: 1px solid rgba(148, 163, 184, 0.3);
-        background: rgba(15, 23, 42, 0.9);
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 2px solid #161326;
+        box-shadow: 0 2px 0 #161326;
+        background: #1b2448;
+        color: #dbeafe;
       }
-      .ap-req-pill.done { border-color: rgba(74, 222, 128, 0.65); color: #86efac; }
+      .ap-req-pill.done { background: #22c55e; color: #161326; }
 
       .ap-btn {
+        position: relative;
+        overflow: hidden;
         appearance: none;
         font-family: inherit;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
-        min-height: 38px;
-        padding: 8px 12px;
-        border-radius: 11px;
-        border: 1px solid rgba(72, 229, 194, 0.72);
-        background: rgba(18, 56, 62, 0.92);
-        color: #e6fff9;
-        font-size: 13.5px;
-        font-weight: 800;
+        min-height: 42px;
+        padding: 8px 15px;
+        border-radius: 14px;
+        border: 3px solid #161326;
+        background: linear-gradient(180deg, #47f7dd 0%, #20c9b0 100%);
+        box-shadow: 0 4px 0 #161326;
+        color: #161326;
+        font-size: 14px;
+        font-weight: 900;
         cursor: pointer;
         touch-action: manipulation;
-        transition: transform 0.1s ease, background 0.15s ease;
+        transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.09s ease, filter 0.12s ease;
       }
-      .ap-btn:active:not(:disabled) { transform: scale(0.97); }
-      .ap-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+      .ap-btn::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 8px;
+        right: 8px;
+        height: 32%;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.3);
+        pointer-events: none;
+      }
+      .ap-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 0 #161326;
+        filter: brightness(1.05);
+      }
+      .ap-btn:active:not(:disabled) {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #161326;
+      }
+      .ap-btn:disabled {
+        opacity: 0.55;
+        background: #3b4770;
+        color: #cbd5e1;
+        box-shadow: 0 2px 0 #161326;
+        cursor: not-allowed;
+      }
+      .ap-btn:disabled::before { display: none; }
       .ap-btn.gold {
-        border-color: rgba(255, 183, 3, 0.88);
-        background: linear-gradient(135deg, #d97706, #b45309);
-        color: #fffbeb;
+        background: linear-gradient(180deg, #ffe066 0%, #ffb703 100%);
+        color: #161326;
       }
       .ap-btn.secondary {
-        border-color: rgba(102, 184, 232, 0.65);
-        background: rgba(24, 42, 70, 0.92);
-        color: #dbeeff;
+        background: linear-gradient(180deg, #4f6fd6 0%, #374fa8 100%);
+        color: #ffffff;
+        text-shadow: 0 1.5px 0 #161326;
       }
       .ap-btn.danger {
-        border-color: rgba(255, 110, 122, 0.75);
-        background: rgba(74, 22, 32, 0.92);
-        color: #ffdbe0;
-      }
-      .ap-tier-block { margin-bottom: 18px; }
-      .ap-tier-title {
-        font-size: 15px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #fde68a;
-        margin: 0 0 11px 0;
-        padding-bottom: 6px;
-        border-bottom: 1px solid rgba(255, 183, 3, 0.28);
+        background: linear-gradient(180deg, #ff7682 0%, #ef4456 100%);
+        color: #ffffff;
+        text-shadow: 0 1.5px 0 #161326;
       }
 
-      /* ===== Mini-map plein écran tactile & pinch-to-zoom ===== */
+      /* ===== Mini-map Plan du Parc (style Cartoon) ===== */
       #ap-minimap-overlay {
         position: fixed;
         inset: 0;
         z-index: 95;
-        background: rgba(7, 11, 20, 0.98);
+        background: #141936;
         display: none;
         flex-direction: column;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, sans-serif;
         color: #eefcff;
         user-select: none;
         -webkit-user-select: none;
@@ -443,16 +423,27 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        padding: max(10px, env(safe-area-inset-top, 10px)) max(12px, env(safe-area-inset-right, 12px)) 10px max(66px, calc(env(safe-area-inset-left, 12px) + 54px));
-        background: rgba(12, 20, 36, 0.96);
-        border-bottom: 1px solid rgba(86, 178, 226, 0.35);
+        gap: 10px;
+        padding: max(10px, env(safe-area-inset-top, 10px)) max(14px, env(safe-area-inset-right, 14px)) 11px max(66px, calc(env(safe-area-inset-left, 12px) + 54px));
+        background:
+          radial-gradient(rgba(255, 255, 255, 0.05) 1.4px, transparent 1.4px) 0 0 / 12px 12px,
+          linear-gradient(180deg, #324285 0%, #232f66 100%);
+        border-bottom: 3.5px solid #161326;
+        box-shadow: 0 4px 0 rgba(13, 10, 26, 0.55), inset 0 3px 0 rgba(255, 255, 255, 0.14);
         flex-shrink: 0;
+        z-index: 2;
       }
       .ap-mm-title {
-        font-size: 14.5px;
+        font-size: 18px;
         font-weight: 900;
-        color: #fde68a;
+        letter-spacing: 0.4px;
+        color: #ffd23f;
+        text-shadow:
+          -1.5px -1.5px 0 #161326,
+           1.5px -1.5px 0 #161326,
+          -1.5px  1.5px 0 #161326,
+           1.5px  1.5px 0 #161326,
+           0 3px 0 #161326;
         min-width: 0;
         flex: 1;
         white-space: nowrap;
@@ -462,7 +453,7 @@
       .ap-mm-top-right {
         display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 9px;
         flex-shrink: 0;
       }
       .ap-mm-canvas-wrap {
@@ -484,71 +475,25 @@
       }
       .ap-mm-legend {
         position: absolute;
-        top: 10px;
-        left: 10px;
-        max-width: calc(100% - 140px);
+        top: 12px;
+        left: 12px;
+        max-width: calc(100% - 24px);
         pointer-events: none;
         display: flex;
         flex-wrap: wrap;
-        gap: 5px;
+        gap: 7px;
       }
       .ap-mm-legend.collapsed { display: none; }
       .ap-legend-chip {
-        padding: 4px 8px;
-        border-radius: 8px;
-        background: rgba(8, 14, 26, 0.84);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        font-size: 11px;
-        color: #d8eeff;
-        backdrop-filter: blur(4px);
-      }
-      .ap-mm-zoom-ctrl {
-        position: absolute;
-        top: 10px;
-        right: max(10px, env(safe-area-inset-right, 10px));
-        z-index: 2;
-        display: inline-flex;
-        align-items: center;
-        gap: 2px;
-        padding: 3px;
+        padding: 5px 11px;
         border-radius: 999px;
-        background: rgba(8, 14, 26, 0.86);
-        border: 1px solid rgba(102, 184, 232, 0.42);
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        pointer-events: auto;
-        touch-action: manipulation;
-      }
-      .ap-mm-zoom-btn {
-        appearance: none;
-        font-family: inherit;
-        min-width: 32px;
-        height: 32px;
-        padding: 0 6px;
-        border: none;
-        border-radius: 999px;
-        background: transparent;
-        color: #e0f2fe;
-        font-size: 16px;
-        font-weight: 900;
-        line-height: 1;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        touch-action: manipulation;
-        transition: background 0.12s ease, transform 0.1s ease;
-      }
-      .ap-mm-zoom-btn:hover { background: rgba(56, 189, 248, 0.2); }
-      .ap-mm-zoom-btn:active { transform: scale(0.92); background: rgba(56, 189, 248, 0.3); }
-      .ap-mm-zoom-btn.pct {
-        min-width: 48px;
-        padding: 0 8px;
-        font-size: 11.5px;
+        background: rgba(29, 39, 82, 0.94);
+        border: 2.5px solid #161326;
+        box-shadow: 0 3px 0 #161326, inset 0 2px 0 rgba(255, 255, 255, 0.14);
+        font-size: 12px;
         font-weight: 800;
-        color: #bae6fd;
-        font-variant-numeric: tabular-nums;
+        color: #eef6ff;
+        text-shadow: 0 1.5px 0 #161326;
       }
       .ap-mm-bottombar {
         display: flex;
@@ -556,29 +501,34 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 10px max(14px, env(safe-area-inset-right, 14px)) max(12px, env(safe-area-inset-bottom, 12px)) max(14px, env(safe-area-inset-left, 14px));
-        background: rgba(12, 20, 36, 0.98);
-        border-top: 1px solid rgba(86, 178, 226, 0.35);
+        padding: 11px max(16px, env(safe-area-inset-right, 16px)) max(13px, env(safe-area-inset-bottom, 13px)) max(16px, env(safe-area-inset-left, 16px));
+        background:
+          radial-gradient(rgba(255, 255, 255, 0.05) 1.4px, transparent 1.4px) 0 0 / 12px 12px,
+          linear-gradient(180deg, #283670 0%, #1b244e 100%);
+        border-top: 3.5px solid #161326;
+        box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.14);
         flex-shrink: 0;
+        z-index: 2;
       }
       .ap-mm-status {
-        font-size: 13px;
-        font-weight: 700;
+        font-size: 14px;
+        font-weight: 800;
         flex: 1;
         min-width: 200px;
         line-height: 1.3;
+        text-shadow: 0 1.5px 0 #161326;
       }
-      .ap-mm-status.ok { color: #7cf5c4; }
-      .ap-mm-status.err { color: #ff8e99; }
-      .ap-mm-status.info { color: #9fd8ff; }
+      .ap-mm-status.ok { color: #5fffe6; }
+      .ap-mm-status.err { color: #ff8a95; }
+      .ap-mm-status.info { color: #c7e6ff; }
       .ap-mm-actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 9px;
         align-items: center;
       }
 
-      /* ===== Fiche d'inspection ===== */
+      /* ===== Fiche d'inspection (style Cartoon) ===== */
       #ap-inspect-card {
         position: fixed;
         bottom: max(16px, env(safe-area-inset-bottom, 16px));
@@ -587,14 +537,14 @@
         z-index: 46;
         display: none;
         width: min(440px, calc(100vw - 24px));
-        padding: 13px 15px;
-        border-radius: 16px;
-        background: rgba(12, 20, 34, 0.96);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1.5px solid rgba(56, 224, 209, 0.68);
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        padding: 14px 16px;
+        border-radius: 22px;
+        background:
+          radial-gradient(rgba(255, 255, 255, 0.05) 1.4px, transparent 1.4px) 0 0 / 12px 12px,
+          linear-gradient(160deg, #28356e 0%, #1a224a 100%);
+        border: 3.5px solid #161326;
+        box-shadow: 0 0 0 2px #38f2d4, 5px 7px 0 #0d0a1a, 0 16px 36px rgba(0, 0, 0, 0.6);
+        font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, sans-serif;
         color: #f8fafc;
         pointer-events: auto;
       }
@@ -604,12 +554,13 @@
         justify-content: space-between;
         align-items: center;
         gap: 10px;
-        margin-bottom: 8px;
+        margin-bottom: 10px;
       }
       .ap-insp-title {
-        font-size: 17.5px;
+        font-size: 18px;
         font-weight: 900;
-        color: #fde68a;
+        color: #ffd23f;
+        text-shadow: 0 2px 0 #161326;
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -619,11 +570,11 @@
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
-        margin-bottom: 10px;
+        margin-bottom: 11px;
       }
       .ap-insp-actions {
         display: flex;
-        gap: 8px;
+        gap: 9px;
       }
       .ap-insp-actions .ap-btn { flex: 1; }
 
@@ -637,31 +588,13 @@
           justify-content: flex-start;
           padding: 5px 7px;
           gap: 5px;
-          border-radius: 12px;
+          border-radius: 14px;
         }
         .ap-pill {
-          padding: 4px 7px;
+          padding: 4px 8px;
           font-size: 12px;
         }
         .ap-pill-detail { display: none; }
-
-        #ap-dock {
-          left: max(10px, env(safe-area-inset-left, 10px));
-          right: max(68px, calc(env(safe-area-inset-right, 16px) + 52px));
-          transform: none;
-          justify-content: stretch;
-          gap: 6px;
-          padding: 5px;
-          border-radius: 15px;
-        }
-        .ap-dock-btn {
-          flex: 1;
-          min-height: 46px;
-          padding: 0 8px;
-          font-size: 13px;
-          gap: 4px;
-        }
-        .ap-dock-btn.primary { flex: 1.3; }
 
         /* Modale en Bottom-Sheet (ne recouvre pas #settings-btn en haut à gauche) */
         #ap-modal-overlay {
@@ -673,30 +606,29 @@
           max-width: 100%;
           max-height: calc(100vh - 64px);
           max-height: calc(100dvh - max(64px, env(safe-area-inset-top, 12px) + 52px));
-          border-radius: 20px 20px 0 0;
+          border-radius: 26px 26px 0 0;
           border-left: none;
           border-right: none;
           border-bottom: none;
           padding-bottom: env(safe-area-inset-bottom, 0px);
         }
         .ap-sheet-handle { display: block; }
-        .ap-modal-head { padding: 8px 14px 10px; }
-        .ap-modal-title { font-size: 15.5px; }
+        .ap-modal-head { padding: 9px 14px 11px; }
+        .ap-modal-title { font-size: 17px; }
         .ap-modal-sub { display: none; }
-        .ap-tabs { padding: 8px 12px; gap: 6px; }
-        .ap-tab-btn { font-size: 12.5px; padding: 8px 8px; }
-        .ap-modal-body { padding: 10px 12px 18px; }
-        .ap-struct-grid { grid-template-columns: 1fr; gap: 10px; }
-        .ap-card .ap-btn { width: 100%; min-height: 44px; font-size: 13.5px; }
+        .ap-modal-body { padding: 12px 12px 18px; }
+        .ap-struct-grid { grid-template-columns: 1fr; gap: 11px; }
+        .ap-card .ap-btn { width: 100%; min-height: 44px; font-size: 14px; }
 
         /* Mini-map barre du bas ergonomique pouce */
+        .ap-mm-title { font-size: 15.5px; }
         .ap-mm-bottombar {
           flex-direction: column;
           align-items: stretch;
           gap: 8px;
           padding: 10px 12px max(12px, env(safe-area-inset-bottom, 12px));
         }
-        .ap-mm-status { min-width: 0; font-size: 12.5px; }
+        .ap-mm-status { min-width: 0; font-size: 13px; }
         .ap-mm-actions {
           display: flex;
           flex-wrap: wrap;
@@ -704,7 +636,7 @@
           width: 100%;
         }
         .ap-mm-actions .ap-btn { flex: 1 1 auto; min-height: 45px; }
-        .ap-mm-actions .ap-btn.gold { flex: 1 1 100%; min-height: 48px; font-size: 14px; }
+        .ap-mm-actions .ap-btn.gold { flex: 1 1 100%; min-height: 48px; font-size: 14.5px; }
 
         /* Fiche inspection en carte basse pleine largeur */
         #ap-inspect-card {
@@ -734,14 +666,12 @@
         .ap-modal-head {
           padding: max(8px, env(safe-area-inset-top, 8px)) 14px 8px max(66px, calc(env(safe-area-inset-left, 12px) + 54px));
         }
-        .ap-tabs { padding: 6px 14px; }
-        .ap-tab-btn { min-height: 36px; padding: 5px 10px; }
-        .ap-modal-body { padding: 8px 14px 12px; }
+        .ap-modal-body { padding: 10px 14px 12px; }
         .ap-struct-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
         .ap-mm-bottombar {
           flex-direction: row;
           align-items: center;
-          padding: 7px 12px max(8px, env(safe-area-inset-bottom, 8px));
+          padding: 8px 12px max(9px, env(safe-area-inset-bottom, 9px));
         }
         .ap-mm-actions .ap-btn.gold { flex: 0 1 auto; min-height: 42px; }
       }
@@ -753,7 +683,6 @@
     injectStyles();
 
     let hudEl = null;
-    let dockEl = null;
     let modalOverlay = null;
     let minimapOverlay = null;
     let inspectEl = null;
@@ -761,11 +690,9 @@
     let minimapState = null;
     let savedMinimapView = { camX: null, camY: null, viewScale: null, defaultScale: null };
 
-    // Cache DOM HUD/Dock pour éviter les reconstructions à 60 FPS (corrige les clics perdus sur mobile)
+    // Cache DOM HUD pour éviter les reconstructions à 60 FPS
     let hudRefs = null;
-    let dockRefs = null;
     let lastHudKey = "";
-    let lastDockKey = "";
 
     function ensureDom() {
       if (typeof document === "undefined") return;
@@ -783,29 +710,6 @@
           happiness: hudEl.querySelector('[data-ap-ref="happiness"]'),
         };
         document.body.appendChild(hudEl);
-      }
-
-      if (!dockEl) {
-        dockEl = document.createElement("div");
-        dockEl.id = "ap-dock";
-        dockEl.innerHTML = `
-          <button type="button" class="ap-dock-btn primary" data-ap-act="build">
-            <span>🏗️ Construire</span>
-            <span class="ap-dock-dot" data-ap-ref="newDot"></span>
-          </button>
-          <button type="button" class="ap-dock-btn" data-ap-act="map">🗺️ Plan</button>
-        `;
-        dockRefs = {
-          newDot: dockEl.querySelector('[data-ap-ref="newDot"]'),
-        };
-        dockEl.addEventListener("click", (e) => {
-          const btn = e.target && e.target.closest ? e.target.closest("[data-ap-act]") : null;
-          if (!btn) return;
-          const act = btn.getAttribute("data-ap-act");
-          if (act === "build") actions.openModal("build");
-          else if (act === "map") actions.openMinimapManage();
-        });
-        document.body.appendChild(dockEl);
       }
 
       if (!modalOverlay) {
@@ -844,13 +748,11 @@
 
     function syncHud(state, env) {
       ensureDom();
-      if (!hudEl || !dockEl) return;
+      if (!hudEl) return;
 
       const hidden = Boolean(state.modalOpen || state.minimapOpen);
       hudEl.classList.toggle("open", !hidden);
       if (document.body) document.body.classList.toggle("ap-hud-active", !hidden);
-      const dockVisible = !hidden && !state.inspectedTarget;
-      dockEl.classList.toggle("open", dockVisible);
       if (hidden) return;
 
       const credits = Math.floor(state.credits);
@@ -858,7 +760,6 @@
       const visitedActors = state.visitedActorIds.size;
       const totalActors = env && typeof env.getAllActors === "function" ? env.getAllActors().length : 0;
       const happiness = Math.round(state.happiness);
-      const newCount = state.tech.newlyUnlockedIds ? state.tech.newlyUnlockedIds.size : 0;
 
       const hudKey = `${credits}|${visCount}|${visitedActors}|${totalActors}|${happiness}`;
       if (hudKey !== lastHudKey && hudRefs) {
@@ -866,13 +767,6 @@
         hudRefs.credits.textContent = `🪙 ${credits}`;
         hudRefs.visitors.innerHTML = `👥 ${visCount}<span class="ap-pill-detail"> (${visitedActors}/${totalActors || "?"})</span>`;
         hudRefs.happiness.textContent = `😊 ${happiness}%`;
-      }
-
-      const dockKey = `${newCount}`;
-      if (dockKey !== lastDockKey && dockRefs && dockRefs.newDot) {
-        lastDockKey = dockKey;
-        dockRefs.newDot.textContent = newCount > 0 ? `+${newCount}` : "";
-        dockRefs.newDot.classList.toggle("show", newCount > 0);
       }
     }
 
@@ -887,132 +781,91 @@
       const unlockedCount = state.tech.unlockedIds.size;
       const cats = A.tech ? A.tech.CATEGORY_LABELS : { all: "Tout" };
 
-      let bodyHtml = "";
-      if (state.modalTab === "build") {
-        const catBtns = Object.entries(cats).map(([k, lbl]) =>
-          `<button type="button" class="ap-cat-chip ${state.modalCategory === k ? "active" : ""}" data-ap-cat="${k}">${escapeHtml(lbl)}</button>`
-        ).join("");
+      const catBtns = Object.entries(cats).map(([k, lbl]) =>
+        `<button type="button" class="ap-cat-chip ${state.modalCategory === k ? "active" : ""}" data-ap-cat="${k}">${escapeHtml(lbl)}</button>`
+      ).join("");
 
-        const unlockedList = structures.filter((s) =>
-          state.tech.unlockedIds.has(s.id) &&
-          (state.modalCategory === "all" || s.category === state.modalCategory)
-        );
-        const lockedPreview = structures.filter((s) =>
-          !state.tech.unlockedIds.has(s.id) &&
-          (state.modalCategory === "all" || s.category === state.modalCategory)
-        ).slice(0, 4);
+      const unlockedList = structures.filter((s) =>
+        state.tech.unlockedIds.has(s.id) &&
+        (state.modalCategory === "all" || s.category === state.modalCategory)
+      );
+      const lockedPreview = structures.filter((s) =>
+        !state.tech.unlockedIds.has(s.id) &&
+        (state.modalCategory === "all" || s.category === state.modalCategory)
+      ).slice(0, 4);
 
-        const cardsHtml = unlockedList.map((s) => {
-          const count = state.tech.builtCounts[s.id] || 0;
-          const isNew = state.tech.newlyUnlockedIds.has(s.id);
-          const canAfford = state.credits >= s.cost;
-          const nextUses = A.tech ? A.tech.getRecipesUsing(s.id).length : 0;
-          const sizeBadge = s.size || "M";
-          return `
-            <div class="ap-card unlocked">
-              <div class="ap-card-top">
-                <canvas class="ap-preview" width="96" height="96" data-ap-preview="${escapeHtml(s.id)}"></canvas>
-                <div class="ap-card-meta">
-                  <div class="ap-card-title">
-                    <span>${escapeHtml(s.icon)} ${escapeHtml(s.name)}</span>
-                    <span class="ap-badge size">${escapeHtml(sizeBadge)}</span>
-                    ${isNew ? `<span class="ap-badge new">✨</span>` : ""}
-                    ${count > 0 ? `<span class="ap-badge built">×${count}</span>` : ""}
-                  </div>
-                  <div class="ap-card-stats">
-                    <span>🪙 ${s.cost}</span>
-                    <span>💵 +${s.income}</span>
-                    ${s.passiveIncome > 0 ? `<span>⚙️ +${s.passiveIncome}</span>` : ""}
-                    ${s.auraBonus > 0 ? `<span>✨ +${Math.round(s.auraBonus * 100)}%</span>` : ""}
-                    ${nextUses > 0 ? `<span>🔓 +${nextUses}</span>` : ""}
-                  </div>
+      const cardsHtml = unlockedList.map((s) => {
+        const count = state.tech.builtCounts[s.id] || 0;
+        const isNew = state.tech.newlyUnlockedIds.has(s.id);
+        const canAfford = state.credits >= s.cost;
+        const nextUses = A.tech ? A.tech.getRecipesUsing(s.id).length : 0;
+        const sizeBadge = s.size || "M";
+        return `
+          <div class="ap-card unlocked">
+            <div class="ap-card-top">
+              <canvas class="ap-preview" width="96" height="96" data-ap-preview="${escapeHtml(s.id)}"></canvas>
+              <div class="ap-card-meta">
+                <div class="ap-card-title">
+                  <span>${escapeHtml(s.icon)} ${escapeHtml(s.name)}</span>
+                  <span class="ap-badge size">${escapeHtml(sizeBadge)}</span>
+                  ${isNew ? `<span class="ap-badge new">✨</span>` : ""}
+                  ${count > 0 ? `<span class="ap-badge built">×${count}</span>` : ""}
+                </div>
+                <div class="ap-card-stats">
+                  <span>🪙 ${s.cost}</span>
+                  <span>💵 +${s.income}</span>
+                  ${s.passiveIncome > 0 ? `<span>⚙️ +${s.passiveIncome}</span>` : ""}
+                  ${s.auraBonus > 0 ? `<span>✨ +${Math.round(s.auraBonus * 100)}%</span>` : ""}
+                  ${nextUses > 0 ? `<span>🔓 +${nextUses}</span>` : ""}
                 </div>
               </div>
-              <button type="button" class="ap-btn ${canAfford ? "gold" : ""}" data-ap-pick="${escapeHtml(s.id)}" ${canAfford ? "" : "disabled"}>
-                ${canAfford ? `Placer (-${s.cost} 🪙)` : `🪙 ${s.cost}`}
-              </button>
             </div>
-          `;
-        }).join("");
-
-        const lockedHtml = lockedPreview.map((s) => {
-          const prog = A.tech.getUnlockProgress(state.tech, s.id);
-          const reqPills = prog.reqs.map((r) =>
-            `<span class="ap-req-pill ${r.done ? "done" : ""}">${r.done ? "✅" : "🔒"} ${escapeHtml(r.el.icon)} ${escapeHtml(r.el.name)}</span>`
-          ).join(" <span>+</span> ");
-          const sizeBadge = s.size || "M";
-          return `
-            <div class="ap-card locked">
-              <div class="ap-card-top">
-                <canvas class="ap-preview" width="96" height="96" data-ap-preview="${escapeHtml(s.id)}"></canvas>
-                <div class="ap-card-meta">
-                  <div class="ap-card-title">
-                    <span>🔒 ${escapeHtml(s.icon)} ${escapeHtml(s.name)}</span>
-                    <span class="ap-badge size">${escapeHtml(sizeBadge)}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="ap-req-row">${reqPills}</div>
-            </div>
-          `;
-        }).join("");
-
-        bodyHtml = `
-          <div class="ap-cat-bar">${catBtns}</div>
-          <div class="ap-struct-grid">${cardsHtml}${lockedHtml}</div>
+            <button type="button" class="ap-btn ${canAfford ? "gold" : ""}" data-ap-pick="${escapeHtml(s.id)}" ${canAfford ? "" : "disabled"}>
+              ${canAfford ? `Placer (-${s.cost} 🪙)` : `🪙 ${s.cost}`}
+            </button>
+          </div>
         `;
-      } else {
-        const tiers = [1, 2, 3, 4];
-        bodyHtml = tiers.map((lvl) => {
-          const tierItems = structures.filter((s) => s.level === lvl);
-          const label = `Palier ${lvl}`;
-          const cards = tierItems.map((s) => {
-            const prog = A.tech.getUnlockProgress(state.tech, s.id);
-            const sizeBadge = s.size || "M";
-            const statusPill = prog.built
-              ? `<span class="ap-badge built">✅ ×${state.tech.builtCounts[s.id] || 1}</span>`
-              : (prog.unlocked ? `<span class="ap-badge new">🔓</span>` : `<span class="ap-badge">🔒</span>`);
-            const reqHtml = prog.reqs.length === 0
-              ? `<span class="ap-req-pill done">✨ Base</span>`
-              : prog.reqs.map((r) =>
-                  `<span class="ap-req-pill ${r.done ? "done" : ""}">${r.done ? "✅" : "⬜"} ${escapeHtml(r.el.icon)} ${escapeHtml(r.el.name)}</span>`
-                ).join(" <span>+</span> ");
-            return `
-              <div class="ap-card ${prog.unlocked ? "unlocked" : "locked"}">
-                <div class="ap-card-top">
-                  <canvas class="ap-preview" width="96" height="96" data-ap-preview="${escapeHtml(s.id)}"></canvas>
-                  <div class="ap-card-meta">
-                    <div class="ap-card-title">${escapeHtml(s.icon)} ${escapeHtml(s.name)} <span class="ap-badge size">${escapeHtml(sizeBadge)}</span> ${statusPill}</div>
-                    <div class="ap-card-stats"><span>🪙 ${s.cost}</span><span>💵 +${s.income}</span></div>
-                  </div>
+      }).join("");
+
+      const lockedHtml = lockedPreview.map((s) => {
+        const prog = A.tech.getUnlockProgress(state.tech, s.id);
+        const reqPills = prog.reqs.map((r) =>
+          `<span class="ap-req-pill ${r.done ? "done" : ""}">${r.done ? "✅" : "🔒"} ${escapeHtml(r.el.icon)} ${escapeHtml(r.el.name)}</span>`
+        ).join(" <span>+</span> ");
+        const sizeBadge = s.size || "M";
+        return `
+          <div class="ap-card locked">
+            <div class="ap-card-top">
+              <canvas class="ap-preview" width="96" height="96" data-ap-preview="${escapeHtml(s.id)}"></canvas>
+              <div class="ap-card-meta">
+                <div class="ap-card-title">
+                  <span>🔒 ${escapeHtml(s.icon)} ${escapeHtml(s.name)}</span>
+                  <span class="ap-badge size">${escapeHtml(sizeBadge)}</span>
                 </div>
-                <div class="ap-req-row">${reqHtml}</div>
-                ${prog.unlocked
-                  ? `<button type="button" class="ap-btn ${state.credits >= s.cost ? "gold" : ""}" data-ap-pick="${escapeHtml(s.id)}" ${state.credits >= s.cost ? "" : "disabled"}>Placer (-${s.cost} 🪙)</button>`
-                  : ""}
               </div>
-            `;
-          }).join("");
-          return `<div class="ap-tier-block"><h3 class="ap-tier-title">${label}</h3><div class="ap-struct-grid">${cards}</div></div>`;
-        }).join("");
-      }
+            </div>
+            <div class="ap-req-row">${reqPills}</div>
+          </div>
+        `;
+      }).join("");
+
+      const bodyHtml = `
+        <div class="ap-cat-bar">${catBtns}</div>
+        <div class="ap-struct-grid">${cardsHtml}${lockedHtml}</div>
+      `;
 
       modalOverlay.innerHTML = `
-        <div id="ap-modal-panel" role="dialog" aria-modal="true" aria-label="Structures AstroPark">
+        <div id="ap-modal-panel" role="dialog" aria-modal="true" aria-label="Construire AstroPark">
           <div class="ap-sheet-handle" aria-hidden="true"></div>
           <div class="ap-modal-head">
             <div class="ap-modal-head-info">
-              <div class="ap-modal-title">🎡 AstroPark</div>
-              <div class="ap-modal-sub">🏗️ ${builtCount}/${structures.length} • 🔓 ${unlockedCount}/${structures.length}</div>
+              <div class="ap-modal-title">🏗️ Construire — AstroPark</div>
+              <div class="ap-modal-sub">🎡 ${builtCount}/${structures.length} construites • 🔓 ${unlockedCount}/${structures.length} débloquées</div>
             </div>
             <div class="ap-modal-head-right">
               <span class="ap-pill gold">🪙 ${Math.floor(state.credits)}</span>
               <button type="button" class="ap-icon-close" id="ap-modal-close" aria-label="Fermer">✕</button>
             </div>
-          </div>
-          <div class="ap-tabs">
-            <button type="button" class="ap-tab-btn ${state.modalTab === "build" ? "active" : ""}" data-ap-tab="build">🏗️ Construire (${unlockedCount})</button>
-            <button type="button" class="ap-tab-btn ${state.modalTab === "tree" ? "active" : ""}" data-ap-tab="tree">🌳 Tech (${builtCount}/${structures.length})</button>
           </div>
           <div class="ap-modal-body">${bodyHtml}</div>
         </div>
@@ -1027,9 +880,6 @@
       const closeBtn = modalOverlay.querySelector("#ap-modal-close");
       if (closeBtn) closeBtn.addEventListener("click", () => actions.closeModal());
 
-      modalOverlay.querySelectorAll("[data-ap-tab]").forEach((btn) => {
-        btn.addEventListener("click", () => actions.setModalTab(btn.getAttribute("data-ap-tab")));
-      });
       modalOverlay.querySelectorAll("[data-ap-cat]").forEach((btn) => {
         btn.addEventListener("click", () => actions.setModalCategory(btn.getAttribute("data-ap-cat")));
       });
@@ -1102,11 +952,6 @@
             <span class="ap-legend-chip">🌊 Étang</span>
             <span class="ap-legend-chip">👽 Alien • 👥 Visiteurs</span>
           </div>
-          <div class="ap-mm-zoom-ctrl" id="ap-mm-zoom-ctrl" aria-label="Contrôles de zoom">
-            <button type="button" class="ap-mm-zoom-btn" id="ap-mm-zoom-out" aria-label="Dézoomer">−</button>
-            <button type="button" class="ap-mm-zoom-btn pct" id="ap-mm-zoom-pct" aria-label="Recentrer le plan">100%</button>
-            <button type="button" class="ap-mm-zoom-btn" id="ap-mm-zoom-in" aria-label="Zoomer">+</button>
-          </div>
         </div>
         <div class="ap-mm-bottombar">
           <div class="ap-mm-status info" id="ap-mm-status"></div>
@@ -1118,10 +963,6 @@
       const mctx = canvasEl.getContext("2d");
       const statusEl = minimapOverlay.querySelector("#ap-mm-status");
       const actionsEl = minimapOverlay.querySelector("#ap-mm-actions");
-      const zoomCtrlEl = minimapOverlay.querySelector("#ap-mm-zoom-ctrl");
-      const zoomOutBtn = minimapOverlay.querySelector("#ap-mm-zoom-out");
-      const zoomPctEl = minimapOverlay.querySelector("#ap-mm-zoom-pct");
-      const zoomInBtn = minimapOverlay.querySelector("#ap-mm-zoom-in");
 
       let camX = savedMinimapView.camX !== null ? savedMinimapView.camX : (initialGhost ? initialGhost.x * 0.4 : 0);
       let camY = savedMinimapView.camY !== null ? savedMinimapView.camY : (initialGhost ? initialGhost.y * 0.4 : 0);
@@ -1323,9 +1164,6 @@
         const ch = Math.max(1, Math.round(h * dpr));
         if (canvasEl.width !== cw || canvasEl.height !== ch || viewW !== w || viewH !== h || viewDpr !== dpr) {
           resizeCanvas();
-        }
-        if (zoomPctEl && defaultScale > 0) {
-          zoomPctEl.textContent = `${Math.round((viewScale / defaultScale) * 100)}%`;
         }
 
         mctx.setTransform(viewDpr, 0, 0, viewDpr, 0, 0);
@@ -1845,41 +1683,7 @@
         safariGestureLastScale = 1;
       }, { passive: false });
 
-      // ===== Boutons de zoom et fermeture =====
-      if (zoomCtrlEl) {
-        ["pointerdown", "mousedown", "touchstart"].forEach((evt) => {
-          zoomCtrlEl.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
-        });
-      }
-      if (zoomInBtn) {
-        zoomInBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          zoomAtScreenPoint(viewW * 0.5, viewH * 0.5, 1.3);
-        });
-      }
-      if (zoomOutBtn) {
-        zoomOutBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          zoomAtScreenPoint(viewW * 0.5, viewH * 0.5, 1 / 1.3);
-        });
-      }
-      if (zoomPctEl) {
-        zoomPctEl.addEventListener("click", (e) => {
-          e.stopPropagation();
-          viewScale = A.map.clamp(defaultScale, minScale, maxScale);
-          if (ghost && ghost.structDef) {
-            camX = ghost.x;
-            camY = ghost.y;
-          } else {
-            camX = 0;
-            camY = 0;
-          }
-          clampCamera();
-          persistView();
-          scheduleDraw();
-        });
-      }
-
+      // ===== Bouton de fermeture =====
       minimapOverlay.querySelector("#ap-mm-close").addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -1918,9 +1722,6 @@
       const t = state.inspectedTarget;
       const visible = Boolean(t && !state.modalOpen && !state.minimapOpen);
       inspectEl.classList.toggle("open", visible);
-      if (dockEl && !state.modalOpen && !state.minimapOpen) {
-        dockEl.classList.toggle("open", !visible);
-      }
       if (!visible) return;
 
       if (t.kind === "structure") {
@@ -1928,7 +1729,6 @@
         if (!p) {
           state.inspectedTarget = null;
           inspectEl.classList.remove("open");
-          if (dockEl) dockEl.classList.add("open");
           return;
         }
         const def = A.tech.getStructureById(p.structId);
@@ -1963,7 +1763,6 @@
         if (!v) {
           state.inspectedTarget = null;
           inspectEl.classList.remove("open");
-          if (dockEl) dockEl.classList.add("open");
           return;
         }
         inspectEl.innerHTML = `
@@ -1998,19 +1797,15 @@
         document.body.classList.remove("ap-hud-active");
       }
       if (hudEl && hudEl.parentNode) hudEl.parentNode.removeChild(hudEl);
-      if (dockEl && dockEl.parentNode) dockEl.parentNode.removeChild(dockEl);
       if (modalOverlay && modalOverlay.parentNode) modalOverlay.parentNode.removeChild(modalOverlay);
       if (minimapOverlay && minimapOverlay.parentNode) minimapOverlay.parentNode.removeChild(minimapOverlay);
       if (inspectEl && inspectEl.parentNode) inspectEl.parentNode.removeChild(inspectEl);
       hudEl = null;
-      dockEl = null;
       modalOverlay = null;
       minimapOverlay = null;
       inspectEl = null;
       hudRefs = null;
-      dockRefs = null;
       lastHudKey = "";
-      lastDockKey = "";
       terrainCanvas = null;
       minimapState = null;
       savedMinimapView = { camX: null, camY: null, viewScale: null, defaultScale: null };

@@ -226,6 +226,7 @@
       pendingCardCount: 0,
       pendingCard: null,
       cardOpen: false,
+      buildMenuOpen: false,
       cardAskedIds: [],
       cardUnlockedIds: [],
       cardBlockedIds: [],
@@ -873,7 +874,7 @@
     }
 
     // Aperçu au survol
-    if (state.hoverTile && !state.cardOpen) {
+    if (state.hoverTile && !state.cardOpen && !state.buildMenuOpen) {
       const ht = getTile(state, state.hoverTile.gx, state.hoverTile.gy);
       if (ht) {
         const c = tileToWorldCenter(ht.gx, ht.gy);

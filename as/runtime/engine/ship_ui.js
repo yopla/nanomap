@@ -1324,7 +1324,7 @@
       let useFlightTransition = false;
       if (typeof api.setGamePaused === "function") api.setGamePaused("biome_travel", true);
 
-      const performBiomeSwap = async (forFlight) => {
+      const performBiomeSwap = async (forFlight, onChunkProgress = null) => {
         const prevGen = api.getActiveBiomeGenerator();
         if (prevGen && typeof prevGen.onUnload === "function") {
           try { prevGen.onUnload(); } catch (_e) {}
@@ -1370,12 +1370,22 @@
           cam.x = ship ? ship.x : alien.x;
           cam.y = ship ? ship.y : alien.y;
           state.shipContactLocked = true;
-          api.updateChunks(ship ? ship.x : alien.x, ship ? ship.y : alien.y);
+          const tx = ship ? ship.x : alien.x;
+          const ty = ship ? ship.y : alien.y;
+          if (typeof onChunkProgress === "function" && typeof api.updateChunksProgressive === "function") {
+            await api.updateChunksProgressive(tx, ty, onChunkProgress);
+          } else {
+            api.updateChunks(tx, ty);
+          }
         } else {
           cam.x = alien.x;
           cam.y = alien.y;
           state.shipContactLocked = false;
-          api.updateChunks(alien.x, alien.y);
+          if (typeof onChunkProgress === "function" && typeof api.updateChunksProgressive === "function") {
+            await api.updateChunksProgressive(alien.x, alien.y, onChunkProgress);
+          } else {
+            api.updateChunks(alien.x, alien.y);
+          }
           if (typeof api.requestPausedRedraw === "function") api.requestPausedRedraw();
         }
         const curBiomeId = state.activeBiomeId;
@@ -1417,8 +1427,23 @@
             destinationHtml: api.formatBiomeInlineHtml(targetB, 20),
             destinationAccent: String(targetB.accentColor || "").trim(),
             onTransitSwap: async () => {
-              await preloadGenPromise;
-              await performBiomeSwap(true);
+              const loadedGen = await preloadGenPromise;
+              const transitLoadingUi = (loadedGen && loadedGen.showLoadingDuringTransit)
+                ? api.getBiomeLoadingUi(targetGenId)
+                : null;
+              if (transitLoadingUi) {
+                try {
+                  await transitLoadingUi.show(targetB, "Génération du terrain…", { delayMs: 0, progress: 0 });
+                  await transitLoadingUi.waitFrame();
+                  await performBiomeSwap(true, (pct) => {
+                    transitLoadingUi.update("Génération du terrain…", pct);
+                  });
+                } finally {
+                  transitLoadingUi.hide({ minVisibleMs: 180 });
+                }
+              } else {
+                await performBiomeSwap(true);
+              }
               return {
                 skipLandingDrop: Boolean(api.isActiveSpaceshipHidden && api.isActiveSpaceshipHidden()),
               };
@@ -1427,31 +1452,46 @@
           api.syncUnlockedExtensions(false);
         } else {
           let loadingUi = api.getBiomeLoadingUi(targetGenId);
-          const alreadyLoaded = Boolean(window.AssemblageBiomeGenerators && window.AssemblageBiomeGenerators[targetGenId]);
+          const existingGen = window.AssemblageBiomeGenerators && window.AssemblageBiomeGenerators[targetGenId];
+          const alreadyLoaded = Boolean(existingGen);
+          const immediateOverlay = Boolean((existingGen && existingGen.showLoadingDuringTransit) || targetGenId === "biome_archipel");
           if (loadingUi) {
             await loadingUi.show(
               targetB,
               alreadyLoaded ? "Préparation du terrain…" : "Chargement des modules du biome…",
-              alreadyLoaded ? { delayMs: 140 } : {}
+              immediateOverlay ? { delayMs: 0, progress: 0 } : (alreadyLoaded ? { delayMs: 140 } : {})
             );
           } else if (api.fallbackBiomeLoadingUi) {
             await api.fallbackBiomeLoadingUi.show(
               targetB,
               alreadyLoaded ? "Préparation du terrain…" : "Chargement du biome…",
-              { delayMs: 160 }
+              immediateOverlay ? { delayMs: 0, progress: 0 } : { delayMs: 160 }
             );
           }
-          await api.ensureBiomeGeneratorLoaded(targetGenId, false, targetB);
+          const loadedGen = await api.ensureBiomeGeneratorLoaded(targetGenId, false, targetB);
           loadingUi = api.getBiomeLoadingUi(targetGenId);
+          const useProg = Boolean((loadedGen && loadedGen.showLoadingDuringTransit) || targetGenId === "biome_archipel");
           if (loadingUi) {
             if (api.fallbackBiomeLoadingUi) api.fallbackBiomeLoadingUi.hide({ immediate: true });
-            loadingUi.update("Génération du terrain…");
+            if (useProg) {
+              await loadingUi.show(targetB, "Génération du terrain…", { delayMs: 0, progress: 0 });
+            } else {
+              loadingUi.update("Génération du terrain…");
+            }
             await loadingUi.waitFrame();
           } else if (api.fallbackBiomeLoadingUi && api.fallbackBiomeLoadingUi.isActive()) {
-            api.fallbackBiomeLoadingUi.update("Génération du terrain…");
+            api.fallbackBiomeLoadingUi.update("Génération du terrain…", useProg ? 0 : undefined);
             await api.fallbackBiomeLoadingUi.waitFrame();
           }
-          await performBiomeSwap(false);
+          const onProgress = useProg
+            ? (pct) => {
+                if (loadingUi) loadingUi.update("Génération du terrain…", pct);
+                else if (api.fallbackBiomeLoadingUi && api.fallbackBiomeLoadingUi.isActive()) {
+                  api.fallbackBiomeLoadingUi.update("Génération du terrain…", pct);
+                }
+              }
+            : null;
+          await performBiomeSwap(false, onProgress);
           api.syncUnlockedExtensions(false);
           api.showToast(`🚀 Atterrissage : ${api.formatBiomeInlineHtml(state.activeBiome, 20)} !`, { html: true });
         }

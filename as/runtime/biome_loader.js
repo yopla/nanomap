@@ -21,6 +21,9 @@
     const TITLE_ID = `${id}-loading-title`;
     const MSG_ID = `${id}-loading-msg`;
     const STATUS_ID = `${id}-loading-status`;
+    const PROG_WRAP_ID = `${id}-loading-prog-wrap`;
+    const PROG_FILL_ID = `${id}-loading-prog-fill`;
+    const PROG_PCT_ID = `${id}-loading-prog-pct`;
 
     const accentDefault = cfg.accent || "#38e0d1";
     const titleColor = cfg.titleColor || accentDefault;
@@ -33,6 +36,7 @@
     const defaultStatus = cfg.defaultStatus || "Chargement…";
     const defaultDelayMs = Math.max(0, Number(cfg.defaultDelayMs ?? 0));
     const defaultMinVisibleMs = Math.max(0, Number(cfg.minVisibleMs ?? 380));
+    const defaultShowProgress = Boolean(cfg.showProgress);
     const animated = cfg.animated !== false;
     const fadeOutMs = animated ? 180 : 0;
 
@@ -42,6 +46,9 @@
     let titleEl = null;
     let msgEl = null;
     let statusEl = null;
+    let progWrapEl = null;
+    let progFillEl = null;
+    let progPctEl = null;
     let delayTimer = null;
     let hideTimer = null;
     let fadeTimer = null;
@@ -177,6 +184,41 @@
             ${spinnerBorderRight}
             animation: ${id}LoadSpin 0.8s linear infinite;
           }
+          #${PROG_WRAP_ID} {
+            display: none;
+            width: 100%;
+            max-width: 360px;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 2px;
+          }
+          #${PROG_WRAP_ID}.visible { display: flex; }
+          .${id}-prog-track {
+            width: 100%;
+            height: 18px;
+            border-radius: 999px;
+            background: rgba(10, 14, 30, 0.82);
+            border: 2.5px solid #161326;
+            box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.35), 0 3px 0 #161326;
+            overflow: hidden;
+            position: relative;
+          }
+          #${PROG_FILL_ID} {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--bl-accent), color-mix(in srgb, var(--bl-accent) 72%, #ffffff));
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35);
+            transition: width 0.12s ease-out;
+          }
+          #${PROG_PCT_ID} {
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            color: var(--bl-accent);
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 1.5px 0 #161326;
+          }
           @keyframes ${id}LoadSpin { to { transform: rotate(360deg); } }
           ${keyframesAnim}
         `;
@@ -215,6 +257,12 @@
                 <span class="${id}-loading-spinner" aria-hidden="true"></span>
                 <span id="${STATUS_ID}">${defaultStatus}</span>
               </div>
+              <div id="${PROG_WRAP_ID}" class="${defaultShowProgress ? "visible" : ""}">
+                <div class="${id}-prog-track">
+                  <div id="${PROG_FILL_ID}"></div>
+                </div>
+                <div id="${PROG_PCT_ID}">0%</div>
+              </div>
             </div>
           </div>
         `;
@@ -225,6 +273,9 @@
       titleEl = document.getElementById(TITLE_ID);
       msgEl = document.getElementById(MSG_ID);
       statusEl = document.getElementById(STATUS_ID);
+      progWrapEl = document.getElementById(PROG_WRAP_ID);
+      progFillEl = document.getElementById(PROG_FILL_ID);
+      progPctEl = document.getElementById(PROG_PCT_ID);
       if (msgEl && cfg.message && !msgEl.textContent) msgEl.textContent = cfg.message;
       return true;
     }
@@ -269,6 +320,16 @@
         }
       }
       if (statusEl) statusEl.textContent = statusText || defaultStatus;
+      if (progWrapEl) {
+        const hasInitPct = opts && Number.isFinite(Number(opts.progress));
+        const showProg = Boolean(defaultShowProgress || hasInitPct || (opts && opts.showProgress));
+        progWrapEl.classList.toggle("visible", showProg);
+        if (showProg) {
+          const initPct = hasInitPct ? Math.max(0, Math.min(100, Math.round(Number(opts.progress)))) : 0;
+          if (progFillEl) progFillEl.style.width = `${initPct}%`;
+          if (progPctEl) progPctEl.textContent = `${initPct}%`;
+        }
+      }
       if (overlayEl.classList.contains("open")) {
         overlayEl.classList.remove("closing");
         if (!shownAt) shownAt = nowMs();
@@ -287,9 +348,21 @@
       await waitFrame();
     }
 
-    function update(statusText) {
+    function setProgress(pct, statusText) {
+      if (cfg.ensureOnUpdate && !ensureDom()) return;
+      const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+      if (progWrapEl) progWrapEl.classList.add("visible");
+      if (progFillEl) progFillEl.style.width = `${clamped}%`;
+      if (progPctEl) progPctEl.textContent = `${clamped}%`;
+      if (statusEl && statusText) statusEl.textContent = String(statusText);
+    }
+
+    function update(statusText, pct) {
       if (cfg.ensureOnUpdate && !ensureDom()) return;
       if (statusEl && statusText) statusEl.textContent = String(statusText);
+      if (pct !== undefined && pct !== null && Number.isFinite(Number(pct))) {
+        setProgress(Number(pct));
+      }
     }
 
     function hide(opts = {}) {
@@ -336,6 +409,7 @@
     const api = {
       show,
       update,
+      setProgress,
       hide,
       waitFrame,
       isActive: () => active,
@@ -422,7 +496,11 @@
       if (gen && typeof gen.showLoading === "function" && typeof gen.hideLoading === "function") {
         return {
           show: (b, txt, opts) => gen.showLoading(b, txt, opts),
-          update: (txt) => { if (typeof gen.updateLoading === "function") gen.updateLoading(txt); },
+          update: (txt, pct) => { if (typeof gen.updateLoading === "function") gen.updateLoading(txt, pct); },
+          setProgress: (pct, txt) => {
+            if (typeof gen.setLoadingProgress === "function") gen.setLoadingProgress(pct, txt);
+            else if (typeof gen.updateLoading === "function") gen.updateLoading(txt, pct);
+          },
           hide: (opts) => gen.hideLoading(opts),
           waitFrame: () => (typeof gen.waitLoadingFrame === "function" ? gen.waitLoadingFrame() : Promise.resolve()),
         };

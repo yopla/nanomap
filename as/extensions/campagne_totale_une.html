@@ -716,7 +716,7 @@
           setFlagOnce("la_mine_epreuve_ok", "⛏️ Épreuve de La mine réussie (galeries & 3 Choix) !");
         }
 
-        // Ancres MiniGD approchées dans Archipel Corallien
+        // Ancres MiniGD approchées dans Archipel Lunaire
         if (bid === "archipel_corallien" && al) {
           let changed = false;
           for (const anc of getArchipelMinigdAnchors()) {
@@ -800,7 +800,7 @@
             biomeId: "archipel_corallien",
             emoji: String(best.anc.emoji || "🕹️"),
             title: rawDesc ? `${rawDesc} (mini-jeu proche)` : "Mini-jeu le plus proche",
-            description: "Mini-jeu le plus proche dans l'Archipel Corallien.",
+            description: "Mini-jeu le plus proche dans l'Archipel Lunaire.",
             x: Number(best.anc.x),
             y: Number(best.anc.y),
             discovered: true,

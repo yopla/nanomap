@@ -264,7 +264,10 @@
       ty: wild.y,
       wildUid: wild.uid,
       t: 0,
-      flightDur: autoCapture ? 0.42 : 0.48,
+      flightDur: autoCapture ? 0.22 : 0.26,
+      locked: false,
+      pulseFlash: 1,
+      particleTimer: 0,
       shakeTimer: 0,
       shakesDone: 0,
       maxShakes: autoCapture ? 1 : 3,
@@ -272,6 +275,8 @@
       success: autoCapture ? true : (Math.random() <= chance),
       resolved: false,
     });
+    state.shakeTimer = Math.max(state.shakeTimer || 0, 0.16);
+    spawnParticles(state, alien.x, alien.y, "#38bdf8", 12, 130, 0.35);
     D.playSound("capsule");
     return true;
   }
@@ -1023,35 +1028,68 @@
       if (ft.life <= 0) state.floatingTexts.splice(i, 1);
     }
 
-    // Capsules de capture animées
+    // Lasers de capture animés
     for (let i = state.capsules.length - 1; i >= 0; i--) {
       const c = state.capsules[i];
+      const wild = state.wildDinos.find((w) => w.uid === c.wildUid);
+      if (env && env.alien) {
+        c.sx = env.alien.x;
+        c.sy = env.alien.y;
+      }
+      if (wild) {
+        c.tx = wild.x;
+        c.ty = wild.y;
+      }
+      c.pulseFlash = Math.max(0, (c.pulseFlash || 0) - dt * 3.2);
+
       if (c.t < 1) {
         c.t = Math.min(1, c.t + dt / c.flightDur);
-        c.x = D.lerp(c.sx, c.tx, c.t);
-        c.y = D.lerp(c.sy, c.ty, c.t) - Math.sin(c.t * Math.PI) * 58;
+        const easedT = 1 - Math.pow(1 - c.t, 3);
+        c.x = D.lerp(c.sx, c.tx, easedT);
+        c.y = D.lerp(c.sy, c.ty, easedT);
+        if (c.t >= 1 && !c.locked) {
+          c.locked = true;
+          c.pulseFlash = 1;
+          state.shakeTimer = Math.max(state.shakeTimer || 0, 0.14);
+          state.aoeWaves.push({ x: c.tx, y: c.ty, r: 10, maxR: 62, color: "#22d3ee", life: 0.36, maxLife: 0.36 });
+          spawnParticles(state, c.tx, c.ty, "#67e8f9", 16, 150, 0.45);
+        }
       } else {
+        c.x = c.tx;
+        c.y = c.ty;
+        c.particleTimer = (c.particleTimer || 0) + dt;
+        if (c.particleTimer >= 0.055) {
+          c.particleTimer = 0;
+          spawnParticles(state, c.tx, c.ty, Math.random() < 0.5 ? "#38bdf8" : "#fde047", 2, 110, 0.32);
+        }
         c.shakeTimer += dt;
-        const shakeDur = c.autoCapture ? 0.34 : 0.45;
+        const shakeDur = c.autoCapture ? 0.36 : 0.44;
         const maxShakes = c.maxShakes || 3;
         if (c.shakeTimer >= shakeDur) {
           c.shakeTimer = 0;
           c.shakesDone += 1;
-          D.playSound("pause");
+          c.pulseFlash = 1;
+          state.shakeTimer = Math.max(state.shakeTimer || 0, 0.14);
+          spawnParticles(state, c.tx, c.ty, "#fde047", 10, 140, 0.4);
+          D.playSound("capture_pulse");
           if (c.shakesDone >= maxShakes) {
-            const wild = state.wildDinos.find((w) => w.uid === c.wildUid);
             if (c.success && wild) {
               const mod = getActorsMod();
               const sp = mod && mod.DINO_BY_ID[wild.speciesId];
               const res = grantCapturedSpecies(state, wild.speciesId, wild.level);
               state.stats.captures += 1;
-              spawnParticles(state, c.x, c.y, "#fde047", 24, 170, 0.7);
-              addFloatingText(state, c.x, c.y - 26, `🥚 ${sp ? sp.name : "Dino"} capturé !`, "#fde047", 14);
+              state.shakeTimer = Math.max(state.shakeTimer || 0, 0.28);
+              state.aoeWaves.push({ x: c.tx, y: c.ty, r: 14, maxR: 92, color: "#fde047", life: 0.48, maxLife: 0.48 });
+              state.aoeWaves.push({ x: c.tx, y: c.ty, r: 8, maxR: 68, color: "#22d3ee", life: 0.38, maxLife: 0.38 });
+              state.beams.push({ x1: c.sx, y1: c.sy, x2: c.tx, y2: c.ty, color: "#fde047", life: 0.28, maxLife: 0.28, width: 22 });
+              spawnParticles(state, c.tx, c.ty, "#fde047", 26, 200, 0.72);
+              spawnParticles(state, c.tx, c.ty, "#38bdf8", 18, 170, 0.58);
+              addFloatingText(state, c.tx, c.ty - 30, `⚡ ${sp ? sp.name : "Dino"} capturé !`, "#fde047", 15);
               D.playSound("capture");
               if (env && typeof env.showToast === "function" && sp) {
                 env.showToast(res.toBox
-                  ? `🥚 Capturé ! ${sp.icon} ${sp.name} envoyé dans la Dino-Box.`
-                  : `🥚 Bravo ! ${sp.icon} ${sp.name} rejoint votre équipe !`);
+                  ? `⚡ Capturé ! ${sp.icon} ${sp.name} envoyé dans la Dino-Box.`
+                  : `⚡ Bravo ! ${sp.icon} ${sp.name} rejoint votre équipe !`);
               }
               if (c.autoCapture) {
                 const wIdx = state.wildDinos.indexOf(wild);
@@ -1060,8 +1098,9 @@
                 endCombatVictory(state, wild, false, env);
               }
             } else {
-              spawnParticles(state, c.x, c.y, "#fb7185", 14, 120, 0.45);
-              addFloatingText(state, c.x, c.y - 24, "Raté ! Il s'échappe !", "#fb7185", 13);
+              state.aoeWaves.push({ x: c.tx, y: c.ty, r: 12, maxR: 64, color: "#fb7185", life: 0.36, maxLife: 0.36 });
+              spawnParticles(state, c.tx, c.ty, "#fb7185", 18, 145, 0.48);
+              addFloatingText(state, c.tx, c.ty - 26, "Raté ! Il s'échappe !", "#fb7185", 13);
             }
             state.capsules.splice(i, 1);
           }
@@ -1113,30 +1152,181 @@
     D.map.maintainWildPopulation(state, dt, env);
   }
 
-  function drawCapsuleShape(ctx, c, x, y, sc) {
+  function drawCaptureLaser(ctx, c, timeSec, projFn) {
+    const mapPt = (wx, wy, z) => (typeof projFn === "function"
+      ? projFn(wx, wy, z || 0)
+      : { x: wx, y: wy - (z || 0) * 0.55, scale: 1 });
+
+    const easedT = c.t >= 1 ? 1 : (1 - Math.pow(1 - D.clamp(c.t, 0, 1), 3));
+    const tipX = D.lerp(c.sx, c.tx, easedT);
+    const tipY = D.lerp(c.sy, c.ty, easedT);
+    const p1 = mapPt(c.sx, c.sy, 18);
+    const p2 = mapPt(tipX, tipY, 16);
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ang = Math.atan2(dy, dx);
+    const sc = (p1.scale + p2.scale) * 0.5;
+    const flash = c.pulseFlash || 0;
+    const pulse = 1 + 0.16 * Math.sin(timeSec * 36) + flash * 0.45;
+    const baseW = 24 * sc * pulse;
+
+    // 1. Halo au sol + colonne d'énergie sur la cible quand le laser touche
+    if (c.t >= 0.78) {
+      const lockAlpha = D.clamp((c.t - 0.78) / 0.22, 0, 1);
+      const gPt = mapPt(c.tx, c.ty, 0);
+      const topPt = mapPt(c.tx, c.ty, 95);
+      const gSc = gPt.scale;
+
+      ctx.save();
+      ctx.globalAlpha = lockAlpha * 0.42;
+      const gGrad = ctx.createRadialGradient(gPt.x, gPt.y, 4 * gSc, gPt.x, gPt.y, 46 * gSc * pulse);
+      gGrad.addColorStop(0, "#ffffff");
+      gGrad.addColorStop(0.35, "#38bdf8");
+      gGrad.addColorStop(0.75, "rgba(168, 85, 247, 0.45)");
+      gGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = gGrad;
+      ctx.beginPath();
+      ctx.ellipse(gPt.x, gPt.y, 46 * gSc * pulse, 24 * gSc * pulse, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Colonne laser verticale de confinement sur le dino
+      const colGrad = ctx.createLinearGradient(gPt.x, gPt.y, topPt.x, topPt.y);
+      colGrad.addColorStop(0, "rgba(56, 189, 248, 0.55)");
+      colGrad.addColorStop(0.55, "rgba(125, 211, 252, 0.28)");
+      colGrad.addColorStop(1, "rgba(253, 224, 71, 0)");
+      ctx.globalAlpha = lockAlpha * (0.75 + flash * 0.25);
+      ctx.fillStyle = colGrad;
+      ctx.beginPath();
+      ctx.moveTo(gPt.x - 24 * gSc * pulse, gPt.y);
+      ctx.lineTo(gPt.x + 24 * gSc * pulse, gPt.y);
+      ctx.lineTo(topPt.x + 14 * topPt.scale, topPt.y);
+      ctx.lineTo(topPt.x - 14 * topPt.scale, topPt.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Anneaux d'énergie montants autour du dino
+      for (let r = 0; r < 3; r++) {
+        const phase = (timeSec * 1.9 + r / 3) % 1;
+        const rPt = mapPt(c.tx, c.ty, phase * 72);
+        const rAlpha = Math.sin(phase * Math.PI) * lockAlpha;
+        ctx.globalAlpha = rAlpha * 0.9;
+        ctx.strokeStyle = r % 2 === 0 ? "#67e8f9" : "#fde047";
+        ctx.lineWidth = (2.6 + flash * 1.5) * rPt.scale;
+        ctx.beginPath();
+        ctx.ellipse(rPt.x, rPt.y, (28 - phase * 6) * rPt.scale, (12 - phase * 2) * rPt.scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 2. Gros faisceau laser multi-couches de l'Alien vers le Dino
     ctx.save();
-    const wobble = c.t >= 1 ? Math.sin(c.shakeTimer * 18) * 0.35 : c.t * 8;
-    ctx.translate(x, y);
-    ctx.scale(sc, sc);
-    ctx.rotate(wobble);
-    ctx.fillStyle = "#ef4444";
+    ctx.translate(p1.x, p1.y);
+    ctx.rotate(ang);
+    ctx.lineCap = "round";
+
+    // Halo externe massif (cyan / violet)
+    ctx.globalAlpha = 0.24 + flash * 0.16;
+    ctx.strokeStyle = "#a855f7";
+    ctx.lineWidth = baseW * 2.15;
     ctx.beginPath();
-    ctx.arc(0, 0, 11, Math.PI, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#f8fafc";
-    ctx.beginPath();
-    ctx.arc(0, 0, 11, 0, Math.PI);
-    ctx.fill();
-    ctx.strokeStyle = "#1b1424";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(0, 0, 11, 0, Math.PI * 2);
-    ctx.moveTo(-11, 0); ctx.lineTo(11, 0);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(len, 0);
     ctx.stroke();
-    ctx.fillStyle = "#fde047";
+
+    // Gaine d'énergie cyan électrique
+    ctx.globalAlpha = 0.5 + flash * 0.2;
+    ctx.strokeStyle = "#06b6d4";
+    ctx.lineWidth = baseW * 1.35;
     ctx.beginPath();
-    ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(len, 0);
+    ctx.stroke();
+
+    // Faisceau plasma brillant
+    ctx.globalAlpha = 0.88;
+    ctx.strokeStyle = "#7dd3fc";
+    ctx.lineWidth = baseW * 0.72;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(len, 0);
+    ctx.stroke();
+
+    // Cœur laser blanc incandescent
+    ctx.globalAlpha = 0.98;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = Math.max(3, baseW * 0.34);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(len, 0);
+    ctx.stroke();
+
+    // Double hélice énergétique autour du rayon
+    const segs = 18;
+    for (let h = 0; h < 2; h++) {
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = h === 0 ? "#fde047" : "#e879f9";
+      ctx.lineWidth = Math.max(1.8, 2.8 * sc);
+      ctx.beginPath();
+      for (let s = 0; s <= segs; s++) {
+        const u = s / segs;
+        const amp = baseW * 0.58 * Math.sin(u * Math.PI);
+        const yOff = Math.sin(u * 14 - timeSec * 28 + h * Math.PI) * amp;
+        if (s === 0) ctx.moveTo(0, yOff);
+        else ctx.lineTo(u * len, yOff);
+      }
+      ctx.stroke();
+    }
+
+    // Anneaux d'énergie qui glissent le long du laser
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2.0 * sc;
+    for (let k = 0; k < 5; k++) {
+      const rx = ((k * 0.2 + timeSec * 2.4) % 1) * len;
+      ctx.beginPath();
+      ctx.ellipse(rx, 0, 4 * sc, baseW * 0.72, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Flash émetteur côté Alien
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(0, 0, (10 + flash * 6) * p1.scale, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = "#67e8f9";
+    ctx.lineWidth = 2.5 * p1.scale;
+    ctx.beginPath();
+    ctx.arc(0, 0, (17 + flash * 8) * p1.scale, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Éclat d'impact côté cible
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(len, 0, (13 + flash * 9) * p2.scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 3 * p2.scale;
+    ctx.beginPath();
+    ctx.arc(len, 0, (22 + flash * 12) * p2.scale, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rayons d'étoile à l'impact
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2.2 * p2.scale;
+    for (let sp = 0; sp < 6; sp++) {
+      const sa = timeSec * 5 + (sp * Math.PI) / 3;
+      const rIn = 10 * p2.scale;
+      const rOut = (28 + flash * 14) * p2.scale;
+      ctx.beginPath();
+      ctx.moveTo(len + Math.cos(sa) * rIn, Math.sin(sa) * rIn);
+      ctx.lineTo(len + Math.cos(sa) * rOut, Math.sin(sa) * rOut);
+      ctx.stroke();
+    }
+
     ctx.restore();
   }
 
@@ -1180,13 +1370,8 @@
 
     // Dessiner dinos sauvages et alliés déployés (triés en Y)
     if (mod) {
-      const trappedUids = new Set();
-      for (const c of state.capsules) {
-        if (c.t >= 1) trappedUids.add(c.wildUid);
-      }
       const allDinos = [...state.wildDinos, ...state.deployedDinos].sort((a, b) => a.y - b.y);
       for (const d of allDinos) {
-        if (!d.isAlly && trappedUids.has(d.uid)) continue;
         mod.drawDino(ctx, d, timeSec, { showHud: !d.defeated });
         if (d.defeated) {
           ctx.save();
@@ -1260,9 +1445,9 @@
       }
     }
 
-    // Dino-Capsules en vol / oscillation
+    // Gros lasers de capture
     for (const c of state.capsules) {
-      drawCapsuleShape(ctx, c, c.x, c.y, 1);
+      drawCaptureLaser(ctx, c, timeSec, null);
     }
 
     // Particules
@@ -1318,15 +1503,11 @@
       push(p.y + 1, (ctx, projectPoint, _eased, timeSec) => vfxMod.drawProjectile(ctx, p, timeSec, projectPoint), p.x);
     }
     for (const c of state.capsules) {
-      push(c.y + 2, (ctx, projectPoint) => {
-        const gPt = projectPoint(c.x, c.y, 0);
-        const pt = projectPoint(c.x, c.y, 16);
-        ctx.fillStyle = "rgba(14, 10, 22, 0.28)";
-        ctx.beginPath();
-        ctx.ellipse(gPt.x, gPt.y + 2 * gPt.scale, 10 * gPt.scale, 5.5 * gPt.scale, 0, 0, Math.PI * 2);
-        ctx.fill();
-        drawCapsuleShape(ctx, c, pt.x, pt.y, pt.scale);
-      }, c.x);
+      const sortY = Math.max(c.sy, c.ty) + 6;
+      const midX = (c.sx + c.tx) * 0.5;
+      push(sortY, (ctx, projectPoint, _eased, timeSec) => {
+        drawCaptureLaser(ctx, c, timeSec, projectPoint);
+      }, midX);
     }
     for (const pt of state.particles) {
       push(pt.y + 2, (ctx, projectPoint) => vfxMod.drawParticle(ctx, pt, projectPoint), pt.x);

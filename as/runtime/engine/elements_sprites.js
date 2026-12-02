@@ -591,7 +591,7 @@
       cratere_helldive: ["helldive", "cratere"],
       jurassik_decale: ["jurassik", "jurassic", "decale"],
       astropark: ["astropark", "parc", "tycoon"],
-      archipel_corallien: ["archipel", "corallien", "corail"],
+      archipel_corallien: ["archipel", "lunaire", "lune", "corallien", "corail"],
       dump: ["dump", "decharge", "bric-broc", "bric broc", "bricbroc"],
       epave_glitch: ["epave", "glitch", "glitchee"],
       donjon_folklore: ["mine", "la mine", "robots mineurs", "donjon", "folklore", "3 choix", "3choix", "conseil"],

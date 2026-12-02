@@ -4,6 +4,9 @@
   const GENERATOR_ID = "donjon_folklore/biome_donjon_folklore";
   const DF = (window.DonjonFolkloreBiome = window.DonjonFolkloreBiome || {});
   const P25D_KEY = "donjon_folklore_25d";
+  const BUBBLE_DIG_ID = "donjon_folklore_dig";
+  const BUBBLE_BUILD_ID = "donjon_folklore_build";
+  const BUBBLE_OBSERVE_ID = "donjon_folklore_observe";
 
   let state = DF.grid.createInitialState(202641);
   let latestEnv = null;
@@ -15,6 +18,7 @@
   let pointerPainting = false;
   let keyboardAttached = false;
   let p25dAttached = false;
+  let alienBubblesAttached = false;
   let alienDigCooldown = 0;
   let unloaded = false;
   let lootTracker = null;
@@ -240,28 +244,75 @@
 
   function syncPauseState(env) {
     const e = env || latestEnv;
+    const paused = Boolean(state.cardOpen || state.buildMenuOpen);
+    if (paused) {
+      pointerPainting = false;
+      if (e && typeof e.stopAlienMovement === "function") {
+        e.stopAlienMovement();
+      }
+    }
     if (!e || typeof e.setGamePaused !== "function") return;
-    e.setGamePaused("la_mine_card", Boolean(state.cardOpen));
+    e.setGamePaused("la_mine_card", paused);
+  }
+
+  function setToolMode(mode) {
+    state.toolMode = mode;
+    if (mode !== "move" && state.inspectedTarget) {
+      state.inspectedTarget = null;
+      if (ui) ui.renderInspect(state);
+    }
+    if (DF.data) DF.data.playSound("click");
+    if (mode === "dig") notify("⛏️ Mode Creuser");
+    else if (mode === "move") notify("👁️ Mode Observer");
+    if (ui) ui.syncHud(state);
+  }
+
+  function openBuildMenu() {
+    if (state.cardOpen) return;
+    pointerPainting = false;
+    state.inspectedTarget = null;
+    state.buildMenuOpen = true;
+    ensureUI();
+    if (DF.data) DF.data.playSound("click");
+    if (ui) {
+      ui.renderInspect(state);
+      ui.renderBuildMenu(state);
+      ui.syncHud(state);
+    }
+    syncPauseState(latestEnv);
+  }
+
+  function closeBuildMenu() {
+    if (!state.buildMenuOpen) return;
+    state.buildMenuOpen = false;
+    if (DF.data) DF.data.playSound("click");
+    if (ui) {
+      ui.renderBuildMenu(state);
+      ui.syncHud(state);
+    }
+    syncPauseState(latestEnv);
   }
 
   function ensureUI() {
     if (!ui && DF.ui && typeof document !== "undefined") {
       ui = DF.ui.createUI({
-        setToolMode: (mode) => {
-          state.toolMode = mode;
-          if (mode !== "move" && state.inspectedTarget) {
+        setToolMode,
+        selectRoom: (roomId) => {
+          state.selectedRoomId = roomId;
+          state.toolMode = "room";
+          state.buildMenuOpen = false;
+          if (state.inspectedTarget) {
             state.inspectedTarget = null;
             ui.renderInspect(state);
           }
           DF.data.playSound("click");
+          ui.renderBuildMenu(state);
           ui.syncHud(state);
+          syncPauseState(latestEnv);
+          const rDef = DF.data ? DF.data.getRoomById(roomId) : null;
+          if (rDef) notify(`🏗️ ${rDef.icon} ${rDef.name} — cliquez sur le sol pour construire`);
         },
-        selectRoom: (roomId) => {
-          state.selectedRoomId = roomId;
-          state.toolMode = "room";
-          DF.data.playSound("click");
-          ui.syncHud(state);
-        },
+        closeBuildMenu,
         demolishRoomTile: (gx, gy) => {
           if (DF.grid.demolishRoomTile(state, gx, gy)) {
             state.inspectedTarget = null;
@@ -304,8 +355,13 @@
     if (!DF.cards || state.cardOpen || !(state.pendingCardCount > 0)) return false;
     const e = env || latestEnv;
     if (e && typeof e.isAnyUIOpen === "function" && e.isAnyUIOpen()) return false;
+    pointerPainting = false;
+    state.buildMenuOpen = false;
     state.inspectedTarget = null;
-    if (ui) ui.renderInspect(state);
+    if (ui) {
+      ui.renderBuildMenu(state);
+      ui.renderInspect(state);
+    }
     return DF.cards.openCardModal(state, {
       onStateChanged: () => {
         syncPauseState(e);
@@ -369,7 +425,7 @@
     ensureReady(env);
     const tr = ensureLootTracker(env);
     if (tr) tr.touch();
-    if (state.cardOpen) return true;
+    if (state.cardOpen || state.buildMenuOpen) return true;
 
     // Laisser le menu classique (Boussole & Quête) s'ouvrir au clic sur l'alien
     const alien = env && env.alien;
@@ -419,6 +475,7 @@
 
   function onPointerMove(wx, wy, _sx, _sy, env) {
     ensureReady(env);
+    if (state.cardOpen || state.buildMenuOpen) return true;
     state.hoverTile = DF.grid.worldToTile(wx, wy);
     if (pointerPainting) {
       applyWorldToolAt(wx, wy, true);
@@ -443,9 +500,13 @@
       }
       return;
     }
-    if (e.key === "1") { state.toolMode = "dig"; if (ui) ui.syncHud(state); }
-    else if (e.key === "2") { state.toolMode = "room"; if (ui) ui.syncHud(state); }
-    else if (e.key === "3") { state.toolMode = "move"; if (ui) ui.syncHud(state); }
+    if (state.buildMenuOpen) {
+      if (e.key === "Escape") closeBuildMenu();
+      return;
+    }
+    if (e.key === "1") setToolMode("dig");
+    else if (e.key === "2") openBuildMenu();
+    else if (e.key === "3") setToolMode("move");
   }
 
   function attachListeners() {
@@ -490,6 +551,55 @@
     p25dAttached = false;
   }
 
+  function attachAlienBubbles(env) {
+    if (alienBubblesAttached) return;
+    const svc = env && typeof env.getService === "function" ? env.getService("alien_bubbles") : null;
+    if (!svc || typeof svc.register !== "function") return;
+    alienBubblesAttached = true;
+    const canShow = () => !unloaded && !state.cardOpen && !state.buildMenuOpen;
+    svc.register({
+      id: BUBBLE_DIG_ID,
+      icon: "⛏️",
+      color: () => (state.toolMode === "dig" ? "#fbbf24" : "#94a3b8"),
+      order: 21,
+      isVisible: canShow,
+      autoShow: canShow,
+      badge: () => (state.toolMode === "dig" ? "✓" : null),
+      onClick: () => setToolMode("dig"),
+    });
+    svc.register({
+      id: BUBBLE_BUILD_ID,
+      icon: "🏗️",
+      color: () => (state.toolMode === "room" ? "#fbbf24" : "#38bdf8"),
+      order: 22,
+      isVisible: canShow,
+      autoShow: canShow,
+      badge: () => (state.toolMode === "room" ? "✓" : null),
+      onClick: () => openBuildMenu(),
+    });
+    svc.register({
+      id: BUBBLE_OBSERVE_ID,
+      icon: "👁️",
+      color: () => (state.toolMode === "move" ? "#fbbf24" : "#94a3b8"),
+      order: 23,
+      isVisible: canShow,
+      autoShow: canShow,
+      badge: () => (state.toolMode === "move" ? "✓" : null),
+      onClick: () => setToolMode("move"),
+    });
+  }
+
+  function detachAlienBubbles() {
+    if (!alienBubblesAttached) return;
+    const svc = latestEnv && typeof latestEnv.getService === "function" ? latestEnv.getService("alien_bubbles") : null;
+    if (svc && typeof svc.unregister === "function") {
+      svc.unregister(BUBBLE_DIG_ID);
+      svc.unregister(BUBBLE_BUILD_ID);
+      svc.unregister(BUBBLE_OBSERVE_ID);
+    }
+    alienBubblesAttached = false;
+  }
+
   function ensureReady(env) {
     latestEnv = env;
     const seed = (env && env.worldSeed) || 202641;
@@ -522,8 +632,9 @@
     ensureUI();
     attachListeners();
     attach25D();
+    attachAlienBubbles(env);
 
-    if (state.cardOpen) {
+    if (state.cardOpen || state.buildMenuOpen) {
       if (ui) ui.syncHud(state);
       return;
     }
@@ -691,7 +802,9 @@
     if (DF.loading && typeof DF.loading.hide === "function") DF.loading.hide();
     detachListeners();
     detach25D();
+    detachAlienBubbles();
     state.cardOpen = false;
+    state.buildMenuOpen = false;
     state.inspectedTarget = null;
     if (latestEnv && typeof latestEnv.setGamePaused === "function") {
       latestEnv.setGamePaused("la_mine_card", false);
@@ -702,7 +815,7 @@
     }
     if (DF.cards) DF.cards.destroy();
     if (typeof document !== "undefined") {
-      document.querySelectorAll("#df-hud-top, #df-hud-bottom, #df-inspect-card, #df-card-overlay, #df-advisor-overlay").forEach((el) => {
+      document.querySelectorAll("#df-hud-top, #df-hud-bottom, #df-build-overlay, #df-inspect-card, #df-card-overlay, #df-advisor-overlay").forEach((el) => {
         if (el && el.parentNode) el.parentNode.removeChild(el);
       });
     }

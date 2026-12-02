@@ -1863,6 +1863,82 @@
     }
   }
 
+  async function updateChunksProgressive(px, py, onProgress) {
+    const cx = Math.floor(px / CHUNK_SIZE);
+    const cy = Math.floor(py / CHUNK_SIZE);
+    const minZoom = Math.max(0.2, Math.min(app.state.currentZoom, getTargetZoom()));
+    const p25d = window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+    const is25D = Boolean((p25d && p25d.isActive()) || window.Assemblage25DActive);
+    const viewSpan = (cam.angle || is25D)
+      ? Math.hypot(app.state.viewW, app.state.viewH) * 0.5
+      : Math.max(app.state.viewW, app.state.viewH) * 0.5;
+    const neededR = Math.ceil(viewSpan / (minZoom * CHUNK_SIZE)) + 1;
+    const loadR = Math.max(3, Math.min(7, neededR));
+    const unloadR = loadR + 2;
+    const key = cx + "," + cy + "," + loadR;
+
+    const pending = [];
+    for (let dy = -loadR; dy <= loadR; dy++) {
+      for (let dx = -loadR; dx <= loadR; dx++) {
+        const k = (cx + dx) + "," + (cy + dy);
+        if (!chunks.has(k)) {
+          pending.push({ x: cx + dx, y: cy + dy, k, d2: dx * dx + dy * dy });
+        }
+      }
+    }
+    pending.sort((a, b) => a.d2 - b.d2);
+
+    const total = pending.length;
+    const yieldFrame = () => (
+      typeof requestAnimationFrame === "function"
+        ? new Promise((r) => requestAnimationFrame(r))
+        : new Promise((r) => setTimeout(r, 0))
+    );
+
+    if (typeof onProgress === "function") {
+      try { onProgress(0, 0, total); } catch (_e) {}
+    }
+
+    if (total > 0) {
+      // Laisse le navigateur peindre le cadre de chargement + 0% avant de lancer le calcul
+      await yieldFrame();
+      let done = 0;
+      const budgetMs = 24;
+      while (done < total) {
+        const tStart = performance.now();
+        while (done < total) {
+          const item = pending[done];
+          if (!chunks.has(item.k)) {
+            chunks.set(item.k, generateChunk(item.x, item.y));
+            if (typeof spawnActorsForChunk === "function") spawnActorsForChunk(item.x, item.y);
+          }
+          done++;
+          if (performance.now() - tStart >= budgetMs) break;
+        }
+        const pct = Math.min(100, Math.round((done / total) * 100));
+        if (typeof onProgress === "function") {
+          try { onProgress(pct, done, total); } catch (_e) {}
+        }
+        if (done < total) {
+          await yieldFrame();
+        }
+      }
+    } else if (typeof onProgress === "function") {
+      try { onProgress(100, 0, 0); } catch (_e) {}
+    }
+
+    app.state.lastCenterKey = key;
+    for (const [k, ch] of chunks.entries()) {
+      if (Math.abs(ch.cx - cx) > unloadR || Math.abs(ch.cy - cy) > unloadR) {
+        if (ch._staticCanvas) { ch._staticCanvas.width = 0; ch._staticCanvas.height = 0; ch._staticCanvas = null; }
+        if (ch._ground25DCanvas) { ch._ground25DCanvas.width = 0; ch._ground25DCanvas.height = 0; ch._ground25DCanvas = null; }
+        if (ch.staticCanvas) { ch.staticCanvas.width = 0; ch.staticCanvas.height = 0; ch.staticCanvas = null; }
+        chunks.delete(k);
+        if (typeof unloadActorsForChunk === "function") unloadActorsForChunk(k);
+      }
+    }
+  }
+
   // Game state (alien spawns clearly beside the spaceship)
   try {
     app.state.useJoystick = localStorage.getItem(JOYSTICK_STORAGE_KEY) === "1";
@@ -4483,6 +4559,7 @@
     applyGameConfigParams,
     applyActiveBiomeParams,
     updateChunks,
+    updateChunksProgressive,
     cancelActivePointer,
     hasUnsavedProgress,
     handlePressEnd,
@@ -4611,14 +4688,16 @@
       }
       await ensureBiomeGeneratorLoaded(targetGenId, false, bootLoadingHidden ? app.state.activeBiome : null);
       loadingUi = getBiomeLoadingUi(targetGenId);
+      const activeGen = getActiveBiomeGenerator(targetGenId);
+      const showProg = Boolean(activeGen && activeGen.showLoadingDuringTransit);
       if (!bootLoadingHidden) {
-        setBootLoadingStatus("Génération du terrain…");
+        setBootLoadingStatus("Génération du terrain… 0%");
       } else if (loadingUi) {
         if (fallbackBiomeLoadingUi) fallbackBiomeLoadingUi.hide({ immediate: true });
-        loadingUi.update("Génération du terrain…");
+        await loadingUi.show(app.state.activeBiome, "Génération du terrain…", { delayMs: 0, progress: 0 });
         await loadingUi.waitFrame();
       } else if (fallbackBiomeLoadingUi && fallbackBiomeLoadingUi.isActive()) {
-        fallbackBiomeLoadingUi.update("Génération du terrain…");
+        fallbackBiomeLoadingUi.update("Génération du terrain…", 0);
         await fallbackBiomeLoadingUi.waitFrame();
       }
       if (typeof ensureActorsLoadedForList === "function" && hostActorsApi) {
@@ -4628,7 +4707,19 @@
       if (typeof clearAllChunkActors === "function") clearAllChunkActors();
       chunks.clear();
       app.state.lastCenterKey = "";
-      updateChunks(alien.x, alien.y);
+      if (showProg || !bootLoadingHidden || (loadingUi && loadingUi.isVisible && loadingUi.isVisible())) {
+        await updateChunksProgressive(alien.x, alien.y, (pct) => {
+          if (!bootLoadingHidden) {
+            setBootLoadingStatus(`Génération du terrain… ${pct}%`);
+          } else if (loadingUi) {
+            loadingUi.update(`Génération du terrain…`, pct);
+          } else if (fallbackBiomeLoadingUi && fallbackBiomeLoadingUi.isActive()) {
+            fallbackBiomeLoadingUi.update(`Génération du terrain…`, pct);
+          }
+        });
+      } else {
+        updateChunks(alien.x, alien.y);
+      }
       requestPausedRedraw();
     } finally {
       const loadingUi = getBiomeLoadingUi(app.state.activeBiomeGeneratorId);
@@ -4802,6 +4893,7 @@
     getAlien: () => alien,
     getCam: () => cam,
     updateChunks,
+    updateChunksProgressive,
     showToast,
     getElementsList: () => app.state.elementsList,
     addItem,

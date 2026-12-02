@@ -162,7 +162,13 @@
         playTone(440, 660, 0.16, "triangle", 0.07);
         break;
       case "capsule":
-        playTone(520, 980, 0.16, "sine", 0.07);
+        // Gros faisceau laser de capture
+        playTone(980, 260, 0.24, "sawtooth", 0.08);
+        playTone(620, 1280, 0.28, "sine", 0.07);
+        break;
+      case "capture_pulse":
+        playTone(440, 880, 0.14, "sawtooth", 0.055);
+        playTone(880, 1180, 0.12, "sine", 0.05);
         break;
       case "capture":
         playTone(523, 659, 0.14, "triangle", 0.08);

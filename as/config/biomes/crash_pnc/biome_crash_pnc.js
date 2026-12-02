@@ -14,6 +14,7 @@
   let touchEndHandler = null;
   let pinchState = null;
   let pointerDownInfo = null;
+  let manualCameraHold = false;
   let suppressNextTapUntil = 0;
   let hiddenHintEl = null;
   let prevHintDisplay = "";
@@ -624,6 +625,7 @@
     state.alien.targetY = ty;
     state.alien.pendingAction = hs.id;
     state.bubblesOpen = false;
+    manualCameraHold = false;
     C.scenes.addRipple(state, tx, ty, "#ffb703");
   }
 
@@ -807,6 +809,7 @@
         } else {
           restoreSceneCamera(tr.nextScene);
         }
+        manualCameraHold = false;
         tr.phase = "in";
         tr.t = 0;
         const scMeta = SM.SCENES[tr.nextScene];
@@ -882,6 +885,17 @@
         a.pendingAction = null;
         triggerHotspotAction(actId, env);
       }
+    }
+
+    // Soft camera follow on the alien (paused during manual drag pan until the alien moves again)
+    if (!manualCameraHold && !pinchState && !state.transition.active && state.camera && state.camera.zoom > 1.01) {
+      const { w: vw, h: vh } = getViewSize();
+      const targetPanX = a.x - SM.STAGE_W * 0.5;
+      const targetPanY = (a.y - 55) - SM.STAGE_H * 0.5;
+      const followLerp = 1 - Math.exp(-2.2 * Math.min(0.1, Math.max(0, dt)));
+      state.camera.panX += (targetPanX - state.camera.panX) * followLerp;
+      state.camera.panY += (targetPanY - state.camera.panY) * followLerp;
+      SM.clampCamera(state.camera, vw, vh);
     }
 
     // Typewriter dialogue
@@ -1007,14 +1021,12 @@
     state.hudRects = [];
     const isMobile = viewW < 620;
     const compact = viewW < 820;
-    const actInfo = SM.getDramaturgyAct(state);
 
     // Top-right action buttons: Reset & Biomes
     const safe = (window.AssemblageRuntime && typeof window.AssemblageRuntime.getSettingsSafeZone === "function")
       ? window.AssemblageRuntime.getSettingsSafeZone()
       : { left: 12, top: 12, clearLeft: 66, clearTop: 66 };
     const leftPad = isMobile ? 10 : 14;
-    const effLeftPad = Math.max(leftPad, safe.left);
     const biomesW = isMobile ? 98 : (compact ? 104 : 124);
     const resetW = 42;
     const btnH = 42;
@@ -1048,89 +1060,6 @@
     ctx.fillStyle = "#ffd6e7";
     ctx.font = "17px system-ui, sans-serif";
     ctx.fillText("🔄", resetX + resetW * 0.5, topY + btnH * 0.5 + 1);
-
-    // Zoom reset pill (shown only when zoomed in)
-    if (state.camera && state.camera.zoom > 1.03) {
-      const zoomLabel = `🔍 ${state.camera.zoom.toFixed(1)}×`;
-      const zoomW = isMobile ? 76 : 82;
-      const zoomH = 30;
-      const zoomX = viewW - zoomW - leftPad;
-      const zoomY = isMobile ? (topY + btnH + 10 + 38 + 6) : (topY + btnH + 8);
-      state.hudRects.push({ id: "hud_zoom_reset", x: zoomX, y: zoomY, w: zoomW, h: zoomH });
-      ctx.fillStyle = state.hoveredHudId === "hud_zoom_reset" ? "rgba(38, 48, 82, 0.95)" : "rgba(16, 20, 38, 0.88)";
-      roundRectPath(ctx, zoomX, zoomY, zoomW, zoomH, zoomH * 0.5);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(56, 242, 230, 0.72)";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.fillStyle = "#e8f8ff";
-      ctx.font = "800 13px system-ui, -apple-system, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(zoomLabel, zoomX + zoomW * 0.5, zoomY + zoomH * 0.5 + 0.5, zoomW - 10);
-    }
-
-    // 3 Camera-Viewpoint Tabs (on mobile: full-width 2nd row below #settings-btn; on desktop: inline from safe.clearLeft)
-    const sceneList = [SM.SCENES.crater, SM.SCENES.engine, SM.SCENES.cockpit];
-    const tabGap = 6;
-    const tabsY = isMobile ? Math.max(topY + btnH + 10, safe.clearTop) : topY;
-    const tabsStartX = isMobile ? effLeftPad : Math.max(68, safe.clearLeft);
-    const availW = isMobile
-      ? Math.max(180, viewW - effLeftPad * 2)
-      : Math.max(150, resetX - tabsStartX - 8);
-    const maxTabW = compact ? Math.floor((availW - tabGap * 2) / 3) : 162;
-    const tabW = Math.min(maxTabW, Math.floor((availW - tabGap * 2) / 3));
-    const tabH = isMobile ? 38 : (compact ? 42 : 48);
-    let curX = tabsStartX;
-
-    for (const sc of sceneList) {
-      const active = state.scene === sc.id;
-      const hudId = `hud_scene_${sc.id}`;
-      state.hudRects.push({ id: hudId, x: curX, y: tabsY, w: tabW, h: tabH });
-
-      ctx.fillStyle = active
-        ? "rgba(38, 22, 62, 0.95)"
-        : (state.hoveredHudId === hudId ? "rgba(26, 22, 46, 0.92)" : "rgba(14, 12, 28, 0.82)");
-      roundRectPath(ctx, curX, tabsY, tabW, tabH, 12);
-      ctx.fill();
-      ctx.strokeStyle = active ? "#38f2e6" : "rgba(148, 163, 184, 0.32)";
-      ctx.lineWidth = active ? 2 : 1.2;
-      ctx.stroke();
-
-      ctx.fillStyle = active ? "#ffffff" : "#cbd5e1";
-      ctx.font = isMobile ? "800 13px system-ui, sans-serif" : (compact ? "800 13.5px system-ui, sans-serif" : "800 14.5px system-ui, sans-serif");
-      ctx.textAlign = "center";
-      ctx.fillText(sc.shortTitle, curX + tabW * 0.5, tabsY + (compact ? tabH * 0.5 + 0.5 : 17), tabW - 10);
-
-      if (!compact) {
-        ctx.fillStyle = active ? "#38f2e6" : "#a8c0d8";
-        ctx.font = "600 12px system-ui, sans-serif";
-        ctx.fillText(sc.camLabel, curX + tabW * 0.5, tabsY + 34, tabW - 10);
-      }
-
-      curX += tabW + tabGap;
-    }
-
-    // Act Progress Pill (next to tabs if room, otherwise right below tabs)
-    const actText = `${actInfo.roman} · ${actInfo.title}`;
-    ctx.font = isMobile ? "800 13px system-ui, sans-serif" : "800 14px system-ui, sans-serif";
-    const maxActW = Math.min(290, viewW - effLeftPad * 2);
-    const actPillW = Math.min(maxActW, ctx.measureText(actText).width + 26);
-    const fitsInline = !isMobile && (curX + actPillW + 8 <= resetX);
-    const actX = fitsInline ? curX + 4 : (isMobile ? effLeftPad : tabsStartX);
-    const actY = fitsInline ? topY + 6 : tabsY + tabH + 6;
-    const actH = isMobile ? 28 : 30;
-
-    ctx.fillStyle = "rgba(14, 12, 28, 0.84)";
-    roundRectPath(ctx, actX, actY, actPillW, actH, actH * 0.5);
-    ctx.fill();
-    ctx.strokeStyle = actInfo.color;
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-    ctx.fillStyle = actInfo.color;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(actText, actX + actPillW * 0.5, actY + actH * 0.5 + 0.5, actPillW - 14);
 
     // Bottom Bar: Inventory strip + Dialogue Box (clear of #fullscreen-btn on bottom-right)
     const rightLimit = viewW - 70;
@@ -1228,18 +1157,6 @@
       if (C.audio) C.audio.play("transition");
       return true;
     }
-    if (hudId === "hud_zoom_reset") {
-      resetCamera();
-      if (C.audio) C.audio.play("click");
-      return true;
-    }
-    if (hudId.startsWith("hud_scene_")) {
-      const target = hudId.replace("hud_scene_", "");
-      if (target !== state.scene) {
-        startSceneTransition(target);
-      }
-      return true;
-    }
     if (hudId === "inv_wrench") {
       if (state.hasWrench) {
         setDialogue("CLÉ MAGNÉTIQUE", "Utile pour débloquer la valve de vapeur dans le Réacteur.", "#ffb703");
@@ -1326,6 +1243,7 @@
     state.alien.targetX = tx;
     state.alien.targetY = ty;
     state.alien.pendingAction = null;
+    manualCameraHold = false;
     C.scenes.addRipple(state, tx, ty, "#38f2e6");
     if (C.audio) C.audio.play("click");
     return true;
@@ -1362,6 +1280,7 @@
       state.camera.panX -= dx / tf.scale;
       state.camera.panY -= dy / tf.scale;
       SM.clampCamera(state.camera, vw, vh);
+      manualCameraHold = true;
     }
     return true;
   }
@@ -1384,6 +1303,7 @@
   function reset() {
     const fresh = SM.createInitialState();
     Object.assign(state, fresh);
+    manualCameraHold = false;
   }
 
   function onUnload() {
