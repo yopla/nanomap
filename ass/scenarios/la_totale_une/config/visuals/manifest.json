@@ -34,10 +34,12 @@
 				"luciole_astrale_anime",
 				"spore_rodeur_anime",
 				"talisman_polypode_anime",
-				"coeur_stellaire_pulse",
-				"savant_dino_anime",
 				"eclaireur_fongique_anime",
+				"relais_p2p_anime",
 				"technicien_ionique_anime",
+				"savant_dino_anime",
+				"telescope_dino_anime",
+				"coeur_stellaire_pulse",
 				"portail_minigd_pulse"
 			],
 			"visualIds": [
@@ -65,7 +67,8 @@
 				"conseil_puyos_visuel",
 				"dino_emissaire_visuel",
 				"piece_hyper_coeur_brise",
-				"observatoire_dino_visuel"
+				"observatoire_dino_visuel",
+				"dino_sentinelle_visuel"
 			]
 		},
 		{

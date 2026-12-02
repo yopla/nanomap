@@ -1314,16 +1314,18 @@
       });
     }
 
-    // Projectiles, faisceaux & explosions
+    // Projectiles, faisceaux & explosions (halo concentrique sans shadowBlur)
     for (const p of state.projectiles) {
-      ctx.save();
+      const r = p.kind === "missile" ? 6 : 4.5;
       ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color;
-      ctx.shadowBlur = 10;
+      ctx.globalAlpha = 0.24;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.kind === "missile" ? 6 : 4.5, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, r * 2.1, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
     }
     for (const bm of state.beams) {
       ctx.save();

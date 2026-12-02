@@ -254,7 +254,140 @@
     return { done, current, target: sub.target, pillText };
   }
 
-  function buildModalHtml(modalCfg, fallbackIcon = "🧭") {
+  function buildCrashModalIllustrationSvg() {
+    return `
+      <div style="margin-bottom:14px;border-radius:16px;border:3px solid #161326;background:#091024;box-shadow:0 4px 0 #161326;overflow:hidden;line-height:0;">
+        <svg viewBox="0 0 360 164" width="100%" height="auto" style="display:block;max-height:176px;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vaisseau écrasé et radio éjectée dans les Plaines Astrales">
+          <defs>
+            <linearGradient id="gs-crash-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#070c1e"/>
+              <stop offset="55%" stop-color="#171338"/>
+              <stop offset="100%" stop-color="#2c1d4a"/>
+            </linearGradient>
+            <radialGradient id="gs-crash-nebula" cx="0.28" cy="0.32" r="0.55">
+              <stop offset="0%" stop-color="#38e0d1" stop-opacity="0.32"/>
+              <stop offset="55%" stop-color="#9c6bff" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#171338" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="gs-crash-impact" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stop-color="#ffd24c" stop-opacity="0.65"/>
+              <stop offset="55%" stop-color="#ff6b81" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#ff6b81" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="gs-crash-hull" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#9ec5ff"/>
+              <stop offset="50%" stop-color="#5a81b8"/>
+              <stop offset="100%" stop-color="#2e4166"/>
+            </linearGradient>
+            <linearGradient id="gs-crash-dome" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b8fff0" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#22b8cf" stop-opacity="0.72"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Ciel astral -->
+          <rect width="360" height="164" fill="url(#gs-crash-sky)"/>
+          <rect width="360" height="164" fill="url(#gs-crash-nebula)"/>
+
+          <!-- Étoiles & traînées de rentrée -->
+          <g fill="#eefcff">
+            <circle cx="34" cy="24" r="1.4" opacity="0.85"/>
+            <circle cx="72" cy="42" r="1.1" opacity="0.6"/>
+            <circle cx="116" cy="18" r="1.7" opacity="0.9"/>
+            <circle cx="212" cy="22" r="1.3" opacity="0.75"/>
+            <circle cx="268" cy="36" r="1.6" opacity="0.85"/>
+            <circle cx="322" cy="20" r="1.4" opacity="0.8"/>
+            <circle cx="338" cy="58" r="1.1" opacity="0.65"/>
+            <circle cx="54" cy="76" r="1.2" opacity="0.55"/>
+          </g>
+          <path d="M92 26 L94 20 L96 26 L102 28 L96 30 L94 36 L92 30 L86 28 Z" fill="#73fad1" opacity="0.85"/>
+          <path d="M292 48 L293.5 44 L295 48 L299 49.5 L295 51 L293.5 55 L292 51 L288 49.5 Z" fill="#ffd24c" opacity="0.85"/>
+
+          <!-- Traînée fumante de chute dans le ciel -->
+          <path d="M46 10 Q105 42 152 84" fill="none" stroke="#ff9f43" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 6" opacity="0.65"/>
+          <path d="M62 6 Q116 36 160 76" fill="none" stroke="#ffd24c" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 7" opacity="0.55"/>
+
+          <!-- Collines lointaines -->
+          <path d="M0 116 Q64 96 132 112 Q218 92 300 108 Q334 102 360 112 L360 164 L0 164 Z" fill="#1e1936"/>
+
+          <!-- Sol des Plaines Astrales -->
+          <path d="M0 124 Q95 114 180 120 Q275 114 360 124 L360 164 L0 164 Z" fill="#2b243d" stroke="#161326" stroke-width="2.5"/>
+          <!-- Touffes bioluminescentes -->
+          <path d="M22 138 Q26 128 30 138 M27 139 Q33 130 35 139" fill="none" stroke="#38e0d1" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M326 136 Q330 126 334 136 M331 137 Q337 129 339 137" fill="none" stroke="#b66dff" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- Cratère d'impact -->
+          <ellipse cx="176" cy="126" rx="74" ry="15" fill="#171226" stroke="#47352e" stroke-width="3"/>
+          <ellipse cx="176" cy="126" rx="58" ry="9" fill="url(#gs-crash-impact)"/>
+
+          <!-- Fumée derrière le vaisseau -->
+          <g stroke="#161326" stroke-width="2.5" stroke-linejoin="round">
+            <circle cx="144" cy="70" r="11" fill="#7c8aa6" opacity="0.82"/>
+            <circle cx="132" cy="54" r="13" fill="#94a3b8" opacity="0.72"/>
+            <circle cx="146" cy="36" r="10" fill="#cbd5e1" opacity="0.58"/>
+            <circle cx="122" cy="32" r="8" fill="#cbd5e1" opacity="0.45"/>
+          </g>
+
+          <!-- Vaisseau spatial écrasé (incliné) -->
+          <g transform="translate(178 106) rotate(-17)">
+            <!-- Réacteur gauche abîmé -->
+            <path d="M-42 6 L-56 14 L-46 20 L-34 12 Z" fill="#3a4e73" stroke="#161326" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Dôme fissuré -->
+            <path d="M-24 -6 C-24 -28 24 -28 24 -6 Z" fill="url(#gs-crash-dome)" stroke="#161326" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M-6 -21 L-2 -14 L-9 -9 L-3 -5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 -18 L13 -12 L8 -8" fill="none" stroke="#e0faff" stroke-width="1.6" stroke-linecap="round"/>
+            <!-- Soucoupe principale -->
+            <ellipse cx="0" cy="4" rx="46" ry="15" fill="url(#gs-crash-hull)" stroke="#161326" stroke-width="3"/>
+            <!-- Bande lumineuse & hublots -->
+            <path d="M-38 3 Q0 12 38 3" fill="none" stroke="#38e0d1" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="-22" cy="6" r="3.2" fill="#ffd24c" stroke="#161326" stroke-width="1.6"/>
+            <circle cx="0" cy="9" r="3.2" fill="#ff6b81" stroke="#161326" stroke-width="1.6"/>
+            <circle cx="22" cy="6" r="3.2" fill="#ffd24c" stroke="#161326" stroke-width="1.6"/>
+          </g>
+
+          <!-- Éclat d'impact & débris au sol -->
+          <path d="M198 118 L205 110 L208 119 L218 117 L211 124 L217 131 L207 128 L202 135 L200 126 L191 125 Z" fill="#ffd24c" stroke="#161326" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="122" cy="134" r="3.5" fill="#7fa6d6" stroke="#161326" stroke-width="2"/>
+          <rect x="234" y="132" width="7" height="5" rx="1.5" transform="rotate(24 234 132)" fill="#94a3b8" stroke="#161326" stroke-width="1.8"/>
+
+          <!-- Petit Alien surpris à gauche -->
+          <g transform="translate(80 122)">
+            <!-- Antenne -->
+            <line x1="0" y1="-22" x2="-4" y2="-31" stroke="#161326" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="-4" cy="-32" r="3.5" fill="#73fad1" stroke="#161326" stroke-width="2"/>
+            <!-- Corps / tête -->
+            <ellipse cx="0" cy="-10" rx="12" ry="13" fill="#73fad1" stroke="#161326" stroke-width="2.8"/>
+            <!-- Yeux -->
+            <ellipse cx="-3.5" cy="-12" rx="3" ry="3.8" fill="#161326"/>
+            <ellipse cx="5" cy="-12" rx="3" ry="3.8" fill="#161326"/>
+            <circle cx="-2.5" cy="-13.5" r="1.1" fill="#ffffff"/>
+            <circle cx="6" cy="-13.5" r="1.1" fill="#ffffff"/>
+            <!-- Bouche surprise -->
+            <circle cx="1" cy="-4.5" r="2.1" fill="#161326"/>
+            <!-- Petit "!" comic -->
+            <path d="M-19 -28 L-17 -19 M-17 -15 L-17 -14" stroke="#ffd24c" stroke-width="3" stroke-linecap="round"/>
+          </g>
+
+          <!-- Radio Galactique éjectée à droite -->
+          <g transform="translate(278 121) rotate(11)">
+            <!-- Antenne -->
+            <line x1="8" y1="-10" x2="14" y2="-28" stroke="#161326" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="14" cy="-29" r="3" fill="#ff4757" stroke="#161326" stroke-width="1.8"/>
+            <!-- Ondes de détresse -->
+            <path d="M21 -34 Q27 -29 22 -23" fill="none" stroke="#ff6b81" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M26 -38 Q35 -29 27 -19" fill="none" stroke="#ffd24c" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            <!-- Boîtier radio -->
+            <rect x="-14" y="-10" width="28" height="20" rx="5" fill="#ff9f43" stroke="#161326" stroke-width="2.8"/>
+            <rect x="-10" y="-6" width="11" height="12" rx="2" fill="#2b243d" stroke="#161326" stroke-width="1.6"/>
+            <circle cx="7" cy="-2" r="3" fill="#73fad1" stroke="#161326" stroke-width="1.6"/>
+            <circle cx="7" cy="5" r="2.2" fill="#ffd24c" stroke="#161326" stroke-width="1.4"/>
+          </g>
+        </svg>
+      </div>
+    `;
+  }
+
+  function buildModalHtml(modalCfg, fallbackIcon = "🧭", stepId = "") {
     if (!modalCfg || typeof modalCfg !== "object") return "";
     if (typeof modalCfg.html === "string" && modalCfg.html.trim()) {
       return modalCfg.html;
@@ -262,11 +395,16 @@
     const icon = escapeHtml(String(modalCfg.icon || fallbackIcon || "🧭").trim() || "🧭");
     const body = String(modalCfg.body || modalCfg.text || "").trim();
     const subtext = String(modalCfg.subtext || "").trim();
-    let html = `
+    const useCrashArt = modalCfg.illustration === "crash" || stepId === "etape_1_crash";
+    let html = typeof modalCfg.svg === "string" && modalCfg.svg.trim()
+      ? modalCfg.svg
+      : (useCrashArt
+        ? buildCrashModalIllustrationSvg()
+        : `
       <div style="display:flex;align-items:center;justify-content:center;padding:16px 14px;margin-bottom:14px;border-radius:16px;border:3px solid #161326;background:radial-gradient(circle at 50% 45%, rgba(115,250,209,0.28), rgba(14,24,44,0.92));background-image:radial-gradient(rgba(255,255,255,0.06) 1.2px, transparent 1.2px),radial-gradient(circle at 50% 45%, rgba(115,250,209,0.28), rgba(14,24,44,0.92));background-size:10px 10px,100% 100%;box-shadow:0 4px 0 #161326;">
-        <div style="width:76px;height:76px;border-radius:20px;border:3px solid #161326;background:rgba(20,34,60,0.96);display:flex;align-items:center;justify-content:center;font-size:52px;line-height:1;box-shadow:0 4px 0 #161326;">${icon}</div>
+        <div class="no-emoji-skin" style="width:76px;height:76px;border-radius:20px;border:3px solid #161326;background:rgba(20,34,60,0.96);display:flex;align-items:center;justify-content:center;font-size:52px;line-height:1;box-shadow:0 4px 0 #161326;">${icon}</div>
       </div>
-    `;
+    `);
     if (body) {
       html += `<p style="margin:0 0 10px 0;font-size:17px;line-height:1.55;color:#f1f9ff;font-weight:600;">${toHtmlParagraphs(body)}</p>`;
     }
@@ -878,14 +1016,18 @@
         host.ui.showModal(next);
       }
 
-      function enqueueModal(modalCfg, fallbackIcon, fallbackTitle) {
+      function enqueueModal(modalCfg, fallbackIcon, fallbackTitle, stepId = "", defaultCloseButtonOnly = false) {
         const icon = String(modalCfg.icon || fallbackIcon || extDef.icon || "🧭");
-        const html = buildModalHtml(modalCfg, icon);
+        const html = buildModalHtml(modalCfg, icon, stepId);
         if (!html) return;
+        const closeButtonOnly = modalCfg.closeButtonOnly !== undefined
+          ? Boolean(modalCfg.closeButtonOnly)
+          : Boolean(defaultCloseButtonOnly);
         modalQueue.push({
           icon,
           title: String(modalCfg.title || fallbackTitle || extDef.name || "Scénario"),
           html,
+          closeButtonOnly,
         });
         flushModalQueue();
       }
@@ -1036,19 +1178,31 @@
           });
         } else if (rawCinId && window.AssemblageCinematics && typeof window.AssemblageCinematics.playOverlay === "function") {
           cinematicPlaying = true;
+          if (host.game && typeof host.game.stopMovement === "function") host.game.stopMovement();
+          const hasPause = Boolean(host.game && typeof host.game.pause === "function" && typeof host.game.resume === "function");
+          if (hasPause) host.game.pause("guide_cinematic");
+          const hasAudioDuck = Boolean(host.audio && typeof host.audio.setDucked === "function");
+          if (hasAudioDuck) host.audio.setDucked(true);
+          const isMuted = Boolean(host.audio && typeof host.audio.isMuted === "function" && host.audio.isMuted());
+          let cinFinished = false;
+          const finishCin = (delayMs) => {
+            if (cinFinished) return;
+            cinFinished = true;
+            if (hasAudioDuck) host.audio.setDucked(false);
+            if (hasPause) host.game.resume("guide_cinematic");
+            cinematicPlaying = false;
+            if (delayMs > 0) setTimeout(flushModalQueue, delayMs);
+            else flushModalQueue();
+          };
           Promise.resolve(window.AssemblageCinematics.playOverlay(rawCinId, {
+            muted: isMuted,
             onComplete() {
-              cinematicPlaying = false;
-              setTimeout(flushModalQueue, 120);
+              finishCin(120);
             },
           })).then((ok) => {
-            if (!ok) {
-              cinematicPlaying = false;
-              flushModalQueue();
-            }
+            if (!ok) finishCin(0);
           }).catch(() => {
-            cinematicPlaying = false;
-            flushModalQueue();
+            finishCin(0);
           });
         }
 
@@ -1076,7 +1230,13 @@
           });
         }
         if (action.modal && typeof action.modal === "object") {
-          enqueueModal(action.modal, step.icon, step.title);
+          const isFirstStepStartModal = Boolean(
+            steps.length > 0
+            && step
+            && step.id === steps[0].id
+            && action === step.onStart
+          );
+          enqueueModal(action.modal, step.icon, step.title, step.id, isFirstStepStartModal);
         }
       }
 
@@ -1924,7 +2084,10 @@
       updateHud();
       requestAnimationFrame(onWindowResize);
       evaluateSteps(Boolean(extDef && extDef.isSilentRestore));
-      pollTimer = setInterval(() => evaluateSteps(false), 250);
+      pollTimer = setInterval(() => {
+        if (typeof document !== "undefined" && document.hidden) return;
+        evaluateSteps(false);
+      }, 250);
       host.registerCleanup(() => {
         cinematicPlaying = false;
         if (pollTimer) clearInterval(pollTimer);

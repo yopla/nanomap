@@ -37,6 +37,7 @@
         deployMission,
         openMinimap,
         closeMinimap,
+        toggleManualPause,
         openCompassChoices,
         quitMissionToHub,
         setTrainingMode,
@@ -46,6 +47,7 @@
         selectActiveWeapon,
         cycleActiveWeapon,
         reloadWeapon: () => {
+          if (state.manualPaused) return;
           H.combat.startReload(state);
           if (ui) ui.sync(state, latestEnv, true);
         },
@@ -61,11 +63,22 @@
 
   function syncPauseState(env) {
     const e = env || latestEnv;
-    const paused = Boolean(state.telescopeOpen || state.loadoutOpen || state.minimapOpen || state.debriefOpen);
-    if (ui) ui.sync(state, e);
+    const paused = Boolean(state.manualPaused || state.telescopeOpen || state.loadoutOpen || state.minimapOpen || state.debriefOpen);
+    if (ui) ui.sync(state, e, true);
     if (e && typeof e.setGamePaused === "function") {
       e.setGamePaused("helldive_modal", paused);
     }
+  }
+
+  function toggleManualPause() {
+    if (state.mode !== "mission" && state.mode !== "training") return;
+    if (state.minimapOpen || state.debriefOpen || state.telescopeOpen || state.loadoutOpen) return;
+    state.manualPaused = !state.manualPaused;
+    if (state.manualPaused && state.combat) {
+      state.combat.isFiring = false;
+    }
+    H.playSound("beep");
+    syncPauseState();
   }
 
   function openTelescope() {
@@ -87,6 +100,7 @@
     state.loadoutOpen = false;
     state.minimapOpen = false;
     state.debriefOpen = false;
+    state.manualPaused = false;
     syncPauseState();
   }
 
@@ -148,6 +162,7 @@
     state.telescopeOpen = false;
     state.minimapOpen = false;
     state.debriefOpen = false;
+    state.manualPaused = false;
     state.armedStratagemIdx = -1;
     state.stratagemReadyIdx = -1;
     state.stratagemBuffer = [];
@@ -182,6 +197,7 @@
 
   function closeMinimap() {
     state.minimapOpen = false;
+    state.manualPaused = false;
     syncPauseState();
   }
 
@@ -317,6 +333,7 @@
     state.debriefOpen = false;
     state.telescopeOpen = false;
     state.loadoutOpen = false;
+    state.manualPaused = false;
     if (Array.isArray(state.trainingRocks)) state.trainingRocks.length = 0;
     if (Array.isArray(state.trainingRespawnQueue)) state.trainingRespawnQueue.length = 0;
     state.trainingDestroyed = 0;
@@ -333,6 +350,7 @@
   }
 
   function selectActiveWeapon(idx) {
+    if (state.manualPaused) return;
     if (!H.combat.switchWeapon(state, idx, latestEnv)) return;
     if (ui && state.minimapOpen) ui.renderMinimap(state, latestEnv);
     if (ui) ui.sync(state, latestEnv, true);
@@ -366,7 +384,7 @@
   }
 
   function selectStratagemSlot(slotIdx) {
-    if ((state.mode !== "mission" && state.mode !== "training") || !state.combat) return;
+    if ((state.mode !== "mission" && state.mode !== "training") || !state.combat || state.manualPaused) return;
     if (slotIdx === 99) {
       if (state.mode !== "mission") return;
       const alien = latestEnv && latestEnv.alien ? latestEnv.alien : { x: 0, y: 0 };
@@ -399,16 +417,20 @@
       if (ui) ui.sync(state, latestEnv, true);
       return;
     }
-    state.armedStratagemIdx = slotIdx;
-    state.stratagemBuffer = [];
-    state.stratagemReadyIdx = -1;
     if (slotIdx === 99) {
+      state.armedStratagemIdx = 99;
+      state.stratagemBuffer = [];
+      state.stratagemReadyIdx = -1;
       generateExtractionSequence();
+      H.playSound("beep");
     } else {
+      state.armedStratagemIdx = -1;
+      state.stratagemBuffer = [];
       state.extractionCode = [];
       state.extractionKeypad = [];
+      state.stratagemReadyIdx = slotIdx;
+      H.playSound("objective");
     }
-    H.playSound("beep");
     if (ui) ui.sync(state, latestEnv, true);
   }
 
@@ -487,7 +509,13 @@
     if (e.key === "Escape") {
       if (state.minimapOpen) closeMinimap();
       else if (state.telescopeOpen || state.loadoutOpen) closeModals();
+      else if (state.manualPaused) toggleManualPause();
       else if (state.armedStratagemIdx >= 0 || state.stratagemReadyIdx >= 0) cancelStratagemInput();
+      return;
+    }
+    if ((e.key === "p" || e.key === "P") && !state.minimapOpen && !state.debriefOpen && !state.telescopeOpen && !state.loadoutOpen) {
+      e.preventDefault();
+      toggleManualPause();
       return;
     }
     if (e.key === "m" || e.key === "M" || e.key === "Tab") {
@@ -496,7 +524,7 @@
       else openMinimap();
       return;
     }
-    if (state.minimapOpen || state.debriefOpen || state.telescopeOpen || state.loadoutOpen) return;
+    if (state.manualPaused || state.minimapOpen || state.debriefOpen || state.telescopeOpen || state.loadoutOpen) return;
 
     if (state.mode === "training" && (e.key === "e" || e.key === "E")) {
       const alien = latestEnv && latestEnv.alien;
@@ -539,7 +567,7 @@
     if (latestEnv && typeof latestEnv.isPausedExternally === "function" && latestEnv.isPausedExternally("helldive_modal")) {
       return;
     }
-    if ((state.mode !== "mission" && state.mode !== "training") || !state.combat || state.minimapOpen || state.debriefOpen || state.telescopeOpen || state.loadoutOpen) return;
+    if ((state.mode !== "mission" && state.mode !== "training") || !state.combat || state.manualPaused || state.minimapOpen || state.debriefOpen || state.telescopeOpen || state.loadoutOpen) return;
     if (e.button === 2 && latestEnv && typeof latestEnv.screenToWorld === "function" && latestEnv.canvas) {
       const rect = latestEnv.canvas.getBoundingClientRect();
       const w = latestEnv.screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
@@ -755,7 +783,7 @@
       ap.y = (ap.y + ap.vy * dt + 1) % 1;
     }
 
-    if (env && typeof env.isPausedExternally === "function" && env.isPausedExternally("helldive_modal")) {
+    if (state.manualPaused || (env && typeof env.isPausedExternally === "function" && env.isPausedExternally("helldive_modal"))) {
       if (state.combat) state.combat.isFiring = false;
       return;
     }
@@ -918,6 +946,7 @@
       "hd_scarabee", "hd_mortier", "hd_sentinelle", "hd_titan",
     ],
     paramsSchema: H.PARAMS_SCHEMA,
+    supportsMultiTouch: true,
     handlesAlienTap: () => state.mode === "mission" || state.stratagemReadyIdx >= 0,
     isSpaceshipHidden: () => state.mode === "mission",
     getCompassTarget,

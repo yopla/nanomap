@@ -631,23 +631,32 @@
       }
     }
 
+    // Effets d'ambiance sci-fi cartoon (étincelles cosmiques)
+    if (A.map && typeof A.map.drawAmbientEffects === "function") {
+      A.map.drawAmbientEffects(ctx, timeSec, env);
+    }
+
     // Particules et popups flottants
     for (const pt of state.particles) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
       ctx.fillStyle = pt.color;
+      ctx.strokeStyle = "#14182b";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
       ctx.restore();
     }
     for (const pop of state.popups) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
-      ctx.font = "900 13px system-ui, sans-serif";
+      ctx.font = "900 13.5px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.strokeStyle = "rgba(8, 12, 20, 0.9)";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#14182b";
+      ctx.lineWidth = 4;
+      ctx.lineJoin = "round";
       ctx.strokeText(pop.text, pop.x, pop.y);
       ctx.fillStyle = pop.color;
       ctx.fillText(pop.text, pop.x, pop.y);

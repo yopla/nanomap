@@ -252,7 +252,7 @@ function step(dt) {
     if (rl.done) continue;
     const d = Math.hypot(rl.x - ptr.x, rl.y - ptr.y);
     if (d < lightRadius && hasLineOfSight(ptr.x, ptr.y, rl.x, rl.y)) {
-      rl.charge = Math.min(1, rl.charge + (dimmed ? 0.55 : 1.1) * dt);
+      rl.charge = Math.max(0, Math.min(1, rl.charge + (dimmed ? 0.55 : 1.1) * dt));
       if (rl.charge >= 1) {
         rl.done = true;
         stageCollected++;
@@ -317,7 +317,7 @@ function draw() {
     ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.arc(rl.x, rl.y, 13, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = rl.done ? "rgba(74,222,128,0.5)" : "rgba(250,204,21,0.5)";
-    ctx.beginPath(); ctx.arc(rl.x, rl.y, 13 * rl.charge, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(rl.x, rl.y, Math.max(0, 13 * rl.charge), 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -390,7 +390,7 @@ function draw() {
 
 function loop(ts) {
   if (!lastTs) lastTs = ts;
-  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  const dt = Math.max(0, Math.min(0.05, (ts - lastTs) / 1000));
   lastTs = ts;
   step(dt);
   draw();

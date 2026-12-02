@@ -107,6 +107,7 @@
   let resolving = false;
   let highlightedChoiceIdx = -1;
   let currentCallbacks = null;
+  let currentState = null;
   let resultTimer = null;
 
   function escapeHtml(str) {
@@ -232,6 +233,31 @@
         color: #94a3b8;
         font-weight: 700;
       }
+      .df-ext-head-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .df-ext-close {
+        appearance: none;
+        font-family: inherit;
+        border: 2px solid #090d16;
+        border-radius: 10px;
+        background: rgba(30, 41, 59, 0.95);
+        color: #e2e8f0;
+        padding: 5px 11px;
+        font-size: 12.5px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 2px 0 #090d16;
+        transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+      }
+      .df-ext-close:hover {
+        border-color: #f59e0b;
+        background: rgba(51, 65, 85, 0.98);
+        color: #fff;
+      }
+      .df-ext-close:active { transform: translateY(1px); }
 
       /* 4 variables générales du royaume */
       .df-kg-bar {
@@ -485,6 +511,11 @@
     if (!cardOverlayEl) {
       cardOverlayEl = document.createElement("div");
       cardOverlayEl.id = "df-card-overlay";
+      cardOverlayEl.addEventListener("click", (e) => {
+        if (e.target === cardOverlayEl && !resolving && currentState) {
+          deferCardModal(currentState);
+        }
+      });
       document.body.appendChild(cardOverlayEl);
     }
     if (!advisorOverlayEl) {
@@ -652,7 +683,10 @@
       <div class="df-ext-shell" role="dialog" aria-modal="true" aria-label="Conseil extérieur — 3 Choix">
         <div class="df-ext-head">
           <span class="df-ext-badge">📡 L'EXTÉRIEUR • Tour ${state.cardTurn || 1}</span>
-          <span class="df-ext-sub">Influence mutuelle avec La mine</span>
+          <div class="df-ext-head-right">
+            <span class="df-ext-sub">Influence mutuelle avec La mine</span>
+            <button type="button" class="df-ext-close" id="df-ext-defer" title="Retourner à la mine (la notification reste disponible)">✕ Plus tard</button>
+          </div>
         </div>
         <div class="df-kg-bar">${resHtml}</div>
         <div class="df-ext-card">
@@ -685,6 +719,11 @@
       const idx = Number(btn.getAttribute("data-df-open-adv"));
       btn.addEventListener("click", () => openAdvisor(state, idx));
     });
+
+    const deferBtn = cardOverlayEl.querySelector("#df-ext-defer");
+    if (deferBtn) {
+      deferBtn.addEventListener("click", () => deferCardModal(state));
+    }
   }
 
   function renderAdvisorOverlay(state, advIdx) {
@@ -818,6 +857,8 @@
     state.digsSinceLastCard = 0;
     state.nextCardDigThreshold = 3;
     state.cardIdleTimer = 0;
+    state.pendingCardCount = Math.max(0, Number(state.pendingCardCount || 1) - 1);
+    state.pendingCard = state.pendingCardCount > 0 ? pickQuestion(state) : null;
 
     // Rafraîchir les jauges puis afficher le résultat brièvement avant de retourner creuser
     renderCardOverlay(state);
@@ -838,13 +879,25 @@
     }, crisisRes ? 1850 : 1050);
   }
 
+  function prepareNextCard(state) {
+    if (!state) return null;
+    return pickQuestion(state);
+  }
+
+  function isAdvisorOpen() {
+    return Boolean(advisorOverlayEl && advisorOverlayEl.classList.contains("open"));
+  }
+
   function openCardModal(state, callbacks) {
     if (!state || state.cardOpen) return false;
     currentCallbacks = callbacks || null;
+    currentState = state;
     resolving = false;
     highlightedChoiceIdx = -1;
     state.pendingCardPop = false;
-    state.activeCard = pickQuestion(state);
+    const chosen = state.pendingCard || pickQuestion(state);
+    state.pendingCard = chosen;
+    state.activeCard = chosen;
     state.cardOpen = true;
     if (DF.data) DF.data.playSound("click");
     renderCardOverlay(state);
@@ -852,6 +905,16 @@
       currentCallbacks.onStateChanged(state);
     }
     return true;
+  }
+
+  function deferCardModal(state) {
+    if (resolving || !state || !state.cardOpen) return;
+    if (DF.data) DF.data.playSound("click");
+    if (state.activeCard && !state.pendingCard) {
+      state.pendingCard = state.activeCard;
+    }
+    state.pendingCardCount = Math.max(1, Number(state.pendingCardCount || 0));
+    closeCardModal(state);
   }
 
   function closeCardModal(state) {
@@ -876,6 +939,7 @@
       clearTimeout(resultTimer);
       resultTimer = null;
     }
+    currentState = null;
     if (cardOverlayEl && cardOverlayEl.parentNode) cardOverlayEl.parentNode.removeChild(cardOverlayEl);
     if (advisorOverlayEl && advisorOverlayEl.parentNode) advisorOverlayEl.parentNode.removeChild(advisorOverlayEl);
     cardOverlayEl = null;
@@ -887,7 +951,10 @@
     loadQuestionsData,
     getResources: () => deckData.resources,
     getAdvisors: () => deckData.advisors,
+    prepareNextCard,
+    isAdvisorOpen,
     openCardModal,
+    deferCardModal,
     closeCardModal,
     openAdvisor,
     closeAdvisor,

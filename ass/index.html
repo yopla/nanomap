@@ -86,6 +86,7 @@
   </div>
 </div>
 <canvas id="game"></canvas>
+<div id="ship-pilot-hud"></div>
 <div id="toast"></div>
 <div id="hint">Touchez l'écran pour déplacer l'alien • Récoltez les ressources • Appuyez sur le vaisseau pour assembler</div>
 <button id="settings-btn" type="button" aria-label="Paramètres" title="Paramètres">
@@ -236,8 +237,6 @@
         <canvas id="integrator-map-canvas"></canvas>
       </div>
     </div>
-
-    <div id="ship-view-integrator-pilot"></div>
 
     <div id="ship-view-biomes">
       <div class="biomes-heading">🚀 NAVIGATION PLANÉTAIRE — Choisissez un biome à explorer</div>
@@ -2543,7 +2542,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 					"discoveryRadiusM": 14.0,
 					"notifyOnDiscover": true,
 					"showDistanceReadout": true,
-					"showTipEmoji": true
+					"showTipEmoji": false
 				},
 				"titleCardBadge": "NAVIGATION",
 				"titleCardButtonText": "",

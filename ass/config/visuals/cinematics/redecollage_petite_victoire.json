@@ -17,10 +17,29 @@
 			"bgMid": "#172d54",
 			"bgBottom": "#224666",
 			"vignette": 0.2,
-			"transition": {"type": "crossfade", "duration": 16},
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
 			"cameraKeys": [
-				{"f": 0, "x": 0, "y": 0, "zoom": 0.98, "rot": 0, "shake": 0, "ease": "easeInOut"},
-				{"f": 165, "x": 0, "y": -6, "zoom": 1.1, "rot": 0, "shake": 0, "ease": "linear"}
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 0.98,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 165,
+					"x": 0,
+					"y": -6,
+					"zoom": 1.1,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
 			],
 			"tracks": [
 				{
@@ -32,8 +51,21 @@
 					"startFrame": 0,
 					"endFrame": 165,
 					"parallax": 0.2,
-					"params": {"count": 65, "seed": 201, "twinkle": 1.0, "speedX": -1.0},
-					"keys": [{"f": 0, "x": 0, "y": -60, "alpha": 0.92, "ease": "linear"}]
+					"params": {
+						"count": 65,
+						"seed": 201,
+						"twinkle": 1.0,
+						"speedX": -1.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -60,
+							"alpha": 0.92,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "pv1_aurora",
@@ -44,8 +76,26 @@
 					"startFrame": 0,
 					"endFrame": 165,
 					"parallax": 0.35,
-					"params": {"colors": ["#ff6bd6", "#52ff9b", "#38e0d1"], "waves": 2, "yOffset": -125, "amplitude": 30, "speed": 0.8},
-					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 0.78, "ease": "linear"}]
+					"params": {
+						"colors": [
+							"#ff6bd6",
+							"#52ff9b",
+							"#38e0d1"
+						],
+						"waves": 2,
+						"yOffset": -125,
+						"amplitude": 30,
+						"speed": 0.8
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.78,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "pv1_orbit",
@@ -56,8 +106,22 @@
 					"startFrame": 0,
 					"endFrame": 165,
 					"parallax": 0.55,
-					"params": {"radius": 135, "rings": 2, "color": "#ff6bd6", "accent": "#52ff9b", "speed": 0.75},
-					"keys": [{"f": 0, "x": 0, "y": 24, "alpha": 0.52, "ease": "linear"}]
+					"params": {
+						"radius": 135,
+						"rings": 2,
+						"color": "#ff6bd6",
+						"accent": "#52ff9b",
+						"speed": 0.75
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 24,
+							"alpha": 0.52,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "pv1_ground",
@@ -68,8 +132,19 @@
 					"startFrame": 0,
 					"endFrame": 165,
 					"parallax": 0.95,
-					"params": {"groundY": 98, "crater": false},
-					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear"}]
+					"params": {
+						"groundY": 98,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "pv1_polypode",
@@ -81,9 +156,33 @@
 					"endFrame": 165,
 					"parallax": 1.0,
 					"keys": [
-						{"f": 0, "x": 122, "y": 72, "sx": 1.25, "sy": 1.25, "alpha": 1.0, "ease": "easeInOut"},
-						{"f": 85, "x": 106, "y": 70, "sx": 1.28, "sy": 1.28, "alpha": 1.0, "ease": "easeInOut"},
-						{"f": 165, "x": 115, "y": 72, "sx": 1.25, "sy": 1.25, "alpha": 1.0, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 122,
+							"y": 72,
+							"sx": 1.25,
+							"sy": 1.25,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 85,
+							"x": 106,
+							"y": 70,
+							"sx": 1.28,
+							"sy": 1.28,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 165,
+							"x": 115,
+							"y": 72,
+							"sx": 1.25,
+							"sy": 1.25,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -101,9 +200,42 @@
 					"endFrame": 165,
 					"parallax": 1.0,
 					"keys": [
-						{"f": 0, "x": -125, "y": 82, "sx": 1.08, "sy": 1.08, "alpha": 1.0, "lookX": 80, "lookY": 40, "clip": "salut_coucou", "ease": "easeInOut"},
-						{"f": 95, "x": -82, "y": 82, "sx": 1.1, "sy": 1.1, "alpha": 1.0, "lookX": 0, "lookY": 40, "clip": "danse_victoire", "clipSpeed": 0.85, "ease": "easeInOut"},
-						{"f": 165, "x": -78, "y": 82, "sx": 1.1, "sy": 1.1, "alpha": 1.0, "clip": "danse_victoire", "clipSpeed": 0.85, "ease": "linear"}
+						{
+							"f": 0,
+							"x": -125,
+							"y": 82,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1.0,
+							"lookX": 80,
+							"lookY": 40,
+							"clip": "salut_coucou",
+							"ease": "easeInOut"
+						},
+						{
+							"f": 95,
+							"x": -82,
+							"y": 82,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1.0,
+							"lookX": 0,
+							"lookY": 40,
+							"clip": "danse_victoire",
+							"clipSpeed": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 165,
+							"x": -78,
+							"y": 82,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1.0,
+							"clip": "danse_victoire",
+							"clipSpeed": 0.85,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -115,11 +247,36 @@
 					"startFrame": 0,
 					"endFrame": 165,
 					"parallax": 1.0,
-					"params": {"color": "#73fad1", "accent": "#ffd32a", "arcs": 4, "radius": 72, "speed": 0.028, "fullCircle": false},
+					"params": {
+						"color": "#73fad1",
+						"accent": "#ffd32a",
+						"arcs": 4,
+						"radius": 72,
+						"speed": 0.028,
+						"fullCircle": false
+					},
 					"keys": [
-						{"f": 0, "x": 85, "y": 54, "alpha": 0.85, "ease": "easeInOut"},
-						{"f": 72, "x": 0, "y": 24, "alpha": 0.95, "ease": "easeInOut"},
-						{"f": 130, "x": -48, "y": 56, "alpha": 0.85, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 85,
+							"y": 54,
+							"alpha": 0.85,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 72,
+							"x": 0,
+							"y": 24,
+							"alpha": 0.95,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 130,
+							"x": -48,
+							"y": 56,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -131,10 +288,30 @@
 					"startFrame": 95,
 					"endFrame": 160,
 					"parallax": 1.0,
-					"params": {"count": 2, "maxRadius": 130, "color": "#73fad1", "accent": "#ffd32a", "tilt": 1.0},
+					"params": {
+						"count": 2,
+						"maxRadius": 130,
+						"color": "#73fad1",
+						"accent": "#ffd32a",
+						"tilt": 1.0
+					},
 					"keys": [
-						{"f": 95, "x": -48, "y": 56, "alpha": 0.9, "progress": 0.0, "ease": "easeOut"},
-						{"f": 160, "x": -48, "y": 56, "alpha": 0.0, "progress": 1.0, "ease": "linear"}
+						{
+							"f": 95,
+							"x": -48,
+							"y": 56,
+							"alpha": 0.9,
+							"progress": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 160,
+							"x": -48,
+							"y": 56,
+							"alpha": 0.0,
+							"progress": 1.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -147,9 +324,36 @@
 					"endFrame": 165,
 					"parallax": 1.0,
 					"keys": [
-						{"f": 0, "x": 85, "y": 54, "rot": 0, "sx": 1.12, "sy": 1.12, "alpha": 1.0, "ease": "easeInOut"},
-						{"f": 72, "x": 0, "y": 20, "rot": 0, "sx": 1.28, "sy": 1.28, "alpha": 1.0, "ease": "easeInOut"},
-						{"f": 130, "x": -48, "y": 58, "rot": 0, "sx": 1.12, "sy": 1.12, "alpha": 1.0, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 85,
+							"y": 54,
+							"rot": 0,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 72,
+							"x": 0,
+							"y": 20,
+							"rot": 0,
+							"sx": 1.28,
+							"sy": 1.28,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 130,
+							"x": -48,
+							"y": 58,
+							"rot": 0,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -161,8 +365,26 @@
 					"startFrame": 0,
 					"endFrame": 165,
 					"parallax": 0.75,
-					"params": {"mode": "float", "count": 26, "colors": ["#73fad1", "#ffd32a", "#38e0d1"], "seed": 201, "speed": 0.75},
-					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 0.85, "ease": "linear"}]
+					"params": {
+						"mode": "float",
+						"count": 26,
+						"colors": [
+							"#73fad1",
+							"#ffd32a",
+							"#38e0d1"
+						],
+						"seed": 201,
+						"speed": 0.75
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
 				}
 			]
 		},
@@ -175,12 +397,47 @@
 			"bgMid": "#142c52",
 			"bgBottom": "#224a69",
 			"vignette": 0.22,
-			"transition": {"type": "flash_white", "duration": 14},
+			"transition": {
+				"type": "flash_white",
+				"duration": 14
+			},
 			"cameraKeys": [
-				{"f": 0, "x": 0, "y": 4, "zoom": 1.04, "rot": 0, "shake": 0.5, "ease": "easeInOut"},
-				{"f": 75, "x": 0, "y": -4, "zoom": 1.08, "rot": 0, "shake": 3.5, "ease": "easeInOut"},
-				{"f": 145, "x": 0, "y": -20, "zoom": 1.02, "rot": 0, "shake": 5.5, "ease": "easeIn"},
-				{"f": 210, "x": 0, "y": -52, "zoom": 0.94, "rot": 0, "shake": 6.5, "ease": "linear"}
+				{
+					"f": 0,
+					"x": 0,
+					"y": 4,
+					"zoom": 1.04,
+					"rot": 0,
+					"shake": 0.5,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 75,
+					"x": 0,
+					"y": -4,
+					"zoom": 1.08,
+					"rot": 0,
+					"shake": 3.5,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 145,
+					"x": 0,
+					"y": -20,
+					"zoom": 1.02,
+					"rot": 0,
+					"shake": 5.5,
+					"ease": "easeIn"
+				},
+				{
+					"f": 210,
+					"x": 0,
+					"y": -52,
+					"zoom": 0.94,
+					"rot": 0,
+					"shake": 6.5,
+					"ease": "linear"
+				}
 			],
 			"tracks": [
 				{
@@ -192,8 +449,21 @@
 					"startFrame": 0,
 					"endFrame": 210,
 					"parallax": 0.2,
-					"params": {"count": 72, "seed": 202, "twinkle": 1.1, "speedX": -1.4},
-					"keys": [{"f": 0, "x": 0, "y": -60, "alpha": 0.95, "ease": "linear"}]
+					"params": {
+						"count": 72,
+						"seed": 202,
+						"twinkle": 1.1,
+						"speedX": -1.4
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -60,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "pv2_aurora",
@@ -204,8 +474,26 @@
 					"startFrame": 0,
 					"endFrame": 210,
 					"parallax": 0.35,
-					"params": {"colors": ["#38e0d1", "#4dd2ff", "#ffd32a"], "waves": 2, "yOffset": -130, "amplitude": 32, "speed": 0.9},
-					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 0.75, "ease": "linear"}]
+					"params": {
+						"colors": [
+							"#38e0d1",
+							"#4dd2ff",
+							"#ffd32a"
+						],
+						"waves": 2,
+						"yOffset": -130,
+						"amplitude": 32,
+						"speed": 0.9
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.75,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "pv2_ground",
@@ -216,11 +504,32 @@
 					"startFrame": 0,
 					"endFrame": 210,
 					"parallax": 0.95,
-					"params": {"groundY": 104, "crater": false},
+					"params": {
+						"groundY": 104,
+						"crater": false
+					},
 					"keys": [
-						{"f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear"},
-						{"f": 130, "x": 0, "y": 0, "alpha": 1, "ease": "easeIn"},
-						{"f": 210, "x": 0, "y": 155, "alpha": 0.15, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						},
+						{
+							"f": 130,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "easeIn"
+						},
+						{
+							"f": 210,
+							"x": 0,
+							"y": 155,
+							"alpha": 0.15,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -232,10 +541,30 @@
 					"startFrame": 55,
 					"endFrame": 145,
 					"parallax": 1.0,
-					"params": {"count": 3, "maxRadius": 230, "color": "#38e0d1", "accent": "#ffd32a", "tilt": 0.28},
+					"params": {
+						"count": 3,
+						"maxRadius": 230,
+						"color": "#38e0d1",
+						"accent": "#ffd32a",
+						"tilt": 0.28
+					},
 					"keys": [
-						{"f": 55, "x": 0, "y": 100, "alpha": 0.95, "progress": 0.0, "ease": "easeOut"},
-						{"f": 145, "x": 0, "y": 100, "alpha": 0.0, "progress": 1.0, "ease": "linear"}
+						{
+							"f": 55,
+							"x": 0,
+							"y": 100,
+							"alpha": 0.95,
+							"progress": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 145,
+							"x": 0,
+							"y": 100,
+							"alpha": 0.0,
+							"progress": 1.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -247,12 +576,62 @@
 					"startFrame": 0,
 					"endFrame": 210,
 					"parallax": 1.0,
-					"params": {"thruster": 0.15, "smoke": 0.0, "rampOpen": 0.0, "beam": 0.3, "cockpitAlien": true},
+					"params": {
+						"thruster": 0.15,
+						"smoke": 0.0,
+						"rampOpen": 0.0,
+						"beam": 0.3,
+						"cockpitAlien": true
+					},
 					"keys": [
-						{"f": 0, "x": 0, "y": 56, "rot": 0, "sx": 1.26, "sy": 1.26, "alpha": 1, "thruster": 0.15, "beam": 0.2, "ease": "easeInOut"},
-						{"f": 65, "x": 0, "y": 48, "rot": 0, "sx": 1.26, "sy": 1.26, "alpha": 1, "thruster": 0.85, "beam": 0.95, "ease": "easeInOut"},
-						{"f": 125, "x": 0, "y": 16, "rot": -1, "sx": 1.24, "sy": 1.24, "alpha": 1, "thruster": 1.25, "beam": 0.7, "ease": "easeIn"},
-						{"f": 210, "x": 0, "y": -190, "rot": -4, "sx": 1.1, "sy": 1.1, "alpha": 1, "thruster": 1.55, "beam": 0.0, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 0,
+							"y": 56,
+							"rot": 0,
+							"sx": 1.26,
+							"sy": 1.26,
+							"alpha": 1,
+							"thruster": 0.15,
+							"beam": 0.2,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 65,
+							"x": 0,
+							"y": 48,
+							"rot": 0,
+							"sx": 1.26,
+							"sy": 1.26,
+							"alpha": 1,
+							"thruster": 0.85,
+							"beam": 0.95,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 125,
+							"x": 0,
+							"y": 16,
+							"rot": -1,
+							"sx": 1.24,
+							"sy": 1.24,
+							"alpha": 1,
+							"thruster": 1.25,
+							"beam": 0.7,
+							"ease": "easeIn"
+						},
+						{
+							"f": 210,
+							"x": 0,
+							"y": -190,
+							"rot": -4,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1,
+							"thruster": 1.55,
+							"beam": 0.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -264,10 +643,30 @@
 					"startFrame": 65,
 					"endFrame": 165,
 					"parallax": 1.0,
-					"params": {"progress": 0.0},
+					"params": {
+						"progress": 0.0
+					},
 					"keys": [
-						{"f": 65, "x": 0, "y": 100, "sx": 0.7, "sy": 0.7, "alpha": 0.9, "progress": 0.0, "ease": "easeOut"},
-						{"f": 165, "x": 0, "y": 100, "sx": 1.7, "sy": 1.7, "alpha": 0.0, "progress": 1.0, "ease": "linear"}
+						{
+							"f": 65,
+							"x": 0,
+							"y": 100,
+							"sx": 0.7,
+							"sy": 0.7,
+							"alpha": 0.9,
+							"progress": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 165,
+							"x": 0,
+							"y": 100,
+							"sx": 1.7,
+							"sy": 1.7,
+							"alpha": 0.0,
+							"progress": 1.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -279,10 +678,32 @@
 					"startFrame": 55,
 					"endFrame": 210,
 					"parallax": 0.85,
-					"params": {"mode": "rise", "count": 32, "colors": ["#ffd32a", "#38e0d1", "#73fad1"], "seed": 202, "speed": 1.0},
+					"params": {
+						"mode": "rise",
+						"count": 32,
+						"colors": [
+							"#ffd32a",
+							"#38e0d1",
+							"#73fad1"
+						],
+						"seed": 202,
+						"speed": 1.0
+					},
 					"keys": [
-						{"f": 55, "x": 0, "y": 0, "alpha": 0.0, "ease": "easeOut"},
-						{"f": 95, "x": 0, "y": 0, "alpha": 0.9, "ease": "linear"}
+						{
+							"f": 55,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 95,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
 					]
 				}
 			]
@@ -296,10 +717,29 @@
 			"bgMid": "#121c3e",
 			"bgBottom": "#1b3158",
 			"vignette": 0.2,
-			"transition": {"type": "fade_black", "duration": 18},
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
 			"cameraKeys": [
-				{"f": 0, "x": 0, "y": 0, "zoom": 0.96, "rot": 0, "shake": 0, "ease": "easeInOut"},
-				{"f": 195, "x": 0, "y": -6, "zoom": 1.06, "rot": 0, "shake": 0, "ease": "linear"}
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 0.96,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 195,
+					"x": 0,
+					"y": -6,
+					"zoom": 1.06,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
 			],
 			"tracks": [
 				{
@@ -311,8 +751,21 @@
 					"startFrame": 0,
 					"endFrame": 195,
 					"parallax": 0.25,
-					"params": {"count": 100, "seed": 203, "twinkle": 1.2, "speedX": -5.2},
-					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear"}]
+					"params": {
+						"count": 100,
+						"seed": 203,
+						"twinkle": 1.2,
+						"speedX": -5.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "pv3_aurora",
@@ -323,8 +776,25 @@
 					"startFrame": 0,
 					"endFrame": 195,
 					"parallax": 0.35,
-					"params": {"colors": ["#38e0d1", "#9c6bff"], "waves": 2, "yOffset": -95, "amplitude": 36, "speed": 0.8},
-					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 0.72, "ease": "linear"}]
+					"params": {
+						"colors": [
+							"#38e0d1",
+							"#9c6bff"
+						],
+						"waves": 2,
+						"yOffset": -95,
+						"amplitude": 36,
+						"speed": 0.8
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.72,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "pv3_nebula",
@@ -335,8 +805,20 @@
 					"startFrame": 0,
 					"endFrame": 195,
 					"parallax": 0.45,
-					"params": {"planetX": -220, "planetY": 95, "planetR": 50},
-					"keys": [{"f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear"}]
+					"params": {
+						"planetX": -220,
+						"planetY": 95,
+						"planetR": 50
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "pv3_const",
@@ -347,10 +829,28 @@
 					"startFrame": 15,
 					"endFrame": 195,
 					"parallax": 0.55,
-					"params": {"pattern": "arc", "color": "#73fad1", "accent": "#ffd32a", "scale": 1.15, "speed": 0.9},
+					"params": {
+						"pattern": "arc",
+						"color": "#73fad1",
+						"accent": "#ffd32a",
+						"scale": 1.15,
+						"speed": 0.9
+					},
 					"keys": [
-						{"f": 15, "x": 20, "y": -20, "alpha": 0.0, "ease": "easeOut"},
-						{"f": 70, "x": 20, "y": -20, "alpha": 0.85, "ease": "linear"}
+						{
+							"f": 15,
+							"x": 20,
+							"y": -20,
+							"alpha": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 70,
+							"x": 20,
+							"y": -20,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -362,14 +862,51 @@
 					"startFrame": 0,
 					"endFrame": 195,
 					"parallax": 1.0,
-					"params": {"thruster": 1.3, "smoke": 0.0, "rampOpen": 0.0, "beam": 0.0, "cockpitAlien": true},
+					"params": {
+						"thruster": 1.3,
+						"smoke": 0.0,
+						"rampOpen": 0.0,
+						"beam": 0.0,
+						"cockpitAlien": true
+					},
 					"keys": [
-						{"f": 0, "x": -220, "y": 78, "rot": -14, "sx": 1.16, "sy": 1.16, "alpha": 1, "thruster": 1.3, "ease": "easeOut"},
-						{"f": 100, "x": -5, "y": 0, "rot": -8, "sx": 1.08, "sy": 1.08, "alpha": 1, "thruster": 1.3, "ease": "easeInOut"},
-						{"f": 195, "x": 240, "y": -88, "rot": -11, "sx": 0.84, "sy": 0.84, "alpha": 0.9, "thruster": 1.4, "ease": "linear"}
+						{
+							"f": 0,
+							"x": -220,
+							"y": 78,
+							"rot": -14,
+							"sx": 1.16,
+							"sy": 1.16,
+							"alpha": 1,
+							"thruster": 1.3,
+							"ease": "easeOut"
+						},
+						{
+							"f": 100,
+							"x": -5,
+							"y": 0,
+							"rot": -8,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1,
+							"thruster": 1.3,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 195,
+							"x": 240,
+							"y": -88,
+							"rot": -11,
+							"sx": 0.84,
+							"sy": 0.84,
+							"alpha": 0.9,
+							"thruster": 1.4,
+							"ease": "linear"
+						}
 					]
 				}
 			]
 		}
-	]
+	],
+	"noFade": true
 }

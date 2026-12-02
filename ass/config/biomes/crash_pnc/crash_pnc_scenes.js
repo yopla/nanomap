@@ -2,6 +2,44 @@
 (function () {
   const C = (window.CrashPncBiome = window.CrashPncBiome || {});
 
+  // Cache de CanvasGradient par contexte + sprites radiaux (évite les recréations à chaque frame)
+  const _ctxGradCache = new WeakMap();
+  function getCachedGrad(ctx, key, factory) {
+    let map = _ctxGradCache.get(ctx);
+    if (!map) {
+      map = new Map();
+      _ctxGradCache.set(ctx, map);
+    }
+    if (map.has(key)) return map.get(key);
+    const g = factory();
+    map.set(key, g);
+    return g;
+  }
+
+  const _radialGlowSprites = new Map();
+  function drawRadialGlow(ctx, x, y, r, key, stops, alpha) {
+    let cv = _radialGlowSprites.get(key);
+    if (!cv && typeof document !== "undefined") {
+      const sz = 96, half = sz * 0.5;
+      cv = document.createElement("canvas");
+      cv.width = sz; cv.height = sz;
+      const g = cv.getContext("2d");
+      if (g) {
+        const grad = g.createRadialGradient(half, half, 3, half, half, half);
+        for (let i = 0; i < stops.length; i++) grad.addColorStop(stops[i][0], stops[i][1]);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, sz, sz);
+        _radialGlowSprites.set(key, cv);
+      }
+    }
+    if (cv) {
+      const prevA = ctx.globalAlpha;
+      if (alpha !== undefined) ctx.globalAlpha = prevA * alpha;
+      ctx.drawImage(cv, x - r, y - r, r * 2, r * 2);
+      if (alpha !== undefined) ctx.globalAlpha = prevA;
+    }
+  }
+
   function roundRectPath(ctx, x, y, w, h, r) {
     const rad = Math.min(r || 0, w * 0.5, h * 0.5);
     ctx.beginPath();
@@ -242,16 +280,19 @@
     const H = C.stateMod.STAGE_H;
 
     // Sky gradient
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, 480);
-    if (state.solved) {
-      skyGrad.addColorStop(0, "#0b1a2d");
-      skyGrad.addColorStop(0.55, "#15324a");
-      skyGrad.addColorStop(1, "#204754");
-    } else {
-      skyGrad.addColorStop(0, "#0d091a");
-      skyGrad.addColorStop(0.55, "#1f1233");
-      skyGrad.addColorStop(1, "#351a3a");
-    }
+    const skyGrad = getCachedGrad(ctx, state.solved ? "sky_solved" : "sky_crash", () => {
+      const g = ctx.createLinearGradient(0, 0, 0, 480);
+      if (state.solved) {
+        g.addColorStop(0, "#0b1a2d");
+        g.addColorStop(0.55, "#15324a");
+        g.addColorStop(1, "#204754");
+      } else {
+        g.addColorStop(0, "#0d091a");
+        g.addColorStop(0.55, "#1f1233");
+        g.addColorStop(1, "#351a3a");
+      }
+      return g;
+    });
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, W, H);
 
@@ -321,10 +362,13 @@
     // Foreground ground + crater trench
     ctx.save();
     ctx.translate(px, py);
-    const groundGrad = ctx.createLinearGradient(0, 465, 0, H);
-    groundGrad.addColorStop(0, "#2f2242");
-    groundGrad.addColorStop(0.45, "#231a32");
-    groundGrad.addColorStop(1, "#151021");
+    const groundGrad = getCachedGrad(ctx, "ground_" + H, () => {
+      const g = ctx.createLinearGradient(0, 465, 0, H);
+      g.addColorStop(0, "#2f2242");
+      g.addColorStop(0.45, "#231a32");
+      g.addColorStop(1, "#151021");
+      return g;
+    });
     ctx.fillStyle = groundGrad;
     ctx.fillRect(-30, 465, W + 60, H - 440);
 
@@ -361,10 +405,13 @@
     ctx.fill();
 
     // Lower hull saucer / main fuselage
-    const hullGrad = ctx.createLinearGradient(-280, -90, 260, 110);
-    hullGrad.addColorStop(0, "#334766");
-    hullGrad.addColorStop(0.5, "#5a759e");
-    hullGrad.addColorStop(1, "#273752");
+    const hullGrad = getCachedGrad(ctx, "hull", () => {
+      const g = ctx.createLinearGradient(-280, -90, 260, 110);
+      g.addColorStop(0, "#334766");
+      g.addColorStop(0.5, "#5a759e");
+      g.addColorStop(1, "#273752");
+      return g;
+    });
     ctx.fillStyle = hullGrad;
     ctx.beginPath();
     ctx.ellipse(0, 20, 290, 108, 0, 0, Math.PI * 2);
@@ -412,21 +459,28 @@
 
     // Inner reactor glow pulse
     const corePulse = 0.5 + 0.5 * Math.sin(timeSec * 5.2);
-    const rg = ctx.createRadialGradient(5, 4, 4, 5, 4, 52);
-    rg.addColorStop(0, state.solved ? "rgba(74, 222, 128, 0.85)" : `rgba(255, 92, 138, ${(0.55 + corePulse * 0.35).toFixed(2)})`);
-    rg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = rg;
-    ctx.beginPath();
-    ctx.arc(5, 4, 52, 0, Math.PI * 2);
-    ctx.fill();
+    if (state.solved) {
+      drawRadialGlow(ctx, 5, 4, 52, "reactor_solved", [
+        [0, "rgba(74, 222, 128, 0.85)"],
+        [1, "rgba(0,0,0,0)"],
+      ]);
+    } else {
+      drawRadialGlow(ctx, 5, 4, 52, "reactor_err", [
+        [0, "rgba(255, 92, 138, 0.90)"],
+        [1, "rgba(0,0,0,0)"],
+      ], 0.6 + corePulse * 0.4);
+    }
     ctx.restore();
 
     // Cockpit Dome (leads to Tableau 3)
     ctx.save();
     ctx.translate(195, -55);
-    const domeGrad = ctx.createLinearGradient(-75, -75, 75, 55);
-    domeGrad.addColorStop(0, state.solved ? "rgba(110, 255, 238, 0.72)" : "rgba(96, 198, 255, 0.55)");
-    domeGrad.addColorStop(1, "rgba(24, 46, 78, 0.85)");
+    const domeGrad = getCachedGrad(ctx, state.solved ? "dome_solved" : "dome_crash", () => {
+      const g = ctx.createLinearGradient(-75, -75, 75, 55);
+      g.addColorStop(0, state.solved ? "rgba(110, 255, 238, 0.72)" : "rgba(96, 198, 255, 0.55)");
+      g.addColorStop(1, "rgba(24, 46, 78, 0.85)");
+      return g;
+    });
     ctx.fillStyle = domeGrad;
     ctx.beginPath();
     ctx.ellipse(0, 0, 82, 58, 0.12, Math.PI, Math.PI * 2);
@@ -531,16 +585,19 @@
     const H = C.stateMod.STAGE_H;
 
     // Dramatic upward chamber gradient
-    const bg = ctx.createRadialGradient(W * 0.52, 190, 40, W * 0.52, 340, 740);
-    if (state.fuseInserted) {
-      bg.addColorStop(0, "#194858");
-      bg.addColorStop(0.45, "#15253c");
-      bg.addColorStop(1, "#0b0d1a");
-    } else {
-      bg.addColorStop(0, "#4a1738");
-      bg.addColorStop(0.45, "#22132e");
-      bg.addColorStop(1, "#0d0917");
-    }
+    const bg = getCachedGrad(ctx, (state.fuseInserted ? "chamber_on_" : "chamber_off_") + W, () => {
+      const g = ctx.createRadialGradient(W * 0.52, 190, 40, W * 0.52, 340, 740);
+      if (state.fuseInserted) {
+        g.addColorStop(0, "#194858");
+        g.addColorStop(0.45, "#15253c");
+        g.addColorStop(1, "#0b0d1a");
+      } else {
+        g.addColorStop(0, "#4a1738");
+        g.addColorStop(0.45, "#22132e");
+        g.addColorStop(1, "#0d0917");
+      }
+      return g;
+    });
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
@@ -571,9 +628,12 @@
     }
 
     // Floor grating (foreground low perspective)
-    const floorGrad = ctx.createLinearGradient(0, 505, 0, H);
-    floorGrad.addColorStop(0, "#1c172b");
-    floorGrad.addColorStop(1, "#0f0c18");
+    const floorGrad = getCachedGrad(ctx, "floor_" + H, () => {
+      const g = ctx.createLinearGradient(0, 505, 0, H);
+      g.addColorStop(0, "#1c172b");
+      g.addColorStop(1, "#0f0c18");
+      return g;
+    });
     ctx.fillStyle = floorGrad;
     ctx.beginPath();
     ctx.moveTo(0, 520);
@@ -655,22 +715,21 @@
 
     // Pulsing plasma orb
     const orbR = 62 + Math.sin(timeSec * 4.5) * 4;
-    const orbGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, orbR * 1.45);
     if (state.fuseInserted) {
-      orbGrad.addColorStop(0, "#ffffff");
-      orbGrad.addColorStop(0.35, "#38f2e6");
-      orbGrad.addColorStop(0.75, "rgba(74, 222, 128, 0.45)");
-      orbGrad.addColorStop(1, "rgba(0,0,0,0)");
+      drawRadialGlow(ctx, 0, 0, orbR * 1.45, "orb_on", [
+        [0, "#ffffff"],
+        [0.35, "#38f2e6"],
+        [0.75, "rgba(74, 222, 128, 0.45)"],
+        [1, "rgba(0,0,0,0)"],
+      ]);
     } else {
-      orbGrad.addColorStop(0, "#ffd6e7");
-      orbGrad.addColorStop(0.4, "#ff5c8a");
-      orbGrad.addColorStop(0.78, "rgba(180, 60, 255, 0.4)");
-      orbGrad.addColorStop(1, "rgba(0,0,0,0)");
+      drawRadialGlow(ctx, 0, 0, orbR * 1.45, "orb_off", [
+        [0, "#ffd6e7"],
+        [0.4, "#ff5c8a"],
+        [0.78, "rgba(180, 60, 255, 0.4)"],
+        [1, "rgba(0,0,0,0)"],
+      ]);
     }
-    ctx.fillStyle = orbGrad;
-    ctx.beginPath();
-    ctx.arc(0, 0, orbR * 1.45, 0, Math.PI * 2);
-    ctx.fill();
 
     // Core harmonic readout (shows the 3-glyph code clearly once fuseInserted!)
     if (state.fuseInserted) {
@@ -781,10 +840,13 @@
     ctx.fill();
 
     // Tilted Cockpit Cutaway Shell (Plongée zénithale)
-    const deckGrad = ctx.createLinearGradient(0, 110, 0, 650);
-    deckGrad.addColorStop(0, "#1c2840");
-    deckGrad.addColorStop(0.55, "#23304d");
-    deckGrad.addColorStop(1, "#151d30");
+    const deckGrad = getCachedGrad(ctx, "deck", () => {
+      const g = ctx.createLinearGradient(0, 110, 0, 650);
+      g.addColorStop(0, "#1c2840");
+      g.addColorStop(0.55, "#23304d");
+      g.addColorStop(1, "#151d30");
+      return g;
+    });
     ctx.fillStyle = deckGrad;
     ctx.beginPath();
     ctx.moveTo(220, 150);

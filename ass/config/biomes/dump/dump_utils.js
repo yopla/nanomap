@@ -594,6 +594,69 @@
     ctx.restore();
   }
 
+  // Cache de sprites de dégradés radiaux & bandes linéaires (évite createRadialGradient/createLinearGradient par frame)
+  const _radialSpriteCache = new Map();
+  const _linearStripCache = new Map();
+
+  function getRadialSprite(key, stops, fxFrac, fyFrac, r0Frac) {
+    if (_radialSpriteCache.has(key)) return _radialSpriteCache.get(key);
+    if (typeof document === "undefined") return null;
+    if (_radialSpriteCache.size >= 64) {
+      const oldest = _radialSpriteCache.keys().next().value;
+      if (oldest !== undefined) _radialSpriteCache.delete(oldest);
+    }
+    const sz = 96;
+    const half = sz * 0.5;
+    const cv = document.createElement("canvas");
+    cv.width = sz;
+    cv.height = sz;
+    const g = cv.getContext("2d");
+    if (!g) return null;
+    const fx = half + (fxFrac || 0) * half;
+    const fy = half + (fyFrac || 0) * half;
+    const r0 = Math.max(0.5, (r0Frac || 0.05) * half);
+    const grad = g.createRadialGradient(fx, fy, r0, half, half, half);
+    for (let i = 0; i < stops.length; i++) {
+      grad.addColorStop(stops[i][0], stops[i][1]);
+    }
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(half, half, half, 0, Math.PI * 2);
+    g.fill();
+    _radialSpriteCache.set(key, cv);
+    return cv;
+  }
+
+  function drawRadialSprite(ctx, x, y, r, key, stops, fxFrac, fyFrac, r0Frac) {
+    if (!(r > 0)) return;
+    const cv = getRadialSprite(key, stops, fxFrac, fyFrac, r0Frac);
+    if (cv) {
+      ctx.drawImage(cv, x - r, y - r, r * 2, r * 2);
+    }
+  }
+
+  function getLinearStrip(key, stops) {
+    if (_linearStripCache.has(key)) return _linearStripCache.get(key);
+    if (typeof document === "undefined") return null;
+    if (_linearStripCache.size >= 32) {
+      const oldest = _linearStripCache.keys().next().value;
+      if (oldest !== undefined) _linearStripCache.delete(oldest);
+    }
+    const cv = document.createElement("canvas");
+    cv.width = 1;
+    cv.height = 64;
+    const g = cv.getContext("2d");
+    if (!g) return null;
+    const grad = g.createLinearGradient(0, 0, 0, 64);
+    for (let i = 0; i < stops.length; i++) {
+      grad.addColorStop(stops[i][0], stops[i][1]);
+    }
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 1, 64);
+    _linearStripCache.set(key, cv);
+    return cv;
+  }
+
   D.utils = {
     clamp,
     lerp,
@@ -616,6 +679,9 @@
     drawToyPadFrame,
     drawToyPadEdgeOverlay,
     drawToyBadge,
+    getRadialSprite,
+    drawRadialSprite,
+    getLinearStrip,
   };
   D.TOY_CATALOG = TOY_CATALOG;
   D.TOY_BY_ID = TOY_BY_ID;

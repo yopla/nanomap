@@ -273,7 +273,7 @@
       state.monsters.splice(idx, 1);
       state.stats.kills++;
       if (env && typeof env.onActorKilled === "function") {
-        env.onActorKilled(mon.actorId, mon.x, mon.y);
+        env.onActorKilled(mon.actorId, mon.x, mon.y, { skipLoot: true });
       }
       if (mon.linkedObjectiveId && state.world) {
         const obj = state.world.objectives.find((o) => o.id === mon.linkedObjectiveId);
@@ -1086,7 +1086,7 @@
           state.monsters.splice(i, 1);
           state.stats.kills++;
           if (env && typeof env.onActorKilled === "function") {
-            env.onActorKilled(m.actorId, m.x, m.y);
+            env.onActorKilled(m.actorId, m.x, m.y, { skipLoot: true });
           }
           if (m.linkedObjectiveId) {
             const obj = state.world.objectives.find((o) => o.id === m.linkedObjectiveId);

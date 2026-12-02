@@ -30,12 +30,12 @@
         gap: 6px;
         max-width: calc(100vw - 220px);
         padding: 6px 10px;
-        border-radius: 14px;
-        background: rgba(10, 18, 28, 0.88);
+        border-radius: 15px;
+        background: rgba(20, 27, 54, 0.92);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
-        border: 1.5px solid rgba(255, 183, 3, 0.55);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        border: 2px solid #38f2d4;
+        box-shadow: 0 5px 0 #14182b, 0 10px 24px rgba(8, 10, 26, 0.55);
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         color: #f8fafc;
         pointer-events: auto;
@@ -80,12 +80,12 @@
         align-items: center;
         gap: 8px;
         padding: 6px;
-        border-radius: 16px;
-        background: rgba(10, 18, 28, 0.9);
+        border-radius: 17px;
+        background: rgba(20, 27, 54, 0.94);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
-        border: 1.5px solid rgba(56, 224, 209, 0.42);
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+        border: 2px solid #38f2d4;
+        box-shadow: 0 5px 0 #14182b, 0 12px 28px rgba(8, 10, 26, 0.58);
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         pointer-events: auto;
       }
@@ -435,6 +435,7 @@
         color: #eefcff;
         user-select: none;
         -webkit-user-select: none;
+        touch-action: none;
         overscroll-behavior: none;
       }
       #ap-minimap-overlay.open { display: flex; }
@@ -475,14 +476,17 @@
         width: 100% !important;
         height: 100% !important;
         display: block;
-        cursor: crosshair;
+        cursor: grab;
         touch-action: none;
+      }
+      .ap-mm-canvas.dragging {
+        cursor: grabbing;
       }
       .ap-mm-legend {
         position: absolute;
         top: 10px;
         left: 10px;
-        max-width: calc(100% - 76px);
+        max-width: calc(100% - 140px);
         pointer-events: none;
         display: flex;
         flex-wrap: wrap;
@@ -498,16 +502,50 @@
         color: #d8eeff;
         backdrop-filter: blur(4px);
       }
-      .ap-mm-zoom-badge {
+      .ap-mm-zoom-ctrl {
         position: absolute;
         top: 10px;
         right: max(10px, env(safe-area-inset-right, 10px));
-        pointer-events: none;
-        padding: 4px 8px;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
         border-radius: 999px;
-        background: rgba(8, 14, 26, 0.82);
-        border: 1px solid rgba(102, 184, 232, 0.35);
-        font-size: 11px;
+        background: rgba(8, 14, 26, 0.86);
+        border: 1px solid rgba(102, 184, 232, 0.42);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        pointer-events: auto;
+        touch-action: manipulation;
+      }
+      .ap-mm-zoom-btn {
+        appearance: none;
+        font-family: inherit;
+        min-width: 32px;
+        height: 32px;
+        padding: 0 6px;
+        border: none;
+        border-radius: 999px;
+        background: transparent;
+        color: #e0f2fe;
+        font-size: 16px;
+        font-weight: 900;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: background 0.12s ease, transform 0.1s ease;
+      }
+      .ap-mm-zoom-btn:hover { background: rgba(56, 189, 248, 0.2); }
+      .ap-mm-zoom-btn:active { transform: scale(0.92); background: rgba(56, 189, 248, 0.3); }
+      .ap-mm-zoom-btn.pct {
+        min-width: 48px;
+        padding: 0 8px;
+        font-size: 11.5px;
         font-weight: 800;
         color: #bae6fd;
         font-variant-numeric: tabular-nums;
@@ -781,8 +819,19 @@
       if (!minimapOverlay) {
         minimapOverlay = document.createElement("div");
         minimapOverlay.id = "ap-minimap-overlay";
-        ["pointerdown", "mousedown", "touchstart", "wheel"].forEach((evt) => {
+        [
+          "pointerdown", "pointermove", "pointerup", "pointercancel",
+          "mousedown", "mousemove", "mouseup",
+          "touchstart", "touchmove", "touchend", "touchcancel",
+          "wheel",
+        ].forEach((evt) => {
           minimapOverlay.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+        });
+        ["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
+          minimapOverlay.addEventListener(evt, (e) => {
+            if (e.cancelable) e.preventDefault();
+            e.stopPropagation();
+          }, { passive: false });
         });
         document.body.appendChild(minimapOverlay);
       }
@@ -992,6 +1041,9 @@
     function renderMinimap(state, env) {
       ensureDom();
       if (!minimapOverlay) return;
+      if (minimapState && typeof minimapState.cleanup === "function") {
+        minimapState.cleanup();
+      }
       minimapOverlay.classList.toggle("open", Boolean(state.minimapOpen));
       if (!state.minimapOpen) {
         minimapState = null;
@@ -1050,7 +1102,11 @@
             <span class="ap-legend-chip">🌊 Étang</span>
             <span class="ap-legend-chip">👽 Alien • 👥 Visiteurs</span>
           </div>
-          <div class="ap-mm-zoom-badge" id="ap-mm-zoom-pct">🔍 100%</div>
+          <div class="ap-mm-zoom-ctrl" id="ap-mm-zoom-ctrl" aria-label="Contrôles de zoom">
+            <button type="button" class="ap-mm-zoom-btn" id="ap-mm-zoom-out" aria-label="Dézoomer">−</button>
+            <button type="button" class="ap-mm-zoom-btn pct" id="ap-mm-zoom-pct" aria-label="Recentrer le plan">100%</button>
+            <button type="button" class="ap-mm-zoom-btn" id="ap-mm-zoom-in" aria-label="Zoomer">+</button>
+          </div>
         </div>
         <div class="ap-mm-bottombar">
           <div class="ap-mm-status info" id="ap-mm-status"></div>
@@ -1062,18 +1118,26 @@
       const mctx = canvasEl.getContext("2d");
       const statusEl = minimapOverlay.querySelector("#ap-mm-status");
       const actionsEl = minimapOverlay.querySelector("#ap-mm-actions");
+      const zoomCtrlEl = minimapOverlay.querySelector("#ap-mm-zoom-ctrl");
+      const zoomOutBtn = minimapOverlay.querySelector("#ap-mm-zoom-out");
       const zoomPctEl = minimapOverlay.querySelector("#ap-mm-zoom-pct");
+      const zoomInBtn = minimapOverlay.querySelector("#ap-mm-zoom-in");
 
       let camX = savedMinimapView.camX !== null ? savedMinimapView.camX : (initialGhost ? initialGhost.x * 0.4 : 0);
       let camY = savedMinimapView.camY !== null ? savedMinimapView.camY : (initialGhost ? initialGhost.y * 0.4 : 0);
       let viewScale = savedMinimapView.viewScale !== null ? savedMinimapView.viewScale : 0.25;
       let defaultScale = savedMinimapView.defaultScale !== null ? savedMinimapView.defaultScale : 0.25;
       let minScale = 0.08;
-      let maxScale = 1.35;
+      let maxScale = 1.5;
+      let viewW = 1;
+      let viewH = 1;
+      let viewDpr = 1;
       let initialized = savedMinimapView.viewScale !== null;
       let ghost = initialGhost;
       let selectedId = "";
       let validation = null;
+      let confirmBtnRef = null;
+      let rafId = 0;
 
       function persistView() {
         savedMinimapView.camX = camX;
@@ -1082,46 +1146,99 @@
         savedMinimapView.defaultScale = defaultScale;
       }
 
+      function clampCamera() {
+        const halfWorldW = (viewW * 0.5) / viewScale;
+        const halfWorldH = (viewH * 0.5) / viewScale;
+        const margin = 220;
+        const maxPanX = Math.max(0, mapRadiusPx + margin - halfWorldW);
+        const maxPanY = Math.max(0, mapRadiusPx + margin - halfWorldH);
+        camX = A.map.clamp(camX, -maxPanX, maxPanX);
+        camY = A.map.clamp(camY, -maxPanY, maxPanY);
+      }
+
       function resizeCanvas() {
         const rect = canvasEl.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = Math.max(1, Math.floor(rect.width));
-        const h = Math.max(1, Math.floor(rect.height));
-        canvasEl.width = w * dpr;
-        canvasEl.height = h * dpr;
+        const dpr = Math.min((typeof window !== "undefined" && window.devicePixelRatio) || 1, 2);
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        const cw = Math.max(1, Math.round(w * dpr));
+        const ch = Math.max(1, Math.round(h * dpr));
+        viewW = w;
+        viewH = h;
+        viewDpr = dpr;
+        if (canvasEl.width !== cw) canvasEl.width = cw;
+        if (canvasEl.height !== ch) canvasEl.height = ch;
         const fitScale = (Math.min(w, h) * 0.88) / (mapRadiusPx * 2);
-        minScale = Math.max(0.06, fitScale * 0.72);
-        maxScale = 1.35;
+        minScale = Math.max(0.06, fitScale * 0.78);
+        maxScale = 1.5;
+        defaultScale = Math.max(fitScale * 1.15, 0.16);
         if (!initialized) {
           initialized = true;
-          defaultScale = Math.max(fitScale * 1.15, 0.16);
           viewScale = A.map.clamp(defaultScale, minScale, maxScale);
-          persistView();
+        } else {
+          viewScale = A.map.clamp(viewScale, minScale, maxScale);
         }
+        clampCamera();
+        persistView();
       }
 
       function screenToWorld(sx, sy) {
+        return {
+          x: camX + (sx - viewW * 0.5) / viewScale,
+          y: camY + (sy - viewH * 0.5) / viewScale,
+        };
+      }
+
+      function getLocalCoords(clientX, clientY) {
         const rect = canvasEl.getBoundingClientRect();
         return {
-          x: camX + (sx - rect.width * 0.5) / viewScale,
-          y: camY + (sy - rect.height * 0.5) / viewScale,
+          sx: clientX - rect.left,
+          sy: clientY - rect.top,
         };
+      }
+
+      function scheduleDraw() {
+        if (rafId || !state.minimapOpen) return;
+        const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
+        rafId = raf(() => {
+          rafId = 0;
+          drawMap();
+        });
+      }
+
+      function zoomAtScreenPoint(sx, sy, factor) {
+        if (!Number.isFinite(factor) || factor <= 0) return;
+        const worldBefore = screenToWorld(sx, sy);
+        const nextScale = A.map.clamp(viewScale * factor, minScale, maxScale);
+        if (nextScale === viewScale) return;
+        viewScale = nextScale;
+        camX = worldBefore.x - (sx - viewW * 0.5) / viewScale;
+        camY = worldBefore.y - (sy - viewH * 0.5) / viewScale;
+        clampCamera();
+        persistView();
+        scheduleDraw();
+      }
+
+      function updateGhostFooterStatus() {
+        if (!ghost || !ghost.structDef) return;
+        validation = A.map.validatePlacement(ghost.x, ghost.y, ghost.structDef, state, ghost.id || null);
+        const canAfford = state.minimapMode === "move" || state.credits >= ghost.structDef.cost;
+        statusEl.className = `ap-mm-status ${validation.valid && canAfford ? "ok" : "err"}`;
+        statusEl.textContent = !canAfford
+          ? `Crédits insuffisants (${Math.floor(state.credits)} / ${ghost.structDef.cost} 🪙)`
+          : `${validation.reason} • Touchez le plan pour placer`;
+        if (confirmBtnRef) {
+          confirmBtnRef.disabled = !(validation.valid && canAfford);
+        }
       }
 
       function refreshFooter() {
         actionsEl.innerHTML = "";
+        confirmBtnRef = null;
         if (ghost && ghost.structDef) {
-          validation = A.map.validatePlacement(ghost.x, ghost.y, ghost.structDef, state, ghost.id || null);
-          const canAfford = state.minimapMode === "move" || state.credits >= ghost.structDef.cost;
-          statusEl.className = `ap-mm-status ${validation.valid && canAfford ? "ok" : "err"}`;
-          statusEl.textContent = !canAfford
-            ? `Crédits insuffisants (${Math.floor(state.credits)} / ${ghost.structDef.cost} 🪙)`
-            : `${validation.reason} • Touchez le plan pour placer`;
-
           const btnConfirm = document.createElement("button");
           btnConfirm.type = "button";
           btnConfirm.className = "ap-btn gold";
-          btnConfirm.disabled = !(validation.valid && canAfford);
           btnConfirm.textContent = state.minimapMode === "move"
             ? "✓ Confirmer déplacement"
             : `✓ Construire ici (-${ghost.structDef.cost} 🪙)`;
@@ -1133,6 +1250,8 @@
             }
           });
           actionsEl.appendChild(btnConfirm);
+          confirmBtnRef = btnConfirm;
+          updateGhostFooterStatus();
 
           if (state.minimapMode === "place") {
             const btnOther = document.createElement("button");
@@ -1175,7 +1294,7 @@
               actions.demolishStructure(sel.id);
               selectedId = "";
               refreshFooter();
-              drawMap();
+              scheduleDraw();
             });
             actionsEl.appendChild(btnDel);
           } else {
@@ -1197,20 +1316,24 @@
       function drawMap() {
         if (!state.minimapOpen || !canvasEl.isConnected) return;
         const rect = canvasEl.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = Math.max(1, Math.floor(rect.width));
-        const h = Math.max(1, Math.floor(rect.height));
-        if (canvasEl.width !== w * dpr || canvasEl.height !== h * dpr) resizeCanvas();
+        const dpr = Math.min((typeof window !== "undefined" && window.devicePixelRatio) || 1, 2);
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        const cw = Math.max(1, Math.round(w * dpr));
+        const ch = Math.max(1, Math.round(h * dpr));
+        if (canvasEl.width !== cw || canvasEl.height !== ch || viewW !== w || viewH !== h || viewDpr !== dpr) {
+          resizeCanvas();
+        }
         if (zoomPctEl && defaultScale > 0) {
-          zoomPctEl.textContent = `🔍 ${Math.round((viewScale / defaultScale) * 100)}%`;
+          zoomPctEl.textContent = `${Math.round((viewScale / defaultScale) * 100)}%`;
         }
 
-        mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        mctx.fillStyle = "#070b14";
-        mctx.fillRect(0, 0, w, h);
+        mctx.setTransform(viewDpr, 0, 0, viewDpr, 0, 0);
+        mctx.fillStyle = "#0d1026";
+        mctx.fillRect(0, 0, viewW, viewH);
 
         mctx.save();
-        mctx.translate(w * 0.5, h * 0.5);
+        mctx.translate(viewW * 0.5, viewH * 0.5);
         mctx.scale(viewScale, viewScale);
         mctx.translate(-camX, -camY);
 
@@ -1218,9 +1341,9 @@
           mctx.drawImage(terrainCanvas, -mapRadiusPx, -mapRadiusPx, mapRadiusPx * 2, mapRadiusPx * 2);
         }
 
-        // Grille légère de repère
-        mctx.strokeStyle = "rgba(102, 217, 255, 0.14)";
-        mctx.lineWidth = 1 / viewScale;
+        // Grille légère de repère sci-fi
+        mctx.strokeStyle = "rgba(56, 242, 212, 0.12)";
+        mctx.lineWidth = 1.2 / viewScale;
         const step = 250;
         mctx.beginPath();
         for (let gx = -mapRadiusPx; gx <= mapRadiusPx; gx += step) {
@@ -1234,9 +1357,9 @@
         mctx.stroke();
 
         // Zone d'exclusion portail/vaisseau
-        mctx.fillStyle = "rgba(255, 209, 102, 0.12)";
-        mctx.strokeStyle = "rgba(255, 209, 102, 0.75)";
-        mctx.lineWidth = 2 / viewScale;
+        mctx.fillStyle = "rgba(56, 242, 212, 0.10)";
+        mctx.strokeStyle = "rgba(255, 209, 102, 0.85)";
+        mctx.lineWidth = 2.5 / viewScale;
         mctx.beginPath();
         mctx.arc(0, 0, A.map.PORTAL_CLEAR_RADIUS, 0, Math.PI * 2);
         mctx.fill();
@@ -1254,23 +1377,31 @@
           });
         }
 
-        // Visiteurs en temps réel (points colorés)
+        // Visiteurs en temps réel (pastilles cartoon cerclées)
         for (const v of state.visitors) {
-          mctx.fillStyle = v.tint || "#73fad1";
+          mctx.fillStyle = v.tint || "#38f2d4";
+          mctx.strokeStyle = "#14182b";
+          mctx.lineWidth = 2 / viewScale;
           mctx.beginPath();
-          mctx.arc(v.x, v.y, 10, 0, Math.PI * 2);
+          mctx.arc(v.x, v.y, 11, 0, Math.PI * 2);
           mctx.fill();
+          mctx.stroke();
         }
 
         // Alien
         const curAlien = env && env.alien ? env.alien : alien;
         if (curAlien) {
-          mctx.fillStyle = "#4ade80";
-          mctx.strokeStyle = "#ffffff";
-          mctx.lineWidth = 2.5 / viewScale;
+          mctx.fillStyle = "#38f2d4";
+          mctx.strokeStyle = "#14182b";
+          mctx.lineWidth = 3 / viewScale;
           mctx.beginPath();
-          mctx.arc(curAlien.x, curAlien.y, 14, 0, Math.PI * 2);
+          mctx.arc(curAlien.x, curAlien.y, 16, 0, Math.PI * 2);
           mctx.fill();
+          mctx.stroke();
+          mctx.strokeStyle = "#ffffff";
+          mctx.lineWidth = 2 / viewScale;
+          mctx.beginPath();
+          mctx.arc(curAlien.x, curAlien.y, 12, 0, Math.PI * 2);
           mctx.stroke();
         }
 
@@ -1305,166 +1436,449 @@
         mctx.restore();
       }
 
-      // Multi-touch : Pinch-to-zoom + Pan + Drag relatif du fantôme + Tap précis
-      const activePointers = new Map();
-      let dragKind = ""; // "ghost" | "pan" | "pinch"
-      let startSX = 0;
-      let startSY = 0;
-      let lastSX = 0;
-      let lastSY = 0;
-      let ghostStartX = 0;
-      let ghostStartY = 0;
-      let moved = false;
-      let pinchStartDist = 0;
-      let pinchStartScale = 1;
-      let pinchLastMidX = 0;
-      let pinchLastMidY = 0;
-
-      function beginPinch() {
-        const pts = Array.from(activePointers.values());
-        if (pts.length < 2) return;
-        dragKind = "pinch";
-        moved = true;
-        pinchStartDist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
-        pinchStartScale = viewScale;
-        pinchLastMidX = (pts[0].x + pts[1].x) * 0.5;
-        pinchLastMidY = (pts[0].y + pts[1].y) * 0.5;
+      function handleTapAt(sx, sy, isTouch) {
+        const w = screenToWorld(sx, sy);
+        if (ghost && ghost.structDef) {
+          ghost.x = Math.round(A.map.clamp(w.x, -mapRadiusPx, mapRadiusPx));
+          ghost.y = Math.round(A.map.clamp(w.y, -mapRadiusPx, mapRadiusPx));
+          updateGhostFooterStatus();
+          scheduleDraw();
+          return;
+        }
+        const minHitWorld = (isTouch ? 34 : 20) / viewScale;
+        let bestHit = null;
+        let bestDist = Infinity;
+        for (const p of state.placements) {
+          const hitRadius = Math.max((p.radius || 46) * 1.15, minHitWorld);
+          const dist = Math.hypot(w.x - p.x, w.y - p.y);
+          if (dist <= hitRadius && dist < bestDist) {
+            bestDist = dist;
+            bestHit = p;
+          }
+        }
+        selectedId = bestHit ? bestHit.id : "";
+        refreshFooter();
+        scheduleDraw();
       }
 
-      canvasEl.addEventListener("pointerdown", (e) => {
-        const rect = canvasEl.getBoundingClientRect();
-        const sx = e.clientX - rect.left;
-        const sy = e.clientY - rect.top;
-        activePointers.set(e.pointerId, { x: sx, y: sy });
-        try { canvasEl.setPointerCapture(e.pointerId); } catch (_e) {}
+      // ===== Tactile natif (TouchEvents) : Pinch-to-zoom focalisé + Pan + Drag fantôme + Tap =====
+      const TOUCH_MOVE_THRESH = 10;
+      const touchState = {
+        mode: "", // "" | "pan" | "ghost" | "pinch"
+        touchId: null,
+        pinchId0: null,
+        pinchId1: null,
+        startSX: 0,
+        startSY: 0,
+        lastSX: 0,
+        lastSY: 0,
+        ghostStartX: 0,
+        ghostStartY: 0,
+        moved: false,
+        hadPinch: false,
+        postPinchPending: false,
+        pinchLastDist: 0,
+        pinchLastMidX: 0,
+        pinchLastMidY: 0,
+      };
 
-        if (activePointers.size >= 2) {
-          beginPinch();
+      function findTouchById(touchList, id) {
+        if (!touchList || id === null || id === undefined) return null;
+        for (let i = 0; i < touchList.length; i++) {
+          if (touchList[i].identifier === id) return touchList[i];
+        }
+        return null;
+      }
+
+      function beginTouchPinch(t0, t1) {
+        if (!t0 || !t1) return;
+        if (touchState.mode === "ghost" && !touchState.moved && ghost) {
+          ghost.x = touchState.ghostStartX;
+          ghost.y = touchState.ghostStartY;
+          updateGhostFooterStatus();
+          scheduleDraw();
+        }
+        const p0 = getLocalCoords(t0.clientX, t0.clientY);
+        const p1 = getLocalCoords(t1.clientX, t1.clientY);
+        const dist = Math.hypot(p1.sx - p0.sx, p1.sy - p0.sy);
+        touchState.mode = "pinch";
+        touchState.touchId = null;
+        touchState.pinchId0 = t0.identifier;
+        touchState.pinchId1 = t1.identifier;
+        touchState.moved = true;
+        touchState.hadPinch = true;
+        touchState.postPinchPending = false;
+        touchState.pinchLastDist = Math.max(12, dist);
+        touchState.pinchLastMidX = (p0.sx + p1.sx) * 0.5;
+        touchState.pinchLastMidY = (p0.sy + p1.sy) * 0.5;
+      }
+
+      function resetTouchState() {
+        touchState.mode = "";
+        touchState.touchId = null;
+        touchState.pinchId0 = null;
+        touchState.pinchId1 = null;
+        touchState.moved = false;
+        touchState.hadPinch = false;
+        touchState.postPinchPending = false;
+      }
+
+      canvasEl.addEventListener("touchstart", (e) => {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        if (!e.touches || e.touches.length === 0) return;
+
+        if (e.touches.length >= 2) {
+          beginTouchPinch(e.touches[0], e.touches[1]);
           return;
         }
 
+        const t = e.touches[0];
+        const { sx, sy } = getLocalCoords(t.clientX, t.clientY);
         const w = screenToWorld(sx, sy);
-        startSX = sx;
-        startSY = sy;
-        lastSX = sx;
-        lastSY = sy;
-        moved = false;
+        touchState.touchId = t.identifier;
+        touchState.pinchId0 = null;
+        touchState.pinchId1 = null;
+        touchState.startSX = sx;
+        touchState.startSY = sy;
+        touchState.lastSX = sx;
+        touchState.lastSY = sy;
+        touchState.moved = false;
+        touchState.hadPinch = false;
+        touchState.postPinchPending = false;
 
-        // Zone de préhension confortable en pixels écran (min 36px sur tactile)
-        const minTouchPx = e.pointerType === "touch" ? 38 : 24;
         const grabWorldRadius = ghost && ghost.structDef
-          ? Math.max(ghost.structDef.radius * 1.35, minTouchPx / viewScale)
+          ? Math.max(ghost.structDef.radius * 1.15, 36 / viewScale)
           : 0;
-
         if (ghost && ghost.structDef && Math.hypot(w.x - ghost.x, w.y - ghost.y) <= grabWorldRadius) {
-          dragKind = "ghost";
-          ghostStartX = ghost.x;
-          ghostStartY = ghost.y;
+          touchState.mode = "ghost";
+          touchState.ghostStartX = ghost.x;
+          touchState.ghostStartY = ghost.y;
         } else {
-          dragKind = "pan";
+          touchState.mode = "pan";
+        }
+      }, { passive: false });
+
+      canvasEl.addEventListener("touchmove", (e) => {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        if (!e.touches || e.touches.length === 0) return;
+
+        if (e.touches.length >= 2) {
+          if (touchState.mode !== "pinch") {
+            beginTouchPinch(e.touches[0], e.touches[1]);
+            return;
+          }
+          const t0 = findTouchById(e.touches, touchState.pinchId0);
+          const t1 = findTouchById(e.touches, touchState.pinchId1);
+          if (!t0 || !t1) {
+            beginTouchPinch(e.touches[0], e.touches[1]);
+            return;
+          }
+          const p0 = getLocalCoords(t0.clientX, t0.clientY);
+          const p1 = getLocalCoords(t1.clientX, t1.clientY);
+          const dist = Math.hypot(p1.sx - p0.sx, p1.sy - p0.sy);
+          const midX = (p0.sx + p1.sx) * 0.5;
+          const midY = (p0.sy + p1.sy) * 0.5;
+
+          const worldAtPrevMid = screenToWorld(touchState.pinchLastMidX, touchState.pinchLastMidY);
+          if (dist >= 12 && touchState.pinchLastDist >= 12) {
+            viewScale = A.map.clamp(viewScale * (dist / touchState.pinchLastDist), minScale, maxScale);
+          }
+          camX = worldAtPrevMid.x - (midX - viewW * 0.5) / viewScale;
+          camY = worldAtPrevMid.y - (midY - viewH * 0.5) / viewScale;
+          clampCamera();
+          touchState.pinchLastDist = Math.max(12, dist);
+          touchState.pinchLastMidX = midX;
+          touchState.pinchLastMidY = midY;
+          persistView();
+          scheduleDraw();
+          return;
+        }
+
+        if (!touchState.mode || touchState.mode === "pinch") return;
+        const t = findTouchById(e.touches, touchState.touchId) || e.touches[0];
+        const { sx, sy } = getLocalCoords(t.clientX, t.clientY);
+        if (t.identifier !== touchState.touchId) {
+          touchState.touchId = t.identifier;
+          touchState.startSX = sx;
+          touchState.startSY = sy;
+          touchState.lastSX = sx;
+          touchState.lastSY = sy;
+          return;
+        }
+
+        if (touchState.postPinchPending) {
+          if (Math.hypot(sx - touchState.startSX, sy - touchState.startSY) <= TOUCH_MOVE_THRESH) return;
+          touchState.postPinchPending = false;
+          touchState.lastSX = sx;
+          touchState.lastSY = sy;
+          return;
+        }
+
+        if (!touchState.moved) {
+          if (Math.hypot(sx - touchState.startSX, sy - touchState.startSY) <= TOUCH_MOVE_THRESH) return;
+          touchState.moved = true;
+          if (touchState.mode === "pan") {
+            touchState.lastSX = sx;
+            touchState.lastSY = sy;
+            return;
+          }
+        }
+
+        if (touchState.mode === "ghost" && ghost) {
+          ghost.x = Math.round(A.map.clamp(touchState.ghostStartX + (sx - touchState.startSX) / viewScale, -mapRadiusPx, mapRadiusPx));
+          ghost.y = Math.round(A.map.clamp(touchState.ghostStartY + (sy - touchState.startSY) / viewScale, -mapRadiusPx, mapRadiusPx));
+          updateGhostFooterStatus();
+          scheduleDraw();
+        } else if (touchState.mode === "pan") {
+          camX -= (sx - touchState.lastSX) / viewScale;
+          camY -= (sy - touchState.lastSY) / viewScale;
+          clampCamera();
+          persistView();
+          scheduleDraw();
+        }
+        touchState.lastSX = sx;
+        touchState.lastSY = sy;
+      }, { passive: false });
+
+      function handleTouchEnd(e, cancelled) {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        const remainingCount = e.touches ? e.touches.length : 0;
+
+        if (remainingCount >= 2) {
+          const t0 = findTouchById(e.touches, touchState.pinchId0);
+          const t1 = findTouchById(e.touches, touchState.pinchId1);
+          if (!t0 || !t1) {
+            beginTouchPinch(e.touches[0], e.touches[1]);
+          }
+          return;
+        }
+
+        if (remainingCount === 1) {
+          const remaining = e.touches[0];
+          const { sx, sy } = getLocalCoords(remaining.clientX, remaining.clientY);
+          const fromPinch = touchState.mode === "pinch" || touchState.hadPinch;
+          touchState.mode = "pan";
+          touchState.touchId = remaining.identifier;
+          touchState.pinchId0 = null;
+          touchState.pinchId1 = null;
+          touchState.startSX = sx;
+          touchState.startSY = sy;
+          touchState.lastSX = sx;
+          touchState.lastSY = sy;
+          touchState.moved = true;
+          touchState.hadPinch = fromPinch;
+          touchState.postPinchPending = fromPinch;
+          return;
+        }
+
+        const shouldTap = !cancelled && !touchState.moved && !touchState.hadPinch && (touchState.mode === "pan" || touchState.mode === "ghost");
+        const endedTouch = findTouchById(e.changedTouches, touchState.touchId) || (e.changedTouches && e.changedTouches[0]);
+        const tapPos = endedTouch ? getLocalCoords(endedTouch.clientX, endedTouch.clientY) : { sx: touchState.startSX, sy: touchState.startSY };
+        resetTouchState();
+        if (shouldTap) {
+          handleTapAt(tapPos.sx, tapPos.sy, true);
+        }
+      }
+
+      canvasEl.addEventListener("touchend", (e) => handleTouchEnd(e, false), { passive: false });
+      canvasEl.addEventListener("touchcancel", (e) => handleTouchEnd(e, true), { passive: false });
+
+      // ===== Souris / Stylet (PointerEvents non-touch) =====
+      const POINTER_MOVE_THRESH = 5;
+      const pointerState = {
+        active: false,
+        pointerId: null,
+        mode: "", // "" | "pan" | "ghost"
+        startSX: 0,
+        startSY: 0,
+        lastSX: 0,
+        lastSY: 0,
+        ghostStartX: 0,
+        ghostStartY: 0,
+        moved: false,
+      };
+
+      function endPointerDrag(e, cancelled) {
+        if (e && e.pointerType === "touch") return;
+        if (!pointerState.active) return;
+        if (e && e.pointerId !== undefined && e.pointerId !== pointerState.pointerId) return;
+        try { canvasEl.releasePointerCapture(pointerState.pointerId); } catch (_err) {}
+        canvasEl.classList.remove("dragging");
+        const shouldTap = !cancelled && !pointerState.moved;
+        const pos = e && e.clientX !== undefined
+          ? getLocalCoords(e.clientX, e.clientY)
+          : { sx: pointerState.startSX, sy: pointerState.startSY };
+        pointerState.active = false;
+        pointerState.pointerId = null;
+        pointerState.mode = "";
+        pointerState.moved = false;
+        if (shouldTap) {
+          handleTapAt(pos.sx, pos.sy, false);
+        }
+      }
+
+      canvasEl.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "touch") return;
+        if (e.button !== 0) return;
+        const { sx, sy } = getLocalCoords(e.clientX, e.clientY);
+        const w = screenToWorld(sx, sy);
+        pointerState.active = true;
+        pointerState.pointerId = e.pointerId;
+        pointerState.startSX = sx;
+        pointerState.startSY = sy;
+        pointerState.lastSX = sx;
+        pointerState.lastSY = sy;
+        pointerState.moved = false;
+        try { canvasEl.setPointerCapture(e.pointerId); } catch (_err) {}
+
+        const grabWorldRadius = ghost && ghost.structDef
+          ? Math.max(ghost.structDef.radius * 1.15, 24 / viewScale)
+          : 0;
+        if (ghost && ghost.structDef && Math.hypot(w.x - ghost.x, w.y - ghost.y) <= grabWorldRadius) {
+          pointerState.mode = "ghost";
+          pointerState.ghostStartX = ghost.x;
+          pointerState.ghostStartY = ghost.y;
+        } else {
+          pointerState.mode = "pan";
         }
       });
 
       canvasEl.addEventListener("pointermove", (e) => {
-        if (!activePointers.has(e.pointerId)) return;
-        const rect = canvasEl.getBoundingClientRect();
-        const sx = e.clientX - rect.left;
-        const sy = e.clientY - rect.top;
-        activePointers.set(e.pointerId, { x: sx, y: sy });
-
-        if (activePointers.size >= 2) {
-          const pts = Array.from(activePointers.values());
-          const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
-          const midX = (pts[0].x + pts[1].x) * 0.5;
-          const midY = (pts[0].y + pts[1].y) * 0.5;
-
-          const worldBefore = screenToWorld(midX, midY);
-          viewScale = A.map.clamp(pinchStartScale * (dist / pinchStartDist), minScale, maxScale);
-          // Garde le point pincé stable sous les doigts + applique le pan à 2 doigts
-          camX = worldBefore.x - (midX - rect.width * 0.5) / viewScale - (midX - pinchLastMidX) / viewScale * 0.35;
-          camY = worldBefore.y - (midY - rect.height * 0.5) / viewScale - (midY - pinchLastMidY) / viewScale * 0.35;
-          camX = A.map.clamp(camX, -mapRadiusPx, mapRadiusPx);
-          camY = A.map.clamp(camY, -mapRadiusPx, mapRadiusPx);
-          pinchLastMidX = midX;
-          pinchLastMidY = midY;
-          persistView();
-          drawMap();
+        if (e.pointerType === "touch") return;
+        if (!pointerState.active || e.pointerId !== pointerState.pointerId) return;
+        if (e.pointerType === "mouse" && typeof e.buttons === "number" && (e.buttons & 1) === 0) {
+          endPointerDrag(e, true);
           return;
         }
-
-        if (!dragKind || dragKind === "pinch") return;
-        const moveThresh = e.pointerType === "touch" ? 8 : 5;
-        if (Math.hypot(sx - startSX, sy - startSY) > moveThresh) moved = true;
-
-        if (dragKind === "ghost" && ghost) {
-          // Déplacement relatif 1:1 : évite tout saut et permet de glisser sans masquer la structure sous le doigt
-          ghost.x = Math.round(A.map.clamp(ghostStartX + (sx - startSX) / viewScale, -mapRadiusPx, mapRadiusPx));
-          ghost.y = Math.round(A.map.clamp(ghostStartY + (sy - startSY) / viewScale, -mapRadiusPx, mapRadiusPx));
-          refreshFooter();
-          drawMap();
-        } else if (dragKind === "pan" && moved) {
-          camX -= (sx - lastSX) / viewScale;
-          camY -= (sy - lastSY) / viewScale;
-          camX = A.map.clamp(camX, -mapRadiusPx, mapRadiusPx);
-          camY = A.map.clamp(camY, -mapRadiusPx, mapRadiusPx);
-          persistView();
-          drawMap();
+        const { sx, sy } = getLocalCoords(e.clientX, e.clientY);
+        if (!pointerState.moved) {
+          if (Math.hypot(sx - pointerState.startSX, sy - pointerState.startSY) <= POINTER_MOVE_THRESH) return;
+          pointerState.moved = true;
+          if (pointerState.mode === "pan") {
+            canvasEl.classList.add("dragging");
+            pointerState.lastSX = sx;
+            pointerState.lastSY = sy;
+            return;
+          }
         }
-        lastSX = sx;
-        lastSY = sy;
+        if (pointerState.mode === "ghost" && ghost) {
+          ghost.x = Math.round(A.map.clamp(pointerState.ghostStartX + (sx - pointerState.startSX) / viewScale, -mapRadiusPx, mapRadiusPx));
+          ghost.y = Math.round(A.map.clamp(pointerState.ghostStartY + (sy - pointerState.startSY) / viewScale, -mapRadiusPx, mapRadiusPx));
+          updateGhostFooterStatus();
+          scheduleDraw();
+        } else if (pointerState.mode === "pan") {
+          camX -= (sx - pointerState.lastSX) / viewScale;
+          camY -= (sy - pointerState.lastSY) / viewScale;
+          clampCamera();
+          persistView();
+          scheduleDraw();
+        }
+        pointerState.lastSX = sx;
+        pointerState.lastSY = sy;
       });
 
-      function onPointerEnd(e, cancelled) {
-        const hadPointer = activePointers.delete(e.pointerId);
-        try { canvasEl.releasePointerCapture(e.pointerId); } catch (_e) {}
-        if (!hadPointer) return;
+      canvasEl.addEventListener("pointerup", (e) => endPointerDrag(e, false));
+      canvasEl.addEventListener("pointercancel", (e) => endPointerDrag(e, true));
+      canvasEl.addEventListener("lostpointercapture", (e) => endPointerDrag(e, true));
+      canvasEl.addEventListener("contextmenu", (e) => e.preventDefault());
 
-        if (activePointers.size === 1 && dragKind === "pinch") {
-          const remaining = Array.from(activePointers.values())[0];
-          lastSX = remaining.x;
-          lastSY = remaining.y;
-          startSX = remaining.x;
-          startSY = remaining.y;
-          dragKind = "pan";
-          moved = true;
-          return;
-        }
-
-        if (activePointers.size === 0) {
-          if (!cancelled && !moved && dragKind !== "pinch") {
-            const rect = canvasEl.getBoundingClientRect();
-            const sx = e.clientX - rect.left;
-            const sy = e.clientY - rect.top;
-            const w = screenToWorld(sx, sy);
-            if (ghost && ghost.structDef) {
-              ghost.x = Math.round(A.map.clamp(w.x, -mapRadiusPx, mapRadiusPx));
-              ghost.y = Math.round(A.map.clamp(w.y, -mapRadiusPx, mapRadiusPx));
-              refreshFooter();
-            } else {
-              const minHitWorld = (e.pointerType === "touch" ? 32 : 20) / viewScale;
-              const hit = state.placements.find((p) =>
-                Math.hypot(w.x - p.x, w.y - p.y) <= Math.max((p.radius || 46) * 1.15, minHitWorld)
-              );
-              selectedId = hit ? hit.id : "";
-              refreshFooter();
-            }
-            drawMap();
-          }
-          dragKind = "";
-        }
-      }
-
-      canvasEl.addEventListener("pointerup", (e) => onPointerEnd(e, false));
-      canvasEl.addEventListener("pointercancel", (e) => onPointerEnd(e, true));
-
+      // ===== Molette souris, Trackpad Mac & Gestes Safari =====
       canvasEl.addEventListener("wheel", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const factor = e.deltaY < 0 ? 1.14 : 0.88;
-        viewScale = A.map.clamp(viewScale * factor, minScale, maxScale);
-        persistView();
-        drawMap();
+        const { sx, sy } = getLocalCoords(e.clientX, e.clientY);
+        let dx = Number(e.deltaX) || 0;
+        let dy = Number(e.deltaY) || 0;
+        if (e.deltaMode === 1) {
+          dx *= 24;
+          dy *= 24;
+        } else if (e.deltaMode === 2) {
+          dx *= viewH;
+          dy *= viewH;
+        }
+
+        if (e.ctrlKey) {
+          if (dy !== 0) {
+            zoomAtScreenPoint(sx, sy, Math.exp(-A.map.clamp(dy, -120, 120) * 0.01));
+          }
+          return;
+        }
+        if (dy !== 0) {
+          zoomAtScreenPoint(sx, sy, Math.exp(-A.map.clamp(dy, -150, 150) * 0.0022));
+          return;
+        }
+        if (dx !== 0) {
+          camX += dx / viewScale;
+          clampCamera();
+          persistView();
+          scheduleDraw();
+        }
       }, { passive: false });
+
+      let safariGestureLastScale = 1;
+      canvasEl.addEventListener("gesturestart", (e) => {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        safariGestureLastScale = 1;
+      }, { passive: false });
+
+      canvasEl.addEventListener("gesturechange", (e) => {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        if (touchState.mode !== "") return;
+        const scale = Number(e.scale);
+        if (!Number.isFinite(scale) || scale <= 0 || safariGestureLastScale <= 0) return;
+        const factor = scale / safariGestureLastScale;
+        safariGestureLastScale = scale;
+        const pos = (typeof e.clientX === "number" && typeof e.clientY === "number")
+          ? getLocalCoords(e.clientX, e.clientY)
+          : { sx: viewW * 0.5, sy: viewH * 0.5 };
+        zoomAtScreenPoint(pos.sx, pos.sy, factor);
+      }, { passive: false });
+
+      canvasEl.addEventListener("gestureend", (e) => {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        safariGestureLastScale = 1;
+      }, { passive: false });
+
+      // ===== Boutons de zoom et fermeture =====
+      if (zoomCtrlEl) {
+        ["pointerdown", "mousedown", "touchstart"].forEach((evt) => {
+          zoomCtrlEl.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+        });
+      }
+      if (zoomInBtn) {
+        zoomInBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          zoomAtScreenPoint(viewW * 0.5, viewH * 0.5, 1.3);
+        });
+      }
+      if (zoomOutBtn) {
+        zoomOutBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          zoomAtScreenPoint(viewW * 0.5, viewH * 0.5, 1 / 1.3);
+        });
+      }
+      if (zoomPctEl) {
+        zoomPctEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          viewScale = A.map.clamp(defaultScale, minScale, maxScale);
+          if (ghost && ghost.structDef) {
+            camX = ghost.x;
+            camY = ghost.y;
+          } else {
+            camX = 0;
+            camY = 0;
+          }
+          clampCamera();
+          persistView();
+          scheduleDraw();
+        });
+      }
 
       minimapOverlay.querySelector("#ap-mm-close").addEventListener("click", (e) => {
         e.preventDefault();
@@ -1472,10 +1886,30 @@
         actions.closeMinimap();
       });
 
+      function onWindowResize() {
+        if (!state.minimapOpen || !canvasEl.isConnected) return;
+        resizeCanvas();
+        scheduleDraw();
+      }
+      if (typeof window !== "undefined") {
+        window.addEventListener("resize", onWindowResize);
+      }
+
+      function cleanup() {
+        if (rafId) {
+          const caf = typeof cancelAnimationFrame === "function" ? cancelAnimationFrame : clearTimeout;
+          caf(rafId);
+          rafId = 0;
+        }
+        if (typeof window !== "undefined") {
+          window.removeEventListener("resize", onWindowResize);
+        }
+      }
+
       resizeCanvas();
       refreshFooter();
       drawMap();
-      minimapState = { drawMap };
+      minimapState = { drawMap, cleanup };
     }
 
     function renderInspect(state) {
@@ -1557,6 +1991,9 @@
     }
 
     function destroy() {
+      if (minimapState && typeof minimapState.cleanup === "function") {
+        minimapState.cleanup();
+      }
       if (typeof document !== "undefined" && document.body) {
         document.body.classList.remove("ap-hud-active");
       }

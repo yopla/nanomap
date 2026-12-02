@@ -946,11 +946,13 @@
     ctx.save();
 
     // Bande subtile en bas d'écran indiquant la zone Joystick
-    const grad = ctx.createLinearGradient(0, splitY, 0, viewH);
-    grad.addColorStop(0, "rgba(15, 23, 42, 0.10)");
-    grad.addColorStop(1, "rgba(15, 23, 42, 0.34)");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, splitY, viewW, viewH - splitY);
+    const splitStrip = D.utils.getLinearStrip("dump_joy_band", [
+      [0, "rgba(15, 23, 42, 0.10)"],
+      [1, "rgba(15, 23, 42, 0.34)"],
+    ]);
+    if (splitStrip) {
+      ctx.drawImage(splitStrip, 0, splitY, viewW, viewH - splitY);
+    }
 
     // Ligne de séparation lumineuse discrète
     ctx.strokeStyle = joy.active ? "rgba(56, 189, 248, 0.65)" : "rgba(245, 158, 11, 0.34)";

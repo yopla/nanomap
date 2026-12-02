@@ -8,9 +8,13 @@
   let ui = null;
   let keyboardAttached = false;
   let p25dAttached = false;
+  let alienBubbleAttached = false;
+  let starterEventUnsub = null;
 
   const P25D_KEY = "dinopok_biome_25d";
   const DINO_COMPASS_POI_ID = "dinopok_nearest_dino";
+  const STARTER_FLAG_KEY = "dinopok_starter_available";
+  const ALIEN_BUBBLE_ID = "dinopok_menu";
   let dinoPoiAutoSelected = false;
   let fallbackDinoCompassAngle = null;
   let lootTracker = null;
@@ -63,17 +67,98 @@
     e.setGamePaused("dinopok_modal", Boolean(state.dinodexOpen));
   }
 
-  function findHitTarget(wx, wy, env) {
+  function hasExternalSavantNpc(env) {
     const e = env || latestEnv;
+    if (typeof document !== "undefined" && document.getElementById("dialogue-ancre-btn-npc_savant_dino")) {
+      if (e && typeof e.getResolvedAnchor === "function") {
+        return Boolean(e.getResolvedAnchor("ancre_savant_dino"));
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function syncStarterFlag(env) {
+    const e = env || latestEnv;
+    if (!e || typeof e.setFlag !== "function") return;
+    const avail = Boolean(!state.unloaded && !state.started);
+    if (typeof e.getFlag !== "function" || Boolean(e.getFlag(STARTER_FLAG_KEY, false)) !== avail) {
+      e.setFlag(STARTER_FLAG_KEY, avail, false);
+    }
+  }
+
+  function openStarterModal(env) {
+    if (state.started || state.defeatTransition) return;
+    ensureUI();
+    state.dinodexOpen = false;
+    state.pauseTarget = null;
+    state.bubbleTarget = null;
+    state.starterOpen = true;
+    D.playSound("pause");
+    syncPauseState(env);
+    if (ui) {
+      ui.setFallbackSavantPromptVisible(false);
+      ui.renderStarterModal(state, (env || latestEnv) ? (env || latestEnv).timeSec : 0);
+    }
+  }
+
+  function closeStarterModal(env) {
+    if (!state.starterOpen) return;
+    state.starterOpen = false;
+    D.playSound("resume");
+    syncPauseState(env);
+    if (ui) {
+      ui.renderStarterModal(state, (env || latestEnv) ? (env || latestEnv).timeSec : 0);
+    }
+  }
+
+  function attachAlienBubble(env) {
+    if (alienBubbleAttached) return;
+    const svc = env && typeof env.getService === "function" ? env.getService("alien_bubbles") : null;
+    if (!svc || typeof svc.register !== "function") return;
+    alienBubbleAttached = true;
+    svc.register({
+      id: ALIEN_BUBBLE_ID,
+      icon: "🦖",
+      color: "#4ade80",
+      order: 30,
+      isVisible: () => !state.unloaded && !state.defeatTransition,
+      onClick: () => openPauseFor({ kind: "alien" }),
+    });
+  }
+
+  function detachAlienBubble() {
+    if (!alienBubbleAttached) return;
+    const svc = latestEnv && typeof latestEnv.getService === "function" ? latestEnv.getService("alien_bubbles") : null;
+    if (svc && typeof svc.unregister === "function") {
+      svc.unregister(ALIEN_BUBBLE_ID);
+    }
+    alienBubbleAttached = false;
+  }
+
+  function attachStarterEventListener(env) {
+    if (starterEventUnsub) return;
+    if (!env || typeof env.onHostEvent !== "function") return;
+    starterEventUnsub = env.onHostEvent("dinopok:open_starter", () => {
+      if (!state.unloaded && !state.started) {
+        openStarterModal(latestEnv);
+      }
+    });
+  }
+
+  function detachStarterEventListener() {
+    if (typeof starterEventUnsub === "function") {
+      try { starterEventUnsub(); } catch (_) {}
+    }
+    starterEventUnsub = null;
+  }
+
+  function findHitTarget(wx, wy, _env) {
     for (let i = state.deployedDinos.length - 1; i >= 0; i--) {
       const d = state.deployedDinos[i];
       if (Math.hypot(wx - d.x, wy - d.y) <= (d.radius || 22) + 18) {
         return { kind: "ally", uid: d.uid };
       }
-    }
-    const alien = e && e.alien;
-    if (alien && Math.hypot(wx - alien.x, wy - alien.y) <= 42) {
-      return { kind: "alien" };
     }
     for (let i = state.wildDinos.length - 1; i >= 0; i--) {
       const w = state.wildDinos[i];
@@ -108,7 +193,8 @@
   }
 
   function openPauseFor(target) {
-    if (!state.started || state.defeatTransition) return;
+    if (state.defeatTransition) return;
+    if (!state.started && (!target || target.kind !== "alien")) return;
     ensureUI();
     state.dinodexOpen = false;
     state.bubbleTarget = null;
@@ -137,12 +223,16 @@
       ui = D.ui.createUI({
         pickStarter: (speciesId) => {
           D.combat.pickStarter(state, speciesId, latestEnv);
+          syncStarterFlag(latestEnv);
           syncPauseState();
           if (ui) {
+            ui.setFallbackSavantPromptVisible(false);
             ui.renderStarterModal(state, latestEnv ? latestEnv.timeSec : 0);
             ui.sync(state, latestEnv);
           }
         },
+        openStarterModal: () => openStarterModal(latestEnv),
+        closeStarterModal: () => closeStarterModal(latestEnv),
         openPauseFor,
         openBubblesFor,
         closeBubbles,
@@ -250,14 +340,6 @@
           state.recruitPrompt = null;
           if (ui) ui.sync(state, latestEnv);
         },
-        exitBiome: () => {
-          resume();
-          if (latestEnv && typeof latestEnv.returnToPreviousBiome === "function") {
-            latestEnv.returnToPreviousBiome();
-          } else if (latestEnv && typeof latestEnv.openShipUI === "function") {
-            latestEnv.openShipUI("biomes");
-          }
-        },
       });
       ui.ensureDom();
     }
@@ -265,9 +347,11 @@
   }
 
   function onKeyDown(e) {
-    if (!state.started || state.defeatTransition) return;
+    if (state.defeatTransition) return;
     if (e.key === "Escape") {
-      if (state.dinodexOpen) {
+      if (state.starterOpen) {
+        closeStarterModal();
+      } else if (state.dinodexOpen) {
         state.dinodexOpen = false;
         syncPauseState();
         if (ui) ui.renderDinodex(state, 0);
@@ -276,6 +360,7 @@
       }
       return;
     }
+    if (!state.started) return;
     if (e.key === " ") {
       e.preventDefault();
       if (state.pauseTarget || state.bubbleTarget) {
@@ -362,6 +447,12 @@
         if (d.x < minX || d.x > maxX || d.y < minY || d.y > maxY) continue;
         push(d.y, (ctx, projectPoint, eased, timeSec) => actorsMod.drawDino25D(ctx, d, projectPoint, eased, timeSec), d.x);
       }
+      if (D.map && D.map.SAVANT_POS && !hasExternalSavantNpc(e)) {
+        const sp = D.map.SAVANT_POS;
+        if (sp.x >= minX && sp.x <= maxX && sp.y >= minY && sp.y <= maxY) {
+          push(sp.y, (ctx, projectPoint, _eased, timeSec) => D.map.drawFallbackSavant25D(ctx, state, projectPoint, timeSec), sp.x);
+        }
+      }
       if (D.combat && typeof D.combat.collect25DEffects === "function") {
         D.combat.collect25DEffects(push, state);
       }
@@ -392,12 +483,7 @@
       state.world = D.map.generateWorld(seed, rockDens);
       D.map.spawnInitialWildDinos(state);
     }
-    if (!state.started && !state.starterOpen && !isShipOverlayOpen()) {
-      state.starterOpen = true;
-      ensureUI();
-      if (ui) ui.renderStarterModal(state, env ? env.timeSec : 0);
-      syncPauseState(env);
-    }
+    syncStarterFlag(env);
   }
 
   function reset() {
@@ -411,8 +497,13 @@
   function onUnload() {
     if (D.loading && typeof D.loading.hide === "function") D.loading.hide();
     clearDinoCompassBis(latestEnv);
+    detachAlienBubble();
+    detachStarterEventListener();
     detachListeners();
     detach25D();
+    if (latestEnv && typeof latestEnv.setFlag === "function") {
+      latestEnv.setFlag(STARTER_FLAG_KEY, false, false);
+    }
     if (latestEnv && typeof latestEnv.setGamePaused === "function") {
       latestEnv.setGamePaused("dinopok_starter", false);
       latestEnv.setGamePaused("dinopok_pause", false);
@@ -429,7 +520,16 @@
 
   function onPointerDown(wx, wy, _sx, _sy, _touchId, env) {
     latestEnv = env;
-    if (!state.started || state.defeatTransition) return true;
+    if (state.defeatTransition || state.starterOpen) return true;
+    if (D.map && D.map.SAVANT_POS && !hasExternalSavantNpc(env)) {
+      const sp = D.map.SAVANT_POS;
+      if (Math.hypot(wx - sp.x, wy - sp.y) <= (sp.r || 34) + 18) {
+        if (!state.started) openStarterModal(env);
+        else openPauseFor({ kind: "alien" });
+        return true;
+      }
+    }
+    if (!state.started) return false;
     const hit = findHitTarget(wx, wy, env);
     if (hit) {
       if (hit.kind === "ally") {
@@ -447,8 +547,22 @@
     if (state.unloaded) return;
     ensureUI();
     attachListeners();
+    attachAlienBubble(env);
+    attachStarterEventListener(env);
     attach25D();
     ensureWorldReady(env);
+
+    // Bouton de proximité du PNJ Savant Dino fallback (uniquement hors scénario ayant npc_savant_dino)
+    if (ui && typeof ui.setFallbackSavantPromptVisible === "function") {
+      const alien = env && env.alien;
+      const showFallbackPrompt = Boolean(
+        D.map && D.map.SAVANT_POS && !hasExternalSavantNpc(env)
+        && !state.started && !state.starterOpen && !state.pauseTarget && !state.dinodexOpen
+        && !state.defeatTransition && !isShipOverlayOpen()
+        && alien && Math.hypot(alien.x - D.map.SAVANT_POS.x, alien.y - D.map.SAVANT_POS.y) <= 115
+      );
+      ui.setFallbackSavantPromptVisible(showFallbackPrompt);
+    }
 
     for (const sp of ambientSpores) {
       sp.x = (sp.x + sp.vx * dt + 1) % 1;
@@ -506,6 +620,10 @@
     latestEnv = env;
     if (is25DActive()) return;
     D.map.drawWorldProps(ctx, timeSec, state);
+    if (D.map && D.map.SAVANT_POS && !hasExternalSavantNpc(env)) {
+      const sp = D.map.SAVANT_POS;
+      D.map.drawFallbackSavantAt(ctx, sp.x, sp.y + Math.sin(timeSec * 2.6) * 2.5, 1, timeSec, !state.started);
+    }
     D.combat.drawCombatWorld(ctx, timeSec, state);
   }
 
@@ -790,7 +908,7 @@
     defaultParallax25D: true,
     nativeActorIds: nativeIds,
     paramsSchema: D.PARAMS_SCHEMA,
-    handlesAlienTap: () => true,
+    handlesAlienTap: () => false,
     isSpaceshipHidden: () => Boolean(state.combat && state.combat.active),
     getCompassTarget,
     sampleElev: (wx, wy) => D.map.sampleElev(wx, wy, state),
@@ -821,9 +939,11 @@
     _getState: () => state,
     _pickStarter: (sid) => {
       D.combat.pickStarter(state, sid, latestEnv);
+      syncStarterFlag(latestEnv);
       syncPauseState();
       if (ui) ui.renderStarterModal(state, 0);
     },
+    _openStarterModal: () => openStarterModal(latestEnv),
     _openPauseFor: openPauseFor,
     _resume: resume,
   };

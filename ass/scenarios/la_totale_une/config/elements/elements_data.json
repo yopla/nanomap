@@ -93,16 +93,10 @@
 					"biome": "caldeira_magma",
 					"showInBiomeMenu": true,
 					"weight": 100.0
-				},
-				{
-					"biome": "cratere_helldive",
-					"showInBiomeMenu": true,
-					"weight": 100.0
 				}
 			],
 			"biomes": [
-				"caldeira_magma",
-				"cratere_helldive"
+				"caldeira_magma"
 			],
 			"color": "#ff6b35",
 			"description": "Pépite volcanique encore crépitante ramassée sur les coulées chaudes.",
@@ -246,7 +240,7 @@
 			"biomeSpawns": [],
 			"biomes": [],
 			"color": "#ff59c7",
-			"description": "Détecteur de niveau 2. Assemblez-en ×12 puis ouvrez cet élément dans Assemblage pour construire l'accès au menu Orientations de Faille (Volcan et Glace).",
+			"description": "Détecteur de niveau 2 qui active la Boussole 🧭 dès son premier assemblage. Option : assemblez-en ×12 pour tricher, puis ouvrez cet élément dans Assemblage pour construire l'accès au menu Orientations de Faille (Volcan et Glace).",
 			"icon": "🧿",
 			"id": "boussole_faille",
 			"level": 2,

@@ -471,41 +471,79 @@
           text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
           white-space: nowrap;
         }
-        #hd-hud-strats {
+        #hd-hud-bottom {
           position: fixed;
-          bottom: max(12px, env(safe-area-inset-bottom, 12px));
           left: max(10px, env(safe-area-inset-left, 10px));
-          max-width: calc(100vw - 172px);
+          right: max(12px, env(safe-area-inset-right, 12px));
+          bottom: max(12px, env(safe-area-inset-bottom, 12px));
           z-index: 2;
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 10px;
+          pointer-events: none;
+        }
+        #hd-hud-strats {
+          flex: 1 1 auto;
+          min-width: 0;
           display: flex;
           flex-direction: column;
           align-items: flex-start;
           gap: 6px;
           pointer-events: none;
         }
-        .hd-strat-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; pointer-events: none; }
+        #hd-hud-popups {
+          position: absolute;
+          bottom: calc(100% + 8px);
+          left: 0;
+          max-width: 100%;
+          z-index: 5;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 6px;
+          pointer-events: none;
+        }
+        .hd-strat-row {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: flex-end;
+          gap: clamp(6px, 1.2vw, 10px);
+          pointer-events: none;
+        }
         .hd-strat-slot {
           pointer-events: auto;
-          min-width: 72px;
-          min-height: 46px;
-          padding: 7px 10px;
-          border-radius: 10px;
-          border: 1.5px solid rgba(255, 183, 3, 0.5);
-          background: rgba(18, 16, 24, 0.88);
+          min-width: clamp(74px, 12vw, 114px);
+          min-height: clamp(58px, 9.5vh, 78px);
+          padding: clamp(8px, 1.4vw, 12px) clamp(10px, 1.8vw, 16px);
+          border-radius: clamp(12px, 1.6vw, 16px);
+          border: 2px solid rgba(255, 183, 3, 0.55);
+          background: rgba(18, 16, 24, 0.9);
           color: #fff;
           cursor: pointer;
-          touch-action: manipulation;
+          touch-action: none;
           display: inline-flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
+          gap: 3px;
           text-align: center;
-          font-size: 13px;
+          font-size: clamp(15px, 2.3vw, 19px);
           font-weight: 800;
+          line-height: 1.15;
+          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+          transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease;
         }
-        .hd-dpad-key { touch-action: manipulation; }
-        .hd-strat-slot.armed { border-color: #00f5d4; background: rgba(12, 54, 56, 0.92); }
-        .hd-strat-slot.ready { border-color: #80ed99; box-shadow: 0 0 12px rgba(128, 237, 153, 0.4); }
+        .hd-strat-slot:active { transform: scale(0.95); }
+        .hd-strat-sub {
+          font-size: clamp(10.5px, 1.45vw, 13px);
+          opacity: 0.9;
+          font-weight: 800;
+          line-height: 1.1;
+        }
+        .hd-dpad-key { touch-action: none; }
+        .hd-strat-slot.armed { border-color: #00f5d4; background: rgba(12, 54, 56, 0.94); }
+        .hd-strat-slot.ready { border-color: #80ed99; background: rgba(16, 62, 46, 0.94); box-shadow: 0 0 16px rgba(128, 237, 153, 0.5); }
         .hd-strat-slot.cooling { opacity: 0.55; }
         #hd-strat-ready-bar {
           pointer-events: auto;
@@ -513,16 +551,26 @@
           z-index: 5;
           display: none;
           align-items: center;
+          justify-content: center;
           gap: 8px;
-          padding: 6px 10px;
-          border-radius: 10px;
-          background: rgba(18, 52, 40, 0.94);
-          border: 1.5px solid #80ed99;
-          color: #d8ffe2;
-          font-size: 12px;
-          font-weight: 800;
+          min-height: clamp(44px, 7vh, 56px);
+          padding: clamp(8px, 1.4vw, 11px) clamp(14px, 2.4vw, 20px);
+          border-radius: clamp(11px, 1.5vw, 14px);
+          background: rgba(145, 22, 38, 0.94);
+          border: 2px solid #ff4d6d;
+          color: #ffffff;
+          font-size: clamp(14px, 2vw, 17px);
+          font-weight: 900;
+          cursor: pointer;
+          touch-action: none;
+          max-width: 100%;
+          box-sizing: border-box;
+          box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52);
+          transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease;
         }
-        #hd-strat-ready-bar.open { display: flex; }
+        #hd-strat-ready-bar.open { display: inline-flex; }
+        #hd-strat-ready-bar:hover { background: rgba(178, 28, 48, 0.96); border-color: #ff758f; }
+        #hd-strat-ready-bar:active { transform: scale(0.95); }
         #hd-code-pad {
           pointer-events: auto;
           position: relative;
@@ -534,7 +582,8 @@
           border-radius: 12px;
           background: rgba(14, 14, 22, 0.94);
           border: 1.5px solid #00f5d4;
-          max-width: 280px;
+          max-width: min(280px, 100%);
+          box-sizing: border-box;
         }
         #hd-code-pad.open { display: flex; }
         .hd-dpad-row { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
@@ -563,94 +612,234 @@
           font-weight: 900;
           text-align: center;
           font-variant-numeric: tabular-nums;
-          touch-action: manipulation;
+          touch-action: none;
         }
 
         #hd-hud-right {
-          position: fixed;
-          bottom: max(12px, env(safe-area-inset-bottom, 12px));
-          right: max(12px, env(safe-area-inset-right, 12px));
-          z-index: 2;
+          flex: 0 1 auto;
           display: flex;
           flex-direction: column;
           align-items: flex-end;
-          gap: 8px;
+          gap: clamp(6px, 1.2vh, 9px);
           pointer-events: none;
         }
         #hd-ammo-badge {
           pointer-events: auto;
           cursor: pointer;
-          touch-action: manipulation;
-          min-width: 220px;
-          min-height: 60px;
-          padding: 13px 20px;
-          border-radius: 15px;
+          touch-action: none;
+          min-width: clamp(148px, 24vw, 232px);
+          max-width: 100%;
+          min-height: clamp(46px, 7.5vh, 62px);
+          padding: clamp(9px, 1.5vw, 13px) clamp(12px, 2vw, 20px);
+          border-radius: clamp(12px, 1.6vw, 15px);
           border: 2px solid #ffb703;
           background: linear-gradient(135deg, rgba(36, 28, 46, 0.95), rgba(16, 14, 24, 0.95));
           color: #fff8eb;
           font-weight: 900;
-          font-size: 16.5px;
+          font-size: clamp(13px, 1.9vw, 16.5px);
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 8px;
+          gap: 7px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58);
-          transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+          transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
         }
         #hd-ammo-badge:hover {
           background: linear-gradient(135deg, rgba(54, 40, 32, 0.96), rgba(26, 20, 34, 0.96));
           border-color: #ffd166;
         }
-        #hd-ammo-badge:active { transform: scale(0.96); }
+        #hd-ammo-badge:active { transform: scale(0.95); }
         .hd-hud-actions-row {
           display: flex;
           align-items: center;
           justify-content: flex-end;
-          gap: 8px;
+          gap: clamp(6px, 1.2vw, 9px);
           pointer-events: none;
+          max-width: 100%;
         }
         #hd-reload-btn,
         #hd-pause-btn {
           pointer-events: auto;
-          min-height: 54px;
-          padding: 12px 18px;
-          border-radius: 14px;
+          min-height: clamp(44px, 7vh, 56px);
+          padding: clamp(8px, 1.4vw, 12px) clamp(11px, 1.8vw, 18px);
+          border-radius: clamp(11px, 1.5vw, 14px);
           border: 2px solid #ffb703;
           background: linear-gradient(135deg, rgba(48, 36, 24, 0.94), rgba(22, 18, 28, 0.94));
           color: #fff8eb;
           font-weight: 900;
-          font-size: 15.5px;
+          font-size: clamp(13px, 1.8vw, 15.5px);
+          white-space: nowrap;
           cursor: pointer;
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-          touch-action: manipulation;
+          touch-action: none;
+          transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
         }
-        #hd-reload-btn { min-width: 136px; }
+        #hd-reload-btn { min-width: clamp(98px, 15vw, 142px); }
         #hd-pause-btn {
-          min-width: 96px;
+          min-width: clamp(82px, 12vw, 114px);
           border-color: #38e0d1;
           background: linear-gradient(135deg, rgba(18, 52, 60, 0.94), rgba(14, 22, 32, 0.94));
           color: #d6fff9;
         }
+        #hd-pause-btn.paused {
+          border-color: #ffb703;
+          background: linear-gradient(135deg, rgba(196, 108, 12, 0.96), rgba(112, 48, 10, 0.96));
+          color: #fff8eb;
+          box-shadow: 0 0 18px rgba(255, 183, 3, 0.5);
+        }
         #hd-reload-btn:active,
-        #hd-pause-btn:active { transform: scale(0.96); }
+        #hd-pause-btn:active { transform: scale(0.95); }
 
-        /* Minimap */
+        @media (max-width: 680px) {
+          #hd-hud-bottom {
+            left: max(8px, env(safe-area-inset-left, 8px));
+            right: max(8px, env(safe-area-inset-right, 8px));
+            bottom: max(10px, env(safe-area-inset-bottom, 10px));
+            gap: 8px;
+          }
+          #hd-hud-strats {
+            flex: 1 1 0;
+          }
+          .hd-strat-row {
+            gap: 6px;
+          }
+          .hd-strat-slot {
+            min-width: clamp(68px, 18vw, 90px);
+            min-height: clamp(54px, 8.5vh, 66px);
+            padding: 7px 9px;
+            font-size: clamp(14px, 3.6vw, 16.5px);
+          }
+          #hd-hud-right {
+            max-width: 50%;
+          }
+          #hd-ammo-badge {
+            min-width: 0;
+            min-height: 44px;
+            padding: 8px 11px;
+            font-size: clamp(12px, 3.1vw, 14px);
+            gap: 5px;
+          }
+          #hd-reload-btn,
+          #hd-pause-btn {
+            min-width: 0;
+            min-height: 42px;
+            padding: 8px 10px;
+            font-size: clamp(12px, 3vw, 13.5px);
+          }
+        }
+        @media (max-width: 400px) {
+          #hd-hud-bottom {
+            left: max(6px, env(safe-area-inset-left, 6px));
+            right: max(6px, env(safe-area-inset-right, 6px));
+            gap: 6px;
+          }
+          .hd-strat-row {
+            gap: 5px;
+          }
+          .hd-strat-slot {
+            min-width: 64px;
+            min-height: 52px;
+            padding: 6px 7px;
+            font-size: 13.5px;
+          }
+          #hd-ammo-badge {
+            min-height: 40px;
+            padding: 7px 9px;
+            font-size: 11.5px;
+          }
+          #hd-reload-btn,
+          #hd-pause-btn {
+            min-height: 38px;
+            padding: 6px 8px;
+            font-size: 11.5px;
+          }
+        }
+        @media (max-height: 500px) {
+          #hd-hud-bottom {
+            bottom: max(8px, env(safe-area-inset-bottom, 8px));
+          }
+          .hd-strat-slot {
+            min-width: clamp(68px, 11vw, 92px);
+            min-height: clamp(48px, 12vh, 60px);
+            padding: 6px 10px;
+            font-size: 14px;
+          }
+          #hd-ammo-badge {
+            min-width: 0;
+            min-height: 42px;
+            padding: 8px 12px;
+            font-size: 13px;
+          }
+          #hd-reload-btn,
+          #hd-pause-btn {
+            min-width: 0;
+            min-height: 40px;
+            padding: 7px 11px;
+            font-size: 13px;
+          }
+        }
+
+        /* Minimap (Full-Frame Tactical Menu) */
+        #hd-minimap-modal {
+          padding: 0;
+          align-items: stretch;
+          justify-content: stretch;
+          background: #141118;
+          backdrop-filter: none;
+        }
+        #hd-minimap-modal .hd-modal {
+          width: 100%;
+          height: 100%;
+          max-width: none;
+          max-height: none;
+          border-radius: 0;
+          border: none;
+          box-shadow: none;
+          padding: max(12px, env(safe-area-inset-top, 12px)) max(16px, env(safe-area-inset-right, 16px)) max(14px, env(safe-area-inset-bottom, 14px)) max(16px, env(safe-area-inset-left, 16px));
+          gap: clamp(10px, 1.8vh, 18px);
+        }
+        #hd-minimap-modal .hd-modal-header {
+          padding-left: var(--settings-safe-left, 56px);
+          padding-bottom: clamp(8px, 1.4vh, 12px);
+        }
+        #hd-minimap-modal .hd-modal-title {
+          font-size: clamp(18px, 2.6vw, 24px);
+        }
+        #hd-minimap-modal .hd-modal-body {
+          padding-right: 0;
+        }
         .hd-minimap-layout {
           display: grid;
-          grid-template-columns: 320px 1fr;
-          gap: 16px;
-          align-items: start;
+          grid-template-columns: minmax(260px, min(48vw, calc(100dvh - 110px))) 1fr;
+          gap: clamp(14px, 2.4vw, 26px);
+          align-items: stretch;
+          height: 100%;
+          min-height: 0;
         }
-        @media (max-width: 720px) {
-          .hd-minimap-layout { grid-template-columns: 1fr; }
+        .hd-minimap-canvas-col {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 0;
+        }
+        .hd-minimap-side {
+          display: flex;
+          flex-direction: column;
+          gap: clamp(10px, 1.5vh, 14px);
+          min-height: 0;
+          overflow-y: auto;
+          padding-right: 2px;
         }
         #hd-minimap-canvas {
-          width: 300px;
-          height: 300px;
-          max-width: 100%;
+          width: 100%;
+          height: auto;
+          max-width: min(100%, calc(100dvh - 115px));
           aspect-ratio: 1 / 1;
           display: block;
-          margin: 0 auto;
+          margin: auto;
           border-radius: 14px;
           background: #0d0b12;
           border: 2px solid #38e0d1;
@@ -658,28 +847,38 @@
           touch-action: none;
         }
         #hd-minimap-canvas:active { cursor: grabbing; }
-        .hd-zoom-bar {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          gap: 8px;
-          margin-top: 10px;
+        @media (max-width: 720px) {
+          .hd-minimap-layout {
+            grid-template-columns: 1fr;
+            height: auto;
+          }
+          .hd-minimap-side {
+            overflow-y: visible;
+          }
+          #hd-minimap-canvas {
+            width: min(86vw, 44dvh, 380px);
+            max-width: 100%;
+          }
         }
-        .hd-zoom-bar .hd-btn {
-          padding: 8px 12px;
-          font-size: 13.5px;
-          min-height: 38px;
+        @media (max-height: 540px) and (min-width: 520px) {
+          .hd-minimap-layout {
+            grid-template-columns: minmax(190px, calc(100dvh - 96px)) 1fr;
+            height: 100%;
+          }
+          #hd-minimap-canvas {
+            width: min(100%, calc(100dvh - 96px));
+          }
         }
         #hd-minimap-resume,
         #hd-minimap-quit {
-          padding: 12px 18px;
-          font-size: 15px;
-          min-height: 46px;
+          padding: clamp(10px, 1.6vh, 14px) clamp(16px, 2.2vw, 22px);
+          font-size: clamp(14px, 1.9vw, 16px);
+          min-height: clamp(44px, 6.5vh, 52px);
           border-radius: 12px;
         }
         #hd-minimap-strats .hd-mini-card {
-          padding: 11px 14px;
-          font-size: 14.5px;
+          padding: clamp(10px, 1.5vh, 13px) clamp(12px, 1.8vw, 16px);
+          font-size: clamp(13.5px, 1.7vw, 15px);
         }
         .hd-obj-item {
           cursor: pointer;
@@ -806,28 +1005,31 @@
             </div>
           </div>
 
-          <div id="hd-hud-strats">
-            <div id="hd-code-pad">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <strong id="hd-code-title" style="font-size:13px;color:#00f5d4;">STRATAGÈME</strong>
-                <button id="hd-code-cancel" class="hd-btn" style="padding:2px 7px;font-size:11px;" type="button">✕</button>
+          <div id="hd-hud-bottom">
+            <div id="hd-hud-strats">
+              <div id="hd-hud-popups">
+                <div id="hd-code-pad">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <strong id="hd-code-title" style="font-size:13px;color:#00f5d4;">STRATAGÈME</strong>
+                    <button id="hd-code-cancel" class="hd-btn" style="padding:2px 7px;font-size:11px;" type="button">✕</button>
+                  </div>
+                  <div id="hd-code-seq" class="hd-dpad-row"></div>
+                  <div id="hd-code-digits" class="hd-digit-grid"></div>
+                </div>
+                <button id="hd-strat-ready-bar" type="button" title="Annuler le stratagème">
+                  <span id="hd-strat-ready-icon" style="font-size:1.2em;line-height:1;">🎯</span>
+                  <span>Annuler</span>
+                </button>
               </div>
-              <div id="hd-code-seq" class="hd-dpad-row"></div>
-              <div id="hd-code-digits" class="hd-digit-grid"></div>
-              <button id="hd-code-quick" class="hd-btn hd-btn-primary" style="width:100%;padding:9px 14px;font-size:14px;" type="button">⚡ Lancer</button>
+              <div id="hd-strat-slots" class="hd-strat-row"></div>
             </div>
-            <div id="hd-strat-ready-bar">
-              <span id="hd-strat-ready-text">🎯 Touchez la carte</span>
-              <button id="hd-ready-cancel" class="hd-btn" style="padding:2px 7px;font-size:11px;" type="button">✕</button>
-            </div>
-            <div id="hd-strat-slots" class="hd-strat-row"></div>
-          </div>
 
-          <div id="hd-hud-right">
-            <button id="hd-ammo-badge" type="button" title="Changer d'arme">🔫 Libérateur · 32 / 32</button>
-            <div class="hd-hud-actions-row">
-              <button id="hd-pause-btn" class="hd-btn" type="button" title="Mettre en pause">⏸ Pause</button>
-              <button id="hd-reload-btn" class="hd-btn" type="button">🔄 Recharger</button>
+            <div id="hd-hud-right">
+              <button id="hd-ammo-badge" type="button" title="Changer d'arme">🔫 Libérateur · 32 / 32</button>
+              <div class="hd-hud-actions-row">
+                <button id="hd-pause-btn" class="hd-btn" type="button" title="Mettre en pause">⏸ Pause</button>
+                <button id="hd-reload-btn" class="hd-btn" type="button">🔄 Recharger</button>
+              </div>
             </div>
           </div>
         </div>
@@ -885,20 +1087,17 @@
 
         <!-- Minimap Modal -->
         <div id="hd-minimap-modal" class="hd-modal-backdrop" role="dialog" aria-modal="true">
-          <div class="hd-modal" style="max-width:740px;">
+          <div class="hd-modal">
             <div class="hd-modal-header">
               <div class="hd-modal-title">🗺️ Menu Tactique</div>
               <button id="hd-minimap-resume" class="hd-btn hd-btn-primary" type="button">▶ Reprendre</button>
             </div>
             <div class="hd-modal-body">
               <div class="hd-minimap-layout">
-                <div>
-                  <canvas id="hd-minimap-canvas" width="320" height="320"></canvas>
-                  <div class="hd-zoom-bar">
-                    <button id="hd-zoom-alien" class="hd-btn hd-btn-cyan" type="button" title="Centrer sur l'alien">👽 Centrer</button>
-                  </div>
+                <div class="hd-minimap-canvas-col">
+                  <canvas id="hd-minimap-canvas" width="480" height="480"></canvas>
                 </div>
-                <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="hd-minimap-side">
                   <div id="hd-training-box" class="hd-training-card">
                     <div class="hd-training-row">
                       <div>
@@ -957,13 +1156,11 @@
         hudStrats: document.getElementById("hd-hud-strats"),
         hudRight: document.getElementById("hd-hud-right"),
         stratReadyBar: document.getElementById("hd-strat-ready-bar"),
-        stratReadyText: document.getElementById("hd-strat-ready-text"),
-        readyCancel: document.getElementById("hd-ready-cancel"),
+        stratReadyIcon: document.getElementById("hd-strat-ready-icon"),
         codePad: document.getElementById("hd-code-pad"),
         codeTitle: document.getElementById("hd-code-title"),
         codeSeq: document.getElementById("hd-code-seq"),
         codeDigits: document.getElementById("hd-code-digits"),
-        codeQuick: document.getElementById("hd-code-quick"),
         codeCancel: document.getElementById("hd-code-cancel"),
         reloadBtn: document.getElementById("hd-reload-btn"),
         pauseBtn: document.getElementById("hd-pause-btn"),
@@ -987,7 +1184,6 @@
         deployBtn: document.getElementById("hd-deploy-btn"),
         minimapModal: document.getElementById("hd-minimap-modal"),
         minimapCanvas: document.getElementById("hd-minimap-canvas"),
-        zoomAlienBtn: document.getElementById("hd-zoom-alien"),
         trainingBox: document.getElementById("hd-training-box"),
         trainingToggle: document.getElementById("hd-training-toggle"),
         trainingDesc: document.getElementById("hd-training-desc"),
@@ -1133,12 +1329,6 @@
         clampPan();
         if (lastMinimapState) drawRadarCanvas(els.minimapCanvas, lastMinimapState, lastMinimapEnv, (lastMinimapEnv && lastMinimapEnv.timeSec) || 0, true);
       };
-      if (els.zoomAlienBtn) els.zoomAlienBtn.addEventListener("click", () => {
-        const al = lastMinimapEnv && lastMinimapEnv.alien ? lastMinimapEnv.alien : { x: 0, y: 0 };
-        minimapPanX = al.x;
-        minimapPanY = al.y;
-        setZoom(Math.max(1.8, minimapZoom));
-      });
 
       // Mouse wheel zoom + drag pan + click-to-highlight on minimap canvas
       if (els.minimapCanvas) {
@@ -1276,31 +1466,82 @@
       }
       els.debriefHub.addEventListener("click", () => actions.quitMissionToHub());
       els.debriefRetry.addEventListener("click", () => actions.deployMission());
-      els.reloadBtn.addEventListener("click", () => actions.reloadWeapon());
-      if (els.pauseBtn) {
-        els.pauseBtn.addEventListener("click", () => actions.openMinimap());
-      }
-      if (els.ammoBadge) {
-        els.ammoBadge.addEventListener("click", () => {
-          if (actions.cycleActiveWeapon) actions.cycleActiveWeapon();
+
+      // Multi-touch friendly tap binding for in-mission HUD buttons so a 2nd finger
+      // can switch weapons, arm/cancel stratagems, reload or pause while the 1st finger moves.
+      const bindHudTap = (el, handler) => {
+        if (!el) return;
+        let lastTouchTap = 0;
+        el.addEventListener("touchstart", (e) => {
+          if (el.disabled) return;
+          e.preventDefault();
+          e.stopPropagation();
+          lastTouchTap = performance.now();
+          handler(e);
+        }, { passive: false });
+        el.addEventListener("click", (e) => {
+          if (performance.now() - lastTouchTap < 450) return;
+          if (el.disabled) return;
+          handler(e);
         });
-      }
-      els.codeCancel.addEventListener("click", () => actions.cancelStratagemInput());
-      els.codeQuick.addEventListener("click", () => actions.quickReadyStratagem());
-      if (els.readyCancel) els.readyCancel.addEventListener("click", () => actions.cancelStratagemInput());
+      };
+
+      bindHudTap(els.reloadBtn, () => actions.reloadWeapon());
+      bindHudTap(els.pauseBtn, () => {
+        if (actions.toggleManualPause) actions.toggleManualPause();
+      });
+      bindHudTap(els.ammoBadge, () => {
+        if (actions.cycleActiveWeapon) actions.cycleActiveWeapon();
+      });
+      bindHudTap(els.codeCancel, () => actions.cancelStratagemInput());
+      bindHudTap(els.stratReadyBar, () => actions.cancelStratagemInput());
 
       if (els.stratSlots) {
-        els.stratSlots.addEventListener("click", (e) => {
-          const btn = e.target && typeof e.target.closest === "function" ? e.target.closest(".hd-strat-slot") : null;
-          if (!btn || btn.disabled) return;
+        let lastStratTouchTap = 0;
+        const handleStratBtn = (target) => {
+          const btn = target && typeof target.closest === "function" ? target.closest(".hd-strat-slot") : null;
+          if (!btn || btn.disabled) return false;
           actions.selectStratagemSlot(Number(btn.dataset.slot));
+          return true;
+        };
+        els.stratSlots.addEventListener("touchstart", (e) => {
+          const touch = e.changedTouches && e.changedTouches[0];
+          const elAt = touch && typeof document.elementFromPoint === "function"
+            ? document.elementFromPoint(touch.clientX, touch.clientY)
+            : e.target;
+          if (handleStratBtn(elAt || e.target)) {
+            e.preventDefault();
+            e.stopPropagation();
+            lastStratTouchTap = performance.now();
+          }
+        }, { passive: false });
+        els.stratSlots.addEventListener("click", (e) => {
+          if (performance.now() - lastStratTouchTap < 450) return;
+          handleStratBtn(e.target);
         });
       }
       if (els.codeDigits) {
-        els.codeDigits.addEventListener("click", (e) => {
-          const btn = e.target && typeof e.target.closest === "function" ? e.target.closest(".hd-digit-key") : null;
-          if (!btn) return;
+        let lastDigitTouchTap = 0;
+        const handleDigitBtn = (target) => {
+          const btn = target && typeof target.closest === "function" ? target.closest(".hd-digit-key") : null;
+          if (!btn) return false;
           if (actions.inputStratagemDigit) actions.inputStratagemDigit(btn.dataset.digit);
+          return true;
+        };
+        els.codeDigits.addEventListener("touchstart", (e) => {
+          const touch = e.changedTouches && e.changedTouches[0];
+          const elAt = touch && typeof document.elementFromPoint === "function"
+            ? document.elementFromPoint(touch.clientX, touch.clientY)
+            : e.target;
+          if (handleDigitBtn(elAt || e.target)) {
+            e.preventDefault();
+            e.stopPropagation();
+            lastDigitTouchTap = performance.now();
+          }
+        }, { passive: false });
+        els.codeDigits.addEventListener("click", (e) => {
+          if (performance.now() - lastDigitTouchTap < 450) return;
+          handleDigitBtn(e.target);
         });
       }
 
@@ -1308,6 +1549,9 @@
         if (!el) return;
         el.addEventListener("mousedown", (e) => e.stopPropagation());
         el.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+        el.addEventListener("touchmove", (e) => e.stopPropagation(), { passive: true });
+        el.addEventListener("touchend", (e) => e.stopPropagation(), { passive: true });
+        el.addEventListener("touchcancel", (e) => e.stopPropagation(), { passive: true });
       };
       stopHudBubble(els.hudTop);
       stopHudBubble(els.hudStrats);
@@ -1327,19 +1571,11 @@
         const card = document.createElement("div");
         card.className = "hd-card" + (state.selectedMissionId === m.id ? " selected" : "");
         const stars = "★".repeat(m.difficulty) + "☆".repeat(5 - m.difficulty);
-        const monIcons = m.monsterIds.map((id) => {
-          const d = defs[id];
-          return `<span title="${d ? d.name : id}">${d ? d.icon : "👾"}</span>`;
-        }).join(" ");
 
         card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <strong style="color:#ffb703;font-size:14px;">${m.icon} ${m.typeName}</strong>
-            <span style="font-size:12px;color:#ffd166;white-space:nowrap;">${stars}</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;opacity:0.9;">
-            <span>${monIcons}</span>
-            <span class="hd-badge">🎯×${m.objectives.length}</span>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <strong style="color:#ffb703;font-size:18px;line-height:1.25;">${m.icon} ${m.typeName}</strong>
+            <span style="font-size:16px;color:#ffd166;letter-spacing:1px;white-space:nowrap;">${stars}</span>
           </div>
         `;
         card.addEventListener("click", () => {
@@ -1357,11 +1593,10 @@
           els.missionBriefing.innerHTML = "";
         } else {
           const stars = "★".repeat(selected.difficulty) + "☆".repeat(5 - selected.difficulty);
-          const terrainName = selected.terrainStyle ? selected.terrainStyle.name : "Secteur volcanique";
           const objChips = (selected.objectives || []).map((o) => (
             `<span class="hd-briefing-chip">${o.icon || "🎯"} ${o.label}</span>`
           )).join("");
-          const threatChips = (selected.monsterIds || []).map((id) => {
+          const threatChips = (selected.monsterIds || []).slice(0, 2).map((id) => {
             const d = defs[id];
             return `<span class="hd-briefing-chip" style="border-color:rgba(255,77,109,0.35);color:#ffd6de;">${d ? d.icon : "👾"} ${d ? d.name : id}</span>`;
           }).join("");
@@ -1371,11 +1606,6 @@
             <div class="hd-briefing-head">
               <strong style="color:#ffb703;font-size:15px;">${selected.icon} ${selected.typeName}</strong>
               <span style="font-size:12.5px;color:#ffd166;font-weight:800;">${stars}</span>
-            </div>
-            <div class="hd-briefing-meta">
-              <span class="hd-badge">📋 Opération ${selected.codename}</span>
-              <span class="hd-badge">🛰️ Secteur ${selected.sectorCode}</span>
-              <span class="hd-badge">🌋 ${terrainName}</span>
             </div>
             <p class="hd-briefing-desc">${selected.description || "Mission d'intervention tactique dans le cratère."}</p>
             <div style="display:flex;flex-direction:column;gap:5px;">
@@ -1407,8 +1637,8 @@
       const panX = useZoom ? minimapPanX : 0;
       const panY = useZoom ? minimapPanY : 0;
 
-      // Hub crater minimap view (only when not previewing a generated mission map)
-      if ((!forceMission && state.mode === "hub") || !state.world) {
+      // Hub crater minimap view (hub & training mode, unless previewing a generated mission map)
+      if ((!forceMission && (state.mode === "hub" || state.mode === "training")) || !state.world) {
         const hubR = H.map.HUB_RADIUS || 385;
         const scale = ((Math.min(w, h) * 0.42) / hubR) * z;
         ctx.clearRect(0, 0, w, h);
@@ -1899,10 +2129,8 @@
         if (els.loadoutDesc) {
           els.loadoutDesc.classList.toggle("open", descOpen);
           if (descOpen) {
-            const terrainName = m.terrainStyle ? m.terrainStyle.name : "Secteur volcanique";
             const objList = (m.objectives || []).map((o) => `<div>• ${o.icon || "🎯"} ${o.label}</div>`).join("");
             els.loadoutDesc.innerHTML = `
-              <div style="font-size:11.5px;color:#ffd166;font-weight:800;">Opération ${m.codename} · ${m.sectorCode} · 🌋 ${terrainName}</div>
               <div>${m.description || "Mission d'intervention tactique dans le cratère."}</div>
               <div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;color:#b7f7c6;font-size:12px;">${objList}</div>
             `;
@@ -2208,6 +2436,15 @@
         els.ammoBadge.textContent = `${w.icon} ${wLabel} · ${c.ammo} / ${w.magSize}${switchHint}`;
       }
 
+      // Pause button state (direct pause without menu)
+      if (els.pauseBtn) {
+        const isPaused = Boolean(state.manualPaused);
+        els.pauseBtn.classList.toggle("paused", isPaused);
+        const pauseLabel = isPaused ? "▶ Reprendre" : "⏸ Pause";
+        if (els.pauseBtn.textContent !== pauseLabel) els.pauseBtn.textContent = pauseLabel;
+        els.pauseBtn.title = isPaused ? "Reprendre la partie" : "Mettre en pause";
+      }
+
       // Stratagem slots + Extraction slot (persistent DOM elements so clicks never drop during ticks)
       const nearPad = !isTraining && Boolean(state.world) && allDone &&
         Math.hypot(alien.x - state.world.extraction.x, alien.y - state.world.extraction.y) <= state.world.extraction.r + 35;
@@ -2255,12 +2492,9 @@
           btn.type = "button";
           btn.dataset.slot = String(d.slot);
           const topSpan = document.createElement("span");
-          const br = document.createElement("br");
           const subSpan = document.createElement("span");
-          subSpan.style.fontSize = "9.5px";
-          subSpan.style.opacity = "0.85";
+          subSpan.className = "hd-strat-sub";
           btn.appendChild(topSpan);
-          btn.appendChild(br);
           btn.appendChild(subSpan);
           btn._topSpan = topSpan;
           btn._subSpan = subSpan;
@@ -2277,58 +2511,44 @@
         }
       });
 
-      // Stratagem ready-to-throw bar
+      // Stratagem ready-to-throw cancel button (icon + "Annuler")
       const showReadyBar = state.stratagemReadyIdx >= 0;
       if (els.stratReadyBar) {
         els.stratReadyBar.classList.toggle("open", showReadyBar);
-        if (showReadyBar && els.stratReadyText) {
+        if (showReadyBar && els.stratReadyIcon) {
           const rStrat = state.stratagemReadyIdx === 99
             ? H.data.EXTRACTION_STRATAGEM
             : H.combat.getStratagemById(state.selectedStratagemIds[state.stratagemReadyIdx]);
-          els.stratReadyText.textContent = rStrat
-            ? `🎯 ${rStrat.icon} ${rStrat.name} — Touchez la carte`
-            : "🎯 Touchez la carte";
+          els.stratReadyIcon.textContent = rStrat ? rStrat.icon : "🎯";
         }
       }
 
-      // Stratagem menu: simple "Lancer" for normal stratagems, randomized digit keypad for Extraction Shuttle
-      const showPad = state.armedStratagemIdx >= 0;
+      // Extraction Shuttle randomized digit keypad (normal stratagems arm directly on click)
+      const showPad = state.armedStratagemIdx === 99;
       els.codePad.classList.toggle("open", showPad);
       if (showPad) {
-        const isExtraction = state.armedStratagemIdx === 99;
-        const strat = isExtraction
-          ? H.data.EXTRACTION_STRATAGEM
-          : H.combat.getStratagemById(state.selectedStratagemIds[state.armedStratagemIdx]);
+        const strat = H.data.EXTRACTION_STRATAGEM;
         if (strat) {
           const titleText = `${strat.icon} ${strat.name}`;
           if (els.codeTitle.textContent !== titleText) els.codeTitle.textContent = titleText;
-          if (isExtraction) {
-            els.codeSeq.style.display = "flex";
-            if (els.codeDigits) els.codeDigits.style.display = "grid";
-            els.codeQuick.style.display = "none";
-            const code = Array.isArray(state.extractionCode) ? state.extractionCode : [];
-            const keypad = Array.isArray(state.extractionKeypad) ? state.extractionKeypad : [];
-            const sig = `99:${code.join("")}:${state.stratagemBuffer.length}`;
-            if (sig !== lastCodeSig) {
-              lastCodeSig = sig;
-              els.codeSeq.innerHTML = code.map((digit, idx) => {
-                const done = idx < state.stratagemBuffer.length ? "done" : "";
-                return `<span class="hd-arrow-chip ${done}">${digit}</span>`;
-              }).join("");
-            }
-            const kSig = keypad.join(",");
-            if (els.codeDigits && kSig !== lastKeypadSig) {
-              lastKeypadSig = kSig;
-              els.codeDigits.innerHTML = keypad.map((digit) =>
-                `<button class="hd-btn hd-digit-key" data-digit="${digit}" type="button">${digit}</button>`
-              ).join("");
-            }
-          } else {
-            els.codeSeq.style.display = "none";
-            if (els.codeDigits) els.codeDigits.style.display = "none";
-            els.codeQuick.style.display = "";
-            lastCodeSig = "";
-            lastKeypadSig = "";
+          els.codeSeq.style.display = "flex";
+          if (els.codeDigits) els.codeDigits.style.display = "grid";
+          const code = Array.isArray(state.extractionCode) ? state.extractionCode : [];
+          const keypad = Array.isArray(state.extractionKeypad) ? state.extractionKeypad : [];
+          const sig = `99:${code.join("")}:${state.stratagemBuffer.length}`;
+          if (sig !== lastCodeSig) {
+            lastCodeSig = sig;
+            els.codeSeq.innerHTML = code.map((digit, idx) => {
+              const done = idx < state.stratagemBuffer.length ? "done" : "";
+              return `<span class="hd-arrow-chip ${done}">${digit}</span>`;
+            }).join("");
+          }
+          const kSig = keypad.join(",");
+          if (els.codeDigits && kSig !== lastKeypadSig) {
+            lastKeypadSig = kSig;
+            els.codeDigits.innerHTML = keypad.map((digit) =>
+              `<button class="hd-btn hd-digit-key" data-digit="${digit}" type="button">${digit}</button>`
+            ).join("");
           }
         }
       } else {

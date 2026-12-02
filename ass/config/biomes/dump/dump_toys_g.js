@@ -389,14 +389,12 @@
       }
 
       // Étoile centrale
-      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 24 + Math.sin(timeSec * 5) * 3);
-      g.addColorStop(0, "#fef9c3");
-      g.addColorStop(0.5, "#facc15");
-      g.addColorStop(1, "rgba(250, 204, 21, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, 28, 0, Math.PI * 2);
-      ctx.fill();
+      const starR = 24 + Math.sin(timeSec * 5) * 3;
+      U.drawRadialSprite(ctx, 0, 0, starR, "orbit_star", [
+        [0, "#fef9c3"],
+        [0.5, "#facc15"],
+        [1, "rgba(250, 204, 21, 0)"],
+      ], 0, 0, 0.08);
 
       // Traînées et satellites
       ctx.lineCap = "round";

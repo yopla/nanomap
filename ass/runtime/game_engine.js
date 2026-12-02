@@ -160,6 +160,7 @@
       exitBtnText: "Sortir",
       viewW: window.innerWidth,
       viewH: window.innerHeight,
+      batterySaver: (() => { try { return localStorage.getItem("assemblage_battery_saver_v1") === "1"; } catch (_) { return false; } })(),
       dpr: Math.min(window.devicePixelRatio || 1, 2),
       safeTop: 0,
       safeRight: 0,
@@ -169,9 +170,11 @@
       uiOpen: false,
       settingsOpen: false,
       shipViewMode: "hub",
+      shipPilotActive: false,
       extTitleCardOpen: false,
       currentTitleCardItem: null,
       extModalOpen: false,
+      extModalCloseButtonOnly: false,
       extFrameOpen: false,
       fsPaused: false,
       slotA: "",
@@ -379,11 +382,15 @@
     `;
     shipCardEl.appendChild(shipViewIntegratorMapEl);
   }
-  let shipViewIntegratorPilotEl = document.getElementById("ship-view-integrator-pilot");
-  if (!shipViewIntegratorPilotEl && shipCardEl) {
-    shipViewIntegratorPilotEl = document.createElement("div");
-    shipViewIntegratorPilotEl.id = "ship-view-integrator-pilot";
-    shipCardEl.appendChild(shipViewIntegratorPilotEl);
+  let shipPilotHudEl = document.getElementById("ship-pilot-hud");
+  if (!shipPilotHudEl && document.body) {
+    shipPilotHudEl = document.createElement("div");
+    shipPilotHudEl.id = "ship-pilot-hud";
+    if (canvas && canvas.parentNode === document.body) {
+      canvas.insertAdjacentElement("afterend", shipPilotHudEl);
+    } else {
+      document.body.appendChild(shipPilotHudEl);
+    }
   }
   const integratorMapCanvasEl = document.getElementById("integrator-map-canvas");
   const biomesListEl = document.getElementById("biomes-list");
@@ -455,7 +462,17 @@
   const chunks = new Map();
   const resolvedAnchorsById = new Map();
   const discoveredAnchorsByBiome = new Map();
-  const ship = { x: 0, y: 0 };
+  const ship = {
+    x: 0,
+    y: 0,
+    rot: -Math.PI * 0.5,
+    vx: 0,
+    vy: 0,
+    isPiloting: false,
+    thrusterPower: 0,
+    isDrifting: false,
+    isBoosting: false,
+  };
   const alien = {
     x: 115, y: 70,
     vx: 0, vy: 0,
@@ -483,7 +500,7 @@
 
   Object.assign(app.dom, {
     canvas, ctx, hintEl, toastEl, overlayEl, shipTitleEl, shipStatsEl, shipBackBtnEl, exitBtnEl,
-    shipViewHubEl, shipViewCraftEl, shipViewBiomesEl, shipViewSavesEl, shipViewIntegratorMapEl, shipViewIntegratorPilotEl,
+    shipViewHubEl, shipViewCraftEl, shipViewBiomesEl, shipViewSavesEl, shipViewIntegratorMapEl, shipPilotHudEl,
     hubBiomeBadgeEl, hubCraftBtnEl, hubBiomesBtnEl, hubSavesBtnEl, hubIntegratorMapBtnEl, hubIntegratorPilotBtnEl,
     integratorMapCanvasEl,
     biomesListEl, savesInfoEl, savesFeedbackEl, savesListEl,
@@ -1066,8 +1083,10 @@
       alien.y = y + 70;
       alien.vx = 0;
       alien.vy = 0;
-      cam.x = alien.x;
-      cam.y = alien.y;
+      if (opts.snapCamera !== false) {
+        cam.x = alien.x;
+        cam.y = alien.y;
+      }
       app.state.hasTarget = false;
       app.state.shipContactLocked = false;
     }
@@ -1124,7 +1143,19 @@
     } catch (_e) {}
   }
 
+  function setShipFlightBodyClasses(active, warp) {
+    if (typeof document === "undefined" || !document.body) return;
+    document.body.classList.toggle("assemblage-ship-flight-active", Boolean(active));
+    document.body.classList.toggle("assemblage-ship-flight-warp", Boolean(warp));
+  }
+
   function startShipFlightTransition(toX, toY, opts = {}) {
+    if (app.state.shipPilotActive) {
+      stopShipPilot({ land: false });
+    }
+    if (app.state.shipFlightAnim && typeof app.state.shipFlightAnim.resolveFlight === "function") {
+      try { app.state.shipFlightAnim.resolveFlight({ completed: false, replaced: true }); } catch (_e) {}
+    }
     const tx = Number.isFinite(Number(toX)) ? Number(toX) : Number(ship.x || 0);
     const ty = Number.isFinite(Number(toY)) ? Number(toY) : Number(ship.y || 0);
     const stars = [];
@@ -1137,110 +1168,192 @@
         alpha: 0.35 + Math.random() * 0.65,
       });
     }
+    if (Math.hypot(cam.x - ship.x, cam.y - ship.y) > 900) {
+      cam.x = ship.x;
+      cam.y = ship.y;
+      updateChunks(ship.x, ship.y);
+    }
     cancelActivePointer();
     alien.vx = 0;
     alien.vy = 0;
     app.state.hasTarget = false;
     app.state.shipContactLocked = true;
-    app.state.shipFlightAnim = {
-      t: 0,
-      phase: "takeoff",
-      fromX: Number(ship.x || 0),
-      fromY: Number(ship.y || 0),
-      toX: tx,
-      toY: ty,
-      swapped: false,
-      landingSfxPlayed: false,
-      altitude: 0,
-      thrusterPower: 0,
-      shake: 0,
-      dustProgress: 0,
-      fadeAlpha: 0,
-      alienAlpha: 0,
-      destinationLabel: String(opts.destinationLabel || "Planète"),
-      destinationHtml: String(opts.destinationHtml || opts.destinationLabel || "Planète"),
-      stars,
-    };
-    playShipFlightSfx("takeoff");
+    const skipTakeoffLift = Boolean(opts.skipTakeoffLift ?? isActiveSpaceshipHidden());
+    const takeoffEnd = skipTakeoffLift ? 0.35 : 1.05;
+    const minTransitDur = Number.isFinite(Number(opts.minTransitDur))
+      ? Math.max(0.15, Number(opts.minTransitDur))
+      : 0.40;
+    setInteractionsLocked("ship_flight", true);
+    setShipFlightBodyClasses(true, false);
+
+    return new Promise((resolve) => {
+      app.state.shipFlightAnim = {
+        t: 0,
+        phase: "takeoff",
+        takeoffEnd,
+        minTransitDur,
+        transitElapsed: 0,
+        landingElapsed: 0,
+        landingDur: 1.10,
+        skipTakeoffLift,
+        skipLandingDrop: false,
+        fromX: Number(ship.x || 0),
+        fromY: Number(ship.y || 0),
+        toX: tx,
+        toY: ty,
+        hasCustomSwap: typeof opts.onTransitSwap === "function",
+        onTransitSwap: typeof opts.onTransitSwap === "function" ? opts.onTransitSwap : null,
+        swapped: false,
+        swapDone: false,
+        landingSfxPlayed: false,
+        altitude: 0,
+        thrusterPower: 0,
+        shake: 0,
+        dustProgress: 0,
+        fadeAlpha: 0,
+        alienAlpha: 0,
+        destinationLabel: String(opts.destinationLabel || "Planète"),
+        destinationHtml: String(opts.destinationHtml || opts.destinationLabel || "Planète"),
+        destinationAccent: String(opts.destinationAccent || "").trim(),
+        showArrivalToast: opts.showArrivalToast !== false,
+        stars,
+        resolveFlight: resolve,
+      };
+      playShipFlightSfx("takeoff");
+    });
   }
 
   function updateShipFlightAnim(dt) {
     const f = app.state.shipFlightAnim;
     if (!f) return false;
-    const TAKEOFF_END = 1.05;
-    const TRANSIT_END = 1.45;
-    const LANDING_END = 2.55;
     f.t += dt;
     const baseZoom = getTargetZoom();
     const camT = 1 - Math.exp(-8 * dt);
 
-    if (f.t < TAKEOFF_END) {
-      f.phase = "takeoff";
-      const lift = f.t <= 0.22 ? 0 : Math.pow((f.t - 0.22) / (TAKEOFF_END - 0.22), 2.4);
-      f.altitude = clamp(lift, 0, 1);
-      f.thrusterPower = f.t <= 0.22 ? (f.t / 0.22) : 1.0;
-      f.shake = f.t <= 0.45 ? (1 - f.t / 0.45) * 6.0 : 0;
-      f.dustProgress = clamp(f.t / 0.78, 0, 1);
-      f.fadeAlpha = f.t > 0.74 ? clamp((f.t - 0.74) / (TAKEOFF_END - 0.74), 0, 1) : 0;
-      f.alienAlpha = 0;
-      cam.x = lerp(cam.x, ship.x, camT);
-      cam.y = lerp(cam.y, ship.y, camT);
-      app.state.currentZoom = lerp(app.state.currentZoom, baseZoom * (1 - 0.22 * f.altitude), camT);
-      return true;
+    if (f.phase === "takeoff") {
+      if (f.t < f.takeoffEnd) {
+        if (f.skipTakeoffLift) {
+          f.altitude = 0;
+          f.thrusterPower = 0;
+          f.shake = 0;
+          f.dustProgress = 0;
+          f.alienAlpha = 0;
+          f.fadeAlpha = clamp(f.t / Math.max(0.1, f.takeoffEnd), 0, 1);
+        } else {
+          const lift = f.t <= 0.22 ? 0 : Math.pow((f.t - 0.22) / Math.max(0.01, f.takeoffEnd - 0.22), 2.4);
+          f.altitude = clamp(lift, 0, 1);
+          f.thrusterPower = f.t <= 0.22 ? (f.t / 0.22) : 1.0;
+          f.shake = f.t <= 0.45 ? (1 - f.t / 0.45) * 6.0 : 0;
+          f.dustProgress = clamp(f.t / 0.78, 0, 1);
+          f.fadeAlpha = f.t > 0.74 ? clamp((f.t - 0.74) / Math.max(0.01, f.takeoffEnd - 0.74), 0, 1) : 0;
+          f.alienAlpha = 0;
+          cam.x = lerp(cam.x, ship.x, camT);
+          cam.y = lerp(cam.y, ship.y, camT);
+          app.state.currentZoom = lerp(app.state.currentZoom, baseZoom * (1 - 0.22 * f.altitude), camT);
+        }
+        setShipFlightBodyClasses(true, f.fadeAlpha > 0.15);
+        return true;
+      }
+      f.phase = "transit";
     }
 
-    if (f.t < TRANSIT_END) {
-      f.phase = "transit";
-      if (!f.swapped) {
-        f.swapped = true;
-        setShipPosition(f.toX, f.toY, { moveAlien: true, clearChunks: true });
-        saveCurrentSlot(true);
-        cam.x = ship.x;
-        cam.y = ship.y;
-        app.state.currentZoom = baseZoom * 0.78;
-      }
+    if (f.phase === "transit") {
+      f.transitElapsed += dt;
       f.altitude = 1;
       f.thrusterPower = 1;
       f.shake = 0;
       f.dustProgress = 0;
       f.fadeAlpha = 1;
       f.alienAlpha = 0;
-      return true;
+      setShipFlightBodyClasses(true, true);
+      if (!f.swapped) {
+        f.swapped = true;
+        if (f.hasCustomSwap) {
+          Promise.resolve()
+            .then(() => f.onTransitSwap())
+            .catch((err) => {
+              console.warn("[ShipFlight] onTransitSwap error:", err);
+              return null;
+            })
+            .then((res) => {
+              if (app.state.shipFlightAnim !== f) return;
+              const hideShipNow = Boolean((res && res.skipLandingDrop) || isActiveSpaceshipHidden());
+              f.skipLandingDrop = hideShipNow;
+              f.landingDur = hideShipNow ? 0.34 : 1.10;
+              cam.x = ship.x;
+              cam.y = ship.y;
+              const z = getTargetZoom();
+              app.state.currentZoom = hideShipNow ? z : (z * 0.78);
+              f.swapDone = true;
+            });
+        } else {
+          setShipPosition(f.toX, f.toY, { moveAlien: true, clearChunks: true });
+          saveCurrentSlot(true);
+          cam.x = ship.x;
+          cam.y = ship.y;
+          app.state.currentZoom = baseZoom * 0.78;
+          f.swapDone = true;
+        }
+      }
+      if (!f.swapDone || f.transitElapsed < f.minTransitDur) {
+        return true;
+      }
+      f.phase = "landing";
+      f.landingElapsed = 0;
     }
 
-    if (f.t < LANDING_END) {
-      f.phase = "landing";
+    if (f.phase === "landing") {
       if (!f.landingSfxPlayed) {
         f.landingSfxPlayed = true;
         playShipFlightSfx("landing");
       }
-      const lt = f.t - TRANSIT_END;
-      const descentDur = 0.82;
-      f.fadeAlpha = lt < 0.26 ? clamp(1 - lt / 0.26, 0, 1) : 0;
-      const u = clamp(lt / descentDur, 0, 1);
-      f.altitude = Math.pow(1 - u, 2.5);
-      f.thrusterPower = lt < descentDur
-        ? (0.35 + 0.65 * (1 - u * 0.5))
-        : clamp(1 - (lt - descentDur) / 0.18, 0, 1);
-      if (lt >= descentDur) {
-        f.dustProgress = clamp((lt - descentDur) / 0.28, 0, 1);
-        f.shake = lt < descentDur + 0.2 ? (1 - (lt - descentDur) / 0.2) * 5.5 : 0;
-      } else {
-        f.dustProgress = 0;
-        f.shake = 0;
+      f.landingElapsed += dt;
+      const lt = f.landingElapsed;
+      if (lt < f.landingDur) {
+        if (f.skipLandingDrop) {
+          f.fadeAlpha = clamp(1 - lt / Math.max(0.1, f.landingDur * 0.85), 0, 1);
+          f.altitude = 0;
+          f.thrusterPower = 0;
+          f.dustProgress = 0;
+          f.shake = 0;
+          f.alienAlpha = 1;
+        } else {
+          const descentDur = 0.82;
+          f.fadeAlpha = lt < 0.26 ? clamp(1 - lt / 0.26, 0, 1) : 0;
+          const u = clamp(lt / descentDur, 0, 1);
+          f.altitude = Math.pow(1 - u, 2.5);
+          f.thrusterPower = lt < descentDur
+            ? (0.35 + 0.65 * (1 - u * 0.5))
+            : clamp(1 - (lt - descentDur) / 0.18, 0, 1);
+          if (lt >= descentDur) {
+            f.dustProgress = clamp((lt - descentDur) / 0.28, 0, 1);
+            f.shake = lt < descentDur + 0.2 ? (1 - (lt - descentDur) / 0.2) * 5.5 : 0;
+          } else {
+            f.dustProgress = 0;
+            f.shake = 0;
+          }
+          f.alienAlpha = lt >= descentDur + 0.03 ? clamp((lt - (descentDur + 0.03)) / 0.25, 0, 1) : 0;
+          const targetCamX = lt >= descentDur + 0.03 ? alien.x : ship.x;
+          const targetCamY = lt >= descentDur + 0.03 ? alien.y : ship.y;
+          cam.x = lerp(cam.x, targetCamX, camT);
+          cam.y = lerp(cam.y, targetCamY, camT);
+          app.state.currentZoom = lerp(app.state.currentZoom, baseZoom * (1 - 0.22 * f.altitude), camT);
+        }
+        setShipFlightBodyClasses(true, f.fadeAlpha > 0.15);
+        return true;
       }
-      f.alienAlpha = lt >= descentDur + 0.03 ? clamp((lt - (descentDur + 0.03)) / 0.25, 0, 1) : 0;
-      const targetCamX = lt >= descentDur + 0.03 ? alien.x : ship.x;
-      const targetCamY = lt >= descentDur + 0.03 ? alien.y : ship.y;
-      cam.x = lerp(cam.x, targetCamX, camT);
-      cam.y = lerp(cam.y, targetCamY, camT);
-      app.state.currentZoom = lerp(app.state.currentZoom, baseZoom * (1 - 0.22 * f.altitude), camT);
-      return true;
     }
 
     app.state.shipFlightAnim = null;
     app.state.shipContactLocked = false;
-    showToast(`🛸 Atterrissage : ${f.destinationHtml} !`, { html: true });
+    setInteractionsLocked("ship_flight", false);
+    setShipFlightBodyClasses(false, false);
+    if (f.showArrivalToast) {
+      showToast(`🛸 Atterrissage : ${f.destinationHtml} !`, { html: true });
+    }
+    if (typeof f.resolveFlight === "function") {
+      try { f.resolveFlight({ completed: true }); } catch (_e) {}
+    }
     return false;
   }
 
@@ -1248,10 +1361,32 @@
   exitBtnEl.classList.add("icon-close-lg");
   applyGameConfigParams();
 
+  const BATTERY_SAVER_STORAGE_KEY = "assemblage_battery_saver_v1";
+  function computeTargetDpr() {
+    const raw = window.devicePixelRatio || 1;
+    if (app.state.batterySaver) return Math.min(raw, 1.25);
+    const isCoarseMobile = Boolean(
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+      (navigator.maxTouchPoints > 0 && Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 900)
+    );
+    return Math.min(raw, isCoarseMobile ? 1.5 : 2);
+  }
+  function setBatterySaver(enabled, showFeedback = false) {
+    const next = Boolean(enabled);
+    app.state.batterySaver = next;
+    try { localStorage.setItem(BATTERY_SAVER_STORAGE_KEY, next ? "1" : "0"); } catch (_) {}
+    resize();
+    if (showFeedback && typeof showToast === "function") {
+      showToast(next ? "🔋 Mode Éco batterie activé (30 FPS)" : "⚡ Mode fluide activé (60 FPS)");
+    }
+  }
+  app.api.setBatterySaver = setBatterySaver;
+  app.api.isBatterySaver = () => Boolean(app.state.batterySaver);
+
   function resize() {
     app.state.viewW = window.innerWidth;
     app.state.viewH = window.innerHeight;
-    app.state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    app.state.dpr = computeTargetDpr();
     const rootStyle = getComputedStyle(document.documentElement);
     app.state.safeTop = parseFloat(rootStyle.getPropertyValue("--sat")) || 0;
     app.state.safeRight = parseFloat(rootStyle.getPropertyValue("--sar")) || 0;
@@ -1370,218 +1505,266 @@
     return Boolean(g && typeof g.isSpaceshipHidden === "function" && g.isSpaceshipHidden(getBiomeGeneratorEnv()));
   }
 
+  // Objet d'environnement persistant réutilisé entre appels (évite d'allouer ~65 champs + ~20 closures par chunk/frame).
+  let _biomeGenEnv = null;
   function getBiomeGeneratorEnv(timeSecOverride) {
     const s = app.state;
-    return {
-      CHUNK_SIZE,
-      TILE_COUNT,
-      TILE_SIZE,
-      LANDING_CLEAR_RADIUS,
-      worldSeed: s.worldSeed,
-      rockDensity: s.rockDensity,
-      crystalDensity: s.crystalDensity,
-      rockPlantDensity: s.rockPlantDensity,
-      biomeScale: s.biomeScale,
-      biomeId: s.activeBiomeId,
-      theme: s.activeBiomeTheme,
-      generator: s.activeBiomeGeneratorId,
-      biome: s.activeBiome,
-      groundColA: s.groundColA,
-      groundColB: s.groundColB,
-      groundColC: s.groundColC,
-      accentRgb: s.accentRgb,
-      spawnableElements: s.activeLevel1Elements,
-      elementsById,
-      timeSec: timeSecOverride !== undefined ? timeSecOverride : s.currentFrameTimeSec,
-      ship,
-      shipX: ship.x,
-      shipY: ship.y,
-      allBiomes: s.biomes,
-      biomeIntegrator: GAME_CONFIG.biomeIntegrator || null,
-      getSpawnableElementsForBiome,
-      getBiomeById,
-      alien,
-      cam,
-      canvas,
-      useJoystick: s.useJoystick,
-      hasTarget: s.hasTarget,
-      targetWorldX: s.targetWorldX,
-      targetWorldY: s.targetWorldY,
-      viewW: s.viewW,
-      viewH: s.viewH,
-      currentZoom: s.currentZoom,
-      chunks,
-      screenToWorld,
-      worldToScreen: worldToScreenPos,
-      isPointNearScreenEdge,
-      stopAlienMovement,
-      applyAlienKnockback,
-      setGamePaused: (reason, paused) => setGamePaused(reason, paused),
-      isGamePaused: () => isGamePaused(),
-      isInteractionsLocked: () => isInteractionsLocked(),
-      isPausedExternally: (ownKey) => {
-        const k = String(ownKey || "");
-        for (const r of gamePausedReasons) {
-          if (r !== k) return true;
-        }
-        return false;
-      },
-      showToast: (msg, opts) => showToast(msg, opts),
-      openShipUI: (initialView) => openShipUI(initialView),
-      travelToBiome: (biomeId) => travelToBiome(biomeId),
-      getPreviousBiomeId: () => app.state.previousBiomeId,
-      returnToPreviousBiome: () => {
-        const currentId = app.state.activeBiomeId;
-        const biomes = app.state.biomes;
-        const candidates = [
-          app.state.previousBiomeId,
-          String(GAME_CONFIG.activeBiomeId || ""),
-          biomes[0] ? biomes[0].id : "",
-          ...biomes.map((b) => (b && b.id) || ""),
-        ].filter(Boolean);
-        for (const cid of candidates) {
-          if (cid === currentId) continue;
-          const b = biomes.find((x) => x && x.id === cid);
-          if (b && !isBiomeLocked(b)) {
-            return travelToBiome(b.id);
+    if (!_biomeGenEnv) {
+      _biomeGenEnv = {
+        CHUNK_SIZE,
+        TILE_COUNT,
+        TILE_SIZE,
+        LANDING_CLEAR_RADIUS,
+        worldSeed: s.worldSeed,
+        rockDensity: s.rockDensity,
+        crystalDensity: s.crystalDensity,
+        rockPlantDensity: s.rockPlantDensity,
+        biomeScale: s.biomeScale,
+        biomeId: s.activeBiomeId,
+        theme: s.activeBiomeTheme,
+        generator: s.activeBiomeGeneratorId,
+        biome: s.activeBiome,
+        groundColA: s.groundColA,
+        groundColB: s.groundColB,
+        groundColC: s.groundColC,
+        accentRgb: s.accentRgb,
+        spawnableElements: s.activeLevel1Elements,
+        elementsById,
+        timeSec: timeSecOverride !== undefined ? timeSecOverride : s.currentFrameTimeSec,
+        ship,
+        shipX: ship.x,
+        shipY: ship.y,
+        allBiomes: s.biomes,
+        biomeIntegrator: GAME_CONFIG.biomeIntegrator || null,
+        getSpawnableElementsForBiome,
+        getBiomeById,
+        alien,
+        cam,
+        canvas,
+        useJoystick: s.useJoystick,
+        hasTarget: s.hasTarget,
+        targetWorldX: s.targetWorldX,
+        targetWorldY: s.targetWorldY,
+        viewW: s.viewW,
+        viewH: s.viewH,
+        currentZoom: s.currentZoom,
+        chunks,
+        screenToWorld,
+        worldToScreen: worldToScreenPos,
+        isPointNearScreenEdge,
+        stopAlienMovement,
+        applyAlienKnockback,
+        setGamePaused: (reason, paused) => setGamePaused(reason, paused),
+        isGamePaused: () => isGamePaused(),
+        isInteractionsLocked: () => isInteractionsLocked(),
+        isPausedExternally: (ownKey) => {
+          const k = String(ownKey || "");
+          for (const r of gamePausedReasons) {
+            if (r !== k) return true;
           }
-        }
-        openShipUI("biomes");
-      },
-      getService: (name) => (typeof hostServicesMap !== "undefined" && hostServicesMap ? hostServicesMap.get(String(name || "").trim()) || null : null),
-      rebuildChunks: () => {
-        chunks.clear();
-        app.state.lastCenterKey = "";
-        app.state.pendingChunkRefresh = false;
-        updateChunks(alien.x, alien.y);
-      },
-      teleportAlien: (wx, wy) => {
-        alien.x = Number(wx) || 0;
-        alien.y = Number(wy) || 0;
-        alien.vx = 0;
-        alien.vy = 0;
-        stopAlienMovement();
-        cam.x = alien.x;
-        cam.y = alien.y;
-        app.state.shipContactLocked = false;
-        chunks.clear();
-        app.state.lastCenterKey = "";
-        app.state.pendingChunkRefresh = false;
-        updateChunks(alien.x, alien.y);
-      },
-      grantMissionReward: (count = 2, opts = {}) => {
-        if (rewardManager && typeof rewardManager.grantBiomeMissionReward === "function") {
-          return rewardManager.grantBiomeMissionReward(app.state.activeBiomeId, count, opts);
-        }
-        const pool = (Array.isArray(app.state.activeLevel1Elements) && app.state.activeLevel1Elements.length > 0)
-          ? app.state.activeLevel1Elements
-          : app.state.elementsList;
-        const granted = [];
-        if (!Array.isArray(pool) || pool.length === 0) return granted;
-        const n = Math.max(1, Math.floor(Number(count) || 1));
-        for (let i = 0; i < n; i++) {
-          const el = pool[Math.floor(Math.random() * pool.length)];
-          if (!el || !el.id) continue;
-          addItem(el.id, 1);
-          granted.push({ id: el.id, name: el.name || el.id, icon: el.icon || "✨" });
-        }
-        if (granted.length > 0) {
-          app.state.autosaveDirty = true;
-          syncUnlockedExtensions(false);
-        }
-        return granted;
-      },
-      spawnElementDrops: (elementId, count = 1, wx = null, wy = null, opts = {}) => {
-        const el = elementsById.get(String(elementId || "").trim());
-        if (!el) return 0;
-        const total = Math.max(1, Math.min(20, Math.floor(Number(count) || 1)));
-        const originX = Number.isFinite(Number(wx)) ? Number(wx) : (alien ? Number(alien.x) || 0 : 0);
-        const originY = Number.isFinite(Number(wy)) ? Number(wy) : (alien ? Number(alien.y) || 0 : 0);
-        if (rewardManager && typeof rewardManager.spawnRewardDrop === "function") {
-          const baseAngle = Math.random() * Math.PI * 2;
-          for (let i = 0; i < total; i++) {
-            rewardManager.spawnRewardDrop(el, {
-              x: originX,
-              y: originY,
-              qty: 1,
-              forceItem: true,
-              emitCollected: opts.emitCollected !== false,
-              dropIndex: i,
-              dropTotal: total,
-              baseAngle,
-              source: opts.source || "biome_rescue",
-              sourceId: opts.sourceId || app.state.activeBiomeId,
-              biomeId: app.state.activeBiomeId,
-              silent: Boolean(opts.silent),
-            });
-          }
-          return total;
-        }
-        const isNew = addItem(el.id, total);
-        app.state.autosaveDirty = true;
-        if (opts.emitCollected !== false) {
-          emitHostEvent("element:collected", {
-            id: el.id,
-            isNew: Boolean(isNew),
-            biomeId: app.state.activeBiomeId,
-            x: originX,
-            y: originY,
-          });
-        }
-        syncUnlockedExtensions(false);
-        return total;
-      },
-      grantActivityLoot: (opts = {}) => (
-        rewardManager && typeof rewardManager.grantActivityLoot === "function"
-          ? rewardManager.grantActivityLoot(Object.assign({ biomeId: app.state.activeBiomeId }, opts || {}))
-          : []
-      ),
-      createActivityLootTracker: (opts = {}) => (
-        rewardManager && typeof rewardManager.createActivityLootTracker === "function"
-          ? rewardManager.createActivityLootTracker(Object.assign({ biomeId: app.state.activeBiomeId }, opts || {}))
-          : null
-      ),
-      recordMiniGDResult: (targetKey, result = {}) => {
-        if (hostProgressApi && typeof hostProgressApi.recordMiniGDResult === "function") {
-          return hostProgressApi.recordMiniGDResult(targetKey, result);
-        }
-        return null;
-      },
-      checkColliderHit: (wx, wy, r = 0) => {
-        if (!isActiveSpaceshipHidden() && Math.hypot(wx - ship.x, wy - ship.y) <= SHIP_COLLISION_RADIUS + r) return true;
-        const cx = Math.floor(wx / CHUNK_SIZE);
-        const cy = Math.floor(wy / CHUNK_SIZE);
-        for (let dy = -1; dy <= 1; dy++) {
-          for (let dx = -1; dx <= 1; dx++) {
-            const ch = chunks.get((cx + dx) + "," + (cy + dy));
-            if (!ch || !ch.colliders) continue;
-            for (const col of ch.colliders) {
-              if (Math.hypot(wx - col.x, wy - col.y) <= col.r + r) return true;
+          return false;
+        },
+        showToast: (msg, opts) => showToast(msg, opts),
+        openShipUI: (initialView) => openShipUI(initialView),
+        travelToBiome: (biomeId) => travelToBiome(biomeId),
+        getPreviousBiomeId: () => app.state.previousBiomeId,
+        returnToPreviousBiome: () => {
+          const currentId = app.state.activeBiomeId;
+          const biomes = app.state.biomes;
+          const candidates = [
+            app.state.previousBiomeId,
+            String(GAME_CONFIG.activeBiomeId || ""),
+            biomes[0] ? biomes[0].id : "",
+            ...biomes.map((b) => (b && b.id) || ""),
+          ].filter(Boolean);
+          for (const cid of candidates) {
+            if (cid === currentId) continue;
+            const b = biomes.find((x) => x && x.id === cid);
+            if (b && !isBiomeLocked(b)) {
+              return travelToBiome(b.id);
             }
           }
-        }
-        return false;
-      },
-      getChunkMask,
-      drawPickups,
-      hasActorCatalog: Boolean(app.data.actorsData && Array.isArray(app.data.actorsData.actors) && app.data.actorsData.actors.length > 0),
-      getActorConfig: (actorId) => {
-        if (!hostActorsApi || typeof hostActorsApi.getForBiome !== "function") return null;
-        return hostActorsApi.getForBiome(app.state.activeBiomeId).find((a) => a && a.id === actorId) || null;
-      },
-      onActorKilled: (actorId, wx, wy) => {
-        if (hostActorsApi && typeof hostActorsApi.recordKill === "function") {
-          hostActorsApi.recordKill(actorId, wx, wy, { biomeId: app.state.activeBiomeId });
-        }
-      },
-      emitActorDamaged: (payload) => {
-        emitHostEvent("actor:damaged", payload);
-      },
-      getAssetBase: () => ASSET_BASE,
-      getAllActors: () => (app.data.actorsData && Array.isArray(app.data.actorsData.actors) ? app.data.actorsData.actors.slice() : []),
-      getActorModule: (idOrScript) => (typeof getActorModule === "function" ? getActorModule(idOrScript) : null),
-      ensureActorScriptLoaded: (script) => (typeof ensureActorScriptLoaded === "function" ? ensureActorScriptLoaded(script) : Promise.resolve(null)),
-    };
+          openShipUI("biomes");
+        },
+        getService: (name) => (typeof hostServicesMap !== "undefined" && hostServicesMap ? hostServicesMap.get(String(name || "").trim()) || null : null),
+        getFlag: (key, fallback = false) => (campaignFlags.has(String(key || "").trim()) ? campaignFlags.get(String(key || "").trim()) : fallback),
+        setFlag: (key, val = true, persist = false) => {
+          if (hostProgressApi && typeof hostProgressApi.setFlag === "function") {
+            return hostProgressApi.setFlag(key, val, persist);
+          }
+          const k = String(key || "").trim();
+          if (k) campaignFlags.set(k, val);
+          return val;
+        },
+        onHostEvent: (eventName, fn) => onHostEvent(eventName, fn),
+        emitHostEvent: (eventName, payload, opts) => emitHostEvent(eventName, payload, opts),
+        getResolvedAnchor: (aid) => resolvedAnchorsById.get(String(aid || "").trim()) || null,
+        rebuildChunks: () => {
+          chunks.clear();
+          app.state.lastCenterKey = "";
+          app.state.pendingChunkRefresh = false;
+          updateChunks(alien.x, alien.y);
+        },
+        teleportAlien: (wx, wy) => {
+          alien.x = Number(wx) || 0;
+          alien.y = Number(wy) || 0;
+          alien.vx = 0;
+          alien.vy = 0;
+          stopAlienMovement();
+          cam.x = alien.x;
+          cam.y = alien.y;
+          app.state.shipContactLocked = false;
+          chunks.clear();
+          app.state.lastCenterKey = "";
+          app.state.pendingChunkRefresh = false;
+          updateChunks(alien.x, alien.y);
+        },
+        grantMissionReward: (count = 2, opts = {}) => {
+          if (rewardManager && typeof rewardManager.grantBiomeMissionReward === "function") {
+            return rewardManager.grantBiomeMissionReward(app.state.activeBiomeId, count, opts);
+          }
+          const pool = (Array.isArray(app.state.activeLevel1Elements) && app.state.activeLevel1Elements.length > 0)
+            ? app.state.activeLevel1Elements
+            : app.state.elementsList;
+          const granted = [];
+          if (!Array.isArray(pool) || pool.length === 0) return granted;
+          const n = Math.max(1, Math.floor(Number(count) || 1));
+          for (let i = 0; i < n; i++) {
+            const el = pool[Math.floor(Math.random() * pool.length)];
+            if (!el || !el.id) continue;
+            addItem(el.id, 1);
+            granted.push({ id: el.id, name: el.name || el.id, icon: el.icon || "✨" });
+          }
+          if (granted.length > 0) {
+            app.state.autosaveDirty = true;
+            syncUnlockedExtensions(false);
+          }
+          return granted;
+        },
+        spawnElementDrops: (elementId, count = 1, wx = null, wy = null, opts = {}) => {
+          const el = elementsById.get(String(elementId || "").trim());
+          if (!el) return 0;
+          const total = Math.max(1, Math.min(20, Math.floor(Number(count) || 1)));
+          const originX = Number.isFinite(Number(wx)) ? Number(wx) : (alien ? Number(alien.x) || 0 : 0);
+          const originY = Number.isFinite(Number(wy)) ? Number(wy) : (alien ? Number(alien.y) || 0 : 0);
+          if (rewardManager && typeof rewardManager.spawnRewardDrop === "function") {
+            const baseAngle = Math.random() * Math.PI * 2;
+            for (let i = 0; i < total; i++) {
+              rewardManager.spawnRewardDrop(el, {
+                x: originX,
+                y: originY,
+                qty: 1,
+                forceItem: true,
+                emitCollected: opts.emitCollected !== false,
+                dropIndex: i,
+                dropTotal: total,
+                baseAngle,
+                source: opts.source || "biome_rescue",
+                sourceId: opts.sourceId || app.state.activeBiomeId,
+                biomeId: app.state.activeBiomeId,
+                silent: Boolean(opts.silent),
+              });
+            }
+            return total;
+          }
+          const isNew = addItem(el.id, total);
+          app.state.autosaveDirty = true;
+          if (opts.emitCollected !== false) {
+            emitHostEvent("element:collected", {
+              id: el.id,
+              isNew: Boolean(isNew),
+              biomeId: app.state.activeBiomeId,
+              x: originX,
+              y: originY,
+            });
+          }
+          syncUnlockedExtensions(false);
+          return total;
+        },
+        grantActivityLoot: (opts = {}) => (
+          rewardManager && typeof rewardManager.grantActivityLoot === "function"
+            ? rewardManager.grantActivityLoot(Object.assign({ biomeId: app.state.activeBiomeId }, opts || {}))
+            : []
+        ),
+        createActivityLootTracker: (opts = {}) => (
+          rewardManager && typeof rewardManager.createActivityLootTracker === "function"
+            ? rewardManager.createActivityLootTracker(Object.assign({ biomeId: app.state.activeBiomeId }, opts || {}))
+            : null
+        ),
+        recordMiniGDResult: (targetKey, result = {}) => {
+          if (hostProgressApi && typeof hostProgressApi.recordMiniGDResult === "function") {
+            return hostProgressApi.recordMiniGDResult(targetKey, result);
+          }
+          return null;
+        },
+        checkColliderHit: (wx, wy, r = 0) => {
+          if (!isActiveSpaceshipHidden() && Math.hypot(wx - ship.x, wy - ship.y) <= SHIP_COLLISION_RADIUS + r) return true;
+          const cx = Math.floor(wx / CHUNK_SIZE);
+          const cy = Math.floor(wy / CHUNK_SIZE);
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              const ch = chunks.get((cx + dx) + "," + (cy + dy));
+              if (!ch || !ch.colliders) continue;
+              for (const col of ch.colliders) {
+                if (Math.hypot(wx - col.x, wy - col.y) <= col.r + r) return true;
+              }
+            }
+          }
+          return false;
+        },
+        getChunkMask,
+        drawPickups,
+        hasActorCatalog: Boolean(app.data.actorsData && Array.isArray(app.data.actorsData.actors) && app.data.actorsData.actors.length > 0),
+        getActorConfig: (actorId) => {
+          if (!hostActorsApi || typeof hostActorsApi.getForBiome !== "function") return null;
+          return hostActorsApi.getForBiome(app.state.activeBiomeId).find((a) => a && a.id === actorId) || null;
+        },
+        onActorKilled: (actorId, wx, wy, opts = null) => {
+          if (hostActorsApi && typeof hostActorsApi.recordKill === "function") {
+            const recOpts = opts && typeof opts === "object"
+              ? { ...opts, biomeId: app.state.activeBiomeId }
+              : { biomeId: app.state.activeBiomeId };
+            hostActorsApi.recordKill(actorId, wx, wy, recOpts);
+          }
+        },
+        emitActorDamaged: (payload) => {
+          emitHostEvent("actor:damaged", payload);
+        },
+        getAssetBase: () => ASSET_BASE,
+        getAllActors: () => (app.data.actorsData && Array.isArray(app.data.actorsData.actors) ? app.data.actorsData.actors.slice() : []),
+        getActorModule: (idOrScript) => (typeof getActorModule === "function" ? getActorModule(idOrScript) : null),
+        ensureActorScriptLoaded: (script) => (typeof ensureActorScriptLoaded === "function" ? ensureActorScriptLoaded(script) : Promise.resolve(null)),
+      };
+    }
+    const e = _biomeGenEnv;
+    e.worldSeed = s.worldSeed;
+    e.rockDensity = s.rockDensity;
+    e.crystalDensity = s.crystalDensity;
+    e.rockPlantDensity = s.rockPlantDensity;
+    e.biomeScale = s.biomeScale;
+    e.biomeId = s.activeBiomeId;
+    e.theme = s.activeBiomeTheme;
+    e.generator = s.activeBiomeGeneratorId;
+    e.biome = s.activeBiome;
+    e.groundColA = s.groundColA;
+    e.groundColB = s.groundColB;
+    e.groundColC = s.groundColC;
+    e.accentRgb = s.accentRgb;
+    e.spawnableElements = s.activeLevel1Elements;
+    e.timeSec = timeSecOverride !== undefined ? timeSecOverride : s.currentFrameTimeSec;
+    e.shipX = ship.x;
+    e.shipY = ship.y;
+    e.allBiomes = s.biomes;
+    e.biomeIntegrator = GAME_CONFIG.biomeIntegrator || null;
+    e.useJoystick = s.useJoystick;
+    e.hasTarget = s.hasTarget;
+    e.targetWorldX = s.targetWorldX;
+    e.targetWorldY = s.targetWorldY;
+    e.viewW = s.viewW;
+    e.viewH = s.viewH;
+    e.currentZoom = s.currentZoom;
+    e.hasActorCatalog = Boolean(app.data.actorsData && Array.isArray(app.data.actorsData.actors) && app.data.actorsData.actors.length > 0);
+    return e;
   }
 
   function sampleBiome(wx, wy) {
@@ -1671,6 +1854,9 @@
     }
     for (const [k, ch] of chunks.entries()) {
       if (Math.abs(ch.cx - cx) > unloadR || Math.abs(ch.cy - cy) > unloadR) {
+        if (ch._staticCanvas) { ch._staticCanvas.width = 0; ch._staticCanvas.height = 0; ch._staticCanvas = null; }
+        if (ch._ground25DCanvas) { ch._ground25DCanvas.width = 0; ch._ground25DCanvas.height = 0; ch._ground25DCanvas = null; }
+        if (ch.staticCanvas) { ch.staticCanvas.width = 0; ch.staticCanvas.height = 0; ch.staticCanvas = null; }
         chunks.delete(k);
         if (typeof unloadActorsForChunk === "function") unloadActorsForChunk(k);
       }
@@ -1975,8 +2161,126 @@
     enableSwipeSwitch,
   } = Object.assign(app.api, window.AssemblageRuntime.createSettingsUI(app));
 
+  // --- Pilotage du vaisseau directement sur la carte principale (Biome Intégré) ---
+  function getIntegratorLayoutForPilot() {
+    if (!isIntegratedBiome(app.state.activeBiome)) return null;
+    const apiInt = window.AssemblageBiomeIntegrator;
+    if (!apiInt || typeof apiInt.buildLayout !== "function") return null;
+    return apiInt.buildLayout(GAME_CONFIG.biomeIntegrator || {}, app.state.biomes);
+  }
+
+  const shipPilotCtrl = (window.AssemblageRuntime && typeof window.AssemblageRuntime.createShipPilotController === "function" && shipPilotHudEl)
+    ? window.AssemblageRuntime.createShipPilotController({
+        hudEl: shipPilotHudEl,
+        canvasEl: canvas,
+        getLayout: getIntegratorLayoutForPilot,
+        getViewSize: () => ({ w: app.state.viewW || window.innerWidth || 800, h: app.state.viewH || window.innerHeight || 600 }),
+        getCamAngle: () => Number(cam.angle || 0),
+        worldToScreen: (wx, wy) => worldToScreenPos(wx, wy),
+        screenToWorld: (sx, sy) => screenToWorld(sx, sy),
+        isInputBlocked: () => Boolean(isAnyUIOpen() || isInteractionsLocked()),
+        shouldIgnoreCanvasPointer: (px, py) => Boolean(
+          typeof alienBubblesService !== "undefined"
+          && alienBubblesService
+          && typeof alienBubblesService.isHitTargetOrBubble === "function"
+          && alienBubblesService.isHitTargetOrBubble(px, py)
+        ),
+        onControlModeChanged: (mode) => {
+          if (mode && mode.label) {
+            showToast(`🎮 Conduite : ${mode.label}`);
+          }
+        },
+      })
+    : null;
+
+  function startShipPilot() {
+    if (!shipPilotCtrl) return false;
+    if (!isIntegratedBiome(app.state.activeBiome)) return false;
+    if (isInteractionsLocked()) return false;
+    if (app.state.uiOpen) {
+      closeShipUI();
+    }
+    if (!window.AssemblageBiomeIntegrator && typeof ensureBiomeGeneratorLoaded === "function") {
+      ensureBiomeGeneratorLoaded(app.state.activeBiomeGeneratorId || "integrator/biome_integrator").catch(() => {});
+    }
+    cancelActivePointer();
+    if (typeof alienBubblesService !== "undefined" && alienBubblesService && typeof alienBubblesService.close === "function") {
+      alienBubblesService.close();
+    }
+    keys.clear();
+    alien.vx = 0;
+    alien.vy = 0;
+    app.state.hasTarget = false;
+    app.state.shipContactLocked = true;
+    app.state.isHoveredShip = false;
+    app.state.shipPilotActive = true;
+    ship.isPiloting = true;
+    ship.vx = 0;
+    ship.vy = 0;
+    ship.rot = -Math.PI * 0.5;
+    ship.thrusterPower = 0.2;
+    ship.isDrifting = false;
+    ship.isBoosting = false;
+    shipPilotCtrl.activate({ x: ship.x, y: ship.y });
+    emitHostEvent("ship:pilot_started", { biomeId: app.state.activeBiomeId });
+    return true;
+  }
+
+  function stopShipPilot(opts = {}) {
+    if (!app.state.shipPilotActive) return false;
+    if (typeof alienBubblesService !== "undefined" && alienBubblesService && typeof alienBubblesService.close === "function") {
+      alienBubblesService.close();
+    }
+    if (shipPilotCtrl) shipPilotCtrl.deactivate();
+    app.state.shipPilotActive = false;
+    ship.isPiloting = false;
+    ship.vx = 0;
+    ship.vy = 0;
+    ship.thrusterPower = 0;
+    ship.isDrifting = false;
+    ship.isBoosting = false;
+    const camSvc = hostServicesMap.get("camera");
+    if (!(camSvc && typeof camSvc.isRotating === "function" && camSvc.isRotating())) {
+      cam.angle = 0;
+    }
+    if (opts.land !== false) {
+      setShipPosition(ship.x, ship.y, { moveAlien: true, snapCamera: false, clearChunks: false });
+      updateChunks(alien.x, alien.y);
+      saveCurrentSlot(true);
+      const layout = getIntegratorLayoutForPilot();
+      const apiInt = window.AssemblageBiomeIntegrator;
+      const info = (apiInt && layout && typeof apiInt.sampleAt === "function")
+        ? apiInt.sampleAt(ship.x, ship.y, layout)
+        : null;
+      const destBiome = info && info.primary && info.primary.biome ? info.primary.biome : null;
+      const bHtml = destBiome ? formatBiomeInlineHtml(destBiome, 20) : "Planète";
+      showToast(`🛸 Atterrissage : ${bHtml} !`, { html: true });
+    }
+    emitHostEvent("ship:pilot_stopped", { biomeId: app.state.activeBiomeId, x: ship.x, y: ship.y });
+    return true;
+  }
+
+  function drawShipPilotWorldEffects(drawCtx) {
+    if (app.state.shipPilotActive && shipPilotCtrl && typeof shipPilotCtrl.drawWorldEffects === "function") {
+      shipPilotCtrl.drawWorldEffects(drawCtx);
+    }
+  }
+
+  function drawShipPilotScreenOverlay(drawCtx, viewW, viewH) {
+    if (app.state.shipPilotActive && shipPilotCtrl && typeof shipPilotCtrl.drawScreenOverlay === "function") {
+      shipPilotCtrl.drawScreenOverlay(drawCtx, viewW, viewH);
+    }
+  }
+
+  Object.assign(app.api, {
+    startShipPilot,
+    stopShipPilot,
+    drawShipPilotWorldEffects,
+    drawShipPilotScreenOverlay,
+  });
+
   function handlePressStart(clientX, clientY, touchId = null) {
-    if (isAnyUIOpen()) return;
+    if (isAnyUIOpen() || app.state.shipPilotActive) return;
     const pos = getCanvasPos(clientX, clientY);
     const locked = isInteractionsLocked();
 
@@ -2013,6 +2317,9 @@
     const w = screenToWorld(pos.x, pos.y);
 
     if (app.state.useJoystick) {
+      if (touchId !== null && app.state.joyActive && app.state.joyTouchId !== null && app.state.joyTouchId !== touchId) {
+        return;
+      }
       app.state.joyActive = true;
       app.state.joyTouchId = touchId;
       app.state.joyOriginX = pos.x;
@@ -2024,6 +2331,10 @@
       app.state.joyMag = 0;
       app.state.isHolding = false;
       app.state.hasTarget = false;
+      return;
+    }
+
+    if (touchId !== null && app.state.isHolding && app.state.moveTouchId !== null && app.state.moveTouchId !== touchId) {
       return;
     }
 
@@ -2049,6 +2360,10 @@
   }
 
   function handlePressMove(clientX, clientY, touchId = null) {
+    if (app.state.shipPilotActive) {
+      app.state.isHoveredShip = false;
+      return;
+    }
     const pos = getCanvasPos(clientX, clientY);
     if (!isAnyUIOpen()) {
       const w = screenToWorld(pos.x, pos.y);
@@ -2235,10 +2550,13 @@
       else if (questSvc && typeof questSvc.isJournalOpen === "function" && questSvc.isJournalOpen()) questSvc.toggleJournal(false);
       else if (dialogueSvc && typeof dialogueSvc.isOpen === "function" && dialogueSvc.isOpen()) dialogueSvc.close();
       else if (app.state.extFrameOpen) closeExtFrame();
-      else if (app.state.extModalOpen) closeExtModal();
+      else if (app.state.extModalOpen) {
+        if (!app.state.extModalCloseButtonOnly) closeExtModal();
+      }
       else if (app.state.settingsOpen) closeSettingsUI();
       else if (closeSettingsConfirmBubble()) {}
       else if (app.state.uiOpen) closeShipUI();
+      else if (app.state.shipPilotActive) stopShipPilot({ land: true });
       return;
     }
     if (isGamePaused()) return;
@@ -2328,6 +2646,65 @@
   }
 
   function update(dt, timeSec) {
+    if (app.state.shipPilotActive && shipPilotCtrl) {
+      if (!isIntegratedBiome(app.state.activeBiome)) {
+        stopShipPilot({ land: false });
+      } else {
+        const res = shipPilotCtrl.step(dt);
+        if (res) {
+          ship.x = res.x;
+          ship.y = res.y;
+          ship.vx = res.vx;
+          ship.vy = res.vy;
+          ship.rot = res.rot;
+          ship.isPiloting = true;
+          ship.thrusterPower = res.thrusterPower;
+          ship.isDrifting = res.isDrifting;
+          ship.isBoosting = res.isBoosting;
+          if (app.state.activeBiomeId) {
+            app.state.shipPosByBiome[app.state.activeBiomeId] = { x: ship.x, y: ship.y };
+          }
+          alien.x = ship.x;
+          alien.y = ship.y;
+          alien.vx = 0;
+          alien.vy = 0;
+          const camT = 1 - Math.exp(-Math.max(8, app.state.camSmooth) * dt);
+          if (res.jumped) {
+            cam.x = ship.x;
+            cam.y = ship.y;
+          } else {
+            cam.x = lerp(cam.x, ship.x, camT);
+            cam.y = lerp(cam.y, ship.y, camT);
+          }
+          if (res.cameraRotates) {
+            cam.angle = lerpAngle(cam.angle, res.targetCamRot, clamp(dt * 8, 0, 1));
+          } else {
+            cam.angle = 0;
+          }
+          app.state.currentZoom = lerp(app.state.currentZoom, getTargetZoom() * res.zoomFactor, camT);
+          updateChunks(ship.x, ship.y);
+          const pilotGen = getActiveBiomeGenerator();
+          if (pilotGen && typeof pilotGen.update === "function") {
+            pilotGen.update(dt, timeSec, getBiomeGeneratorEnv(timeSec));
+          }
+          if (!isAnyUIOpen()) {
+            app.state.playTimeSec += dt;
+            if (!app.state.autosaveDirty && Math.hypot(ship.x - app.state.lastSavedPosX, ship.y - app.state.lastSavedPosY) >= 48) {
+              app.state.autosaveDirty = true;
+            }
+            if (app.state.autosaveDirty) {
+              app.state.autosaveTimer += dt;
+              if (app.state.autosaveTimer >= app.consts.AUTOSAVE_INTERVAL_SEC) {
+                app.state.autosaveTimer = 0;
+                saveCurrentSlot(true);
+              }
+            }
+          }
+        }
+        return;
+      }
+    }
+
     let dirX = 0, dirY = 0;
     let moveScale = 1;
 
@@ -2474,7 +2851,10 @@
       app.state.currentZoom = lerp(app.state.currentZoom, getTargetZoom(), camT);
     }
 
-    updateChunks(alien.x, alien.y);
+    updateChunks(
+      app.state.shipFlightAnim ? ship.x : alien.x,
+      app.state.shipFlightAnim ? ship.y : alien.y
+    );
 
     // Collect nearby Level 1 pickups
     if (!isAnyUIOpen()) {
@@ -2968,7 +3348,7 @@
         if (bubblesOpen) close();
         return false;
       }
-      if (isPointOnCompass(pos.x, pos.y)) {
+      if (!app.state.shipPilotActive && isPointOnCompass(pos.x, pos.y)) {
         if (bubblesOpen) close();
         return false;
       }
@@ -3038,7 +3418,7 @@
         return;
       }
       const pos = getCanvasPos(e.clientX, e.clientY);
-      const blockedByCompass = isPointOnCompass(pos.x, pos.y);
+      const blockedByCompass = !app.state.shipPilotActive && isPointOnCompass(pos.x, pos.y);
       const hitB = blockedByCompass ? null : hitTestBubble(pos.x, pos.y);
       const hitA = !blockedByCompass && !hitB && isHitAlien(pos.x, pos.y);
       const wasInteractive = isHoveringAlien || Boolean(hoveredBubbleId);
@@ -3062,7 +3442,7 @@
       if (visible.length === 0) return;
       const tNow = app.state.currentFrameTimeSec || 0;
       const pulse = 0.5 + 0.5 * Math.sin(tNow * 5.0);
-      const ringR = 23 * scale + pulse * 2.5;
+      const ringR = (app.state.shipPilotActive ? 74 : 23) * scale + pulse * 2.5;
       const firstCol = typeof visible[0].color === "function" ? visible[0].color() : (visible[0].color || "#38e8ff");
       drawCtx.save();
       drawCtx.strokeStyle = hexToRgba(firstCol, 0.72);
@@ -3107,7 +3487,7 @@
         const pt = projectPoint(alien.x, alien.y, 16);
         alienScreenX = pt.x;
         alienScreenY = pt.y;
-        alienScreenRadius = Math.max(24, 32 * pt.scale);
+        alienScreenRadius = app.state.shipPilotActive ? Math.max(48, 72 * pt.scale) : Math.max(24, 32 * pt.scale);
         drawHoverHint(bCtx, pt.x, pt.y, pt.scale);
       }, alien.x);
     };
@@ -3125,7 +3505,7 @@
       const zoom = app.state.currentZoom || 1;
       alienScreenX = sp.x;
       alienScreenY = sp.y;
-      alienScreenRadius = Math.max(24, 30 * zoom);
+      alienScreenRadius = app.state.shipPilotActive ? Math.max(48, 72 * zoom) : Math.max(24, 30 * zoom);
       drawHoverHint(drawCtx, sp.x, sp.y, zoom);
     }
 
@@ -3205,29 +3585,23 @@
         drawCtx.scale(popScale, popScale);
         drawCtx.translate(-pivotX, -pivotY);
 
-        drawCtx.shadowColor = (isHover || badgeVal !== null)
-          ? hexToRgba(accent, isHover ? 0.52 : (0.28 + pulse * 0.24))
-          : "rgba(0, 0, 0, 0.48)";
-        drawCtx.shadowBlur = isHover ? 18 : (badgeVal !== null ? 14 + pulse * 6 : 14);
-        drawCtx.shadowOffsetX = 0;
-        drawCtx.shadowOffsetY = 4;
-
-        const bgGrad = drawCtx.createLinearGradient(bx, by, bx, by + h);
-        if (isHover) {
-          bgGrad.addColorStop(0, "rgba(24, 52, 84, 0.98)");
-          bgGrad.addColorStop(1, "rgba(14, 30, 54, 0.98)");
-        } else {
-          bgGrad.addColorStop(0, "rgba(14, 34, 58, 0.95)");
-          bgGrad.addColorStop(1, "rgba(11, 21, 40, 0.96)");
-        }
+        // Ombre portée + halo léger sans shadowBlur (évite un flou Canvas2D coûteux à chaque frame)
+        drawCtx.save();
+        drawCtx.translate(0, 4);
+        traceSpeechBubblePath(drawCtx, bx, by, w, h, radius, alienScreenX, tailH, tailHalfW);
+        drawCtx.fillStyle = "rgba(0, 0, 0, 0.34)";
+        drawCtx.fill();
+        drawCtx.restore();
 
         traceSpeechBubblePath(drawCtx, bx, by, w, h, radius, alienScreenX, tailH, tailHalfW);
-        drawCtx.fillStyle = bgGrad;
+        if (isHover || badgeVal !== null) {
+          drawCtx.strokeStyle = hexToRgba(accent, isHover ? 0.32 : (0.16 + pulse * 0.16));
+          drawCtx.lineWidth = isHover ? 7 : (5 + pulse * 2.5);
+          drawCtx.stroke();
+        }
+        drawCtx.fillStyle = isHover ? "rgba(19, 41, 69, 0.98)" : "rgba(12, 27, 49, 0.96)";
         drawCtx.fill();
 
-        drawCtx.shadowColor = "transparent";
-        drawCtx.shadowBlur = 0;
-        drawCtx.shadowOffsetY = 0;
         drawCtx.strokeStyle = (isHover || badgeVal !== null) ? accent : hexToRgba(accent, 0.78);
         drawCtx.lineWidth = isHover ? 2 : (badgeVal !== null ? 1.85 : 1.5);
         drawCtx.stroke();
@@ -3289,11 +3663,27 @@
       open,
       close,
       isOpen: () => bubblesOpen,
+      isHitTargetOrBubble: (sx, sy) => {
+        if (isAnyUIOpen() || isInteractionsLocked() || isAlienTapDelegatedToBiome()) return false;
+        if (hitTestBubble(sx, sy)) return true;
+        return getVisibleActions().length > 0 && isHitAlien(sx, sy);
+      },
       update2DScreenPosAndHover,
       drawBubbles,
     };
   })();
   hostServicesMap.set("alien_bubbles", alienBubblesService);
+
+  alienBubblesService.register({
+    id: "ship_pilot_exit",
+    icon: "👽",
+    color: "#5cebc9",
+    order: 1,
+    isVisible: () => Boolean(app.state.shipPilotActive),
+    onClick: () => {
+      stopShipPilot({ land: true });
+    },
+  });
 
   if (typeof window.AssemblageRuntime.createQuestManager === "function") {
     const questService = window.AssemblageRuntime.createQuestManager({
@@ -3543,11 +3933,12 @@
     }
   }
 
-  function showExtModal({ icon = "🧩", title = "Extension", html = "", text = "", onMount = null }) {
+  function showExtModal({ icon = "🧩", title = "Extension", html = "", text = "", onMount = null, closeButtonOnly = false }) {
     extModalTitleEl.innerHTML = formatRichElementTextHtml(`${icon} ${title}`, 20);
     if (html) extModalBodyEl.innerHTML = html;
     else extModalBodyEl.innerHTML = formatRichElementTextHtml(text, 18);
     app.state.extModalOpen = true;
+    app.state.extModalCloseButtonOnly = Boolean(closeButtonOnly);
     setGamePaused("ext_modal", true);
     extModalOverlayEl.classList.add("open");
     if (typeof onMount === "function") {
@@ -3561,12 +3952,15 @@
 
   function closeExtModal() {
     app.state.extModalOpen = false;
+    app.state.extModalCloseButtonOnly = false;
     setGamePaused("ext_modal", false);
     extModalOverlayEl.classList.remove("open");
   }
 
   extModalCloseBtnEl.addEventListener("click", closeExtModal);
-  extModalOverlayEl.addEventListener("click", (e) => { if (e.target === extModalOverlayEl) closeExtModal(); });
+  extModalOverlayEl.addEventListener("click", (e) => {
+    if (e.target === extModalOverlayEl && !app.state.extModalCloseButtonOnly) closeExtModal();
+  });
 
   function openExtFrame({ filename = "", icon = "🧩", title = "Module" } = {}) {
     if (!filename) return;
@@ -4332,6 +4726,16 @@
       return;
     }
 
+    // Plafond FPS (60 FPS par défaut pour éviter 120 Hz sur ProMotion/mobile, 30 FPS en mode Éco batterie).
+    if (!pausedNow && lastTs !== null) {
+      const targetFps = app.state.batterySaver ? 30 : 60;
+      const minFrameMs = (1000 / targetFps) - 1.5;
+      if ((now - lastTs) < minFrameMs) {
+        scheduleMainFrame();
+        return;
+      }
+    }
+
     const dt = lastTs === null ? (1 / 60) : Math.max(0.001, Math.min((now - lastTs) / 1000, 0.05));
     lastTs = now;
     const effectiveNowMs = (pausedNow && pauseStartedAtMs !== null)
@@ -4358,15 +4762,19 @@
       overlayGen.drawOverlay(ctx, app.state.viewW, app.state.viewH, timeSec, getBiomeGeneratorEnv(timeSec));
     }
 
+    if (app.state.shipPilotActive) {
+      drawShipPilotScreenOverlay(ctx, app.state.viewW, app.state.viewH);
+    }
+
     // Screen-space HUD
     alienBubblesService.update2DScreenPosAndHover(ctx);
     runHook("drawCompass", drawCompass);
     drawJoystick();
     alienBubblesService.drawBubbles(ctx, timeSec);
+    runHook("drawHudAfter", () => {}, timeSec);
     if (app.state.shipFlightAnim && typeof drawShipFlightOverlay === "function") {
       drawShipFlightOverlay(timeSec);
     }
-    runHook("drawHudAfter", () => {}, timeSec);
 
     if (pausedNow) {
       pausedFrameRendered = true;

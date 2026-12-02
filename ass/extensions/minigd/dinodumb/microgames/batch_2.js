@@ -313,7 +313,7 @@
   games.push({
     id: "toast_volcano",
     title: "Crevasse Orageuse",
-    verb: "SORS L'ŒUF TOUT DROIT !",
+    verb: "SORS L'ŒUF DROIT !",
     hint: "⬆️ GLISSE TOUT DROIT",
     how: "Glisse l'œuf tout droit vers le haut (ou ↑ / Espace) sans toucher les parois.",
     duration: 5.0,
@@ -421,7 +421,7 @@
     id: "piranha_swim",
     title: "Raz-de-Magma !",
     verb: "NAGE VITE !",
-    hint: "👆 TAPOTE EN RYTHME !",
+    hint: "👆 TAPOTE VITE !",
     how: "Tapote vite (ou Espace / →) pour rejoindre l'îlot avant la vague de magma !",
     duration: 5.4,
     defaultWin: false,

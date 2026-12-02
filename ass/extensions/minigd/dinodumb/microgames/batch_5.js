@@ -120,7 +120,7 @@
   games.push({
     id: "tornado_cling",
     title: "Tornade de Feu",
-    verb: "CRAMPONNE-TOI EN BAS !",
+    verb: "CRAMPONNE-TOI !",
     hint: "⬇️ GLISSE BAS OU TAPOTE",
     how: "Glisse vers le bas ou tapote vite (↓ / Espace) pour descendre sur le rocher !",
     duration: 5.0,
@@ -195,7 +195,7 @@
   games.push({
     id: "earthquake_jump",
     title: "Ondes Sismiques",
-    verb: "SAUTE PAR-DESSUS LES FAILLES !",
+    verb: "SAUTE LES FAILLES !",
     hint: "👆 TAPOTE POUR SAUTER",
     how: "Tapote (ou Espace / ↑) pour sauter par-dessus les ondes sismiques !",
     duration: 5.0,

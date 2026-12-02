@@ -18,35 +18,49 @@
 				{
 					"id": "start",
 					"speaker": "",
-					"text": "Gloup ! On a retrouvé votre 📻 Radio Galactique.\nRapportez-nous un 🌟 Cœur de Supernova pour l'échanger !\n\nJ'ai aussi branché votre 📜 Journal : touchez votre Alien pour le lire.",
-					"onEnterEffects": [
-						{
-							"type": "set_flag",
-							"key": "emissaire_polypode_parle",
-							"value": "true",
-							"count": 1
-						}
-					],
+					"text": "Gloup ! Voyageur des étoiles, nos éclaireurs ont repêché votre 📻 Radio Galactique dans les herbes astrales.\nSelon la coutume des huit bras, on l'échange contre un 🌟 Cœur de Supernova !\n\nJ'ai aussi branché votre 📜 Journal sur nos balises : touchez votre Alien pour suivre vos pistes.",
+					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
-							"nextNodeId": "recompense_7_2",
+							"label": "📦 Échanges & pacte des Polypodes",
+							"nextNodeId": "hub_echanges",
 							"condition": {
-								"type": "flag",
-								"key": "recompense_7_2_prete",
+								"type": "always",
+								"key": "",
 								"count": 1
 							},
-							"effects": [
-								{
-									"type": "emit_event",
-									"key": "campaign:deliver_7_2_reward",
-									"value": "emissaire",
-									"count": 1
-								}
-							]
+							"effects": []
 						},
 						{
-							"label": "🌟 Échanger contre la Radio Galactique",
+							"label": "🧭 Pistes de mission & récits des Plaines",
+							"nextNodeId": "hub_mission",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "👋 À bientôt, Émissaire !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_echanges",
+					"speaker": "",
+					"text": "Gloup ! Chez les Polypodes, chaque échange scelle une promesse entre voyageurs.\nSi vous portez le 🌟 Cœur de Supernova, notre 🐙 Médaillon ou l'accord des quatre peuples, mes huit bras sont prêts !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🌟 Échanger le Cœur de Supernova contre la Radio",
 							"nextNodeId": "echange_ok",
 							"condition": {
 								"type": "has_item",
@@ -57,11 +71,13 @@
 								{
 									"type": "consume_item",
 									"key": "coeur_stellaire",
+									"value": "",
 									"count": 1
 								},
 								{
 									"type": "add_item",
 									"key": "radio_spatiale",
+									"value": "",
 									"count": 1
 								},
 								{
@@ -79,145 +95,8 @@
 							]
 						},
 						{
-							"label": "🐙 Remettre le Médaillon Polypode",
-							"nextNodeId": "talisman_ok",
-							"condition": {
-								"type": "has_item",
-								"key": "talisman_polypode",
-								"count": 1
-							},
-							"effects": [
-								{
-									"type": "consume_item",
-									"key": "talisman_polypode",
-									"count": 1
-								},
-								{
-									"type": "set_flag",
-									"key": "talisman_polypode_livre",
-									"value": "true",
-									"count": 1
-								},
-								{
-									"type": "toast",
-									"key": "🐙 Médaillon Polypode livré !",
-									"value": "",
-									"count": 1
-								},
-								{
-									"type": "emit_event",
-									"key": "campaign:talisman_dance",
-									"value": "danse_talisman_polypodes",
-									"count": 1
-								}
-							]
-						},
-						{
-							"label": "🔭 Recette de la Lunette Jurassique",
-							"nextNodeId": "recette_telescope",
-							"condition": {
-								"type": "flag",
-								"key": "etape_6_2_atteinte",
-								"count": 1
-							},
-							"effects": []
-						},
-						{
-							"label": "🛸 Parler de la Boîte Noire",
-							"nextNodeId": "pivot_boite_noire",
-							"condition": {
-								"type": "flag",
-								"key": "enigme_pnc_ok",
-								"count": 1
-							},
-							"effects": []
-						},
-						{
-							"label": "📡 Faire le point sur le Relais Zéphyr",
-							"nextNodeId": "resume_acte2",
-							"condition": {
-								"type": "flag",
-								"key": "relais_onde_pret",
-								"count": 1
-							},
-							"effects": [
-								{
-									"type": "set_flag",
-									"key": "polypode_acte3_ouvert",
-									"value": "true",
-									"count": 1
-								}
-							]
-						},
-						{
-							"label": "🧭 Où commencer mon exploration ?",
-							"nextNodeId": "infos_debut",
-							"condition": {
-								"type": "not_flag",
-								"key": "volcan_visite",
-								"count": 1
-							},
-							"effects": []
-						},
-						{
-							"label": "🗺️ Je peux décorer la planète ?",
-							"nextNodeId": "quete_habillage_info",
-							"condition": {
-								"type": "not_flag",
-								"key": "quete_habillage_map_acceptee",
-								"count": 1
-							},
-							"effects": []
-						},
-						{
-							"label": "🐙 Qui sont les Polypodes ?",
-							"nextNodeId": "qui_etes_vous",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						},
-						{
-							"label": "À bientôt !",
-							"nextNodeId": "",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						}
-					]
-				},
-				{
-					"id": "infos_debut",
-					"speaker": "",
-					"text": "Activez le « Joystick » dans 👽 Paramètres.\nÇa ouvre 🌋 Volcan et ❄️ Glace !\n\nRécoltez-y 🔥 Braise et 💎 Cristal pour vos premiers assemblages.",
-					"onEnterEffects": [],
-					"choices": [
-						{
-							"label": "Compris, merci !",
-							"nextNodeId": "start",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						}
-					]
-				},
-				{
-					"id": "qui_etes_vous",
-					"speaker": "",
-					"text": "Des collectionneurs d'étoiles à huit bras !\nOn garde les Plaines Astrales depuis des siècles.",
-					"onEnterEffects": [],
-					"choices": [
-						{
-							"label": "Et les autres peuples ?",
-							"nextNodeId": "autres_peuples",
+							"label": "🐙 Médaillon du Pacte & récompense des 4 peuples",
+							"nextNodeId": "hub_pacte",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -238,13 +117,273 @@
 					]
 				},
 				{
-					"id": "autres_peuples",
+					"id": "hub_pacte",
 					"speaker": "",
-					"text": "Les 🍄 Fongiques tiennent la Jungle, les ⚡ Ioniques le Désert.\nEt les 🦖 Dinos observent le ciel plus loin.\n\nParlez-leur : chacun a ses secrets et ses missions !",
+					"text": "Nos chants racontent qu'un 🐙 Médaillon Polypode ravive la confiance des anciens, et que l'union des quatre peuples libère des reliques glorieuses.\nAvez-vous quelque chose à remettre ?",
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "J'irai les voir !",
+							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
+							"nextNodeId": "recompense_7_2",
+							"condition": {
+								"type": "flag",
+								"key": "recompense_7_2_prete",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:deliver_7_2_reward",
+									"value": "emissaire",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🐙 Remettre le Médaillon Polypode",
+							"nextNodeId": "talisman_ok",
+							"condition": {
+								"type": "has_item",
+								"key": "talisman_polypode",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "consume_item",
+									"key": "talisman_polypode",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "talisman_polypode_livre",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "emissaire_polypode_6_2_parle",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🐙 Médaillon Polypode livré !",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "emit_event",
+									"key": "campaign:talisman_dance",
+									"value": "danse_talisman_polypodes",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "hub_echanges",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_mission",
+					"speaker": "",
+					"text": "Nos antennes astrales captent tout ce qui frémit dans les plaines.\nDe quoi voulez-vous discuter, voyageur ?",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "📡 Signaux, verrous & étapes en cours",
+							"nextNodeId": "hub_etapes",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🐙 Qui sont les Polypodes ?",
+							"nextNodeId": "qui_etes_vous",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_etapes",
+					"speaker": "",
+					"text": "Entre le verrou qui encercle l'orbite et les signaux qui se réveillent, chaque étape compte.\nSur quelle piste voulez-vous faire le point ?",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🧭 Où commencer mon exploration ?",
+							"nextNodeId": "infos_debut",
+							"condition": {
+								"type": "not_flag",
+								"key": "volcan_visite",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "emissaire_polypode_parle",
+									"value": "true",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "📡 Faire le point sur le Relais Zéphyr",
+							"nextNodeId": "resume_acte2",
+							"condition": {
+								"type": "flag",
+								"key": "relais_onde_pret",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "polypode_acte3_ouvert",
+									"value": "true",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🔭 Suite des pistes (Médaillon, Lunette, Boîte Noire)",
+							"nextNodeId": "hub_etapes_suite",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_etapes_suite",
+					"speaker": "",
+					"text": "Plus on avance vers le cœur de la planète, plus les anciens secrets remontent à la surface…\nLequel vous préoccupe ?",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🐙 Le souci du Médaillon & la Lunette Jurassique",
+							"nextNodeId": "probleme_medaillon",
+							"condition": {
+								"type": "flag",
+								"key": "etape_6_2_atteinte",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🛸 Parler de la Boîte Noire",
+							"nextNodeId": "pivot_boite_noire",
+							"condition": {
+								"type": "flag",
+								"key": "enigme_pnc_ok",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "infos_debut",
+					"speaker": "",
+					"text": "Gloup ! Nos ancêtres n'ont jamais forgé de 🌟 Cœur de Supernova, mais les vieilles cartes pointent vers le 🌋 Volcan et les ❄️ Glaces.\nActivez le « Joystick » dans 👽 Paramètres pour ouvrir ces routes.\n\nRécoltez-y 🔥 Braise et 💎 Cristal : c'est la base de tout bon assemblage.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "Compris, merci !",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "qui_etes_vous",
+					"speaker": "",
+					"text": "Des collectionneurs d'étoiles à huit bras ! Nous veillons sur les Plaines Astrales depuis l'époque où le ciel était encore ouvert.\nChaque objet brillant qui tombe ici finit tôt ou tard dans nos archives… comme votre radio !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🌍 Et les autres peuples de la planète ?",
+							"nextNodeId": "autres_peuples",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🗺️ Je peux décorer les Plaines Astrales ?",
+							"nextNodeId": "quete_habillage_info",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_habillage_map_acceptee",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "autres_peuples",
+					"speaker": "",
+					"text": "Jadis, nos quatre peuples échangeaient librement : les 🍄 Fongiques veillent sur la Jungle, les ⚡ Ioniques domptent les orages du Désert, et les 🦖 Dinos scrutent la voûte céleste.\n\nDepuis le verrou orbital, chacun s'est replié chez soi. Parlez-leur : tous gardent un morceau du puzzle !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "J'irai les rencontrer !",
 							"nextNodeId": "start",
 							"condition": {
 								"type": "always",
@@ -258,7 +397,7 @@
 				{
 					"id": "quete_habillage_info",
 					"speaker": "",
-					"text": "Oh oui, nos plaines adorent la déco !\nOuvrez 🌱, 🛰️ ou 🔍 dans Assemblage pour poser un décor sur la map.",
+					"text": "Oh oui ! Nos plaines étaient autrefois couvertes de balises fleuries et de jardins stellaires.\nOuvrez 🌱, 🛰️ ou 🔍 dans Assemblage pour poser un décor sur la map et redonner vie au secteur.",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -293,7 +432,7 @@
 				{
 					"id": "quete_habillage_ok",
 					"speaker": "",
-					"text": "Génial ! Gloup !\nMontrez-nous vos talents de décorateur.",
+					"text": "Génial ! Gloup ! Mes huit bras applaudissent déjà.\nMontrez-nous vos talents de décorateur cosmique !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -311,7 +450,7 @@
 				{
 					"id": "resume_acte2",
 					"speaker": "",
-					"text": "Alerte cosmique ! Un verrou orbital bloque la planète.\n\nExplorez Marais, Cratère et Dino Capture.\nPuis forgez-nous un 🐙 Médaillon Polypode !",
+					"text": "Alerte cosmique ! Grâce à votre Relais Zéphyr, nos capteurs viennent de capter l'origine du brouillage : un verrou orbital bloque toute la planète.\n\nLe 🔭 Savant Dino vient d'arriver dans les Plaines Astrales : allez lui parler, personne ne lit le ciel mieux que lui !",
 					"onEnterEffects": [
 						{
 							"type": "set_flag",
@@ -342,7 +481,7 @@
 				{
 					"id": "pivot_boite_noire",
 					"speaker": "",
-					"text": "La Boîte Noire dit vrai !\nUn appel venu du 🌐 Monde Intégré a attiré votre vaisseau.\n\nForgeons le 🌟 Cœur de Supernova pour briser le verrou orbital !",
+					"text": "Gloup… la Boîte Noire confirme nos plus vieux chants !\nUn appel harmonique du 🌐 Monde Intégré a guidé votre vaisseau jusqu'ici pour réunir les quatre peuples.\n\nForgeons le 🌟 Cœur de Supernova pour briser le verrou orbital !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -360,7 +499,7 @@
 				{
 					"id": "talisman_ok",
 					"speaker": "",
-					"text": "Splendide ! Ce 🐙 Médaillon scelle notre pacte.\nAidez aussi le 🔭 Savant Dino, puis visez le 🌟 Cœur de Supernova !",
+					"text": "Splendide ! Ce 🐙 Médaillon porte le sceau de nos ancêtres : notre pacte est officiel !\nAidez aussi le 🔭 Savant Dino, puis visez le 🌟 Cœur de Supernova !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -393,9 +532,73 @@
 					]
 				},
 				{
+					"id": "probleme_medaillon",
+					"speaker": "",
+					"text": "Gloup… j'ai un gros souci ! Le conseil des anciens est formel : le 🌟 Cœur de Supernova ne suffira pas à lui seul.\n\nPour authentifier le pacte, il me faut un 🐙 Médaillon Polypode ! Demandez ses ingrédients au 🔭 Savant Dino, fabriquez-le au Vaisseau et rapportez-le-moi.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🔭 Et la recette de la Lunette Jurassique ?",
+							"nextNodeId": "recette_telescope",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "emissaire_polypode_6_2_parle",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🐙 Objectif mis à jour : faire et livrer le Médaillon Polypode !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "↩️ Autres sujets",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "Compris, je m'en occupe !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "emissaire_polypode_6_2_parle",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🐙 Objectif mis à jour : faire et livrer le Médaillon Polypode !",
+									"value": "",
+									"count": 1
+								}
+							]
+						}
+					]
+				},
+				{
 					"id": "recette_telescope",
 					"speaker": "",
-					"text": "Gloup ! Voici la recette de la 🔭 Lunette Jurassique pour le Savant Dino :\n\n🔎 Lentille Chaud-Froid + 💥 Cartouche de Braise = 🔭 Lunette Jurassique !\n\nJe l'ai ajoutée à votre livre de recettes. Livrez-la au Savant Dino pour obtenir celle du 🐙 Médaillon Polypode !",
+					"text": "Gloup ! On a retrouvé un vieux schéma dino dans nos coffres pour la 🔭 Lunette Jurassique :\n\n🔎 Lentille Chaud-Froid + 💥 Cartouche de Braise = 🔭 Lunette Jurassique !\n\nJe l'ai ajoutée à votre livre de recettes. Livrez-la au Savant Dino pour obtenir celle du 🐙 Médaillon Polypode !",
 					"onEnterEffects": [
 						{
 							"type": "unlock_recipe",
@@ -442,7 +645,7 @@
 				{
 					"id": "echange_ok",
 					"speaker": "",
-					"text": "Par les tentacules cosmiques !\nVoici votre 📻 Radio Galactique intacte !\n\nVous pourrez continuer à jouer après pour découvrir les autres fins.",
+					"text": "Par les tentacules cosmiques ! Quelle lumière !\nVoici votre 📻 Radio Galactique intacte, comme promis par le pacte des Plaines.\n\nVous pourrez continuer à explorer ensuite pour découvrir les autres fins.",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -460,7 +663,7 @@
 				{
 					"id": "recompense_7_2",
 					"speaker": "",
-					"text": "Gloup ! Toutes les épreuves sont réussies !\nVoici les 2 éléments Glorieux (🌀 Diapason Cosmique (Glorieux), ☄️ Cadran des Comètes (Glorieux)) et la recette du 🌟 Cœur de Supernova.",
+					"text": "Gloup ! Toutes les épreuves sont réussies et les quatre peuples vibrent de nouveau à l'unisson !\nVoici les 2 éléments Glorieux (🌀 Diapason Cosmique (Glorieux), ☄️ Cadran des Comètes (Glorieux)) et la recette du 🌟 Cœur de Supernova.",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -494,15 +697,109 @@
 				{
 					"id": "start",
 					"speaker": "",
-					"text": "Gloup ! On a d'autres radios longue portée !\n\nRapportez un autre 🌟 Cœur de Supernova pour tenter les 4 fins : 🧿 Rapide (Cheat), 🔧 Moyenne (Assemblage), 🏆 Grande (30/30) ou 🌟 Victoire Historique.",
-					"onEnterEffects": [
+					"text": "Gloup ! Nos réserves regorgent encore de radios longue portée récupérées sur d'anciennes épaves.\n\nRapportez un autre 🌟 Cœur de Supernova pour viser les 4 fins : 🧿 Rapide (Cheat), 🔧 Moyenne (Assemblage), 🏆 Grande (30/30) ou 🌟 Victoire Historique.",
+					"onEnterEffects": [],
+					"choices": [
 						{
-							"type": "set_flag",
-							"key": "emissaire_polypode_parle",
-							"value": "true",
-							"count": 1
+							"label": "📦 Échanges & pacte des Polypodes",
+							"nextNodeId": "hub_echanges",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🧭 Pistes, lore & bilan des 4 victoires",
+							"nextNodeId": "hub_mission",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "👋 À bientôt, Émissaire !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
 						}
-					],
+					]
+				},
+				{
+					"id": "hub_echanges",
+					"speaker": "",
+					"text": "Gloup ! Chez les Polypodes, chaque échange scelle une promesse entre voyageurs.\nSi vous portez le 🌟 Cœur de Supernova, notre 🐙 Médaillon ou l'accord des quatre peuples, mes huit bras sont prêts !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🌟 Échanger contre une autre Radio Galactique",
+							"nextNodeId": "echange_ok",
+							"condition": {
+								"type": "has_item",
+								"key": "coeur_stellaire",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "consume_item",
+									"key": "coeur_stellaire",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "add_item",
+									"key": "radio_spatiale",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "radio_recuperee",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "emit_event",
+									"key": "campaign:trigger_ending",
+									"value": "auto",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🐙 Médaillon du Pacte & récompense des 4 peuples",
+							"nextNodeId": "hub_pacte",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_pacte",
+					"speaker": "",
+					"text": "Nos chants racontent qu'un 🐙 Médaillon Polypode ravive la confiance des anciens, et que l'union des quatre peuples libère des reliques glorieuses.\nAvez-vous quelque chose à remettre ?",
+					"onEnterEffects": [],
 					"choices": [
 						{
 							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
@@ -522,39 +819,6 @@
 							]
 						},
 						{
-							"label": "🌟 Échanger contre une autre Radio Galactique",
-							"nextNodeId": "echange_ok",
-							"condition": {
-								"type": "has_item",
-								"key": "coeur_stellaire",
-								"count": 1
-							},
-							"effects": [
-								{
-									"type": "consume_item",
-									"key": "coeur_stellaire",
-									"count": 1
-								},
-								{
-									"type": "add_item",
-									"key": "radio_spatiale",
-									"count": 1
-								},
-								{
-									"type": "set_flag",
-									"key": "radio_recuperee",
-									"value": "true",
-									"count": 1
-								},
-								{
-									"type": "emit_event",
-									"key": "campaign:trigger_ending",
-									"value": "auto",
-									"count": 1
-								}
-							]
-						},
-						{
 							"label": "🐙 Remettre le Médaillon Polypode",
 							"nextNodeId": "talisman_ok",
 							"condition": {
@@ -566,11 +830,18 @@
 								{
 									"type": "consume_item",
 									"key": "talisman_polypode",
+									"value": "",
 									"count": 1
 								},
 								{
 									"type": "set_flag",
 									"key": "talisman_polypode_livre",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "emissaire_polypode_6_2_parle",
 									"value": "true",
 									"count": 1
 								},
@@ -589,24 +860,84 @@
 							]
 						},
 						{
-							"label": "🔭 Recette de la Lunette Jurassique",
-							"nextNodeId": "recette_telescope",
+							"label": "↩️ Retour",
+							"nextNodeId": "hub_echanges",
 							"condition": {
-								"type": "flag",
-								"key": "etape_6_2_atteinte",
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_mission",
+					"speaker": "",
+					"text": "Nos antennes astrales captent tout ce qui frémit dans les plaines.\nDe quoi voulez-vous discuter, voyageur ?",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "📡 Signaux, verrous & étapes en cours",
+							"nextNodeId": "hub_etapes",
+							"condition": {
+								"type": "always",
+								"key": "",
 								"count": 1
 							},
 							"effects": []
 						},
 						{
-							"label": "🛸 Parler de la Boîte Noire",
-							"nextNodeId": "pivot_boite_noire",
+							"label": "🏆 Consulter le bilan des 4 victoires",
+							"nextNodeId": "",
 							"condition": {
-								"type": "flag",
-								"key": "enigme_pnc_ok",
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:open_status_modal",
+									"value": "from_dialogue",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🐙 Les Plaines Astrales & nos traditions",
+							"nextNodeId": "qui_etes_vous",
+							"condition": {
+								"type": "always",
+								"key": "",
 								"count": 1
 							},
 							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_etapes",
+					"speaker": "",
+					"text": "Entre le verrou qui encercle l'orbite et les signaux qui se réveillent, chaque étape compte.\nSur quelle piste voulez-vous faire le point ?",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🧭 Où commencer mon exploration ?",
+							"nextNodeId": "infos_debut",
+							"condition": {
+								"type": "not_flag",
+								"key": "volcan_visite",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "emissaire_polypode_parle",
+									"value": "true",
+									"count": 1
+								}
+							]
 						},
 						{
 							"label": "📡 Faire le point sur le Relais Zéphyr",
@@ -626,45 +957,46 @@
 							]
 						},
 						{
-							"label": "🧭 Explorer Volcan & Glace ?",
-							"nextNodeId": "infos_debut",
-							"condition": {
-								"type": "not_flag",
-								"key": "volcan_visite",
-								"count": 1
-							},
-							"effects": []
-						},
-						{
-							"label": "🗺️ Je peux décorer la planète ?",
-							"nextNodeId": "quete_habillage_info",
-							"condition": {
-								"type": "not_flag",
-								"key": "quete_habillage_map_acceptee",
-								"count": 1
-							},
-							"effects": []
-						},
-						{
-							"label": "🏆 Bilan des 4 victoires",
-							"nextNodeId": "",
+							"label": "🔭 Suite des pistes (Médaillon, Lunette, Boîte Noire)",
+							"nextNodeId": "hub_etapes_suite",
 							"condition": {
 								"type": "always",
 								"key": "",
 								"count": 1
 							},
-							"effects": [
-								{
-									"type": "emit_event",
-									"key": "campaign:open_status_modal",
-									"value": "from_dialogue",
-									"count": 1
-								}
-							]
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_etapes_suite",
+					"speaker": "",
+					"text": "Plus on avance vers le cœur de la planète, plus les anciens secrets remontent à la surface…\nLequel vous préoccupe ?",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🐙 Le souci du Médaillon & la Lunette Jurassique",
+							"nextNodeId": "probleme_medaillon",
+							"condition": {
+								"type": "flag",
+								"key": "etape_6_2_atteinte",
+								"count": 1
+							},
+							"effects": []
 						},
 						{
-							"label": "À bientôt !",
-							"nextNodeId": "",
+							"label": "🛸 Parler de la Boîte Noire",
+							"nextNodeId": "pivot_boite_noire",
+							"condition": {
+								"type": "flag",
+								"key": "enigme_pnc_ok",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -677,11 +1009,67 @@
 				{
 					"id": "infos_debut",
 					"speaker": "",
-					"text": "Activez le « Joystick » dans 👽 Paramètres.\nÇa ouvre 🌋 Volcan et ❄️ Glace !",
+					"text": "Gloup ! Activez le « Joystick » dans 👽 Paramètres pour rouvrir les routes du 🌋 Volcan et des ❄️ Glaces.\nNos anciens y récoltaient 🔥 Braise et 💎 Cristal bien avant le verrou orbital.",
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "Compris !",
+							"label": "Compris, merci !",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "qui_etes_vous",
+					"speaker": "",
+					"text": "Des collectionneurs d'étoiles à huit bras ! Nous veillons sur les Plaines Astrales depuis l'époque où le ciel était encore ouvert.\nChaque objet brillant qui tombe ici finit tôt ou tard dans nos archives… comme votre radio !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🌍 Et les autres peuples de la planète ?",
+							"nextNodeId": "autres_peuples",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🗺️ Je peux décorer les Plaines Astrales ?",
+							"nextNodeId": "quete_habillage_info",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_habillage_map_acceptee",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "autres_peuples",
+					"speaker": "",
+					"text": "Jadis, nos quatre peuples échangeaient librement : les 🍄 Fongiques veillent sur la Jungle, les ⚡ Ioniques domptent les orages du Désert, et les 🦖 Dinos scrutent la voûte céleste.\n\nDepuis le verrou orbital, chacun s'est replié chez soi. Parlez-leur : tous gardent un morceau du puzzle !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "J'irai les rencontrer !",
 							"nextNodeId": "start",
 							"condition": {
 								"type": "always",
@@ -695,7 +1083,7 @@
 				{
 					"id": "quete_habillage_info",
 					"speaker": "",
-					"text": "Nos plaines adorent la déco !\nOuvrez 🌱, 🛰️ ou 🔍 dans Assemblage pour poser un décor sur la map.",
+					"text": "Oh oui ! Nos plaines étaient autrefois couvertes de balises fleuries et de jardins stellaires.\nOuvrez 🌱, 🛰️ ou 🔍 dans Assemblage pour poser un décor sur la map et redonner vie au secteur.",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -730,7 +1118,7 @@
 				{
 					"id": "quete_habillage_ok",
 					"speaker": "",
-					"text": "Génial ! Gloup !\nMontrez-nous vos talents de décorateur.",
+					"text": "Génial ! Gloup ! Mes huit bras applaudissent déjà.\nMontrez-nous vos talents de décorateur cosmique !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -748,7 +1136,7 @@
 				{
 					"id": "resume_acte2",
 					"speaker": "",
-					"text": "Alerte cosmique ! Un verrou orbital bloque encore la planète.\n\nExplorez Marais, Cratère et Dino Capture.\nPuis forgez-nous un 🐙 Médaillon Polypode !",
+					"text": "Alerte cosmique ! Grâce à votre Relais Zéphyr, nos capteurs viennent de capter l'origine du brouillage : un verrou orbital bloque toute la planète.\n\nLe 🔭 Savant Dino vient d'arriver dans les Plaines Astrales : allez lui parler, personne ne lit le ciel mieux que lui !",
 					"onEnterEffects": [
 						{
 							"type": "set_flag",
@@ -779,7 +1167,7 @@
 				{
 					"id": "pivot_boite_noire",
 					"speaker": "",
-					"text": "La Boîte Noire dit vrai !\nLe 🌐 Monde Intégré vous a appelé ici.\n\nUnissons les peuples avec le 🌟 Cœur de Supernova !",
+					"text": "Gloup… la Boîte Noire dit vrai !\nLe 🌐 Monde Intégré vous a appelé pour recoudre les quatre peuples de la planète.\n\nUnissons nos forces avec le 🌟 Cœur de Supernova !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -797,7 +1185,7 @@
 				{
 					"id": "talisman_ok",
 					"speaker": "",
-					"text": "Splendide ! Ce 🐙 Médaillon scelle notre pacte.\nAidez aussi le 🔭 Savant Dino, puis visez le 🌟 Cœur de Supernova !",
+					"text": "Splendide ! Ce 🐙 Médaillon porte le sceau de nos ancêtres : notre pacte est officiel !\nAidez aussi le 🔭 Savant Dino, puis visez le 🌟 Cœur de Supernova !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -830,9 +1218,73 @@
 					]
 				},
 				{
+					"id": "probleme_medaillon",
+					"speaker": "",
+					"text": "Gloup… j'ai un gros souci ! Le conseil des anciens est formel : le 🌟 Cœur de Supernova ne suffira pas à lui seul.\n\nPour authentifier le pacte, il me faut un 🐙 Médaillon Polypode ! Demandez ses ingrédients au 🔭 Savant Dino, fabriquez-le au Vaisseau et rapportez-le-moi.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🔭 Et la recette de la Lunette Jurassique ?",
+							"nextNodeId": "recette_telescope",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "emissaire_polypode_6_2_parle",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🐙 Objectif mis à jour : faire et livrer le Médaillon Polypode !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "↩️ Autres sujets",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "Compris, je m'en occupe !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "emissaire_polypode_6_2_parle",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🐙 Objectif mis à jour : faire et livrer le Médaillon Polypode !",
+									"value": "",
+									"count": 1
+								}
+							]
+						}
+					]
+				},
+				{
 					"id": "recette_telescope",
 					"speaker": "",
-					"text": "Gloup ! Voici la recette de la 🔭 Lunette Jurassique pour le Savant Dino :\n\n🔎 Lentille Chaud-Froid + 💥 Cartouche de Braise = 🔭 Lunette Jurassique !\n\nJe l'ai ajoutée à votre livre de recettes. Livrez-la au Savant Dino pour obtenir celle du 🐙 Médaillon Polypode !",
+					"text": "Gloup ! On a retrouvé un vieux schéma dino dans nos coffres pour la 🔭 Lunette Jurassique :\n\n🔎 Lentille Chaud-Froid + 💥 Cartouche de Braise = 🔭 Lunette Jurassique !\n\nJe l'ai ajoutée à votre livre de recettes. Livrez-la au Savant Dino pour obtenir celle du 🐙 Médaillon Polypode !",
 					"onEnterEffects": [
 						{
 							"type": "unlock_recipe",
@@ -879,7 +1331,7 @@
 				{
 					"id": "echange_ok",
 					"speaker": "",
-					"text": "Par les tentacules cosmiques !\nVoici une autre 📻 Radio longue portée !\n\nPrêt pour le redécollage ?",
+					"text": "Par les tentacules cosmiques ! Un second Cœur qui rayonne !\nVoici une autre 📻 Radio longue portée tirée de notre réserve astrale.\n\nPrêt pour un nouveau décollage ?",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -897,7 +1349,7 @@
 				{
 					"id": "recompense_7_2",
 					"speaker": "",
-					"text": "Gloup ! Toutes les épreuves sont réussies !\nVoici les 2 éléments Glorieux (🌀 Diapason Cosmique (Glorieux), ☄️ Cadran des Comètes (Glorieux)) et la recette du 🌟 Cœur de Supernova.",
+					"text": "Gloup ! Toutes les épreuves sont réussies et les quatre peuples vibrent de nouveau à l'unisson !\nVoici les 2 éléments Glorieux (🌀 Diapason Cosmique (Glorieux), ☄️ Cadran des Comètes (Glorieux)) et la recette du 🌟 Cœur de Supernova.",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -931,33 +1383,70 @@
 				{
 					"id": "start",
 					"speaker": "",
-					"text": "Grrr-bonjour ! Un visiteur venu du ciel !\nIl me manque une 🔭 Lunette Jurassique pour scruter les étoiles.",
-					"onEnterEffects": [
-						{
-							"type": "set_flag",
-							"key": "dino_demande_telescope",
-							"value": "true",
-							"count": 1
-						}
-					],
+					"text": "Grrr-bonjour ! Un visiteur tombé des constellations !\nJe suis l'archiviste du ciel dino. Avant de percer le verrou orbital, il faut explorer le 🪷 Marais et sauver nos cousins au ☄️ Cratère !",
+					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
-							"nextNodeId": "recompense_7_2",
+							"label": "🪷 En route pour le Marais et le Cratère !",
+							"nextNodeId": "mission_acte3_ok",
 							"condition": {
-								"type": "flag",
-								"key": "recompense_7_2_prete",
+								"type": "not_flag",
+								"key": "savant_dino_acte3_parle",
 								"count": 1
 							},
 							"effects": [
 								{
-									"type": "emit_event",
-									"key": "campaign:deliver_7_2_reward",
-									"value": "dino",
+									"type": "set_flag",
+									"key": "savant_dino_acte3_parle",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "dino_demande_telescope",
+									"value": "true",
 									"count": 1
 								}
 							]
 						},
+						{
+							"label": "🔭 Livraisons, dinos & récompenses",
+							"nextNodeId": "hub_livraisons",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🦕 Observer le ciel & tes projets",
+							"nextNodeId": "hub_science",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "👋 À bientôt, Savant !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_livraisons",
+					"speaker": "",
+					"text": "Grrr ! Mes étagères d'observatoire attendent toujours de belles pièces… ou un jeune dino prêt à partir en expédition.\nQue m'apportes-tu ?",
+					"onEnterEffects": [],
+					"choices": [
 						{
 							"label": "🔭 Livrer la Lunette Jurassique",
 							"nextNodeId": "telescope_ok",
@@ -970,11 +1459,18 @@
 								{
 									"type": "consume_item",
 									"key": "telescope_dino",
+									"value": "",
 									"count": 1
 								},
 								{
 									"type": "set_flag",
 									"key": "telescope_dino_livre",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "savant_dino_6_2_parle",
 									"value": "true",
 									"count": 1
 								},
@@ -993,15 +1489,40 @@
 							]
 						},
 						{
-							"label": "🐙 Ingrédients du Médaillon Polypode",
-							"nextNodeId": "talisman_ingredients",
+							"label": "🦖 Choisir mon premier dino !",
+							"nextNodeId": "",
 							"condition": {
 								"type": "flag",
-								"key": "etape_6_2_atteinte",
+								"key": "dinopok_starter_available",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "dinopok:open_starter",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "🎁 Grande Lunette & récompense des 4 peuples",
+							"nextNodeId": "hub_livraisons_suite",
+							"condition": {
+								"type": "always",
+								"key": "",
 								"count": 1
 							},
 							"effects": []
-						},
+						}
+					]
+				},
+				{
+					"id": "hub_livraisons_suite",
+					"speaker": "",
+					"text": "Mes lentilles frémissent : tu as peut-être achevé une grande œuvre d'optique ou l'union des quatre peuples ?",
+					"onEnterEffects": [],
+					"choices": [
 						{
 							"label": "🔭 Donner la Grande Lunette des Anciens",
 							"nextNodeId": "vrac_ok",
@@ -1014,6 +1535,7 @@
 								{
 									"type": "consume_item",
 									"key": "telescope_ancien_dino",
+									"value": "",
 									"count": 1
 								},
 								{
@@ -1037,21 +1559,56 @@
 							]
 						},
 						{
-							"label": "🔭 Tu as un autre projet d'optique ?",
-							"nextNodeId": "quete_dino_vrac_info",
+							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
+							"nextNodeId": "recompense_7_2",
 							"condition": {
-								"type": "not_flag",
-								"key": "dino_quete_aleatoire_active",
+								"type": "flag",
+								"key": "recompense_7_2_prete",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:deliver_7_2_reward",
+									"value": "dino",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_science",
+					"speaker": "",
+					"text": "Depuis que le verrou orbital brouille nos cartes stellaires, je note chaque comète et chaque formule d'assemblage.\nQuel dossier veux-tu consulter ?",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🔭 Tes besoins pour le verrou orbital",
+							"nextNodeId": "demande_lunette",
+							"condition": {
+								"type": "flag",
+								"key": "etape_6_2_atteinte",
 								"count": 1
 							},
 							"effects": []
 						},
 						{
-							"label": "🏆 Tu collectionnes les assemblages ?",
-							"nextNodeId": "quete_table_info",
+							"label": "📜 Tes projets d'optique & d'encyclopédie",
+							"nextNodeId": "hub_projets",
 							"condition": {
-								"type": "not_flag",
-								"key": "quete_table_complete_acceptee",
+								"type": "always",
+								"key": "",
 								"count": 1
 							},
 							"effects": []
@@ -1065,10 +1622,38 @@
 								"count": 1
 							},
 							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_projets",
+					"speaker": "",
+					"text": "Un bon savant a toujours deux ou trois expériences sur le feu !\nMes deux obsessions du moment : l'optique géante des anciens et le grand catalogue des assemblages.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🔭 Tu as un autre projet d'optique ?",
+							"nextNodeId": "quete_dino_vrac_info",
+							"condition": {
+								"type": "not_flag",
+								"key": "dino_quete_aleatoire_active",
+								"count": 1
+							},
+							"effects": []
 						},
 						{
-							"label": "À bientôt !",
-							"nextNodeId": "",
+							"label": "🏆 Tu collectionnes tous les assemblages ?",
+							"nextNodeId": "quete_table_info",
+							"condition": {
+								"type": "not_flag",
+								"key": "quete_table_complete_acceptee",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1081,15 +1666,25 @@
 				{
 					"id": "ciel_jurassique",
 					"speaker": "",
-					"text": "Des comètes, des satellites... et un drôle de verrou orbital !\nNous les Dinos, on garde toujours un œil sur les météorites.",
+					"text": "Des comètes, des débris anciens… et ce fameux verrou orbital qui pulse au-dessus des nuages !\nNous les Dinos, on a juré de garder toujours un œil sur le ciel. Une mauvaise surprise par ère, ça suffit largement !",
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "Prudent, vu votre histoire !",
+							"label": "☄️ Prudent, vu votre histoire !",
 							"nextNodeId": "ciel_humour",
 							"condition": {
 								"type": "always",
 								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🐙 Ingrédients du Médaillon Polypode",
+							"nextNodeId": "talisman_ingredients",
+							"condition": {
+								"type": "flag",
+								"key": "etape_6_2_atteinte",
 								"count": 1
 							},
 							"effects": []
@@ -1109,7 +1704,7 @@
 				{
 					"id": "ciel_humour",
 					"speaker": "",
-					"text": "Grrr-haha ! Exactement !\nPlus jamais on ne se fera surprendre par un caillou volant !",
+					"text": "Grrr-haha ! Exactement !\nPlus jamais un caillou volant ne nous prendra par surprise — c'est pour ça qu'on polit des lentilles de génération en génération !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1127,7 +1722,7 @@
 				{
 					"id": "quete_dino_vrac_info",
 					"speaker": "",
-					"text": "Oui ! Je rêve d'une 🔭 Grande Lunette des Anciens !\nAssemblez ×8 d'un élément tiré au sort, puis fabriquez-la via le ☄️ Cadran des Comètes.",
+					"text": "Oui ! Les anciens Dinos rêvaient d'une 🔭 Grande Lunette des Anciens capable de voir au-delà du verrou.\nAssemblez ×8 d'un élément tiré au sort, puis fabriquez-la via le ☄️ Cadran des Comètes.",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1162,7 +1757,7 @@
 				{
 					"id": "quete_dino_vrac_ok",
 					"speaker": "",
-					"text": "Grrr-super ! L'élément a été tiré au sort.\nConsultez votre ☄️ Cadran des Comètes dans Assemblage !",
+					"text": "Grrr-super ! L'élément a été tiré au sort dans mes archives.\nConsultez votre ☄️ Cadran des Comètes dans Assemblage !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1180,7 +1775,7 @@
 				{
 					"id": "quete_table_info",
 					"speaker": "",
-					"text": "J'adore tout cataloguer !\nDécouvrez les 30 éléments de la table, puis forgez un 🌟 Cœur de Supernova légitime.\n\nÇa débloque la 🏆 Grande Victoire !",
+					"text": "J'adore tout cataloguer, jusqu'au moindre boulon astral !\nDécouvrez les 30 éléments de la table, puis forgez un 🌟 Cœur de Supernova légitime.\n\nÇa débloque la 🏆 Grande Victoire !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1215,7 +1810,7 @@
 				{
 					"id": "quete_table_ok",
 					"speaker": "",
-					"text": "Grrr-formidable ! L'encyclopédie complète sera bientôt prête !",
+					"text": "Grrr-formidable ! L'encyclopédie complète des quatre peuples sera bientôt prête !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1231,9 +1826,101 @@
 					]
 				},
 				{
+					"id": "demande_lunette",
+					"speaker": "",
+					"text": "Grrr ! Bravo pour le 🪷 Marais et le ☄️ Cratère !\nPour mesurer les failles du verrou orbital, j'ai maintenant besoin d'une 🔭 Lunette Jurassique.\n\nDemandez sa recette à l'🐙 Émissaire Polypode, fabriquez-la au Vaisseau et rapportez-la-moi !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🐙 Ingrédients du Médaillon Polypode",
+							"nextNodeId": "talisman_ingredients",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "savant_dino_6_2_parle",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🔭 Objectif mis à jour : faire et livrer la Lunette Jurassique !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "↩️ Autres sujets",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "Compris, je m'en occupe !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "set_flag",
+									"key": "savant_dino_6_2_parle",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🔭 Objectif mis à jour : faire et livrer la Lunette Jurassique !",
+									"value": "",
+									"count": 1
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "mission_acte3_ok",
+					"speaker": "",
+					"text": "Grrr-parfait ! J'ai ouvert les routes vers le 🪷 Marais, le ☄️ Cratère et la réserve 🦖 Dino Capture sur votre vaisseau.\nBonne expédition !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Autres sujets",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "En avant !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
 					"id": "telescope_ok",
 					"speaker": "",
-					"text": "Magnifique optique ! Merci !\nVoici la recette secrète du 🐙 Médaillon Polypode.\n\n🎡 AstroPark, 🏝️ l'Archipel et ♻️ Bric-Broc s'ouvrent à vous !",
+					"text": "Magnifique optique ! Je vois déjà les anneaux du verrou tourner là-haut !\nEn échange, voici la recette secrète du 🐙 Médaillon Polypode que nos ancêtres gardaient.\n\n🎡 AstroPark, 🏝️ l'Archipel et ♻️ Bric-Broc s'ouvrent à vous !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1251,7 +1938,7 @@
 				{
 					"id": "talisman_ingredients",
 					"speaker": "",
-					"text": "Grrr ! Pour forger le 🐙 Médaillon Polypode (Niv. 4), il faut assembler :\n\n🫧 Perle Gel-Puyo + 📡 Relais Zéphyr N+1 = 🐙 Médaillon Polypode !\n\nSur quel ingrédient veux-tu le détail des recettes ?",
+					"text": "Grrr ! Dans nos archives d'alliance, le 🐙 Médaillon Polypode (Niv. 4) s'assemble ainsi :\n\n🫧 Perle Gel-Puyo + 📡 Relais Zéphyr N+1 = 🐙 Médaillon Polypode !\n\nSur quel ingrédient veux-tu le détail des recettes ?",
 					"onEnterEffects": [
 						{
 							"type": "unlock_recipe",
@@ -1416,7 +2103,7 @@
 				{
 					"id": "vrac_ok",
 					"speaker": "",
-					"text": "Extraordinaire ! Cette 🔭 Grande Lunette des Anciens est une merveille !\nVotre défi Dino est validé !",
+					"text": "Extraordinaire ! Cette 🔭 Grande Lunette des Anciens dépasse tout ce qu'imaginaient mes aïeux !\nVotre défi Dino est validé !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1434,7 +2121,7 @@
 				{
 					"id": "recompense_7_2",
 					"speaker": "",
-					"text": "Grrr-formidable ! Les quatre peuples sont unis !\nVoici les 2 éléments Glorieux (🌀 Diapason Cosmique (Glorieux), ☄️ Cadran des Comètes (Glorieux)) et la recette du 🌟 Cœur de Supernova !",
+					"text": "Grrr-formidable ! Les quatre peuples sont enfin réunis sous un même ciel !\nVoici les 2 éléments Glorieux (🌀 Diapason Cosmique (Glorieux), ☄️ Cadran des Comètes (Glorieux)) et la recette du 🌟 Cœur de Supernova !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1457,7 +2144,7 @@
 			"actorId": "",
 			"speakerName": "Éclaireur Fongique",
 			"speakerIcon": "🍄",
-			"description": "Conseils de combat et loot en Jungle Fongique, et propose la quête secondaire Allié JCLCN & Relais P2P.",
+			"description": "Conseils de combat et loot en Jungle Fongique, propose la quête secondaire Allié JCLCN & Relais P2P, et peut fournir en 6.2 les ingrédients de la Lunette Jurassique et du Médaillon Polypode via ses options de dialogue.",
 			"startNodeId": "start",
 			"tags": [
 				"narration",
@@ -1469,7 +2156,83 @@
 				{
 					"id": "start",
 					"speaker": "",
-					"text": "Hé, explorateur ! Bienvenue dans la 🍄 Jungle Fongique.\nIci, les meilleures ressources tombent sur les mobs !",
+					"text": "Hé, explorateur ! Bienvenue sous la canopée de la 🍄 Jungle Fongique.\nIci, les spores chuchotent tout ce qui traverse le secteur… et les meilleures pièces tombent sur les mobs !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🔫 Conseils de terrain & chasse",
+							"nextNodeId": "hub_terrain",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🍄 La Jungle, tes alliés & ton butin",
+							"nextNodeId": "hub_campement",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "👋 À plus tard, Éclaireur !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_terrain",
+					"speaker": "",
+					"text": "La jungle teste les réflexes, mais elle récompense les curieux.\nTu veux mes astuces de chasse ou mes notes sur le Relais Zéphyr ?",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🔫 Comment chasser ici ?",
+							"nextNodeId": "infos_combat",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "📡 Et le Relais Zéphyr ?",
+							"nextNodeId": "infos_relais",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_campement",
+					"speaker": "",
+					"text": "Mon campement est calé entre deux champignons géants : j'y entasse mes trouvailles de patrouille et les nouvelles du réseau mycélien.\nQu'est-ce qui t'intéresse ?",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1490,8 +2253,8 @@
 							]
 						},
 						{
-							"label": "🔫 Comment chasser ici ?",
-							"nextNodeId": "infos_combat",
+							"label": "🍄 La vie dans la Jungle ?",
+							"nextNodeId": "vie_jungle",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1500,15 +2263,23 @@
 							"effects": []
 						},
 						{
-							"label": "📻 Et le Relais Zéphyr ?",
-							"nextNodeId": "infos_relais",
+							"label": "🎒 Renforts & trouvailles de patrouille",
+							"nextNodeId": "hub_patrouille",
 							"condition": {
 								"type": "always",
 								"key": "",
 								"count": 1
 							},
 							"effects": []
-						},
+						}
+					]
+				},
+				{
+					"id": "hub_patrouille",
+					"speaker": "",
+					"text": "À force de patrouiller entre les racines fluo, je croise parfois des alliés solides… et des pièces rares tombées du ciel.",
+					"onEnterEffects": [],
+					"choices": [
 						{
 							"label": "🥋 Tu connais du renfort ?",
 							"nextNodeId": "quete_allies_info",
@@ -1520,18 +2291,18 @@
 							"effects": []
 						},
 						{
-							"label": "🍄 La vie dans la Jungle ?",
-							"nextNodeId": "vie_jungle",
+							"label": "🎒 Tu as trouvé des pièces en patrouille ?",
+							"nextNodeId": "patrouille_6_2",
 							"condition": {
-								"type": "always",
-								"key": "",
+								"type": "flag",
+								"key": "etape_6_2_en_cours",
 								"count": 1
 							},
 							"effects": []
 						},
 						{
-							"label": "À plus tard !",
-							"nextNodeId": "",
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1544,9 +2315,19 @@
 				{
 					"id": "infos_combat",
 					"speaker": "",
-					"text": "Sortez votre 🔫 Fusil : clic droit, Espace ou 2e doigt !\nVisez les 🍄 Rôdeurs ici et les 🐙 Poulpes au Désert Ionique.",
+					"text": "Sortez votre 🔫 Fusil : clic droit, Espace ou 2e doigt !\nLes 🍄 Rôdeurs d'ici et les 🐙 Poulpes du Désert Ionique avalent des composants tombés de l'orbite : faites-les parler !",
 					"onEnterEffects": [],
 					"choices": [
+						{
+							"label": "💥 Tu aurais une Cartouche de Braise pour la Lunette Dino ?",
+							"nextNodeId": "don_6_2_bobine",
+							"condition": {
+								"type": "flag",
+								"key": "etape_6_2_en_cours",
+								"count": 1
+							},
+							"effects": []
+						},
 						{
 							"label": "Compris !",
 							"nextNodeId": "start",
@@ -1562,9 +2343,19 @@
 				{
 					"id": "infos_relais",
 					"speaker": "",
-					"text": "Battez les mobs pour looter du bon matériel.\nVos nouvelles recettes se débloquent au fil des assemblages, jusqu'au 📡 Relais Zéphyr !",
+					"text": "Battez les mobs pour looter du bon matériel.\nNos spores servaient autrefois d'antennes naturelles pour les quatre peuples : vos recettes s'ouvriront au fil des assemblages jusqu'au 📡 Relais Zéphyr !",
 					"onEnterEffects": [],
 					"choices": [
+						{
+							"label": "📡 Tu as un Relais Zéphyr en rab pour le Médaillon ?",
+							"nextNodeId": "don_6_2_relais",
+							"condition": {
+								"type": "flag",
+								"key": "etape_6_2_en_cours",
+								"count": 1
+							},
+							"effects": []
+						},
 						{
 							"label": "À l'attaque !",
 							"nextNodeId": "start",
@@ -1580,7 +2371,7 @@
 				{
 					"id": "quete_allies_info",
 					"speaker": "",
-					"text": "Carrément ! 🥋 Jean-Claude (JCLCN) rôde dans cette jungle : il tape les mobs avec vous.\nEt il y a un 📡 Relais Coop P2P dans le Désert Ionique !",
+					"text": "Carrément ! 🥋 Jean-Claude (JCLCN) rôde dans cette jungle : un vrai maître des arts martiaux qui adore cogner les mobs avec vous.\nEt les Ioniques ont laissé un 📡 Relais Coop P2P dans leur désert !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1615,7 +2406,7 @@
 				{
 					"id": "quete_allies_ok",
 					"speaker": "",
-					"text": "Top ! Passez le bonjour à 🥋 Jean-Claude de ma part !",
+					"text": "Top ! Passez le bonjour à 🥋 Jean-Claude de ma part, il a toujours un coup de pied en réserve !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1633,9 +2424,19 @@
 				{
 					"id": "vie_jungle",
 					"speaker": "",
-					"text": "Humide, fluo et pleine de spores qui chuchotent !\nOn ne s'ennuie jamais ici.",
+					"text": "Humide, fluo et pleine de spores qui chuchotent les rumeurs des autres biomes !\nLes Polypodes trouvent ça trop sauvage, mais nous on s'y sent comme à la maison.",
 					"onEnterEffects": [],
 					"choices": [
+						{
+							"label": "🫧 Tu croises des Perles Gel-Puyo parmi les spores ?",
+							"nextNodeId": "don_6_2_noyau",
+							"condition": {
+								"type": "flag",
+								"key": "etape_6_2_en_cours",
+								"count": 1
+							},
+							"effects": []
+						},
 						{
 							"label": "↩️ Retour",
 							"nextNodeId": "start",
@@ -1649,9 +2450,373 @@
 					]
 				},
 				{
+					"id": "patrouille_6_2",
+					"speaker": "",
+					"text": "Héhé, bonne pioche ! J'ai justement mis de côté une 🔎 Lentille Chaud-Froid pour la 🔭 Lunette Jurassique du Savant Dino.\nEt si tu fouilles mes conseils de chasse, de Relais Zéphyr et de vie dans la jungle, je garde aussi du matos de chasse, un Relais de secours et une curiosité de la jungle !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🔎 Prendre la Lentille Chaud-Froid",
+							"nextNodeId": "don_6_2_verre_ok",
+							"condition": {
+								"type": "not_flag",
+								"key": "champi_6_2_verre_donne",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "add_item",
+									"key": "verre_thermique",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "telescope_dino",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "champi_6_2_verre_donne",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🔎 +1 Lentille Chaud-Froid reçue (ingrédient 🔭 Lunette Jurassique) !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "Déjà récupérée, merci !",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "flag",
+								"key": "champi_6_2_verre_donne",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "don_6_2_verre_ok",
+					"speaker": "",
+					"text": "Et voilà une 🔎 Lentille Chaud-Froid toute propre !\nCombine-la avec une 💥 Cartouche de Braise au vaisseau pour assembler la 🔭 Lunette Jurassique.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "Merci !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "don_6_2_bobine",
+					"speaker": "",
+					"text": "Carrément ! Dans mon équipement de chasse, j'ai une 💥 Cartouche de Braise en trop pour la 🔭 Lunette Jurassique.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "💥 Prendre la Cartouche de Braise",
+							"nextNodeId": "don_6_2_bobine_ok",
+							"condition": {
+								"type": "not_flag",
+								"key": "champi_6_2_bobine_donnee",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "add_item",
+									"key": "bobine_plasma",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "telescope_dino",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "champi_6_2_bobine_donnee",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "💥 +1 Cartouche de Braise reçue (ingrédient 🔭 Lunette Jurassique) !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "Déjà dans ma poche, merci !",
+							"nextNodeId": "infos_combat",
+							"condition": {
+								"type": "flag",
+								"key": "champi_6_2_bobine_donnee",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "infos_combat",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "don_6_2_bobine_ok",
+					"speaker": "",
+					"text": "C'est dans la poche : +1 💥 Cartouche de Braise !\nAssocie-la avec une 🔎 Lentille Chaud-Froid au vaisseau pour forger la 🔭 Lunette Jurassique.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "Merci !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "don_6_2_relais",
+					"speaker": "",
+					"text": "Oui ! Il me reste un 📡 Relais Zéphyr N+1 de secours au campement — pile ce qu'il faut pour forger le 🐙 Médaillon Polypode !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "📡 Prendre le Relais Zéphyr N+1",
+							"nextNodeId": "don_6_2_relais_ok",
+							"condition": {
+								"type": "not_flag",
+								"key": "champi_6_2_relais_donne",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "add_item",
+									"key": "balise_relais",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "talisman_polypode",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "champi_6_2_relais_donne",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "📡 +1 Relais Zéphyr N+1 reçu (ingrédient 🐙 Médaillon Polypode) !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "Tu me l'as déjà filé, merci !",
+							"nextNodeId": "infos_relais",
+							"condition": {
+								"type": "flag",
+								"key": "champi_6_2_relais_donne",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "infos_relais",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "don_6_2_relais_ok",
+					"speaker": "",
+					"text": "Tiens, un 📡 Relais Zéphyr N+1 flambant neuf !\nCombine-le avec une 🫧 Perle Gel-Puyo au vaisseau pour assembler le 🐙 Médaillon Polypode.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "Merci !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "don_6_2_noyau",
+					"speaker": "",
+					"text": "Figure-toi que oui ! Sous les grands chapeaux bleus, j'ai récolté une 🫧 Perle Gel-Puyo bien nacrée pour le 🐙 Médaillon Polypode.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🫧 Prendre la Perle Gel-Puyo",
+							"nextNodeId": "don_6_2_noyau_ok",
+							"condition": {
+								"type": "not_flag",
+								"key": "champi_6_2_noyau_donne",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "add_item",
+									"key": "noyau_puyo",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "talisman_polypode",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "champi_6_2_noyau_donne",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "🫧 +1 Perle Gel-Puyo reçue (ingrédient 🐙 Médaillon Polypode) !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "Déjà bien au chaud, merci !",
+							"nextNodeId": "vie_jungle",
+							"condition": {
+								"type": "flag",
+								"key": "champi_6_2_noyau_donne",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "vie_jungle",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "don_6_2_noyau_ok",
+					"speaker": "",
+					"text": "Voilà la 🫧 Perle Gel-Puyo !\nAssemble-la avec le 📡 Relais Zéphyr N+1 au vaisseau pour obtenir le 🐙 Médaillon Polypode de l'Émissaire.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "Merci !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
 					"id": "recompense_7_2",
 					"speaker": "",
-					"text": "Beau travail ! Nos spores vibrent à l'unisson !\nVoici les 2 éléments Glorieux (🌀 Diapason Cosmique (Glorieux), ☄️ Cadran des Comètes (Glorieux)) et la recette du 🌟 Cœur de Supernova.",
+					"text": "Beau travail ! Tout le mycélium vibre à l'unisson des quatre peuples !\nVoici les 2 éléments Glorieux (🌀 Diapason Cosmique (Glorieux), ☄️ Cadran des Comètes (Glorieux)) et la recette du 🌟 Cœur de Supernova.",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1686,15 +2851,46 @@
 				{
 					"id": "start",
 					"speaker": "",
-					"text": "Bzzzt ! Bienvenue dans le ⚡ Désert Ionique !\nTirez sur les 🐙 Poulpes Ioniques pour looter des ⚡ Charges et des recettes.",
-					"onEnterEffects": [
+					"text": "Bzzzt ! Bienvenue dans le ⚡ Désert Ionique, le paradis des circuits !\nTirez sur les 🐙 Poulpes Ioniques pour looter des ⚡ Charges, et pensez au 📡 Relais Zéphyr : il évite les transitions « astéroïde » de votre vaisseau !",
+					"onEnterEffects": [],
+					"choices": [
 						{
-							"type": "set_flag",
-							"key": "guide_ion_parle",
-							"value": "true",
-							"count": 1
+							"label": "⚡ Le Désert Ionique & ton atelier",
+							"nextNodeId": "bricolage_desert",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🔧 Défis techniques, failles & récompenses",
+							"nextNodeId": "hub_defis",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "👋 À bientôt, Technicien !",
+							"nextNodeId": "",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
 						}
-					],
+					]
+				},
+				{
+					"id": "hub_defis",
+					"speaker": "",
+					"text": "Bzzzt ! Entre la rigueur pure de l'établi et les petites failles du réseau planétaire, chaque ingénieur choisit sa méthode.\nQu'est-ce qui te tente ?",
+					"onEnterEffects": [],
 					"choices": [
 						{
 							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
@@ -1724,6 +2920,24 @@
 							"effects": []
 						},
 						{
+							"label": "🧿 Failles, raccourcis & plans d'atelier",
+							"nextNodeId": "hub_failles",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_failles",
+					"speaker": "",
+					"text": "Bzzzt… nos anciens ingénieurs ont laissé quelques portes dérobées dans le réseau avant que le verrou orbital ne se ferme.",
+					"onEnterEffects": [],
+					"choices": [
+						{
 							"label": "🧿 Des rumeurs de raccourci ?",
 							"nextNodeId": "quete_voie_cheat_info",
 							"condition": {
@@ -1734,8 +2948,8 @@
 							"effects": []
 						},
 						{
-							"label": "⚡ Pourquoi ce désert crépite ?",
-							"nextNodeId": "bricolage_desert",
+							"label": "🛠️ Voir ton atelier & tes vieux plans",
+							"nextNodeId": "atelier_circuits",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1744,8 +2958,178 @@
 							"effects": []
 						},
 						{
-							"label": "À bientôt !",
-							"nextNodeId": "",
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "bricolage_desert",
+					"speaker": "",
+					"text": "Le sable d'ici est gorgé d'électricité statique depuis la chute des vieux relais orbitaux !\nPratique pour alimenter mon atelier et recharger nos batteries… nettement moins pour ma coiffure.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🛠️ Tu bricoles quoi dans ton atelier ?",
+							"nextNodeId": "atelier_circuits",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🐙 Et les Poulpes Ioniques, ça ne les gêne pas ?",
+							"nextNodeId": "poulpes_statiques",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "poulpes_statiques",
+					"speaker": "",
+					"text": "Au contraire ! Ils adorent les orages secs.\nLeurs tentacules stockent des ⚡ Charges Ioniques comme de vrais condensateurs sur pattes — les Polypodes des Plaines en sont presque jaloux !",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "bricolage_desert",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "atelier_circuits",
+					"speaker": "",
+					"text": "Un peu de tout ! Des bobines de secours, des filtres anti-sable, et même de vieux plans de transmission longue portée datant d'avant le verrou…",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "📻 Tes plans de transmission longue portée",
+							"nextNodeId": "plans_relais",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🧲 Comment tes circuits résistent au sable ?",
+							"nextNodeId": "circuits_sable",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "bricolage_desert",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "plans_relais",
+					"speaker": "",
+					"text": "Bzzzt ! J'ai gardé sous le coude le schéma du 📡 Relais Zéphyr N+1 : c'est lui qui stabilisait jadis les liaisons entre les quatre peuples.",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "📜 Tu aurais la recette du Relais Zéphyr ?",
+							"nextNodeId": "infos_craft",
+							"condition": {
+								"type": "not_flag",
+								"key": "recette_relais_onde_donnee",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "unlock_recipe",
+									"key": "balise_relais",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "recette_relais_onde_donnee",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "guide_ion_parle",
+									"value": "true",
+									"count": 1
+								},
+								{
+									"type": "toast",
+									"key": "📜 Recette débloquée dans Assemblage : 📡 Relais Zéphyr N+1 !",
+									"value": "",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "📻 Revoir la recette du Relais Zéphyr",
+							"nextNodeId": "infos_craft",
+							"condition": {
+								"type": "flag",
+								"key": "recette_relais_onde_donnee",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "unlock_recipe",
+									"key": "balise_relais",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "set_flag",
+									"key": "guide_ion_parle",
+									"value": "true",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "atelier_circuits",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1758,11 +3142,11 @@
 				{
 					"id": "infos_craft",
 					"speaker": "",
-					"text": "Bzzzt ! Je viens d'enregistrer la recette du 📡 Relais Zéphyr N+1 dans ton menu Assemblage !\n\nAu vaisseau, assemblez :\n• Antenne à Spores (Fluospore + Pollen)\n• Pile de Foudre (Étincelle + Éclat)\n\nCombinez les deux = 📡 Relais Zéphyr !",
+					"text": "Bzzzt ! Je viens d'enregistrer la recette du 📡 Relais Zéphyr N+1 dans ton menu Assemblage !\nUne fois monté sur votre vaisseau, il supprime les mini-jeux de transition « astéroïde » !\n\nAu vaisseau, assemblez :\n• Antenne à Spores (Fluospore + Pollen)\n• Pile de Foudre (Étincelle + Éclat)\n\nCombinez les deux = 📡 Relais Zéphyr !",
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "🤫 Psst... on pourrait pas tricher pour les ingrédients aussi ?",
+							"label": "🤫 Psst… on pourrait pas tricher pour les ingrédients aussi ?",
 							"nextNodeId": "triche_ingredients_relais",
 							"condition": {
 								"type": "not_flag",
@@ -1796,7 +3180,7 @@
 				{
 					"id": "triche_ingredients_relais",
 					"speaker": "",
-					"text": "Chut... Bzzzt ! Entre bidouilleurs, je peux fermer les yeux et tricher un petit coup.\nJe te glisse les ingrédients du 📡 Relais Zéphyr N+1 depuis ma réserve sous le comptoir ?\n(📡 Antenne à Spores + 🔋 Pile de Foudre)",
+					"text": "Chut… Bzzzt ! Entre bidouilleurs, je peux fermer les yeux et tricher un petit coup.\nJe te glisse les ingrédients du 📡 Relais Zéphyr N+1 depuis ma réserve sous le comptoir ?\n(📡 Antenne à Spores + 🔋 Pile de Foudre)",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1883,7 +3267,7 @@
 				{
 					"id": "quete_voie_craft_info",
 					"speaker": "",
-					"text": "Un vrai défi d'ingénieur !\nForgez le 🌟 Cœur de Supernova 100 % par assemblage légitime, sans faille cheat.\n\nC'est la clé de la 🔧 Victoire Moyenne !",
+					"text": "Un vrai défi d'ingénieur à l'ancienne !\nForgez le 🌟 Cœur de Supernova 100 % par assemblage légitime, sans faille cheat.\n\nC'est la clé de la 🔧 Victoire Moyenne !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1936,7 +3320,7 @@
 				{
 					"id": "quete_voie_cheat_info",
 					"speaker": "",
-					"text": "Chut... mes capteurs ont repéré une faille !\nAvec ×12 🧿 Boussoles de Faille, on peut siphonner 2 anomalies en 🌋 Volcan & ❄️ Glace.\n\nC'est express, ça mène à la Victoire Rapide !",
+					"text": "Chut… mes capteurs ont repéré une vieille faille du réseau !\nAvec ×12 🧿 Boussoles de Faille, on peut siphonner 2 anomalies en 🌋 Volcan & ❄️ Glace.\n\nC'est express, ça mène à la Victoire Rapide !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1987,139 +3371,9 @@
 					]
 				},
 				{
-					"id": "bricolage_desert",
-					"speaker": "",
-					"text": "Le sable est bourré d'électricité statique !\nPratique pour alimenter mon atelier et recharger nos batteries... moins pour ma coiffure.",
-					"onEnterEffects": [],
-					"choices": [
-						{
-							"label": "🛠️ Tu bricoles quoi dans ton atelier ?",
-							"nextNodeId": "atelier_circuits",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						},
-						{
-							"label": "🐙 Et les Poulpes Ioniques, ça ne les gêne pas ?",
-							"nextNodeId": "poulpes_statiques",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						},
-						{
-							"label": "↩️ Retour",
-							"nextNodeId": "start",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						}
-					]
-				},
-				{
-					"id": "poulpes_statiques",
-					"speaker": "",
-					"text": "Au contraire ! Ils adorent les orages secs.\nLeurs tentacules stockent des ⚡ Charges Ioniques comme de vrais condensateurs sur pattes.",
-					"onEnterEffects": [],
-					"choices": [
-						{
-							"label": "↩️ Retour",
-							"nextNodeId": "bricolage_desert",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						}
-					]
-				},
-				{
-					"id": "atelier_circuits",
-					"speaker": "",
-					"text": "Un peu de tout ! Des bobines de secours, des filtres anti-sable, et même de vieux plans de transmission longue portée...",
-					"onEnterEffects": [],
-					"choices": [
-						{
-							"label": "📻 Tu aurais la recette du Relais Zéphyr ?",
-							"nextNodeId": "infos_craft",
-							"condition": {
-								"type": "not_flag",
-								"key": "recette_relais_onde_donnee",
-								"count": 1
-							},
-							"effects": [
-								{
-									"type": "unlock_recipe",
-									"key": "balise_relais",
-									"value": "",
-									"count": 1
-								},
-								{
-									"type": "set_flag",
-									"key": "recette_relais_onde_donnee",
-									"value": "true",
-									"count": 1
-								},
-								{
-									"type": "toast",
-									"key": "📜 Recette débloquée dans Assemblage : 📡 Relais Zéphyr N+1 !",
-									"value": "",
-									"count": 1
-								}
-							]
-						},
-						{
-							"label": "📻 Revoir la recette du Relais Zéphyr",
-							"nextNodeId": "infos_craft",
-							"condition": {
-								"type": "flag",
-								"key": "recette_relais_onde_donnee",
-								"count": 1
-							},
-							"effects": [
-								{
-									"type": "unlock_recipe",
-									"key": "balise_relais",
-									"value": "",
-									"count": 1
-								}
-							]
-						},
-						{
-							"label": "🧲 Comment tes circuits résistent au sable ?",
-							"nextNodeId": "circuits_sable",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						},
-						{
-							"label": "↩️ Retour",
-							"nextNodeId": "bricolage_desert",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						}
-					]
-				},
-				{
 					"id": "circuits_sable",
 					"speaker": "",
-					"text": "Un bon joint hermétique et un peu de gel conducteur !\nSans ça, le moindre grain ionisé ferait sauter tous mes fusibles.",
+					"text": "Un bon joint hermétique et un peu de gel conducteur !\nSans ça, le moindre grain ionisé ferait sauter tous mes fusibles en trois secondes.",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -2137,7 +3391,7 @@
 				{
 					"id": "recompense_7_2",
 					"speaker": "",
-					"text": "Synchronisation à 100 % ! Les quatre peuples sont réunis !\nVoici les 2 éléments Glorieux (🌀 Diapason Cosmique (Glorieux), ☄️ Cadran des Comètes (Glorieux)) et la recette du 🌟 Cœur de Supernova.",
+					"text": "Synchronisation à 100 % ! Les quatre peuples émettent enfin sur la même fréquence !\nVoici les 2 éléments Glorieux (🌀 Diapason Cosmique (Glorieux), ☄️ Cadran des Comètes (Glorieux)) et la recette du 🌟 Cœur de Supernova.",
 					"onEnterEffects": [],
 					"choices": [
 						{

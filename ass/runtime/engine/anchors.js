@@ -193,6 +193,16 @@
         return Boolean(activeGen.isWalkable(wxPx, wyPx, anchorEnv));
       };
 
+      let biomeDistributed = null;
+      if (activeGen && typeof activeGen.distributeAnchors === "function") {
+        const eligible = ordered.filter(
+          (a) => String(a.positionMode || "fixed") === "generative_ship" && !a.useAngleRange
+        );
+        if (eligible.length > 0) {
+          biomeDistributed = activeGen.distributeAnchors(eligible, anchorEnv, { ANCHOR_PIXELS_PER_METER }) || {};
+        }
+      }
+
       const placedList = [];
       for (const a of ordered) {
         const aid = String(a.id || "").trim();
@@ -200,7 +210,10 @@
         let xm = 0;
         let ym = 0;
 
-        if (mode === "fixed") {
+        if (biomeDistributed && biomeDistributed[aid] && Number.isFinite(biomeDistributed[aid].x) && Number.isFinite(biomeDistributed[aid].y)) {
+          xm = biomeDistributed[aid].x / ANCHOR_PIXELS_PER_METER;
+          ym = biomeDistributed[aid].y / ANCHOR_PIXELS_PER_METER;
+        } else if (mode === "fixed") {
           xm = Number(a.x || 0);
           ym = Number(a.y || 0);
           if (hasTerrainAnchorCheck && !isTerrainValidForAnchor(xm, ym) && typeof activeGen.findNearestValidAnchorPos === "function") {

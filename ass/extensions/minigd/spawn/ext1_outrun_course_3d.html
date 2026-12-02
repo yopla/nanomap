@@ -277,11 +277,12 @@ function draw() {
   ctx.fillRect(0, horizonY, SIZE, SIZE - horizonY);
 
   // Pseudo-3D road projection
-  const baseIdx = Math.floor(playerZ / segLen);
-  const frac = (playerZ % segLen) / segLen;
+  const baseIdx = Math.floor(Math.max(0, playerZ) / segLen);
+  const frac = (Math.max(0, playerZ) % segLen) / segLen;
   const drawDist = 52;
   const camH = 125;
-  const camY = segments[baseIdx % segments.length].y;
+  const segCount = segments.length || 1;
+  const camY = segments[((baseIdx % segCount) + segCount) % segCount].y;
 
   let dx = 0, xOffset = 0;
   const projected = [];
@@ -487,7 +488,7 @@ window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
 function loop(ts) {
   if (!lastTs) lastTs = ts;
-  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  const dt = Math.max(0, Math.min(0.05, (ts - lastTs) / 1000));
   lastTs = ts;
   step(dt);
   draw();

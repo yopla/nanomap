@@ -248,7 +248,8 @@
   const STYLE_ID = "assemblage-ctu-style";
   const PX_PER_M = 18;
   const DUMP_TARGET_M = 500;
-  const DUMP_TARGET_ITEMS = 10;
+  const DUMP_TARGET_ITEMS = 3;
+  const ARCHIPEL_TARGET_MINIGAMES = 3;
   const CHEAT_ELEMENT_IDS = new Set(["matrice_harmonique_cheat", "astrolabe_astral_cheat"]);
   const GLORIOUS_ELEMENT_IDS = new Set(["matrice_harmonique_glorieuse", "astrolabe_astral_glorieux"]);
   const VICTORY_ORDER = ["petite", "moyenne_1", "moyenne_2", "grande"];
@@ -266,10 +267,10 @@
     "ancre_mg_stratpick",
   ];
   const IMPORTANT_NPCS = [
-    { id: "emissaire", label: "Émissaire Polypode 🐙", dialogues: ["dlg_emissaire_polypode", "dlg_emissaire_polypode_autre_radio"] },
-    { id: "dino", label: "Savant Dino 🔭", dialogues: ["dlg_savant_dino"] },
-    { id: "champi", label: "Éclaireur Fongique 🍄", dialogues: ["dlg_guide_champi"] },
-    { id: "ion", label: "Technicien Ionique ⚡", dialogues: ["dlg_guide_ion"] },
+    { id: "emissaire", emoji: "🐙", shortName: "Émissaire Polypode", label: "Émissaire Polypode 🐙", anchorId: "ancre_emissaire_polypode", biomes: ["plaine_astrale"], dialogues: ["dlg_emissaire_polypode", "dlg_emissaire_polypode_autre_radio"] },
+    { id: "dino", emoji: "🔭", shortName: "Savant Dino", label: "Savant Dino 🔭", anchorId: "ancre_savant_dino", biomes: ["plaine_astrale", "jurassik_decale"], dialogues: ["dlg_savant_dino"] },
+    { id: "champi", emoji: "🍄", shortName: "Éclaireur Fongique", label: "Éclaireur Fongique 🍄", anchorId: "ancre_guide_champi", biomes: ["jungle_fongique"], dialogues: ["dlg_guide_champi"] },
+    { id: "ion", emoji: "⚡", shortName: "Technicien Ionique", label: "Technicien Ionique ⚡", anchorId: "ancre_guide_ion", biomes: ["desert_ionique"], dialogues: ["dlg_guide_ion"] },
   ];
   const NON_DROP_BIOMES = new Set(["epave_glitch", "3choix", "donjon_folklore", "astropark", "cratere_helldive"]);
 
@@ -447,9 +448,19 @@
       }
       syncStat("champi_kills", state.killsChampi);
       syncStat("marais_kills", state.killsMarais);
+      function syncDumpCombinedFlag() {
+        const meters = Math.floor(state.dumpDistancePx / PX_PER_M);
+        const distOk = meters >= DUMP_TARGET_M || Boolean(host.progress && host.progress.getFlag("dump_500m_ok", false));
+        const itemsOk = state.dumpPlayedItems.length >= DUMP_TARGET_ITEMS || Boolean(host.progress && host.progress.getFlag("dump_10_items_ok", false));
+        if (distOk && itemsOk) {
+          setFlagOnce("dump_bricbroc_ok", "♻️ Bric-Broc validé : 500 m parcourus & 3 objets testés !");
+        }
+      }
+
       syncStat("archipel_minijeux_count", state.archipelPlayed.length);
       syncStat("dump_distance_m", Math.floor(state.dumpDistancePx / PX_PER_M));
       syncStat("dump_played_count", state.dumpPlayedItems.length);
+      syncDumpCombinedFlag();
       syncStat("pnj_importants_count", state.importantNpcsVisited.length);
 
       function syncMaraisCompletion() {
@@ -460,7 +471,7 @@
         const doneCount = (tOk ? 1 : 0) + (bOk ? 1 : 0) + (vOk ? 1 : 0);
         syncStat("marais_tasks_done", doneCount);
         if (tOk && bOk && vOk) {
-          setFlagOnce("chasse_marais_ok", "🪷 Épreuve du Marais accomplie (tentacule, blob & liane) !");
+          setFlagOnce("chasse_marais_ok", "🪷 Épreuve du Marais accomplie (liane, tentacule & blob) !");
         }
       }
       syncMaraisCompletion();
@@ -581,11 +592,11 @@
         const bid = String(host.game.activeBiomeId || "");
         const al = host.game.alien;
 
-        // Les Marais : battre un tentacule, cogner un blob, trouver une liane
+        // Les Marais : trouver une liane, toucher une tentacule, cogner un blob
         const mr = getGenState("marais/biome_marais");
         if (mr) {
-          if (Number(mr.tentaclesKilled || 0) >= 1) {
-            setFlagOnce("marais_tentacule_ok", "🌿 Tentacule du Marais vaincu !");
+          if (Number(mr.tentaclesTouched || 0) >= 1 || Number(mr.tentaclesKilled || 0) >= 1) {
+            setFlagOnce("marais_tentacule_ok", "🌿 Tentacule du Marais touchée !");
           }
           if (Number(mr.blobsBumped || 0) >= 1) {
             setFlagOnce("marais_blob_ok", "🫧 Blob du Marais cogné !");
@@ -611,8 +622,9 @@
             persist();
             syncStat("dump_played_count", state.dumpPlayedItems.length);
             if (state.dumpPlayedItems.length >= DUMP_TARGET_ITEMS) {
-              setFlagOnce("dump_10_items_ok", "🕹️ 10 choses différentes testées dans Bric-Broc !");
+              setFlagOnce("dump_10_items_ok", "🕹️ 3 objets différents testés dans Bric-Broc !");
             }
+            syncDumpCombinedFlag();
           }
         }
 
@@ -719,8 +731,8 @@
             persist();
             syncStat("archipel_minijeux_count", state.archipelPlayed.length);
           }
-          if (state.archipelPlayed.length >= 7) {
-            setFlagOnce("archipel_minijeux_ok", "🏝️ Mini-jeux de l'Archipel explorés !");
+          if (state.archipelPlayed.length >= ARCHIPEL_TARGET_MINIGAMES) {
+            setFlagOnce("archipel_minijeux_ok", "🏝️ 3 Mini-jeux de l'Archipel explorés !");
           }
         }
 
@@ -842,6 +854,7 @@
                 lastPersistedDumpM = meters;
                 persist();
               }
+              syncDumpCombinedFlag();
             } else if (meters - lastPersistedDumpM >= 10) {
               lastPersistedDumpM = meters;
               persist();
@@ -897,6 +910,7 @@
       });
 
       let pending72DialogueDelivery = false;
+      let activeDialogueId = "";
 
       function isMission72Complete() {
         if (!host.progress || typeof host.progress.getFlag !== "function") return false;
@@ -914,14 +928,13 @@
       function syncMission72ReadyFlag(notify = true) {
         if (!host.progress || typeof host.progress.setFlag !== "function") return false;
         const ready = isMission72Complete() && !state.reward72Popped;
+        if (ready && notify && !activeDialogueId) {
+          deliver72RewardsFromDialogue();
+          return false;
+        }
         const cur = Boolean(host.progress.getFlag("recompense_7_2_prete", false));
         if (cur !== ready) {
           host.progress.setFlag("recompense_7_2_prete", ready, true);
-        }
-        if (ready && notify && !state.reward72ReadyNotified) {
-          state.reward72ReadyNotified = true;
-          persist();
-          host.ui.showToast("🌟 Épreuves 7.2 terminées ! Parlez à l'un des 4 PNJ importants (ex. 🐙 Émissaire Polypode) pour recevoir les 2 éléments Glorieux et la recette du 🌟 Cœur Stellaire !");
         }
         return ready;
       }
@@ -991,7 +1004,23 @@
         return true;
       }
 
+      function syncEtape62ActiveFlag() {
+        if (!host.progress || typeof host.progress.getFlag !== "function" || typeof host.progress.setFlag !== "function") {
+          return false;
+        }
+        const active = Boolean(
+          host.progress.getFlag("etape_6_2_atteinte", false) &&
+          !(host.progress.getFlag("telescope_dino_livre", false) && host.progress.getFlag("talisman_polypode_livre", false))
+        );
+        const cur = Boolean(host.progress.getFlag("etape_6_2_en_cours", false));
+        if (cur !== active) {
+          host.progress.setFlag("etape_6_2_en_cours", active, true);
+        }
+        return active;
+      }
+
       syncMission72ReadyFlag(false);
+      syncEtape62ActiveFlag();
 
       // Écoute kills en Jungle Fongique (5.1) et Marais (6.1)
       host.events.on("actor:killed", (payload) => {
@@ -1009,7 +1038,7 @@
           persist();
           syncStat("marais_kills", state.killsMarais);
           if (actorId === "plante_tentacule") {
-            setFlagOnce("marais_tentacule_ok", "🌿 Tentacule du Marais vaincu !");
+            setFlagOnce("marais_tentacule_ok", "🌿 Tentacule du Marais touchée !");
             syncMaraisCompletion();
           }
         }
@@ -1030,8 +1059,8 @@
             persist();
             syncStat("archipel_minijeux_count", state.archipelPlayed.length);
           }
-          if (String(host.game.activeBiomeId || "") === "archipel_corallien" && state.archipelPlayed.length >= 7) {
-            setFlagOnce("archipel_minijeux_ok", "🏝️ Mini-jeux de l'Archipel joués !");
+          if (String(host.game.activeBiomeId || "") === "archipel_corallien" && state.archipelPlayed.length >= ARCHIPEL_TARGET_MINIGAMES) {
+            setFlagOnce("archipel_minijeux_ok", "🏝️ 3 Mini-jeux de l'Archipel joués !");
           }
         }
       });
@@ -1101,6 +1130,9 @@
           const rp = getRandomProgress();
           host.ui.showToast(`🦖 Quête Dino : assemblez ×${rp.target} ${rp.label}, puis ouvrez ${rp.workshopLabel} !`);
         }
+        if (p && (p.key === "etape_6_2_atteinte" || p.key === "telescope_dino_livre" || p.key === "talisman_polypode_livre")) {
+          syncEtape62ActiveFlag();
+        }
       });
 
       function registerImportantNpcDialogue(dlgId) {
@@ -1124,14 +1156,31 @@
               `💬 PNJ important consulté (${state.importantNpcsVisited.length}/${IMPORTANT_NPCS.length}) : ${npc.label} — Restants : ${remainingLabels}`
             );
           }
+          host.events.emit("quest:updated", { questId: "q_radio_campagne" });
         }
         syncMission72ReadyFlag(false);
         return npc;
       }
 
       host.events.on("dialogue:started", (payload) => {
+        syncEtape62ActiveFlag();
         const dlgId = String(payload?.dialogueId || "").trim();
-        registerImportantNpcDialogue(dlgId);
+        activeDialogueId = dlgId;
+        if (payload && host.progress && host.progress.getFlag("etape_6_2_atteinte", false)) {
+          if (
+            (dlgId === "dlg_emissaire_polypode" || dlgId === "dlg_emissaire_polypode_autre_radio") &&
+            !host.progress.getFlag("emissaire_polypode_6_2_parle", false) &&
+            !host.progress.getFlag("talisman_polypode_livre", false)
+          ) {
+            payload.startNodeId = "probleme_medaillon";
+          } else if (
+            dlgId === "dlg_savant_dino" &&
+            !host.progress.getFlag("savant_dino_6_2_parle", false) &&
+            !host.progress.getFlag("telescope_dino_livre", false)
+          ) {
+            payload.startNodeId = "demande_lunette";
+          }
+        }
       });
 
       host.events.on("campaign:deliver_7_2_reward", () => {
@@ -1147,13 +1196,11 @@
 
       host.events.on("dialogue:ended", (payload) => {
         const dlgId = String(payload?.dialogueId || "").trim();
+        activeDialogueId = "";
         const npc = registerImportantNpcDialogue(dlgId);
-        if (pending72DialogueDelivery) {
+        if (pending72DialogueDelivery || (npc && isMission72Complete() && !state.reward72Popped)) {
           pending72DialogueDelivery = false;
           deliver72RewardsFromDialogue();
-        } else if (npc && isMission72Complete() && !state.reward72Popped) {
-          syncMission72ReadyFlag(false);
-          host.ui.showToast("🎁 Sélectionnez l'option de récompense 7.2 dans le dialogue d'un des 4 PNJ importants pour recevoir les 2 éléments Glorieux et la recette du 🌟 Cœur Stellaire !");
         }
         if (pendingEndingTier) {
           const tier = pendingEndingTier;
@@ -2190,8 +2237,7 @@
         return Boolean(
           host.progress.getFlag("talisman_polypode_livre", false) &&
           host.progress.getFlag("telescope_dino_livre", false) &&
-          isMission72Complete() &&
-          host.progress.getFlag("recompenses_7_2_poppees", false)
+          isMission72Complete()
         );
       }
 
@@ -2796,6 +2842,88 @@
           if (questsSvc.registerTargetResolver(qid, fn)) registeredIds.push(qid);
         };
 
+        // 0. Principale — Étape 7.2 (stage 65) : boussole dynamique vers les 4 PNJ importants & biomes d'épreuves
+        reg("q_radio_campagne", (entry, helpers) => {
+          if (!entry || entry.stage !== 65) return null;
+          const curBiome = String(helpers.curBiome || "").trim();
+          const epaveOk = Boolean(host.progress && host.progress.getFlag("enigme_pnc_ok", false));
+          const mineOk = Boolean(
+            host.progress && (
+              host.progress.getFlag("la_mine_epreuve_ok", false) ||
+              (host.progress.getFlag("donjon_creuse_ok", false) && host.progress.getFlag("trois_choix_ok", false))
+            )
+          );
+          const npcsOk = Boolean(host.progress && host.progress.getFlag("tous_pnj_importants_parles", false));
+
+          const buildNpcDirectTargets = (npcs) => {
+            const out = [];
+            for (const npc of npcs) {
+              const aid = String(npc.anchorId || "").trim();
+              if (!aid) continue;
+              const resolved = typeof helpers.getResolvedAnchor === "function" ? helpers.getResolvedAnchor(aid) : null;
+              if (resolved && Number.isFinite(Number(resolved.x)) && Number.isFinite(Number(resolved.y))) {
+                const emoji = String(npc.emoji || resolved.emoji || "💬");
+                const cleanName = String(npc.shortName || npc.label || aid);
+                out.push({
+                  id: `quest_anchor:${aid}`,
+                  kind: "anchor",
+                  anchorId: aid,
+                  emoji,
+                  title: cleanName,
+                  shortLabel: `${emoji} ${cleanName}`,
+                  x: Number(resolved.x),
+                  y: Number(resolved.y),
+                  biomeId: curBiome,
+                  inCurrentBiome: true,
+                  hasDirection: true,
+                });
+              }
+            }
+            return out;
+          };
+
+          if (!npcsOk) {
+            const remainingNpcs = IMPORTANT_NPCS.filter((n) => !state.importantNpcsVisited.includes(n.id));
+            const localNpcTargets = buildNpcDirectTargets(remainingNpcs);
+            if (localNpcTargets.length > 0) {
+              const first = localNpcTargets[0];
+              const summaryText = localNpcTargets.length === 1
+                ? `📍 ${first.emoji} ${first.title}`
+                : `📍 ${localNpcTargets.map((t) => t.emoji).join(" ")} (${localNpcTargets.length} PNJ ici)`;
+              return { targets: localNpcTargets, summaryText };
+            }
+          }
+
+          if (!epaveOk && curBiome === "epave_glitch") {
+            const bMeta = helpers.getBiomeMeta("epave_glitch");
+            return { targets: [], summaryText: `📍 Dans ce biome (${bMeta ? `${bMeta.icon || "🛸"} ${bMeta.name}` : "Épave"})` };
+          }
+          if (!mineOk && curBiome === "donjon_folklore") {
+            const bMeta = helpers.getBiomeMeta("donjon_folklore");
+            return { targets: [], summaryText: `📍 Dans ce biome (${bMeta ? `${bMeta.icon || "⛏️"} ${bMeta.name}` : "La mine"})` };
+          }
+
+          const destBiomes = [];
+          const pushBiome = (bid) => {
+            const clean = String(bid || "").trim();
+            if (clean && clean !== curBiome && !destBiomes.includes(clean)) destBiomes.push(clean);
+          };
+          if (!npcsOk) {
+            const remainingNpcs = IMPORTANT_NPCS.filter((n) => !state.importantNpcsVisited.includes(n.id));
+            for (const npc of remainingNpcs) {
+              if (Array.isArray(npc.biomes) && npc.biomes.length > 0) {
+                pushBiome(npc.biomes[0]);
+              }
+            }
+          }
+          if (!epaveOk) pushBiome("epave_glitch");
+          if (!mineOk) pushBiome("donjon_folklore");
+          if (destBiomes.length > 0) {
+            return helpers.buildBiomeTarget(destBiomes);
+          }
+          return null;
+        });
+
         // 1. Secondaire — Habiller la Map (🗺️)
         reg("q_habillage_map", (entry, helpers) => {
           if (!entry || entry.stage !== 10) return null;
@@ -3065,7 +3193,10 @@
 
       const registeredResolverIds = registerSideQuestCompassResolvers();
 
-      const pollId = window.setInterval(pollSpecialBiomes, 500);
+      const pollId = window.setInterval(() => {
+        if (typeof document !== "undefined" && document.hidden) return;
+        pollSpecialBiomes();
+      }, 500);
       host.registerCleanup(() => {
         window.clearInterval(pollId);
         const questsSvc = host.services && typeof host.services.get === "function"

@@ -591,14 +591,15 @@
         const rot = Math.atan2(p.y1 - p.y0, p.x1 - p.x0) + t * 10;
         vfxMod.drawProjectile(ctx, { x: px, y: py, z: 0, r: 7.5, rot, color: p.color, vfx: p.vfx || p.kind }, timeSec, null);
       } else {
-        ctx.save();
         ctx.fillStyle = p.color;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 10;
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        ctx.arc(px, py, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
         ctx.beginPath();
         ctx.arc(px, py, 6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
       }
     }
 

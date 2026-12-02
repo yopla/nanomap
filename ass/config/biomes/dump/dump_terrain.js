@@ -227,14 +227,17 @@
       ctx.scale(scale, 1 / Math.max(0.65, scale));
 
       if (p.kind === "puddle") {
-        const grad = ctx.createRadialGradient(-4, -4, 3, 0, 0, p.r);
-        grad.addColorStop(0, "rgba(56, 189, 248, 0.35)");
-        grad.addColorStop(0.5, "rgba(192, 132, 252, 0.28)");
-        grad.addColorStop(1, "rgba(15, 23, 42, 0.55)");
-        ctx.fillStyle = grad;
+        ctx.save();
+        ctx.rotate(p.rot * 0.3);
+        ctx.scale(1, 0.72);
+        D.utils.drawRadialSprite(ctx, 0, 0, p.r, "dump_puddle", [
+          [0, "rgba(56, 189, 248, 0.35)"],
+          [0.5, "rgba(192, 132, 252, 0.28)"],
+          [1, "rgba(15, 23, 42, 0.55)"],
+        ], -0.15, -0.15, 0.1);
+        ctx.restore();
         ctx.beginPath();
         ctx.ellipse(0, 0, p.r, p.r * 0.72, p.rot * 0.3, 0, Math.PI * 2);
-        ctx.fill();
         ctx.strokeStyle = "rgba(103, 232, 249, 0.35)";
         ctx.lineWidth = 1.2;
         ctx.stroke();

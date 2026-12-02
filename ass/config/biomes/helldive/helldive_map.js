@@ -6,6 +6,78 @@
   const HUB_RADIUS = 385;
   const TELESCOPE_POS = { x: 185, y: -145, r: 30 };
 
+  // Sprites de dégradés pré-rendus (évite createLinearGradient/createRadialGradient à chaque frame)
+  let _lavaPitStrip = null;
+  let _fireZoneSprite = null;
+  let _arkBeamStrip = null;
+  const _beaconStripCache = new Map();
+
+  function getLavaPitStrip() {
+    if (_lavaPitStrip || typeof document === "undefined") return _lavaPitStrip;
+    const cv = document.createElement("canvas");
+    cv.width = 1; cv.height = 64;
+    const g = cv.getContext("2d");
+    if (!g) return null;
+    const grad = g.createLinearGradient(0, 0, 0, 64);
+    grad.addColorStop(0, "rgba(18, 6, 10, 0.95)");
+    grad.addColorStop(0.58, "rgba(180, 40, 12, 0.72)");
+    grad.addColorStop(1, "rgba(255, 120, 20, 0.90)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 1, 64);
+    _lavaPitStrip = cv;
+    return cv;
+  }
+
+  function getFireZoneSprite() {
+    if (_fireZoneSprite || typeof document === "undefined") return _fireZoneSprite;
+    const sz = 96, half = sz * 0.5;
+    const cv = document.createElement("canvas");
+    cv.width = sz; cv.height = sz;
+    const g = cv.getContext("2d");
+    if (!g) return null;
+    const gr = g.createRadialGradient(half, half, 2, half, half, half);
+    gr.addColorStop(0, "rgba(255, 220, 80, 0.60)");
+    gr.addColorStop(0.6, "rgba(251, 86, 7, 0.48)");
+    gr.addColorStop(1, "rgba(251, 86, 7, 0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, sz, sz);
+    _fireZoneSprite = cv;
+    return cv;
+  }
+
+  function getArkBeamStrip() {
+    if (_arkBeamStrip || typeof document === "undefined") return _arkBeamStrip;
+    const cv = document.createElement("canvas");
+    cv.width = 1; cv.height = 64;
+    const g = cv.getContext("2d");
+    if (!g) return null;
+    const grad = g.createLinearGradient(0, 0, 0, 64);
+    grad.addColorStop(0, "rgba(56, 224, 209, 0)");
+    grad.addColorStop(0.6, "rgba(56, 224, 209, 0.65)");
+    grad.addColorStop(1, "rgba(255, 224, 102, 0.75)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 1, 64);
+    _arkBeamStrip = cv;
+    return cv;
+  }
+
+  function getBeaconStrip(color) {
+    const key = String(color || "#ff4d6d");
+    if (_beaconStripCache.has(key)) return _beaconStripCache.get(key);
+    if (typeof document === "undefined") return null;
+    const cv = document.createElement("canvas");
+    cv.width = 1; cv.height = 64;
+    const g = cv.getContext("2d");
+    if (!g) return null;
+    const grad = g.createLinearGradient(0, 0, 0, 64);
+    grad.addColorStop(0, "rgba(255,255,255,0)");
+    grad.addColorStop(1, key);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 1, 64);
+    _beaconStripCache.set(key, cv);
+    return cv;
+  }
+
   function createInitialState() {
     return {
       mode: "hub", // "hub" | "training" | "mission"
@@ -45,6 +117,7 @@
       telescopeOpen: false,
       loadoutOpen: false,
       debriefOpen: false,
+      manualPaused: false,
       armedStratagemIdx: -1,
       stratagemBuffer: [],
       extractionCode: [],
@@ -1094,12 +1167,15 @@
         ctx.fillRect(pit.minX - 4, pit.minY - 4, (pit.maxX - pit.minX) + 8, cliffH + 4);
         const innerY = pit.minY + cliffH;
         const innerH = Math.max(8, pitH - cliffH);
-        const grad = ctx.createLinearGradient(pit.cx, innerY, pit.cx, pit.maxY);
-        grad.addColorStop(0, "rgba(18, 6, 10, 0.95)");
-        grad.addColorStop(0.58, `rgba(180, 40, 12, ${(0.55 + 0.25 * p).toFixed(3)})`);
-        grad.addColorStop(1, `rgba(255, 120, 20, ${(0.75 + 0.2 * p).toFixed(3)})`);
-        ctx.fillStyle = grad;
-        ctx.fillRect(pit.minX, innerY, pit.maxX - pit.minX, innerH);
+        const lavaStrip = getLavaPitStrip();
+        if (lavaStrip) {
+          ctx.globalAlpha = 0.85 + 0.15 * p;
+          ctx.drawImage(lavaStrip, pit.minX, innerY, pit.maxX - pit.minX, innerH);
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.fillStyle = "rgba(180, 40, 12, 0.72)";
+          ctx.fillRect(pit.minX, innerY, pit.maxX - pit.minX, innerH);
+        }
         ctx.restore();
         // Hazard rim outline
         ctx.strokeStyle = "rgba(255, 106, 43, 0.65)";
@@ -1154,14 +1230,16 @@
     if (!state || !Array.isArray(state.fireZones)) return;
     ctx.save();
     // Napalm Fire Zones
+    const fireSprite = getFireZoneSprite();
     for (const fz of state.fireZones) {
       const a = H.clamp(fz.life / fz.maxLife, 0, 1);
-      const gr = ctx.createRadialGradient(fz.x, fz.y, 4, fz.x, fz.y, fz.r);
-      gr.addColorStop(0, `rgba(255, 220, 80, ${(0.6 * a).toFixed(3)})`);
-      gr.addColorStop(0.6, `rgba(251, 86, 7, ${(0.48 * a).toFixed(3)})`);
-      gr.addColorStop(1, "rgba(251, 86, 7, 0)");
-      ctx.fillStyle = gr;
-      ctx.beginPath(); ctx.arc(fz.x, fz.y, fz.r, 0, Math.PI * 2); ctx.fill();
+      if (fireSprite) {
+        ctx.globalAlpha = a;
+        ctx.drawImage(fireSprite, fz.x - fz.r, fz.y - fz.r, fz.r * 2, fz.r * 2);
+      } else {
+        ctx.fillStyle = `rgba(251, 86, 7, ${(0.48 * a).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(fz.x, fz.y, fz.r, 0, Math.PI * 2); ctx.fill();
+      }
     }
     ctx.restore();
   }
@@ -1429,12 +1507,13 @@
           drawVectorDino(obj.x, obj.y, obj.species || "triceratops", timeSec, pct * 28);
           if (pct > 0.02) {
             // Cyan-gold Ark teleportation beam!
-            const beamG = ctx.createLinearGradient(obj.x, obj.y - 140, obj.x, obj.y + 18);
-            beamG.addColorStop(0, "rgba(56, 224, 209, 0)");
-            beamG.addColorStop(0.6, `rgba(56, 224, 209, ${(0.35 + pct * 0.45).toFixed(3)})`);
-            beamG.addColorStop(1, "rgba(255, 224, 102, 0.75)");
-            ctx.fillStyle = beamG;
-            ctx.fillRect(obj.x - 22, obj.y - 140, 44, 158);
+            const arkStrip = getArkBeamStrip();
+            if (arkStrip) {
+              ctx.save();
+              ctx.globalAlpha = 0.55 + pct * 0.45;
+              ctx.drawImage(arkStrip, obj.x - 22, obj.y - 140, 44, 158);
+              ctx.restore();
+            }
           } else {
             // Pulsing SOS bubble
             ctx.fillStyle = "rgba(15, 12, 20, 0.84)";
@@ -1566,12 +1645,10 @@
       ctx.beginPath(); ctx.arc(bc.x, bc.y, 12 + (1 - p) * 28, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = bc.color || "#ff4d6d";
       ctx.beginPath(); ctx.arc(bc.x, bc.y, 6, 0, Math.PI * 2); ctx.fill();
-      const grad = ctx.createLinearGradient(bc.x, bc.y - 260, bc.x, bc.y);
-      grad.addColorStop(0, "rgba(255,255,255,0)");
-      grad.addColorStop(1, bc.color || "#ff4d6d");
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(bc.x, bc.y); ctx.lineTo(bc.x, bc.y - 260); ctx.stroke();
+      const beaconStrip = getBeaconStrip(bc.color || "#ff4d6d");
+      if (beaconStrip) {
+        ctx.drawImage(beaconStrip, bc.x - 2, bc.y - 260, 4, 260);
+      }
     }
 
     // Shield Domes

@@ -347,6 +347,9 @@
     } else if (kind === "coin") {
       tone(987.77, 0, 0.05, "sine", 0.05);
       tone(1318.51, 0.04, 0.09, "sine", 0.05);
+    } else if (kind === "notif") {
+      tone(659.25, 0, 0.07, "sine", 0.045);
+      tone(880, 0.06, 0.11, "sine", 0.045);
     } else if (kind === "error") {
       tone(165, 0, 0.12, "sawtooth", 0.06);
     } else {

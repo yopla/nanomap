@@ -53,7 +53,7 @@
       "key": "showTipEmoji",
       "label": "Afficher la pastille d'icône près de la pointe",
       "type": "bool",
-      "default": true,
+      "default": false,
       "hint": "Affiche l'emoji du point d'intérêt ciblé à l'extrémité de la flèche."
     },
     {
@@ -181,12 +181,88 @@
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
+      @keyframes bbis-pop-in {
+        0% { transform: scale(0.86) rotate(-1.5deg); opacity: 0; }
+        65% { transform: scale(1.03) rotate(0.6deg); opacity: 1; }
+        100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      }
+      @keyframes bbis-radar-spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      @keyframes bbis-pulse {
+        0%, 100% { opacity: 0.45; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.18); }
+      }
+      @keyframes bbis-float {
+        0%, 100% { transform: translateY(0) rotate(-3deg); }
+        50% { transform: translateY(-2.5px) rotate(-1deg); }
+      }
+      #ext-modal-card:has(.bbis-wrap) {
+        font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, Segoe UI, sans-serif;
+        border: 3.5px solid #161326;
+        border-radius: 26px;
+        background:
+          radial-gradient(rgba(255, 255, 255, 0.055) 1.4px, transparent 1.4px) 0 0 / 11px 11px,
+          linear-gradient(155deg, rgba(24, 34, 60, 0.98), rgba(14, 21, 40, 0.99));
+        box-shadow:
+          0 0 0 3px #ffd23f,
+          8px 10px 0 #161326,
+          0 22px 52px rgba(0, 0, 0, 0.72);
+        animation: bbis-pop-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+      }
+      #ext-modal-card:has(.bbis-wrap) #ext-modal-title {
+        font-size: 24px;
+        font-weight: 900;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: #ffd23f;
+        text-shadow:
+          -1.5px -1.5px 0 #161326,
+           1.5px -1.5px 0 #161326,
+          -1.5px  1.5px 0 #161326,
+           1.5px  1.5px 0 #161326,
+           0 3px 0 #161326;
+      }
+      #ext-modal-card:has(.bbis-wrap) #ext-modal-close {
+        position: relative;
+        overflow: hidden;
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        border: 3px solid #161326;
+        background: #ff5e6c;
+        box-shadow: 0 4px 0 #161326;
+        text-shadow: 0 1.5px 0 #161326;
+        transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.09s ease, filter 0.12s ease;
+      }
+      #ext-modal-card:has(.bbis-wrap) #ext-modal-close::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 5px;
+        right: 5px;
+        height: 34%;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.3);
+        pointer-events: none;
+      }
+      #ext-modal-card:has(.bbis-wrap) #ext-modal-close:hover {
+        transform: translateY(-2px) rotate(4deg);
+        box-shadow: 0 6px 0 #161326;
+        filter: brightness(1.06);
+      }
+      #ext-modal-card:has(.bbis-wrap) #ext-modal-close:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #161326;
+      }
       .bbis-wrap {
         display: flex;
         flex-direction: column;
         gap: 14px;
         align-items: stretch;
-        padding: 4px 2px 2px;
+        padding: 4px 3px 6px;
+        font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, Segoe UI, sans-serif;
       }
       .bbis-main {
         display: flex;
@@ -196,7 +272,7 @@
       }
       .bbis-radar-stage {
         position: relative;
-        width: min(280px, 74vw);
+        width: min(286px, 75vw);
         aspect-ratio: 1;
         flex: 0 0 auto;
       }
@@ -207,14 +283,6 @@
         overflow: visible;
         user-select: none;
         -webkit-user-select: none;
-      }
-      @keyframes bbis-radar-spin {
-        from { transform: rotate(0deg); }
-        to { transform: rotate(360deg); }
-      }
-      @keyframes bbis-pulse {
-        0%, 100% { opacity: 0.35; transform: scale(1); }
-        50% { opacity: 0.95; transform: scale(1.16); }
       }
       .bbis-sweep {
         transform-origin: 120px 120px;
@@ -229,293 +297,382 @@
       .bbis-blip-inner {
         transform-box: fill-box;
         transform-origin: center;
-        transition: transform 0.14s ease;
+        transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.4);
       }
       .bbis-blip:hover .bbis-blip-inner,
       .bbis-blip:focus-visible .bbis-blip-inner,
       .bbis-blip.is-hovered .bbis-blip-inner {
-        transform: scale(1.14);
+        transform: scale(1.2) rotate(-5deg);
       }
       .bbis-blip-signal {
         transform-box: fill-box;
         transform-origin: center;
-        animation: bbis-pulse 1.9s ease-in-out infinite;
+        animation: bbis-pulse 1.8s ease-in-out infinite;
         pointer-events: none;
       }
       .bbis-lock-chip {
         position: absolute;
-        right: 2px;
+        right: 0;
         bottom: 2px;
-        font-size: 11.5px;
-        font-weight: 700;
-        padding: 4px 9px;
+        font-size: 12px;
+        font-weight: 900;
+        padding: 5px 11px;
         border-radius: 999px;
-        background: var(--bbis-biome-bg-2, rgba(9, 18, 34, 0.92));
-        border: 1px solid var(--bbis-biome-border, rgba(120, 175, 220, 0.35));
-        color: var(--bbis-biome-text, #9ec4df);
+        background: #ffd23f;
+        border: 3px solid #161326;
+        color: #161326;
         pointer-events: auto;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+        box-shadow: 0 3.5px 0 #161326;
+        animation: bbis-float 3.2s ease-in-out infinite;
       }
       .bbis-grid {
         width: 100%;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
-        gap: 10px;
-        max-height: 260px;
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 11px;
+        max-height: 268px;
         overflow-y: auto;
-        padding: 2px;
+        padding: 4px 4px 8px;
       }
       .bbis-tile {
         position: relative;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 5px;
-        padding: 11px 8px 10px;
-        border-radius: 15px;
-        border: 1.5px solid var(--bbis-biome-border, rgba(110, 170, 215, 0.24));
-        background: var(--bbis-biome-bg-1, rgba(13, 24, 44, 0.86));
-        color: #eef9ff;
+        gap: 6px;
+        padding: 12px 8px 10px;
+        border-radius: 18px;
+        border: 3px solid #161326;
+        background:
+          radial-gradient(rgba(255, 255, 255, 0.05) 1.2px, transparent 1.2px) 0 0 / 9px 9px,
+          var(--bbis-biome-bg-1, rgba(22, 36, 62, 0.95));
+        box-shadow: 0 4.5px 0 #161326;
+        color: #fffdf5;
         font-family: inherit;
         cursor: pointer;
-        transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        transition: transform 0.11s cubic-bezier(0.2, 0.9, 0.3, 1.35), border-color 0.14s ease, background 0.14s ease, box-shadow 0.11s ease;
+      }
+      .bbis-tile::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 10px;
+        right: 10px;
+        height: 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        pointer-events: none;
       }
       .bbis-tile:hover,
       .bbis-tile.is-hovered {
-        transform: translateY(-2px);
-        border-color: var(--bbis-biome-hover, rgba(56, 224, 255, 0.65));
+        transform: translateY(-3px) rotate(-1deg);
+        box-shadow: 0 7px 0 #161326;
       }
       .bbis-tile:active {
-        transform: scale(0.97);
+        transform: translateY(2.5px) scale(0.98);
+        box-shadow: 0 1.5px 0 #161326;
       }
       .bbis-tile.selected {
-        background: linear-gradient(160deg, var(--bbis-biome-soft, rgba(20, 48, 76, 0.96)), var(--bbis-biome-bg-2, rgba(13, 28, 52, 0.96)));
-        border-color: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
-        box-shadow: 0 0 14px var(--bbis-glow, rgba(56, 224, 255, 0.28)), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+        background:
+          radial-gradient(rgba(255, 255, 255, 0.09) 1.3px, transparent 1.3px) 0 0 / 9px 9px,
+          linear-gradient(160deg, var(--bbis-tint, rgba(56, 224, 255, 0.34)), var(--bbis-biome-bg-2, rgba(16, 30, 56, 0.98)));
+        border-color: #161326;
+        box-shadow:
+          inset 0 0 0 2.5px var(--bbis-accent, var(--bbis-biome-accent, #38e0ff)),
+          0 5px 0 #161326,
+          0 0 14px var(--bbis-glow, rgba(56, 224, 255, 0.35));
+      }
+      .bbis-tile.selected:hover,
+      .bbis-tile.selected.is-hovered {
+        transform: translateY(-3px) rotate(1deg);
+        box-shadow:
+          inset 0 0 0 2.5px var(--bbis-accent, var(--bbis-biome-accent, #38e0ff)),
+          0 7.5px 0 #161326,
+          0 0 18px var(--bbis-glow, rgba(56, 224, 255, 0.48));
       }
       .bbis-tile-dot {
         position: absolute;
-        top: 6px;
-        right: 6px;
-        width: 8px;
-        height: 8px;
+        top: 7px;
+        right: 7px;
+        width: 11px;
+        height: 11px;
         border-radius: 50%;
+        border: 2px solid #161326;
         background: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
-        box-shadow: 0 0 6px var(--bbis-glow, rgba(56, 224, 255, 0.55));
+        box-shadow: 0 1.5px 0 #161326;
       }
       .bbis-tile-dot.signal {
-        background: var(--bbis-biome-accent, #38e0ff);
-        box-shadow: 0 0 8px var(--bbis-biome-glow, rgba(56, 224, 255, 0.85));
-        animation: bbis-pulse 1.9s ease-in-out infinite;
+        background: #ffd23f;
+        box-shadow: 0 1.5px 0 #161326;
+        animation: bbis-pulse 1.8s ease-in-out infinite;
       }
       .bbis-tile-ico {
-        width: 46px;
-        height: 46px;
+        position: relative;
+        width: 50px;
+        height: 50px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 24px;
+        font-size: 25px;
         line-height: 1;
-        background: var(--bbis-biome-bg-2, rgba(8, 16, 32, 0.85));
-        border: 1.5px solid var(--bbis-biome-border, rgba(120, 180, 225, 0.28));
-        transition: border-color 0.15s ease, background 0.15s ease;
+        background: var(--bbis-biome-bg-2, rgba(10, 18, 36, 0.92));
+        border: 3px solid #161326;
+        box-shadow: 0 3px 0 #161326, inset 0 3px 0 rgba(255, 255, 255, 0.18);
+        transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.4), background 0.14s ease;
+      }
+      .bbis-tile:hover .bbis-tile-ico,
+      .bbis-tile.is-hovered .bbis-tile-ico {
+        transform: scale(1.08) rotate(4deg);
       }
       .bbis-tile.selected .bbis-tile-ico {
-        border-color: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
-        background: var(--bbis-tint, rgba(56, 224, 255, 0.2));
+        background: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
+        box-shadow: 0 3px 0 #161326, inset 0 4px 0 rgba(255, 255, 255, 0.38);
       }
       .bbis-tile-name {
         width: 100%;
-        font-size: 12px;
-        font-weight: 700;
-        line-height: 1.25;
+        font-size: 12.5px;
+        font-weight: 900;
+        line-height: 1.2;
         text-align: center;
         overflow-wrap: break-word;
-        color: #eaf7ff;
+        color: #fffdf5;
+        text-shadow: 0 1.5px 0 #161326;
       }
       .bbis-tile-meta {
         margin-top: auto;
         display: inline-flex;
         align-items: center;
-        gap: 3px;
+        gap: 4px;
         font-size: 11px;
-        font-weight: 700;
-        color: var(--bbis-biome-text, #8ec5e6);
+        font-weight: 900;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 2px solid #161326;
+        background: rgba(12, 20, 38, 0.84);
+        color: #dff4ff;
+        box-shadow: 0 1.5px 0 #161326;
       }
       .bbis-tile.selected .bbis-tile-meta {
-        color: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
+        background: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
+        color: #161326;
       }
       .bbis-tile-arrow {
         display: inline-block;
         flex: 0 0 auto;
       }
       .bbis-empty-hint {
-        font-size: 12.5px;
-        color: var(--bbis-biome-text, #8fb8d6);
+        font-size: 13px;
+        font-weight: 800;
+        color: #ffe8a3;
+        background: rgba(16, 26, 48, 0.85);
+        border: 2.5px dashed rgba(255, 210, 63, 0.65);
+        border-radius: 16px;
         text-align: center;
-        padding: 4px 6px;
+        padding: 10px 16px;
+        box-shadow: 0 3px 0 #161326;
       }
-        .bbis-channels {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-        }
-        .bbis-channels-list {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-        }
-        .bbis-ch-card {
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-          padding: 10px 12px;
-          border-radius: 13px;
-          border: 1px solid var(--bbis-biome-border, rgba(110, 170, 215, 0.24));
-          background: var(--bbis-biome-bg-1, rgba(12, 22, 40, 0.88));
-          transition: border-color 0.14s ease, background 0.14s ease;
-        }
-        .bbis-ch-card.on {
-          border-color: var(--bbis-ch-accent, var(--bbis-biome-accent, rgba(56, 224, 255, 0.55)));
-          background: linear-gradient(155deg, var(--bbis-biome-soft, rgba(18, 36, 62, 0.94)), var(--bbis-biome-bg-2, rgba(11, 22, 42, 0.92)));
-        }
-        .bbis-ch-row {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-        .bbis-ch-ico {
-          width: 32px;
-          height: 32px;
-          border-radius: 9px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 18px;
-          background: var(--bbis-biome-bg-2, rgba(8, 16, 30, 0.86));
-          border: 1px solid var(--bbis-biome-border, rgba(120, 180, 225, 0.24));
-          flex: 0 0 auto;
-        }
-        .bbis-ch-info {
-          flex: 1 1 auto;
-          min-width: 0;
-        }
-        .bbis-ch-title {
-          font-size: 13.5px;
-          font-weight: 800;
-          color: #eef9ff;
-          line-height: 1.2;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-        .bbis-ch-sub {
-          font-size: 11.5px;
-          color: var(--bbis-biome-text, #93bedc);
-          margin-top: 2px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-        .bbis-ch-btn {
-          appearance: none;
-          -webkit-appearance: none;
-          font-family: inherit;
-          font-size: 11px;
-          font-weight: 700;
-          padding: 4px 9px;
-          border-radius: 999px;
-          border: 1px solid rgba(246, 198, 86, 0.45);
-          background: rgba(246, 198, 86, 0.14);
-          color: #ffe394;
-          cursor: pointer;
-          flex: 0 0 auto;
-        }
-        .bbis-ch-btn:hover {
-          background: rgba(246, 198, 86, 0.28);
-          border-color: rgba(246, 198, 86, 0.8);
-        }
-        .bbis-switch {
-          position: relative;
-          display: inline-block;
-          width: 38px;
-          height: 22px;
-          flex: 0 0 auto;
-          cursor: pointer;
-        }
-        .bbis-switch input {
-          opacity: 0;
-          width: 0;
-          height: 0;
-        }
-        .bbis-slider {
-          position: absolute;
-          inset: 0;
-          border-radius: 999px;
-          background: rgba(65, 88, 118, 0.6);
-          border: 1px solid rgba(130, 175, 215, 0.35);
-          transition: background 0.16s ease, border-color 0.16s ease;
-        }
-        .bbis-slider::before {
-          content: "";
-          position: absolute;
-          left: 2px;
-          top: 2px;
-          width: 16px;
-          height: 16px;
-          border-radius: 50%;
-          background: #dff3ff;
-          transition: transform 0.16s ease, background 0.16s ease;
-        }
-        .bbis-switch input:checked + .bbis-slider {
-          background: var(--bbis-ch-accent, #38e0ff);
-          border-color: rgba(255, 255, 255, 0.45);
-        }
-        .bbis-switch input:checked + .bbis-slider::before {
-          transform: translateX(16px);
-          background: #081322;
-        }
-        .bbis-subchips {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 5px;
-          padding-left: 36px;
-        }
-        .bbis-subchip {
-          appearance: none;
-          -webkit-appearance: none;
-          font-family: inherit;
-          font-size: 11px;
-          font-weight: 700;
-          padding: 3px 8px;
-          border-radius: 999px;
-          border: 1px solid rgba(130, 175, 215, 0.28);
-          background: rgba(16, 28, 50, 0.9);
-          color: #bedcf2;
-          cursor: pointer;
-          transition: border-color 0.12s ease, background 0.12s ease;
-        }
-        .bbis-subchip.on {
-          border-color: rgba(255, 107, 214, 0.78);
-          background: rgba(255, 107, 214, 0.2);
-          color: #ffd9f4;
-        }
-        .bbis-subchip:disabled {
-          opacity: 0.5;
-          cursor: default;
-        }
-        .bbis-main.is-channel-off .bbis-tile.selected,
-        .bbis-main.is-channel-off .bbis-blip.selected {
-          opacity: 0.62;
-        }
-        @media (max-height: 520px) and (min-width: 520px) {
+      .bbis-channels {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .bbis-channels-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .bbis-ch-card {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 13px;
+        border-radius: 18px;
+        border: 3px solid #161326;
+        background:
+          radial-gradient(rgba(255, 255, 255, 0.045) 1.2px, transparent 1.2px) 0 0 / 9px 9px,
+          var(--bbis-biome-bg-1, rgba(20, 32, 56, 0.94));
+        box-shadow: 0 4px 0 #161326;
+        transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.3), background 0.14s ease, box-shadow 0.14s ease;
+      }
+      .bbis-ch-card.on {
+        background:
+          radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px) 0 0 / 9px 9px,
+          linear-gradient(155deg, var(--bbis-biome-soft, rgba(28, 48, 82, 0.96)), var(--bbis-biome-bg-2, rgba(16, 28, 52, 0.96)));
+        box-shadow:
+          inset 0 0 0 2px var(--bbis-ch-accent, var(--bbis-biome-accent, #38e0ff)),
+          0 4.5px 0 #161326;
+      }
+      .bbis-ch-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .bbis-ch-ico {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        background: var(--bbis-biome-bg-2, rgba(10, 18, 36, 0.9));
+        border: 2.5px solid #161326;
+        box-shadow: 0 2.5px 0 #161326, inset 0 2px 0 rgba(255, 255, 255, 0.16);
+        flex: 0 0 auto;
+      }
+      .bbis-ch-card.on .bbis-ch-ico {
+        background: var(--bbis-ch-accent, #ffd23f);
+      }
+      .bbis-ch-info {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .bbis-ch-title {
+        font-size: 14.5px;
+        font-weight: 900;
+        color: #fffdf5;
+        text-shadow: 0 1.5px 0 #161326;
+        line-height: 1.2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .bbis-ch-sub {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #b8dcff;
+        margin-top: 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .bbis-ch-btn {
+        appearance: none;
+        -webkit-appearance: none;
+        position: relative;
+        overflow: hidden;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 900;
+        padding: 6px 12px;
+        border-radius: 12px;
+        border: 2.5px solid #161326;
+        background: #ffd23f;
+        color: #161326;
+        box-shadow: 0 3px 0 #161326;
+        cursor: pointer;
+        flex: 0 0 auto;
+        transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.09s ease, filter 0.12s ease;
+      }
+      .bbis-ch-btn::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 5px;
+        right: 5px;
+        height: 36%;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.38);
+        pointer-events: none;
+      }
+      .bbis-ch-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 0 #161326;
+        filter: brightness(1.05);
+      }
+      .bbis-ch-btn:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #161326;
+      }
+      .bbis-switch {
+        position: relative;
+        display: inline-block;
+        width: 48px;
+        height: 26px;
+        flex: 0 0 auto;
+        cursor: pointer;
+      }
+      .bbis-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .bbis-slider {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        background: #364564;
+        border: 2.5px solid #161326;
+        box-shadow: inset 0 2.5px 0 rgba(0, 0, 0, 0.32), 0 2.5px 0 #161326;
+        transition: background 0.16s ease;
+      }
+      .bbis-slider::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 1.5px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff8e7;
+        border: 2px solid #161326;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7);
+        transition: transform 0.18s cubic-bezier(0.25, 1.35, 0.5, 1), background 0.16s ease;
+      }
+      .bbis-switch input:checked + .bbis-slider {
+        background: var(--bbis-ch-accent, #38e59d);
+      }
+      .bbis-switch input:checked + .bbis-slider::before {
+        transform: translateX(21px);
+        background: #ffffff;
+      }
+      .bbis-subchips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-left: 38px;
+      }
+      .bbis-subchip {
+        appearance: none;
+        -webkit-appearance: none;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 900;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 2px solid #161326;
+        background: rgba(20, 34, 60, 0.94);
+        color: #d6ecff;
+        box-shadow: 0 2.5px 0 #161326;
+        cursor: pointer;
+        transition: transform 0.1s cubic-bezier(0.2, 0.9, 0.3, 1.3), background 0.12s ease;
+      }
+      .bbis-subchip:hover:not(:disabled) {
+        transform: translateY(-1.5px);
+      }
+      .bbis-subchip.on {
+        background: #ff6bd6;
+        color: #161326;
+      }
+      .bbis-subchip:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .bbis-main.is-channel-off .bbis-tile.selected,
+      .bbis-main.is-channel-off .bbis-blip.selected {
+        opacity: 0.62;
+      }
+      @media (max-height: 520px) and (min-width: 520px) {
         .bbis-main {
           flex-direction: row;
           align-items: stretch;
         }
         .bbis-radar-stage {
-          width: 210px;
+          width: 214px;
           align-self: center;
         }
         .bbis-grid {
@@ -542,7 +699,7 @@
       const questCompassDefault = host.ui.getConfig("questCompassDefault", true) !== false;
       const discoveryRadiusM = clamp(Number(host.ui.getConfig("discoveryRadiusM", 14)) || 14, 4, 45);
       const arrivalRadiusM = clamp(Number(host.ui.getConfig("arrivalRadiusM", 4.5)) || 4.5, 1, 15);
-      const showTipEmoji = host.ui.getConfig("showTipEmoji", true) !== false;
+      const showTipEmoji = Boolean(host.ui.getConfig("showTipEmoji", false));
       const showDistanceReadout = host.ui.getConfig("showDistanceReadout", true) !== false;
       const notifyOnDiscover = host.ui.getConfig("notifyOnDiscover", true) !== false;
       const discoverAllInBiome = Boolean(host.ui.getConfig("discoverAllInBiome", false));
@@ -1203,29 +1360,72 @@
       function buildRadarSvg({ items, al, camAngle, sweepDelay, showShipOnRadar, poiChannelOn, questArrows, failleArrows, biomePalette }) {
         const cx = 120;
         const cy = 120;
-        const rings = [34, 64, 94];
+        const rings = [34, 62];
         const bAccent = (biomePalette && biomePalette.accent) || primaryColor;
-        const bGroundA = (biomePalette && biomePalette.groundA) || "#112848";
-        const bGroundB = (biomePalette && biomePalette.groundB) || "#0a162c";
-        const bGroundC = (biomePalette && biomePalette.groundC) || "#050c19";
+        const bGroundA = (biomePalette && biomePalette.groundA) || "#1a355b";
+        const bGroundB = (biomePalette && biomePalette.groundB) || "#112340";
+        const bGroundC = (biomePalette && biomePalette.groundC) || "#0b162c";
+        const ink = "#161326";
+
+        function makeCartoonArrowSvg(ux, uy, shaftLen, tipLen, shaftHalfW, headHalfW, fillColor, opacity = 1) {
+          const px = -uy;
+          const py = ux;
+          const pts = [
+            [cx - ux * 6 - px * shaftHalfW, cy - uy * 6 - py * shaftHalfW],
+            [cx + ux * shaftLen - px * shaftHalfW, cy + uy * shaftLen - py * shaftHalfW],
+            [cx + ux * shaftLen - px * headHalfW, cy + uy * shaftLen - py * headHalfW],
+            [cx + ux * tipLen, cy + uy * tipLen],
+            [cx + ux * shaftLen + px * headHalfW, cy + uy * shaftLen + py * headHalfW],
+            [cx + ux * shaftLen + px * shaftHalfW, cy + uy * shaftLen + py * shaftHalfW],
+            [cx - ux * 6 + px * shaftHalfW, cy - uy * 6 + py * shaftHalfW],
+          ];
+          const ptStr = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+          const shadowStr = pts.map(([x, y]) => `${(x + 2).toFixed(1)},${(y + 2.5).toFixed(1)}`).join(" ");
+          return `
+            <g opacity="${opacity}" pointer-events="none">
+              <polygon points="${shadowStr}" fill="${ink}" fill-opacity="0.72"/>
+              <polygon points="${ptStr}" fill="${escapeHtml(fillColor)}" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>
+            </g>
+          `;
+        }
 
         const ticksSvg = Array.from({ length: 24 }, (_, i) => {
           const a = (i / 24) * Math.PI * 2 + camAngle;
           const isMajor = i % 6 === 0;
-          const r1 = isMajor ? 87 : 91;
-          const r2 = 95;
+          const r1 = isMajor ? 82 : 86;
+          const r2 = 91;
           const x1 = (cx + Math.cos(a) * r1).toFixed(1);
           const y1 = (cy + Math.sin(a) * r1).toFixed(1);
           const x2 = (cx + Math.cos(a) * r2).toFixed(1);
           const y2 = (cy + Math.sin(a) * r2).toFixed(1);
-          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${escapeHtml(hexToRgba(bAccent, isMajor ? 0.56 : 0.24))}" stroke-width="${isMajor ? "1.6" : "1"}" stroke-linecap="round"/>`;
+          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isMajor ? "#fff8e7" : escapeHtml(hexToRgba(bAccent, 0.52))}" stroke-width="${isMajor ? "3" : "1.8"}" stroke-linecap="round"/>`;
+        }).join("");
+
+        const rivetsSvg = [45, 135, 225, 315].map((deg) => {
+          const a = (deg * Math.PI) / 180;
+          const rx = (cx + Math.cos(a) * 100.5).toFixed(1);
+          const ry = (cy + Math.sin(a) * 100.5).toFixed(1);
+          return `
+            <circle cx="${rx}" cy="${ry}" r="3.4" fill="#ffe680" stroke="${ink}" stroke-width="1.8"/>
+            <circle cx="${(Number(rx) - 0.9).toFixed(1)}" cy="${(Number(ry) - 0.9).toFixed(1)}" r="1" fill="#ffffff"/>
+          `;
         }).join("");
 
         const cardinals = ["N", "E", "S", "O"].map((lbl, i) => {
           const a = -Math.PI * 0.5 + i * (Math.PI * 0.5) + camAngle;
-          const x = (cx + Math.cos(a) * 107).toFixed(1);
-          const y = (cy + Math.sin(a) * 107).toFixed(1);
-          return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="800" fill="${escapeHtml(i === 0 ? bAccent : hexToRgba(bAccent, 0.62))}">${lbl}</text>`;
+          const x = cx + Math.cos(a) * 100.5;
+          const y = cy + Math.sin(a) * 100.5;
+          const isNorth = i === 0;
+          const badgeR = isNorth ? 11.5 : 9.5;
+          const badgeFill = isNorth ? "#ff5e6c" : "#fff8e7";
+          const textFill = isNorth ? "#ffffff" : ink;
+          return `
+            <g pointer-events="none">
+              <circle cx="${(x + 1.2).toFixed(1)}" cy="${(y + 1.8).toFixed(1)}" r="${badgeR}" fill="${ink}"/>
+              <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${badgeR}" fill="${badgeFill}" stroke="${ink}" stroke-width="2.4"/>
+              <text x="${x.toFixed(1)}" y="${(y + 0.5).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${isNorth ? "12" : "10.5"}" font-weight="900" fill="${textFill}">${lbl}</text>
+            </g>
+          `;
         }).join("");
 
         // Positionnement des blips avec légère passe anti-collision
@@ -1233,7 +1433,7 @@
         const nodes = items.map((it) => {
           const br = it.distM <= arrivalRadiusM
             ? 28
-            : 34 + Math.sqrt(clamp(it.distM / maxDistM, 0, 1)) * 52;
+            : 34 + Math.sqrt(clamp(it.distM / maxDistM, 0, 1)) * 46;
           return {
             item: it,
             x: cx + Math.cos(it.ang) * br,
@@ -1247,7 +1447,7 @@
               const dx = nodes[j].x - nodes[i].x;
               const dy = nodes[j].y - nodes[i].y;
               const d = Math.hypot(dx, dy);
-              const minSep = 28;
+              const minSep = 30;
               if (d < minSep) {
                 const angPush = d > 0.01 ? Math.atan2(dy, dx) : (i * 1.1 + j * 0.7);
                 const push = (minSep - d) * 0.5;
@@ -1262,7 +1462,7 @@
             const vx = n.x - cx;
             const vy = n.y - cy;
             const d = Math.hypot(vx, vy) || 1;
-            const clampedD = clamp(d, 26, 88);
+            const clampedD = clamp(d, 26, 80);
             n.x = cx + (vx / d) * clampedD;
             n.y = cy + (vy / d) * clampedD;
           }
@@ -1277,20 +1477,14 @@
           const distShipPx = Math.hypot(dxShip, dyShip);
           const nearShip = distShipPx < (mainShipInfo.isCustom ? 95 : 150);
           if (nearShip) {
-            shipSvg = `<circle cx="${cx}" cy="${cy}" r="11" fill="rgba(71, 242, 199, 0.16)" stroke="rgba(71, 242, 199, 0.55)" stroke-width="1.2"/>`;
+            shipSvg = `<circle cx="${cx}" cy="${cy}" r="14" fill="rgba(56, 229, 157, 0.25)" stroke="#38e59d" stroke-width="2.5" stroke-dasharray="4 3"/>`;
           } else {
             const shipAng = Math.atan2(dyShip, dxShip) + camAngle;
             const sdx = Math.cos(shipAng);
             const sdy = Math.sin(shipAng);
-            const spx = -sdy;
-            const spy = sdx;
-            const tipX = cx + sdx * 72;
-            const tipY = cy + sdy * 72;
-            const baseX = cx + sdx * 63;
-            const baseY = cy + sdy * 63;
-            const iconX = cx + sdx * 97;
-            const iconY = cy + sdy * 97;
-            const shipCol = escapeHtml(mainShipInfo.color || "#ff943d");
+            const iconX = cx + sdx * 82;
+            const iconY = cy + sdy * 82;
+            const shipCol = mainShipInfo.color || "#ff943d";
             const shipIconSvg = renderSvgPoiIcon(
               buildPoiIconSpec(mainShipInfo, mainShipInfo.icon || "🛸"),
               iconX,
@@ -1300,16 +1494,17 @@
               11
             );
             shipSvg = `
-              <g opacity="0.82" pointer-events="none">
-                <line x1="${cx}" y1="${cy}" x2="${baseX.toFixed(1)}" y2="${baseY.toFixed(1)}" stroke="${shipCol}" stroke-width="2" stroke-linecap="round"/>
-                <polygon points="${tipX.toFixed(1)},${tipY.toFixed(1)} ${(baseX + spx * 4).toFixed(1)},${(baseY + spy * 4).toFixed(1)} ${(baseX - spx * 4).toFixed(1)},${(baseY - spy * 4).toFixed(1)}" fill="${shipCol}"/>
+              <g pointer-events="none">
+                ${makeCartoonArrowSvg(sdx, sdy, 56, 68, 3.2, 7.2, shipCol, 0.95)}
+                <circle cx="${(iconX + 1.2).toFixed(1)}" cy="${(iconY + 1.6).toFixed(1)}" r="10" fill="${ink}"/>
+                <circle cx="${iconX.toFixed(1)}" cy="${iconY.toFixed(1)}" r="10" fill="${escapeHtml(shipCol)}" stroke="${ink}" stroke-width="2.2"/>
                 ${shipIconSvg}
               </g>
             `;
           }
         }
 
-        // Flèches lumineuses vers les blips sélectionnés (si canal POI actif)
+        // Flèches cartoon vers les blips sélectionnés (si canal POI actif)
         const arrowsSvg = poiChannelOn ? nodes.map(({ item, x, y }) => {
           if (!item.isSel) return "";
           const vx = x - cx;
@@ -1318,26 +1513,9 @@
           if (len <= 18) return "";
           const ux = vx / len;
           const uy = vy / len;
-          const px = -uy;
-          const py = ux;
-          const tipLen = Math.max(12, len - 17);
-          const shaftLen = Math.max(6, tipLen - 7);
-          const tipX = (cx + ux * tipLen).toFixed(1);
-          const tipY = (cy + uy * tipLen).toFixed(1);
-          const shaftX = (cx + ux * shaftLen).toFixed(1);
-          const shaftY = (cy + uy * shaftLen).toFixed(1);
-          const w1x = (cx + ux * shaftLen + px * 4.6).toFixed(1);
-          const w1y = (cy + uy * shaftLen + py * 4.6).toFixed(1);
-          const w2x = (cx + ux * shaftLen - px * 4.6).toFixed(1);
-          const w2y = (cy + uy * shaftLen - py * 4.6).toFixed(1);
-          const col = escapeHtml(item.color);
-          return `
-            <g pointer-events="none">
-              <line x1="${cx}" y1="${cy}" x2="${shaftX}" y2="${shaftY}" stroke="${col}" stroke-width="6" stroke-opacity="0.24" stroke-linecap="round"/>
-              <line x1="${cx}" y1="${cy}" x2="${shaftX}" y2="${shaftY}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>
-              <polygon points="${tipX},${tipY} ${w1x},${w1y} ${w2x},${w2y}" fill="${col}"/>
-            </g>
-          `;
+          const tipLen = Math.max(14, len - 17);
+          const shaftLen = Math.max(6, tipLen - 10);
+          return makeCartoonArrowSvg(ux, uy, shaftLen, tipLen, 3.3, 7.6, item.color, 1);
         }).join("") : "";
 
         // Aiguilles overlay sur le radar pour la quête suivie et les orientations de faille
@@ -1349,52 +1527,40 @@
           const ang = Math.atan2(dyW, dxW) + camAngle;
           const ux = Math.cos(ang);
           const uy = Math.sin(ang);
-          const px = -uy;
-          const py = ux;
-          const tipLen = 78;
-          const shaftLen = 68;
-          const tipX = (cx + ux * tipLen).toFixed(1);
-          const tipY = (cy + uy * tipLen).toFixed(1);
-          const shaftX = (cx + ux * shaftLen).toFixed(1);
-          const shaftY = (cy + uy * shaftLen).toFixed(1);
-          const w1x = (cx + ux * shaftLen + px * 4.5).toFixed(1);
-          const w1y = (cy + uy * shaftLen + py * 4.5).toFixed(1);
-          const w2x = (cx + ux * shaftLen - px * 4.5).toFixed(1);
-          const w2y = (cy + uy * shaftLen - py * 4.5).toFixed(1);
-          const col = escapeHtml(ea.color || questArrowColor);
-          const badgeX = cx + ux * 89;
-          const badgeY = cy + uy * 89;
+          const col = ea.color || questArrowColor;
+          const badgeX = cx + ux * 81;
+          const badgeY = cy + uy * 81;
           const badgeIconSvg = renderSvgPoiIcon(
             buildPoiIconSpec(ea, ea.emoji || "📜"),
             badgeX,
             badgeY,
             13,
             ea.emoji || "📜",
-            10
+            10.5
           );
           return `
             <g pointer-events="none">
-              <line x1="${cx}" y1="${cy}" x2="${shaftX}" y2="${shaftY}" stroke="${col}" stroke-width="5.5" stroke-opacity="0.24" stroke-linecap="round"/>
-              <line x1="${cx}" y1="${cy}" x2="${shaftX}" y2="${shaftY}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>
-              <polygon points="${tipX},${tipY} ${w1x},${w1y} ${w2x},${w2y}" fill="${col}"/>
-              <circle cx="${badgeX.toFixed(1)}" cy="${badgeY.toFixed(1)}" r="8.5" fill="rgba(9,16,30,0.92)" stroke="${col}" stroke-width="1.4"/>
+              ${makeCartoonArrowSvg(ux, uy, 58, 70, 3.3, 7.6, col, 1)}
+              <circle cx="${(badgeX + 1.2).toFixed(1)}" cy="${(badgeY + 1.6).toFixed(1)}" r="10" fill="${ink}"/>
+              <circle cx="${badgeX.toFixed(1)}" cy="${badgeY.toFixed(1)}" r="10" fill="${escapeHtml(col)}" stroke="${ink}" stroke-width="2.2"/>
               ${badgeIconSvg}
             </g>
           `;
         }).join("") : "";
 
-        // Blips cliquables sur le cadran
+        // Blips cliquables sur le cadran (pastilles BD avec ombre franche et reflet)
         const blipsSvg = nodes.map(({ item, x, y }) => {
           const bx = x.toFixed(1);
           const by = y.toFixed(1);
           const col = escapeHtml(item.color);
           const idEsc = escapeHtml(item.poi.id);
-          const r = item.isSel ? 15.5 : 13;
-          const fill = item.isSel ? hexToRgba(item.color, 0.24) : hexToRgba(bGroundC, 0.92);
-          const stroke = item.isSel ? col : escapeHtml(hexToRgba(bAccent, 0.48));
-          const sw = item.isSel ? "2.2" : "1.3";
+          const r = item.isSel ? 16 : 13.5;
+          const fill = item.isSel ? col : "#1c2c4d";
+          const innerRing = item.isSel
+            ? `<circle cx="${bx}" cy="${by}" r="${(r - 3.2).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.6"/>`
+            : `<circle cx="${bx}" cy="${by}" r="${(r - 2.6).toFixed(1)}" fill="none" stroke="${escapeHtml(hexToRgba(bAccent, 0.55))}" stroke-width="1.5"/>`;
           const signalRing = item.isSignaledOnly
-            ? `<circle class="bbis-blip-signal" cx="${bx}" cy="${by}" r="${(r + 3.5).toFixed(1)}" fill="none" stroke="${escapeHtml(bAccent)}" stroke-width="1.3" stroke-dasharray="3 2.5"/>`
+            ? `<circle class="bbis-blip-signal" cx="${bx}" cy="${by}" r="${(r + 4.2).toFixed(1)}" fill="none" stroke="#ffd23f" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round"/>`
             : "";
           const blipIconSvg = renderSvgPoiIcon(
             buildPoiIconSpec(item.poi, item.poi.emoji),
@@ -1402,14 +1568,17 @@
             y,
             item.isSel ? 21 : 18,
             item.poi.emoji,
-            item.isSel ? 15 : 13
+            item.isSel ? 15 : 13.5
           );
           return `
             <g class="bbis-blip${item.isSel ? " selected" : ""}" data-bbis-id="${idEsc}" data-bbis-blip="${idEsc}" role="button" tabindex="0" aria-label="${escapeHtml(item.poi.title)}">
               <title>${escapeHtml(item.poi.title)} (${escapeHtml(item.distLabel)})</title>
               <g class="bbis-blip-inner">
                 ${signalRing}
-                <circle cx="${bx}" cy="${by}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+                <circle cx="${(x + 2).toFixed(1)}" cy="${(y + 2.6).toFixed(1)}" r="${r}" fill="${ink}"/>
+                <circle cx="${bx}" cy="${by}" r="${r}" fill="${fill}" stroke="${ink}" stroke-width="2.8"/>
+                ${innerRing}
+                <ellipse cx="${(x - r * 0.28).toFixed(1)}" cy="${(y - r * 0.36).toFixed(1)}" rx="${(r * 0.28).toFixed(1)}" ry="${(r * 0.14).toFixed(1)}" fill="rgba(255,255,255,0.34)" transform="rotate(-24 ${(x - r * 0.28).toFixed(1)} ${(y - r * 0.36).toFixed(1)})"/>
                 ${blipIconSvg}
               </g>
             </g>
@@ -1418,36 +1587,85 @@
 
         // Secteur radar animé (45 deg)
         const sweepRad = Math.PI * 0.25;
-        const sx2 = (cx + Math.cos(-Math.PI * 0.5 + sweepRad) * 94).toFixed(1);
-        const sy2 = (cy + Math.sin(-Math.PI * 0.5 + sweepRad) * 94).toFixed(1);
+        const sx2 = (cx + Math.cos(-Math.PI * 0.5 + sweepRad) * 91).toFixed(1);
+        const sy2 = (cy + Math.sin(-Math.PI * 0.5 + sweepRad) * 91).toFixed(1);
+
+        // Rose des vents cartoon subtile au centre
+        const roseOuter = 44;
+        const roseInner = 11;
+        const rosePts = [
+          [cx, cy - roseOuter],
+          [cx + roseInner, cy - roseInner],
+          [cx + roseOuter, cy],
+          [cx + roseInner, cy + roseInner],
+          [cx, cy + roseOuter],
+          [cx - roseInner, cy + roseInner],
+          [cx - roseOuter, cy],
+          [cx - roseInner, cy - roseInner],
+        ].map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(" ");
 
         return `
-          <svg class="bbis-radar-svg" viewBox="0 0 240 240" aria-hidden="false">
+          <svg class="bbis-radar-svg" viewBox="-8 -18 256 266" aria-hidden="false">
             <defs>
-              <radialGradient id="bbis-dial-bg" cx="50%" cy="45%" r="55%">
-                <stop offset="0%" stop-color="${escapeHtml(bGroundA)}" stop-opacity="0.96"/>
-                <stop offset="70%" stop-color="${escapeHtml(bGroundB)}" stop-opacity="0.98"/>
+              <radialGradient id="bbis-dial-bg" cx="46%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="${escapeHtml(bGroundA)}" stop-opacity="0.98"/>
+                <stop offset="68%" stop-color="${escapeHtml(bGroundB)}" stop-opacity="0.99"/>
                 <stop offset="100%" stop-color="${escapeHtml(bGroundC)}" stop-opacity="1"/>
               </radialGradient>
-              <linearGradient id="bbis-sweep-grad" gradientUnits="userSpaceOnUse" x1="${sx2}" y1="${sy2}" x2="${cx}" y2="${cy - 94}">
-                <stop offset="0%" stop-color="${escapeHtml(bAccent)}" stop-opacity="0.28"/>
+              <linearGradient id="bbis-bezel-grad" x1="15%" y1="10%" x2="85%" y2="90%">
+                <stop offset="0%" stop-color="#ffe57f"/>
+                <stop offset="48%" stop-color="#f6b93b"/>
+                <stop offset="100%" stop-color="#d98218"/>
+              </linearGradient>
+              <linearGradient id="bbis-sweep-grad" gradientUnits="userSpaceOnUse" x1="${sx2}" y1="${sy2}" x2="${cx}" y2="${cy - 91}">
+                <stop offset="0%" stop-color="${escapeHtml(bAccent)}" stop-opacity="0.34"/>
                 <stop offset="100%" stop-color="${escapeHtml(bAccent)}" stop-opacity="0"/>
               </linearGradient>
+              <pattern id="bbis-halftone" width="10" height="10" patternUnits="userSpaceOnUse">
+                <circle cx="5" cy="5" r="1.2" fill="rgba(255,255,255,0.06)"/>
+              </pattern>
+              <clipPath id="bbis-dial-clip">
+                <circle cx="${cx}" cy="${cy}" r="91"/>
+              </clipPath>
             </defs>
-            <circle cx="${cx}" cy="${cy}" r="96" fill="url(#bbis-dial-bg)" stroke="${escapeHtml(hexToRgba(bAccent, 0.55))}" stroke-width="1.8"/>
-            <g class="bbis-sweep" style="animation-delay:${sweepDelay};">
-              <path d="M ${cx} ${cy} L ${cx} ${cy - 94} A 94 94 0 0 1 ${sx2} ${sy2} Z" fill="url(#bbis-sweep-grad)"/>
+            <!-- Anneau supérieur de boussole d'aventure -->
+            <g pointer-events="none">
+              <circle cx="${cx + 2}" cy="10" r="11" fill="none" stroke="${ink}" stroke-width="8"/>
+              <circle cx="${cx}" cy="8" r="11" fill="none" stroke="${ink}" stroke-width="8"/>
+              <circle cx="${cx}" cy="8" r="11" fill="none" stroke="#ffd23f" stroke-width="3.6"/>
+              <rect x="${cx - 10}" y="10" width="20" height="11" rx="4" fill="#f6b93b" stroke="${ink}" stroke-width="3"/>
             </g>
-            ${rings.map((rr) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${escapeHtml(hexToRgba(bAccent, 0.2))}" stroke-width="1"/>`).join("")}
-            <line x1="${cx - 94}" y1="${cy}" x2="${cx + 94}" y2="${cy}" stroke="${escapeHtml(hexToRgba(bAccent, 0.14))}" stroke-width="1"/>
-            <line x1="${cx}" y1="${cy - 94}" x2="${cx}" y2="${cy + 94}" stroke="${escapeHtml(hexToRgba(bAccent, 0.14))}" stroke-width="1"/>
+            <!-- Ombre portée BD du boîtier -->
+            <circle cx="${cx + 5}" cy="${cy + 6}" r="106" fill="${ink}"/>
+            <!-- Boîtier doré cartoon -->
+            <circle cx="${cx}" cy="${cy}" r="106" fill="url(#bbis-bezel-grad)" stroke="${ink}" stroke-width="4.5"/>
+            <!-- Reflet brillant sur le boîtier -->
+            <path d="M 48 52 A 98 98 0 0 1 116 21" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="5" stroke-linecap="round" pointer-events="none"/>
+            ${rivetsSvg}
+            <!-- Cadran interne -->
+            <circle cx="${cx}" cy="${cy}" r="92" fill="url(#bbis-dial-bg)" stroke="${ink}" stroke-width="4"/>
+            <g clip-path="url(#bbis-dial-clip)">
+              <rect x="28" y="28" width="184" height="184" fill="url(#bbis-halftone)"/>
+              <g class="bbis-sweep" style="animation-delay:${sweepDelay};">
+                <path d="M ${cx} ${cy} L ${cx} ${cy - 91} A 91 91 0 0 1 ${sx2} ${sy2} Z" fill="url(#bbis-sweep-grad)"/>
+              </g>
+              <polygon points="${rosePts}" fill="rgba(255,248,231,0.06)" stroke="${escapeHtml(hexToRgba(bAccent, 0.24))}" stroke-width="1.8" stroke-linejoin="round"/>
+              ${rings.map((rr) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${escapeHtml(hexToRgba(bAccent, 0.28))}" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>`).join("")}
+              <line x1="${cx - 90}" y1="${cy}" x2="${cx + 90}" y2="${cy}" stroke="${escapeHtml(hexToRgba(bAccent, 0.18))}" stroke-width="1.6" stroke-dasharray="4 5"/>
+              <line x1="${cx}" y1="${cy - 90}" x2="${cx}" y2="${cy + 90}" stroke="${escapeHtml(hexToRgba(bAccent, 0.18))}" stroke-width="1.6" stroke-dasharray="4 5"/>
+              <!-- Reflet de vitre cartoon -->
+              <path d="M 50 72 Q 74 42 114 39" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="8" stroke-linecap="round" pointer-events="none"/>
+            </g>
             ${ticksSvg}
-            ${cardinals}
             ${shipSvg}
             ${arrowsSvg}
             ${extraArrowsSvg}
-            <circle cx="${cx}" cy="${cy}" r="5" fill="#ebf5ff"/>
-            <circle cx="${cx}" cy="${cy}" r="2.4" fill="#102033"/>
+            <!-- Pivot central cartoon -->
+            <circle cx="${cx + 1.4}" cy="${cy + 1.8}" r="8.5" fill="${ink}"/>
+            <circle cx="${cx}" cy="${cy}" r="8.5" fill="#ffd23f" stroke="${ink}" stroke-width="2.8"/>
+            <circle cx="${cx}" cy="${cy}" r="3.1" fill="${ink}"/>
+            <circle cx="${cx - 2.6}" cy="${cy - 2.6}" r="1.6" fill="#ffffff"/>
+            ${cardinals}
             ${blipsSvg}
           </svg>
         `;
@@ -1937,27 +2155,22 @@
         ctx.scale(popScale, popScale);
         ctx.translate(-pivotX, -pivotY);
 
-        ctx.shadowColor = isHoveringBubble ? hexToRgba(primaryColor, 0.48) : "rgba(0, 0, 0, 0.48)";
-        ctx.shadowBlur = isHoveringBubble ? 18 : 14;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 4;
-
-        const bgGrad = ctx.createLinearGradient(x, y, x, y + h);
-        if (isHoveringBubble) {
-          bgGrad.addColorStop(0, "rgba(24, 52, 84, 0.98)");
-          bgGrad.addColorStop(1, "rgba(14, 30, 54, 0.98)");
-        } else {
-          bgGrad.addColorStop(0, "rgba(14, 34, 58, 0.95)");
-          bgGrad.addColorStop(1, "rgba(11, 21, 40, 0.96)");
-        }
+        ctx.save();
+        ctx.translate(0, 4);
+        traceSpeechBubblePath(ctx, x, y, w, h, radius, tailX, tailH, tailHalfW);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+        ctx.fill();
+        ctx.restore();
 
         traceSpeechBubblePath(ctx, x, y, w, h, radius, tailX, tailH, tailHalfW);
-        ctx.fillStyle = bgGrad;
+        if (isHoveringBubble) {
+          ctx.strokeStyle = hexToRgba(primaryColor, 0.30);
+          ctx.lineWidth = 7;
+          ctx.stroke();
+        }
+        ctx.fillStyle = isHoveringBubble ? "rgba(19, 41, 69, 0.98)" : "rgba(12, 27, 49, 0.96)";
         ctx.fill();
 
-        ctx.shadowColor = "transparent";
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
         ctx.strokeStyle = isHoveringBubble ? primaryColor : hexToRgba(primaryColor, 0.78);
         ctx.lineWidth = isHoveringBubble ? 2 : 1.5;
         ctx.stroke();

@@ -19,7 +19,7 @@
 			"stages": [
 				{
 					"stage": 10,
-					"text": "Récoltez 2 ressources et faites 1 assemblage (Niv. 2) pour la Boussole 🧭.",
+					"text": "Récoltez 🔩 Boulon + 💧 Rosée et bâtissez une 🧿 Sonde de Faille pour activer la Boussole 🧭.",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -130,8 +130,17 @@
 					"rewardCount": 1
 				},
 				{
+					"stage": 47,
+					"text": "Parlez au Savant Dino 🔭 (Plaines Astrales).",
+					"status": "active",
+					"markerAnchorId": "ancre_savant_dino",
+					"setFlag": "",
+					"rewardElementId": "",
+					"rewardCount": 1
+				},
+				{
 					"stage": 50,
-					"text": "Épreuves : 🪷 Marais, ☄️ Cratère & 🦖 Dino Capture.",
+					"text": "Épreuves : 🪷 Marais & ☄️ Cratère.",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -139,24 +148,12 @@
 					"rewardCount": 1,
 					"subObjectives": [
 						{
-							"id": "marais_tentacule",
-							"icon": "🌿",
-							"label": "Battre un tentacule (Marais)",
-							"flagKey": "marais_tentacule_ok",
-							"markerBiomeId": "marais"
-						},
-						{
-							"id": "marais_blob",
-							"icon": "🫧",
-							"label": "Cogner un blob (Marais)",
-							"flagKey": "marais_blob_ok",
-							"markerBiomeId": "marais"
-						},
-						{
-							"id": "marais_liane",
-							"icon": "🪢",
-							"label": "Trouver une liane (Marais)",
-							"flagKey": "marais_liane_ok",
+							"id": "marais_epreuve",
+							"icon": "🪷",
+							"label": "Marais : liane, tentacule & blob",
+							"flagKey": "chasse_marais_ok",
+							"statKey": "marais_tasks_done",
+							"target": 3,
 							"markerBiomeId": "marais"
 						},
 						{
@@ -165,39 +162,52 @@
 							"label": "1 mission Cratère",
 							"flagKey": "mission_helldive_ok",
 							"markerBiomeId": "cratere_helldive"
-						},
-						{
-							"id": "dino",
-							"icon": "🦖",
-							"label": "Capturer 2 Dinos (Dino Capture)",
-							"flagKey": "dino_capture_ok",
-							"statKey": "dino_captured_count",
-							"target": 2,
-							"markerBiomeId": "jurassik_decale"
 						}
 					]
 				},
 				{
 					"stage": 55,
-					"text": "Livrez la 🔭 Lunette au Savant Dino et le 🐙 Médaillon à l'Émissaire.",
+					"text": "Parlez au 🔭 Savant Dino et à l'🐙 Émissaire Polypode, puis livrez la Lunette et le Médaillon.",
 					"status": "active",
 					"markerAnchorId": "ancre_savant_dino",
+					"markerAnchorIds": [
+						"ancre_savant_dino",
+						"ancre_emissaire_polypode"
+					],
 					"setFlag": "etape_6_2_atteinte",
 					"rewardElementId": "",
 					"rewardCount": 1,
 					"subObjectives": [
 						{
+							"id": "parler_savant_dino_6_2",
+							"icon": "🔭",
+							"label": "Parler au Savant Dino",
+							"flagKey": "savant_dino_6_2_parle",
+							"hideIfFlag": "savant_dino_6_2_parle",
+							"markerAnchorId": "ancre_savant_dino"
+						},
+						{
 							"id": "telescope_dino",
 							"icon": "🔭",
-							"label": "Lunette → Savant Dino",
+							"label": "Faire la Lunette → Savant Dino",
 							"flagKey": "telescope_dino_livre",
+							"showIfFlag": "savant_dino_6_2_parle",
 							"markerAnchorId": "ancre_savant_dino"
+						},
+						{
+							"id": "parler_emissaire_6_2",
+							"icon": "🐙",
+							"label": "Parler à l'Émissaire Polypode",
+							"flagKey": "emissaire_polypode_6_2_parle",
+							"hideIfFlag": "emissaire_polypode_6_2_parle",
+							"markerAnchorId": "ancre_emissaire_polypode"
 						},
 						{
 							"id": "talisman_polypode",
 							"icon": "🐙",
-							"label": "Médaillon → Émissaire Polypode",
+							"label": "Faire le Médaillon → Émissaire Polypode",
 							"flagKey": "talisman_polypode_livre",
+							"showIfFlag": "emissaire_polypode_6_2_parle",
 							"markerAnchorId": "ancre_emissaire_polypode"
 						}
 					]
@@ -221,45 +231,34 @@
 							"markerBiomeId": "astropark"
 						},
 						{
-							"id": "bateau_nage",
-							"icon": "⛵",
-							"label": "Activer ⛵ Bateau/Nage (Barque de Corail)",
-							"flagKey": "mode_bateau_nage_active"
-						},
-						{
 							"id": "archipel_mg",
 							"icon": "🏝️",
-							"label": "Archipel : 7 Mini-jeux",
+							"label": "Archipel : 3 Mini-jeux",
 							"flagKey": "archipel_minijeux_ok",
 							"statKey": "archipel_minijeux_count",
-							"target": 7,
+							"target": 3,
 							"markerBiomeId": "archipel_corallien"
 						},
 						{
-							"id": "dump_500m",
+							"id": "dump_bricbroc",
 							"icon": "♻️",
-							"label": "Bric-Broc : 500 m",
-							"flagKey": "dump_500m_ok",
-							"statKey": "dump_distance_m",
-							"target": 500,
-							"markerBiomeId": "dump"
-						},
-						{
-							"id": "dump_10_items",
-							"icon": "🕹️",
-							"label": "Bric-Broc : 10 objets testés",
-							"flagKey": "dump_10_items_ok",
-							"statKey": "dump_played_count",
-							"target": 10,
+							"label": "Bric-Broc : 500 m & 3 objets testés",
+							"flagKey": "dump_bricbroc_ok",
 							"markerBiomeId": "dump"
 						}
 					]
 				},
 				{
 					"stage": 65,
-					"text": "Complétez les 3 épreuves puis récupérez la récompense 🎁 auprès d'un des 4 PNJ.",
+					"text": "Complétez les 3 épreuves (Boîte Noire, La mine & 4 PNJ importants).",
 					"status": "active",
 					"markerAnchorId": "",
+					"markerAnchorIds": [
+						"ancre_emissaire_polypode",
+						"ancre_savant_dino",
+						"ancre_guide_champi",
+						"ancre_guide_ion"
+					],
 					"setFlag": "",
 					"rewardElementId": "",
 					"rewardCount": 1,
@@ -274,7 +273,7 @@
 						{
 							"id": "la_mine",
 							"icon": "⛏️",
-							"label": "La mine : creuser 6 cases & décider (3 Choix)",
+							"label": "Aller à la mine (creuser 6 cases & 3 Choix)",
 							"flagKey": "la_mine_epreuve_ok",
 							"statKey": "donjon_dig_count",
 							"target": 6,
@@ -286,13 +285,13 @@
 							"label": "Parler aux 4 PNJ importants",
 							"flagKey": "tous_pnj_importants_parles",
 							"statKey": "pnj_importants_count",
-							"target": 4
-						},
-						{
-							"id": "recompense_pnj",
-							"icon": "🎁",
-							"label": "Récompense auprès d'un des 4 PNJ",
-							"flagKey": "recompenses_7_2_poppees"
+							"target": 4,
+							"markerAnchorIds": [
+								"ancre_emissaire_polypode",
+								"ancre_savant_dino",
+								"ancre_guide_champi",
+								"ancre_guide_ion"
+							]
 						}
 					]
 				},
@@ -380,6 +379,12 @@
 					"onEvent": "flag_set",
 					"key": "polypode_acte3_ouvert",
 					"fromStage": 45,
+					"setStage": 47
+				},
+				{
+					"onEvent": "flag_set",
+					"key": "savant_dino_acte3_parle",
+					"fromStage": 47,
 					"setStage": 50
 				},
 				{
@@ -387,8 +392,7 @@
 					"key": "chasse_marais_ok",
 					"requiredFlags": [
 						"chasse_marais_ok",
-						"mission_helldive_ok",
-						"dino_capture_ok"
+						"mission_helldive_ok"
 					],
 					"fromStage": 50,
 					"setStage": 55
@@ -398,19 +402,7 @@
 					"key": "mission_helldive_ok",
 					"requiredFlags": [
 						"chasse_marais_ok",
-						"mission_helldive_ok",
-						"dino_capture_ok"
-					],
-					"fromStage": 50,
-					"setStage": 55
-				},
-				{
-					"onEvent": "flag_set",
-					"key": "dino_capture_ok",
-					"requiredFlags": [
-						"chasse_marais_ok",
-						"mission_helldive_ok",
-						"dino_capture_ok"
+						"mission_helldive_ok"
 					],
 					"fromStage": 50,
 					"setStage": 55
@@ -441,9 +433,7 @@
 					"requiredFlags": [
 						"parc_amenage_ok",
 						"archipel_minijeux_ok",
-						"mode_bateau_nage_active",
-						"dump_500m_ok",
-						"dump_10_items_ok"
+						"dump_bricbroc_ok"
 					],
 					"fromStage": 60,
 					"setStage": 65
@@ -454,60 +444,51 @@
 					"requiredFlags": [
 						"parc_amenage_ok",
 						"archipel_minijeux_ok",
-						"mode_bateau_nage_active",
-						"dump_500m_ok",
-						"dump_10_items_ok"
+						"dump_bricbroc_ok"
 					],
 					"fromStage": 60,
 					"setStage": 65
 				},
 				{
 					"onEvent": "flag_set",
-					"key": "mode_bateau_nage_active",
+					"key": "dump_bricbroc_ok",
 					"requiredFlags": [
 						"parc_amenage_ok",
 						"archipel_minijeux_ok",
-						"mode_bateau_nage_active",
-						"dump_500m_ok",
-						"dump_10_items_ok"
+						"dump_bricbroc_ok"
 					],
 					"fromStage": 60,
 					"setStage": 65
 				},
 				{
 					"onEvent": "flag_set",
-					"key": "dump_500m_ok",
-					"requiredFlags": [
-						"parc_amenage_ok",
-						"archipel_minijeux_ok",
-						"mode_bateau_nage_active",
-						"dump_500m_ok",
-						"dump_10_items_ok"
-					],
-					"fromStage": 60,
-					"setStage": 65
-				},
-				{
-					"onEvent": "flag_set",
-					"key": "dump_10_items_ok",
-					"requiredFlags": [
-						"parc_amenage_ok",
-						"archipel_minijeux_ok",
-						"mode_bateau_nage_active",
-						"dump_500m_ok",
-						"dump_10_items_ok"
-					],
-					"fromStage": 60,
-					"setStage": 65
-				},
-				{
-					"onEvent": "flag_set",
-					"key": "recompenses_7_2_poppees",
+					"key": "enigme_pnc_ok",
 					"requiredFlags": [
 						"enigme_pnc_ok",
 						"la_mine_epreuve_ok",
-						"tous_pnj_importants_parles",
-						"recompenses_7_2_poppees"
+						"tous_pnj_importants_parles"
+					],
+					"fromStage": 65,
+					"setStage": 70
+				},
+				{
+					"onEvent": "flag_set",
+					"key": "la_mine_epreuve_ok",
+					"requiredFlags": [
+						"enigme_pnc_ok",
+						"la_mine_epreuve_ok",
+						"tous_pnj_importants_parles"
+					],
+					"fromStage": 65,
+					"setStage": 70
+				},
+				{
+					"onEvent": "flag_set",
+					"key": "tous_pnj_importants_parles",
+					"requiredFlags": [
+						"enigme_pnc_ok",
+						"la_mine_epreuve_ok",
+						"tous_pnj_importants_parles"
 					],
 					"fromStage": 65,
 					"setStage": 70
@@ -518,8 +499,7 @@
 					"requiredFlags": [
 						"enigme_pnc_ok",
 						"la_mine_epreuve_ok",
-						"tous_pnj_importants_parles",
-						"recompenses_7_2_poppees"
+						"tous_pnj_importants_parles"
 					],
 					"fromStage": 70,
 					"setStage": 80
@@ -1000,6 +980,71 @@
 				{
 					"onEvent": "flag_set",
 					"key": "table_crafts_complete",
+					"fromStage": 10,
+					"setStage": 100
+				}
+			]
+		},
+		{
+			"id": "q_bateau_archipel",
+			"title": "Secondaire — Barque de Corail (Bateau/Nage)",
+			"icon": "⛵",
+			"category": "side",
+			"description": "Assemblez la ⛵ Barque de Corail (🐚+🔩) et activez le mode Bateau/Nage pour naviguer librement dans l’Archipel Corallien.",
+			"autoStart": false,
+			"startFlag": "archipel_corallien_visite",
+			"giverActorId": "",
+			"tags": [
+				"quete",
+				"craft",
+				"archipel",
+				"campagne"
+			],
+			"stages": [
+				{
+					"stage": 10,
+					"text": "Assemblez ⛵ Barque de Corail (🐚+🔩) au vaisseau puis activez le mode Bateau/Nage.",
+					"status": "active",
+					"markerAnchorId": "",
+					"markerShip": true,
+					"markerShipIcon": "⛵",
+					"markerShipLabel": "Assembler Barque de Corail",
+					"setFlag": "",
+					"rewardElementId": "",
+					"rewardCount": 1,
+					"subObjectives": [
+						{
+							"id": "craft_barque",
+							"icon": "⛵",
+							"label": "Assembler ⛵ Barque de Corail (🐚+🔩)",
+							"flagKey": "barque_corail_craftee",
+							"markerShip": true,
+							"markerShipIcon": "⛵",
+							"markerShipLabel": "Assembler Barque de Corail"
+						},
+						{
+							"id": "activer_bateau_nage",
+							"icon": "🌊",
+							"label": "Activer ⛵ Bateau/Nage (depuis Assemblage)",
+							"flagKey": "mode_bateau_nage_active",
+							"markerBiomeId": "archipel_corallien"
+						}
+					]
+				},
+				{
+					"stage": 100,
+					"text": "⛵ Mode Bateau/Nage activé ! Vous pouvez naviguer entre les îlots de l’Archipel.",
+					"status": "completed",
+					"markerAnchorId": "",
+					"setFlag": "q_bateau_archipel_done",
+					"rewardElementId": "",
+					"rewardCount": 1
+				}
+			],
+			"autoTriggers": [
+				{
+					"onEvent": "flag_set",
+					"key": "mode_bateau_nage_active",
 					"fromStage": 10,
 					"setStage": 100
 				}

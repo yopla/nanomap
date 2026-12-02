@@ -204,7 +204,7 @@
     canvas.height = Math.round(viewH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const topReserve = 104;
+    const topReserve = 46;
     const botReserve = 48;
     const availW = Math.max(240, viewW - 16);
     const availH = Math.max(240, viewH - topReserve - botReserve);
@@ -465,9 +465,13 @@
     };
   }
 
-  canvas.addEventListener("pointerdown", (e) => {
+  const hasNativeTouch = typeof window !== "undefined" && ("ontouchstart" in window);
+  let activeTouchId = null;
+  let activePointerId = null;
+
+  function beginPress(clientX, clientY) {
     AudioMod.unlock();
-    const p = toStageCoords(e.clientX, e.clientY);
+    const p = toStageCoords(clientX, clientY);
     input.x = p.x;
     input.y = p.y;
     input._prevX = p.x;
@@ -476,20 +480,87 @@
     input._swipedThisPress = false;
     input.down = true;
     input.justDown = true;
+  }
+
+  function movePress(clientX, clientY) {
+    const p = toStageCoords(clientX, clientY);
+    input.x = p.x;
+    input.y = p.y;
+  }
+
+  function endPress(isCancel) {
+    if (input.down && !isCancel) input.justUp = true;
+    input.down = false;
+  }
+
+  function findTouchById(touchList, id) {
+    if (!touchList || id === null) return null;
+    for (let i = 0; i < touchList.length; i++) {
+      if (touchList[i].identifier === id) return touchList[i];
+    }
+    return null;
+  }
+
+  canvas.addEventListener("touchstart", (e) => {
+    if (e.cancelable) e.preventDefault();
+    const t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
+    if (!t) return;
+    activeTouchId = t.identifier;
+    beginPress(t.clientX, t.clientY);
+  }, { passive: false });
+
+  window.addEventListener("touchmove", (e) => {
+    if (activeTouchId === null) return;
+    const t = findTouchById(e.touches, activeTouchId) || findTouchById(e.changedTouches, activeTouchId);
+    if (!t) return;
+    if (e.cancelable) e.preventDefault();
+    movePress(t.clientX, t.clientY);
+  }, { passive: false });
+
+  window.addEventListener("touchend", (e) => {
+    if (activeTouchId === null) return;
+    const t = findTouchById(e.changedTouches, activeTouchId);
+    if (!t) return;
+    if (e.cancelable) e.preventDefault();
+    activeTouchId = null;
+    endPress(false);
+  }, { passive: false });
+
+  window.addEventListener("touchcancel", (e) => {
+    if (activeTouchId === null) return;
+    const t = findTouchById(e.changedTouches, activeTouchId);
+    if (!t) return;
+    if (e.cancelable) e.preventDefault();
+    activeTouchId = null;
+    endPress(true);
+  }, { passive: false });
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (hasNativeTouch && e.pointerType === "touch") return;
+    if (e.cancelable) e.preventDefault();
+    activePointerId = e.pointerId;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_e) {}
+    beginPress(e.clientX, e.clientY);
   });
 
   window.addEventListener("pointermove", (e) => {
-    const p = toStageCoords(e.clientX, e.clientY);
-    input.x = p.x;
-    input.y = p.y;
+    if (hasNativeTouch && e.pointerType === "touch") return;
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    movePress(e.clientX, e.clientY);
   });
 
-  window.addEventListener("pointerup", () => {
-    if (input.down) input.justUp = true;
-    input.down = false;
+  window.addEventListener("pointerup", (e) => {
+    if (hasNativeTouch && e.pointerType === "touch") return;
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    activePointerId = null;
+    endPress(false);
   });
-  window.addEventListener("pointercancel", () => {
-    input.down = false;
+
+  window.addEventListener("pointercancel", (e) => {
+    if (hasNativeTouch && e.pointerType === "touch") return;
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    activePointerId = null;
+    endPress(true);
   });
 
   window.addEventListener("keydown", (e) => {
@@ -663,6 +734,29 @@
     return lines;
   }
 
+  function layoutGiantVerb(text, maxWidth) {
+    const clean = String(text || "").trim().toUpperCase();
+    if (!clean) return { fontSize: 52, lines: [""] };
+
+    for (let size = 58; size >= 44; size -= 2) {
+      ctx.font = `900 ${size}px "Fredoka", "Nunito", system-ui, sans-serif`;
+      if (ctx.measureText(clean).width <= maxWidth) {
+        return { fontSize: size, lines: [clean] };
+      }
+    }
+
+    for (let size = 52; size >= 32; size -= 2) {
+      ctx.font = `900 ${size}px "Fredoka", "Nunito", system-ui, sans-serif`;
+      const lines = wrapCanvasText(clean, maxWidth);
+      if (lines.length <= 2 && lines.every((l) => ctx.measureText(l).width <= maxWidth)) {
+        return { fontSize: size, lines };
+      }
+    }
+
+    ctx.font = '900 30px "Fredoka", "Nunito", system-ui, sans-serif';
+    return { fontSize: 30, lines: wrapCanvasText(clean, maxWidth).slice(0, 2) };
+  }
+
   function drawIntermission() {
     const grad = ctx.createLinearGradient(0, 0, 0, viewH);
     grad.addColorStop(0, "#1c1118");
@@ -676,28 +770,28 @@
     ctx.scale(stageScale, stageScale);
 
     // Décor Armageddon en arrière-plan
-    ArtMod.drawBackground(ctx, STAGE_SIZE, STAGE_SIZE, "#1c1118", "#9a3412", "#261614", 512, {
+    ArtMod.drawBackground(ctx, STAGE_SIZE, STAGE_SIZE, "#1c1118", "#9a3412", "#261614", 522, {
       time: state.time,
       meteorSky: true,
       emberCount: 18,
     });
 
-    // Dinos de la parade en bas
+    // Dinos de la parade en bas (discrets sous la grande pancarte)
     const species = ["trex", "triceratops", "stego", "raptor", "bronto"];
     const colors = ["#4ade80", "#38bdf8", "#fbbf24", "#f472b6", "#fb923c"];
     if (state.rescueMode) {
       const nDinos = Math.max(1, state.rescueTarget);
-      const spacing = Math.min(108, 440 / nDinos);
+      const spacing = Math.min(104, 440 / nDinos);
       const baseDx = 300 - ((nDinos - 1) * spacing) * 0.5;
       for (let i = 0; i < nDinos; i++) {
         const bx = baseDx + i * spacing;
         const done = i < state.survived;
         const active = i === state.survived;
-        const bounce = active ? Math.abs(Math.sin(state.time * 7)) * 16 : (done ? 6 : 0);
-        ArtMod.drawBeanDino(ctx, bx, 488 - bounce, {
+        const bounce = active ? Math.abs(Math.sin(state.time * 7)) * 12 : (done ? 5 : 0);
+        ArtMod.drawBeanDino(ctx, bx, 514 - bounce, {
           species: species[i % species.length],
           color: colors[i % colors.length],
-          scale: nDinos > 3 ? 0.72 : 0.84,
+          scale: nDinos > 3 ? 0.66 : 0.76,
           mood: done ? "happy" : (active ? "nervous" : "idle"),
           time: state.time + i,
         });
@@ -705,8 +799,8 @@
       ArtMod.drawSpeechBubble(
         ctx,
         300,
-        44,
-        `🆘 SAUVETAGE ${Math.min(state.rescueTarget, state.survived + 1)}/${state.rescueTarget} • ${state.rescueLootIcon} ${state.rescueLootName}`,
+        36,
+        `🆘 ${Math.min(state.rescueTarget, state.survived + 1)}/${state.rescueTarget} • ${state.rescueLootIcon} ${state.rescueLootName}`,
         "#fa3d38",
         "#fff8f0"
       );
@@ -714,95 +808,142 @@
       for (let i = 0; i < 3; i++) {
         const bx = 180 + i * 120;
         const alive = i < state.lives;
-        const bounce = alive ? Math.abs(Math.sin(state.time * 6 + i)) * 14 : 0;
-        ArtMod.drawBeanDino(ctx, bx, 488 - bounce, {
+        const bounce = alive ? Math.abs(Math.sin(state.time * 6 + i)) * 12 : 0;
+        ArtMod.drawBeanDino(ctx, bx, 514 - bounce, {
           species: species[i],
           color: colors[i],
-          scale: 0.86,
+          scale: 0.76,
           mood: alive ? "happy" : "dead",
           time: state.time + i,
         });
       }
 
       if (state.speedUpBanner) {
-        ArtMod.drawSpeechBubble(ctx, 300, 44, sdk.texts.speedUpLabel || "⚡ PLUS VITE !", "#ff6a2b", "#fff8f0");
+        ArtMod.drawSpeechBubble(ctx, 300, 36, sdk.texts.speedUpLabel || "⚡ PLUS VITE !", "#ff6a2b", "#fff8f0");
       }
     }
 
     if (state.currentGame) {
       const game = state.currentGame;
-      const cardW = 520;
-      const cardH = 266;
+      const cardW = 556;
+      const cardH = 330;
       const cardX = (STAGE_SIZE - cardW) * 0.5;
-      const cardY = (state.speedUpBanner || state.rescueMode) ? 96 : 82;
+      const cardY = (state.speedUpBanner || state.rescueMode) ? 74 : 58;
+      const cx = STAGE_SIZE * 0.5;
+      const cy = cardY + cardH * 0.5;
 
-      // Ombre et carte de présentation Caldeira
-      ctx.fillStyle = "rgba(18, 8, 8, 0.65)";
+      // Pop-in dynamique à l'apparition de la consigne
+      const popT = Math.min(1, state.phaseTimer / 0.16);
+      const popScale = 0.86 + 0.14 * (1 - Math.pow(1 - popT, 3));
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(popScale, popScale);
+      ctx.translate(-cx, -cy);
+
+      // Ombre portée épaisse style BD
+      ctx.fillStyle = "#120708";
       ctx.beginPath();
-      ctx.roundRect(cardX, cardY + 8, cardW, cardH, 24);
+      ctx.roundRect(cardX, cardY + 10, cardW, cardH, 28);
       ctx.fill();
 
-      ctx.fillStyle = "#2b1715";
+      // Corps de la pancarte radicalisée
+      const cardGrad = ctx.createLinearGradient(0, cardY, 0, cardY + cardH);
+      cardGrad.addColorStop(0, "#351715");
+      cardGrad.addColorStop(1, "#1f0e0e");
+      ctx.fillStyle = cardGrad;
       ctx.strokeStyle = "#ff6a2b";
-      ctx.lineWidth = 4.5;
+      ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.roundRect(cardX, cardY, cardW, cardH, 24);
+      ctx.roundRect(cardX, cardY, cardW, cardH, 28);
       ctx.fill();
       ctx.stroke();
 
-      // Bandeau titre en haut de la carte
-      ArtMod.drawSpeechBubble(
-        ctx,
-        300,
-        cardY,
-        `PROCHAIN : ${game.title.toUpperCase()}`,
-        "#ffc73d",
-        "#180d10"
-      );
+      // Liseré interne chaud
+      ctx.strokeStyle = "rgba(255, 199, 61, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(cardX + 8, cardY + 8, cardW - 16, cardH - 16, 21);
+      ctx.stroke();
 
-      // Verbe d'action principal (auto-ajusté en taille)
-      const verbText = (game.verb || game.title || "").toUpperCase();
-      let verbFontSize = 28;
-      ctx.font = `900 ${verbFontSize}px system-ui, sans-serif`;
-      while (verbFontSize > 18 && ctx.measureText(verbText).width > cardW - 44) {
-        verbFontSize -= 2;
-        ctx.font = `900 ${verbFontSize}px system-ui, sans-serif`;
-      }
-      ctx.fillStyle = "#fff8f0";
+      // 1. VERBE D'ACTION GÉANT (seul titre, impact immédiat)
+      const verbText = (game.verb || game.title || "ACTION !").toUpperCase();
+      const { fontSize, lines } = layoutGiantVerb(verbText, cardW - 44);
+      const lineHeight = Math.round(fontSize * 1.12);
+      const verbCenterY = game.hint ? cardY + 106 : cardY + 144;
+      const firstLineY = verbCenterY - ((lines.length - 1) * lineHeight) * 0.5;
+
+      ctx.font = `900 ${fontSize}px "Fredoka", "Nunito", system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(verbText, 300, cardY + 62);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
 
-      // Pastille d'interaction (geste / contrôle)
-      if (game.hint) {
-        ArtMod.drawSpeechBubble(ctx, 300, cardY + 114, game.hint, "#3d1e14", "#ffc73d");
+      const isStopVerb = verbText.startsWith("NE TOUCHE");
+      const verbFill = isStopVerb ? "#ff5c5c" : "#fff8f0";
+      const strokeW = Math.max(9, Math.round(fontSize * 0.22));
+
+      for (let i = 0; i < lines.length; i++) {
+        const ly = firstLineY + i * lineHeight;
+        // Ombre dure
+        ctx.fillStyle = "#120708";
+        ctx.fillText(lines[i], cx, ly + 6);
+        // Contour encre épais
+        ctx.strokeStyle = ArtMod.OUTLINE;
+        ctx.lineWidth = strokeW;
+        ctx.strokeText(lines[i], cx, ly);
+        // Remplissage ultra-lisible
+        ctx.fillStyle = verbFill;
+        ctx.fillText(lines[i], cx, ly);
       }
 
-      // Explication concise de l'interaction avant le lancement
-      const howText = game.how || "";
-      if (howText) {
-        ctx.font = "700 17px system-ui, sans-serif";
-        ctx.fillStyle = "#fed7aa";
+      // 2. GROSSE PASTILLE GESTE / CONTRÔLE
+      if (game.hint) {
+        const hintText = String(game.hint).toUpperCase();
+        const maxPillW = cardW - 44;
+        let hintSize = 28;
+        ctx.font = `900 ${hintSize}px "Fredoka", "Nunito", system-ui, sans-serif`;
+        while (hintSize > 19 && ctx.measureText(hintText).width > maxPillW - 48) {
+          hintSize -= 1;
+          ctx.font = `900 ${hintSize}px "Fredoka", "Nunito", system-ui, sans-serif`;
+        }
+        const pillW = Math.min(maxPillW, Math.max(220, ctx.measureText(hintText).width + 48));
+        const pillH = 60;
+        const pillX = cx - pillW * 0.5;
+        const pillY = cardY + 202;
+
+        // Ombre pastille
+        ctx.fillStyle = "#120708";
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY + 5, pillW, pillH, 18);
+        ctx.fill();
+
+        // Pastille jaune vif
+        ctx.fillStyle = "#ffc73d";
+        ctx.strokeStyle = ArtMod.OUTLINE;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, pillW, pillH, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = ArtMod.OUTLINE;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        const lines = wrapCanvasText(howText, cardW - 56).slice(0, 2);
-        const startY = lines.length > 1 ? cardY + 162 : cardY + 172;
-        for (let i = 0; i < lines.length; i++) {
-          ctx.fillText(lines[i], 300, startY + i * 24);
-        }
+        ctx.fillText(hintText, cx, pillY + pillH * 0.5 + 1);
       }
 
-      // Barre de décompte avant le lancement
+      // 3. Barre de décompte bien visible avant le lancement
       const interDur = getIntermissionDuration();
       const remFrac = Math.max(0, Math.min(1, 1 - state.phaseTimer / Math.max(0.1, interDur)));
-      const barW = cardW - 64;
-      const barH = 14;
-      const barX = cardX + 32;
+      const barW = cardW - 56;
+      const barH = 16;
+      const barX = cardX + 28;
       const barY = cardY + cardH - 34;
 
-      ctx.fillStyle = "#1c1211";
+      ctx.fillStyle = "#140a0a";
       ctx.strokeStyle = ArtMod.OUTLINE;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.roundRect(barX, barY, barW, barH, 999);
       ctx.fill();
@@ -811,9 +952,11 @@
       if (remFrac > 0.01) {
         ctx.fillStyle = remFrac > 0.45 ? "#4ade80" : (remFrac > 0.2 ? "#ffc73d" : "#fa3d38");
         ctx.beginPath();
-        ctx.roundRect(barX + 2, barY + 2, Math.max(8, (barW - 4) * remFrac), barH - 4, 999);
+        ctx.roundRect(barX + 2.5, barY + 2.5, Math.max(10, (barW - 5) * remFrac), barH - 5, 999);
         ctx.fill();
       }
+
+      ctx.restore();
     }
 
     ctx.restore();

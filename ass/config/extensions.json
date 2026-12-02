@@ -597,7 +597,7 @@
 					"discoveryRadiusM": 14.0,
 					"notifyOnDiscover": true,
 					"showDistanceReadout": true,
-					"showTipEmoji": true
+					"showTipEmoji": false
 				},
 				"titleCardBadge": "NAVIGATION",
 				"titleCardButtonText": "",

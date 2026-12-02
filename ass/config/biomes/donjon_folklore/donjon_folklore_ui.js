@@ -112,6 +112,116 @@
         margin: 0 1px;
       }
 
+      /* ===== NOTIFICATION CLIQUABLE : CARTE 3 CHOIX EN ATTENTE ===== */
+      .df-res-bar-wrap {
+        max-width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+      .df-card-notif-wrap {
+        display: flex;
+        justify-content: center;
+        max-width: 100%;
+        pointer-events: none;
+      }
+      .df-card-notif {
+        appearance: none;
+        font-family: inherit;
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        max-width: min(460px, 100%);
+        padding: 7px 12px 7px 10px;
+        border-radius: 999px;
+        border: 2px solid #f59e0b;
+        background: linear-gradient(135deg, rgba(30, 38, 62, 0.96), rgba(18, 22, 36, 0.96));
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: #fef3c7;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52), 0 0 0 0 rgba(245, 158, 11, 0.55);
+        animation: dfCardNotifIn 0.24s ease-out, dfCardNotifPulse 2.4s ease-in-out infinite;
+        transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .df-card-notif:hover {
+        transform: translateY(-1px) scale(1.015);
+        border-color: #fde68a;
+        background: linear-gradient(135deg, rgba(46, 56, 88, 0.98), rgba(24, 30, 48, 0.98));
+      }
+      .df-card-notif:active {
+        transform: scale(0.97);
+      }
+      .df-card-notif-ico {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: rgba(245, 158, 11, 0.22);
+        border: 1.5px solid rgba(251, 191, 36, 0.85);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex: 0 0 auto;
+      }
+      .df-card-notif-body {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        text-align: left;
+        line-height: 1.15;
+      }
+      .df-card-notif-kicker {
+        font-size: 10.5px;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #fbbf24;
+      }
+      .df-card-notif-title {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #fff;
+        max-width: 240px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .df-card-notif-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: #ef4444;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 900;
+        flex: 0 0 auto;
+      }
+      .df-card-notif-cta {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: #111827;
+        font-size: 12px;
+        font-weight: 900;
+        white-space: nowrap;
+        flex: 0 0 auto;
+      }
+      @keyframes dfCardNotifIn {
+        from { opacity: 0; transform: translateY(-8px) scale(0.95); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes dfCardNotifPulse {
+        0%, 100% { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52), 0 0 0 0 rgba(245, 158, 11, 0.45); }
+        50% { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52), 0 0 0 7px rgba(245, 158, 11, 0); }
+      }
+
       /* ===== DOCK INFÉRIEUR TACTILE (3 OUTILS UNIQUEMENT) ===== */
       #df-hud-bottom {
         position: fixed;
@@ -329,6 +439,11 @@
         .df-res-bar { padding: 4px 7px; gap: 4px; }
         .df-pill { font-size: 11.5px; padding: 3px 7px; }
         .df-kg-mini-bar { width: 18px; }
+        .df-card-notif { padding: 5px 9px 5px 7px; gap: 7px; }
+        .df-card-notif-ico { width: 24px; height: 24px; font-size: 14px; }
+        .df-card-notif-kicker { font-size: 9.5px; }
+        .df-card-notif-title { font-size: 12px; max-width: 150px; }
+        .df-card-notif-cta { padding: 3px 8px; font-size: 11px; }
 
         #df-hud-bottom {
           left: max(10px, env(safe-area-inset-left, 10px));
@@ -402,9 +517,12 @@
   function createUI(actions) {
     injectStyles();
     let hudTopEl = null;
+    let resBarWrapEl = null;
+    let cardNotifWrapEl = null;
     let hudBottomEl = null;
     let inspectEl = null;
     let lastHudSnap = "";
+    let lastNotifSnap = "";
     let roomStripScrollLeft = 0;
     let resBarScrollLeft = 0;
 
@@ -414,6 +532,12 @@
         hudTopEl = document.createElement("div");
         hudTopEl.id = "df-hud-top";
         stopCanvasLeak(hudTopEl);
+        resBarWrapEl = document.createElement("div");
+        resBarWrapEl.className = "df-res-bar-wrap";
+        cardNotifWrapEl = document.createElement("div");
+        cardNotifWrapEl.className = "df-card-notif-wrap";
+        hudTopEl.appendChild(resBarWrapEl);
+        hudTopEl.appendChild(cardNotifWrapEl);
         document.body.appendChild(hudTopEl);
       }
       if (!hudBottomEl) {
@@ -430,15 +554,61 @@
       }
     }
 
+    function syncCardNotif(state) {
+      if (!cardNotifWrapEl) return;
+      const count = Math.max(0, Number(state.pendingCardCount || 0));
+      if (count > 0 && !state.pendingCard && DF.cards && typeof DF.cards.prepareNextCard === "function") {
+        state.pendingCard = DF.cards.prepareNextCard(state);
+      }
+      const card = state.pendingCard || null;
+      const visible = !state.cardOpen && count > 0;
+      const notifSnap = visible
+        ? [count, card ? card.id : "", card ? card.title : "", card ? card.speakerIcon : ""].join("|")
+        : "hidden";
+      if (notifSnap === lastNotifSnap) return;
+      lastNotifSnap = notifSnap;
+
+      if (!visible) {
+        cardNotifWrapEl.innerHTML = "";
+        return;
+      }
+
+      const ico = (card && card.speakerIcon) ? card.speakerIcon : "📡";
+      const title = (card && card.title) ? card.title : "Nouvelle décision du Conseil";
+      const countBadge = count > 1
+        ? `<span class="df-card-notif-count" aria-label="${count} cartes en attente">${count}</span>`
+        : "";
+      cardNotifWrapEl.innerHTML = `
+        <button type="button" class="df-card-notif" id="df-open-card-notif" aria-label="Ouvrir la carte 3 Choix : ${escapeHtml(title)}">
+          <span class="df-card-notif-ico" aria-hidden="true">${escapeHtml(ico)}</span>
+          <span class="df-card-notif-body">
+            <span class="df-card-notif-kicker">📡 Conseil extérieur • 3 Choix</span>
+            <span class="df-card-notif-title">${escapeHtml(title)}</span>
+          </span>
+          ${countBadge}
+          <span class="df-card-notif-cta">Ouvrir</span>
+        </button>
+      `;
+      const btn = cardNotifWrapEl.querySelector("#df-open-card-notif");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          if (actions && typeof actions.openPendingCard === "function") {
+            actions.openPendingCard();
+          }
+        });
+      }
+    }
+
     function syncHud(state) {
       ensureDom();
-      if (!hudTopEl || !hudBottomEl) return;
+      if (!hudTopEl || !hudBottomEl || !resBarWrapEl) return;
       const hidden = Boolean(state.cardOpen);
       hudTopEl.classList.toggle("open", !hidden);
       hudBottomEl.classList.toggle("open", !hidden);
       if (inspectEl) {
         inspectEl.classList.toggle("room-open", state.toolMode === "room");
       }
+      syncCardNotif(state);
       if (hidden) return;
 
       const cap = DF.grid.getPopCapacity(state);
@@ -464,7 +634,7 @@
       if (snap === lastHudSnap) return;
       lastHudSnap = snap;
 
-      const prevRes = hudTopEl.querySelector(".df-res-bar");
+      const prevRes = resBarWrapEl.querySelector(".df-res-bar");
       if (prevRes) resBarScrollLeft = prevRes.scrollLeft;
       const prevStrip = hudBottomEl.querySelector(".df-room-strip");
       if (prevStrip) roomStripScrollLeft = prevStrip.scrollLeft;
@@ -488,7 +658,7 @@
         `;
       }).join("");
 
-      hudTopEl.innerHTML = `
+      resBarWrapEl.innerHTML = `
         <div class="df-res-bar">
           ${kgPills}
           <span class="df-res-sep" aria-hidden="true"></span>
@@ -535,7 +705,7 @@
         </div>
       `;
 
-      const newRes = hudTopEl.querySelector(".df-res-bar");
+      const newRes = resBarWrapEl.querySelector(".df-res-bar");
       if (newRes && resBarScrollLeft > 0) newRes.scrollLeft = resBarScrollLeft;
       const newStrip = hudBottomEl.querySelector(".df-room-strip");
       if (newStrip && roomStripScrollLeft > 0) newStrip.scrollLeft = roomStripScrollLeft;
@@ -615,7 +785,9 @@
       if (hudTopEl && hudTopEl.parentNode) hudTopEl.parentNode.removeChild(hudTopEl);
       if (hudBottomEl && hudBottomEl.parentNode) hudBottomEl.parentNode.removeChild(hudBottomEl);
       if (inspectEl && inspectEl.parentNode) inspectEl.parentNode.removeChild(inspectEl);
-      hudTopEl = hudBottomEl = inspectEl = null;
+      hudTopEl = resBarWrapEl = cardNotifWrapEl = hudBottomEl = inspectEl = null;
+      lastHudSnap = "";
+      lastNotifSnap = "";
     }
 
     return {

@@ -62,12 +62,11 @@
       U.clipToyPad(ctx, zone, -2);
 
       const flick = 1 + Math.sin(timeSec * 19 + zone.seed) * 0.05;
-      const g = ctx.createRadialGradient(st.lx, st.ly, 4, st.lx, st.ly, zone.radius * 1.45 * flick);
-      g.addColorStop(0, "rgba(254, 240, 138, 0.92)");
-      g.addColorStop(0.32, "rgba(245, 158, 11, 0.45)");
-      g.addColorStop(1, "rgba(13, 11, 20, 0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(-zone.radius, -zone.radius, zone.radius * 2, zone.radius * 2);
+      U.drawRadialSprite(ctx, st.lx, st.ly, zone.radius * 1.45 * flick, "lantern_glow", [
+        [0, "rgba(254, 240, 138, 0.92)"],
+        [0.32, "rgba(245, 158, 11, 0.45)"],
+        [1, "rgba(13, 11, 20, 0)"],
+      ], 0, 0, 0.04);
 
       // Ombres portées analytiques derrière chaque pilier circulaire
       ctx.fillStyle = "rgba(8, 6, 14, 0.88)";
@@ -242,14 +241,14 @@
         ctx.translate(b.x, b.y);
         const sx = 1 + U.clamp(b.squish * 0.14, -0.28, 0.32);
         ctx.scale(sx, 1 / sx);
-        const grad = ctx.createRadialGradient(-b.r * 0.3, -b.r * 0.3, b.r * 0.15, 0, 0, b.r);
-        grad.addColorStop(0, `hsla(${b.hue}, 95%, 86%, 0.72)`);
-        grad.addColorStop(0.75, `hsla(${b.hue}, 85%, 60%, 0.38)`);
-        grad.addColorStop(1, `hsla(${(b.hue + 40) % 360}, 95%, 72%, 0.78)`);
-        ctx.fillStyle = grad;
+        const hq = (Math.round(b.hue / 15) * 15) % 360;
+        U.drawRadialSprite(ctx, 0, 0, b.r, `bubble_${hq}`, [
+          [0, `hsla(${hq}, 95%, 86%, 0.72)`],
+          [0.75, `hsla(${hq}, 85%, 60%, 0.38)`],
+          [1, `hsla(${(hq + 40) % 360}, 95%, 72%, 0.78)`],
+        ], -0.3, -0.3, 0.15);
         ctx.beginPath();
         ctx.arc(0, 0, b.r, 0, Math.PI * 2);
-        ctx.fill();
         ctx.strokeStyle = `hsla(${b.hue}, 95%, 85%, 0.85)`;
         ctx.lineWidth = 1.6;
         ctx.stroke();
@@ -352,13 +351,10 @@
 
       // Relique brillante cachée au centre
       const pulse = 1 + Math.sin(timeSec * 4) * 0.08;
-      const g = ctx.createRadialGradient(0, 0, 6, 0, 0, 56 * pulse);
-      g.addColorStop(0, "rgba(253, 224, 71, 0.5)");
-      g.addColorStop(1, "rgba(253, 224, 71, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, 56 * pulse, 0, Math.PI * 2);
-      ctx.fill();
+      U.drawRadialSprite(ctx, 0, 0, 56 * pulse, "relic_glow", [
+        [0, "rgba(253, 224, 71, 0.5)"],
+        [1, "rgba(253, 224, 71, 0)"],
+      ], 0, 0, 0.1);
 
       ctx.font = "48px serif";
       ctx.textAlign = "center";

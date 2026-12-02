@@ -115,6 +115,7 @@
         cardsAnswered: state.cardsAnswered,
         digsSinceLastCard: state.digsSinceLastCard,
         nextCardDigThreshold: state.nextCardDigThreshold,
+        pendingCardCount: state.pendingCardCount || 0,
         cardAskedIds: state.cardAskedIds,
         cardUnlockedIds: state.cardUnlockedIds,
         cardBlockedIds: state.cardBlockedIds,
@@ -163,6 +164,7 @@
       if (Number.isFinite(Number(data.cardsAnswered))) state.cardsAnswered = Math.max(0, Number(data.cardsAnswered));
       if (Number.isFinite(Number(data.digsSinceLastCard))) state.digsSinceLastCard = Math.max(0, Number(data.digsSinceLastCard));
       if (Number.isFinite(Number(data.nextCardDigThreshold))) state.nextCardDigThreshold = Math.max(2, Number(data.nextCardDigThreshold));
+      if (Number.isFinite(Number(data.pendingCardCount))) state.pendingCardCount = Math.max(0, Math.min(5, Number(data.pendingCardCount)));
       if (Array.isArray(data.cardAskedIds)) state.cardAskedIds = data.cardAskedIds.slice();
       if (Array.isArray(data.cardUnlockedIds)) state.cardUnlockedIds = data.cardUnlockedIds.slice();
       if (Array.isArray(data.cardBlockedIds)) state.cardBlockedIds = data.cardBlockedIds.slice();
@@ -272,14 +274,34 @@
           state.inspectedTarget = null;
           ui.renderInspect(state);
         },
+        openPendingCard: () => {
+          openPendingCard(latestEnv);
+        },
       });
       ui.ensureDom();
     }
     return ui;
   }
 
-  function tryOpenPendingCard(env) {
-    if (!DF.cards || state.cardOpen) return false;
+  function queueCardNotification(_env) {
+    state.pendingCardPop = false;
+    state.digsSinceLastCard = 0;
+    state.nextCardDigThreshold = 3;
+    state.cardIdleTimer = 0;
+    const prevCount = Number(state.pendingCardCount || 0);
+    const nextCount = Math.min(5, prevCount + 1);
+    state.pendingCardCount = nextCount;
+    if (!state.pendingCard && DF.cards && typeof DF.cards.prepareNextCard === "function") {
+      state.pendingCard = DF.cards.prepareNextCard(state);
+    }
+    if (nextCount > prevCount && DF.data) {
+      DF.data.playSound("notif");
+    }
+    if (ui) ui.syncHud(state);
+  }
+
+  function openPendingCard(env) {
+    if (!DF.cards || state.cardOpen || !(state.pendingCardCount > 0)) return false;
     const e = env || latestEnv;
     if (e && typeof e.isAnyUIOpen === "function" && e.isAnyUIOpen()) return false;
     state.inspectedTarget = null;
@@ -411,7 +433,16 @@
   }
 
   function onKeyDown(e) {
-    if (state.cardOpen) return;
+    if (state.cardOpen) {
+      if (e.key === "Escape" && DF.cards) {
+        if (typeof DF.cards.isAdvisorOpen === "function" && DF.cards.isAdvisorOpen()) {
+          DF.cards.closeAdvisor();
+        } else if (typeof DF.cards.deferCardModal === "function") {
+          DF.cards.deferCardModal(state);
+        }
+      }
+      return;
+    }
     if (e.key === "1") { state.toolMode = "dig"; if (ui) ui.syncHud(state); }
     else if (e.key === "2") { state.toolMode = "room"; if (ui) ui.syncHud(state); }
     else if (e.key === "3") { state.toolMode = "move"; if (ui) ui.syncHud(state); }
@@ -470,7 +501,12 @@
     }
     if (!cardsLoaded && DF.cards && typeof DF.cards.loadQuestionsData === "function") {
       cardsLoaded = true;
-      DF.cards.loadQuestionsData(assetBase);
+      Promise.resolve(DF.cards.loadQuestionsData(assetBase)).then(() => {
+        if (state.pendingCardCount > 0 && !state.pendingCard && typeof DF.cards.prepareNextCard === "function") {
+          state.pendingCard = DF.cards.prepareNextCard(state);
+          if (ui) ui.syncHud(state);
+        }
+      }).catch(() => {});
     }
     if (!actorScriptRequested && env && typeof env.ensureActorScriptLoaded === "function") {
       actorScriptRequested = true;
@@ -508,13 +544,10 @@
 
     DF.creatures.update(state, dt, env);
 
-    // Pop automatique de carte 3 Choix pendant qu'on creuse (ou après ~35s de construction continue)
+    // Notification non-bloquante de carte 3 Choix pendant qu'on creuse (ou après ~35s de jeu continu)
     state.cardIdleTimer = (state.cardIdleTimer || 0) + dt;
     if (state.pendingCardPop || state.cardIdleTimer >= 35.0) {
-      if (tryOpenPendingCard(env)) {
-        state.cardIdleTimer = 0;
-        return;
-      }
+      queueCardNotification(env);
     }
 
     const tr = ensureLootTracker(env);

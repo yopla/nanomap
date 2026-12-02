@@ -30,6 +30,20 @@
       "hint": "Si renseigné, joue cette animation (onglet 🎬 Animations) au lieu du dessin statique."
     },
     {
+      "key": "sheetId",
+      "label": "Feuille de sprite (optionnel)",
+      "type": "spritesheet",
+      "default": "",
+      "hint": "Si renseigné, affiche une frame de cette feuille de sprite (config/visuals/sprites/<id>.json) au lieu du dessin vectoriel."
+    },
+    {
+      "key": "frameId",
+      "label": "Frame de sprite (optionnel)",
+      "type": "text",
+      "default": "",
+      "hint": "ID de frame dans la feuille de sprite (ex: course, curl_smoke)."
+    },
+    {
       "key": "scale",
       "label": "Échelle",
       "type": "number",
@@ -43,6 +57,23 @@
       "label": "Couleur $tint",
       "type": "color",
       "default": "#6be5b8"
+    },
+    {
+      "key": "tintStrength",
+      "label": "Intensité teinte sprite",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "hint": "0 = couleurs d'origine de la feuille de sprite ; > 0 applique une teinte."
+    },
+    {
+      "key": "showGroundHalo",
+      "label": "Ombre & halo au sol",
+      "type": "bool",
+      "default": false,
+      "hint": "Ajoute une ombre portée douce et un anneau lumineux teinté au pied du sprite."
     },
     {
       "key": "projectionMode",
@@ -79,8 +110,13 @@
       const anchorId = String(host.ui.getConfig("anchorId", fallbackAnchor) || fallbackAnchor).trim();
       const visualId = String(host.ui.getConfig("visualId", "portail_extension") || "portail_extension").trim();
       const animationId = String(host.ui.getConfig("animationId", "") || "").trim();
+      const sheetId = String(host.ui.getConfig("sheetId", "") || "").trim();
+      const frameId = String(host.ui.getConfig("frameId", "") || "").trim();
       const baseScale = Math.max(0.2, Math.min(4.0, Number(host.ui.getConfig("scale", 1.15)) || 1.15));
       const tint = String(host.ui.getConfig("tint", "#6be5b8") || "#6be5b8");
+      const rawTintStrength = Number(host.ui.getConfig("tintStrength", 0));
+      const tintStrength = Number.isFinite(rawTintStrength) ? Math.max(0, Math.min(1, rawTintStrength)) : 0;
+      const showGroundHalo = Boolean(host.ui.getConfig("showGroundHalo", false));
       const rawMode = String(host.ui.getConfig("projectionMode", "billboard") || "billboard").trim().toLowerCase();
       const projectionMode = rawMode === "ground" ? "ground" : "billboard";
       const heightZ = Number(host.ui.getConfig("heightZ", 24));
@@ -88,7 +124,8 @@
 
       const av = window.AssemblageVisuals;
       if (av) {
-        if (animationId) av.ensureAnimation(animationId);
+        if (sheetId && typeof av.ensureSpriteSheet === "function") av.ensureSpriteSheet(sheetId);
+        else if (animationId) av.ensureAnimation(animationId);
         else if (visualId) av.ensureVisual(visualId);
       }
 
@@ -102,8 +139,45 @@
         return 1 - Math.pow(1 - appearT, 3);
       }
 
+      function drawGroundHalo(ctx, gx, gy, scale, alpha, timeSec) {
+        if (!showGroundHalo || alpha <= 0.001) return;
+        const pulse = 0.92 + 0.08 * Math.sin((timeSec || 0) * 3.0);
+        const rx = 34 * scale * pulse;
+        const ry = 13 * scale * pulse;
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+        // Ombre douce au sol
+        ctx.fillStyle = "rgba(8, 12, 26, 0.38)";
+        ctx.beginPath();
+        ctx.ellipse(gx, gy + 2 * scale, rx * 0.92, ry * 0.88, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Anneau lumineux teinté
+        ctx.strokeStyle = tint;
+        ctx.globalAlpha *= 0.65;
+        ctx.lineWidth = Math.max(1.5, 2.4 * scale);
+        ctx.beginPath();
+        ctx.ellipse(gx, gy + 1 * scale, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       function drawAnchoredVisual(ctx, x, y, scale, alpha, timeSec) {
         if (alpha <= 0.001) return;
+        if (sheetId && typeof window.AssemblageVisuals.drawSpriteSheet === "function") {
+          const opts = {
+            scale,
+            alpha,
+            timeSec: timeSec || 0,
+          };
+          if (frameId) opts.frameId = frameId;
+          if (tintStrength > 0.001) {
+            opts.tint = tint;
+            opts.tintStrength = tintStrength;
+          }
+          if (window.AssemblageVisuals.drawSpriteSheet(ctx, sheetId, x, y, opts)) {
+            return;
+          }
+        }
         if (animationId) {
           window.AssemblageVisuals.drawAnimation(ctx, animationId, x, y, timeSec || 0, {
             scale,
@@ -122,7 +196,7 @@
       const p25dSvc = host.services.get("parallax25d");
       // Enregistrement pour le tri en profondeur Y (mode vertical face caméra en 2.5D)
       if (projectionMode === "billboard") {
-        const sourceKey = `${host.instanceId || FILENAME}:${anchorId}:${visualId || animationId}`;
+        const sourceKey = `${host.instanceId || FILENAME}:${anchorId}:${sheetId ? `${sheetId}:${frameId}` : (visualId || animationId)}`;
         const billboardCollector = (pushBillboard) => {
           if (!window.AssemblageVisuals) return;
           const anchor = host.game.getAnchor(anchorId);
@@ -132,6 +206,10 @@
             if (eased <= 0.001) return;
             const popScale = baseScale * (0.65 + 0.35 * eased);
             const bob = Math.sin((timeSec || 0) * 2.4) * 3.5;
+            if (showGroundHalo) {
+              const gp = projectPoint(anchor.x, anchor.y, 0);
+              drawGroundHalo(ctx, gp.x, gp.y, popScale * gp.scale, eased, timeSec);
+            }
             const pt = projectPoint(anchor.x, anchor.y, billboardZ - bob);
             drawAnchoredVisual(ctx, pt.x, pt.y, popScale * pt.scale, eased, timeSec);
           }, anchor.x);
@@ -171,6 +249,9 @@
         if (eased <= 0.001) return;
         const popScale = baseScale * (0.65 + 0.35 * eased);
         const bobY = Math.sin((timeSec || 0) * 2.4) * 3.5;
+        if (showGroundHalo) {
+          drawGroundHalo(ctx, anchor.x, anchor.y, popScale, eased, timeSec);
+        }
         drawAnchoredVisual(ctx, anchor.x, anchor.y + bobY, popScale, eased, timeSec);
       });
     },

@@ -956,6 +956,7 @@
       0 22px 54px rgba(0, 0, 0, 0.65);
     transform: translateZ(0);
     contain: layout paint;
+    touch-action: none;
   }
 
   #minigd-iframe {
@@ -965,6 +966,7 @@
     display: block;
     background: #050a12;
     pointer-events: none;
+    touch-action: none;
     transform: translateZ(0);
     backface-visibility: hidden;
   }
@@ -1281,6 +1283,10 @@
   }
 
   #minigd-transition-overlay.is-fullframe.has-own-exit #minigd-exit-btn {
+    display: none !important;
+  }
+
+  #minigd-transition-overlay.is-dinodumb #minigd-top-bar {
     display: none !important;
   }
 
@@ -2481,8 +2487,12 @@
         session.layoutMode = resolveLayoutMode(session.displayMode, session.meta, null);
         session.isFullFrame = session.layoutMode === "fullframe";
         session.ownExit = resolveOwnExit(session.meta, null);
+        const activeBiomeId = String((host.game && host.game.activeBiomeId) || "").trim();
+        const isArchipelBiome = activeBiomeId === "archipel_corallien";
         const sumMode = String(session.meta.showSummaryMode || "inherit").trim().toLowerCase();
-        const effectiveShowSummary = sumMode === "always" ? true : (sumMode === "never" ? false : shouldShowSummary);
+        const effectiveShowSummary = sumMode === "always"
+          ? true
+          : (sumMode === "never" ? false : (isArchipelBiome ? true : shouldShowSummary));
 
         const canvas = host.game.canvas;
         document.body.classList.add("minigd-transition-active");
@@ -2491,6 +2501,7 @@
         const overlay = document.createElement("div");
         overlay.id = "minigd-transition-overlay";
         if (session.isFullFrame) overlay.classList.add("is-fullframe");
+        if (gIdInit === "dinodumb") overlay.classList.add("is-dinodumb");
         overlay.classList.toggle("layout-circle", session.layoutMode === "circle");
         overlay.classList.toggle("layout-rectangle", session.layoutMode === "rectangle");
         if (session.isFullFrame && session.ownExit) overlay.classList.add("has-own-exit");
@@ -4154,7 +4165,9 @@
             session.isFullFrame = nextFullFrame;
             session.ownExit = nextOwnExit;
             if (session.overlay) {
+              const gIdReady = String((session.meta && session.meta.id) || "").toLowerCase();
               session.overlay.classList.toggle("is-fullframe", nextFullFrame);
+              session.overlay.classList.toggle("is-dinodumb", gIdReady === "dinodumb");
               session.overlay.classList.toggle("layout-circle", nextLayoutMode === "circle");
               session.overlay.classList.toggle("layout-rectangle", nextLayoutMode === "rectangle");
               session.overlay.classList.toggle("has-own-exit", nextFullFrame && nextOwnExit);

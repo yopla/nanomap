@@ -743,8 +743,13 @@
         opts: opts || {},
       };
       setGamePaused("dialogue", true);
-      emitHostEvent("dialogue:started", { dialogueId: dlg.id, actorId: dlg.actorId || "" });
-      renderNode(startId);
+      const startPayload = { dialogueId: dlg.id, actorId: dlg.actorId || "", startNodeId: startId };
+      emitHostEvent("dialogue:started", startPayload);
+      const resolvedStartId = (startPayload.startNodeId && nodesById.has(startPayload.startNodeId))
+        ? startPayload.startNodeId
+        : startId;
+      activeState.currentNodeId = resolvedStartId;
+      renderNode(resolvedStartId);
       return true;
     }
 

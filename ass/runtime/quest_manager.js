@@ -243,6 +243,35 @@
           box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.36), 0 8px 22px rgba(255, 209, 102, 0.12);
           background: linear-gradient(150deg, rgba(32, 40, 58, 0.94), rgba(18, 28, 46, 0.94)) !important;
         }
+        .aq-quest-card-main {
+          position: relative;
+          border: 2.5px solid #ffd24c !important;
+          border-radius: 16px !important;
+          background: linear-gradient(155deg, rgba(46, 40, 62, 0.96), rgba(20, 28, 48, 0.96)) !important;
+          box-shadow: 0 0 0 2px #161326, 0 0 0 4.5px rgba(255, 210, 76, 0.42), 0 10px 26px rgba(245, 176, 36, 0.24), inset 0 1px 0 rgba(255, 240, 178, 0.45);
+        }
+        .aq-quest-card-main.aq-quest-card-clickable:hover,
+        .aq-quest-card-main.aq-quest-card-clickable:focus-visible {
+          transform: translateY(-1px);
+          border-color: #ffe27a !important;
+          box-shadow: 0 0 0 2px #161326, 0 0 0 4.5px rgba(255, 222, 106, 0.65), 0 12px 30px rgba(245, 176, 36, 0.34), inset 0 1px 0 rgba(255, 246, 204, 0.6);
+          outline: none;
+        }
+        .aq-quest-card-main.completed {
+          border-color: #4ce0a8 !important;
+          background: linear-gradient(155deg, rgba(20, 48, 42, 0.96), rgba(18, 30, 48, 0.96)) !important;
+          box-shadow: 0 0 0 2px #161326, 0 0 0 4.5px rgba(76, 224, 168, 0.42), 0 10px 26px rgba(76, 224, 168, 0.2), inset 0 1px 0 rgba(167, 243, 208, 0.42);
+        }
+        .aq-quest-card-main.completed.aq-quest-card-clickable:hover,
+        .aq-quest-card-main.completed.aq-quest-card-clickable:focus-visible {
+          border-color: #7bf0c4 !important;
+          box-shadow: 0 0 0 2px #161326, 0 0 0 4.5px rgba(123, 240, 196, 0.62), 0 12px 30px rgba(76, 224, 168, 0.3), inset 0 1px 0 rgba(209, 250, 229, 0.55);
+        }
+        .aq-quest-card-main.failed {
+          border-color: #ff6e7a !important;
+          background: linear-gradient(155deg, rgba(48, 22, 34, 0.96), rgba(22, 24, 42, 0.96)) !important;
+          box-shadow: 0 0 0 2px #161326, 0 0 0 4.5px rgba(255, 110, 122, 0.42), 0 10px 26px rgba(255, 110, 122, 0.2), inset 0 1px 0 rgba(254, 202, 202, 0.35);
+        }
         .aq-quest-footer {
           margin-top: 12px;
           padding-top: 10px;
@@ -583,10 +612,10 @@
         }
       }
 
-      if (!(opts && opts.silent) && isNotificationAllowed()) {
-        const notifKind = prevNum === 0
-          ? "new"
-          : (status === "completed" ? "completed" : (status === "failed" ? "failed" : "updated"));
+      const notifKind = prevNum === 0
+        ? "new"
+        : (status === "completed" ? "completed" : (status === "failed" ? "failed" : "updated"));
+      if (!(opts && opts.silent) && (notifKind === "new" || isNotificationAllowed())) {
         showQuestNotification(notifKind, q, stDef, rewardInfo);
         if (!journalOpen) {
           unreadCount++;
@@ -646,6 +675,16 @@
         || (flagKey && Boolean(getFlag(flagKey, false)))
         || (statKey && target > 0 && statVal >= target)
       );
+    }
+
+    function isSubObjectiveVisible(rawSub, entry) {
+      if (!rawSub || typeof rawSub !== "object") return false;
+      const stageDone = Boolean(entry && entry.status === "completed");
+      const hideIfFlag = String(rawSub.hideIfFlag || "").trim();
+      const showIfFlag = String(rawSub.showIfFlag || "").trim();
+      if (hideIfFlag && (stageDone || Boolean(getFlag(hideIfFlag, false)))) return false;
+      if (showIfFlag && !stageDone && !Boolean(getFlag(showIfFlag, false))) return false;
+      return true;
     }
 
     function getSelectedQuestId() {
@@ -907,11 +946,15 @@
       if (Array.isArray(st.subObjectives)) {
         for (const sub of st.subObjectives) {
           if (!sub || typeof sub !== "object") continue;
+          if (!isSubObjectiveVisible(sub, entry)) continue;
           if (isSubObjectiveDone(sub, entry)) continue;
           const sAnchor = String(sub.markerAnchorId || sub.anchorId || "").trim();
+          const sAnchors = Array.isArray(sub.markerAnchorIds) ? sub.markerAnchorIds : [];
           const sBiome = String(sub.markerBiomeId || sub.biomeId || "").trim();
-          if (sAnchor) pushUnique(subAnchorIds, sAnchor);
-          else if (sBiome) pushUnique(subBiomeIds, sBiome);
+          if (sAnchor || sAnchors.length > 0) {
+            if (sAnchor) pushUnique(subAnchorIds, sAnchor);
+            for (const aid of sAnchors) pushUnique(subAnchorIds, aid);
+          } else if (sBiome) pushUnique(subBiomeIds, sBiome);
           else if (sub.markerShip && !subShipSpec) {
             subShipSpec = {
               emoji: String(sub.markerShipIcon || sub.icon || q.icon || "🛸"),
@@ -1248,7 +1291,7 @@
       hdr.appendChild(hdrActions);
 
       journalBody = document.createElement("div");
-      journalBody.style.cssText = "overflow-y:auto;display:flex;flex-direction:column;gap:13px;padding-right:4px;";
+      journalBody.style.cssText = "overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:6px 6px 6px 6px;";
 
       panel.appendChild(hdr);
       panel.appendChild(journalBody);
@@ -1321,13 +1364,20 @@
         const st = entry.stageDef;
         const isQuestSelected = entry.status === "active" && q.id === selectedQuestId;
         const card = document.createElement("div");
-        const isPrimaryGuideCard = canOpenGuideJournal && idx === primaryIdx;
+        const isMainCard = idx === primaryIdx;
+        const isPrimaryGuideCard = canOpenGuideJournal && isMainCard;
         const borderCol = entry.status === "completed"
           ? "rgba(76,224,168,0.55)"
-          : (entry.status === "failed" ? "rgba(255,110,122,0.55)" : "rgba(246,198,86,0.55)");
+          : (entry.status === "failed" ? "rgba(255,110,122,0.55)" : "rgba(130,175,220,0.34)");
         card.style.cssText = `background:rgba(20,30,50,0.92);border:1.5px solid ${borderCol};border-radius:14px;padding:16px 18px;`;
         if (isQuestSelected) {
           card.classList.add("aq-quest-card-selected");
+        }
+        if (isMainCard) {
+          card.classList.add("aq-quest-card-main");
+          if (entry.status === "completed" || entry.status === "failed") {
+            card.classList.add(entry.status);
+          }
         }
         if (isPrimaryGuideCard) {
           card.classList.add("aq-quest-card-clickable");
@@ -1376,6 +1426,7 @@
           subWrap.style.cssText = "margin-top:10px;display:flex;flex-direction:column;gap:7px;";
           for (const rawSub of st.subObjectives) {
             if (!rawSub || typeof rawSub !== "object") continue;
+            if (!isSubObjectiveVisible(rawSub, entry)) continue;
             const flagKey = String(rawSub.flagKey || "").trim();
             const statKey = String(rawSub.statKey || "").trim();
             const target = Math.max(0, Math.floor(Number(rawSub.target || 0)));

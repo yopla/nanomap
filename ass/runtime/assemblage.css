@@ -412,7 +412,7 @@
     transform: translateY(2px);
     box-shadow: 0 0 0 1.5px var(--ship-accent-mid, rgba(107, 163, 217, 0.7)), 0 2px 0 #161326;
   }
-  #ship-view-hub, #ship-view-craft, #ship-view-biomes, #ship-view-integrator-map, #ship-view-integrator-pilot {
+  #ship-view-hub, #ship-view-craft, #ship-view-biomes, #ship-view-integrator-map {
     flex: 1 1 auto;
     min-height: 0;
     display: none;
@@ -423,7 +423,7 @@
     overflow: hidden;
     touch-action: pan-y;
   }
-  #ship-view-hub.active, #ship-view-craft.active, #ship-view-biomes.active, #ship-view-integrator-map.active, #ship-view-integrator-pilot.active { display: flex; }
+  #ship-view-hub.active, #ship-view-craft.active, #ship-view-biomes.active, #ship-view-integrator-map.active { display: flex; }
   #ship-view-hub {
     align-items: center;
     justify-content: flex-start;
@@ -2800,67 +2800,81 @@
     background: linear-gradient(150deg, rgba(20, 44, 78, 0.96), rgba(44, 28, 76, 0.96));
     border: 2px solid #38d6ff;
   }
-  #ship-view-integrator-pilot {
-    overflow: hidden;
-    gap: 8px;
+  #ship-pilot-hud {
+    position: fixed;
+    inset: 0;
+    z-index: 18;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #ship-pilot-hud.active {
+    display: flex;
+  }
+  body.ship-pilot-active #hint {
+    display: none !important;
+  }
+  body.ship-pilot-active #fullscreen-btn {
+    bottom: auto;
+    top: max(12px, env(safe-area-inset-top, 12px));
+    right: max(12px, env(safe-area-inset-right, 12px));
   }
   .ship-pilot-bar {
+    pointer-events: auto;
+    align-self: center;
+    margin: max(10px, env(safe-area-inset-top, 10px)) 64px 0 60px;
+    max-width: calc(100vw - 124px);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    padding: 6px 8px;
-    border-radius: 12px;
-    background: rgba(10, 16, 30, 0.92);
-    border: 1px solid rgba(56, 214, 255, 0.34);
-  }
-  .sp-select {
-    background: rgba(16, 26, 46, 0.95);
-    color: #e8f4ff;
-    border: 1px solid rgba(90, 180, 255, 0.45);
-    border-radius: 8px;
-    padding: 5px 8px;
-    font-size: 12px;
-    font-weight: 600;
-    max-width: 210px;
-    cursor: pointer;
-  }
-  .sp-select.sp-nway {
-    max-width: 78px;
+    padding: 6px 10px;
+    border-radius: 14px;
+    background: rgba(10, 16, 30, 0.84);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(56, 214, 255, 0.42);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
   .sp-btn {
-    background: rgba(18, 32, 56, 0.95);
+    background: rgba(18, 32, 56, 0.94);
     color: #dbeafe;
-    border: 1px solid rgba(90, 180, 255, 0.45);
-    border-radius: 8px;
-    padding: 5px 9px;
+    border: 1px solid rgba(90, 180, 255, 0.48);
+    border-radius: 9px;
+    padding: 6px 10px;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    touch-action: manipulation;
   }
-  .sp-btn.sp-icon {
-    min-width: 28px;
-    padding: 5px 8px;
+  .sp-btn:hover {
+    filter: brightness(1.12);
+    border-color: rgba(125, 211, 252, 0.85);
+  }
+  .sp-btn.sp-ctrl-btn {
+    background: rgba(18, 42, 72, 0.95);
+    border-color: rgba(56, 214, 255, 0.72);
+    color: #e0f7ff;
   }
   .sp-btn.active {
     background: rgba(24, 74, 96, 0.96);
     border-color: #5cebc9;
     color: #c8fff4;
   }
-  .sp-zoom-group {
-    display: inline-flex;
-    gap: 4px;
-  }
   .sp-telemetry {
-    margin-left: auto;
     font-size: 12px;
     font-weight: 700;
     color: #9ae6ff;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 240px;
+    max-width: 220px;
+    padding: 0 4px;
   }
   .sp-land-btn {
     background: linear-gradient(135deg, #167a63, #1e5f86);
@@ -2872,42 +2886,31 @@
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
+    touch-action: manipulation;
   }
   .sp-land-btn:hover {
     filter: brightness(1.12);
   }
-  .integrator-pilot-canvas-wrap {
+  .ship-pilot-stage {
     flex: 1 1 0;
-    min-height: 120px;
     position: relative;
-    border-radius: 14px;
-    overflow: hidden;
-    border: 2px solid var(--ship-accent-mid, rgba(56, 214, 255, 0.42));
-    background: #0a0f1e;
-    touch-action: none;
-  }
-  #integrator-pilot-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    touch-action: none;
+    pointer-events: none;
   }
   .sp-hud-badges {
     position: absolute;
-    top: 8px;
-    left: 10px;
+    top: 10px;
+    left: 14px;
     display: flex;
     gap: 6px;
     pointer-events: none;
   }
   .sp-badge {
-    padding: 3px 8px;
+    padding: 4px 10px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   }
   .sp-badge.drift {
     background: rgba(245, 158, 11, 0.92);
@@ -2918,19 +2921,23 @@
     color: #fff7ed;
   }
   .sp-boost-float {
+    pointer-events: auto;
     position: absolute;
-    right: 12px;
-    bottom: 12px;
+    right: max(16px, env(safe-area-inset-right, 16px));
+    bottom: max(18px, env(safe-area-inset-bottom, 18px));
     z-index: 4;
-    padding: 10px 14px;
-    border-radius: 12px;
-    border: 1.5px solid rgba(250, 204, 21, 0.78);
-    background: rgba(16, 26, 46, 0.88);
+    padding: 11px 16px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(250, 204, 21, 0.82);
+    background: rgba(16, 26, 46, 0.86);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     color: #fef08a;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 800;
     cursor: pointer;
     touch-action: none;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
   }
   .sp-boost-float.active {
     background: rgba(249, 115, 22, 0.92);
@@ -2938,24 +2945,30 @@
   }
   .ship-pilot-ext-controls {
     display: none;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: 12px;
-    padding: 8px 12px;
-    border-radius: 12px;
-    background: rgba(10, 16, 30, 0.92);
-    border: 1px solid rgba(56, 214, 255, 0.28);
-    touch-action: none;
+    padding: 0 max(16px, env(safe-area-inset-right, 16px)) max(16px, env(safe-area-inset-bottom, 16px)) max(16px, env(safe-area-inset-left, 16px));
+    pointer-events: none;
     user-select: none;
   }
   .ship-pilot-ext-controls.visible {
     display: flex;
   }
   .sp-ext-left {
+    pointer-events: auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 110px;
+    min-width: 112px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: rgba(10, 16, 30, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(56, 214, 255, 0.36);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    touch-action: none;
   }
   .sp-ctrl-canvas {
     display: block;
@@ -2964,15 +2977,24 @@
   }
   .sp-hybrid-hint {
     font-size: 12px;
-    color: #8fb4d4;
+    color: #9dc5e6;
     text-align: center;
     max-width: 150px;
   }
   .sp-pedals {
+    pointer-events: auto;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    min-width: 168px;
+    min-width: 176px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: rgba(10, 16, 30, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(56, 214, 255, 0.36);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    touch-action: none;
   }
   .sp-pedals-top, .sp-pedals-row {
     display: flex;
@@ -2982,7 +3004,7 @@
     flex: 1 1 0;
     border-radius: 10px;
     border: 1.5px solid rgba(148, 163, 184, 0.45);
-    background: rgba(20, 32, 54, 0.94);
+    background: rgba(20, 32, 54, 0.92);
     color: #e2e8f0;
     font-size: 12px;
     font-weight: 800;
@@ -2994,7 +3016,7 @@
   .sp-pedal-btn.gas {
     border-color: rgba(74, 222, 128, 0.65);
     color: #bbf7d0;
-    padding: 11px 12px;
+    padding: 12px 12px;
   }
   .sp-pedal-btn.gas.active {
     background: rgba(34, 197, 94, 0.9);
@@ -3003,7 +3025,7 @@
   .sp-pedal-btn.brake {
     border-color: rgba(248, 113, 113, 0.65);
     color: #fecaca;
-    padding: 11px 12px;
+    padding: 12px 12px;
   }
   .sp-pedal-btn.brake.active {
     background: rgba(239, 68, 68, 0.9);
@@ -3072,28 +3094,29 @@
   }
   @media (max-width: 720px), (max-height: 540px) {
     .ship-pilot-bar {
-      padding: 5px 6px;
+      margin: max(8px, env(safe-area-inset-top, 8px)) 56px 0 54px;
+      max-width: calc(100vw - 110px);
+      padding: 5px 7px;
       gap: 4px;
-    }
-    .sp-select {
-      max-width: 145px;
-      font-size: 11px;
-      padding: 4px 6px;
     }
     .sp-btn, .sp-land-btn {
       font-size: 11px;
-      padding: 4px 8px;
+      padding: 5px 8px;
     }
     .sp-telemetry {
       max-width: 150px;
       font-size: 11px;
     }
     .ship-pilot-ext-controls {
-      padding: 6px 8px;
+      padding: 0 max(10px, env(safe-area-inset-right, 10px)) max(10px, env(safe-area-inset-bottom, 10px)) max(10px, env(safe-area-inset-left, 10px));
       gap: 8px;
     }
+    .sp-ext-left, .sp-pedals {
+      padding: 8px 9px;
+      border-radius: 14px;
+    }
     .sp-pedals {
-      min-width: 144px;
+      min-width: 150px;
     }
   }
 
@@ -3106,4 +3129,13 @@
   body.assemblage-interactions-locked [data-assemblage-hud-slot] {
     opacity: 0.32 !important;
     transition: opacity 0.28s ease;
+  }
+
+  /* --- Transition de vol du vaisseau entre biomes --- */
+  body.assemblage-ship-flight-active > :not(#game):not(#toast) {
+    pointer-events: none !important;
+  }
+  body.assemblage-ship-flight-warp > :not(#game):not(#toast) {
+    opacity: 0 !important;
+    transition: opacity 0.22s ease;
   }

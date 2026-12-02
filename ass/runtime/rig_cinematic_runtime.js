@@ -585,7 +585,8 @@
       if (gf < acc + dur || i === shots.length - 1) {
         const lf = clamp(gf - acc, 0, dur);
         const trans = sh.transition || {};
-        const ttype = trans.type || "cut";
+        const rawTtype = trans.type || "cut";
+        const ttype = (rawTtype === "fade_black" || rawTtype === "crossfade") ? "cut" : rawTtype;
         const tdur = Math.max(0, Number(trans.duration || 0));
         let outAlpha = 0;
         if (ttype !== "cut" && tdur > 0.5 && lf >= dur - tdur) {
@@ -596,7 +597,7 @@
           const ptr = shots[i - 1].transition || {};
           const ptt = ptr.type || "cut";
           const ptd = Math.max(0, Number(ptr.duration || 0));
-          if ((ptt === "fade_black" || ptt === "flash_white") && ptd > 0.5 && lf < ptd * 0.7) {
+          if (ptt === "flash_white" && ptd > 0.5 && lf < ptd * 0.7) {
             inType = ptt;
             inAlpha = 1 - clamp(lf / (ptd * 0.7), 0, 1);
           }
@@ -2298,6 +2299,7 @@
         isHolding = false;
         activePointerId = null;
         holdProgress = 1;
+        close();
       };
 
       const onVisibility = () => { if (document.hidden) cancelHold(); };

@@ -25,13 +25,16 @@
 
   let virtualOffset = 0;
   let pausedAt = origPerfNow();
+  let lastVirtualNow = pausedAt;
   let previewFramesRemaining = paused ? 1 : 0;
   let nextSyntheticId = 1;
   const pendingRafs = new Map(); // syntheticId -> callback
   const activeRealRafs = new Map(); // syntheticId -> realId
 
   function getVirtualNow() {
-    return paused ? (pausedAt - virtualOffset) : (origPerfNow() - virtualOffset);
+    const raw = paused ? (pausedAt - virtualOffset) : (origPerfNow() - virtualOffset);
+    if (raw > lastVirtualNow) lastVirtualNow = raw;
+    return lastVirtualNow;
   }
 
   try {
@@ -52,7 +55,8 @@
         pendingRafs.set(syntheticId, cb);
         return;
       }
-      const ts = paused ? (pausedAt - virtualOffset) : (realTs - virtualOffset);
+      const rawTs = paused ? (pausedAt - virtualOffset) : (realTs - virtualOffset);
+      const ts = rawTs > lastVirtualNow ? (lastVirtualNow = rawTs) : lastVirtualNow;
       try {
         cb(ts);
       } catch (err) {

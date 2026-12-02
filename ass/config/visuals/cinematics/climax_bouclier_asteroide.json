@@ -17,15 +17,50 @@
 			"bgMid": "#4f1726",
 			"bgBottom": "#782924",
 			"vignette": 0.3,
-			"transition": {"type": "flash_white", "duration": 10},
+			"transition": {
+				"type": "flash_white",
+				"duration": 10
+			},
 			"cameraKeys": [
-				{"f": 0, "x": 0, "y": 0, "zoom": 0.96, "rot": 0, "shake": 1.0, "ease": "easeInOut"},
-				{"f": 70, "x": 18, "y": -14, "zoom": 1.12, "rot": -1.5, "shake": 5.5, "ease": "easeInOut"},
-				{"f": 140, "x": 28, "y": -20, "zoom": 1.24, "rot": 2.0, "shake": 9.5, "ease": "linear"}
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 0.96,
+					"rot": 0,
+					"shake": 1.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 70,
+					"x": 18,
+					"y": -14,
+					"zoom": 1.12,
+					"rot": -1.5,
+					"shake": 5.5,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 140,
+					"x": 28,
+					"y": -20,
+					"zoom": 1.24,
+					"rot": 2.0,
+					"shake": 9.5,
+					"ease": "linear"
+				}
 			],
 			"markers": [
-				{"f": 0, "label": "Entrée atmosphère", "color": "#ff4757"},
-				{"f": 75, "label": "Alerte Impact", "color": "#ffd32a"}
+				{
+					"f": 0,
+					"label": "Entrée atmosphère",
+					"color": "#ff4757"
+				},
+				{
+					"f": 75,
+					"label": "Alerte Impact",
+					"color": "#ffd32a"
+				}
 			],
 			"tracks": [
 				{
@@ -38,8 +73,22 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 0.15,
-					"params": {"count": 22, "color": "#ff6a2b"},
-					"keys": [{"f": 0, "x": 0, "y": 0, "rot": 28, "sx": 1, "sy": 1, "alpha": 0.85, "ease": "linear"}]
+					"params": {
+						"count": 22,
+						"color": "#ff6a2b"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"rot": 28,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "c1_asteroide",
@@ -52,8 +101,26 @@
 					"endFrame": 140,
 					"parallax": 0.8,
 					"keys": [
-						{"f": 0, "x": 260, "y": -170, "rot": 0, "sx": 0.9, "sy": 0.9, "alpha": 1.0, "ease": "easeIn"},
-						{"f": 140, "x": 45, "y": -52, "rot": -45, "sx": 1.75, "sy": 1.75, "alpha": 1.0, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 260,
+							"y": -170,
+							"rot": 0,
+							"sx": 0.9,
+							"sy": 0.9,
+							"alpha": 1.0,
+							"ease": "easeIn"
+						},
+						{
+							"f": 140,
+							"x": 45,
+							"y": -52,
+							"rot": -45,
+							"sx": 1.75,
+							"sy": 1.75,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -66,8 +133,22 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 0.95,
-					"params": {"groundY": 105, "crater": false},
-					"keys": [{"f": 0, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}]
+					"params": {
+						"groundY": 105,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "c1_conseil",
@@ -79,7 +160,18 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 1.0,
-					"keys": [{"f": 0, "x": -185, "y": 78, "rot": 0, "sx": 1.1, "sy": 1.1, "alpha": 1, "ease": "linear"}]
+					"keys": [
+						{
+							"f": 0,
+							"x": -185,
+							"y": 78,
+							"rot": 0,
+							"sx": 1.1,
+							"sy": 1.1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "c1_dino",
@@ -91,7 +183,18 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 1.0,
-					"keys": [{"f": 0, "x": -70, "y": 74, "rot": 0, "sx": 1.15, "sy": 1.15, "alpha": 1, "ease": "linear"}]
+					"keys": [
+						{
+							"f": 0,
+							"x": -70,
+							"y": 74,
+							"rot": 0,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "c1_sfx",
@@ -109,9 +212,36 @@
 					"endFrame": 115,
 					"parallax": 1.0,
 					"keys": [
-						{"f": 36, "x": -145, "y": -55, "rot": -6, "sx": 0.3, "sy": 0.3, "alpha": 0.0, "ease": "overshoot"},
-						{"f": 48, "x": -145, "y": -65, "rot": -4, "sx": 1.08, "sy": 1.08, "alpha": 1.0, "ease": "easeOut"},
-						{"f": 115, "x": -145, "y": -70, "rot": -2, "sx": 0.95, "sy": 0.95, "alpha": 0.0, "ease": "linear"}
+						{
+							"f": 36,
+							"x": -145,
+							"y": -55,
+							"rot": -6,
+							"sx": 0.3,
+							"sy": 0.3,
+							"alpha": 0.0,
+							"ease": "overshoot"
+						},
+						{
+							"f": 48,
+							"x": -145,
+							"y": -65,
+							"rot": -4,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 115,
+							"x": -145,
+							"y": -70,
+							"rot": -2,
+							"sx": 0.95,
+							"sy": 0.95,
+							"alpha": 0.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -126,7 +256,15 @@
 					"startFrame": 12,
 					"endFrame": 136,
 					"parallax": 0.0,
-					"keys": [{"f": 12, "x": 0, "y": 0, "alpha": 1, "ease": "linear"}]
+					"keys": [
+						{
+							"f": 12,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
 				}
 			]
 		},
@@ -139,15 +277,50 @@
 			"bgMid": "#14385c",
 			"bgBottom": "#1f5a73",
 			"vignette": 0.22,
-			"transition": {"type": "flash_white", "duration": 12},
+			"transition": {
+				"type": "flash_white",
+				"duration": 12
+			},
 			"cameraKeys": [
-				{"f": 0, "x": 0, "y": 0, "zoom": 0.98, "rot": 0, "shake": 1.0, "ease": "easeInOut"},
-				{"f": 68, "x": 15, "y": -12, "zoom": 1.14, "rot": 0, "shake": 10.0, "ease": "easeOut"},
-				{"f": 125, "x": 0, "y": 0, "zoom": 1.04, "rot": 0, "shake": 0.0, "ease": "easeInOut"}
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 0.98,
+					"rot": 0,
+					"shake": 1.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 68,
+					"x": 15,
+					"y": -12,
+					"zoom": 1.14,
+					"rot": 0,
+					"shake": 10.0,
+					"ease": "easeOut"
+				},
+				{
+					"f": 125,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.04,
+					"rot": 0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				}
 			],
 			"markers": [
-				{"f": 18, "label": "Tir Déflecteur", "color": "#48dbfb"},
-				{"f": 72, "label": "Astéroïde pulvérisé !", "color": "#ffd32a"}
+				{
+					"f": 18,
+					"label": "Tir Déflecteur",
+					"color": "#48dbfb"
+				},
+				{
+					"f": 72,
+					"label": "Astéroïde pulvérisé !",
+					"color": "#ffd32a"
+				}
 			],
 			"tracks": [
 				{
@@ -160,8 +333,24 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 0.2,
-					"params": {"count": 65, "seed": 505, "twinkle": 1.1, "speedX": -1.5},
-					"keys": [{"f": 0, "x": 0, "y": -60, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.9, "ease": "linear"}]
+					"params": {
+						"count": 65,
+						"seed": 505,
+						"twinkle": 1.1,
+						"speedX": -1.5
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -60,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "c2_ground",
@@ -173,8 +362,22 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 0.95,
-					"params": {"groundY": 104, "crater": false},
-					"keys": [{"f": 0, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}]
+					"params": {
+						"groundY": 104,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "c2_bastion",
@@ -186,7 +389,18 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 1.0,
-					"keys": [{"f": 0, "x": -125, "y": 76, "rot": 0, "sx": 1.25, "sy": 1.25, "alpha": 1.0, "ease": "linear"}]
+					"keys": [
+						{
+							"f": 0,
+							"x": -125,
+							"y": 76,
+							"rot": 0,
+							"sx": 1.25,
+							"sy": 1.25,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "c2_ship",
@@ -198,11 +412,48 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 1.0,
-					"params": {"thruster": 1.1, "smoke": 0.0, "rampOpen": 0.0, "beam": 0.0, "cockpitAlien": true, "cockpitPanic": false},
+					"params": {
+						"thruster": 1.1,
+						"smoke": 0.0,
+						"rampOpen": 0.0,
+						"beam": 0.0,
+						"cockpitAlien": true,
+						"cockpitPanic": false
+					},
 					"keys": [
-						{"f": 0, "x": -240, "y": -30, "rot": -10, "sx": 0.95, "sy": 0.95, "alpha": 1, "thruster": 1.0, "ease": "easeInOut"},
-						{"f": 60, "x": -80, "y": -75, "rot": -15, "sx": 1.02, "sy": 1.02, "alpha": 1, "thruster": 1.2, "ease": "easeInOut"},
-						{"f": 140, "x": -20, "y": -90, "rot": -8, "sx": 1.0, "sy": 1.0, "alpha": 1, "thruster": 0.9, "ease": "linear"}
+						{
+							"f": 0,
+							"x": -240,
+							"y": -30,
+							"rot": -10,
+							"sx": 0.95,
+							"sy": 0.95,
+							"alpha": 1,
+							"thruster": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 60,
+							"x": -80,
+							"y": -75,
+							"rot": -15,
+							"sx": 1.02,
+							"sy": 1.02,
+							"alpha": 1,
+							"thruster": 1.2,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 140,
+							"x": -20,
+							"y": -90,
+							"rot": -8,
+							"sx": 1.0,
+							"sy": 1.0,
+							"alpha": 1,
+							"thruster": 0.9,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -215,11 +466,41 @@
 					"startFrame": 16,
 					"endFrame": 95,
 					"parallax": 1.0,
-					"params": {"width": 65, "height": 240},
+					"params": {
+						"width": 65,
+						"height": 240
+					},
 					"keys": [
-						{"f": 16, "x": -115, "y": 42, "rot": -128, "sx": 0.7, "sy": 0.9, "alpha": 0.95, "ease": "easeOut"},
-						{"f": 72, "x": -115, "y": 42, "rot": -128, "sx": 1.25, "sy": 1.15, "alpha": 1.0, "ease": "easeIn"},
-						{"f": 95, "x": -115, "y": 42, "rot": -128, "sx": 0.5, "sy": 0.5, "alpha": 0.0, "ease": "linear"}
+						{
+							"f": 16,
+							"x": -115,
+							"y": 42,
+							"rot": -128,
+							"sx": 0.7,
+							"sy": 0.9,
+							"alpha": 0.95,
+							"ease": "easeOut"
+						},
+						{
+							"f": 72,
+							"x": -115,
+							"y": 42,
+							"rot": -128,
+							"sx": 1.25,
+							"sy": 1.15,
+							"alpha": 1.0,
+							"ease": "easeIn"
+						},
+						{
+							"f": 95,
+							"x": -115,
+							"y": 42,
+							"rot": -128,
+							"sx": 0.5,
+							"sy": 0.5,
+							"alpha": 0.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -233,9 +514,36 @@
 					"endFrame": 85,
 					"parallax": 1.0,
 					"keys": [
-						{"f": 0, "x": 145, "y": -95, "rot": 0, "sx": 1.45, "sy": 1.45, "alpha": 1.0, "ease": "easeInOut"},
-						{"f": 68, "x": 115, "y": -80, "rot": -25, "sx": 1.25, "sy": 1.25, "alpha": 1.0, "ease": "easeOut"},
-						{"f": 85, "x": 115, "y": -80, "rot": -60, "sx": 0.2, "sy": 0.2, "alpha": 0.0, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 145,
+							"y": -95,
+							"rot": 0,
+							"sx": 1.45,
+							"sy": 1.45,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 68,
+							"x": 115,
+							"y": -80,
+							"rot": -25,
+							"sx": 1.25,
+							"sy": 1.25,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 85,
+							"x": 115,
+							"y": -80,
+							"rot": -60,
+							"sx": 0.2,
+							"sy": 0.2,
+							"alpha": 0.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -248,10 +556,30 @@
 					"startFrame": 68,
 					"endFrame": 122,
 					"parallax": 1.0,
-					"params": {"progress": 0.0},
+					"params": {
+						"progress": 0.0
+					},
 					"keys": [
-						{"f": 68, "x": 115, "y": -80, "sx": 0.7, "sy": 0.7, "alpha": 1.0, "progress": 0.0, "ease": "easeOut"},
-						{"f": 122, "x": 115, "y": -80, "sx": 1.7, "sy": 1.7, "alpha": 0.0, "progress": 1.0, "ease": "linear"}
+						{
+							"f": 68,
+							"x": 115,
+							"y": -80,
+							"sx": 0.7,
+							"sy": 0.7,
+							"alpha": 1.0,
+							"progress": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 122,
+							"x": 115,
+							"y": -80,
+							"sx": 1.7,
+							"sy": 1.7,
+							"alpha": 0.0,
+							"progress": 1.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -270,9 +598,36 @@
 					"endFrame": 116,
 					"parallax": 1.0,
 					"keys": [
-						{"f": 68, "x": 115, "y": -85, "rot": 6, "sx": 0.3, "sy": 0.3, "alpha": 0.0, "ease": "overshoot"},
-						{"f": 78, "x": 115, "y": -95, "rot": 4, "sx": 1.15, "sy": 1.15, "alpha": 1.0, "ease": "easeOut"},
-						{"f": 116, "x": 115, "y": -105, "rot": 2, "sx": 0.9, "sy": 0.9, "alpha": 0.0, "ease": "linear"}
+						{
+							"f": 68,
+							"x": 115,
+							"y": -85,
+							"rot": 6,
+							"sx": 0.3,
+							"sy": 0.3,
+							"alpha": 0.0,
+							"ease": "overshoot"
+						},
+						{
+							"f": 78,
+							"x": 115,
+							"y": -95,
+							"rot": 4,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 116,
+							"x": 115,
+							"y": -105,
+							"rot": 2,
+							"sx": 0.9,
+							"sy": 0.9,
+							"alpha": 0.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -287,7 +642,15 @@
 					"startFrame": 20,
 					"endFrame": 135,
 					"parallax": 0.0,
-					"keys": [{"f": 20, "x": 0, "y": 0, "alpha": 1, "ease": "linear"}]
+					"keys": [
+						{
+							"f": 20,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
 				}
 			]
 		},
@@ -300,15 +663,50 @@
 			"bgMid": "#173654",
 			"bgBottom": "#1f596b",
 			"vignette": 0.18,
-			"transition": {"type": "fade_black", "duration": 14},
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
 			"cameraKeys": [
-				{"f": 0, "x": 0, "y": 0, "zoom": 0.96, "rot": 0, "shake": 0.0, "ease": "easeInOut"},
-				{"f": 70, "x": 0, "y": 8, "zoom": 1.1, "rot": 0, "shake": 0.0, "ease": "easeInOut"},
-				{"f": 140, "x": 0, "y": 0, "zoom": 1.16, "rot": 0, "shake": 0.0, "ease": "linear"}
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 0.96,
+					"rot": 0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 70,
+					"x": 0,
+					"y": 8,
+					"zoom": 1.1,
+					"rot": 0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 140,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.16,
+					"rot": 0,
+					"shake": 0.0,
+					"ease": "linear"
+				}
 			],
 			"markers": [
-				{"f": 0, "label": "Ciel apaisé", "color": "#5ef2c2"},
-				{"f": 55, "label": "Danse du Pacte", "color": "#ff7eb6"}
+				{
+					"f": 0,
+					"label": "Ciel apaisé",
+					"color": "#5ef2c2"
+				},
+				{
+					"f": 55,
+					"label": "Danse du Pacte",
+					"color": "#ff7eb6"
+				}
 			],
 			"tracks": [
 				{
@@ -321,8 +719,24 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 0.2,
-					"params": {"count": 70, "seed": 777, "twinkle": 1.3, "speedX": -1.2},
-					"keys": [{"f": 0, "x": 0, "y": -70, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.95, "ease": "linear"}]
+					"params": {
+						"count": 70,
+						"seed": 777,
+						"twinkle": 1.3,
+						"speedX": -1.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -70,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "c3_ground",
@@ -334,8 +748,22 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 0.95,
-					"params": {"groundY": 104, "crater": false},
-					"keys": [{"f": 0, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}]
+					"params": {
+						"groundY": 104,
+						"crater": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"rot": 0,
+							"sx": 1,
+							"sy": 1,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "c3_ship_bg",
@@ -347,8 +775,27 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 0.72,
-					"params": {"thruster": 0.35, "smoke": 0.0, "rampOpen": 1.0, "beam": 0.25, "cockpitAlien": false},
-					"keys": [{"f": 0, "x": -255, "y": 54, "rot": 0, "sx": 0.65, "sy": 0.65, "alpha": 0.96, "thruster": 0.35, "rampOpen": 1.0, "ease": "linear"}]
+					"params": {
+						"thruster": 0.35,
+						"smoke": 0.0,
+						"rampOpen": 1.0,
+						"beam": 0.25,
+						"cockpitAlien": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -255,
+							"y": 54,
+							"rot": 0,
+							"sx": 0.65,
+							"sy": 0.65,
+							"alpha": 0.96,
+							"thruster": 0.35,
+							"rampOpen": 1.0,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "c3_conseil",
@@ -360,7 +807,18 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 1.0,
-					"keys": [{"f": 0, "x": -120, "y": 72, "rot": 0, "sx": 1.15, "sy": 1.15, "alpha": 1.0, "ease": "linear"}]
+					"keys": [
+						{
+							"f": 0,
+							"x": -120,
+							"y": 72,
+							"rot": 0,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "c3_dino",
@@ -372,7 +830,18 @@
 					"startFrame": 0,
 					"endFrame": 140,
 					"parallax": 1.0,
-					"keys": [{"f": 0, "x": 140, "y": 74, "rot": 0, "sx": 1.18, "sy": 1.18, "alpha": 1.0, "ease": "linear"}]
+					"keys": [
+						{
+							"f": 0,
+							"x": 140,
+							"y": 74,
+							"rot": 0,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
 				},
 				{
 					"id": "c3_alien",
@@ -390,8 +859,38 @@
 					"endFrame": 140,
 					"parallax": 1.0,
 					"keys": [
-						{"f": 0, "x": 12, "y": 112, "rot": 0, "sx": 1.04, "sy": 1.04, "alpha": 1.0, "lookX": -100, "lookY": 40, "variant": "disco_victoire", "clip": "danse_victoire", "mood": "heureux", "clipSpeed": 1.15, "ease": "easeInOut"},
-						{"f": 84, "x": 12, "y": 112, "rot": 0, "sx": 1.08, "sy": 1.08, "alpha": 1.0, "lookX": 20, "lookY": -15, "variant": "disco_victoire", "clip": "salut_coucou", "mood": "heureux", "clipSpeed": 1.0, "ease": "linear"}
+						{
+							"f": 0,
+							"x": 12,
+							"y": 112,
+							"rot": 0,
+							"sx": 1.04,
+							"sy": 1.04,
+							"alpha": 1.0,
+							"lookX": -100,
+							"lookY": 40,
+							"variant": "disco_victoire",
+							"clip": "danse_victoire",
+							"mood": "heureux",
+							"clipSpeed": 1.15,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 84,
+							"x": 12,
+							"y": 112,
+							"rot": 0,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1.0,
+							"lookX": 20,
+							"lookY": -15,
+							"variant": "disco_victoire",
+							"clip": "salut_coucou",
+							"mood": "heureux",
+							"clipSpeed": 1.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -410,8 +909,26 @@
 					"endFrame": 140,
 					"parallax": 0.0,
 					"keys": [
-						{"f": 44, "x": 0, "y": -145, "rot": 0, "sx": 0.7, "sy": 0.7, "alpha": 0.0, "ease": "overshoot"},
-						{"f": 60, "x": 0, "y": -145, "rot": 0, "sx": 1.0, "sy": 1.0, "alpha": 1.0, "ease": "linear"}
+						{
+							"f": 44,
+							"x": 0,
+							"y": -145,
+							"rot": 0,
+							"sx": 0.7,
+							"sy": 0.7,
+							"alpha": 0.0,
+							"ease": "overshoot"
+						},
+						{
+							"f": 60,
+							"x": 0,
+							"y": -145,
+							"rot": 0,
+							"sx": 1.0,
+							"sy": 1.0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
 					]
 				},
 				{
@@ -426,9 +943,18 @@
 					"startFrame": 22,
 					"endFrame": 136,
 					"parallax": 0.0,
-					"keys": [{"f": 22, "x": 0, "y": 0, "alpha": 1, "ease": "linear"}]
+					"keys": [
+						{
+							"f": 22,
+							"x": 0,
+							"y": 0,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
 				}
 			]
 		}
-	]
+	],
+	"noFade": true
 }

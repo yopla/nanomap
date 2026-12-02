@@ -6,7 +6,7 @@
   games.push({
     id: "meteor_bat",
     title: "Renvoie l'Astéroïde",
-    verb: "FRAPPE DANS LA ZONE VERTE !",
+    verb: "FRAPPE AU VERT !",
     hint: "🏏 TAPOTE AU BON MOMENT",
     how: "Tapote (ou Espace) quand l'astéroïde arrive dans le cercle vert.",
     duration: 4.5,
@@ -98,7 +98,7 @@
   games.push({
     id: "dino_cross",
     title: "Débandade !",
-    verb: "TRAVERSE SANS TE FAIRE ÉCRASER !",
+    verb: "TRAVERSE !",
     hint: "👆 TAPOTE POUR AVANCER",
     how: "Tapote (ou ↑ / Espace) pour avancer d'une voie quand la patte est levée.",
     duration: 5.2,
@@ -192,7 +192,7 @@
   games.push({
     id: "ice_melt",
     title: "Hiver d'Impact",
-    verb: "FROTTE POUR DÉGELER !",
+    verb: "DÉGÈLE LE DINO !",
     hint: "↔️ FROTTE LA GLACE",
     how: "Frotte vite sur le bloc de givre cendré (ou tapote / Espace) pour libérer le dino.",
     duration: 4.8,
@@ -261,7 +261,7 @@
   games.push({
     id: "tarpit_jump",
     title: "Ravin de Lave",
-    verb: "CHARGE ET LÂCHE AU VERT !",
+    verb: "LÂCHE AU VERT !",
     hint: "👇 MAINTIENS PUIS LÂCHE",
     how: "Maintiens appuyé (ou Espace) pour charger, puis lâche dans la zone verte.",
     duration: 4.8,
@@ -360,8 +360,8 @@
   games.push({
     id: "wire_defuse",
     title: "Lianes sur la Lave",
-    verb: "COUPE LA LIANE INDIQUÉE !",
-    hint: "✂️ TAPOTE LA BONNE COULEUR",
+    verb: "COUPE LA BONNE LIANE !",
+    hint: "✂️ TAPOTE LA COULEUR",
     how: "Regarde la couleur indiquée en haut et tapote la liane correspondante.",
     duration: 4.8,
     defaultWin: false,

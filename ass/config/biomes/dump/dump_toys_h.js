@@ -475,14 +475,11 @@
       U.clipToyPad(ctx, zone, -2);
 
       // Ampoule chaude centrale attirant les moustiques
-      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 72);
-      g.addColorStop(0, "rgba(254, 240, 138, 0.45)");
-      g.addColorStop(0.4, "rgba(250, 204, 21, 0.14)");
-      g.addColorStop(1, "rgba(250, 204, 21, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, 72, 0, Math.PI * 2);
-      ctx.fill();
+      U.drawRadialSprite(ctx, 0, 0, 72, "mosquito_lamp", [
+        [0, "rgba(254, 240, 138, 0.45)"],
+        [0.4, "rgba(250, 204, 21, 0.14)"],
+        [1, "rgba(250, 204, 21, 0)"],
+      ], 0, 0, 0.04);
 
       ctx.fillStyle = "#fef08a";
       ctx.beginPath();

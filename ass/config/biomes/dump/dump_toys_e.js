@@ -152,13 +152,11 @@
 
       // Lumières bokeh nocturnes derrière la vitre
       for (const b of st.bokeh) {
-        const g = ctx.createRadialGradient(b.x, b.y, 2, b.x, b.y, b.r);
-        g.addColorStop(0, `hsla(${b.hue}, 85%, 65%, 0.28)`);
-        g.addColorStop(1, `hsla(${b.hue}, 85%, 65%, 0)`);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fill();
+        const hq = (Math.round(b.hue / 15) * 15) % 360;
+        U.drawRadialSprite(ctx, b.x, b.y, b.r, `bokeh_${hq}`, [
+          [0, `hsla(${hq}, 85%, 65%, 0.28)`],
+          [1, `hsla(${hq}, 85%, 65%, 0)`],
+        ], 0, 0, 0.08);
       }
 
       // Voile de buée légère
@@ -393,13 +391,10 @@
       U.clipToyPad(ctx, zone, -2);
 
       // Halo lune crépusculaire
-      const moon = ctx.createRadialGradient(-36, -42, 4, -36, -42, 58);
-      moon.addColorStop(0, "rgba(254, 240, 138, 0.32)");
-      moon.addColorStop(1, "rgba(254, 240, 138, 0)");
-      ctx.fillStyle = moon;
-      ctx.beginPath();
-      ctx.arc(-36, -42, 58, 0, Math.PI * 2);
-      ctx.fill();
+      U.drawRadialSprite(ctx, -36, -42, 58, "bonsai_moon", [
+        [0, "rgba(254, 240, 138, 0.32)"],
+        [1, "rgba(254, 240, 138, 0)"],
+      ], 0, 0, 0.07);
 
       // Pot céramique du bonsaï
       ctx.fillStyle = "#334155";

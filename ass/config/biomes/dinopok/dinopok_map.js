@@ -5,6 +5,7 @@
   const D = (window.DinopokBiome = window.DinopokBiome || {});
 
   const CAMP_POS = { x: -135, y: -95, r: 34 };
+  const SAVANT_POS = { x: -162, y: 78, r: 34 };
 
   const ZONES = {
     prairie: { id: "prairie", name: "Prairie Fougère", icon: "🌿", colA: [46, 84, 52], colB: [72, 118, 60], colC: [30, 58, 42] },
@@ -915,8 +916,90 @@
     ctx.restore();
   }
 
+  function drawFallbackSavantAt(ctx, x, y, sc, timeSec, showStarterBadge) {
+    const s = Math.max(0.4, sc || 1);
+    const pulse = 0.5 + 0.5 * Math.sin(timeSec * 3.8);
+    ctx.save();
+    // Halo au sol / autour du PNJ
+    ctx.fillStyle = `rgba(74, 222, 128, ${(0.14 + pulse * 0.1).toFixed(2)})`;
+    ctx.strokeStyle = "#4ade80";
+    ctx.lineWidth = Math.max(1.4, 2.2 * s);
+    ctx.beginPath();
+    ctx.arc(x, y + 6 * s, 26 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    const vis = window.AssemblageVisuals;
+    let drawn = false;
+    if (vis) {
+      if (typeof vis.ensureAnimation === "function") vis.ensureAnimation("savant_dino_anime");
+      if (typeof vis.ensureVisual === "function") vis.ensureVisual("savant_dino_visuel");
+      if (typeof vis.drawAnimation === "function") {
+        drawn = Boolean(vis.drawAnimation(ctx, "savant_dino_anime", x, y, timeSec, { scale: s, tint: "#4ade80", alpha: 1 }));
+      }
+      if (!drawn && typeof vis.drawVisual === "function") {
+        drawn = Boolean(vis.drawVisual(ctx, "savant_dino_visuel", x, y, { scale: s, tint: "#4ade80", alpha: 1 }));
+      }
+    }
+    if (!drawn) {
+      ctx.font = `${Math.round(30 * s)}px system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("🔭", x, y);
+    }
+
+    // Badge d'appel "🦖 1er Dino !" avant le choix du starter
+    if (showStarterBadge) {
+      const bob = Math.sin(timeSec * 4.2) * 3 * s;
+      const by = y - 42 * s + bob;
+      const txt = "🦖 1er Dino !";
+      ctx.font = `900 ${Math.round(12 * s)}px system-ui, sans-serif`;
+      const tw = ctx.measureText(txt).width;
+      const bw = tw + 18 * s;
+      const bh = 22 * s;
+      ctx.fillStyle = "rgba(12, 26, 20, 0.95)";
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = Math.max(1.4, 2 * s);
+      ctx.beginPath();
+      ctx.roundRect(x - bw * 0.5, by - bh * 0.5, bw, bh, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fef08a";
+      ctx.fillText(txt, x, by + 0.5 * s);
+    }
+
+    // Étiquette nom
+    const lbl = "🔭 Savant Dino";
+    ctx.font = `800 ${Math.round(11.5 * s)}px system-ui, sans-serif`;
+    const lw = ctx.measureText(lbl).width + 14 * s;
+    const lh = 20 * s;
+    const ly = y + 36 * s;
+    ctx.fillStyle = "rgba(10, 18, 22, 0.9)";
+    ctx.strokeStyle = "#4ade80";
+    ctx.lineWidth = Math.max(1, 1.5 * s);
+    ctx.beginPath();
+    ctx.roundRect(x - lw * 0.5, ly - lh * 0.5, lw, lh, 999);
+    ctx.fill();
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ecfdf5";
+    ctx.fillText(lbl, x, ly + 0.5 * s);
+    ctx.restore();
+  }
+
+  function drawFallbackSavant25D(ctx, state, projectPoint, timeSec) {
+    const pt = projectPoint(SAVANT_POS.x, SAVANT_POS.y, 22);
+    const bob = Math.sin(timeSec * 2.6) * 2.5 * pt.scale;
+    drawFallbackSavantAt(ctx, pt.x, pt.y + bob, pt.scale, timeSec, Boolean(state && !state.started));
+  }
+
   D.map = {
     CAMP_POS,
+    SAVANT_POS,
     ZONES,
     createInitialState,
     getZoneAt,
@@ -940,5 +1023,7 @@
     drawWorldProps,
     drawProp25D,
     drawBlock25D,
+    drawFallbackSavantAt,
+    drawFallbackSavant25D,
   };
 })();

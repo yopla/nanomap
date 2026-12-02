@@ -7,7 +7,7 @@
     id: "lava_geyser",
     title: "Geysers de Magma",
     verb: "ÉVITE LES GEYSERS !",
-    hint: "↔️ PLACE-TOI SUR UNE DALLE SÛRE",
+    hint: "↔️ VA SUR UNE DALLE SÛRE",
     how: "Glisse le dino (ou flèches ◀️ ▶️) hors des bouches de lave qui bouillonnent !",
     duration: 5.2,
     defaultWin: true,

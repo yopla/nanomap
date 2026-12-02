@@ -223,6 +223,8 @@
       nextCardDigThreshold: 2,
       cardIdleTimer: 0,
       pendingCardPop: false,
+      pendingCardCount: 0,
+      pendingCard: null,
       cardOpen: false,
       cardAskedIds: [],
       cardUnlockedIds: [],

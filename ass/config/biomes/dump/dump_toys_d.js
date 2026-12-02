@@ -449,13 +449,10 @@
 
       // Noyau magnétique déplaçable
       const coreCol = st.charge > 0 ? "#e879f9" : "#38bdf8";
-      const g = ctx.createRadialGradient(st.cx, st.cy, 4, st.cx, st.cy, 30);
-      g.addColorStop(0, coreCol);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(st.cx, st.cy, 30, 0, Math.PI * 2);
-      ctx.fill();
+      U.drawRadialSprite(ctx, st.cx, st.cy, 30, `mag_core_${coreCol}`, [
+        [0, coreCol],
+        [1, "rgba(0,0,0,0)"],
+      ], 0, 0, 0.13);
 
       ctx.fillStyle = coreCol;
       ctx.beginPath();

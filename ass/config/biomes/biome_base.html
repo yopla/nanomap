@@ -359,17 +359,30 @@
     };
   }
 
-  function drawChunk(ctx, ch, env) {
+  const CHUNK_CACHE_PAD = 48;
+
+  function renderStaticChunkCanvas(ch, env) {
+    if (typeof document === "undefined") return null;
     const CHUNK_SIZE = env.CHUNK_SIZE;
     const TILE_COUNT = env.TILE_COUNT;
     const TILE_SIZE = env.TILE_SIZE;
     const LANDING_CLEAR_RADIUS = env.LANDING_CLEAR_RADIUS;
+    const pad = CHUNK_CACHE_PAD;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = CHUNK_SIZE + pad * 2;
+    canvas.height = CHUNK_SIZE + pad * 2;
+    const g = canvas.getContext("2d");
+    if (!g) return null;
+
+    g.save();
+    g.translate(pad - ch.ox, pad - ch.oy);
 
     // Tiles
     for (let ty = 0; ty < TILE_COUNT; ty++) {
       for (let tx = 0; tx < TILE_COUNT; tx++) {
-        ctx.fillStyle = ch.tiles[ty * TILE_COUNT + tx];
-        ctx.fillRect(ch.ox + tx * TILE_SIZE, ch.oy + ty * TILE_SIZE, TILE_SIZE + 1, TILE_SIZE + 1);
+        g.fillStyle = ch.tiles[ty * TILE_COUNT + tx];
+        g.fillRect(ch.ox + tx * TILE_SIZE, ch.oy + ty * TILE_SIZE, TILE_SIZE + 1, TILE_SIZE + 1);
       }
     }
 
@@ -377,141 +390,155 @@
     if (ch.ox <= LANDING_CLEAR_RADIUS && ch.ox + CHUNK_SIZE >= -LANDING_CLEAR_RADIUS &&
         ch.oy <= LANDING_CLEAR_RADIUS && ch.oy + CHUNK_SIZE >= -LANDING_CLEAR_RADIUS) {
       const acc = ch.accent || env.accentRgb;
-      ctx.beginPath();
-      ctx.arc(0, 0, 165, 0, Math.PI * 2);
-      ctx.strokeStyle = rgbStr(acc, 0.22);
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      g.beginPath();
+      g.arc(0, 0, 165, 0, Math.PI * 2);
+      g.strokeStyle = rgbStr(acc, 0.22);
+      g.lineWidth = 2.5;
+      g.stroke();
 
-      ctx.beginPath();
-      ctx.arc(0, 0, 130, 0, Math.PI * 2);
-      ctx.strokeStyle = rgbStr(acc, 0.14);
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      g.beginPath();
+      g.arc(0, 0, 130, 0, Math.PI * 2);
+      g.strokeStyle = rgbStr(acc, 0.14);
+      g.lineWidth = 1.5;
+      g.stroke();
     }
 
     // Craters / Magma pools / Frozen lakes
     for (const c of ch.craters) {
       if (ch.theme === "volcanic") {
-        ctx.fillStyle = "rgba(20, 10, 10, 0.55)";
-        ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 1.08, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(242, 71, 20, 0.62)";
-        ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.76, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(255, 189, 46, 0.72)";
-        ctx.beginPath(); ctx.arc(c.x - c.r * 0.1, c.y - c.r * 0.08, c.r * 0.44, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(255, 115, 36, 0.28)";
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.stroke();
+        g.fillStyle = "rgba(20, 10, 10, 0.55)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 1.08, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(242, 71, 20, 0.62)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 0.76, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(255, 189, 46, 0.72)";
+        g.beginPath(); g.arc(c.x - c.r * 0.1, c.y - c.r * 0.08, c.r * 0.44, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(255, 115, 36, 0.28)";
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.stroke();
       } else if (ch.theme === "glacial") {
-        ctx.fillStyle = "rgba(173, 230, 255, 0.24)";
-        ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 1.04, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(82, 173, 230, 0.46)";
-        ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.86, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(219, 247, 255, 0.34)";
-        ctx.beginPath(); ctx.arc(c.x - c.r * 0.16, c.y - c.r * 0.14, c.r * 0.42, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(209, 245, 255, 0.35)";
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.stroke();
+        g.fillStyle = "rgba(173, 230, 255, 0.24)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 1.04, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(82, 173, 230, 0.46)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 0.86, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(219, 247, 255, 0.34)";
+        g.beginPath(); g.arc(c.x - c.r * 0.16, c.y - c.r * 0.14, c.r * 0.42, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(209, 245, 255, 0.35)";
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.stroke();
       } else if (ch.theme === "fungal") {
-        ctx.fillStyle = "rgba(20, 36, 26, 0.50)";
-        ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 1.06, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(107, 219, 87, 0.44)";
-        ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.80, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(194, 122, 255, 0.42)";
-        ctx.beginPath(); ctx.arc(c.x - c.r * 0.14, c.y - c.r * 0.10, c.r * 0.40, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(168, 250, 107, 0.26)";
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.stroke();
+        g.fillStyle = "rgba(20, 36, 26, 0.50)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 1.06, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(107, 219, 87, 0.44)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 0.80, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(194, 122, 255, 0.42)";
+        g.beginPath(); g.arc(c.x - c.r * 0.14, c.y - c.r * 0.10, c.r * 0.40, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(168, 250, 107, 0.26)";
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.stroke();
       } else {
-        ctx.fillStyle = "rgba(15, 13, 25, 0.28)";
-        ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(10, 8, 20, 0.22)";
-        ctx.beginPath(); ctx.arc(c.x + c.r * 0.08, c.y + c.r * 0.08, c.r * 0.78, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(217, 209, 242, 0.12)";
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(c.x, c.y, c.r, -Math.PI * 0.85, -Math.PI * 0.15); ctx.stroke();
+        g.fillStyle = "rgba(15, 13, 25, 0.28)";
+        g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(10, 8, 20, 0.22)";
+        g.beginPath(); g.arc(c.x + c.r * 0.08, c.y + c.r * 0.08, c.r * 0.78, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(217, 209, 242, 0.12)";
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(c.x, c.y, c.r, -Math.PI * 0.85, -Math.PI * 0.15); g.stroke();
       }
     }
 
     // Flora / Ember fumaroles / Frost tufts
     for (const f of ch.flora) {
       if (ch.theme === "volcanic") {
-        ctx.fillStyle = rgbStr(f.rgb || [255, 107, 31], 0.18);
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 1.45, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(26, 15, 15, 0.75)";
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 0.95, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = f.light;
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 0.48, 0, Math.PI * 2); ctx.fill();
+        g.fillStyle = rgbStr(f.rgb || [255, 107, 31], 0.18);
+        g.beginPath(); g.arc(f.x, f.y, f.r * 1.45, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(26, 15, 15, 0.75)";
+        g.beginPath(); g.arc(f.x, f.y, f.r * 0.95, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.light;
+        g.beginPath(); g.arc(f.x, f.y, f.r * 0.48, 0, Math.PI * 2); g.fill();
       } else if (ch.theme === "glacial") {
-        ctx.fillStyle = rgbStr(f.rgb || [158, 240, 255], 0.16);
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 1.4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = f.dark;
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 0.9, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(235, 250, 255, 0.9)";
-        ctx.beginPath(); ctx.arc(f.x - f.r * 0.15, f.y - f.r * 0.15, f.r * 0.52, 0, Math.PI * 2); ctx.fill();
+        g.fillStyle = rgbStr(f.rgb || [158, 240, 255], 0.16);
+        g.beginPath(); g.arc(f.x, f.y, f.r * 1.4, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.dark;
+        g.beginPath(); g.arc(f.x, f.y, f.r * 0.9, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(235, 250, 255, 0.9)";
+        g.beginPath(); g.arc(f.x - f.r * 0.15, f.y - f.r * 0.15, f.r * 0.52, 0, Math.PI * 2); g.fill();
       } else if (ch.theme === "fungal") {
-        ctx.fillStyle = rgbStr(f.rgb || [214, 107, 255], 0.16);
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 1.6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(5, 10, 8, 0.30)";
-        ctx.beginPath(); ctx.arc(f.x + 2, f.y + 3, f.r * 1.15, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = f.dark;
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 1.12, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = f.light;
-        ctx.beginPath(); ctx.arc(f.x - f.r * 0.28, f.y - f.r * 0.22, f.r * 0.32, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(f.x + f.r * 0.32, f.y + f.r * 0.12, f.r * 0.22, 0, Math.PI * 2); ctx.fill();
+        g.fillStyle = rgbStr(f.rgb || [214, 107, 255], 0.16);
+        g.beginPath(); g.arc(f.x, f.y, f.r * 1.6, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(5, 10, 8, 0.30)";
+        g.beginPath(); g.arc(f.x + 2, f.y + 3, f.r * 1.15, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.dark;
+        g.beginPath(); g.arc(f.x, f.y, f.r * 1.12, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.light;
+        g.beginPath(); g.arc(f.x - f.r * 0.28, f.y - f.r * 0.22, f.r * 0.32, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(f.x + f.r * 0.32, f.y + f.r * 0.12, f.r * 0.22, 0, Math.PI * 2); g.fill();
       } else {
-        ctx.fillStyle = "rgba(0,0,0,0.22)";
-        ctx.beginPath(); ctx.arc(f.x + 2, f.y + 3, f.r * 1.1, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = f.dark;
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = f.light;
-        ctx.beginPath(); ctx.arc(f.x - f.r * 0.2, f.y - f.r * 0.2, f.r * 0.55, 0, Math.PI * 2); ctx.fill();
+        g.fillStyle = "rgba(0,0,0,0.22)";
+        g.beginPath(); g.arc(f.x + 2, f.y + 3, f.r * 1.1, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.dark;
+        g.beginPath(); g.arc(f.x, f.y, f.r, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.light;
+        g.beginPath(); g.arc(f.x - f.r * 0.2, f.y - f.r * 0.2, f.r * 0.55, 0, Math.PI * 2); g.fill();
       }
     }
 
     // Rocks
     for (const r of ch.rocks) {
-      ctx.fillStyle = "rgba(5, 5, 13, 0.35)";
-      ctx.beginPath();
-      r.pts.forEach((p, idx) => idx ? ctx.lineTo(r.x + p[0] + 4, r.y + p[1] + 5) : ctx.moveTo(r.x + p[0] + 4, r.y + p[1] + 5));
-      ctx.closePath(); ctx.fill();
+      g.fillStyle = "rgba(5, 5, 13, 0.35)";
+      g.beginPath();
+      r.pts.forEach((p, idx) => idx ? g.lineTo(r.x + p[0] + 4, r.y + p[1] + 5) : g.moveTo(r.x + p[0] + 4, r.y + p[1] + 5));
+      g.closePath(); g.fill();
 
-      ctx.fillStyle = r.col;
-      ctx.beginPath();
-      r.pts.forEach((p, idx) => idx ? ctx.lineTo(r.x + p[0], r.y + p[1]) : ctx.moveTo(r.x + p[0], r.y + p[1]));
-      ctx.closePath(); ctx.fill();
+      g.fillStyle = r.col;
+      g.beginPath();
+      r.pts.forEach((p, idx) => idx ? g.lineTo(r.x + p[0], r.y + p[1]) : g.moveTo(r.x + p[0], r.y + p[1]));
+      g.closePath(); g.fill();
 
-      ctx.fillStyle = r.hi;
-      ctx.beginPath();
-      r.pts.forEach((p, idx) => idx ? ctx.lineTo(r.x + p[0] * 0.55 - 2, r.y + p[1] * 0.55 - 2) : ctx.moveTo(r.x + p[0] * 0.55 - 2, r.y + p[1] * 0.55 - 2));
-      ctx.closePath(); ctx.fill();
+      g.fillStyle = r.hi;
+      g.beginPath();
+      r.pts.forEach((p, idx) => idx ? g.lineTo(r.x + p[0] * 0.55 - 2, r.y + p[1] * 0.55 - 2) : g.moveTo(r.x + p[0] * 0.55 - 2, r.y + p[1] * 0.55 - 2));
+      g.closePath(); g.fill();
     }
 
     // Crystals
     for (const cr of ch.crystals) {
-      ctx.fillStyle = rgbStr(cr.rgb, 0.14);
-      ctx.beginPath(); ctx.arc(cr.x, cr.y, 20 * cr.sc, 0, Math.PI * 2); ctx.fill();
+      g.fillStyle = rgbStr(cr.rgb, 0.14);
+      g.beginPath(); g.arc(cr.x, cr.y, 20 * cr.sc, 0, Math.PI * 2); g.fill();
       for (let i = 0; i < 3; i++) {
         const a = cr.rot + i * 2.1;
         const len = (14 - i * 2.5) * cr.sc;
         const wid = 4.5 * cr.sc;
         const dx = Math.cos(a), dy = Math.sin(a);
         const px = -dy, py = dx;
-        ctx.fillStyle = rgbStr(shadeRGB(cr.rgb, -0.15 * i));
-        ctx.beginPath();
-        ctx.moveTo(cr.x - dx * 3 * cr.sc, cr.y - dy * 3 * cr.sc);
-        ctx.lineTo(cr.x + px * wid, cr.y + py * wid);
-        ctx.lineTo(cr.x + dx * len, cr.y + dy * len);
-        ctx.lineTo(cr.x - px * wid, cr.y - py * wid);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = rgbStr(shadeRGB(cr.rgb, 0.5));
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(cr.x, cr.y);
-        ctx.lineTo(cr.x + dx * len * 0.85, cr.y + dy * len * 0.85);
-        ctx.stroke();
+        g.fillStyle = rgbStr(shadeRGB(cr.rgb, -0.15 * i));
+        g.beginPath();
+        g.moveTo(cr.x - dx * 3 * cr.sc, cr.y - dy * 3 * cr.sc);
+        g.lineTo(cr.x + px * wid, cr.y + py * wid);
+        g.lineTo(cr.x + dx * len, cr.y + dy * len);
+        g.lineTo(cr.x - px * wid, cr.y - py * wid);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = rgbStr(shadeRGB(cr.rgb, 0.5));
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(cr.x, cr.y);
+        g.lineTo(cr.x + dx * len * 0.85, cr.y + dy * len * 0.85);
+        g.stroke();
       }
+    }
+
+    g.restore();
+    return canvas;
+  }
+
+  function drawChunk(ctx, ch, env) {
+    const cacheTag = (ch.theme || "") + "|" + env.CHUNK_SIZE;
+    if (!ch._staticCanvas || ch._staticCanvasTag !== cacheTag) {
+      ch._staticCanvas = renderStaticChunkCanvas(ch, env);
+      ch._staticCanvasTag = cacheTag;
+    }
+    if (ch._staticCanvas) {
+      ctx.drawImage(ch._staticCanvas, ch.ox - CHUNK_CACHE_PAD, ch.oy - CHUNK_CACHE_PAD);
     }
 
     // Collectible resources
@@ -585,6 +612,31 @@
     }
   }
 
+  const rockPlantGlowCache = new Map();
+  function getRockPlantGlowSprite(tint) {
+    const key = String(tint || "#6be5b8");
+    if (rockPlantGlowCache.has(key)) return rockPlantGlowCache.get(key);
+    if (typeof document === "undefined") return null;
+    if (rockPlantGlowCache.size >= 32) {
+      const oldest = rockPlantGlowCache.keys().next().value;
+      if (oldest !== undefined) rockPlantGlowCache.delete(oldest);
+    }
+    const sz = 96;
+    const half = sz * 0.5;
+    const cv = document.createElement("canvas");
+    cv.width = sz;
+    cv.height = sz;
+    const g = cv.getContext("2d");
+    if (!g) return null;
+    const grad = g.createRadialGradient(half, half, 2, half, half, half);
+    grad.addColorStop(0, key);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, sz, sz);
+    rockPlantGlowCache.set(key, cv);
+    return cv;
+  }
+
   function drawRockPlant(ctx, rp, x, y, drawScale, timeSec) {
     const av = typeof window !== "undefined" ? window.AssemblageVisuals : null;
     if (!av || typeof av.drawSpriteSheet !== "function") return;
@@ -601,14 +653,11 @@
       const glowAlpha = ((growth - 0.35) / 0.65) * (0.15 + 0.05 * Math.sin((timeSec || 0) * 3.0 + (rp.swayPhase || 0)));
       const gy = y - 155 * drawScale * growth;
       const gr = (58 + 38 * growth) * drawScale;
-      const grad = ctx.createRadialGradient(x, gy, 3 * drawScale, x, gy, gr);
-      grad.addColorStop(0, rp.tint || "#6be5b8");
-      grad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.globalAlpha = glowAlpha;
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(x, gy, gr, 0, Math.PI * 2);
-      ctx.fill();
+      const glowSprite = getRockPlantGlowSprite(rp.tint || "#6be5b8");
+      if (glowSprite) {
+        ctx.globalAlpha = glowAlpha;
+        ctx.drawImage(glowSprite, x - gr, gy - gr, gr * 2, gr * 2);
+      }
     }
     ctx.restore();
 

@@ -55,12 +55,12 @@
 
     fallbackOverlay = document.createElement("div");
     fallbackOverlay.id = "dinodumb-fallback-overlay";
-    fallbackOverlay.style.cssText = "position:fixed;inset:0;z-index:980;background:#1c1211;";
+    fallbackOverlay.style.cssText = "position:fixed;inset:0;z-index:980;background:#1c1211;touch-action:none;overscroll-behavior:none;";
 
     const iframe = document.createElement("iframe");
     iframe.src = iframeSrc;
     iframe.allow = "autoplay";
-    iframe.style.cssText = "width:100%;height:100%;border:0;display:block;";
+    iframe.style.cssText = "width:100%;height:100%;border:0;display:block;pointer-events:auto;touch-action:none;";
     fallbackOverlay.appendChild(iframe);
     document.body.appendChild(fallbackOverlay);
 

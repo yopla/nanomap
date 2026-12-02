@@ -9,6 +9,7 @@
   let mistSprite = null;
   let latestEnv = null;
   const progressState = {
+    tentaclesTouched: 0,
     tentaclesKilled: 0,
     blobsBumped: 0,
     vinesFound: 0,
@@ -67,6 +68,7 @@
 
   function reset() {
     chunkStates.clear();
+    progressState.tentaclesTouched = 0;
     progressState.tentaclesKilled = 0;
     progressState.blobsBumped = 0;
     progressState.vinesFound = 0;
@@ -232,17 +234,30 @@
     M.puyos.updatePuyos(dt, timeSec, env, chunkStates);
     M.vines.updateVines(dt, timeSec, env, chunkStates, params);
 
-    // Contact direct de l'alien avec un Puyo gélatineux (compte aussi comme "cogner un blob")
+    // Contact direct de l'alien avec un Puyo gélatineux (cogner un blob) ou une tentacule (toucher une tentacule)
     const alien = env && env.alien;
     if (alien) {
       for (const st of chunkStates.values()) {
-        if (!Array.isArray(st.puyos)) continue;
-        for (const p of st.puyos) {
-          if (p._bumpCd > 0) p._bumpCd = Math.max(0, p._bumpCd - dt);
-          const dist = Math.hypot(alien.x - p.x, alien.y - p.y);
-          if (dist < (p.r || 16) + 22 && !(p._bumpCd > 0)) {
-            p._bumpCd = 0.5;
-            progressState.blobsBumped += 1;
+        if (Array.isArray(st.puyos)) {
+          for (const p of st.puyos) {
+            if (p._bumpCd > 0) p._bumpCd = Math.max(0, p._bumpCd - dt);
+            const dist = Math.hypot(alien.x - p.x, alien.y - p.y);
+            if (dist < (p.r || 16) + 22 && !(p._bumpCd > 0)) {
+              p._bumpCd = 0.5;
+              progressState.blobsBumped += 1;
+            }
+          }
+        }
+        if (Array.isArray(st.tentacles)) {
+          for (const t of st.tentacles) {
+            if (t._touchCd > 0) t._touchCd = Math.max(0, t._touchCd - dt);
+            const scale = t.scale || 1;
+            const dBase = Math.hypot(alien.x - t.x, alien.y - t.y);
+            const dTip = Math.hypot(alien.x - (t.eyeX || t.x), alien.y - (t.eyeY || (t.y - 42 * scale)));
+            if (Math.min(dBase, dTip) < 26 * scale + 26 && !(t._touchCd > 0)) {
+              t._touchCd = 0.6;
+              progressState.tentaclesTouched += 1;
+            }
           }
         }
       }
@@ -333,8 +348,11 @@
   function notifyCreatureDamaged(env, kind, actorId, x, y, dmg, kx, ky, killed, remote = false) {
     const e = env || latestEnv;
     if (!remote) {
-      if (kind === "tentacle" && killed) {
-        progressState.tentaclesKilled += 1;
+      if (kind === "tentacle") {
+        progressState.tentaclesTouched += 1;
+        if (killed) {
+          progressState.tentaclesKilled += 1;
+        }
       } else if (kind === "puyo") {
         progressState.blobsBumped += 1;
       }
@@ -517,6 +535,7 @@
     waitLoadingFrame: () => (M.loading ? M.loading.waitFrame() : Promise.resolve()),
     getChunkStates: () => chunkStates,
     _getState: () => ({
+      tentaclesTouched: progressState.tentaclesTouched,
       tentaclesKilled: progressState.tentaclesKilled,
       blobsBumped: progressState.blobsBumped,
       vinesFound: progressState.vinesFound,

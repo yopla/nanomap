@@ -46,10 +46,10 @@
 		{
 			"accentColor": "#38d6ff",
 			"controls": "Flèche Haut / Z / W / Espace (propulseur) + Gauche/Droite (ou maintenir clic/doigt pour pousser et orienter) • R : Recommencer",
-			"description": "Mini-jeu d'atterrissage orbital thématique inspiré d'Aster : maîtrisez la gravité et posez le vaisseau sur les 4 balises sans dépasser la vitesse limite.",
+			"description": "Travelling latéral du sol du biome de départ jusqu'au biome suivant en se posant de temps en temps sur les plateformes.",
 			"family": "interlude",
 			"folder": "atterrissage",
-			"goal": "Se poser en douceur sur les 4 balises lumineuses avant la fin du chrono.",
+			"goal": "Décoller du sol du biome, se poser sur les plateformes en route pour recharger et atterrir sur le biome suivant.",
 			"icon": "🛸",
 			"id": "atterrissage",
 			"layout": "framed",

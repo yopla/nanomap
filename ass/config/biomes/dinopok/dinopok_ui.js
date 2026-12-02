@@ -272,6 +272,30 @@
         }
         #dp-recruit-banner.open { display: flex; }
 
+        /* Bouton proximité PNJ Savant Dino (fallback hors scénario campagne) */
+        #dp-savant-talk-btn {
+          position: fixed;
+          left: 50%;
+          bottom: max(22px, env(safe-area-inset-bottom, 22px));
+          transform: translateX(-50%);
+          z-index: 88;
+          display: none;
+          align-items: center;
+          gap: 8px;
+          padding: 11px 20px;
+          border-radius: 999px;
+          border: 2px solid #4ade80;
+          background: rgba(12, 24, 22, 0.94);
+          color: #ecfdf5;
+          font-size: 15px;
+          font-weight: 800;
+          box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+          pointer-events: auto;
+          cursor: pointer;
+        }
+        #dp-savant-talk-btn.open { display: flex; }
+        #dp-savant-talk-btn:hover { background: rgba(20, 42, 34, 0.98); border-color: #fde047; }
+
         .dp-badge {
           display: inline-flex;
           align-items: center;
@@ -456,13 +480,16 @@
             <button class="dp-btn" id="dp-recruit-no">✕</button>
           </div>
 
+          <button type="button" id="dp-savant-talk-btn">🔭 Parler au Savant Dino (1er Dino)</button>
+
           <div class="dp-backdrop" id="dp-starter-backdrop">
             <div class="dp-modal">
               <div class="dp-modal-header">
                 <div>
-                  <div class="dp-modal-title">🦖 Bienvenue dans Dino Capture !</div>
+                  <div class="dp-modal-title">🔭 Savant Dino — Choisissez votre 1er Dino !</div>
                   <div style="font-size:15px; color:#cbd5e1; margin-top:4px;">Choisissez votre premier compagnon pour lancer l'exploration :</div>
                 </div>
+                <button class="dp-btn" id="dp-starter-close">Fermer</button>
               </div>
               <div class="dp-modal-body">
                 <div class="dp-starter-grid" id="dp-starter-grid"></div>
@@ -494,7 +521,9 @@
         recruitText: document.getElementById("dp-recruit-text"),
         recruitYes: document.getElementById("dp-recruit-yes"),
         recruitNo: document.getElementById("dp-recruit-no"),
+        savantTalkBtn: document.getElementById("dp-savant-talk-btn"),
         starterBackdrop: document.getElementById("dp-starter-backdrop"),
+        starterClose: document.getElementById("dp-starter-close"),
         starterGrid: document.getElementById("dp-starter-grid"),
         pauseBackdrop: document.getElementById("dp-pause-backdrop"),
         pauseModal: document.getElementById("dp-pause-modal"),
@@ -513,6 +542,23 @@
       els.dexClose.onclick = () => actions.closeDinodex();
       els.recruitYes.onclick = () => actions.acceptRecruit();
       els.recruitNo.onclick = () => actions.dismissRecruit();
+      if (els.savantTalkBtn) {
+        els.savantTalkBtn.onclick = () => {
+          if (actions.openStarterModal) actions.openStarterModal();
+        };
+      }
+      if (els.starterClose) {
+        els.starterClose.onclick = () => {
+          if (actions.closeStarterModal) actions.closeStarterModal();
+        };
+      }
+      if (els.starterBackdrop) {
+        els.starterBackdrop.onclick = (ev) => {
+          if (ev.target === els.starterBackdrop && actions.closeStarterModal) {
+            actions.closeStarterModal();
+          }
+        };
+      }
       els.bubblesCatcher.onclick = (ev) => {
         if (actions.handleBubblesBackdropClick) {
           actions.handleBubblesBackdropClick(ev.clientX, ev.clientY);
@@ -593,20 +639,19 @@
         els.pauseModal.innerHTML = `
           <div class="dp-modal-header">
             <div>
-              <div class="dp-modal-title">👽 Pause Tactique — Équipe de l'Alien</div>
-              <div style="font-size:15px; color:#cbd5e1; margin-top:2px;">Choisissez quel dino sortir (max 2 dehors).</div>
+              <div class="dp-modal-title">🦖 Menu Dino — Équipe de l'Alien</div>
+              <div style="font-size:15px; color:#cbd5e1; margin-top:2px;">${state.team.length > 0 ? "Choisissez quel dino sortir (max 2 dehors)." : "Allez voir le Savant Dino près du vaisseau pour obtenir votre premier dino."}</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               ${inCombat && wildCombat ? `<button class="dp-btn dp-btn-warn" id="dp-p-capture">🥚 Dino-Capsule (${capPct}%)</button>` : ""}
               ${inCombat ? `<button class="dp-btn dp-btn-danger" id="dp-p-flee">🏃 Fuir</button>` : ""}
               <button class="dp-btn" id="dp-p-dex">📖 Dinodex (${state.capturedIds.size}/20)</button>
-              <button class="dp-btn dp-btn-danger" id="dp-p-exit">🚪 Quitter Dino Capture</button>
               <button class="dp-btn dp-btn-primary" id="dp-p-resume">▶ Reprendre</button>
             </div>
           </div>
           <div class="dp-modal-body">
             ${inCombat && wildSp ? `<div style="padding:10px 14px; border-radius:12px; background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.4); font-size:15px;">⚔️ Adversaire : <strong>${wildSp.icon} ${wildSp.name}</strong> (N.${wildCombat.level}) — ${wildCombat.hp}/${wildCombat.maxHp} PV</div>` : ""}
-            <div class="dp-roster-grid" id="dp-p-roster">
+            ${state.team.length === 0 ? `<div style="padding:18px 16px; border-radius:14px; background:rgba(20,38,34,0.9); border:1.5px solid rgba(74,222,128,0.45); font-size:15.5px; color:#d1fae5; line-height:1.5;">🔭 Vous n'avez pas encore de compagnon dinosaure.<br/>Approchez-vous du <strong>Savant Dino</strong> près du vaisseau pour choisir votre 1er dino !</div>` : `<div class="dp-roster-grid" id="dp-p-roster">
               ${state.team.map((m) => {
                 const sp = mod.DINO_BY_ID[m.speciesId];
                 const t = mod.TYPES[sp.type];
@@ -629,7 +674,7 @@
                   </div>
                 `;
               }).join("")}
-            </div>
+            </div>`}
           </div>
         `;
       } else if (target.kind === "ally") {
@@ -739,9 +784,6 @@
 
       const btnDex = els.pauseModal.querySelector("#dp-p-dex");
       if (btnDex) btnDex.onclick = () => actions.openDinodex();
-
-      const btnExit = els.pauseModal.querySelector("#dp-p-exit");
-      if (btnExit && actions.exitBiome) btnExit.onclick = () => actions.exitBiome();
 
       const btnFlee = els.pauseModal.querySelector("#dp-p-flee");
       if (btnFlee) btnFlee.onclick = () => actions.fleeCombat();
@@ -988,6 +1030,13 @@
       }
     }
 
+    function setFallbackSavantPromptVisible(visible) {
+      ensureDom();
+      if (els.savantTalkBtn) {
+        els.savantTalkBtn.classList.toggle("open", Boolean(visible));
+      }
+    }
+
     function destroy() {
       if (root && root.parentNode) root.parentNode.removeChild(root);
       root = null;
@@ -1000,6 +1049,7 @@
       renderPauseModal,
       renderDinoBubbles,
       renderDinodex,
+      setFallbackSavantPromptVisible,
       sync,
       destroy,
     };

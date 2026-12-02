@@ -249,7 +249,7 @@ function step(dt) {
   if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
 
   // Update converging math graphs (yztM.as)
-  const ticks = gt * 30;
+  const ticks = Math.max(0, gt * 30);
   const cs = (0.48 * (1 + Math.sqrt(ticks * 0.001))) * 30 * dt;
   for (const g of [graphTop, graphBottom]) {
     if (g.cr > 0) {
@@ -541,7 +541,7 @@ window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
 function loop(ts) {
   if (!lastTs) lastTs = ts;
-  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  const dt = Math.max(0, Math.min(0.05, (ts - lastTs) / 1000));
   lastTs = ts;
   step(dt);
   draw();

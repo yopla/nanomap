@@ -411,6 +411,7 @@
           setShipCompassVisible(visible) { state.showShipCompassNeedle = Boolean(visible); },
           isActiveSpaceshipHidden() { return api.isActiveSpaceshipHidden(); },
           getShipPosition() { return { x: Number(world.ship?.x || 0), y: Number(world.ship?.y || 0) }; },
+          get shipFlightAnim() { return state.shipFlightAnim || null; },
           get useJoystick() { return state.useJoystick; },
           get chunks() { return chunks; },
           get CHUNK_SIZE() { return CHUNK_SIZE; },

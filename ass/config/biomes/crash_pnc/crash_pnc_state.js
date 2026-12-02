@@ -6,6 +6,7 @@
   const STAGE_H = 720;
   const MIN_ZOOM = 1.0;
   const MAX_ZOOM = 3.0;
+  const DEFAULT_ZOOM = 2.0;
 
   const GLYPHS = [
     { id: 0, symbol: "▲", name: "Cyan", color: "#38f2e6", glow: "rgba(56, 242, 230, 0.55)" },
@@ -43,6 +44,15 @@
       walkBounds: { minX: 250, maxX: 1030, minY: 345, maxY: 585 },
     },
   };
+
+  function createDefaultSceneCamera(sceneId) {
+    const sc = SCENES[sceneId] || SCENES.crater;
+    return {
+      zoom: DEFAULT_ZOOM,
+      panX: sc.defaultSpawn.x - STAGE_W * 0.5,
+      panY: (sc.defaultSpawn.y - 55) - STAGE_H * 0.5,
+    };
+  }
 
   function clampCamera(camera, viewW, viewH) {
     if (!camera) return { zoom: 1, panX: 0, panY: 0 };
@@ -167,19 +177,11 @@
       ripples: [],
       stepSfxCooldown: 0,
       hudRects: [],
-      camera: {
-        zoom: 2.0,
-        panX: SCENES.crater.defaultSpawn.x - STAGE_W * 0.5,
-        panY: (SCENES.crater.defaultSpawn.y - 55) - STAGE_H * 0.5,
-      },
+      camera: createDefaultSceneCamera("crater"),
       sceneCameras: {
-        crater: {
-          zoom: 2.0,
-          panX: SCENES.crater.defaultSpawn.x - STAGE_W * 0.5,
-          panY: (SCENES.crater.defaultSpawn.y - 55) - STAGE_H * 0.5,
-        },
-        engine: { zoom: 1, panX: 0, panY: 0 },
-        cockpit: { zoom: 1, panX: 0, panY: 0 },
+        crater: createDefaultSceneCamera("crater"),
+        engine: createDefaultSceneCamera("engine"),
+        cockpit: createDefaultSceneCamera("cockpit"),
       },
     };
   }
@@ -505,9 +507,11 @@
     STAGE_H,
     MIN_ZOOM,
     MAX_ZOOM,
+    DEFAULT_ZOOM,
     GLYPHS,
     TARGET_CODE,
     SCENES,
+    createDefaultSceneCamera,
     clampCamera,
     computeStageTransform,
     createInitialState,

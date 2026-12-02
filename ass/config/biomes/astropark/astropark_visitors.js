@@ -476,22 +476,30 @@
       drawVisitorFallback(ctx, v, timeSec);
     }
 
-    // Bulle d'émotion / envie Theme Park
+    // Bulle d'émotion / envie Theme Park (style BD Sci-Fi Cartoon)
     if (v.thought && v.thought.timer > 0) {
       ctx.save();
       const bx = v.x;
-      const by = v.y - 34;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-      ctx.strokeStyle = "#fde68a";
-      ctx.lineWidth = 1.4;
+      const by = v.y - 36;
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#14182b";
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.roundRect(bx - 15, by - 12, 30, 22, 9);
+      ctx.roundRect(bx - 16, by - 13, 32, 23, 10);
       ctx.fill();
       ctx.stroke();
-      ctx.font = "13px sans-serif";
+      // Petite pointe BD
+      ctx.beginPath();
+      ctx.moveTo(bx - 4, by + 9);
+      ctx.lineTo(bx, by + 15);
+      ctx.lineTo(bx + 4, by + 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = "13.5px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(v.thought.emoji, bx, by);
+      ctx.fillText(v.thought.emoji, bx, by - 1);
       ctx.restore();
     }
   }

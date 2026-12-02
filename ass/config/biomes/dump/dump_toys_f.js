@@ -552,14 +552,11 @@
       }
 
       // Boule disco facettée au centre
-      const g = ctx.createRadialGradient(-9, -9, 3, 0, 0, ballR);
-      g.addColorStop(0, "#ffffff");
-      g.addColorStop(0.55, "#cbd5e1");
-      g.addColorStop(1, "#334155");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, ballR, 0, Math.PI * 2);
-      ctx.fill();
+      U.drawRadialSprite(ctx, 0, 0, ballR, "disco_ball", [
+        [0, "#ffffff"],
+        [0.55, "#cbd5e1"],
+        [1, "#334155"],
+      ], -0.26, -0.26, 0.09);
 
       // Facettes en rotation
       for (let row = -2; row <= 2; row++) {

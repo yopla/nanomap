@@ -44,6 +44,57 @@
 			}
 		},
 		{
+			"accentColor": "#38d6ff",
+			"controls": "Flèche Haut / Z / W / Espace (propulseur) + Gauche/Droite (ou maintenir clic/doigt pour pousser et orienter) • R : Recommencer",
+			"description": "Travelling latéral du sol du biome de départ jusqu'au biome suivant en se posant de temps en temps sur les plateformes.",
+			"family": "interlude",
+			"folder": "atterrissage",
+			"goal": "Décoller du sol du biome, se poser sur les plateformes en route pour recharger et atterrir sur le biome suivant.",
+			"icon": "🛸",
+			"id": "atterrissage",
+			"layout": "framed",
+			"name": "Atterrissage",
+			"ownExit": false,
+			"params": {
+				"defaultSkin": "asteroide",
+				"durationSec": 45,
+				"gravity": 155,
+				"lateralPower": 220,
+				"safeLandingVy": 125,
+				"showSpeedGauge": true,
+				"thrustPower": 330
+			},
+			"path": "atterrissage/atterrissage.html",
+			"presets": [],
+			"rewards": {},
+			"showSummaryMode": "inherit",
+			"tags": [
+				"minijeu",
+				"minigd",
+				"interlude",
+				"atterrissage",
+				"asteroide"
+			],
+			"texts": {
+				"continueButtonLabel": "🚀 Continuer",
+				"controlsLabel": "Contrôles :",
+				"crashTitle": "IMPACT TROP BRUTAL !",
+				"descLabel": "Description :",
+				"endReturnHint": "Cliquez pour revenir au jeu principal",
+				"exitTooltip": "Revenir au jeu principal",
+				"goalLabel": "Objectif :",
+				"infoTooltip": "Titre, description, objectif et contrôles",
+				"pauseBadge": "⏸ EN PAUSE",
+				"resetTooltip": "Recommencer",
+				"resumeButtonText": "Reprendre",
+				"retryButtonLabel": "🔄 Recommencer",
+				"skipButtonLabel": "⏭ Passer",
+				"startButtonText": "▶ Commencer",
+				"timeoutTitle": "CHRONO ÉCOULÉ",
+				"victoryTitle": "ATTERRISSAGE RÉUSSI !"
+			}
+		},
+		{
 			"accentColor": "#f59e0b",
 			"controls": "Glisser • 🌀 Nouveau flux",
 			"description": "Guidez les braises dorées vers le vert.",
@@ -2675,57 +2726,6 @@
 				"startButtonText": "▶ Commencer",
 				"timeoutTitle": "Temps écoulé !",
 				"victoryTitle": "VICTOIRE !"
-			}
-		},
-		{
-			"accentColor": "#38d6ff",
-			"controls": "Flèche Haut / Z / W / Espace (propulseur) + Gauche/Droite (ou maintenir clic/doigt pour pousser et orienter) • R : Recommencer",
-			"description": "Mini-jeu d’atterrissage orbital thématique inspiré d’Aster : maîtrisez la gravité et posez le vaisseau sur les 4 balises sans dépasser la vitesse limite.",
-			"family": "interlude",
-			"folder": "atterrissage",
-			"goal": "Se poser en douceur sur les 4 balises lumineuses avant la fin du chrono.",
-			"icon": "🛸",
-			"id": "atterrissage",
-			"layout": "framed",
-			"name": "Atterrissage",
-			"ownExit": false,
-			"params": {
-				"defaultSkin": "asteroide",
-				"durationSec": 45,
-				"gravity": 155,
-				"lateralPower": 220,
-				"safeLandingVy": 125,
-				"showSpeedGauge": true,
-				"thrustPower": 330
-			},
-			"path": "atterrissage/atterrissage.html",
-			"presets": [],
-			"rewards": {},
-			"showSummaryMode": "inherit",
-			"tags": [
-				"minijeu",
-				"minigd",
-				"interlude",
-				"atterrissage",
-				"asteroide"
-			],
-			"texts": {
-				"continueButtonLabel": "🚀 Continuer",
-				"controlsLabel": "Contrôles :",
-				"crashTitle": "IMPACT TROP BRUTAL !",
-				"descLabel": "Description :",
-				"endReturnHint": "Cliquez pour revenir au jeu principal",
-				"exitTooltip": "Revenir au jeu principal",
-				"goalLabel": "Objectif :",
-				"infoTooltip": "Titre, description, objectif et contrôles",
-				"pauseBadge": "⏸ EN PAUSE",
-				"resetTooltip": "Recommencer",
-				"resumeButtonText": "Reprendre",
-				"retryButtonLabel": "🔄 Recommencer",
-				"skipButtonLabel": "⏭ Passer",
-				"startButtonText": "▶ Commencer",
-				"timeoutTitle": "CHRONO ÉCOULÉ",
-				"victoryTitle": "ATTERRISSAGE RÉUSSI !"
 			}
 		}
 	],

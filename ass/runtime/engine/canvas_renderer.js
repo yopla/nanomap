@@ -186,8 +186,11 @@
       const sx = Number(world.ship?.x || 0);
       const sy = Number(world.ship?.y || 0);
       const flight = state.shipFlightAnim || null;
-      const altitude = flight ? Math.max(0, Math.min(1, Number(flight.altitude || 0))) : 0;
-      const thrusterPower = flight ? Math.max(0, Math.min(1, Number(flight.thrusterPower || 0))) : 0;
+      const isPiloting = Boolean(state.shipPilotActive && !flight);
+      const altitude = flight ? Math.max(0, Math.min(1, Number(flight.altitude || 0))) : (isPiloting ? 0.14 : 0);
+      const thrusterPower = flight
+        ? Math.max(0, Math.min(1, Number(flight.thrusterPower || 0)))
+        : (isPiloting ? Math.max(0, Math.min(1, Number(world.ship?.thrusterPower || 0))) : 0);
       const dustP = flight ? Math.max(0, Math.min(1, Number(flight.dustProgress || 0))) : 0;
       const shakeAmp = flight ? Number(flight.shake || 0) : 0;
       const shakeX = shakeAmp > 0 ? Math.sin(timeSec * 68) * shakeAmp : 0;
@@ -227,11 +230,11 @@
       ctx.restore();
 
       // Hull transform (lifts upward & scales up as ship rises toward camera)
-      const liftY = flight ? -altitude * 440 : 0;
-      const shipScale = flight ? (1 + altitude * 0.62) : 1;
+      const liftY = flight ? -altitude * 440 : (isPiloting ? -8 : 0);
+      const shipScale = flight ? (1 + altitude * 0.62) : (isPiloting ? 1.03 : 1);
       const tilt = flight
         ? (flight.phase === "takeoff" ? altitude * 0.14 : -altitude * 0.1)
-        : 0;
+        : (isPiloting ? (Number(world.ship?.rot ?? (-Math.PI * 0.5)) + Math.PI * 0.5) : 0);
 
       ctx.save();
       ctx.translate(sx + shakeX, sy + liftY + shakeY);
@@ -274,8 +277,8 @@
       ctx.lineWidth = thrusterPower > 0.05 ? 4 : 3;
       ctx.beginPath(); ctx.arc(0, 0, 84 + pulse * 3, 0, Math.PI * 2); ctx.stroke();
 
-      // Ramp (retracted while airborne)
-      if (!flight || altitude < 0.04) {
+      // Ramp (retracted while airborne or piloting)
+      if (!isPiloting && (!flight || altitude < 0.04)) {
         ctx.fillStyle = "#4d5970";
         ctx.beginPath();
         ctx.moveTo(-18, 48); ctx.lineTo(18, 48); ctx.lineTo(24, 90); ctx.lineTo(-24, 90);
@@ -351,6 +354,7 @@
     }
 
     function drawAlien(timeSec) {
+      if (state.shipPilotActive) return;
       const flight = state.shipFlightAnim || null;
       let drawX = alien.x;
       let drawY = alien.y;
@@ -486,7 +490,7 @@
     }
 
     function drawCompass() {
-      if (!state.showCompass || api.isAnyUIOpen()) return;
+      if (!state.showCompass || api.isAnyUIOpen() || state.shipPilotActive) return;
       if (state.showShipCompassNeedle === false) return;
       const activeGen = api.getActiveBiomeGenerator();
       const customTarget = (activeGen && typeof activeGen.getCompassTarget === "function")
@@ -562,7 +566,7 @@
     }
 
     function drawJoystick() {
-      if (!state.useJoystick || !state.joyActive || api.isAnyUIOpen()) return;
+      if (!state.useJoystick || !state.joyActive || api.isAnyUIOpen() || state.shipPilotActive) return;
       const { joyOriginX, joyOriginY, joyKnobX, joyKnobY, joyMag } = state;
       ctx.save();
 
@@ -653,6 +657,9 @@
       }
       api.runHook("drawGroundAfter", () => {}, timeSec);
       api.runHook("drawAnchors", drawAnchors, timeSec);
+      if (state.shipPilotActive && typeof api.drawShipPilotWorldEffects === "function") {
+        api.drawShipPilotWorldEffects(ctx);
+      }
       const depth2dSvc = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.depth2d;
       const depth2dSources = depth2dSvc && typeof depth2dSvc.getSources === "function"
         ? depth2dSvc.getSources()
@@ -663,7 +670,7 @@
         const depthOf2D = (wx, wy) => (wx - cam.x) * sinA + (wy - cam.y) * cosA;
         const depthItems = [];
         if (!api.isActiveSpaceshipHidden()) {
-          depthItems.push({ depth: depthOf2D(0, 0), order: 0, draw: () => api.runHook("drawSpaceship", drawSpaceship, timeSec) });
+          depthItems.push({ depth: depthOf2D(Number(world.ship?.x || 0), Number(world.ship?.y || 0)), order: 0, draw: () => api.runHook("drawSpaceship", drawSpaceship, timeSec) });
         }
         depthItems.push({ depth: depthOf2D(alien.x, alien.y), order: 1, draw: () => api.runHook("drawAlien", drawAlien, timeSec) });
         let seq = 2;
@@ -759,7 +766,7 @@
         ctx.beginPath();
         ctx.roundRect(px, py, pw, ph, ph * 0.5);
         ctx.fill();
-        ctx.strokeStyle = "rgba(92, 235, 201, 0.75)";
+        ctx.strokeStyle = flight.destinationAccent || "rgba(92, 235, 201, 0.75)";
         ctx.lineWidth = 1.6;
         ctx.stroke();
         ctx.fillStyle = "#e8fbff";

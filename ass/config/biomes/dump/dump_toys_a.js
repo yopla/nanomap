@@ -154,14 +154,11 @@
 
       // Bobine centrale
       const glow = 18 + st.charge * 10 + Math.sin(timeSec * 9) * 2;
-      const g = ctx.createRadialGradient(0, 0, 4, 0, 0, glow);
-      g.addColorStop(0, "#e0f2fe");
-      g.addColorStop(0.5, "#38bdf8");
-      g.addColorStop(1, "rgba(56, 189, 248, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, glow, 0, Math.PI * 2);
-      ctx.fill();
+      U.drawRadialSprite(ctx, 0, 0, glow, "tesla_core", [
+        [0, "#e0f2fe"],
+        [0.5, "#38bdf8"],
+        [1, "rgba(56, 189, 248, 0)"],
+      ], 0, 0, 0.16);
 
       ctx.fillStyle = "#b45309";
       ctx.beginPath();
@@ -363,14 +360,11 @@
       ctx.translate(zone.x, zone.y);
 
       // Corps doux central
-      const grad = ctx.createRadialGradient(-12, -12, 8, 0, 0, 62);
-      grad.addColorStop(0, "#4ade80");
-      grad.addColorStop(0.65, "#15803d");
-      grad.addColorStop(1, "#064e3b");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, 58, 0, Math.PI * 2);
-      ctx.fill();
+      U.drawRadialSprite(ctx, 0, 0, 58, "marimo_body", [
+        [0, "#4ade80"],
+        [0.65, "#15803d"],
+        [1, "#064e3b"],
+      ], -0.2, -0.2, 0.13);
 
       // Fibres directionnelles ébouriffables
       ctx.lineCap = "round";

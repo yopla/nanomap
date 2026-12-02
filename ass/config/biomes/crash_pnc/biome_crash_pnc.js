@@ -60,7 +60,8 @@
 
   function restoreSceneCamera(sceneId, entryFocusX, entryFocusY) {
     const saved = state.sceneCameras && state.sceneCameras[sceneId];
-    const zoom = saved ? (Number(saved.zoom) || 1) : 1;
+    const fallbackZoom = SM.DEFAULT_ZOOM || 2.0;
+    const zoom = saved ? (Number(saved.zoom) || fallbackZoom) : fallbackZoom;
     state.camera.zoom = zoom;
     if (Number.isFinite(entryFocusX) && Number.isFinite(entryFocusY)) {
       state.camera.panX = entryFocusX - SM.STAGE_W * 0.5;
@@ -69,8 +70,9 @@
       state.camera.panX = Number(saved.panX) || 0;
       state.camera.panY = Number(saved.panY) || 0;
     } else {
-      state.camera.panX = 0;
-      state.camera.panY = 0;
+      const def = SM.createDefaultSceneCamera ? SM.createDefaultSceneCamera(sceneId) : { panX: 0, panY: 0 };
+      state.camera.panX = def.panX;
+      state.camera.panY = def.panY;
     }
     const { w: vw, h: vh } = getViewSize();
     SM.clampCamera(state.camera, vw, vh);

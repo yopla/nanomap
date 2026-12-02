@@ -57,6 +57,30 @@
 			"durationFrames": 270,
 			"fps": 30,
 			"durationSec": 9.0
+		},
+		{
+			"id": "promenade_polypodes_dinos_6_1",
+			"name": "🚶 Promenade : Polypodes & Dinos (6 Plans)",
+			"description": "Cinématique de fin de mission 6.1 en 6 plans sans fondu : l'Alien se promène, croise les Polypodes (Médaillon) et les Dinos (Lunette), comprend leurs requêtes et s'élance vers 6.2.",
+			"category": "story",
+			"chapter": "Acte III — Fin 6.1 → Quête 6.2",
+			"tags": ["promenade", "polypode", "dino", "6.1", "6.2"],
+			"shotsCount": 6,
+			"durationFrames": 345,
+			"fps": 30,
+			"durationSec": 11.5
+		},
+		{
+			"id": "decouverte_jungle_ions_4_2",
+			"name": "🍄⚡ Découverte : La Jungle & les Ions (5 Plans)",
+			"description": "Cinématique de fin de quête 4.2 en 5 plans sans fondu : rien trouvé au Volcan ni dans la Glace, l'Alien découvre la Jungle Fongique et le Désert Ionique.",
+			"category": "story",
+			"chapter": "Acte II — Fin 4.2 → Quête 5.1",
+			"tags": ["4.2", "5.1", "jungle", "ions", "decouverte"],
+			"shotsCount": 5,
+			"durationFrames": 315,
+			"fps": 30,
+			"durationSec": 10.5
 		}
 	]
 }

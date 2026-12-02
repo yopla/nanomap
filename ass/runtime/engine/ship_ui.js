@@ -35,7 +35,6 @@
       shipViewBiomesEl,
       shipViewSavesEl,
       shipViewIntegratorMapEl,
-      shipViewIntegratorPilotEl,
       hubBiomeBadgeEl,
       hubCraftBtnEl,
       hubBiomesBtnEl,
@@ -93,28 +92,6 @@
       lastScreenY: 0,
       needsAutoFit: true,
     };
-
-    const shipPilotCtrl = (window.AssemblageRuntime && typeof window.AssemblageRuntime.createShipPilotController === "function" && shipViewIntegratorPilotEl)
-      ? window.AssemblageRuntime.createShipPilotController({
-          viewEl: shipViewIntegratorPilotEl,
-          getLayout: getIntegratorLayout,
-          getShipPos: () => (pendingShipMove ? { x: pendingShipMove.x, y: pendingShipMove.y } : { x: Number(ship?.x || 0), y: Number(ship?.y || 0) }),
-          getBaseShipPos: () => ({ x: Number(ship?.x || 0), y: Number(ship?.y || 0) }),
-          getAlienPos: () => ({ x: Number(alien?.x || 0), y: Number(alien?.y || 0) }),
-          ensureIntegratorLoaded: () => {
-            if (!window.AssemblageBiomeIntegrator && typeof api.ensureBiomeGeneratorLoaded === "function") {
-              api.ensureBiomeGeneratorLoaded(state.activeBiomeGeneratorId || "integrator/biome_integrator").catch(() => {});
-            }
-          },
-          onPositionChanged: (nx, ny) => {
-            pendingShipMove = { x: nx, y: ny };
-          },
-          onLandRequested: () => {
-            closeShipUI();
-          },
-          isActive: () => Boolean(state.uiOpen && state.shipViewMode === "integrator_pilot"),
-        })
-      : null;
 
     function validateSlots() {
       if (state.slotA && api.getQty(state.slotA) <= 0) state.slotA = "";
@@ -1134,20 +1111,23 @@
     }
 
     function switchShipView(mode) {
+      if (mode === "integrator_pilot") {
+        if (typeof api.startShipPilot === "function") {
+          api.startShipPilot();
+        }
+        return;
+      }
       state.shipViewMode = mode;
       const isCraft = mode === "craft";
       const isBiomes = mode === "biomes";
       const isSaves = mode === "saves";
       const isIntegratorMap = mode === "integrator_map";
-      const isIntegratorPilot = mode === "integrator_pilot";
       if (!isIntegratorMap) cancelIntegratorMapRaf();
-      if (!isIntegratorPilot && shipPilotCtrl) shipPilotCtrl.deactivate();
       shipViewHubEl.classList.toggle("active", mode === "hub");
       shipViewCraftEl.classList.toggle("active", isCraft);
       shipViewBiomesEl.classList.toggle("active", isBiomes);
       shipViewSavesEl.classList.toggle("active", isSaves);
       if (shipViewIntegratorMapEl) shipViewIntegratorMapEl.classList.toggle("active", isIntegratorMap);
-      if (shipViewIntegratorPilotEl) shipViewIntegratorPilotEl.classList.toggle("active", isIntegratorPilot);
       shipBackBtnEl.style.display = mode === "hub" ? "none" : "";
       shipStatsEl.style.display = mode === "hub" ? "" : "none";
       exitBtnEl.textContent = "✕";
@@ -1168,8 +1148,6 @@
       } else if (isIntegratorMap) {
         imapView.needsAutoFit = true;
         renderIntegratorMapView();
-      } else if (isIntegratorPilot && shipPilotCtrl) {
-        shipPilotCtrl.activate();
       }
     }
 
@@ -1239,14 +1217,6 @@
           ? `<div class="biome-status-pill current"><span class="biome-status-dot"></span>Biome actuel</div>`
           : "";
 
-        let integratedMetaHtml = "";
-        if (api.isIntegratedBiome && api.isIntegratedBiome(b)) {
-          const intCount = biomes.filter(x => x && !api.isIntegratedBiome(x) && x.integrated === true).length;
-          const rawMode = String(data.gameConfig?.biomeIntegrator?.sizeMode || "limited").toLowerCase();
-          const modeTxt = rawMode === "unlimited" ? "Illimitée" : (rawMode === "toric" ? "Torique" : (rawMode === "spherical" ? "Sphérique" : "Limitée"));
-          integratedMetaHtml = `<div class="biome-status-pill" style="background:rgba(16,62,74,0.85);border-color:rgba(92,235,201,0.5);color:#a7f3d0;">🗺️ ${intCount} biomes • ${modeTxt}</div>`;
-        }
-
         const elemsWrapHtml = (menuElems.n1.length > 0 || menuElems.other.length > 0)
           ? `<div class="biome-elems-wrap">
             ${menuElems.n1.length > 0 ? `<div class="biome-n1-icons">${n1BadgesHtml}</div>` : ""}
@@ -1258,7 +1228,6 @@
           <div class="biome-card-icon">${api.renderBiomeIconHtml(b, 60, "", "🌍")}</div>
           <div class="biome-card-title">${b.name || b.id}</div>
           ${currentPillHtml}
-          ${integratedMetaHtml}
           ${elemsWrapHtml}
         `;
 
@@ -1349,47 +1318,14 @@
       const fromBiome = state.activeBiome || null;
       const targetGenId = api.normalizeBiomeGeneratorId(targetB.generator);
       isTravelingBiome = true;
+      pendingShipMove = null;
       closeShipUI();
+      let ranBeforeInterlude = false;
+      let useFlightTransition = false;
       if (typeof api.setGamePaused === "function") api.setGamePaused("biome_travel", true);
-      try {
-        if (window.AssemblageInterludes && typeof window.AssemblageInterludes.runBeforeBiomeTravel === "function" && fromBiomeId && fromBiomeId !== biomeId) {
-          try {
-            await window.AssemblageInterludes.runBeforeBiomeTravel({
-              fromBiomeId,
-              toBiomeId: biomeId,
-              fromBiome,
-              toBiome: targetB,
-            });
-          } catch (interludeErr) {
-            console.warn("[Interludes] runBeforeBiomeTravel error:", interludeErr);
-          }
-        }
-        let loadingUi = api.getBiomeLoadingUi(targetGenId);
-        const alreadyLoaded = Boolean(window.AssemblageBiomeGenerators && window.AssemblageBiomeGenerators[targetGenId]);
-        if (loadingUi) {
-          await loadingUi.show(
-            targetB,
-            alreadyLoaded ? "Préparation du terrain…" : "Chargement des modules du biome…",
-            alreadyLoaded ? { delayMs: 140 } : {}
-          );
-        } else if (api.fallbackBiomeLoadingUi) {
-          await api.fallbackBiomeLoadingUi.show(
-            targetB,
-            alreadyLoaded ? "Préparation du terrain…" : "Chargement du biome…",
-            { delayMs: 160 }
-          );
-        }
+
+      const performBiomeSwap = async (forFlight) => {
         const prevGen = api.getActiveBiomeGenerator();
-        await api.ensureBiomeGeneratorLoaded(targetGenId, false, targetB);
-        loadingUi = api.getBiomeLoadingUi(targetGenId);
-        if (loadingUi) {
-          if (api.fallbackBiomeLoadingUi) api.fallbackBiomeLoadingUi.hide({ immediate: true });
-          loadingUi.update("Génération du terrain…");
-          await loadingUi.waitFrame();
-        } else if (api.fallbackBiomeLoadingUi && api.fallbackBiomeLoadingUi.isActive()) {
-          api.fallbackBiomeLoadingUi.update("Génération du terrain…");
-          await api.fallbackBiomeLoadingUi.waitFrame();
-        }
         if (prevGen && typeof prevGen.onUnload === "function") {
           try { prevGen.onUnload(); } catch (_e) {}
         }
@@ -1429,24 +1365,105 @@
         alien.y = (ship ? ship.y : 0) + 70;
         alien.vx = 0;
         alien.vy = 0;
-        cam.x = alien.x;
-        cam.y = alien.y;
         state.hasTarget = false;
-        state.shipContactLocked = false;
-        api.updateChunks(alien.x, alien.y);
-        if (typeof api.requestPausedRedraw === "function") api.requestPausedRedraw();
+        if (forFlight) {
+          cam.x = ship ? ship.x : alien.x;
+          cam.y = ship ? ship.y : alien.y;
+          state.shipContactLocked = true;
+          api.updateChunks(ship ? ship.x : alien.x, ship ? ship.y : alien.y);
+        } else {
+          cam.x = alien.x;
+          cam.y = alien.y;
+          state.shipContactLocked = false;
+          api.updateChunks(alien.x, alien.y);
+          if (typeof api.requestPausedRedraw === "function") api.requestPausedRedraw();
+        }
         const curBiomeId = state.activeBiomeId;
         api.runHook("onBiomeChange", () => {}, curBiomeId);
         api.emitHostEvent("biome:changed", { biomeId: curBiomeId });
         api.saveCurrentSlot(true);
-        api.syncUnlockedExtensions(false);
-        api.showToast(`🚀 Atterrissage : ${api.formatBiomeInlineHtml(state.activeBiome, 20)} !`, { html: true });
+      };
+
+      try {
+        if (window.AssemblageInterludes && typeof window.AssemblageInterludes.runBeforeBiomeTravel === "function" && fromBiomeId && fromBiomeId !== biomeId) {
+          try {
+            const beforeResults = await window.AssemblageInterludes.runBeforeBiomeTravel({
+              fromBiomeId,
+              toBiomeId: biomeId,
+              fromBiome,
+              toBiome: targetB,
+            });
+            const skipReasons = new Set(["stopped_by_progression", "already_visited_biome", "already_played", "not_found", "busy"]);
+            if (Array.isArray(beforeResults)) {
+              ranBeforeInterlude = beforeResults.some((r) => r && !skipReasons.has(String(r.reason || "")));
+            }
+          } catch (interludeErr) {
+            console.warn("[Interludes] runBeforeBiomeTravel error:", interludeErr);
+          }
+        }
+
+        useFlightTransition = Boolean(
+          !ranBeforeInterlude
+          && fromBiomeId
+          && fromBiomeId !== biomeId
+          && typeof api.startShipFlightTransition === "function"
+        );
+
+        if (useFlightTransition) {
+          if (typeof api.setGamePaused === "function") api.setGamePaused("biome_travel", false);
+          const preloadGenPromise = api.ensureBiomeGeneratorLoaded(targetGenId, false, null).catch(() => null);
+          await api.startShipFlightTransition(null, null, {
+            destinationLabel: String(targetB.name || targetB.id || "Biome"),
+            destinationHtml: api.formatBiomeInlineHtml(targetB, 20),
+            destinationAccent: String(targetB.accentColor || "").trim(),
+            onTransitSwap: async () => {
+              await preloadGenPromise;
+              await performBiomeSwap(true);
+              return {
+                skipLandingDrop: Boolean(api.isActiveSpaceshipHidden && api.isActiveSpaceshipHidden()),
+              };
+            },
+          });
+          api.syncUnlockedExtensions(false);
+        } else {
+          let loadingUi = api.getBiomeLoadingUi(targetGenId);
+          const alreadyLoaded = Boolean(window.AssemblageBiomeGenerators && window.AssemblageBiomeGenerators[targetGenId]);
+          if (loadingUi) {
+            await loadingUi.show(
+              targetB,
+              alreadyLoaded ? "Préparation du terrain…" : "Chargement des modules du biome…",
+              alreadyLoaded ? { delayMs: 140 } : {}
+            );
+          } else if (api.fallbackBiomeLoadingUi) {
+            await api.fallbackBiomeLoadingUi.show(
+              targetB,
+              alreadyLoaded ? "Préparation du terrain…" : "Chargement du biome…",
+              { delayMs: 160 }
+            );
+          }
+          await api.ensureBiomeGeneratorLoaded(targetGenId, false, targetB);
+          loadingUi = api.getBiomeLoadingUi(targetGenId);
+          if (loadingUi) {
+            if (api.fallbackBiomeLoadingUi) api.fallbackBiomeLoadingUi.hide({ immediate: true });
+            loadingUi.update("Génération du terrain…");
+            await loadingUi.waitFrame();
+          } else if (api.fallbackBiomeLoadingUi && api.fallbackBiomeLoadingUi.isActive()) {
+            api.fallbackBiomeLoadingUi.update("Génération du terrain…");
+            await api.fallbackBiomeLoadingUi.waitFrame();
+          }
+          await performBiomeSwap(false);
+          api.syncUnlockedExtensions(false);
+          api.showToast(`🚀 Atterrissage : ${api.formatBiomeInlineHtml(state.activeBiome, 20)} !`, { html: true });
+        }
       } finally {
         isTravelingBiome = false;
-        const loadingUi = api.getBiomeLoadingUi(targetGenId);
-        if (loadingUi) loadingUi.hide();
-        if (api.fallbackBiomeLoadingUi) api.fallbackBiomeLoadingUi.hide(loadingUi ? { immediate: true } : {});
+        if (!useFlightTransition) {
+          const loadingUi = api.getBiomeLoadingUi(targetGenId);
+          if (loadingUi) loadingUi.hide();
+          if (api.fallbackBiomeLoadingUi) api.fallbackBiomeLoadingUi.hide(loadingUi ? { immediate: true } : {});
+        }
         if (window.AssemblageInterludes && typeof window.AssemblageInterludes.runAfterBiomeTravel === "function") {
+          if (typeof api.setGamePaused === "function") api.setGamePaused("biome_travel", true);
           try {
             await window.AssemblageInterludes.runAfterBiomeTravel({
               fromBiomeId,
@@ -1658,6 +1675,10 @@
 
     function openShipUI(initialView = "hub") {
       if (api.isInteractionsLocked && api.isInteractionsLocked()) return;
+      if (initialView === "integrator_pilot" && api.isIntegratedBiome && api.isIntegratedBiome(state.activeBiome) && typeof api.startShipPilot === "function") {
+        api.startShipPilot();
+        return;
+      }
       if (Math.hypot(alien.x - Number(ship?.x || 0), alien.y - Number(ship?.y || 0)) <= SHIP_CONTACT_ENTER_DIST) {
         state.shipContactLocked = true;
       }
@@ -1689,7 +1710,6 @@
 
     function closeShipUI() {
       cancelIntegratorMapRaf();
-      if (shipPilotCtrl) shipPilotCtrl.deactivate();
       if (dragState) endDrag(dragState.lastX, dragState.lastY, true);
       let flightToLaunch = null;
       if (pendingShipMove && api.isIntegratedBiome && api.isIntegratedBiome(state.activeBiome) && typeof api.setShipPosition === "function") {
@@ -1733,13 +1753,12 @@
       hubIntegratorMapBtnEl.addEventListener("click", () => switchShipView("integrator_map"));
     }
     if (hubIntegratorPilotBtnEl) {
-      hubIntegratorPilotBtnEl.addEventListener("click", () => switchShipView("integrator_pilot"));
+      hubIntegratorPilotBtnEl.addEventListener("click", () => {
+        if (typeof api.startShipPilot === "function") {
+          api.startShipPilot();
+        }
+      });
     }
-    window.addEventListener("resize", () => {
-      if (shipPilotCtrl && state.uiOpen && state.shipViewMode === "integrator_pilot") {
-        shipPilotCtrl.resize();
-      }
-    });
     if (integratorMapCanvasEl) {
       let imapPinchState = null;
       const getMapPos = (clientX, clientY) => {
