@@ -80,88 +80,278 @@
     return `rgba(${Math.round(clamp(c[0], 0, 255))},${Math.round(clamp(c[1], 0, 255))},${Math.round(clamp(c[2], 0, 255))},${a})`;
   }
 
-  // --- Architecture de l'archipel : cellules d'îles + ponts ---
-  const BASE_CELL_SIZE = 740;
+  // --- Architecture de l'archipel : réseau triangulaire pivoté, îles irrégulières & ponts non-orthogonaux ---
+  const BASE_CELL_SIZE = 790;
   const BRIDGE_HALF_WIDTH = 28;
   const LAND_THRESHOLD = 0.04;
+  const SQRT3_2 = 0.8660254037844386;
+  const HEX_DIRS = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+    [1, -1],
+    [-1, 1],
+  ];
+  // 3 arêtes canoniques sortantes par cellule (chaque arête non orientée est visitée exactement une fois)
+  const CANONICAL_EDGE_DIRS = [
+    [1, 0],
+    [0, 1],
+    [1, -1],
+  ];
+
+  let archipelCacheKey = "";
+  let archipelLatticeCache = null;
+  const islandCellCache = new Map();
+  const bridgeEdgeCache = new Map();
 
   function getCellSize(env) {
     const sc = clamp(Number(env && env.biomeScale) || 1.0, 0.5, 2.2);
     return BASE_CELL_SIZE * (0.72 + sc * 0.28);
   }
 
-  function getIslandForCell(gx, gy, env) {
+  function ensureArchipelCache(env) {
     const seed = (env && env.worldSeed) || 482913;
     const cellSize = getCellSize(env);
+    const key = `${seed}|${cellSize.toFixed(2)}`;
+    if (archipelCacheKey !== key || !archipelLatticeCache) {
+      archipelCacheKey = key;
+      islandCellCache.clear();
+      bridgeEdgeCache.clear();
+      // Rotation globale choisie dans [11°, 19°] ou [41°, 49°] pour qu'aucun des 3 axes
+      // (θ, θ+60°, θ+120°) ne soit proche de 0° ou 90° (orientations non-orthogonales)
+      const branch = hash2u(13, 29, seed + 5) < 0.5 ? 11 : 41;
+      const deg = branch + hash2u(37, 61, seed + 11) * 8;
+      const angle = deg * (Math.PI / 180);
+      const cosT = Math.cos(angle);
+      const sinT = Math.sin(angle);
+      archipelLatticeCache = {
+        seed,
+        cellSize,
+        cosT,
+        sinT,
+        e1x: cosT * cellSize,
+        e1y: sinT * cellSize,
+        e2x: (0.5 * cosT - SQRT3_2 * sinT) * cellSize,
+        e2y: (0.5 * sinT + SQRT3_2 * cosT) * cellSize,
+      };
+    }
+    return archipelLatticeCache;
+  }
+
+  function worldToGrid(wx, wy, basis) {
+    const rx = wx * basis.cosT + wy * basis.sinT;
+    const ry = -wx * basis.sinT + wy * basis.cosT;
+    const fgy = ry / (basis.cellSize * SQRT3_2);
+    const fgx = rx / basis.cellSize - 0.5 * fgy;
+    return { fgx, fgy };
+  }
+
+  function hexDistance(gx, gy) {
+    return Math.max(Math.abs(gx), Math.abs(gy), Math.abs(gx + gy));
+  }
+
+  function getIslandForCell(gx, gy, env) {
+    const basis = ensureArchipelCache(env);
+    const cacheKey = `${gx},${gy}`;
+    const cached = islandCellCache.get(cacheKey);
+    if (cached) return cached;
+
+    const seed = basis.seed;
+    const cellSize = basis.cellSize;
+
     if (gx === 0 && gy === 0) {
-      return {
+      const rot = 0.45 + hash2u(0, 0, seed + 199) * Math.PI * 2;
+      const elong = 1.07;
+      const isl0 = {
         gx: 0,
         gy: 0,
         x: 0,
         y: 0,
-        r: Math.max(275, cellSize * 0.37),
+        r: Math.max(295, cellSize * 0.37),
         phase: 0.7,
+        phase2: 2.1,
         lobes: 3,
+        lobes2: 5,
+        amp1: 0.10,
+        amp2: 0.045,
+        rot,
+        cosRot: Math.cos(rot),
+        sinRot: Math.sin(rot),
+        scaleX: Math.sqrt(elong),
+        scaleY: 1 / Math.sqrt(elong),
         exists: true,
       };
+      islandCellCache.set(cacheKey, isl0);
+      return isl0;
     }
+
     const existsRoll = hash2u(gx, gy, seed + 17);
-    // ~86% des cellules contiennent une île pour un archipel riche et navigable
-    const exists = existsRoll > 0.14;
-    const jx = (hash2u(gx, gy, seed + 31) - 0.5) * cellSize * 0.34;
-    const jy = (hash2u(gx, gy, seed + 53) - 0.5) * cellSize * 0.34;
-    const r = cellSize * (0.21 + hash2u(gx, gy, seed + 79) * 0.14);
+    const distFromOrigin = hexDistance(gx, gy);
+    // ~80% des cellules contiennent une île (légèrement plus autour du spawn pour garantir l'accès)
+    const exists = distFromOrigin === 1 ? (existsRoll > 0.10) : (existsRoll > 0.20);
+
+    // Tailles d'îles très variées : minuscules îlots, petites/moyennes, grandes et îles majeures
+    const sizeTier = hash2u(gx, gy, seed + 79);
+    const sizeSub = hash2u(gx, gy, seed + 83);
+    let rNorm;
+    if (sizeTier < 0.24) {
+      // Petit îlot / récif
+      rNorm = 0.11 + sizeSub * 0.055;
+    } else if (sizeTier < 0.58) {
+      // Île petite à moyenne
+      rNorm = 0.175 + sizeSub * 0.085;
+    } else if (sizeTier < 0.85) {
+      // Île moyenne-grande
+      rNorm = 0.27 + sizeSub * 0.095;
+    } else {
+      // Grande île / massif
+      rNorm = 0.37 + sizeSub * 0.10;
+    }
+    const r = cellSize * rNorm;
+
+    // Fort décalage irrégulier dans un disque (plus ample pour les petits îlots, maîtrisé pour les grandes îles)
+    const maxJitter = cellSize * (rNorm > 0.34 ? 0.24 : 0.33);
+    const jAng = hash2u(gx, gy, seed + 31) * Math.PI * 2;
+    const jRad = Math.sqrt(hash2u(gx, gy, seed + 53)) * maxJitter;
+    const jx = Math.cos(jAng) * jRad;
+    const jy = Math.sin(jAng) * jRad;
+
+    const baseX = gx * basis.e1x + gy * basis.e2x;
+    const baseY = gx * basis.e1y + gy * basis.e2y;
+
+    // Silhouette organique : élongation anisotrope + 2 harmoniques de lobes
+    const rot = hash2u(gx, gy, seed + 199) * Math.PI * 2;
+    const elongRoll = hash2u(gx, gy, seed + 157);
+    const elong = 1.0 + Math.pow(elongRoll, 1.35) * 0.48;
     const phase = hash2u(gx, gy, seed + 107) * Math.PI * 2;
+    const phase2 = hash2u(gx, gy, seed + 113) * Math.PI * 2;
     const lobes = 2 + Math.floor(hash2u(gx, gy, seed + 131) * 4);
-    return {
+    const lobes2 = lobes + 2 + Math.floor(hash2u(gx, gy, seed + 139) * 3);
+    const amp1 = 0.09 + hash2u(gx, gy, seed + 163) * 0.13;
+    const amp2 = 0.04 + hash2u(gx, gy, seed + 173) * 0.075;
+
+    const isl = {
       gx,
       gy,
-      x: gx * cellSize + jx,
-      y: gy * cellSize + jy,
+      x: baseX + jx,
+      y: baseY + jy,
       r,
       phase,
+      phase2,
       lobes,
+      lobes2,
+      amp1,
+      amp2,
+      rot,
+      cosRot: Math.cos(rot),
+      sinRot: Math.sin(rot),
+      scaleX: Math.sqrt(elong),
+      scaleY: 1 / Math.sqrt(elong),
       exists,
     };
+    islandCellCache.set(cacheKey, isl);
+    return isl;
+  }
+
+  function canonicalizeEdge(ax, ay, bx, by) {
+    let x0 = ax, y0 = ay, x1 = bx, y1 = by;
+    if (x1 < x0 || (x1 === x0 && y1 < y0)) {
+      x0 = bx; y0 = by; x1 = ax; y1 = ay;
+    }
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    let dirId = 0;
+    if (dx === 1 && dy === 0) dirId = 1;
+    else if (dx === 0 && dy === 1) dirId = 2;
+    else if (dx === 1 && dy === -1) dirId = 3;
+    return { x0, y0, x1, y1, dirId };
   }
 
   function hasBridgeBetween(ax, ay, bx, by, env) {
-    const seed = (env && env.worldSeed) || 482913;
-    const islA = getIslandForCell(ax, ay, env);
-    const islB = getIslandForCell(bx, by, env);
+    const basis = ensureArchipelCache(env);
+    const edge = canonicalizeEdge(ax, ay, bx, by);
+    if (edge.dirId === 0) return false;
+
+    const islA = getIslandForCell(edge.x0, edge.y0, env);
+    const islB = getIslandForCell(edge.x1, edge.y1, env);
     if (!islA.exists || !islB.exists) return false;
-    // Garantit les 4 ponts autour de l'île d'atterrissage (0,0) si les îles voisines existent
-    if ((ax === 0 && ay === 0) || (bx === 0 && by === 0)) return true;
-    const keyX = Math.min(ax, bx) * 3 + (ax !== bx ? 1 : 2);
-    const keyY = Math.min(ay, by) * 3 + (ay !== by ? 1 : 2);
-    return hash2u(keyX, keyY, seed + 409) > 0.24;
+
+    const seed = basis.seed;
+    // Autour de l'île d'atterrissage (0,0) : garantit plusieurs départs asymétriques sans étoile rigide
+    if ((ax === 0 && ay === 0) || (bx === 0 && by === 0)) {
+      const ox = (ax === 0 && ay === 0) ? bx : ax;
+      const oy = (ax === 0 && ay === 0) ? by : ay;
+      return hash2u(ox * 5 + 3, oy * 7 + 1, seed + 419) > 0.22;
+    }
+
+    const keyX = edge.x0 * 5 + edge.dirId;
+    const keyY = edge.y0 * 5 + edge.dirId * 3;
+    // ~54% des arêtes triangulaires -> degré moyen ~2.6 ponts/île, réseau organique et non-orthogonal
+    return hash2u(keyX, keyY, seed + 409) > 0.46;
+  }
+
+  function sampleSingleIslandHeight(wx, wy, isl, seed, coastNoisePrecomputed) {
+    const rx = wx - isl.x;
+    const ry = wy - isl.y;
+    const lx = rx * isl.cosRot + ry * isl.sinRot;
+    const ly = -rx * isl.sinRot + ry * isl.cosRot;
+    const ex = lx / isl.scaleX;
+    const ey = ly / isl.scaleY;
+    const d = Math.hypot(ex, ey);
+    const angle = Math.atan2(ey, ex);
+    const coastNoise = coastNoisePrecomputed !== undefined
+      ? coastNoisePrecomputed
+      : fbm(wx * 0.0044, wy * 0.0044, seed + 223, 3);
+    const lobeMod =
+      isl.amp1 * Math.sin(angle * isl.lobes + isl.phase) +
+      isl.amp2 * Math.sin(angle * isl.lobes2 + isl.phase2);
+    const organicR = isl.r * (1.0 + lobeMod + 0.21 * coastNoise);
+    return 1.0 - d / Math.max(40, organicR);
+  }
+
+  function getBridgeForEdge(ax, ay, bx, by, env) {
+    const basis = ensureArchipelCache(env);
+    const edge = canonicalizeEdge(ax, ay, bx, by);
+    if (edge.dirId === 0) return null;
+
+    const cacheKey = `${edge.x0},${edge.y0},${edge.dirId}`;
+    if (bridgeEdgeCache.has(cacheKey)) {
+      return bridgeEdgeCache.get(cacheKey);
+    }
+
+    if (!hasBridgeBetween(edge.x0, edge.y0, edge.x1, edge.y1, env)) {
+      bridgeEdgeCache.set(cacheKey, null);
+      return null;
+    }
+
+    const a = getIslandForCell(edge.x0, edge.y0, env);
+    const b = getIslandForCell(edge.x1, edge.y1, env);
+    const br = buildBridgeSegment(a, b, basis.seed);
+    bridgeEdgeCache.set(cacheKey, br);
+    return br;
   }
 
   function getBridgesInBounds(minX, minY, maxX, maxY, env) {
-    const cellSize = getCellSize(env);
-    const gx0 = Math.floor((minX - cellSize) / cellSize);
-    const gx1 = Math.floor((maxX + cellSize) / cellSize);
-    const gy0 = Math.floor((minY - cellSize) / cellSize);
-    const gy1 = Math.floor((maxY + cellSize) / cellSize);
-    const bridges = [];
+    const basis = ensureArchipelCache(env);
+    const pad = basis.cellSize * 1.45;
+    const c0 = worldToGrid(minX - pad, minY - pad, basis);
+    const c1 = worldToGrid(maxX + pad, minY - pad, basis);
+    const c2 = worldToGrid(minX - pad, maxY + pad, basis);
+    const c3 = worldToGrid(maxX + pad, maxY + pad, basis);
 
+    const gx0 = Math.floor(Math.min(c0.fgx, c1.fgx, c2.fgx, c3.fgx)) - 1;
+    const gx1 = Math.ceil(Math.max(c0.fgx, c1.fgx, c2.fgx, c3.fgx)) + 1;
+    const gy0 = Math.floor(Math.min(c0.fgy, c1.fgy, c2.fgy, c3.fgy)) - 1;
+    const gy1 = Math.ceil(Math.max(c0.fgy, c1.fgy, c2.fgy, c3.fgy)) + 1;
+
+    const bridges = [];
     for (let gy = gy0; gy <= gy1; gy++) {
       for (let gx = gx0; gx <= gx1; gx++) {
-        const a = getIslandForCell(gx, gy, env);
-        if (!a.exists) continue;
-
-        // Pont vers l'est (gx + 1, gy)
-        if (hasBridgeBetween(gx, gy, gx + 1, gy, env)) {
-          const b = getIslandForCell(gx + 1, gy, env);
-          const br = buildBridgeSegment(a, b);
-          if (br && segmentIntersectsRect(br, minX - 48, minY - 48, maxX + 48, maxY + 48)) {
-            bridges.push(br);
-          }
-        }
-        // Pont vers le sud (gx, gy + 1)
-        if (hasBridgeBetween(gx, gy, gx, gy + 1, env)) {
-          const b = getIslandForCell(gx, gy + 1, env);
-          const br = buildBridgeSegment(a, b);
+        for (let d = 0; d < CANONICAL_EDGE_DIRS.length; d++) {
+          const nx = gx + CANONICAL_EDGE_DIRS[d][0];
+          const ny = gy + CANONICAL_EDGE_DIRS[d][1];
+          const br = getBridgeForEdge(gx, gy, nx, ny, env);
           if (br && segmentIntersectsRect(br, minX - 48, minY - 48, maxX + 48, maxY + 48)) {
             bridges.push(br);
           }
@@ -171,27 +361,86 @@
     return bridges;
   }
 
-  function buildBridgeSegment(a, b) {
+  function buildBridgeSegment(a, b, seed) {
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const dist = Math.hypot(dx, dy);
     if (dist < 10) return null;
-    const ux = dx / dist;
-    const uy = dy / dist;
-    // Le pont s'ancre légèrement à l'intérieur des plages des deux îles
-    const startOff = Math.max(40, a.r * 0.68);
-    const endOff = Math.max(40, b.r * 0.68);
-    if (startOff + endOff >= dist - 20) return null;
-    const x1 = a.x + ux * startOff;
-    const y1 = a.y + uy * startOff;
-    const x2 = b.x - ux * endOff;
-    const y2 = b.y - uy * endOff;
+    const baseUx = dx / dist;
+    const baseUy = dy / dist;
+    const basePx = -baseUy;
+    const basePy = baseUx;
+
+    // Légère excentricité latérale sur les points d'ancrage pour varier encore davantage l'orientation des ponts
+    const aIsOrigin = (a.gx === 0 && a.gy === 0);
+    const bIsOrigin = (b.gx === 0 && b.gy === 0);
+    const latA = aIsOrigin ? 0 : (hash2u(a.gx * 11 + b.gx, a.gy * 11 + b.gy, seed + 521) - 0.5) * 2 * Math.min(a.r * 0.24, 46);
+    const latB = bIsOrigin ? 0 : (hash2u(b.gx * 11 + a.gx, b.gy * 11 + a.gy, seed + 547) - 0.5) * 2 * Math.min(b.r * 0.24, 46);
+
+    const ax1 = a.x + basePx * latA;
+    const ay1 = a.y + basePy * latA;
+    const bx1 = b.x + basePx * latB;
+    const by1 = b.y + basePy * latB;
+
+    const rdx = bx1 - ax1;
+    const rdy = by1 - ay1;
+    const rdist = Math.hypot(rdx, rdy);
+    if (rdist < 10) return null;
+    const ux = rdx / rdist;
+    const uy = rdy / rdist;
+
+    // Recherche précise du rivage réel de chaque île (même très allongée ou lobée) pour un ancrage sans faille
+    const STEPS = 28;
+    const shoreThreshold = 0.11;
+    let tStart = 0;
+    for (let i = 0; i <= STEPS; i++) {
+      const t = i / STEPS;
+      const sx = ax1 + rdx * t;
+      const sy = ay1 + rdy * t;
+      if (sampleSingleIslandHeight(sx, sy, a, seed) >= shoreThreshold) {
+        tStart = t;
+      } else if (t > 0.08) {
+        break;
+      }
+    }
+    let tEnd = 1;
+    for (let i = STEPS; i >= 0; i--) {
+      const t = i / STEPS;
+      const sx = ax1 + rdx * t;
+      const sy = ay1 + rdy * t;
+      if (sampleSingleIslandHeight(sx, sy, b, seed) >= shoreThreshold) {
+        tEnd = t;
+      } else if (t < 0.92) {
+        break;
+      }
+    }
+
+    // Si les deux îles se rejoignent déjà à pied sec, pas besoin de pont (fusion naturelle d'îles)
+    if (tStart >= tEnd - 0.015) return null;
+
+    // Enfonce légèrement les deux extrémités dans la plage pour garantir la continuité marchable
+    const embed = Math.min(24 / rdist, (tStart) * 0.45);
+    const embedEnd = Math.min(24 / rdist, (1 - tEnd) * 0.45);
+    const s0 = Math.max(0, tStart - embed);
+    const s1 = Math.min(1, tEnd + embedEnd);
+
+    const x1 = ax1 + rdx * s0;
+    const y1 = ay1 + rdy * s0;
+    const x2 = ax1 + rdx * s1;
+    const y2 = ay1 + rdy * s1;
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 18) return null;
+
+    // Largeur légèrement adaptée aux très petits îlots pour rester harmonieuse
+    const minR = Math.min(a.r, b.r);
+    const halfW = minR < 115 ? Math.max(22, BRIDGE_HALF_WIDTH - 4) : BRIDGE_HALF_WIDTH;
+
     return {
       x1, y1, x2, y2,
       ux, uy,
       px: -uy, py: ux,
-      len: Math.hypot(x2 - x1, y2 - y1),
-      halfW: BRIDGE_HALF_WIDTH,
+      len,
+      halfW,
     };
   }
 
@@ -217,29 +466,28 @@
   }
 
   function sampleIslandInfo(wx, wy, env) {
-    const seed = (env && env.worldSeed) || 482913;
-    const cellSize = getCellSize(env);
-    const gx0 = Math.floor(wx / cellSize);
-    const gy0 = Math.floor(wy / cellSize);
+    const basis = ensureArchipelCache(env);
+    const seed = basis.seed;
+    const { fgx, fgy } = worldToGrid(wx, wy, basis);
+    const gx0 = Math.round(fgx);
+    const gy0 = Math.round(fgy);
     let maxH = -1.0;
     let bestGx = gx0;
     let bestGy = gy0;
     let bestIsl = null;
 
-    const coastNoise = fbm(wx * 0.0042, wy * 0.0042, seed + 223, 3);
+    const coastNoise = fbm(wx * 0.0044, wy * 0.0044, seed + 223, 3);
 
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
+    // Parcours de l'anneau hexagonal de rayon 2 (19 cellules) pour couvrir sans coupure les grandes îles décalées
+    for (let dy = -2; dy <= 2; dy++) {
+      const dxMin = Math.max(-2, -2 - dy);
+      const dxMax = Math.min(2, 2 - dy);
+      for (let dx = dxMin; dx <= dxMax; dx++) {
         const cx = gx0 + dx;
         const cy = gy0 + dy;
         const isl = getIslandForCell(cx, cy, env);
         if (!isl.exists) continue;
-        const rx = wx - isl.x;
-        const ry = wy - isl.y;
-        const d = Math.hypot(rx, ry);
-        const angle = Math.atan2(ry, rx);
-        const organicR = isl.r * (1.0 + 0.12 * Math.sin(angle * isl.lobes + isl.phase) + 0.16 * coastNoise);
-        const h = 1.0 - d / Math.max(60, organicR);
+        const h = sampleSingleIslandHeight(wx, wy, isl, seed, coastNoise);
         if (h > maxH) {
           maxH = h;
           bestGx = cx;
@@ -269,15 +517,14 @@
 
     const visited = new Set(["0,0"]);
     const queue = [[0, 0]];
-    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
     let head = 0;
 
     while (head < queue.length) {
       const [gx, gy] = queue[head++];
-      for (let i = 0; i < dirs.length; i++) {
-        const nx = gx + dirs[i][0];
-        const ny = gy + dirs[i][1];
-        if (Math.abs(nx) > rad || Math.abs(ny) > rad) continue;
+      for (let i = 0; i < HEX_DIRS.length; i++) {
+        const nx = gx + HEX_DIRS[i][0];
+        const ny = gy + HEX_DIRS[i][1];
+        if (hexDistance(nx, ny) > rad) continue;
         const nk = `${nx},${ny}`;
         if (visited.has(nk)) continue;
         if (hasBridgeBetween(gx, gy, nx, ny, env)) {
@@ -293,7 +540,7 @@
   }
 
   function isCellReachableFromOrigin(gx, gy, env) {
-    const neededRad = Math.max(8, Math.max(Math.abs(gx), Math.abs(gy)) + 2);
+    const neededRad = Math.max(8, hexDistance(gx, gy) + 2);
     const set = getReachableIslandCells(env, neededRad);
     return set.has(`${gx},${gy}`);
   }
@@ -466,7 +713,7 @@
           distM,
           angle,
           octant,
-          manhattan: Math.abs(gx) + Math.abs(gy),
+          manhattan: hexDistance(gx, gy),
         });
       }
       candidates = list;
