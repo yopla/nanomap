@@ -799,10 +799,16 @@
             infoCard.classList.add("open");
           }
 
+          let unregisterBack = null;
+
           const cleanupAndResolve = (res) => {
             if (done) return;
             done = true;
             activePlayback = null;
+            if (unregisterBack) {
+              try { unregisterBack(); } catch (_e) {}
+              unregisterBack = null;
+            }
             postToIframe({ type: "minigd_destroy" });
             window.removeEventListener("message", onMessage);
             window.removeEventListener("keydown", onKeyDown, true);
@@ -860,6 +866,22 @@
 
           window.addEventListener("message", onMessage);
           window.addEventListener("keydown", onKeyDown, true);
+          const backNav = (host.services && typeof host.services.get === "function" && host.services.get("backNavigation"))
+            || (window.AssemblageRuntime && window.AssemblageRuntime.backNavigation);
+          if (backNav && typeof backNav.registerHandler === "function") {
+            unregisterBack = backNav.registerHandler("interlude_session", () => {
+              if (done) return false;
+              if (infoOpen) {
+                setInfoOpen(false);
+                return true;
+              }
+              if (interlude.allowSkip) {
+                cleanupAndResolve({ completed: false, skipped: true, won: false, score: 0, reason: "back_skip" });
+                return true;
+              }
+              return true;
+            }, 95);
+          }
           iframe.addEventListener("load", () => {
             if (done) return;
             setTimeout(() => {

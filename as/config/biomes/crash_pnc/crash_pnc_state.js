@@ -497,7 +497,7 @@
     // act === 3 (Solved)
     return [
       { id: "dance", icon: "🎉", label: "Célébrer", accent: "#4ade80" },
-      { id: "open_ship", icon: "🛸", label: "Biomes", accent: "#38f2e6" },
+      { id: "open_ship", icon: "🏝️", label: "Archipel", accent: "#38f2e6" },
       { id: "replay", icon: "🔄", label: "Rejouer", accent: "#ffb703" },
     ];
   }

@@ -246,6 +246,14 @@
     state.unloaded = true;
   }
 
+  function onBack(_env) {
+    if (fallbackOverlay) {
+      closeFallbackOverlay({ won: false, score: 0, stats: {}, cancelled: true });
+      return true;
+    }
+    return false;
+  }
+
   const generatorObj = {
     id: GENERATOR_ID,
     name: "Lave Volcanique",
@@ -266,6 +274,7 @@
     onPointerDown: () => false,
     onPointerMove: () => false,
     onPointerUp: () => false,
+    onBack,
     reset,
     onUnload,
     showLoading: (biomeObj, statusText) => (D.loading ? D.loading.show(biomeObj, statusText) : Promise.resolve()),

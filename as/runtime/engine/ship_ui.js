@@ -81,6 +81,7 @@
     let troisChoixEditorOverlay = null;
     let isTravelingBiome = false;
     let pendingShipMove = null;
+    let shipViewStack = [];
     let imapRenderRafId = 0;
     const imapView = {
       centerX: 0,
@@ -164,10 +165,9 @@
       const levelFilter = state.levelFilter;
       const maxElementLevel = state.maxElementLevel;
 
-      filterDiscoveredBtnEl.textContent = showAllDiscovered
-        ? "📖 Tous découverts"
-        : "📦 Inventaire";
-      filterDiscoveredBtnEl.classList.toggle("active", !showAllDiscovered);
+      const inStockOnly = !showAllDiscovered;
+      filterDiscoveredBtnEl.classList.toggle("active", inStockOnly);
+      filterDiscoveredBtnEl.setAttribute("aria-pressed", inStockOnly ? "true" : "false");
 
       if (craftHintsBtnEl) {
         craftHintsBtnEl.classList.toggle("active", showCraftHints);
@@ -748,11 +748,11 @@
         if (levelFilter === LEVEL_FILTER_MENU) {
           emptyMsgEl.textContent = showAllDiscovered
             ? "Aucun élément découvert ne possède de menu interactif pour le moment."
-            : "Aucun élément avec un menu interactif dans votre inventaire. Activez « Tous découverts » ou récoltez-en un !";
+            : "Aucun élément avec un menu interactif en stock. Décochez « En stock » ou récoltez-en un !";
         } else {
           emptyMsgEl.textContent = showAllDiscovered
             ? "Aucun élément découvert dans ce filtre. Explorez la planète pour récolter des éléments !"
-            : "Inventaire vide pour ce filtre. Promenez-vous sur la planète pour récolter des éléments, ou activez « Tous découverts ».";
+            : "Aucun élément en stock pour ce filtre. Promenez-vous sur la planète pour récolter des éléments, ou décochez « En stock ».";
         }
         return;
       }
@@ -1110,12 +1110,21 @@
       });
     }
 
-    function switchShipView(mode) {
+    function switchShipView(mode, opts = {}) {
       if (mode === "integrator_pilot") {
         if (typeof api.startShipPilot === "function") {
           api.startShipPilot();
         }
         return;
+      }
+      if (opts && opts.fromOpen) {
+        shipViewStack = [mode];
+      } else if (!opts || !opts.fromBack) {
+        if (mode === "hub") {
+          shipViewStack = ["hub"];
+        } else if (shipViewStack[shipViewStack.length - 1] !== mode) {
+          shipViewStack.push(mode);
+        }
       }
       state.shipViewMode = mode;
       const isCraft = mode === "craft";
@@ -1271,7 +1280,12 @@
       document.body.appendChild(overlay);
       troisChoixEditorOverlay = overlay;
 
+      let unregisterBack = null;
       const cleanup = () => {
+        if (unregisterBack) {
+          unregisterBack();
+          unregisterBack = null;
+        }
         window.removeEventListener("message", onMsg);
         window.removeEventListener("keydown", onKey, true);
         if (troisChoixEditorOverlay && troisChoixEditorOverlay.parentElement) {
@@ -1280,6 +1294,14 @@
         troisChoixEditorOverlay = null;
         api.setGamePaused("3choix_editor", false);
       };
+
+      const backNav = window.AssemblageRuntime && window.AssemblageRuntime.backNavigation;
+      if (backNav && typeof backNav.registerHandler === "function") {
+        unregisterBack = backNav.registerHandler("troischoix_editor", () => {
+          cleanup();
+          return true;
+        }, 90);
+      }
 
       const onMsg = (ev) => {
         if (!ev || (iframe.contentWindow && ev.source !== iframe.contentWindow)) return;
@@ -1422,11 +1444,15 @@
         if (useFlightTransition) {
           if (typeof api.setGamePaused === "function") api.setGamePaused("biome_travel", false);
           const preloadGenPromise = api.ensureBiomeGeneratorLoaded(targetGenId, false, null).catch(() => null);
+          const preloadVotesPromise = (targetGenId === "biome_archipel" && window.AssemblageMinigdVotes)
+            ? window.AssemblageMinigdVotes.refreshVotes({ timeoutMs: 2200, force: true }).catch(() => null)
+            : Promise.resolve(null);
           await api.startShipFlightTransition(null, null, {
             destinationLabel: String(targetB.name || targetB.id || "Biome"),
             destinationHtml: api.formatBiomeInlineHtml(targetB, 20),
             destinationAccent: String(targetB.accentColor || "").trim(),
             onTransitSwap: async () => {
+              await preloadVotesPromise;
               const loadedGen = await preloadGenPromise;
               const transitLoadingUi = (loadedGen && loadedGen.showLoadingDuringTransit)
                 ? api.getBiomeLoadingUi(targetGenId)
@@ -1469,6 +1495,9 @@
             );
           }
           const loadedGen = await api.ensureBiomeGeneratorLoaded(targetGenId, false, targetB);
+          if (targetGenId === "biome_archipel" && window.AssemblageMinigdVotes) {
+            await window.AssemblageMinigdVotes.refreshVotes({ timeoutMs: 2000, force: true }).catch(() => null);
+          }
           loadingUi = api.getBiomeLoadingUi(targetGenId);
           const useProg = Boolean((loadedGen && loadedGen.showLoadingDuringTransit) || targetGenId === "biome_archipel");
           if (loadingUi) {
@@ -1735,7 +1764,8 @@
       const mode = (initialView === "craft" || initialView === "biomes" || initialView === "saves" || ((initialView === "integrator_map" || initialView === "integrator_pilot") && canIntMap))
         ? initialView
         : "hub";
-      switchShipView(mode);
+      shipViewStack = [mode];
+      switchShipView(mode, { fromOpen: true });
       renderShipUI();
       overlayEl.classList.add("open");
       if (state.pendingChunkRefresh) {
@@ -1772,6 +1802,7 @@
         api.saveCurrentSlot(true);
       }
       pendingShipMove = null;
+      shipViewStack = [];
       state.uiOpen = false;
       if (typeof api.closeSettingsConfirmBubble === "function") api.closeSettingsConfirmBubble();
       overlayEl.classList.remove("open");
@@ -2061,14 +2092,33 @@
         renderGrid();
       });
     }
-    descCloseBtnEl.addEventListener("click", () => {
+    function closeShipDescPanel() {
+      if (!state.inspectedId) return false;
       state.inspectedId = "";
       state.showDescDetails = false;
       state.showUses = false;
       renderWorkbench();
       renderDescriptionPanel();
       renderGrid();
-    });
+      return true;
+    }
+
+    function stepBackShipUI() {
+      if (!state.uiOpen) return false;
+      if (state.shipViewMode === "craft" && closeShipDescPanel()) {
+        return true;
+      }
+      if (shipViewStack.length > 1) {
+        shipViewStack.pop();
+        const prev = shipViewStack[shipViewStack.length - 1] || "hub";
+        switchShipView(prev, { fromBack: true });
+        return true;
+      }
+      closeShipUI();
+      return true;
+    }
+
+    descCloseBtnEl.addEventListener("click", closeShipDescPanel);
     if (descDetailsBtnEl) {
       descDetailsBtnEl.addEventListener("click", () => {
         state.showDescDetails = !state.showDescDetails;
@@ -2161,6 +2211,8 @@
       renderShipUI,
       openShipUI,
       closeShipUI,
+      closeShipDescPanel,
+      stepBackShipUI,
     };
   };
 })();

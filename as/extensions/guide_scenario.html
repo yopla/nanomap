@@ -1189,10 +1189,17 @@
             if (cinFinished) return;
             cinFinished = true;
             if (hasAudioDuck) host.audio.setDucked(false);
-            if (hasPause) host.game.resume("guide_cinematic");
             cinematicPlaying = false;
-            if (delayMs > 0) setTimeout(flushModalQueue, delayMs);
-            else flushModalQueue();
+            if (delayMs > 0 && modalQueue.length > 0) {
+              setTimeout(() => {
+                flushModalQueue();
+                if (hasPause) host.game.resume("guide_cinematic");
+              }, delayMs);
+            } else {
+              if (hasPause) host.game.resume("guide_cinematic");
+              if (delayMs > 0) setTimeout(flushModalQueue, delayMs);
+              else flushModalQueue();
+            }
           };
           Promise.resolve(window.AssemblageCinematics.playOverlay(rawCinId, {
             muted: isMuted,

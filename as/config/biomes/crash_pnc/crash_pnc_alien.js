@@ -15,7 +15,8 @@
 
   function getAlienScaleForScene(sceneId) {
     if (sceneId === "engine") return 1.55; // Contre-plongée : alien plus proche au premier plan
-    if (sceneId === "cockpit") return 1.08; // Plongée zénithale : vue de dessus 3/4
+    if (sceneId === "lab") return 1.52;
+    if (sceneId === "cockpit" || sceneId === "bridge") return 1.08; // Plongée zénithale : vue de dessus 3/4
     return 1.24; // Plan large latéral
   }
 
@@ -32,8 +33,8 @@
   function drawAlienInScene(ctx, state, timeSec) {
     const a = state.alien;
     const sc = getAlienScaleForScene(state.scene);
-    const isTopDown = state.scene === "cockpit";
-    const isLowAngle = state.scene === "engine";
+    const isTopDown = state.scene === "cockpit" || state.scene === "bridge";
+    const isLowAngle = state.scene === "engine" || state.scene === "lab";
     const danceJump = a.pose === "dance" ? Math.abs(Math.sin(timeSec * 8)) * 16 : 0;
     const coughShake = a.pose === "cough" ? Math.sin(timeSec * 36) * 2.5 : 0;
     const stride = Math.sin(a.walkCycle) * 7;
@@ -260,7 +261,9 @@
   }
 
   function computeBubbleLayouts(state, timeSec) {
-    const bubbles = C.stateMod.getAlienBubbles(state);
+    const bubbles = typeof state._getAlienBubbles === "function"
+      ? state._getAlienBubbles(state)
+      : C.stateMod.getAlienBubbles(state);
     const anim = state.bubblesAnim;
     if (anim <= 0.01 || bubbles.length === 0) return [];
 
@@ -317,8 +320,10 @@
       ctx.font = "900 22px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
+      const glyphs = state._glyphs || C.stateMod.GLYPHS;
+      const targetCode = state._targetCode || C.stateMod.TARGET_CODE;
       for (let i = 0; i < 3; i++) {
-        const g = C.stateMod.GLYPHS[C.stateMod.TARGET_CODE[i]];
+        const g = glyphs[targetCode[i]];
         ctx.fillStyle = g.color;
         ctx.fillText(g.symbol, hx - 46 + i * 46, hy);
       }

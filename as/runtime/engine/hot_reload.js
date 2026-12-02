@@ -262,6 +262,7 @@
             }
             lastRemoteExtsSnap = snap;
             data.extensionsData = remoteExts;
+            if (window.AssemblageMinigdVotes) window.AssemblageMinigdVotes.configureFromExtensions(data.extensionsData);
             extManifestChanged = true;
             uiChanged = true;
           }

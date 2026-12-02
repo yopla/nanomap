@@ -304,6 +304,21 @@
           g.strokeStyle = "rgba(168, 250, 107, 0.26)";
           g.lineWidth = 2;
           g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.stroke();
+        } else if (theme === "ionic") {
+          g.fillStyle = "rgba(61, 242, 255, 0.11)";
+          g.beginPath(); g.arc(c.x, c.y, c.r * 1.14, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "rgba(116, 88, 245, 0.20)";
+          g.beginPath(); g.arc(c.x, c.y, c.r * 0.90, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "rgba(61, 242, 255, 0.26)";
+          g.beginPath(); g.arc(c.x - c.r * 0.08, c.y - c.r * 0.06, c.r * 0.56, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "rgba(204, 252, 255, 0.24)";
+          g.beginPath(); g.arc(c.x - c.r * 0.18, c.y - c.r * 0.16, c.r * 0.28, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(110, 246, 255, 0.44)";
+          g.lineWidth = 1.8;
+          g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.stroke();
+          g.strokeStyle = "rgba(170, 140, 255, 0.30)";
+          g.lineWidth = 1.2;
+          g.beginPath(); g.arc(c.x, c.y, c.r * 0.68, -Math.PI * 0.75, Math.PI * 0.35); g.stroke();
         } else if (theme === "archipel") {
           g.fillStyle = "rgba(205, 220, 245, 0.09)";
           g.beginPath(); g.arc(c.x, c.y, c.r * 1.14, 0, Math.PI * 2); g.fill();
@@ -696,6 +711,57 @@
           return;
         }
 
+        if (theme === "ionic") {
+          const hoverZ = 10 + f.r * 0.8 + Math.sin(timeSec * 3.1 + f.x * 0.04) * 3.2;
+          const orb = projectPoint(f.x + swayX * 0.6, f.y + swayY * 0.6, hoverZ);
+          const osc = orb.scale;
+          const ionRgb = f.rgb || [61, 242, 255];
+
+          // Halo projeté au sol en transparence
+          ctx.fillStyle = rgbStr(ionRgb, 0.14);
+          ctx.beginPath();
+          ctx.ellipse(base.x, base.y, f.r * 1.45 * sc, f.r * 0.72 * sc, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Filament ionique translucide
+          if (proj.blend > 0.05) {
+            ctx.strokeStyle = rgbStr(ionRgb, 0.34);
+            ctx.lineWidth = Math.max(1, 1.4 * sc);
+            ctx.beginPath();
+            ctx.moveTo(base.x, base.y);
+            ctx.lineTo(orb.x, orb.y);
+            ctx.stroke();
+          }
+
+          // Bulle de plasma ionique flottante translucide
+          ctx.fillStyle = rgbStr(ionRgb, 0.16);
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, f.r * 1.45 * osc, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = f.dark;
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, f.r * 0.95 * osc, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = f.light;
+          ctx.beginPath();
+          ctx.arc(orb.x - f.r * 0.15 * osc, orb.y - f.r * 0.15 * osc, f.r * 0.56 * osc, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(230, 254, 255, 0.88)";
+          ctx.beginPath();
+          ctx.arc(orb.x - f.r * 0.22 * osc, orb.y - f.r * 0.22 * osc, f.r * 0.24 * osc, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = rgbStr(ionRgb, 0.48);
+          ctx.lineWidth = Math.max(1, 1.1 * osc);
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, f.r * 0.95 * osc, 0, Math.PI * 2);
+          ctx.stroke();
+          return;
+        }
+
         // Astral / défaut : buisson dressé en 2 plans
         const mid = projectPoint(f.x + swayX * 0.5, f.y + swayY * 0.5, 8 + f.r * 0.5);
         const top = projectPoint(f.x + swayX * 0.8, f.y + swayY * 0.8, 13 + f.r * 0.8);
@@ -722,7 +788,7 @@
         const top = projectPoint(r.x, r.y, 18);
 
         // Ombre projetée au sol
-        ctx.fillStyle = "rgba(5, 5, 13, 0.36)";
+        ctx.fillStyle = r.shadow || "rgba(5, 5, 13, 0.36)";
         ctx.beginPath();
         for (let i = 0; i < r.pts.length; i++) {
           const p = r.pts[i];
@@ -750,6 +816,11 @@
         }
         ctx.closePath();
         ctx.fill();
+        if (r.edge) {
+          ctx.strokeStyle = r.edge;
+          ctx.lineWidth = Math.max(1, 1.2 * base.scale);
+          ctx.stroke();
+        }
 
         // Couche 2 : Corps intermédiaire décalé en parallaxe (z = 10)
         ctx.fillStyle = r.col;
@@ -767,7 +838,7 @@
         ctx.fill();
 
         // Contour subtil entre plans pour lire le volume 2.5D
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.22)";
+        ctx.strokeStyle = r.edge || "rgba(0, 0, 0, 0.22)";
         ctx.lineWidth = Math.max(1, 1.3 * mid.scale);
         ctx.stroke();
 
@@ -785,6 +856,11 @@
         }
         ctx.closePath();
         ctx.fill();
+        if (r.edge) {
+          ctx.strokeStyle = r.edge;
+          ctx.lineWidth = Math.max(0.9, 1.1 * top.scale);
+          ctx.stroke();
+        }
       }
 
       function drawCrystalBillboard(ctx, cr) {
@@ -825,7 +901,10 @@
           const perpX = Math.cos(pAng) * w;
           const perpY = Math.sin(pAng) * proj.pitch * w;
 
-          ctx.fillStyle = rgbStr(shadeRGB(cr.rgb, sp.shade));
+          const isGlass = typeof cr.alpha === "number";
+          ctx.fillStyle = isGlass
+            ? rgbStr(shadeRGB(cr.rgb, sp.shade), Math.max(0.28, cr.alpha - 0.05 * i))
+            : rgbStr(shadeRGB(cr.rgb, sp.shade));
           ctx.beginPath();
           ctx.moveTo(bPt.x - perpX, bPt.y - perpY);
           ctx.lineTo(tPt.x, tPt.y);
@@ -833,9 +912,14 @@
           ctx.lineTo(bPt.x - Math.cos(aScr) * 3 * cr.sc * (1 - proj.blend) * bPt.scale, bPt.y - Math.sin(aScr) * 3 * cr.sc * (1 - proj.blend) * bPt.scale + 3 * proj.blend * bPt.scale);
           ctx.closePath();
           ctx.fill();
+          if (cr.edge) {
+            ctx.strokeStyle = cr.edge;
+            ctx.lineWidth = Math.max(0.9, 1.1 * tPt.scale);
+            ctx.stroke();
+          }
 
           // Arête brillante
-          ctx.strokeStyle = rgbStr(shadeRGB(cr.rgb, 0.55), 0.9);
+          ctx.strokeStyle = isGlass ? "rgba(230, 254, 255, 0.9)" : rgbStr(shadeRGB(cr.rgb, 0.55), 0.9);
           ctx.lineWidth = Math.max(1, 1.5 * tPt.scale);
           ctx.beginPath();
           ctx.moveTo(bPt.x - perpX * 0.2, bPt.y - perpY * 0.2);

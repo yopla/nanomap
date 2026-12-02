@@ -240,7 +240,7 @@
 			"biomeSpawns": [],
 			"biomes": [],
 			"color": "#ff59c7",
-			"description": "Détecteur de niveau 2 qui active la Boussole 🧭 dès son premier assemblage. Option : assemblez-en ×12 pour tricher, puis ouvrez cet élément dans Assemblage pour construire l'accès au menu Orientations de Faille (Volcan et Glace).",
+			"description": "Détecteur de niveau 2 qui active la Boussole 🧭 dès son premier assemblage.",
 			"icon": "🧿",
 			"id": "boussole_faille",
 			"level": 2,

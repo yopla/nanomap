@@ -1829,6 +1829,16 @@
       } else if (c.theme === "marais" || c.theme === "fungal") {
         ctx.fillStyle = "rgba(92, 196, 108, 0.35)";
         ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.8, 0, Math.PI * 2); ctx.fill();
+      } else if (c.theme === "ionic") {
+        ctx.fillStyle = "rgba(61, 242, 255, 0.12)";
+        ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 1.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(116, 88, 245, 0.22)";
+        ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.86, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(61, 242, 255, 0.28)";
+        ctx.beginPath(); ctx.arc(c.x - c.r * 0.08, c.y - c.r * 0.06, c.r * 0.52, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(110, 246, 255, 0.45)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.stroke();
       } else {
         ctx.fillStyle = "rgba(15, 13, 25, 0.28)";
         ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();

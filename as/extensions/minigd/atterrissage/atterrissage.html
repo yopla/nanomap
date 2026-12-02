@@ -385,20 +385,20 @@
     },
     ionic: {
       ambiance: "ionic",
-      bgTop: "#14111e",
-      bgMid: "#2c2218",
-      bgBottom: "#47341b",
-      planetColor: "#ffd24c",
-      nebulaColor: "rgba(255, 210, 76, 0.20)",
-      ledgeFill: "#4d3c24",
-      ledgeHighlight: "#7d6239",
-      ledgeAccent: "#ffd24c",
-      padReady: "#38d6ff",
+      bgTop: "#081224",
+      bgMid: "#0e1b2e",
+      bgBottom: "#182c4a",
+      planetColor: "#3df2ff",
+      nebulaColor: "rgba(61, 242, 255, 0.20)",
+      ledgeFill: "rgba(38, 92, 146, 0.62)",
+      ledgeHighlight: "rgba(110, 246, 255, 0.72)",
+      ledgeAccent: "#3df2ff",
+      padReady: "#8c6bff",
       padDone: "#4ade80",
-      shipTint: "#ffd24c",
-      atmoColor: "#ffe57f",
-      atmoColor2: "#7dd3fc",
-      starTint: "#fff3c4",
+      shipTint: "#3df2ff",
+      atmoColor: "#3df2ff",
+      atmoColor2: "#9d7eff",
+      starTint: "#dffcff",
       planetRings: true,
     },
     marais: {
@@ -555,7 +555,7 @@
     if (bid.includes("magma") || bid.includes("volcan") || bid.includes("helldive") || theme === "volcanic") return "volcanic";
     if (bid.includes("glac") || bid.includes("toundra") || theme === "glacial") return "glacial";
     if (bid.includes("fong") || bid.includes("champi") || bid.includes("jungle") || theme === "fungal") return "fungal";
-    if (bid.includes("ion") || bid.includes("desert")) return "ionic";
+    if (bid.includes("ion") || bid.includes("desert") || theme === "ionic") return "ionic";
     if (bid.includes("marais") || theme === "marais") return "marais";
     if (bid.includes("dino") || bid.includes("jurass") || bid.includes("titanosaure") || theme === "dinopok" || theme === "titanosaure_ftl" || theme === "jurassik_tactics") return "dino";
     if (bid.includes("archipel") || bid.includes("corail") || theme === "archipel") return "archipel";

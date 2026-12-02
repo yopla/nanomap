@@ -6,6 +6,208 @@
     return H.data.WEAPONS.find((w) => w.id === id) || H.data.WEAPONS[0];
   }
 
+  function getCompanionMod() {
+    return (typeof window !== "undefined" && window.AssemblageActors && window.AssemblageActors["poulpe_marcheur"]) || null;
+  }
+
+  function computeCompanionFollowPos(alien) {
+    const ax = alien ? Number(alien.x) || 0 : 0;
+    const ay = alien ? Number(alien.y) || 0 : 0;
+    const facing = alien && Number.isFinite(alien.facing) ? alien.facing : 0;
+    const sideAng = facing + Math.PI * 0.72;
+    return {
+      x: ax + Math.cos(sideAng) * 28,
+      y: ay + Math.sin(sideAng) * 28,
+    };
+  }
+
+  function ensureCompanion(state, env) {
+    if (!state) return null;
+    if (state.companion) return state.companion;
+    const octMod = getCompanionMod();
+    if (!octMod || typeof octMod.create !== "function") return null;
+    const alien = env && env.alien ? env.alien : { x: 0, y: 0, facing: 0 };
+    const pos = computeCompanionFollowPos(alien);
+    const oct = octMod.create(pos.x, pos.y, () => 0.5, {
+      hp: 9999,
+      scale: 0.45,
+      speed: 320,
+    });
+    oct.isCompanion = true;
+    oct.aimAngle = Number.isFinite(alien.facing) ? alien.facing : 0;
+    oct.facing = oct.aimAngle;
+    oct.aimHoldTimer = 0;
+    oct.muzzleFlash = 0;
+    oct.muzzleColor = "#ffb703";
+    oct.hidden = false;
+    if (typeof octMod.snapLegs === "function") octMod.snapLegs(oct);
+    state.companion = oct;
+    return oct;
+  }
+
+  function snapCompanionToAlien(state, env) {
+    const oct = ensureCompanion(state, env);
+    if (!oct) return;
+    const octMod = getCompanionMod();
+    const alien = env && env.alien ? env.alien : { x: 0, y: 0, facing: 0 };
+    const pos = computeCompanionFollowPos(alien);
+    oct.x = pos.x;
+    oct.y = pos.y;
+    oct.vx = 0;
+    oct.vy = 0;
+    oct.hidden = false;
+    if (Number.isFinite(alien.facing)) oct.facing = alien.facing;
+    if (octMod && typeof octMod.snapLegs === "function") octMod.snapLegs(oct);
+  }
+
+  function updateCompanion(state, dt, _timeSec, env) {
+    const oct = ensureCompanion(state, env);
+    if (!oct) return;
+    const octMod = getCompanionMod();
+    const alien = env && env.alien ? env.alien : { x: 0, y: 0, vx: 0, vy: 0, facing: 0 };
+
+    const c = state.combat;
+    const sh = state.shuttle;
+    if (c && c.phase === "liftoff" && sh && sh.active) {
+      const boardDur = sh.boardDuration || 0.42;
+      if (sh.liftoffTimer >= boardDur * 0.55) {
+        oct.hidden = true;
+        oct.x = alien.x;
+        oct.y = alien.y;
+        oct.vx = 0;
+        oct.vy = 0;
+        return;
+      }
+    }
+    oct.hidden = false;
+
+    if (oct.aimHoldTimer > 0) oct.aimHoldTimer = Math.max(0, oct.aimHoldTimer - dt);
+    if (oct.muzzleFlash > 0) oct.muzzleFlash = Math.max(0, oct.muzzleFlash - dt);
+
+    const target = computeCompanionFollowPos(alien);
+    const distFromAlien = Math.hypot(alien.x - oct.x, alien.y - oct.y);
+    if (distFromAlien > 220) {
+      oct.x = target.x;
+      oct.y = target.y;
+      oct.vx = 0;
+      oct.vy = 0;
+      if (octMod && typeof octMod.snapLegs === "function") octMod.snapLegs(oct);
+    } else {
+      const dx = target.x - oct.x;
+      const dy = target.y - oct.y;
+      const dist = Math.hypot(dx, dy);
+      let desiredVx = 0;
+      let desiredVy = 0;
+      if (dist > 2.5) {
+        const alienSpd = Math.hypot(alien.vx || 0, alien.vy || 0);
+        const maxSpd = Math.max(260, alienSpd * 1.35 + 140);
+        const desiredSpd = Math.min(maxSpd, dist * 9.5);
+        desiredVx = (dx / dist) * desiredSpd;
+        desiredVy = (dy / dist) * desiredSpd;
+      }
+      const blend = H.clamp(dt * 14, 0, 1);
+      oct.vx = H.lerp(oct.vx, desiredVx, blend);
+      oct.vy = H.lerp(oct.vy, desiredVy, blend);
+      oct.x += oct.vx * dt;
+      oct.y += oct.vy * dt;
+
+      // Évite de se superposer exactement sur l'alien tout en restant très proche
+      const adx = oct.x - alien.x;
+      const ady = oct.y - alien.y;
+      const adist = Math.hypot(adx, ady);
+      const minSep = 20;
+      if (adist < minSep && adist > 0.001) {
+        oct.x = alien.x + (adx / adist) * minSep;
+        oct.y = alien.y + (ady / adist) * minSep;
+      }
+
+      if (H.map && typeof H.map.resolveEntityMapCollision === "function") {
+        H.map.resolveEntityMapCollision(oct, state, { radius: oct.bodyR || 8.5 });
+      }
+    }
+
+    const U = (typeof window !== "undefined" && window.AssemblageActors && window.AssemblageActors.utils) || {};
+    const lerpAng = typeof U.lerpAngle === "function"
+      ? U.lerpAngle
+      : (a, b, t) => {
+          const twoPi = Math.PI * 2;
+          const diff = ((((b - a + Math.PI) % twoPi) + twoPi) % twoPi) - Math.PI;
+          return a + diff * t;
+        };
+
+    if (oct.aimHoldTimer > 0) {
+      oct.facing = lerpAng(oct.facing, oct.aimAngle, H.clamp(dt * 20, 0, 1));
+      oct.state = "attack";
+    } else {
+      oct.state = "patrol";
+      const spd = Math.hypot(oct.vx, oct.vy);
+      const targetFace = spd > 14
+        ? Math.atan2(oct.vy, oct.vx)
+        : (Number.isFinite(alien.facing) ? alien.facing : oct.facing);
+      oct.facing = lerpAng(oct.facing, targetFace, H.clamp(dt * 10, 0, 1));
+    }
+
+    if (octMod && typeof octMod.updateLegs === "function") {
+      octMod.updateLegs(oct, dt);
+    }
+    if (octMod && typeof octMod.updateEffects === "function") {
+      octMod.updateEffects(dt);
+    }
+  }
+
+  function drawCompanion(ctx, timeSec, state, _env) {
+    if (!state || !state.companion || state.companion.hidden) return;
+    const oct = state.companion;
+    const octMod = getCompanionMod();
+    if (!octMod || typeof octMod.drawOne !== "function") return;
+    octMod.drawOne(ctx, oct, timeSec);
+    if (oct.muzzleFlash > 0) {
+      const a = H.clamp(oct.muzzleFlash / 0.11, 0, 1);
+      const sc = Math.max(0.2, Number(oct.scale) || 0.45);
+      const bob = Math.sin(timeSec * 4.5 + oct.phase) * 2.2 * sc;
+      const mx = oct.x + Math.cos(oct.facing) * (oct.bodyR + 3.5);
+      const my = oct.y - oct.bodyHeight + bob + Math.sin(oct.facing) * (oct.bodyR + 3.5);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = oct.muzzleColor || "#ffb703";
+      ctx.beginPath();
+      ctx.arc(mx, my, 6.2 * a + 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(mx, my, 3.0 * a + 1.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawCompanion25D(ctx, projectPoint, eased, timeSec, state, _env) {
+    if (!state || !state.companion || state.companion.hidden) return;
+    const oct = state.companion;
+    const octMod = getCompanionMod();
+    if (!octMod || typeof octMod.draw25D !== "function") return;
+    octMod.draw25D(ctx, oct, projectPoint, eased, timeSec);
+    if (oct.muzzleFlash > 0) {
+      const a = H.clamp(oct.muzzleFlash / 0.11, 0, 1);
+      const sc = Math.max(0.2, Number(oct.scale) || 0.45);
+      const bob = Math.sin(timeSec * 4.5 + oct.phase) * 2.2 * sc;
+      const mx = oct.x + Math.cos(oct.facing) * (oct.bodyR + 3.5);
+      const my = oct.y + Math.sin(oct.facing) * (oct.bodyR + 3.5);
+      const pt = projectPoint(mx, my, oct.bodyHeight + bob);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = oct.muzzleColor || "#ffb703";
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, (6.2 * a + 2.2) * pt.scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, (3.0 * a + 1.0) * pt.scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function getStratagemById(id) {
     if (id === H.data.EXTRACTION_STRATAGEM.id) return H.data.EXTRACTION_STRATAGEM;
     return H.data.STRATAGEMS.find((s) => s.id === id) || null;
@@ -226,6 +428,7 @@
         H.playSound("hellpod");
         const dz = (state.world && state.world.dropZone) || state.dropZone || { x: 0, y: 0 };
         if (env && env.teleportAlien) env.teleportAlien(dz.x, dz.y);
+        snapCompanionToAlien(state, env);
         if (env && env.showToast) env.showToast(`⚡ Renfort Hellpod déployé ! (${c.reinforcements} restant(s))`);
       } else {
         c.phase = "defeat";
@@ -239,16 +442,21 @@
     if (!actorMod || !state.mission) return;
     if (
       state.mission.noMobs ||
-      state.mission.difficulty === 0 ||
       !Array.isArray(state.mission.monsterIds) ||
       state.mission.monsterIds.length === 0
     ) {
       return;
     }
+    const isCheat = Boolean(state.mission.isCheat || state.mission.difficulty === 0);
+    const effectiveCount = isCheat
+      ? Math.min(1, Math.max(0, 5 - state.monsters.length))
+      : count;
+    if (effectiveCount <= 0) return;
+
     const roster = state.mission.monsterIds || ["hd_scarabee", "hd_eclaireur"];
     const nonBoss = roster.filter((id) => id !== "hd_titan");
     const pool = nonBoss.length > 0 ? nonBoss : roster;
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < effectiveCount; i++) {
       const a = Math.random() * Math.PI * 2;
       const d = 30 + Math.random() * 60;
       const id = pool[Math.floor(Math.random() * pool.length)];
@@ -422,18 +630,27 @@
     return true;
   }
 
-  function fireWeapon(state, env, targetX, targetY) {
+  function fireWeapon(state, env, targetX, targetY, originOpts = null) {
     const c = state.combat;
-    if (!c || c.phase === "hellpod_drop" || c.phase === "liftoff" || c.phase === "victory" || c.phase === "defeat") return;
+    if (!c || c.phase === "hellpod_drop" || c.phase === "liftoff" || c.phase === "victory" || c.phase === "defeat") return false;
     const alien = env && env.alien ? env.alien : { x: 0, y: 0 };
     const w = getWeaponById(state.selectedWeaponId);
 
+    const originX = originOpts && Number.isFinite(originOpts.x) ? originOpts.x : alien.x;
+    const originY = originOpts && Number.isFinite(originOpts.y) ? originOpts.y : alien.y;
+    const muzzleDist = originOpts && Number.isFinite(originOpts.muzzleOffset) ? originOpts.muzzleOffset : 18;
+    const isCompanionShot = Boolean(originOpts && originOpts.isCompanion && state.companion);
+
     if (targetX !== undefined && targetY !== undefined) {
-      c.aimAngle = Math.atan2(targetY - alien.y, targetX - alien.x);
+      c.aimAngle = Math.atan2(targetY - originY, targetX - originX);
+    }
+    if (isCompanionShot) {
+      state.companion.aimAngle = c.aimAngle;
+      state.companion.aimHoldTimer = 0.45;
     }
 
     if (w.isLaser) {
-      if (c.overheated || c.fireCd > 0) return;
+      if (c.overheated || c.fireCd > 0) return false;
       c.fireCd = 1 / w.fireRate;
       c.heat = Math.min(100, c.heat + 4.8);
       if (c.heat >= 100) {
@@ -442,19 +659,24 @@
       } else {
         H.playSound(w.sfx);
       }
+      if (isCompanionShot) {
+        state.companion.facing = c.aimAngle;
+        state.companion.muzzleFlash = 0.11;
+        state.companion.muzzleColor = w.color || "#ffb703";
+      }
       // Instant hitscan laser ray
       const dx = Math.cos(c.aimAngle);
       const dy = Math.sin(c.aimAngle);
-      let endX = alien.x + dx * w.range;
-      let endY = alien.y + dy * w.range;
+      let endX = originX + dx * w.range;
+      let endY = originY + dy * w.range;
       let bestDist = w.range;
       let hitKind = "";
       let hitIdx = -1;
 
       for (let i = 0; i < state.monsters.length; i++) {
         const m = state.monsters[i];
-        const rx = m.x - alien.x;
-        const ry = m.y - alien.y;
+        const rx = m.x - originX;
+        const ry = m.y - originY;
         const proj = rx * dx + ry * dy;
         if (proj < 0 || proj > bestDist) continue;
         const perp = Math.abs(rx * dy - ry * dx);
@@ -467,8 +689,8 @@
       if (state.mode === "training" && Array.isArray(state.trainingRocks)) {
         for (let i = 0; i < state.trainingRocks.length; i++) {
           const rk = state.trainingRocks[i];
-          const rx = rk.x - alien.x;
-          const ry = rk.y - alien.y;
+          const rx = rk.x - originX;
+          const ry = rk.y - originY;
           const proj = rx * dx + ry * dy;
           if (proj < 0 || proj > bestDist) continue;
           const perp = Math.abs(rx * dy - ry * dx);
@@ -479,9 +701,10 @@
           }
         }
       }
-      endX = alien.x + dx * bestDist;
-      endY = alien.y + dy * bestDist;
-      state.laserBeams.push({ x1: alien.x + dx * 18, y1: alien.y + dy * 18, x2: endX, y2: endY, color: w.color, life: 0.09, maxLife: 0.09 });
+      endX = originX + dx * bestDist;
+      endY = originY + dy * bestDist;
+      const startYOffset = isCompanionShot ? (state.companion.bodyHeight || 10) * 0.7 : 0;
+      state.laserBeams.push({ x1: originX + dx * muzzleDist, y1: originY - startYOffset + dy * muzzleDist, x2: endX, y2: endY, color: w.color, life: 0.09, maxLife: 0.09 });
       const tickDmg = Math.max(4, Math.round(w.damage / w.fireRate));
       if (hitKind === "monster" && hitIdx >= 0) {
         const m = state.monsters[hitIdx];
@@ -492,21 +715,26 @@
       } else {
         damageDestructibleObjectives(state, endX, endY, 16, tickDmg, env);
       }
-      return;
+      return true;
     }
 
-    if (c.reloading || c.fireCd > 0) return;
+    if (c.reloading || c.fireCd > 0) return false;
     if (c.ammo <= 0) {
       startReload(state);
-      return;
+      return false;
     }
 
     c.ammo--;
     c.fireCd = 1 / w.fireRate;
     H.playSound(w.sfx);
+    if (isCompanionShot) {
+      state.companion.facing = c.aimAngle;
+      state.companion.muzzleFlash = 0.11;
+      state.companion.muzzleColor = w.color || "#ffb703";
+    }
 
-    const mx = alien.x + Math.cos(c.aimAngle) * 18;
-    const my = alien.y + Math.sin(c.aimAngle) * 18;
+    const mx = originX + Math.cos(c.aimAngle) * muzzleDist;
+    const my = originY + Math.sin(c.aimAngle) * muzzleDist;
     const maxLife = w.range / Math.max(100, w.projSpeed);
 
     for (let p = 0; p < w.pellets; p++) {
@@ -534,6 +762,7 @@
     if (c.ammo <= 0) {
       startReload(state);
     }
+    return true;
   }
 
   function throwStratagemBeacon(state, slotIdx, targetX, targetY, env) {
@@ -755,16 +984,19 @@
       }
     }
 
-    // Auto-fire nearest enemy / training rock (always active)
+    // Auto-fire nearest enemy / training rock (performed by the walking octopus companion)
     if (c.isFiring) {
       fireWeapon(state, env);
     } else if (c.phase !== "liftoff") {
+      const comp = ensureCompanion(state, env);
+      const shooterX = comp && !comp.hidden ? comp.x : alien.x;
+      const shooterY = comp && !comp.hidden ? comp.y : alien.y;
       let bestDist = w.range * 0.92;
       let bestTarget = null;
       if (state.mode === "training" && Array.isArray(state.trainingRocks)) {
         bestDist = w.range * 0.95;
         for (const rk of state.trainingRocks) {
-          const d = Math.hypot(rk.x - alien.x, rk.y - alien.y);
+          const d = Math.hypot(rk.x - shooterX, rk.y - shooterY);
           if (d < bestDist) {
             bestDist = d;
             bestTarget = rk;
@@ -772,7 +1004,7 @@
         }
       } else {
         for (const m of state.monsters) {
-          const d = Math.hypot(m.x - alien.x, m.y - alien.y);
+          const d = Math.hypot(m.x - shooterX, m.y - shooterY);
           if (d < bestDist) {
             bestDist = d;
             bestTarget = m;
@@ -782,7 +1014,7 @@
           for (const obj of state.world.objectives) {
             const isDestructible = obj.type === "seal_fissure" || obj.type === "destroy_geyser" || obj.type === "destroy_nests" || obj.type === "sabotage_turret";
             if (obj.completed || !isDestructible) continue;
-            const d = Math.hypot(obj.x - alien.x, obj.y - alien.y);
+            const d = Math.hypot(obj.x - shooterX, obj.y - shooterY);
             if (d < bestDist) {
               bestDist = d;
               bestTarget = obj;
@@ -791,7 +1023,13 @@
         }
       }
       if (bestTarget) {
-        fireWeapon(state, env, bestTarget.x, bestTarget.y);
+        fireWeapon(
+          state,
+          env,
+          bestTarget.x,
+          bestTarget.y,
+          comp && !comp.hidden ? { x: comp.x, y: comp.y, muzzleOffset: 11, isCompanion: true } : null
+        );
       }
     }
 
@@ -1605,6 +1843,11 @@
   H.combat = {
     getWeaponById,
     getStratagemById,
+    ensureCompanion,
+    snapCompanionToAlien,
+    updateCompanion,
+    drawCompanion,
+    drawCompanion25D,
     initMissionCombatState,
     initTrainingCombatState,
     fireWeapon,

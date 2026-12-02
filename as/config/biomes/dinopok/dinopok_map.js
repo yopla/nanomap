@@ -200,6 +200,363 @@
     resolveEntityMapCollision(alien, state, { radius: 14, flying: false });
   }
 
+  // --- Pathfinding léger (grille A* + lissage ligne de vue) ---
+  const NAV_SUB = 3;
+  const NAV_DIRS = [
+    [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+    [1, 1, 1.41421356], [1, -1, 1.41421356], [-1, 1, 1.41421356], [-1, -1, 1.41421356],
+  ];
+
+  function hasClearPath(state, x1, y1, x2, y2, opts = null) {
+    if (!state || !state.world) return true;
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    if (dist < 4) return true;
+    const stepLen = 18;
+    const steps = Math.max(2, Math.ceil(dist / stepLen));
+    const r = (opts && opts.radius) || 18;
+    const flying = Boolean(opts && opts.flying);
+    const checkOpts = { radius: r, flying };
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const px = x1 + (x2 - x1) * t;
+      const py = y1 + (y2 - y1) * t;
+      if (!isWalkable(px, py, state, checkOpts)) return false;
+    }
+    return true;
+  }
+
+  function ensureNavGrid(world) {
+    if (!world) return null;
+    if (world._navGrid) return world._navGrid;
+    const n = world.gridN * NAV_SUB;
+    const cell = world.cellSize / NAV_SUB;
+    const origin = -world.halfSize;
+    const total = n * n;
+    const ground = new Uint8Array(total);
+    const flying = new Uint8Array(total);
+    const fakeState = { world };
+
+    for (let gy = 0; gy < n; gy++) {
+      const wy = origin + (gy + 0.5) * cell;
+      for (let gx = 0; gx < n; gx++) {
+        const wx = origin + (gx + 0.5) * cell;
+        const idx = gy * n + gx;
+        ground[idx] = isWalkable(wx, wy, fakeState, { radius: 20, flying: false }) ? 1 : 0;
+        flying[idx] = isWalkable(wx, wy, fakeState, { radius: 20, flying: true }) ? 1 : 0;
+      }
+    }
+
+    world._navGrid = {
+      n,
+      cell,
+      origin,
+      ground,
+      flying,
+      gScore: new Float32Array(total),
+      parent: new Int32Array(total),
+      visitedStamp: new Uint32Array(total),
+      closedStamp: new Uint32Array(total),
+      curStamp: 0,
+      heapIdx: new Int32Array(total),
+      heapF: new Float32Array(total),
+    };
+    return world._navGrid;
+  }
+
+  function findNearestWalkableCell(grid, n, gx, gy, maxRad = 5) {
+    gx = D.clamp(gx, 0, n - 1);
+    gy = D.clamp(gy, 0, n - 1);
+    if (grid[gy * n + gx]) return { gx, gy };
+    let best = null;
+    let bestD2 = Infinity;
+    for (let rad = 1; rad <= maxRad; rad++) {
+      for (let dy = -rad; dy <= rad; dy++) {
+        for (let dx = -rad; dx <= rad; dx++) {
+          if (Math.abs(dx) !== rad && Math.abs(dy) !== rad) continue;
+          const nx = gx + dx;
+          const ny = gy + dy;
+          if (nx < 0 || nx >= n || ny < 0 || ny >= n) continue;
+          if (grid[ny * n + nx]) {
+            const d2 = dx * dx + dy * dy;
+            if (d2 < bestD2) {
+              bestD2 = d2;
+              best = { gx: nx, gy: ny };
+            }
+          }
+        }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+
+  function findPath(state, startX, startY, goalX, goalY, opts = null) {
+    if (!state || !state.world) return [{ x: goalX, y: goalY }];
+    const radius = (opts && opts.radius) || 20;
+    const flying = Boolean(opts && opts.flying);
+    const checkR = Math.max(14, radius * 0.88);
+    if (hasClearPath(state, startX, startY, goalX, goalY, { radius: checkR, flying })) {
+      return [{ x: goalX, y: goalY }];
+    }
+
+    const nav = ensureNavGrid(state.world);
+    const n = nav.n;
+    const cell = nav.cell;
+    const origin = nav.origin;
+    const grid = flying ? nav.flying : nav.ground;
+
+    const rawStartX = Math.floor((startX - origin) / cell);
+    const rawStartY = Math.floor((startY - origin) / cell);
+    const rawGoalX = Math.floor((goalX - origin) / cell);
+    const rawGoalY = Math.floor((goalY - origin) / cell);
+
+    const startCell = findNearestWalkableCell(grid, n, rawStartX, rawStartY, 5);
+    const goalCell = findNearestWalkableCell(grid, n, rawGoalX, rawGoalY, 5);
+    if (!startCell || !goalCell) {
+      return [{ x: goalX, y: goalY }];
+    }
+
+    const startIdx = startCell.gy * n + startCell.gx;
+    const goalIdx = goalCell.gy * n + goalCell.gx;
+    if (startIdx === goalIdx) {
+      return [{ x: goalX, y: goalY }];
+    }
+
+    nav.curStamp += 1;
+    if (nav.curStamp >= 0xfffffff0) {
+      nav.visitedStamp.fill(0);
+      nav.closedStamp.fill(0);
+      nav.curStamp = 1;
+    }
+    const stamp = nav.curStamp;
+    const gScore = nav.gScore;
+    const parent = nav.parent;
+    const visitedStamp = nav.visitedStamp;
+    const closedStamp = nav.closedStamp;
+    const heapIdx = nav.heapIdx;
+    const heapF = nav.heapF;
+    let heapSize = 0;
+
+    const heapPush = (idx, f) => {
+      let i = heapSize++;
+      heapIdx[i] = idx;
+      heapF[i] = f;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heapF[p] <= heapF[i]) break;
+        const ti = heapIdx[p]; heapIdx[p] = heapIdx[i]; heapIdx[i] = ti;
+        const tf = heapF[p]; heapF[p] = heapF[i]; heapF[i] = tf;
+        i = p;
+      }
+    };
+
+    const heapPop = () => {
+      const top = heapIdx[0];
+      heapSize -= 1;
+      if (heapSize > 0) {
+        heapIdx[0] = heapIdx[heapSize];
+        heapF[0] = heapF[heapSize];
+        let i = 0;
+        while (true) {
+          const l = (i << 1) + 1;
+          const r = l + 1;
+          let smallest = i;
+          if (l < heapSize && heapF[l] < heapF[smallest]) smallest = l;
+          if (r < heapSize && heapF[r] < heapF[smallest]) smallest = r;
+          if (smallest === i) break;
+          const ti = heapIdx[i]; heapIdx[i] = heapIdx[smallest]; heapIdx[smallest] = ti;
+          const tf = heapF[i]; heapF[i] = heapF[smallest]; heapF[smallest] = tf;
+          i = smallest;
+        }
+      }
+      return top;
+    };
+
+    const octile = (ax, ay, bx, by) => {
+      const dx = Math.abs(ax - bx);
+      const dy = Math.abs(ay - by);
+      return (dx + dy) + (1.41421356 - 2) * Math.min(dx, dy);
+    };
+
+    visitedStamp[startIdx] = stamp;
+    gScore[startIdx] = 0;
+    parent[startIdx] = -1;
+    const h0 = octile(startCell.gx, startCell.gy, goalCell.gx, goalCell.gy);
+    heapPush(startIdx, h0);
+
+    let bestNode = startIdx;
+    let bestH = h0;
+    let reached = false;
+    let expanded = 0;
+    const maxExpanded = 1400;
+
+    while (heapSize > 0 && expanded < maxExpanded) {
+      const cur = heapPop();
+      if (closedStamp[cur] === stamp) continue;
+      closedStamp[cur] = stamp;
+      expanded += 1;
+
+      if (cur === goalIdx) {
+        bestNode = cur;
+        reached = true;
+        break;
+      }
+
+      const cx = cur % n;
+      const cy = (cur - cx) / n;
+      const curG = gScore[cur];
+
+      for (let d = 0; d < 8; d++) {
+        const dir = NAV_DIRS[d];
+        const nx = cx + dir[0];
+        const ny = cy + dir[1];
+        if (nx < 0 || nx >= n || ny < 0 || ny >= n) continue;
+        const nIdx = ny * n + nx;
+        if (!grid[nIdx] || closedStamp[nIdx] === stamp) continue;
+
+        // Interdire de couper les coins en diagonale
+        if (dir[0] !== 0 && dir[1] !== 0) {
+          if (!grid[cy * n + nx] || !grid[ny * n + cx]) continue;
+        }
+
+        const tentativeG = curG + dir[2];
+        if (visitedStamp[nIdx] !== stamp || tentativeG < gScore[nIdx]) {
+          visitedStamp[nIdx] = stamp;
+          gScore[nIdx] = tentativeG;
+          parent[nIdx] = cur;
+          const h = octile(nx, ny, goalCell.gx, goalCell.gy);
+          if (h < bestH) {
+            bestH = h;
+            bestNode = nIdx;
+          }
+          heapPush(nIdx, tentativeG + h);
+        }
+      }
+    }
+
+    if (bestNode === startIdx) {
+      return [{ x: goalX, y: goalY }];
+    }
+
+    const rawPts = [];
+    let trace = bestNode;
+    while (trace !== -1 && trace !== startIdx) {
+      const tx = trace % n;
+      const ty = (trace - tx) / n;
+      rawPts.push({
+        x: origin + (tx + 0.5) * cell,
+        y: origin + (ty + 0.5) * cell,
+      });
+      trace = parent[trace];
+    }
+    rawPts.reverse();
+
+    if (reached && isWalkable(goalX, goalY, state, { radius: checkR, flying })) {
+      rawPts.push({ x: goalX, y: goalY });
+    }
+
+    // Lissage glouton par ligne de vue pour des déplacements fluides autour des coins
+    const smooth = [];
+    let anchorX = startX;
+    let anchorY = startY;
+    let i = 0;
+    const smoothOpts = { radius: checkR, flying };
+    while (i < rawPts.length) {
+      let far = i;
+      const maxLook = Math.min(rawPts.length - 1, i + 10);
+      for (let j = maxLook; j > i; j--) {
+        if (hasClearPath(state, anchorX, anchorY, rawPts[j].x, rawPts[j].y, smoothOpts)) {
+          far = j;
+          break;
+        }
+      }
+      smooth.push(rawPts[far]);
+      anchorX = rawPts[far].x;
+      anchorY = rawPts[far].y;
+      i = far + 1;
+    }
+
+    return smooth.length > 0 ? smooth : [{ x: goalX, y: goalY }];
+  }
+
+  function getSteerTarget(ent, goalX, goalY, state, dt, opts = null) {
+    if (!ent || !state || !state.world) {
+      return { x: goalX, y: goalY, direct: true };
+    }
+    const radius = (opts && opts.radius) || ent.radius || 20;
+    const flying = Boolean(opts && opts.flying);
+    const checkR = Math.max(14, radius * 0.88);
+    const pathOpts = { radius: checkR, flying };
+
+    if (!ent._nav) {
+      ent._nav = {
+        waypoints: [],
+        idx: 0,
+        repathTimer: 0,
+        lastGoalX: goalX,
+        lastGoalY: goalY,
+        stuckTimer: 0,
+        lastX: ent.x,
+        lastY: ent.y,
+      };
+    }
+    const nav = ent._nav;
+
+    // Trajet direct libre : pas besoin d'A*
+    if (hasClearPath(state, ent.x, ent.y, goalX, goalY, pathOpts)) {
+      nav.waypoints.length = 0;
+      nav.idx = 0;
+      nav.stuckTimer = 0;
+      nav.lastX = ent.x;
+      nav.lastY = ent.y;
+      return { x: goalX, y: goalY, direct: true };
+    }
+
+    const moved = Math.hypot(ent.x - nav.lastX, ent.y - nav.lastY);
+    nav.lastX = ent.x;
+    nav.lastY = ent.y;
+    if (dt > 0 && moved < 22 * dt) {
+      nav.stuckTimer += dt;
+    } else {
+      nav.stuckTimer = Math.max(0, nav.stuckTimer - dt * 2);
+    }
+
+    nav.repathTimer = Math.max(0, nav.repathTimer - (dt || 0));
+    const goalMoved = Math.hypot(goalX - nav.lastGoalX, goalY - nav.lastGoalY);
+    const needRepath =
+      nav.waypoints.length === 0 ||
+      nav.idx >= nav.waypoints.length ||
+      (nav.repathTimer <= 0 && goalMoved > 26) ||
+      nav.stuckTimer >= 0.35;
+
+    if (needRepath) {
+      nav.waypoints = findPath(state, ent.x, ent.y, goalX, goalY, { radius, flying });
+      nav.idx = 0;
+      nav.repathTimer = 0.28;
+      nav.lastGoalX = goalX;
+      nav.lastGoalY = goalY;
+      nav.stuckTimer = 0;
+    }
+
+    // Avancer les waypoints déjà atteints ou raccourcir si le suivant est en vue directe
+    while (nav.idx < nav.waypoints.length - 1) {
+      const wp = nav.waypoints[nav.idx];
+      const nextWp = nav.waypoints[nav.idx + 1];
+      if (Math.hypot(wp.x - ent.x, wp.y - ent.y) < 28 ||
+          hasClearPath(state, ent.x, ent.y, nextWp.x, nextWp.y, pathOpts)) {
+        nav.idx += 1;
+      } else {
+        break;
+      }
+    }
+
+    const curWp = nav.waypoints[nav.idx];
+    if (!curWp) {
+      return { x: goalX, y: goalY, direct: true };
+    }
+    return { x: curWp.x, y: curWp.y, direct: false };
+  }
+
   function generateWorld(seed, rockDensityMult = 1.0) {
     const rng = D.mulberry32(seed + 911);
     const gridN = 29;
@@ -1010,6 +1367,9 @@
     pointHitsBlock,
     segmentHitsBlock,
     isWalkable,
+    hasClearPath,
+    findPath,
+    getSteerTarget,
     resolveEntityMapCollision,
     resolveTerrainConstraint,
     generateWorld,

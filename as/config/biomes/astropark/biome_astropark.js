@@ -777,6 +777,23 @@
     A.visitors.resetRequestedScripts();
   }
 
+  function onBack(_env) {
+    if (state.minimapOpen) {
+      closeMinimap();
+      return true;
+    }
+    if (state.modalOpen) {
+      closeModal();
+      return true;
+    }
+    if (state.inspectedTarget) {
+      state.inspectedTarget = null;
+      if (ui) ui.renderInspect(state);
+      return true;
+    }
+    return false;
+  }
+
   const generatorObj = {
     id: GENERATOR_ID,
     name: "AstroPark (Parc & Arbre Tech)",
@@ -799,6 +816,7 @@
     onPointerDown,
     onPointerMove: () => false,
     onPointerUp: () => false,
+    onBack,
     getCreatures: () => [],
     damageCreature: () => ({ hit: false, killed: false }),
     deflectProjectilesAt: () => 0,

@@ -2270,9 +2270,15 @@
         c.restore();
       };
 
+      let unregisterBack = null;
+
       const close = () => {
         if (closed) return;
         closed = true;
+        if (unregisterBack) {
+          try { unregisterBack(); } catch (_e) {}
+          unregisterBack = null;
+        }
         cancelAnimationFrame(raf);
         if (musicHandle && typeof musicHandle.stop === "function") musicHandle.stop();
         window.removeEventListener("keydown", onKey, true);
@@ -2356,6 +2362,13 @@
       const onContextMenu = (e) => { e.preventDefault(); e.stopPropagation(); };
 
       window.addEventListener("keydown", onKey, true);
+      const backNav = window.AssemblageRuntime && window.AssemblageRuntime.backNavigation;
+      if (backNav && typeof backNav.registerHandler === "function") {
+        unregisterBack = backNav.registerHandler("rig_cinematic", () => {
+          close();
+          return true;
+        }, 100);
+      }
       window.addEventListener("resize", fitCanvas);
       window.addEventListener("orientationchange", fitCanvas);
       window.addEventListener("blur", cancelHold);

@@ -182,6 +182,7 @@
     if (latestEnv && typeof latestEnv.teleportAlien === "function") {
       latestEnv.teleportAlien(chosenDrop.x, chosenDrop.y);
     }
+    H.combat.snapCompanionToAlien(state, latestEnv);
     if (latestEnv && typeof latestEnv.showToast === "function") {
       latestEnv.showToast(`☄️ Déploiement : ${state.mission.codename} !`);
     }
@@ -344,6 +345,7 @@
     if (latestEnv && typeof latestEnv.teleportAlien === "function") {
       latestEnv.teleportAlien(115, 70);
     }
+    H.combat.snapCompanionToAlien(state, latestEnv);
     if (latestEnv && typeof latestEnv.showToast === "function") {
       latestEnv.showToast("🌋 Retour au Cratère d'Origine");
     }
@@ -685,6 +687,11 @@
     p25dAttached = true;
     p25d.registerSource(P25D_KEY, (push) => {
       const env = latestEnv || {};
+      if (state.companion && !state.companion.hidden) {
+        push(state.companion.y, (ctx, projectPoint, eased, timeSec) => {
+          H.combat.drawCompanion25D(ctx, projectPoint, eased, timeSec, state, env);
+        }, state.companion.x);
+      }
       if (state.mode === "hub" || state.mode === "training") {
         push(H.map.TELESCOPE_POS.y, (ctx, projectPoint) => {
           const pt = projectPoint(H.map.TELESCOPE_POS.x, H.map.TELESCOPE_POS.y, 12);
@@ -831,6 +838,8 @@
       return;
     }
 
+    H.combat.updateCompanion(state, dt, timeSec, env);
+
     if ((state.mode === "mission" || state.mode === "training") && state.combat) {
       H.combat.updateMission(state, dt, timeSec, env);
       if (state.mode === "mission" && (state.combat.phase === "victory" || state.combat.phase === "defeat") && !state.debriefOpen) {
@@ -845,11 +854,13 @@
 
   function drawWorldBefore(ctx, timeSec, env) {
     latestEnv = env;
+    const is25D = typeof window !== "undefined" && Boolean(window.Assemblage25DActive);
+    const alienY = env && env.alien ? Number(env.alien.y) || 0 : 0;
     if (state.mode === "hub" || state.mode === "training") {
       H.map.drawHubProps(ctx, timeSec, state, env);
       if (state.mode === "training") {
         H.map.drawFireZones(ctx, state);
-        if (typeof window !== "undefined" && window.Assemblage25DActive) {
+        if (is25D) {
           H.map.drawStratagemDeployables(ctx, state);
           H.combat.drawCombatWorld(ctx, timeSec, state, env);
         }
@@ -857,10 +868,18 @@
     } else if (state.mode === "mission") {
       H.map.drawMissionGround(ctx, timeSec, state);
     }
+    if (!is25D && state.companion && !state.companion.hidden && state.companion.y < alienY) {
+      H.combat.drawCompanion(ctx, timeSec, state, env);
+    }
   }
 
   function drawWorldAfter(ctx, timeSec, env) {
     latestEnv = env;
+    const is25D = typeof window !== "undefined" && Boolean(window.Assemblage25DActive);
+    const alienY = env && env.alien ? Number(env.alien.y) || 0 : 0;
+    if (!is25D && state.companion && !state.companion.hidden && state.companion.y >= alienY) {
+      H.combat.drawCompanion(ctx, timeSec, state, env);
+    }
     if (state.mode === "training") {
       H.map.drawTrainingRocks(ctx, timeSec, state);
       H.map.drawStratagemDeployables(ctx, state);
@@ -980,6 +999,22 @@
     return { x: w.extraction.x, y: w.extraction.y, label: "🛸 Navette", color: "#38e0d1" };
   }
 
+  function onBack(_env) {
+    if (state.mode === "hub") {
+      if (state.telescopeOpen || state.loadoutOpen || state.minimapOpen) {
+        closeModals();
+        return true;
+      }
+      return false;
+    }
+    if (state.mode !== "mission" && state.mode !== "training") return false;
+    if (state.minimapOpen) { closeMinimap(); return true; }
+    if (state.telescopeOpen || state.loadoutOpen) { closeModals(); return true; }
+    if (state.armedStratagemIdx >= 0 || state.stratagemReadyIdx >= 0) { cancelStratagemInput(); return true; }
+    if (state.manualPaused) { toggleManualPause(); return true; }
+    return false;
+  }
+
   const generatorObj = {
     id: GENERATOR_ID,
     name: "Cratère (Sauvetage Dinos, Feu & Roche)",
@@ -1008,6 +1043,7 @@
     onPointerDown,
     onPointerMove,
     onPointerUp: () => false,
+    onBack,
     onProjectileHit,
     getCreatures,
     damageCreature,

@@ -896,6 +896,25 @@
   const actorsMod = window.AssemblageActors && window.AssemblageActors["dinopok_dinos"];
   const nativeIds = actorsMod ? actorsMod.DINO_SPECIES.map((s) => s.id) : [];
 
+  function onBack(_env) {
+    if (state.defeatTransition) return true;
+    if (state.starterOpen) {
+      closeStarterModal();
+      return true;
+    }
+    if (state.dinodexOpen) {
+      state.dinodexOpen = false;
+      syncPauseState();
+      if (ui) ui.renderDinodex(state, 0);
+      return true;
+    }
+    if (state.pauseTarget || state.bubbleTarget) {
+      resume();
+      return true;
+    }
+    return false;
+  }
+
   const generatorObj = {
     id: GENERATOR_ID,
     name: "Dino Capture (Dinopok Temps Réel)",
@@ -921,6 +940,7 @@
     onPointerDown,
     onPointerMove: () => false,
     onPointerUp: () => false,
+    onBack,
     onProjectileHit,
     getCreatures,
     damageCreature,

@@ -1302,6 +1302,7 @@
       document.body.appendChild(journalOverlay);
 
       window.addEventListener("keydown", (ev) => {
+        if (ev.defaultPrevented) return;
         if (ev.key === "Escape" && journalOpen) {
           ev.preventDefault();
           toggleJournal(false);

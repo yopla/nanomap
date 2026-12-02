@@ -100,6 +100,7 @@
       world: null,
       dropZone: null,
       monsters: [],
+      companion: null,
       trainingRocks: [],
       trainingRespawnQueue: [],
       trainingDestroyed: 0,
@@ -867,13 +868,13 @@
     state.monsters.length = 0;
     if (
       state.mission.noMobs ||
-      state.mission.difficulty === 0 ||
       !Array.isArray(state.mission.monsterIds) ||
       state.mission.monsterIds.length === 0
     ) {
       return;
     }
 
+    const isCheat = Boolean(state.mission.isCheat || state.mission.difficulty === 0);
     const rng = H.mulberry32(state.mission.seed + 919);
     const roster = state.mission.monsterIds || ["hd_scarabee", "hd_eclaireur"];
     const nonBossRoster = roster.filter((id) => id !== "hd_titan");
@@ -885,6 +886,32 @@
       state.monsters.push(m);
       return m;
     };
+
+    if (isCheat) {
+      // Mission Cheat 0★ : très peu de mobs (1 garde par objectif + 2 petites patrouilles de 1-2 mobs)
+      for (const obj of state.world.objectives) {
+        const ga = rng() * Math.PI * 2;
+        const gd = 75 + rng() * 65;
+        const gid = patrolRoster[Math.floor(rng() * patrolRoster.length)];
+        trySpawn(obj.x + Math.cos(ga) * gd, obj.y + Math.sin(ga) * gd, { actorId: gid });
+      }
+      const hs = state.world.halfSize - 130;
+      const dz = state.world.dropZone || state.dropZone || { x: 0, y: 0 };
+      for (let s = 0; s < 2; s++) {
+        let sx = 0, sy = 0;
+        for (let att = 0; att < 30; att++) {
+          sx = (rng() * 2 - 1) * hs;
+          sy = (rng() * 2 - 1) * hs;
+          if (Math.hypot(sx - dz.x, sy - dz.y) > 300 && isWalkable(sx, sy, state)) break;
+        }
+        const squadSize = 1 + Math.floor(rng() * 2);
+        for (let m = 0; m < squadSize; m++) {
+          const gid = patrolRoster[Math.floor(rng() * patrolRoster.length)];
+          trySpawn(sx + (rng() - 0.5) * 48, sy + (rng() - 0.5) * 48, { actorId: gid });
+        }
+      }
+      return;
+    }
 
     for (const obj of state.world.objectives) {
       if (obj.type === "kill_boss") {

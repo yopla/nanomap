@@ -792,6 +792,27 @@
     }
   }
 
+  function onBack(_env) {
+    if (state.modalOpen && state.modalOpen !== "victory" && state.modalOpen !== "defeat") {
+      state.modalOpen = null;
+      syncPauseState();
+      if (ui) ui.sync(state, latestEnv, pointerClient, true);
+      return true;
+    }
+    if (state.pendingTarget) {
+      clearPendingTarget();
+      if (ui) ui.sync(state, latestEnv, pointerClient, true);
+      return true;
+    }
+    if (state.selectedActionId !== "move") {
+      state.selectedActionId = "move";
+      state.preview = null;
+      if (ui) ui.sync(state, latestEnv, pointerClient, true);
+      return true;
+    }
+    return false;
+  }
+
   const nativeIds = D.DINO_SPECIES.map((s) => s.id);
 
   const generatorObj = {
@@ -817,6 +838,7 @@
     onPointerDown,
     onPointerMove,
     onPointerUp,
+    onBack,
     getCreatures: () => [],
     damageCreature: () => ({ hit: false, killed: false }),
     deflectProjectilesAt: () => 0,

@@ -1,5 +1,5 @@
 // Interface de « La mine » : HUD épuré (ressources mine + bouton 3 Choix), menu Construire (ouvert via bulle alien) & Fiche d'inspection
-// Les 3 outils (Creuser / Fabriquer / Observer) sont des bulles cliquables au-dessus de l'alien via le service alien_bubbles.
+// Les outils (bascule Creuser/Observer + Fabriquer) sont des bulles cliquables au-dessus de l'alien via le service alien_bubbles.
 // (config/biomes/donjon_folklore/donjon_folklore_ui.js)
 (function () {
   const DF = (window.DonjonFolkloreBiome = window.DonjonFolkloreBiome || {});

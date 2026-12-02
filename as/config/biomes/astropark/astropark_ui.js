@@ -891,6 +891,7 @@
     function renderMinimap(state, env) {
       ensureDom();
       if (!minimapOverlay) return;
+      const wasOpen = Boolean(minimapState);
       if (minimapState && typeof minimapState.cleanup === "function") {
         minimapState.cleanup();
       }
@@ -964,16 +965,18 @@
       const statusEl = minimapOverlay.querySelector("#ap-mm-status");
       const actionsEl = minimapOverlay.querySelector("#ap-mm-actions");
 
-      let camX = savedMinimapView.camX !== null ? savedMinimapView.camX : (initialGhost ? initialGhost.x * 0.4 : 0);
-      let camY = savedMinimapView.camY !== null ? savedMinimapView.camY : (initialGhost ? initialGhost.y * 0.4 : 0);
-      let viewScale = savedMinimapView.viewScale !== null ? savedMinimapView.viewScale : 0.25;
-      let defaultScale = savedMinimapView.defaultScale !== null ? savedMinimapView.defaultScale : 0.25;
+      const ALIEN_FOCUS_RADIUS = 520;
+      const preserveView = wasOpen && savedMinimapView.viewScale !== null;
+      let camX = preserveView && savedMinimapView.camX !== null ? savedMinimapView.camX : (Number(alien.x) || 0);
+      let camY = preserveView && savedMinimapView.camY !== null ? savedMinimapView.camY : (Number(alien.y) || 0);
+      let viewScale = preserveView ? savedMinimapView.viewScale : 0.45;
+      let defaultScale = preserveView && savedMinimapView.defaultScale !== null ? savedMinimapView.defaultScale : 0.45;
       let minScale = 0.08;
       let maxScale = 1.5;
       let viewW = 1;
       let viewH = 1;
       let viewDpr = 1;
-      let initialized = savedMinimapView.viewScale !== null;
+      let initialized = preserveView;
       let ghost = initialGhost;
       let selectedId = "";
       let validation = null;
@@ -1012,10 +1015,13 @@
         const fitScale = (Math.min(w, h) * 0.88) / (mapRadiusPx * 2);
         minScale = Math.max(0.06, fitScale * 0.78);
         maxScale = 1.5;
-        defaultScale = Math.max(fitScale * 1.15, 0.16);
+        const focusScale = Math.min(w, h) / (ALIEN_FOCUS_RADIUS * 2);
+        defaultScale = A.map.clamp(focusScale, Math.max(minScale, 0.28), Math.min(maxScale, 0.85));
         if (!initialized) {
-          initialized = true;
           viewScale = A.map.clamp(defaultScale, minScale, maxScale);
+          if (w > 1 && h > 1) {
+            initialized = true;
+          }
         } else {
           viewScale = A.map.clamp(viewScale, minScale, maxScale);
         }

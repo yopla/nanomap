@@ -218,11 +218,6 @@
           <span class="hub-btn-icon">💾</span>
           <span class="hub-btn-title">SAUVEGARDES</span>
         </button>
-        <button id="hub-integrator-map-btn" class="hub-btn integrator-map" type="button" style="display:none;">
-          <span class="hub-btn-icon">🗺️</span>
-          <span class="hub-btn-title">CARTE PLANÈTE</span>
-          <span class="hub-btn-sub">Déplacer le vaisseau</span>
-        </button>
         <button id="hub-integrator-pilot-btn" class="hub-btn integrator-pilot" type="button" style="display:none;">
           <span class="hub-btn-icon">🚀</span>
           <span class="hub-btn-title">PILOTER VAISSEAU</span>
@@ -273,7 +268,7 @@
 
       <div class="ship-toolbar">
         <div class="tool-toggles">
-          <button id="filter-discovered-btn" class="tool-btn active" type="button">📦 Inventaire</button>
+          <button id="filter-discovered-btn" class="tool-btn active" type="button" aria-pressed="true" title="Afficher uniquement les éléments en stock (décocher pour voir tous les éléments découverts)"><span class="tool-check" aria-hidden="true"></span><span>En stock</span></button>
           <button id="craft-hints-btn" class="tool-btn" type="button" aria-pressed="false" title="Met en évidence les éléments cul-de-sac et les combinaisons déjà testées sans résultat">💡 Indices</button>
         </div>
         <div class="toolbar-hint">Glisser ou double-cliquer vers un emplacement • Cliquer pour la description</div>
@@ -464,14 +459,14 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"worldSeed": 647549.0
 		},
 		{
-			"accentColor": "#ffd24c",
+			"accentColor": "#3df2ff",
 			"alienShotEnabled": true,
 			"biomeScale": 1.1,
 			"crystalDensity": 1.35,
 			"description": "Des dunes d'or électrique qui crépitent sous les éclairs nomades, là où le vent sculpte des mirages chargés d'orages stellaires.",
-			"groundColorA": "#2a2318",
-			"groundColorB": "#3e2f1c",
-			"groundColorC": "#1f2b38",
+			"groundColorA": "#0e1b2e",
+			"groundColorB": "#162d47",
+			"groundColorC": "#1b2144",
 			"icon": "⚡",
 			"id": "desert_ionique",
 			"integrated": true,
@@ -479,7 +474,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"locked": false,
 			"name": "Désert Ionique",
 			"rockDensity": 1.15,
-			"theme": "astral",
+			"theme": "ionic",
 			"worldSeed": 46914.0
 		},
 		{
@@ -552,7 +547,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"biomeScale": 1.0,
 			"crystalDensity": 1.0,
 			"description": "Une vallée luxuriante et un brin farfelue où vingt dinosaures hauts en couleur guettent un compagnon prêt à croiser leur destin.",
-			"dinopokCombatTimeScale": 0.8,
+			"dinopokCombatTimeScale": 0.65,
 			"generator": "dinopok/biome_dinopok",
 			"groundColorA": "#2e5434",
 			"groundColorB": "#6c4224",
@@ -564,6 +559,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"locked": false,
 			"name": "Dino Capture",
 			"rockDensity": 1.0,
+			"rockPlantDensity": 0.0,
 			"tags": [
 				"dinopok"
 			],
@@ -604,25 +600,25 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"worldSeed": 202629.0
 		},
 		{
-			"accentColor": "#9cc6ff",
+			"accentColor": "#5ef2d6",
 			"alienShotEnabled": true,
 			"biomeScale": 1.0,
 			"crystalDensity": 1.15,
-			"description": "Un chapelet d'îlots lunaires constellés de cratères et cousus de ponts d'argent, bercés par une mer nocturne étoilée et des brumes sélènes.",
-			"generator": "biome_archipel",
-			"groundColorA": "#4e566e",
-			"groundColorB": "#aeb8cc",
-			"groundColorC": "#121b33",
-			"icon": "🌙",
+			"description": "Une esplanade stellaire plane et limpide où les bornes de mini-jeux s'organisent autour du vaisseau selon vos votes.",
+			"generator": "biome_plaine_jeux",
+			"groundColorA": "#1c2d3b",
+			"groundColorB": "#293c4d",
+			"groundColorC": "#1b3a3a",
+			"icon": "🕹️",
 			"id": "archipel_corallien",
 			"integrated": true,
 			"integratedSize": 1.0,
 			"locked": false,
-			"name": "Archipel Lunaire",
+			"name": "Esplanade Ludique",
 			"rockDensity": 0.85,
-			"theme": "archipel",
+			"theme": "plaine_jeux",
 			"weatherCycleSec": 45.0,
-			"weatherEnabled": true,
+			"weatherEnabled": false,
 			"weatherIntensity": 0.75,
 			"weatherMode": "generative",
 			"weatherWind": 1.0,
@@ -657,28 +653,28 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"worldSeed": 202699.0
 		},
 		{
-			"accentColor": "#ff5c8a",
+			"accentColor": "#9cc6ff",
 			"alienShotEnabled": true,
 			"biomeScale": 1.0,
-			"crystalDensity": 1.0,
-			"description": "La carcasse fumante d'un vaisseau figé entre deux réalités, dont les murmures brouillés gardent encore le secret de sa chute.",
+			"crystalDensity": 1.15,
+			"description": "Un archipel lunaire constellé d'îlots et de ponts d'argent, où reposent deux épaves mystérieuses à explorer en Point & Click.",
 			"generator": "crash_pnc/biome_crash_pnc",
-			"groundColorA": "#171421",
-			"groundColorB": "#2a1d2e",
-			"groundColorC": "#13262e",
+			"groundColorA": "#4e566e",
+			"groundColorB": "#aeb8cc",
+			"groundColorC": "#121b33",
 			"icon": "🛸",
 			"id": "epave_glitch",
 			"integrated": true,
 			"integratedSize": 1.0,
 			"locked": false,
-			"name": "Épave",
-			"rockDensity": 1.0,
+			"name": "Archipel des Épaves",
+			"rockDensity": 0.85,
 			"tags": [
 				"epave_glitch"
 			],
-			"theme": "crash_pnc",
+			"theme": "archipel",
 			"weatherCycleSec": 45.0,
-			"weatherEnabled": false,
+			"weatherEnabled": true,
 			"weatherIntensity": 0.75,
 			"weatherMode": "generative",
 			"weatherWind": 1.0,
@@ -997,7 +993,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"biomeSpawns": [],
 			"biomes": [],
 			"color": "#ff59c7",
-			"description": "Détecteur de niveau 2 qui active la Boussole 🧭 dès son premier assemblage. Option : assemblez-en ×12 pour tricher, puis ouvrez cet élément dans Assemblage pour construire l'accès au menu Orientations de Faille (Volcan et Glace).",
+			"description": "Détecteur de niveau 2 qui active la Boussole 🧭 dès son premier assemblage.",
 			"icon": "🧿",
 			"id": "boussole_faille",
 			"level": 2,
@@ -1583,7 +1579,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 					"announceExtensions": true,
 					"initialLockedBiomes": "caldeira_magma, toundra_glaciaire, jungle_fongique, desert_ionique, marais, cratere_helldive, jurassik_decale, astropark, archipel_corallien, dump, epave_glitch, donjon_folklore, monde_integre",
 					"initialLockedExtensions": "",
-					"rulesJson": "[\n  {\n    \"id\": \"unlock_volcan_glace\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"emissaire_polypode_parle\",\n      \"logic\": \"and\",\n      \"extra\": [\n        {\n          \"type\": \"joystick_enabled\"\n        }\n      ]\n    },\n    \"unlockBiomes\": [\n      \"caldeira_magma\",\n      \"toundra_glaciaire\"\n    ],\n    \"setFlag\": \"volcan_glace_debloques\",\n    \"toast\": \"🌋 Volcan & ❄️ Glace ouverts !\"\n  },\n  {\n    \"id\": \"flag_volcan_visite\",\n    \"when\": {\n      \"type\": \"biome_visited\",\n      \"biomeId\": \"caldeira_magma\"\n    },\n    \"setFlag\": \"volcan_visite\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"flag_glace_visitee\",\n    \"when\": {\n      \"type\": \"biome_visited\",\n      \"biomeId\": \"toundra_glaciaire\"\n    },\n    \"setFlag\": \"glace_visitee\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"unlock_acte2_champi_ion_tir\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"volcan_visite\",\n      \"logic\": \"and\",\n      \"extra\": [\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"glace_visitee\"\n        }\n      ]\n    },\n    \"unlockBiomes\": [\n      \"jungle_fongique\",\n      \"desert_ionique\"\n    ],\n    \"unlockExtensions\": [\n      \"tir_alien.html\",\n      \"jclcn.html\",\n      \"p2p_coop.html\"\n    ],\n    \"setFlag\": \"acte_2_ouvert\",\n    \"toast\": \"🍄 Jungle Fongique, ⚡ Désert Ionique & 🔫 Fusil activés !\"\n  },\n  {\n    \"id\": \"unlock_acte2_from_petite_victoire\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"petite_victoire_atteinte\"\n    },\n    \"unlockBiomes\": [\n      \"jungle_fongique\",\n      \"desert_ionique\"\n    ],\n    \"unlockExtensions\": [\n      \"tir_alien.html\",\n      \"jclcn.html\",\n      \"p2p_coop.html\"\n    ],\n    \"setFlag\": \"acte_2_ouvert\"\n  },\n  {\n    \"id\": \"flag_cheat_volcan_recupere\",\n    \"when\": {\n      \"type\": \"crafted_element\",\n      \"elementId\": \"matrice_harmonique_cheat\"\n    },\n    \"setFlag\": \"cheat_volcan_recupere\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"flag_cheat_glace_recuperee\",\n    \"when\": {\n      \"type\": \"crafted_element\",\n      \"elementId\": \"astrolabe_astral_cheat\"\n    },\n    \"setFlag\": \"cheat_glace_recuperee\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"flag_relais_onde_pret\",\n    \"when\": {\n      \"type\": \"crafted_element\",\n      \"elementId\": \"balise_relais\"\n    },\n    \"setFlag\": \"relais_onde_pret\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"unlock_acte3_marais_hell_dino\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"savant_dino_acte3_parle\"\n    },\n    \"unlockBiomes\": [\n      \"marais\",\n      \"cratere_helldive\",\n      \"jurassik_decale\"\n    ],\n    \"setFlag\": \"acte_3_ouvert\",\n    \"toast\": \"🪷 Marais, ☄️ Cratère & 🦖 Dino Capture ouverts !\"\n  },\n  {\n    \"id\": \"flag_etape_6_2_atteinte\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"chasse_marais_ok\",\n      \"logic\": \"and\",\n      \"extra\": [\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"mission_helldive_ok\"\n        }\n      ]\n    },\n    \"setFlag\": \"etape_6_2_atteinte\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"unlock_acte3b_via_telescope\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"telescope_dino_livre\"\n    },\n    \"unlockBiomes\": [\n      \"astropark\",\n      \"archipel_corallien\",\n      \"dump\"\n    ],\n    \"unlockExtensions\": [\n      \"transition_vers_minigd.html\"\n    ],\n    \"setFlag\": \"acte_3b_ouvert\",\n    \"toast\": \"🎡 AstroPark, 🏝️ Archipel Lunaire & ♻️ Bric-Broc ouverts !\"\n  },\n  {\n    \"id\": \"unlock_acte3b_via_chasse_dino\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"chasse_marais_ok\",\n      \"logic\": \"and\",\n      \"extra\": [\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"dino_capture_ok\"\n        }\n      ]\n    },\n    \"unlockBiomes\": [\n      \"astropark\",\n      \"archipel_corallien\",\n      \"dump\"\n    ],\n    \"unlockExtensions\": [\n      \"transition_vers_minigd.html\"\n    ],\n    \"setFlag\": \"acte_3b_ouvert\"\n  },\n  {\n    \"id\": \"flag_archipel_visite\",\n    \"when\": {\n      \"type\": \"biome_visited\",\n      \"biomeId\": \"archipel_corallien\"\n    },\n    \"setFlag\": \"archipel_corallien_visite\",\n    \"unlockBiomes\": [],\n    \"toast\": \"⛵ Quête secondaire : construisez la Barque de Corail pour naviguer dans l’Archipel !\"\n  },\n  {\n    \"id\": \"flag_barque_corail_craftee\",\n    \"when\": {\n      \"type\": \"crafted_element\",\n      \"elementId\": \"coque_flottante\"\n    },\n    \"setFlag\": \"barque_corail_craftee\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"unlock_acte4_epreuves\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"parc_amenage_ok\",\n      \"logic\": \"or\",\n      \"extra\": [\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"archipel_minijeux_ok\"\n        },\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"mode_bateau_nage_active\"\n        },\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"dump_500m_ok\"\n        },\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"dump_10_items_ok\"\n        },\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"dump_bricbroc_ok\"\n        }\n      ]\n    },\n    \"unlockBiomes\": [\n      \"epave_glitch\",\n      \"donjon_folklore\"\n    ],\n    \"setFlag\": \"acte_4_ouvert\",\n    \"toast\": \"🛸 Épave (Boîte Noire) & ⛏️ La mine ouverts !\"\n  },\n  {\n    \"id\": \"unlock_monde_croise\",\n    \"when\": {\n      \"type\": \"crafted_element\",\n      \"elementId\": \"ancre_monde_croise\",\n      \"logic\": \"or\",\n      \"extra\": [\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"enigme_pnc_ok\"\n        },\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"donjon_creuse_ok\"\n        }\n      ]\n    },\n    \"unlockBiomes\": [\n      \"monde_integre\"\n    ],\n    \"setFlag\": \"monde_croise_ouvert\",\n    \"toast\": \"🌐 Biome croisé « Monde Intégré » débloqué !\"\n  }\n]"
+					"rulesJson": "[\n  {\n    \"id\": \"unlock_volcan_glace\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"emissaire_polypode_parle\",\n      \"logic\": \"and\",\n      \"extra\": [\n        {\n          \"type\": \"joystick_enabled\"\n        }\n      ]\n    },\n    \"unlockBiomes\": [\n      \"caldeira_magma\",\n      \"toundra_glaciaire\"\n    ],\n    \"setFlag\": \"volcan_glace_debloques\",\n    \"toast\": \"🌋 Volcan & ❄️ Glace ouverts !\"\n  },\n  {\n    \"id\": \"flag_volcan_visite\",\n    \"when\": {\n      \"type\": \"stat_gte\",\n      \"flagKey\": \"volcan_distance_m\",\n      \"count\": 100\n    },\n    \"setFlag\": \"volcan_visite\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"flag_glace_visitee\",\n    \"when\": {\n      \"type\": \"stat_gte\",\n      \"flagKey\": \"glace_distance_m\",\n      \"count\": 100\n    },\n    \"setFlag\": \"glace_visitee\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"unlock_acte2_champi_ion_tir\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"volcan_visite\",\n      \"logic\": \"and\",\n      \"extra\": [\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"glace_visitee\"\n        }\n      ]\n    },\n    \"unlockBiomes\": [\n      \"jungle_fongique\",\n      \"desert_ionique\"\n    ],\n    \"unlockExtensions\": [\n      \"tir_alien.html\",\n      \"jclcn.html\",\n      \"p2p_coop.html\"\n    ],\n    \"setFlag\": \"acte_2_ouvert\",\n    \"toast\": \"🍄 Jungle Fongique, ⚡ Désert Ionique & 🔫 Fusil activés !\"\n  },\n  {\n    \"id\": \"unlock_acte2_from_petite_victoire\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"petite_victoire_atteinte\"\n    },\n    \"unlockBiomes\": [\n      \"jungle_fongique\",\n      \"desert_ionique\"\n    ],\n    \"unlockExtensions\": [\n      \"tir_alien.html\",\n      \"jclcn.html\",\n      \"p2p_coop.html\"\n    ],\n    \"setFlag\": \"acte_2_ouvert\"\n  },\n  {\n    \"id\": \"flag_cheat_volcan_recupere\",\n    \"when\": {\n      \"type\": \"crafted_element\",\n      \"elementId\": \"matrice_harmonique_cheat\"\n    },\n    \"setFlag\": \"cheat_volcan_recupere\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"flag_cheat_glace_recuperee\",\n    \"when\": {\n      \"type\": \"crafted_element\",\n      \"elementId\": \"astrolabe_astral_cheat\"\n    },\n    \"setFlag\": \"cheat_glace_recuperee\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"flag_relais_onde_pret\",\n    \"when\": {\n      \"type\": \"crafted_element\",\n      \"elementId\": \"balise_relais\"\n    },\n    \"setFlag\": \"relais_onde_pret\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"unlock_acte3_marais_hell_dino\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"savant_dino_acte3_parle\"\n    },\n    \"unlockBiomes\": [\n      \"marais\",\n      \"cratere_helldive\",\n      \"jurassik_decale\"\n    ],\n    \"setFlag\": \"acte_3_ouvert\",\n    \"toast\": \"🪷 Marais, ☄️ Cratère & 🦖 Dino Capture ouverts !\"\n  },\n  {\n    \"id\": \"flag_marais_visite\",\n    \"when\": {\n      \"type\": \"biome_visited\",\n      \"biomeId\": \"marais\"\n    },\n    \"setFlag\": \"marais_visite\",\n    \"unlockBiomes\": [],\n    \"toast\": \"🪷 Marais visité ! Touchez maintenant un blob élastique 🫧.\"\n  },\n  {\n    \"id\": \"flag_etape_6_2_atteinte\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"chasse_marais_ok\",\n      \"logic\": \"and\",\n      \"extra\": [\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"mission_helldive_ok\"\n        }\n      ]\n    },\n    \"setFlag\": \"etape_6_2_atteinte\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"unlock_acte3b_via_telescope\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"telescope_dino_livre\"\n    },\n    \"unlockBiomes\": [\n      \"astropark\",\n      \"archipel_corallien\",\n      \"dump\"\n    ],\n    \"unlockExtensions\": [\n      \"transition_vers_minigd.html\"\n    ],\n    \"setFlag\": \"acte_3b_ouvert\",\n    \"toast\": \"🎡 AstroPark, 🏝️ Archipel Lunaire & ♻️ Bric-Broc ouverts !\"\n  },\n  {\n    \"id\": \"unlock_acte3b_via_chasse_dino\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"chasse_marais_ok\",\n      \"logic\": \"and\",\n      \"extra\": [\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"dino_capture_ok\"\n        }\n      ]\n    },\n    \"unlockBiomes\": [\n      \"astropark\",\n      \"archipel_corallien\",\n      \"dump\"\n    ],\n    \"unlockExtensions\": [\n      \"transition_vers_minigd.html\"\n    ],\n    \"setFlag\": \"acte_3b_ouvert\"\n  },\n  {\n    \"id\": \"flag_archipel_visite\",\n    \"when\": {\n      \"type\": \"biome_visited\",\n      \"biomeId\": \"archipel_corallien\"\n    },\n    \"setFlag\": \"archipel_corallien_visite\",\n    \"unlockBiomes\": [],\n    \"toast\": \"⛵ Quête secondaire : construisez la Barque de Corail pour naviguer dans l’Archipel !\"\n  },\n  {\n    \"id\": \"flag_barque_corail_craftee\",\n    \"when\": {\n      \"type\": \"crafted_element\",\n      \"elementId\": \"coque_flottante\"\n    },\n    \"setFlag\": \"barque_corail_craftee\",\n    \"unlockBiomes\": []\n  },\n  {\n    \"id\": \"unlock_acte4_epreuves\",\n    \"when\": {\n      \"type\": \"flag_set\",\n      \"flagKey\": \"parc_amenage_ok\",\n      \"logic\": \"or\",\n      \"extra\": [\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"archipel_minijeux_ok\"\n        },\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"mode_bateau_nage_active\"\n        },\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"dump_500m_ok\"\n        },\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"dump_10_items_ok\"\n        },\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"dump_bricbroc_ok\"\n        }\n      ]\n    },\n    \"unlockBiomes\": [\n      \"epave_glitch\",\n      \"donjon_folklore\"\n    ],\n    \"setFlag\": \"acte_4_ouvert\",\n    \"toast\": \"🛸 Épave (Boîte Noire) & ⛏️ La mine ouverts !\"\n  },\n  {\n    \"id\": \"unlock_monde_croise\",\n    \"when\": {\n      \"type\": \"crafted_element\",\n      \"elementId\": \"ancre_monde_croise\",\n      \"logic\": \"or\",\n      \"extra\": [\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"enigme_pnc_ok\"\n        },\n        {\n          \"type\": \"flag_set\",\n          \"flagKey\": \"donjon_creuse_ok\"\n        }\n      ]\n    },\n    \"unlockBiomes\": [\n      \"monde_integre\"\n    ],\n    \"setFlag\": \"monde_croise_ouvert\",\n    \"toast\": \"🌐 Biome croisé « Monde Intégré » débloqué !\"\n  }\n]"
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -1729,7 +1725,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 					"jumpModeDefault": false,
 					"showStepCounter": true,
 					"skipUnlocksAll": true,
-					"stepsJson": "[\n  {\n    \"completeCondition\": {\n      \"count\": 20,\n      \"type\": \"distance_traveled\"\n    },\n    \"hint\": \"Maintenez le clic ou le doigt pour déplacer votre alien autour de l'épave.\",\n    \"icon\": \"💥\",\n    \"id\": \"etape_1_crash\",\n    \"objective\": \"Inspectez les environs du vaisseau (20 m).\",\n    \"onComplete\": {\n      \"toast\": \"✅ Récoltez maintenant 🔩 Boulon et 💧 Rosée autour du vaisseau.\"\n    },\n    \"onStart\": {\n      \"modal\": {\n        \"body\": \"Votre vaisseau s'est écrasé et votre 📻 Radio Galactique a été éjectée.\\n\\nInspectez la zone puis récoltez 🔩 Boulon et 💧 Rosée pour bâtir une 🧿 Sonde de Faille et activer la boussole.\",\n        \"icon\": \"💥\",\n        \"subtext\": \"Cliquez sur votre Alien à tout moment pour ouvrir le Journal de Quêtes 📜.\",\n        \"title\": \"On s'est crashé !\"\n      },\n      \"playCinematic\": \"crash_radio_polypodes\"\n    },\n    \"title\": \"1 — Le Crash\"\n  },\n  {\n    \"completeCondition\": {\n      \"elementId\": \"ferraille_epave\",\n      \"extra\": [\n        {\n          \"elementId\": \"gel_stellaire\",\n          \"type\": \"crafted_element\"\n        }\n      ],\n      \"logic\": \"and\",\n      \"type\": \"crafted_element\"\n    },\n    \"hint\": \"Passez sur les pastilles 🔩 Boulon de Carlingue et 💧 Rosée de Comète au sol.\",\n    \"icon\": \"🔩\",\n    \"id\": \"etape_2_loot\",\n    \"objective\": \"Récoltez 🔩 Boulon et 💧 Rosée autour du vaisseau.\",\n    \"onComplete\": {\n      \"toast\": \"🎒 Retournez au Vaisseau (0, 0) pour bâtir une 🧿 Sonde de Faille !\"\n    },\n    \"title\": \"2 — Récolter 🔩 & 💧\"\n  },\n  {\n    \"completeCondition\": {\n      \"elementId\": \"boussole_faille\",\n      \"type\": \"crafted_element\"\n    },\n    \"hint\": \"Au Vaisseau -> Assemblage, combinez 🔩 Boulon + 💧 Rosée pour bâtir une 🧿 Sonde de Faille.\",\n    \"icon\": \"🧿\",\n    \"id\": \"etape_3_craft_boussole\",\n    \"objective\": \"Bâtissez une 🧿 Sonde de Faille (🔩+💧) au Vaisseau.\",\n    \"onComplete\": {\n      \"toast\": \"🧭 Boussole activée grâce à la Sonde de Faille ! Suivez la flèche vers 🐙 l'Émissaire Polypode.\",\n      \"unlockExtension\": \"boussole_bis.html\"\n    },\n    \"title\": \"3 — Bâtir la Sonde de Faille\"\n  },\n  {\n    \"compassGuidance\": {\n      \"anchors\": [\n        \"ancre_emissaire_polypode\"\n      ],\n      \"clearOnComplete\": true,\n      \"minDistanceM\": 8,\n      \"replace\": true,\n      \"unlockCompass\": true\n    },\n    \"completeCondition\": {\n      \"flagKey\": \"emissaire_polypode_parle\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Il détient votre Radio Galactique et la garde en échange du 🌟 Cœur de Supernova (Niv. 5).\",\n    \"icon\": \"🐙\",\n    \"id\": \"etape_4_polypode\",\n    \"objective\": \"Suivez la Boussole et parlez à l'Émissaire Polypode 🐙.\",\n    \"onComplete\": {\n      \"toast\": \"🐙 Activez maintenant le Joystick dans 👽 Paramètres !\"\n    },\n    \"title\": \"4 — Émissaire Polypode\"\n  },\n  {\n    \"hint\": \"Cela ouvre les biomes 🌋 Volcan et ❄️ Glace dans Vaisseau -> Biomes.\",\n    \"icon\": \"🕹️\",\n    \"id\": \"etape_4_1_joystick\",\n    \"objective\": \"Activez « Joystick de direction » dans 👽 Paramètres.\",\n    \"title\": \"4.1 — Mode Joystick\",\n    \"completeCondition\": {\n      \"type\": \"joystick_enabled\"\n    },\n    \"onComplete\": {\n      \"toast\": \"🕹️ Joystick activé ! Visitez 🌋 Volcan et ❄️ Glace via Vaisseau -> Biomes.\"\n    }\n  },\n  {\n    \"completeCondition\": {\n      \"extra\": [\n        {\n          \"flagKey\": \"glace_visitee\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"flagKey\": \"volcan_visite\",\n      \"logic\": \"and\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Voyagez via Vaisseau -> Biomes vers 🌋 Lave Volcanique et ❄️ Toundra Glaciaire pour y récolter des ressources N1 (🔥, 💎).\",\n    \"icon\": \"🌋\",\n    \"id\": \"etape_4_2_volcan_glace\",\n    \"objective\": \"Visitez 🌋 Lave Volcanique et ❄️ Toundra Glaciaire.\",\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"volcan_visite\",\n        \"icon\": \"🌋\",\n        \"id\": \"volcan\",\n        \"label\": \"Visiter Lave Volcanique\"\n      },\n      {\n        \"flagKey\": \"glace_visitee\",\n        \"icon\": \"❄️\",\n        \"id\": \"glace\",\n        \"label\": \"Visiter Toundra Glaciaire\"\n      }\n    ],\n    \"title\": \"4.2 — Volcan & Glace\",\n    \"onComplete\": {\n      \"modal\": {\n        \"body\": \"Rien d’utile du côté du Volcan ni dans la Glace…\\n\\nEn revanche, votre Alien vient de repérer deux nouveaux horizons : la 🍄 Jungle Fongique et le ⚡ Désert Ionique !\",\n        \"icon\": \"🔍\",\n        \"subtext\": \"Voyagez vers 🍄 Jungle Fongique et ⚡ Désert Ionique depuis Vaisseau -> Biomes.\",\n        \"title\": \"On ne trouve rien !\"\n      },\n      \"playCinematic\": \"decouverte_jungle_ions_4_2\",\n      \"toast\": \"🍄⚡ On ne trouve rien ici — cap sur la Jungle Fongique et le Désert Ionique !\"\n    }\n  },\n  {\n    \"completeCondition\": {\n      \"elementId\": \"balise_relais\",\n      \"extra\": [\n        {\n          \"flagKey\": \"champi_chasse_ok\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"logic\": \"and\",\n      \"type\": \"crafted_element\"\n    },\n    \"hint\": \"Tirez (clic droit / Espace / 2e doigt), visitez ⚡ Désert Ionique et assemblez 📡+🔋 = 📡 Relais Zéphyr.\",\n    \"icon\": \"🍄\",\n    \"id\": \"etape_5_1_champi_fusil\",\n    \"objective\": \"Battez 3 mobs (🍄 Jungle), parlez au PNJ ⚡ Désert et forgez 📡 Relais Zéphyr.\",\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"champi_chasse_ok\",\n        \"icon\": \"🍄\",\n        \"id\": \"champi_chasse\",\n        \"label\": \"3 mobs en Jungle Fongique\",\n        \"statKey\": \"champi_kills\",\n        \"target\": 3.0\n      },\n      {\n        \"flagKey\": \"guide_ion_parle\",\n        \"hideIfFlag\": \"guide_ion_parle\",\n        \"icon\": \"⚡\",\n        \"id\": \"guide_ion\",\n        \"label\": \"Parler au PNJ du Désert Ionique\"\n      },\n      {\n        \"flagKey\": \"relais_onde_pret\",\n        \"showIfFlag\": \"guide_ion_parle\",\n        \"icon\": \"📻\",\n        \"id\": \"balise_relais\",\n        \"label\": \"Forger Relais Zéphyr (Niv. 3)\"\n      }\n    ],\n    \"title\": \"5.1 — Biome Champi & Tir\"\n  },\n  {\n    \"compassGuidance\": {\n      \"anchors\": [\n        \"ancre_emissaire_polypode\"\n      ],\n      \"clearOnComplete\": true,\n      \"minDistanceM\": 8,\n      \"replace\": true,\n      \"unlockCompass\": true\n    },\n    \"completeCondition\": {\n      \"flagKey\": \"polypode_acte3_ouvert\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Choisissez « 📡 Faire le point sur le Relais Zéphyr » : l'Émissaire vous renverra vers le Savant Dino.\",\n    \"icon\": \"📡\",\n    \"id\": \"etape_5_2_resume_polypode\",\n    \"objective\": \"Parlez à l'Émissaire Polypode 🐙 (Plaines Astrales).\",\n    \"title\": \"5.2 — Point avec l'Émissaire\",\n    \"onComplete\": {\n      \"toast\": \"🔭 Le Savant Dino vient d'apparaître dans les Plaines Astrales — allez lui parler !\"\n    }\n  },\n  {\n    \"compassGuidance\": {\n      \"anchors\": [\n        \"ancre_savant_dino\"\n      ],\n      \"clearOnComplete\": true,\n      \"minDistanceM\": 8,\n      \"replace\": true,\n      \"unlockCompass\": true\n    },\n    \"completeCondition\": {\n      \"flagKey\": \"savant_dino_acte3_parle\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Le Savant Dino vient d'apparaître dans les Plaines Astrales : parlez-lui pour ouvrir 🪷 Marais, ☄️ Cratère et 🦖 Dino Capture.\",\n    \"icon\": \"🔭\",\n    \"id\": \"etape_5_2_savant_dino\",\n    \"objective\": \"Parlez au Savant Dino 🔭 (Plaines Astrales).\",\n    \"title\": \"5.2 — Parler au Savant Dino\"\n  },\n  {\n    \"completeCondition\": {\n      \"extra\": [\n        {\n          \"flagKey\": \"mission_helldive_ok\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"flagKey\": \"chasse_marais_ok\",\n      \"logic\": \"and\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Voyagez via Vaisseau -> Biomes vers 🪷 Les Marais (trouver une liane, toucher une tentacule, cogner un blob) et ☄️ Cratère.\",\n    \"icon\": \"🦖\",\n    \"id\": \"etape_6_1_sauvage\",\n    \"objective\": \"Épreuves : 🪷 Marais & ☄️ Cratère.\",\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"chasse_marais_ok\",\n        \"icon\": \"🪷\",\n        \"id\": \"marais_epreuve\",\n        \"label\": \"Marais : liane, tentacule & blob\",\n        \"statKey\": \"marais_tasks_done\",\n        \"target\": 3.0\n      },\n      {\n        \"flagKey\": \"mission_helldive_ok\",\n        \"icon\": \"☄️\",\n        \"id\": \"helldive\",\n        \"label\": \"1 mission Cratère\"\n      }\n    ],\n    \"title\": \"6.1 — Marais & Cratère\",\n    \"onComplete\": {\n      \"playCinematic\": \"promenade_polypodes_dinos_6_1\",\n      \"toast\": \"🐙🔭 Parlez au Savant Dino et à l'Émissaire Polypode dans les Plaines Astrales !\",\n      \"modal\": {\n        \"body\": \"Bravo ! Les épreuves du 🪷 Marais et du ☄️ Cratère sont terminées.\\n\\nAllez maintenant parler au 🔭 Savant Dino et à l'🐙 Émissaire Polypode dans les Plaines Astrales : chacun a une demande importante à vous confier !\",\n        \"icon\": \"🐙\",\n        \"subtext\": \"Suivez la Boussole vers le 🔭 Savant Dino et l'🐙 Émissaire Polypode dans les 🌌 Plaines Astrales.\",\n        \"title\": \"Parlez au Savant Dino et à l'Émissaire !\"\n      }\n    }\n  },\n  {\n    \"compassGuidance\": {\n      \"anchors\": [\n        \"ancre_savant_dino\",\n        \"ancre_emissaire_polypode\"\n      ],\n      \"clearOnComplete\": true,\n      \"minDistanceM\": 8,\n      \"replace\": true,\n      \"unlockCompass\": true\n    },\n    \"completeCondition\": {\n      \"extra\": [\n        {\n          \"flagKey\": \"talisman_polypode_livre\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"flagKey\": \"telescope_dino_livre\",\n      \"logic\": \"and\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Parlez au 🔭 Savant Dino (il vous demandera la 🔭 Lunette Jurassique) et à l'🐙 Émissaire Polypode (il a un problème : le 🌟 Cœur de Supernova ne suffit pas, il lui faut en plus un 🐙 Médaillon Polypode). Chacun connaît la recette voulue par l'autre !\",\n    \"icon\": \"🔭\",\n    \"id\": \"etape_6_2_telescope_talisman\",\n    \"objective\": \"Parlez au 🔭 Savant Dino et à l'🐙 Émissaire Polypode, puis livrez la Lunette et le Médaillon.\",\n    \"title\": \"6.2 — Lunette & Médaillon\",\n    \"onStart\": {\n      \"setFlag\": \"etape_6_2_atteinte\"\n    },\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"savant_dino_6_2_parle\",\n        \"hideIfFlag\": \"savant_dino_6_2_parle\",\n        \"icon\": \"🔭\",\n        \"id\": \"parler_savant_dino_6_2\",\n        \"label\": \"Parler au Savant Dino\"\n      },\n      {\n        \"flagKey\": \"telescope_dino_livre\",\n        \"icon\": \"🔭\",\n        \"id\": \"telescope_dino\",\n        \"label\": \"Faire la Lunette → Savant Dino\",\n        \"showIfFlag\": \"savant_dino_6_2_parle\"\n      },\n      {\n        \"flagKey\": \"emissaire_polypode_6_2_parle\",\n        \"hideIfFlag\": \"emissaire_polypode_6_2_parle\",\n        \"icon\": \"🐙\",\n        \"id\": \"parler_emissaire_6_2\",\n        \"label\": \"Parler à l'Émissaire Polypode\"\n      },\n      {\n        \"flagKey\": \"talisman_polypode_livre\",\n        \"icon\": \"🐙\",\n        \"id\": \"talisman_polypode\",\n        \"label\": \"Faire le Médaillon → Émissaire Polypode\",\n        \"showIfFlag\": \"emissaire_polypode_6_2_parle\"\n      }\n    ],\n    \"onComplete\": {\n      \"modal\": {\n        \"body\": \"Grâce à la 🔭 Lunette Jurassique et au 🐙 Médaillon Polypode, vous avez découvert trois nouveaux lieux : 🎡 AstroPark, l'🏝️ Archipel Lunaire et ♻️ Bric-Broc !\\n\\nIl faut maintenant les explorer pour poursuivre votre aventure.\",\n        \"icon\": \"🔭\",\n        \"subtext\": \"Voyagez vers 🎡 AstroPark, 🏝️ Archipel Lunaire et ♻️ Bric-Broc depuis Vaisseau -> Biomes.\",\n        \"title\": \"Nouveaux lieux découverts !\"\n      },\n      \"toast\": \"🔭🐙 La Lunette et le Médaillon ont révélé 🎡 AstroPark, 🏝️ Archipel Lunaire et ♻️ Bric-Broc !\"\n    }\n  },\n  {\n    \"completeCondition\": {\n      \"extra\": [\n        {\n          \"flagKey\": \"archipel_minijeux_ok\",\n          \"type\": \"flag_set\"\n        },\n        {\n          \"flagKey\": \"dump_bricbroc_ok\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"flagKey\": \"parc_amenage_ok\",\n      \"logic\": \"and\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Placez 3 structures dans 🎡 AstroPark, faites 3 Mini-jeux dans 🏝️ Archipel Lunaire, puis dans ♻️ Bric-Broc parcourez 500 m et testez 3 objets différents.\",\n    \"icon\": \"🏝️\",\n    \"id\": \"etape_7_1_parc_archipel\",\n    \"objective\": \"Complétez 🎡 AstroPark, 🏝️ Archipel & ♻️ Bric-Broc.\",\n    \"onComplete\": {\n      \"playCinematic\": \"danse_polypodes_7_1\",\n      \"toast\": \"🐙 Danse des Polypodes ! Étape 7.1 accomplie — cap sur 7.2 !\",\n      \"modal\": {\n        \"body\": \"Bravo ! Maintenant que vous avez exploré ces lieux, il faut regarder dans le 🛸 Vaisseau pour inspecter ce qui s'y cache.\\n\\nEt dans ⛏️ la mine, vous trouverez probablement de quoi finir l'élément ultime : le 🌟 Cœur de Supernova !\",\n        \"icon\": \"⛏️\",\n        \"subtext\": \"Regardez dans le 🛸 Vaisseau (Boîte Noire) et explorez ⛏️ la mine pour avancer vers l'élément ultime.\",\n        \"title\": \"Cap sur le Vaisseau et la Mine !\"\n      }\n    },\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"parc_amenage_ok\",\n        \"icon\": \"🎡\",\n        \"id\": \"astropark\",\n        \"label\": \"AstroPark : 3 structures\",\n        \"statKey\": \"astropark_placements\",\n        \"target\": 3.0\n      },\n      {\n        \"flagKey\": \"archipel_minijeux_ok\",\n        \"icon\": \"🏝️\",\n        \"id\": \"archipel_mg\",\n        \"label\": \"Archipel : 3 Mini-jeux\",\n        \"statKey\": \"archipel_minijeux_count\",\n        \"target\": 3.0\n      },\n      {\n        \"flagKey\": \"dump_bricbroc_ok\",\n        \"icon\": \"♻️\",\n        \"id\": \"dump_bricbroc\",\n        \"label\": \"Bric-Broc : 500 m & 3 objets testés\"\n      }\n    ],\n    \"title\": \"7.1 — AstroPark, Archipel & Bric-Broc\"\n  },\n  {\n    \"compassGuidance\": {\n      \"anchors\": [\n        \"ancre_emissaire_polypode\",\n        \"ancre_savant_dino\",\n        \"ancre_guide_champi\",\n        \"ancre_guide_ion\"\n      ],\n      \"clearOnComplete\": true,\n      \"minDistanceM\": 8,\n      \"replace\": true,\n      \"unlockCompass\": true\n    },\n    \"completeCondition\": {\n      \"extra\": [\n        {\n          \"flagKey\": \"la_mine_epreuve_ok\",\n          \"type\": \"flag_set\"\n        },\n        {\n          \"flagKey\": \"tous_pnj_importants_parles\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"flagKey\": \"enigme_pnc_ok\",\n      \"logic\": \"and\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Complétez 🛸 Boîte Noire (Épave), ⛏️ Aller à la mine (creuser 6 cases & 3 Choix) et parlez aux 4 PNJ importants (🐙 Émissaire Polypode, 🔭 Savant Dino, 🍄 Éclaireur Fongique, ⚡ Technicien Ionique). Le dernier PNJ visité vous remet les 2 éléments Glorieux et la recette du 🌟 Cœur de Supernova !\",\n    \"icon\": \"👑\",\n    \"id\": \"etape_7_2_epreuves\",\n    \"objective\": \"Complétez les 3 épreuves (Boîte Noire, La mine & 4 PNJ importants).\",\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"enigme_pnc_ok\",\n        \"icon\": \"🛸\",\n        \"id\": \"epave_pnc\",\n        \"label\": \"Boîte Noire (Épave)\"\n      },\n      {\n        \"flagKey\": \"la_mine_epreuve_ok\",\n        \"icon\": \"⛏️\",\n        \"id\": \"la_mine\",\n        \"label\": \"Aller à la mine (creuser 6 cases & 3 Choix)\",\n        \"statKey\": \"donjon_dig_count\",\n        \"target\": 6.0\n      },\n      {\n        \"flagKey\": \"tous_pnj_importants_parles\",\n        \"icon\": \"💬\",\n        \"id\": \"pnj_importants\",\n        \"label\": \"Parler aux 4 PNJ importants\",\n        \"statKey\": \"pnj_importants_count\",\n        \"target\": 4.0\n      }\n    ],\n    \"title\": \"7.2 — Boîte Noire, La mine & 4 PNJ\"\n  },\n  {\n    \"completeCondition\": {\n      \"elementId\": \"coeur_stellaire\",\n      \"type\": \"crafted_element\"\n    },\n    \"hint\": \"Les 4 victoires possibles : Cheat (Faille) = Rapide, Assemblage pur = Moyenne, Table 30/30 + Assemblage = Grande, Quête principale (Glorieux) = Historique.\",\n    \"icon\": \"🌟\",\n    \"id\": \"etape_8_coeur_stellaire\",\n    \"objective\": \"Assemblez 🌟 Cœur de Supernova : 🌀 Diapason + ☄️ Cadran (Glorieux).\",\n    \"title\": \"8 — Forger le Cœur de Supernova\"\n  },\n  {\n    \"compassGuidance\": {\n      \"anchors\": [\n        \"ancre_emissaire_polypode\"\n      ],\n      \"clearOnComplete\": true,\n      \"minDistanceM\": 8,\n      \"replace\": true,\n      \"unlockCompass\": true\n    },\n    \"completeCondition\": {\n      \"flagKey\": \"grande_victoire_atteinte\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Retournez aux Plaines Astrales pour la Victoire Historique (et vous pourrez encore poursuivre pour voir les autres fins).\",\n    \"icon\": \"🚀\",\n    \"id\": \"etape_9_grand_decollage\",\n    \"objective\": \"Échangez 🌟 Cœur de Supernova contre la 📻 Radio (Émissaire Polypode 🐙).\",\n    \"title\": \"9 — Grand Redécollage\"\n  }\n]"
+					"stepsJson": "[\n  {\n    \"completeCondition\": {\n      \"count\": 20,\n      \"type\": \"distance_traveled\"\n    },\n    \"hint\": \"Maintenez le clic ou le doigt pour déplacer votre alien autour de l'épave.\",\n    \"icon\": \"💥\",\n    \"id\": \"etape_1_crash\",\n    \"objective\": \"Inspectez les environs du vaisseau (20 m).\",\n    \"onComplete\": {\n      \"toast\": \"✅ Récoltez maintenant 🔩 Boulon et 💧 Rosée autour du vaisseau.\"\n    },\n    \"onStart\": {\n      \"modal\": {\n        \"body\": \"Votre vaisseau s'est écrasé et votre 📻 Radio Galactique a été éjectée.\\n\\nInspectez la zone puis récoltez 🔩 Boulon et 💧 Rosée pour bâtir une 🧿 Sonde de Faille et activer la boussole.\",\n        \"icon\": \"💥\",\n        \"subtext\": \"Cliquez sur votre Alien à tout moment pour ouvrir le Journal de Quêtes 📜.\",\n        \"title\": \"On s'est crashé !\"\n      },\n      \"playCinematic\": \"crash_radio_polypodes\"\n    },\n    \"title\": \"1 — Le Crash\"\n  },\n  {\n    \"completeCondition\": {\n      \"elementId\": \"ferraille_epave\",\n      \"extra\": [\n        {\n          \"elementId\": \"gel_stellaire\",\n          \"type\": \"crafted_element\"\n        }\n      ],\n      \"logic\": \"and\",\n      \"type\": \"crafted_element\"\n    },\n    \"hint\": \"Passez sur les pastilles 🔩 Boulon de Carlingue et 💧 Rosée de Comète au sol.\",\n    \"icon\": \"🔩\",\n    \"id\": \"etape_2_loot\",\n    \"objective\": \"Récoltez 🔩 Boulon et 💧 Rosée autour du vaisseau.\",\n    \"onComplete\": {\n      \"toast\": \"🎒 Retournez au Vaisseau (0, 0) pour bâtir une 🧿 Sonde de Faille !\"\n    },\n    \"title\": \"2 — Récolter 🔩 & 💧\"\n  },\n  {\n    \"completeCondition\": {\n      \"elementId\": \"boussole_faille\",\n      \"type\": \"crafted_element\"\n    },\n    \"hint\": \"Au Vaisseau -> Assemblage, combinez 🔩 Boulon + 💧 Rosée pour bâtir une 🧿 Sonde de Faille.\",\n    \"icon\": \"🧿\",\n    \"id\": \"etape_3_craft_boussole\",\n    \"objective\": \"Bâtissez une 🧿 Sonde de Faille (🔩+💧) au Vaisseau.\",\n    \"onComplete\": {\n      \"toast\": \"🧭 Boussole activée grâce à la Sonde de Faille ! Suivez la flèche vers 🐙 l'Émissaire Polypode.\",\n      \"unlockExtension\": \"boussole_bis.html\"\n    },\n    \"title\": \"3 — Bâtir la Sonde de Faille\"\n  },\n  {\n    \"compassGuidance\": {\n      \"anchors\": [\n        \"ancre_emissaire_polypode\"\n      ],\n      \"clearOnComplete\": true,\n      \"minDistanceM\": 8,\n      \"replace\": true,\n      \"unlockCompass\": true\n    },\n    \"completeCondition\": {\n      \"flagKey\": \"emissaire_polypode_parle\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Il détient votre Radio Galactique et la garde en échange du 🌟 Cœur de Supernova (Niv. 5).\",\n    \"icon\": \"🐙\",\n    \"id\": \"etape_4_polypode\",\n    \"objective\": \"Suivez la Boussole et parlez à l'Émissaire Polypode 🐙.\",\n    \"onComplete\": {\n      \"toast\": \"🐙 Activez maintenant le Joystick dans 👽 Paramètres !\"\n    },\n    \"title\": \"4 — Émissaire Polypode\"\n  },\n  {\n    \"hint\": \"Cela ouvre les biomes 🌋 Volcan et ❄️ Glace dans Vaisseau -> Biomes.\",\n    \"icon\": \"🕹️\",\n    \"id\": \"etape_4_1_joystick\",\n    \"objective\": \"Activez « Joystick de direction » dans 👽 Paramètres.\",\n    \"title\": \"4.1 — Mode Joystick\",\n    \"completeCondition\": {\n      \"type\": \"joystick_enabled\"\n    },\n    \"onComplete\": {\n      \"toast\": \"🕹️ Joystick activé ! Parcourez 100 m dans 🌋 Volcan et ❄️ Glace via Vaisseau -> Biomes.\"\n    }\n  },\n  {\n    \"completeCondition\": {\n      \"extra\": [\n        {\n          \"flagKey\": \"glace_visitee\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"flagKey\": \"volcan_visite\",\n      \"logic\": \"and\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Voyagez via Vaisseau -> Biomes vers 🌋 Lave Volcanique et ❄️ Toundra Glaciaire et parcourez 100 m dans chacun pour y récolter des ressources N1 (🔥, 💎).\",\n    \"icon\": \"🌋\",\n    \"id\": \"etape_4_2_volcan_glace\",\n    \"objective\": \"Parcourez 100 m dans 🌋 Lave Volcanique et 100 m dans ❄️ Toundra Glaciaire.\",\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"volcan_visite\",\n        \"icon\": \"🌋\",\n        \"id\": \"volcan\",\n        \"label\": \"100 m dans Lave Volcanique\",\n        \"statKey\": \"volcan_distance_m\",\n        \"target\": 100\n      },\n      {\n        \"flagKey\": \"glace_visitee\",\n        \"icon\": \"❄️\",\n        \"id\": \"glace\",\n        \"label\": \"100 m dans Toundra Glaciaire\",\n        \"statKey\": \"glace_distance_m\",\n        \"target\": 100\n      }\n    ],\n    \"title\": \"4.2 — Volcan & Glace\",\n    \"onComplete\": {\n      \"modal\": {\n        \"body\": \"Rien d’utile du côté du Volcan ni dans la Glace…\\n\\nEn revanche, votre Alien vient de repérer deux nouveaux horizons : la 🍄 Jungle Fongique et le ⚡ Désert Ionique !\",\n        \"icon\": \"🔍\",\n        \"subtext\": \"Voyagez vers 🍄 Jungle Fongique et ⚡ Désert Ionique depuis Vaisseau -> Biomes.\",\n        \"title\": \"On ne trouve rien !\"\n      },\n      \"playCinematic\": \"decouverte_jungle_ions_4_2\",\n      \"toast\": \"🍄⚡ On ne trouve rien ici — cap sur la Jungle Fongique et le Désert Ionique !\"\n    }\n  },\n  {\n    \"completeCondition\": {\n      \"elementId\": \"balise_relais\",\n      \"extra\": [\n        {\n          \"flagKey\": \"champi_chasse_ok\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"logic\": \"and\",\n      \"type\": \"crafted_element\"\n    },\n    \"hint\": \"Tirez (clic droit / Espace / 2e doigt), visitez ⚡ Désert Ionique et assemblez 📡+🔋 = 📡 Relais Zéphyr.\",\n    \"icon\": \"🍄\",\n    \"id\": \"etape_5_1_champi_fusil\",\n    \"objective\": \"Battez 3 mobs (🍄 Jungle), parlez au PNJ ⚡ Désert et forgez 📡 Relais Zéphyr.\",\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"champi_chasse_ok\",\n        \"icon\": \"🍄\",\n        \"id\": \"champi_chasse\",\n        \"label\": \"3 mobs en Jungle Fongique\",\n        \"statKey\": \"champi_kills\",\n        \"target\": 3.0\n      },\n      {\n        \"flagKey\": \"guide_ion_parle\",\n        \"hideIfFlag\": \"guide_ion_parle\",\n        \"icon\": \"⚡\",\n        \"id\": \"guide_ion\",\n        \"label\": \"Parler au PNJ du Désert Ionique\"\n      },\n      {\n        \"flagKey\": \"relais_onde_pret\",\n        \"showIfFlag\": \"guide_ion_parle\",\n        \"icon\": \"📻\",\n        \"id\": \"balise_relais\",\n        \"label\": \"Forger Relais Zéphyr (Niv. 3)\"\n      }\n    ],\n    \"title\": \"5.1 — Biome Champi & Tir\"\n  },\n  {\n    \"compassGuidance\": {\n      \"anchors\": [\n        \"ancre_emissaire_polypode\"\n      ],\n      \"clearOnComplete\": true,\n      \"minDistanceM\": 8,\n      \"replace\": true,\n      \"unlockCompass\": true\n    },\n    \"completeCondition\": {\n      \"flagKey\": \"polypode_acte3_ouvert\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Choisissez « 📡 Faire le point sur le Relais Zéphyr » : l'Émissaire vous renverra vers le Savant Dino.\",\n    \"icon\": \"📡\",\n    \"id\": \"etape_5_2_resume_polypode\",\n    \"objective\": \"Parlez à l'Émissaire Polypode 🐙 (Plaines Astrales).\",\n    \"title\": \"5.2 — Point avec l'Émissaire\",\n    \"onComplete\": {\n      \"toast\": \"🔭 Le Savant Dino vient d'apparaître dans les Plaines Astrales — allez lui parler !\"\n    }\n  },\n  {\n    \"compassGuidance\": {\n      \"anchors\": [\n        \"ancre_savant_dino\"\n      ],\n      \"clearOnComplete\": true,\n      \"minDistanceM\": 8,\n      \"replace\": true,\n      \"unlockCompass\": true\n    },\n    \"completeCondition\": {\n      \"flagKey\": \"savant_dino_acte3_parle\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Le Savant Dino vient d'apparaître dans les Plaines Astrales : parlez-lui pour ouvrir 🪷 Marais, ☄️ Cratère et 🦖 Dino Capture.\",\n    \"icon\": \"🔭\",\n    \"id\": \"etape_5_2_savant_dino\",\n    \"objective\": \"Parlez au Savant Dino 🔭 (Plaines Astrales).\",\n    \"title\": \"5.2 — Parler au Savant Dino\"\n  },\n  {\n    \"completeCondition\": {\n      \"extra\": [\n        {\n          \"flagKey\": \"mission_helldive_ok\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"flagKey\": \"chasse_marais_ok\",\n      \"logic\": \"and\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Voyagez via Vaisseau -> Biomes vers 🪷 Les Marais (visiter le Marais, puis toucher un blob élastique, un tentacule et une liane) et ☄️ Cratère.\",\n    \"icon\": \"🦖\",\n    \"id\": \"etape_6_1_sauvage\",\n    \"objective\": \"Épreuves : 🪷 Marais & ☄️ Cratère.\",\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"marais_visite\",\n        \"hideIfFlag\": \"marais_visite\",\n        \"icon\": \"🪷\",\n        \"id\": \"marais_visite\",\n        \"label\": \"Visiter le Marais\"\n      },\n      {\n        \"flagKey\": \"marais_blob_ok\",\n        \"hideIfFlag\": \"marais_blob_ok\",\n        \"icon\": \"🫧\",\n        \"id\": \"marais_blob\",\n        \"label\": \"Marais : toucher un blob élastique\",\n        \"showIfFlag\": \"marais_visite\"\n      },\n      {\n        \"flagKey\": \"marais_tentacule_ok\",\n        \"hideIfFlag\": \"marais_tentacule_ok\",\n        \"icon\": \"🌿\",\n        \"id\": \"marais_tentacule\",\n        \"label\": \"Marais : toucher un tentacule\",\n        \"showIfFlag\": \"marais_blob_ok\"\n      },\n      {\n        \"flagKey\": \"chasse_marais_ok\",\n        \"icon\": \"🪢\",\n        \"id\": \"marais_liane\",\n        \"label\": \"Marais : toucher une liane\",\n        \"showIfFlag\": \"marais_tentacule_ok\"\n      },\n      {\n        \"flagKey\": \"mission_helldive_ok\",\n        \"icon\": \"☄️\",\n        \"id\": \"helldive\",\n        \"label\": \"1 mission Cratère\"\n      }\n    ],\n    \"title\": \"6.1 — Marais & Cratère\",\n    \"onComplete\": {\n      \"playCinematic\": \"promenade_polypodes_dinos_6_1\",\n      \"toast\": \"🐙🔭 Parlez au Savant Dino et à l'Émissaire Polypode dans les Plaines Astrales !\",\n      \"modal\": {\n        \"body\": \"Bravo ! Les épreuves du 🪷 Marais et du ☄️ Cratère sont terminées.\\n\\nAllez maintenant parler au 🔭 Savant Dino et à l'🐙 Émissaire Polypode dans les Plaines Astrales : chacun a une demande importante à vous confier !\",\n        \"icon\": \"🐙\",\n        \"subtext\": \"Suivez la Boussole vers le 🔭 Savant Dino et l'🐙 Émissaire Polypode dans les 🌌 Plaines Astrales.\",\n        \"title\": \"Parlez au Savant Dino et à l'Émissaire !\"\n      }\n    }\n  },\n  {\n    \"compassGuidance\": {\n      \"anchors\": [\n        \"ancre_savant_dino\",\n        \"ancre_emissaire_polypode\"\n      ],\n      \"clearOnComplete\": true,\n      \"minDistanceM\": 8,\n      \"replace\": true,\n      \"unlockCompass\": true\n    },\n    \"completeCondition\": {\n      \"extra\": [\n        {\n          \"flagKey\": \"talisman_polypode_livre\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"flagKey\": \"telescope_dino_livre\",\n      \"logic\": \"and\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Parlez au 🔭 Savant Dino (il vous demandera la 🔭 Lunette Jurassique) et à l'🐙 Émissaire Polypode (il a un problème : le 🌟 Cœur de Supernova ne suffit pas, il lui faut en plus un 🐙 Médaillon Polypode). Chacun connaît la recette voulue par l'autre !\",\n    \"icon\": \"🔭\",\n    \"id\": \"etape_6_2_telescope_talisman\",\n    \"objective\": \"Parlez au 🔭 Savant Dino et à l'🐙 Émissaire Polypode, puis livrez la Lunette et le Médaillon.\",\n    \"title\": \"6.2 — Lunette & Médaillon\",\n    \"onStart\": {\n      \"setFlag\": \"etape_6_2_atteinte\"\n    },\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"savant_dino_6_2_parle\",\n        \"hideIfFlag\": \"savant_dino_6_2_parle\",\n        \"icon\": \"🔭\",\n        \"id\": \"parler_savant_dino_6_2\",\n        \"label\": \"Parler au Savant Dino\"\n      },\n      {\n        \"flagKey\": \"telescope_dino_livre\",\n        \"icon\": \"🔭\",\n        \"id\": \"telescope_dino\",\n        \"label\": \"Faire la Lunette → Savant Dino\",\n        \"showIfFlag\": \"savant_dino_6_2_parle\"\n      },\n      {\n        \"flagKey\": \"emissaire_polypode_6_2_parle\",\n        \"hideIfFlag\": \"emissaire_polypode_6_2_parle\",\n        \"icon\": \"🐙\",\n        \"id\": \"parler_emissaire_6_2\",\n        \"label\": \"Parler à l'Émissaire Polypode\"\n      },\n      {\n        \"flagKey\": \"talisman_polypode_livre\",\n        \"icon\": \"🐙\",\n        \"id\": \"talisman_polypode\",\n        \"label\": \"Faire le Médaillon → Émissaire Polypode\",\n        \"showIfFlag\": \"emissaire_polypode_6_2_parle\"\n      }\n    ],\n    \"onComplete\": {\n      \"modal\": {\n        \"body\": \"Grâce à la 🔭 Lunette Jurassique et au 🐙 Médaillon Polypode, vous avez découvert trois nouveaux lieux : 🎡 AstroPark, l'🏝️ Archipel Lunaire et ♻️ Bric-Broc !\\n\\nIl faut maintenant les explorer pour poursuivre votre aventure.\",\n        \"icon\": \"🔭\",\n        \"subtext\": \"Voyagez vers 🎡 AstroPark, 🏝️ Archipel Lunaire et ♻️ Bric-Broc depuis Vaisseau -> Biomes.\",\n        \"title\": \"Nouveaux lieux découverts !\"\n      },\n      \"toast\": \"🔭🐙 La Lunette et le Médaillon ont révélé 🎡 AstroPark, 🏝️ Archipel Lunaire et ♻️ Bric-Broc !\"\n    }\n  },\n  {\n    \"completeCondition\": {\n      \"extra\": [\n        {\n          \"flagKey\": \"archipel_minijeux_ok\",\n          \"type\": \"flag_set\"\n        },\n        {\n          \"flagKey\": \"dump_bricbroc_ok\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"flagKey\": \"parc_amenage_ok\",\n      \"logic\": \"and\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Placez 3 structures dans 🎡 AstroPark, faites 3 Mini-jeux dans 🏝️ Archipel Lunaire, puis dans ♻️ Bric-Broc parcourez 500 m et testez 3 objets différents.\",\n    \"icon\": \"🏝️\",\n    \"id\": \"etape_7_1_parc_archipel\",\n    \"objective\": \"Complétez 🎡 AstroPark, 🏝️ Archipel & ♻️ Bric-Broc.\",\n    \"onComplete\": {\n      \"playCinematic\": \"danse_polypodes_7_1\",\n      \"toast\": \"🐙 Danse des Polypodes ! Étape 7.1 accomplie — cap sur 7.2 !\",\n      \"modal\": {\n        \"body\": \"Bravo ! Maintenant que vous avez exploré ces lieux, il faut regarder dans le 🛸 Vaisseau pour inspecter ce qui s'y cache.\\n\\nEt dans ⛏️ la mine, vous trouverez probablement de quoi finir l'élément ultime : le 🌟 Cœur de Supernova !\",\n        \"icon\": \"⛏️\",\n        \"subtext\": \"Regardez dans le 🛸 Vaisseau (Boîte Noire) et explorez ⛏️ la mine pour avancer vers l'élément ultime.\",\n        \"title\": \"Cap sur le Vaisseau et la Mine !\"\n      }\n    },\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"parc_amenage_ok\",\n        \"icon\": \"🎡\",\n        \"id\": \"astropark\",\n        \"label\": \"AstroPark : 3 structures\",\n        \"statKey\": \"astropark_placements\",\n        \"target\": 3.0\n      },\n      {\n        \"flagKey\": \"archipel_minijeux_ok\",\n        \"icon\": \"🏝️\",\n        \"id\": \"archipel_mg\",\n        \"label\": \"Archipel : 3 Mini-jeux\",\n        \"statKey\": \"archipel_minijeux_count\",\n        \"target\": 3.0\n      },\n      {\n        \"flagKey\": \"dump_bricbroc_ok\",\n        \"icon\": \"♻️\",\n        \"id\": \"dump_bricbroc\",\n        \"label\": \"Bric-Broc : 500 m & 3 objets testés\"\n      }\n    ],\n    \"title\": \"7.1 — AstroPark, Archipel & Bric-Broc\"\n  },\n  {\n    \"completeCondition\": {\n      \"extra\": [\n        {\n          \"flagKey\": \"la_mine_epreuve_ok\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"flagKey\": \"enigme_pnc_ok\",\n      \"logic\": \"and\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Complétez 🛸 Boîte Noire (Épave) et ⛏️ Aller à la mine (creuser 6 cases & 3 Choix) pour lancer l'étape 7.3.\",\n    \"icon\": \"⛏️\",\n    \"id\": \"etape_7_2_epreuves\",\n    \"objective\": \"Complétez les 2 épreuves (Boîte Noire & La mine).\",\n    \"onComplete\": {\n      \"toast\": \"✅ Épreuves 7.2 réussies ! Étape 7.3 : parlez aux 4 PNJ importants (compteur remis à 0).\"\n    },\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"enigme_pnc_ok\",\n        \"icon\": \"🛸\",\n        \"id\": \"epave_pnc\",\n        \"label\": \"Boîte Noire (Épave)\"\n      },\n      {\n        \"flagKey\": \"la_mine_epreuve_ok\",\n        \"icon\": \"⛏️\",\n        \"id\": \"la_mine\",\n        \"label\": \"Aller à la mine (creuser 6 cases & 3 Choix)\",\n        \"statKey\": \"donjon_dig_count\",\n        \"target\": 6.0\n      }\n    ],\n    \"title\": \"7.2 — Boîte Noire & La mine\"\n  },\n  {\n    \"compassGuidance\": {\n      \"anchors\": [\n        \"ancre_emissaire_polypode\",\n        \"ancre_savant_dino\",\n        \"ancre_guide_champi\",\n        \"ancre_guide_ion\"\n      ],\n      \"clearOnComplete\": true,\n      \"minDistanceM\": 8,\n      \"replace\": true,\n      \"unlockCompass\": true\n    },\n    \"completeCondition\": {\n      \"extra\": [\n        {\n          \"flagKey\": \"recompenses_7_2_poppees\",\n          \"type\": \"flag_set\"\n        }\n      ],\n      \"flagKey\": \"tous_pnj_importants_parles\",\n      \"logic\": \"and\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Parlez aux 4 PNJ importants (🐙 Émissaire Polypode, 🔭 Savant Dino, 🍄 Éclaireur Fongique, ⚡ Technicien Ionique). Le 4e PNJ vous proposera en première option de vous donner les ingrédients Glorieux et la recette du 🌟 Cœur de Supernova !\",\n    \"icon\": \"💬\",\n    \"id\": \"etape_7_3_pnj\",\n    \"objective\": \"Parlez aux 4 PNJ importants (le 4e remet les ingrédients & la recette).\",\n    \"subObjectives\": [\n      {\n        \"flagKey\": \"tous_pnj_importants_parles\",\n        \"icon\": \"💬\",\n        \"id\": \"pnj_importants\",\n        \"label\": \"Parler aux 4 PNJ importants\",\n        \"statKey\": \"pnj_importants_count\",\n        \"target\": 4.0\n      }\n    ],\n    \"title\": \"7.3 — Parler aux 4 PNJ\"\n  },\n  {\n    \"completeCondition\": {\n      \"elementId\": \"coeur_stellaire\",\n      \"type\": \"crafted_element\"\n    },\n    \"hint\": \"Les 4 victoires possibles : Cheat (Faille) = Rapide, Assemblage pur = Moyenne, Table 30/30 + Assemblage = Grande, Quête principale (Glorieux) = Historique.\",\n    \"icon\": \"🌟\",\n    \"id\": \"etape_8_coeur_stellaire\",\n    \"objective\": \"Assemblez 🌟 Cœur de Supernova : 🌀 Diapason + ☄️ Cadran (Glorieux).\",\n    \"title\": \"8 — Forger le Cœur de Supernova\"\n  },\n  {\n    \"compassGuidance\": {\n      \"anchors\": [\n        \"ancre_emissaire_polypode\"\n      ],\n      \"clearOnComplete\": true,\n      \"minDistanceM\": 8,\n      \"replace\": true,\n      \"unlockCompass\": true\n    },\n    \"completeCondition\": {\n      \"flagKey\": \"grande_victoire_atteinte\",\n      \"type\": \"flag_set\"\n    },\n    \"hint\": \"Retournez aux Plaines Astrales pour la Victoire Historique (et vous pourrez encore poursuivre pour voir les autres fins).\",\n    \"icon\": \"🚀\",\n    \"id\": \"etape_9_grand_decollage\",\n    \"objective\": \"Échangez 🌟 Cœur de Supernova contre la 📻 Radio (Émissaire Polypode 🐙).\",\n    \"title\": \"9 — Grand Redécollage\"\n  }\n]"
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -13354,11 +13350,28 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 						{
 							"condition": {
 								"count": 1,
+								"key": "recompense_7_2_prete",
+								"type": "flag"
+							},
+							"effects": [
+								{
+									"count": 1,
+									"key": "campaign:deliver_7_2_reward",
+									"type": "emit_event",
+									"value": "emissaire"
+								}
+							],
+							"label": "🎁 Recevoir les ingrédients et la recette (🌟 Cœur de Supernova)",
+							"nextNodeId": "recompense_7_2"
+						},
+						{
+							"condition": {
+								"count": 1,
 								"key": "",
 								"type": "always"
 							},
 							"effects": [],
-							"label": "📦 Échanges & pacte des Polypodes",
+							"label": "📦 Parlons de notre échange et du pacte.",
 							"nextNodeId": "hub_echanges"
 						},
 						{
@@ -13368,7 +13381,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "🧭 Pistes de mission & récits des Plaines",
+							"label": "🧭 J'ai des questions sur ma mission et les Plaines.",
 							"nextNodeId": "hub_mission"
 						},
 						{
@@ -13421,7 +13434,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 									"value": "auto"
 								}
 							],
-							"label": "🌟 Échanger le Cœur de Supernova contre la Radio",
+							"label": "🌟 J'ai le Cœur de Supernova ! On échange contre ma Radio ?",
 							"nextNodeId": "echange_ok"
 						},
 						{
@@ -13431,7 +13444,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "🐙 Médaillon du Pacte & récompense des 4 peuples",
+							"label": "🐙 À propos du Médaillon et de l'accord des quatre peuples…",
 							"nextNodeId": "hub_pacte"
 						},
 						{
@@ -13441,7 +13454,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "↩️ Retour",
+							"label": "↩️ Parlons d'autre chose.",
 							"nextNodeId": "start"
 						}
 					],
@@ -13452,23 +13465,6 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 				},
 				{
 					"choices": [
-						{
-							"condition": {
-								"count": 1,
-								"key": "recompense_7_2_prete",
-								"type": "flag"
-							},
-							"effects": [
-								{
-									"count": 1,
-									"key": "campaign:deliver_7_2_reward",
-									"type": "emit_event",
-									"value": "emissaire"
-								}
-							],
-							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
-							"nextNodeId": "recompense_7_2"
-						},
 						{
 							"condition": {
 								"count": 1,
@@ -13507,7 +13503,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 									"value": "danse_talisman_polypodes"
 								}
 							],
-							"label": "🐙 Remettre le Médaillon Polypode",
+							"label": "🐙 Tenez, je vous apporte le Médaillon Polypode !",
 							"nextNodeId": "talisman_ok"
 						},
 						{
@@ -13517,7 +13513,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "↩️ Retour",
+							"label": "↩️ Revenons aux échanges.",
 							"nextNodeId": "hub_echanges"
 						}
 					],
@@ -13525,44 +13521,6 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 					"onEnterEffects": [],
 					"speaker": "",
 					"text": "Nos chants racontent qu'un 🐙 Médaillon Polypode ravive la confiance des anciens, et que l'union des quatre peuples libère des reliques glorieuses.\nAvez-vous quelque chose à remettre ?"
-				},
-				{
-					"choices": [
-						{
-							"condition": {
-								"count": 1,
-								"key": "",
-								"type": "always"
-							},
-							"effects": [],
-							"label": "📡 Signaux, verrous & étapes en cours",
-							"nextNodeId": "hub_etapes"
-						},
-						{
-							"condition": {
-								"count": 1,
-								"key": "",
-								"type": "always"
-							},
-							"effects": [],
-							"label": "🐙 Qui sont les Polypodes ?",
-							"nextNodeId": "qui_etes_vous"
-						},
-						{
-							"condition": {
-								"count": 1,
-								"key": "",
-								"type": "always"
-							},
-							"effects": [],
-							"label": "↩️ Retour",
-							"nextNodeId": "start"
-						}
-					],
-					"id": "hub_mission",
-					"onEnterEffects": [],
-					"speaker": "",
-					"text": "Nos antennes astrales captent tout ce qui frémit dans les plaines.\nDe quoi voulez-vous discuter, voyageur ?"
 				},
 				{
 					"choices": [
@@ -13586,6 +13544,44 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 						{
 							"condition": {
 								"count": 1,
+								"key": "",
+								"type": "always"
+							},
+							"effects": [],
+							"label": "📡 Faisons le point sur les signaux et mes pistes en cours.",
+							"nextNodeId": "hub_etapes"
+						},
+						{
+							"condition": {
+								"count": 1,
+								"key": "",
+								"type": "always"
+							},
+							"effects": [],
+							"label": "🐙 Qui êtes-vous exactement, les Polypodes ?",
+							"nextNodeId": "qui_etes_vous"
+						},
+						{
+							"condition": {
+								"count": 1,
+								"key": "",
+								"type": "always"
+							},
+							"effects": [],
+							"label": "↩️ Parlons d'autre chose.",
+							"nextNodeId": "start"
+						}
+					],
+					"id": "hub_mission",
+					"onEnterEffects": [],
+					"speaker": "",
+					"text": "Nos antennes astrales captent tout ce qui frémit dans les plaines.\nDe quoi voulez-vous discuter, voyageur ?"
+				},
+				{
+					"choices": [
+						{
+							"condition": {
+								"count": 1,
 								"key": "relais_onde_pret",
 								"type": "flag"
 							},
@@ -13597,8 +13593,28 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 									"value": "true"
 								}
 							],
-							"label": "📡 Faire le point sur le Relais Zéphyr",
+							"label": "📡 Le Relais Zéphyr est prêt : vous captez quelque chose ?",
 							"nextNodeId": "resume_acte2"
+						},
+						{
+							"condition": {
+								"count": 1,
+								"key": "etape_6_2_atteinte",
+								"type": "flag"
+							},
+							"effects": [],
+							"label": "🐙 Vous aviez un souci avec le Médaillon et la Lunette ?",
+							"nextNodeId": "probleme_medaillon"
+						},
+						{
+							"condition": {
+								"count": 1,
+								"key": "enigme_pnc_ok",
+								"type": "flag"
+							},
+							"effects": [],
+							"label": "🛸 J'ai découvert quelque chose à propos de la Boîte Noire.",
+							"nextNodeId": "pivot_boite_noire"
 						},
 						{
 							"condition": {
@@ -13607,8 +13623,8 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "🔭 Suite des pistes (Médaillon, Lunette, Boîte Noire)",
-							"nextNodeId": "hub_etapes_suite"
+							"label": "↩️ Revenons en arrière.",
+							"nextNodeId": "hub_mission"
 						}
 					],
 					"id": "hub_etapes",
@@ -13621,50 +13637,12 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 						{
 							"condition": {
 								"count": 1,
-								"key": "etape_6_2_atteinte",
-								"type": "flag"
-							},
-							"effects": [],
-							"label": "🐙 Le souci du Médaillon & la Lunette Jurassique",
-							"nextNodeId": "probleme_medaillon"
-						},
-						{
-							"condition": {
-								"count": 1,
-								"key": "enigme_pnc_ok",
-								"type": "flag"
-							},
-							"effects": [],
-							"label": "🛸 Parler de la Boîte Noire",
-							"nextNodeId": "pivot_boite_noire"
-						},
-						{
-							"condition": {
-								"count": 1,
-								"key": "",
-								"type": "always"
-							},
-							"effects": [],
-							"label": "↩️ Retour",
-							"nextNodeId": "start"
-						}
-					],
-					"id": "hub_etapes_suite",
-					"onEnterEffects": [],
-					"speaker": "",
-					"text": "Plus on avance vers le cœur de la planète, plus les anciens secrets remontent à la surface…\nLequel vous préoccupe ?"
-				},
-				{
-					"choices": [
-						{
-							"condition": {
-								"count": 1,
 								"key": "",
 								"type": "always"
 							},
 							"effects": [],
 							"label": "Compris, merci !",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_mission"
 						}
 					],
 					"id": "infos_debut",
@@ -13701,8 +13679,8 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"label": "↩️ Parlons d'autre chose.",
+							"nextNodeId": "hub_mission"
 						}
 					],
 					"id": "qui_etes_vous",
@@ -13720,7 +13698,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "J'irai les rencontrer !",
-							"nextNodeId": "start"
+							"nextNodeId": "qui_etes_vous"
 						}
 					],
 					"id": "autres_peuples",
@@ -13744,7 +13722,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 									"value": "true"
 								}
 							],
-							"label": "✅ J'accepte : Habiller la Map",
+							"label": "✅ Marché conclu, je vais décorer les Plaines !",
 							"nextNodeId": "quete_habillage_ok"
 						},
 						{
@@ -13754,8 +13732,8 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "Pas maintenant",
-							"nextNodeId": "start"
+							"label": "Pas tout de suite, peut-être plus tard.",
+							"nextNodeId": "qui_etes_vous"
 						}
 					],
 					"id": "quete_habillage_info",
@@ -13772,8 +13750,8 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"label": "↩️ Merci ! Parlons d'autre chose.",
+							"nextNodeId": "qui_etes_vous"
 						}
 					],
 					"id": "quete_habillage_ok",
@@ -13846,7 +13824,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 									"value": "danse_talisman_polypodes"
 								}
 							],
-							"label": "🕺 Revoir la danse des Polypodes",
+							"label": "🕺 Vous pouvez refaire la danse des Polypodes ?",
 							"nextNodeId": "talisman_ok"
 						},
 						{
@@ -13897,8 +13875,8 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "↩️ Autres sujets",
-							"nextNodeId": "start"
+							"label": "↩️ Parlons d'autre chose.",
+							"nextNodeId": "hub_etapes"
 						},
 						{
 							"condition": {
@@ -13938,8 +13916,8 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"label": "↩️ J'avais une autre question.",
+							"nextNodeId": "probleme_medaillon"
 						},
 						{
 							"condition": {
@@ -13962,19 +13940,31 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 						},
 						{
 							"count": 1,
+							"key": "verre_thermique",
+							"type": "unlock_recipe",
+							"value": ""
+						},
+						{
+							"count": 1,
+							"key": "bobine_plasma",
+							"type": "unlock_recipe",
+							"value": ""
+						},
+						{
+							"count": 1,
 							"key": "recette_telescope_recue",
 							"type": "set_flag",
 							"value": "true"
 						},
 						{
 							"count": 1,
-							"key": "🔭 Recette de la Lunette Jurassique débloquée !",
+							"key": "🔭 Recettes de la Lunette Jurassique et de ses composants débloquées !",
 							"type": "toast",
 							"value": ""
 						}
 					],
 					"speaker": "",
-					"text": "Gloup ! On a retrouvé un vieux schéma dino dans nos coffres pour la 🔭 Lunette Jurassique :\n\n🔎 Lentille Chaud-Froid + 💥 Cartouche de Braise = 🔭 Lunette Jurassique !\n\nJe l'ai ajoutée à votre livre de recettes. Livrez-la au Savant Dino pour obtenir celle du 🐙 Médaillon Polypode !"
+					"text": "Gloup ! On a retrouvé un vieux schéma dino dans nos coffres pour la 🔭 Lunette Jurassique :\n\n🔎 Lentille Chaud-Froid (🔥 + ❄️) + 💥 Cartouche de Braise (🔩 + 🔥) = 🔭 Lunette Jurassique !\n\nJ'ai ajouté cette recette et celles de ses composants à votre livre de recettes. Livrez-la au Savant Dino pour obtenir celle du 🐙 Médaillon Polypode !"
 				},
 				{
 					"choices": [
@@ -13985,7 +13975,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "🚀 Redécoller !",
+							"label": "🚀 Merci ! Je file préparer le redécollage !",
 							"nextNodeId": ""
 						}
 					],
@@ -14003,7 +13993,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "🌟 Récupérer la récompense !",
+							"label": "🌟 Merci infiniment, Émissaire !",
 							"nextNodeId": ""
 						}
 					],
@@ -14030,6 +14020,23 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"nodes": [
 				{
 					"choices": [
+						{
+							"condition": {
+								"count": 1,
+								"key": "recompense_7_2_prete",
+								"type": "flag"
+							},
+							"effects": [
+								{
+									"count": 1,
+									"key": "campaign:deliver_7_2_reward",
+									"type": "emit_event",
+									"value": "emissaire_autre_radio"
+								}
+							],
+							"label": "🎁 Recevoir les ingrédients et la recette (🌟 Cœur de Supernova)",
+							"nextNodeId": "recompense_7_2"
+						},
 						{
 							"condition": {
 								"count": 1,
@@ -14131,23 +14138,6 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 				},
 				{
 					"choices": [
-						{
-							"condition": {
-								"count": 1,
-								"key": "recompense_7_2_prete",
-								"type": "flag"
-							},
-							"effects": [
-								{
-									"count": 1,
-									"key": "campaign:deliver_7_2_reward",
-									"type": "emit_event",
-									"value": "emissaire_autre_radio"
-								}
-							],
-							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
-							"nextNodeId": "recompense_7_2"
-						},
 						{
 							"condition": {
 								"count": 1,
@@ -14332,7 +14322,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_etapes"
 						}
 					],
 					"id": "hub_etapes_suite",
@@ -14350,7 +14340,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "Compris, merci !",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_etapes"
 						}
 					],
 					"id": "infos_debut",
@@ -14387,8 +14377,8 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"label": "↩️ Parlons d'autre chose.",
+							"nextNodeId": "hub_mission"
 						}
 					],
 					"id": "qui_etes_vous",
@@ -14406,7 +14396,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "J'irai les rencontrer !",
-							"nextNodeId": "start"
+							"nextNodeId": "qui_etes_vous"
 						}
 					],
 					"id": "autres_peuples",
@@ -14430,7 +14420,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 									"value": "true"
 								}
 							],
-							"label": "✅ J'accepte : Habiller la Map",
+							"label": "✅ Marché conclu, je vais décorer les Plaines !",
 							"nextNodeId": "quete_habillage_ok"
 						},
 						{
@@ -14440,8 +14430,8 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "Pas maintenant",
-							"nextNodeId": "start"
+							"label": "Pas tout de suite, peut-être plus tard.",
+							"nextNodeId": "qui_etes_vous"
 						}
 					],
 					"id": "quete_habillage_info",
@@ -14458,8 +14448,8 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								"type": "always"
 							},
 							"effects": [],
-							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"label": "↩️ Merci ! Parlons d'autre chose.",
+							"nextNodeId": "qui_etes_vous"
 						}
 					],
 					"id": "quete_habillage_ok",
@@ -14584,7 +14574,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Autres sujets",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_etapes_suite"
 						},
 						{
 							"condition": {
@@ -14625,7 +14615,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "probleme_medaillon"
 						},
 						{
 							"condition": {
@@ -14648,19 +14638,31 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 						},
 						{
 							"count": 1,
+							"key": "verre_thermique",
+							"type": "unlock_recipe",
+							"value": ""
+						},
+						{
+							"count": 1,
+							"key": "bobine_plasma",
+							"type": "unlock_recipe",
+							"value": ""
+						},
+						{
+							"count": 1,
 							"key": "recette_telescope_recue",
 							"type": "set_flag",
 							"value": "true"
 						},
 						{
 							"count": 1,
-							"key": "🔭 Recette de la Lunette Jurassique débloquée !",
+							"key": "🔭 Recettes de la Lunette Jurassique et de ses composants débloquées !",
 							"type": "toast",
 							"value": ""
 						}
 					],
 					"speaker": "",
-					"text": "Gloup ! On a retrouvé un vieux schéma dino dans nos coffres pour la 🔭 Lunette Jurassique :\n\n🔎 Lentille Chaud-Froid + 💥 Cartouche de Braise = 🔭 Lunette Jurassique !\n\nJe l'ai ajoutée à votre livre de recettes. Livrez-la au Savant Dino pour obtenir celle du 🐙 Médaillon Polypode !"
+					"text": "Gloup ! On a retrouvé un vieux schéma dino dans nos coffres pour la 🔭 Lunette Jurassique :\n\n🔎 Lentille Chaud-Froid (🔥 + ❄️) + 💥 Cartouche de Braise (🔩 + 🔥) = 🔭 Lunette Jurassique !\n\nJ'ai ajouté cette recette et celles de ses composants à votre livre de recettes. Livrez-la au Savant Dino pour obtenir celle du 🐙 Médaillon Polypode !"
 				},
 				{
 					"choices": [
@@ -14716,6 +14718,23 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"nodes": [
 				{
 					"choices": [
+						{
+							"condition": {
+								"count": 1,
+								"key": "recompense_7_2_prete",
+								"type": "flag"
+							},
+							"effects": [
+								{
+									"count": 1,
+									"key": "campaign:deliver_7_2_reward",
+									"type": "emit_event",
+									"value": "dino"
+								}
+							],
+							"label": "🎁 Recevoir les ingrédients et la recette (🌟 Cœur de Supernova)",
+							"nextNodeId": "recompense_7_2"
+						},
 						{
 							"condition": {
 								"count": 1,
@@ -14810,7 +14829,37 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								},
 								{
 									"count": 1,
-									"key": "🔭 Lunette livrée ! Recette du 🐙 Médaillon Polypode débloquée !",
+									"key": "noyau_puyo",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "essence_marais",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "balise_relais",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "capteur_fongique",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "cellule_ion",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "🔭 Lunette livrée ! Recettes du 🐙 Médaillon Polypode et de ses composants débloquées !",
 									"type": "toast",
 									"value": ""
 								}
@@ -14844,6 +14893,16 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							"effects": [],
 							"label": "🎁 Grande Lunette & récompense des 4 peuples",
 							"nextNodeId": "hub_livraisons_suite"
+						},
+						{
+							"condition": {
+								"count": 1,
+								"key": "",
+								"type": "always"
+							},
+							"effects": [],
+							"label": "↩️ Retour",
+							"nextNodeId": "start"
 						}
 					],
 					"id": "hub_livraisons",
@@ -14891,29 +14950,12 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 						{
 							"condition": {
 								"count": 1,
-								"key": "recompense_7_2_prete",
-								"type": "flag"
-							},
-							"effects": [
-								{
-									"count": 1,
-									"key": "campaign:deliver_7_2_reward",
-									"type": "emit_event",
-									"value": "dino"
-								}
-							],
-							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
-							"nextNodeId": "recompense_7_2"
-						},
-						{
-							"condition": {
-								"count": 1,
 								"key": "",
 								"type": "always"
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_livraisons"
 						}
 					],
 					"id": "hub_livraisons_suite",
@@ -14952,6 +14994,16 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							"effects": [],
 							"label": "🦕 Que vois-tu dans le ciel ?",
 							"nextNodeId": "ciel_jurassique"
+						},
+						{
+							"condition": {
+								"count": 1,
+								"key": "",
+								"type": "always"
+							},
+							"effects": [],
+							"label": "↩️ Retour",
+							"nextNodeId": "start"
 						}
 					],
 					"id": "hub_science",
@@ -14989,7 +15041,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_science"
 						}
 					],
 					"id": "hub_projets",
@@ -15027,7 +15079,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_science"
 						}
 					],
 					"id": "ciel_jurassique",
@@ -15045,7 +15097,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "ciel_jurassique"
 						}
 					],
 					"id": "ciel_humour",
@@ -15080,7 +15132,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "Plus tard",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_projets"
 						}
 					],
 					"id": "quete_dino_vrac_info",
@@ -15098,7 +15150,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_projets"
 						}
 					],
 					"id": "quete_dino_vrac_ok",
@@ -15133,7 +15185,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "Plus tard",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_projets"
 						}
 					],
 					"id": "quete_table_info",
@@ -15151,7 +15203,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_projets"
 						}
 					],
 					"id": "quete_table_ok",
@@ -15192,7 +15244,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Autres sujets",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_science"
 						},
 						{
 							"condition": {
@@ -15267,7 +15319,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 					"id": "telescope_ok",
 					"onEnterEffects": [],
 					"speaker": "",
-					"text": "Magnifique optique ! Je vois déjà les anneaux du verrou tourner là-haut !\nEn échange, voici la recette secrète du 🐙 Médaillon Polypode que nos ancêtres gardaient.\n\n🎡 AstroPark, 🏝️ l'Archipel et ♻️ Bric-Broc s'ouvrent à vous !"
+					"text": "Magnifique optique ! Je vois déjà les anneaux du verrou tourner là-haut !\nEn échange, voici la recette secrète du 🐙 Médaillon Polypode et celles de ses composants que nos ancêtres gardaient.\n\n🎡 AstroPark, 🏝️ l'Archipel et ♻️ Bric-Broc s'ouvrent à vous !"
 				},
 				{
 					"choices": [
@@ -15299,7 +15351,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "demande_lunette"
 						}
 					],
 					"id": "talisman_ingredients",
@@ -15309,10 +15361,40 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							"key": "talisman_polypode",
 							"type": "unlock_recipe",
 							"value": ""
+						},
+						{
+							"count": 1,
+							"key": "noyau_puyo",
+							"type": "unlock_recipe",
+							"value": ""
+						},
+						{
+							"count": 1,
+							"key": "essence_marais",
+							"type": "unlock_recipe",
+							"value": ""
+						},
+						{
+							"count": 1,
+							"key": "balise_relais",
+							"type": "unlock_recipe",
+							"value": ""
+						},
+						{
+							"count": 1,
+							"key": "capteur_fongique",
+							"type": "unlock_recipe",
+							"value": ""
+						},
+						{
+							"count": 1,
+							"key": "cellule_ion",
+							"type": "unlock_recipe",
+							"value": ""
 						}
 					],
 					"speaker": "",
-					"text": "Grrr ! Dans nos archives d'alliance, le 🐙 Médaillon Polypode (Niv. 4) s'assemble ainsi :\n\n🫧 Perle Gel-Puyo + 📡 Relais Zéphyr N+1 = 🐙 Médaillon Polypode !\n\nSur quel ingrédient veux-tu le détail des recettes ?"
+					"text": "Grrr ! Dans nos archives d'alliance, le 🐙 Médaillon Polypode (Niv. 4) s'assemble ainsi :\n\n🫧 Perle Gel-Puyo + 📡 Relais Zéphyr N+1 = 🐙 Médaillon Polypode !\n\nJ'ai ajouté sa recette et celles de tous ses composants dans ton livre. Sur quel ingrédient veux-tu le détail ?"
 				},
 				{
 					"choices": [
@@ -15491,6 +15573,23 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 						{
 							"condition": {
 								"count": 1,
+								"key": "recompense_7_2_prete",
+								"type": "flag"
+							},
+							"effects": [
+								{
+									"count": 1,
+									"key": "campaign:deliver_7_2_reward",
+									"type": "emit_event",
+									"value": "champi"
+								}
+							],
+							"label": "🎁 Recevoir les ingrédients et la recette (🌟 Cœur de Supernova)",
+							"nextNodeId": "recompense_7_2"
+						},
+						{
+							"condition": {
+								"count": 1,
 								"key": "",
 								"type": "always"
 							},
@@ -15522,7 +15621,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 					"id": "start",
 					"onEnterEffects": [],
 					"speaker": "",
-					"text": "Hé, explorateur ! Bienvenue sous la canopée de la 🍄 Jungle Fongique.\nIci, les spores chuchotent tout ce qui traverse le secteur… et les meilleures pièces tombent sur les mobs !"
+					"text": "Hé, explorateur ! Bienvenue sous la canopée de la 🍄 Jungle Fongique.\nIci, les spores chuchotent tout ce qui traverse le secteur… et les meilleures pièces tombent sur les mobs !\n\nAstuce : assemble tous les éléments d'un niveau pour que les mobs te donnent de nouveaux éléments du niveau suivant."
 				},
 				{
 					"choices": [
@@ -15567,23 +15666,6 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 						{
 							"condition": {
 								"count": 1,
-								"key": "recompense_7_2_prete",
-								"type": "flag"
-							},
-							"effects": [
-								{
-									"count": 1,
-									"key": "campaign:deliver_7_2_reward",
-									"type": "emit_event",
-									"value": "champi"
-								}
-							],
-							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
-							"nextNodeId": "recompense_7_2"
-						},
-						{
-							"condition": {
-								"count": 1,
 								"key": "",
 								"type": "always"
 							},
@@ -15600,6 +15682,16 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							"effects": [],
 							"label": "🎒 Renforts & trouvailles de patrouille",
 							"nextNodeId": "hub_patrouille"
+						},
+						{
+							"condition": {
+								"count": 1,
+								"key": "",
+								"type": "always"
+							},
+							"effects": [],
+							"label": "↩️ Retour",
+							"nextNodeId": "start"
 						}
 					],
 					"id": "hub_campement",
@@ -15637,7 +15729,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_campement"
 						}
 					],
 					"id": "hub_patrouille",
@@ -15665,13 +15757,13 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "Compris !",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_terrain"
 						}
 					],
 					"id": "infos_combat",
 					"onEnterEffects": [],
 					"speaker": "",
-					"text": "Sortez votre 🔫 Fusil : clic droit, Espace ou 2e doigt !\nLes 🍄 Rôdeurs d'ici et les 🐙 Poulpes du Désert Ionique avalent des composants tombés de l'orbite : faites-les parler !"
+					"text": "Sortez votre 🔫 Fusil : clic droit, Espace ou 2e doigt !\nLes 🍄 Rôdeurs d'ici et les 🐙 Poulpes du Désert Ionique avalent des composants tombés de l'orbite : faites-les parler !\n\nImportant pour le loot : il faut avoir assemblé tous les éléments d'un niveau pour obtenir de nouveaux éléments du niveau suivant."
 				},
 				{
 					"choices": [
@@ -15693,13 +15785,13 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "À l'attaque !",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_terrain"
 						}
 					],
 					"id": "infos_relais",
 					"onEnterEffects": [],
 					"speaker": "",
-					"text": "Battez les mobs pour looter du bon matériel.\nNos spores servaient autrefois d'antennes naturelles pour les quatre peuples : vos recettes s'ouvriront au fil des assemblages jusqu'au 📡 Relais Zéphyr !"
+					"text": "Battez les mobs pour looter du bon matériel — n'oubliez pas qu'il faut avoir assemblé tous les éléments d'un niveau pour obtenir de nouveaux éléments du niveau suivant.\nNos spores servaient autrefois d'antennes naturelles pour les quatre peuples : vos recettes s'ouvriront au fil des assemblages jusqu'au 📡 Relais Zéphyr !"
 				},
 				{
 					"choices": [
@@ -15728,7 +15820,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "Plus tard",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_patrouille"
 						}
 					],
 					"id": "quete_allies_info",
@@ -15746,7 +15838,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_patrouille"
 						}
 					],
 					"id": "quete_allies_ok",
@@ -15774,7 +15866,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_campement"
 						}
 					],
 					"id": "vie_jungle",
@@ -15805,6 +15897,18 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								},
 								{
 									"count": 1,
+									"key": "verre_thermique",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "bobine_plasma",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
 									"key": "champi_6_2_verre_donne",
 									"type": "set_flag",
 									"value": "true"
@@ -15827,7 +15931,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "Déjà récupérée, merci !",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_patrouille"
 						},
 						{
 							"condition": {
@@ -15837,7 +15941,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_patrouille"
 						}
 					],
 					"id": "patrouille_6_2",
@@ -15855,7 +15959,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "patrouille_6_2"
 						},
 						{
 							"condition": {
@@ -15891,6 +15995,18 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								{
 									"count": 1,
 									"key": "telescope_dino",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "verre_thermique",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "bobine_plasma",
 									"type": "unlock_recipe",
 									"value": ""
 								},
@@ -15946,7 +16062,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "infos_combat"
 						},
 						{
 							"condition": {
@@ -15982,6 +16098,36 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								{
 									"count": 1,
 									"key": "talisman_polypode",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "noyau_puyo",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "essence_marais",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "balise_relais",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "capteur_fongique",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "cellule_ion",
 									"type": "unlock_recipe",
 									"value": ""
 								},
@@ -16037,7 +16183,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "infos_relais"
 						},
 						{
 							"condition": {
@@ -16073,6 +16219,36 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 								{
 									"count": 1,
 									"key": "talisman_polypode",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "noyau_puyo",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "essence_marais",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "balise_relais",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "capteur_fongique",
+									"type": "unlock_recipe",
+									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "cellule_ion",
 									"type": "unlock_recipe",
 									"value": ""
 								},
@@ -16128,7 +16304,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "vie_jungle"
 						},
 						{
 							"condition": {
@@ -16186,6 +16362,23 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 						{
 							"condition": {
 								"count": 1,
+								"key": "recompense_7_2_prete",
+								"type": "flag"
+							},
+							"effects": [
+								{
+									"count": 1,
+									"key": "campaign:deliver_7_2_reward",
+									"type": "emit_event",
+									"value": "ion"
+								}
+							],
+							"label": "🎁 Recevoir les ingrédients et la recette (🌟 Cœur de Supernova)",
+							"nextNodeId": "recompense_7_2"
+						},
+						{
+							"condition": {
+								"count": 1,
 								"key": "",
 								"type": "always"
 							},
@@ -16217,27 +16410,10 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 					"id": "start",
 					"onEnterEffects": [],
 					"speaker": "",
-					"text": "Bzzzt ! Bienvenue dans le ⚡ Désert Ionique, le paradis des circuits !\nTirez sur les 🐙 Poulpes Ioniques pour looter des ⚡ Charges, et pensez au 📡 Relais Zéphyr : il évite les transitions « astéroïde » de votre vaisseau !"
+					"text": "Bzzzt ! Bienvenue dans le ⚡ Désert Ionique, le paradis des circuits !\nTirez sur les 🐙 Poulpes Ioniques pour looter du matériel (il faut avoir assemblé tous les éléments d'un niveau pour obtenir de nouveaux éléments !), et pensez au 📡 Relais Zéphyr : il évite les transitions « astéroïde » de votre vaisseau !"
 				},
 				{
 					"choices": [
-						{
-							"condition": {
-								"count": 1,
-								"key": "recompense_7_2_prete",
-								"type": "flag"
-							},
-							"effects": [
-								{
-									"count": 1,
-									"key": "campaign:deliver_7_2_reward",
-									"type": "emit_event",
-									"value": "ion"
-								}
-							],
-							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
-							"nextNodeId": "recompense_7_2"
-						},
 						{
 							"condition": {
 								"count": 1,
@@ -16257,6 +16433,16 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							"effects": [],
 							"label": "🧿 Failles, raccourcis & plans d'atelier",
 							"nextNodeId": "hub_failles"
+						},
+						{
+							"condition": {
+								"count": 1,
+								"key": "",
+								"type": "always"
+							},
+							"effects": [],
+							"label": "↩️ Retour",
+							"nextNodeId": "start"
 						}
 					],
 					"id": "hub_defis",
@@ -16294,7 +16480,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_defis"
 						}
 					],
 					"id": "hub_failles",
@@ -16624,7 +16810,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "Plus tard",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_defis"
 						}
 					],
 					"id": "quete_voie_craft_info",
@@ -16642,7 +16828,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_defis"
 						}
 					],
 					"id": "quete_voie_craft_ok",
@@ -16677,7 +16863,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "Je préfère éviter",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_failles"
 						}
 					],
 					"id": "quete_voie_cheat_info",
@@ -16695,7 +16881,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							},
 							"effects": [],
 							"label": "↩️ Retour",
-							"nextNodeId": "start"
+							"nextNodeId": "hub_failles"
 						}
 					],
 					"id": "quete_voie_cheat_ok",
@@ -16903,10 +17089,9 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 					"onEvent": "flag_set",
 					"requiredFlags": [
 						"enigme_pnc_ok",
-						"la_mine_epreuve_ok",
-						"tous_pnj_importants_parles"
+						"la_mine_epreuve_ok"
 					],
-					"setStage": 70
+					"setStage": 68
 				},
 				{
 					"fromStage": 65,
@@ -16914,19 +17099,27 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 					"onEvent": "flag_set",
 					"requiredFlags": [
 						"enigme_pnc_ok",
-						"la_mine_epreuve_ok",
-						"tous_pnj_importants_parles"
+						"la_mine_epreuve_ok"
+					],
+					"setStage": 68
+				},
+				{
+					"fromStage": 68,
+					"key": "tous_pnj_importants_parles",
+					"onEvent": "flag_set",
+					"requiredFlags": [
+						"tous_pnj_importants_parles",
+						"recompenses_7_2_poppees"
 					],
 					"setStage": 70
 				},
 				{
-					"fromStage": 65,
-					"key": "tous_pnj_importants_parles",
+					"fromStage": 68,
+					"key": "recompenses_7_2_poppees",
 					"onEvent": "flag_set",
 					"requiredFlags": [
-						"enigme_pnc_ok",
-						"la_mine_epreuve_ok",
-						"tous_pnj_importants_parles"
+						"tous_pnj_importants_parles",
+						"recompenses_7_2_poppees"
 					],
 					"setStage": 70
 				},
@@ -16937,7 +17130,8 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 					"requiredFlags": [
 						"enigme_pnc_ok",
 						"la_mine_epreuve_ok",
-						"tous_pnj_importants_parles"
+						"tous_pnj_importants_parles",
+						"recompenses_7_2_poppees"
 					],
 					"setStage": 80
 				},
@@ -16996,18 +17190,22 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							"flagKey": "volcan_visite",
 							"icon": "🌋",
 							"id": "volcan",
-							"label": "Visiter Lave Volcanique",
-							"markerBiomeId": "caldeira_magma"
+							"label": "100 m dans Lave Volcanique",
+							"markerBiomeId": "caldeira_magma",
+							"statKey": "volcan_distance_m",
+							"target": 100.0
 						},
 						{
 							"flagKey": "glace_visitee",
 							"icon": "❄️",
 							"id": "glace",
-							"label": "Visiter Toundra Glaciaire",
-							"markerBiomeId": "toundra_glaciaire"
+							"label": "100 m dans Toundra Glaciaire",
+							"markerBiomeId": "toundra_glaciaire",
+							"statKey": "glace_distance_m",
+							"target": 100.0
 						}
 					],
-					"text": "Activez le Joystick (👽) et visitez 🌋 Volcan & ❄️ Glace."
+					"text": "Activez le Joystick (👽) et parcourez 100 m dans 🌋 Volcan & ❄️ Glace."
 				},
 				{
 					"markerAnchorId": "",
@@ -17090,13 +17288,38 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 					"status": "active",
 					"subObjectives": [
 						{
-							"flagKey": "chasse_marais_ok",
+							"flagKey": "marais_visite",
+							"hideIfFlag": "marais_visite",
 							"icon": "🪷",
-							"id": "marais_epreuve",
-							"label": "Marais : liane, tentacule & blob",
+							"id": "marais_visite",
+							"label": "Visiter le Marais",
+							"markerBiomeId": "marais"
+						},
+						{
+							"flagKey": "marais_blob_ok",
+							"hideIfFlag": "marais_blob_ok",
+							"icon": "🫧",
+							"id": "marais_blob",
+							"label": "Marais : toucher un blob élastique",
 							"markerBiomeId": "marais",
-							"statKey": "marais_tasks_done",
-							"target": 3.0
+							"showIfFlag": "marais_visite"
+						},
+						{
+							"flagKey": "marais_tentacule_ok",
+							"hideIfFlag": "marais_tentacule_ok",
+							"icon": "🌿",
+							"id": "marais_tentacule",
+							"label": "Marais : toucher un tentacule",
+							"markerBiomeId": "marais",
+							"showIfFlag": "marais_blob_ok"
+						},
+						{
+							"flagKey": "chasse_marais_ok",
+							"icon": "🪢",
+							"id": "marais_liane",
+							"label": "Marais : toucher une liane",
+							"markerBiomeId": "marais",
+							"showIfFlag": "marais_tentacule_ok"
 						},
 						{
 							"flagKey": "mission_helldive_ok",
@@ -17170,9 +17393,9 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 						},
 						{
 							"flagKey": "archipel_minijeux_ok",
-							"icon": "🏝️",
+							"icon": "🕹️",
 							"id": "archipel_mg",
-							"label": "Archipel : 3 Mini-jeux",
+							"label": "Esplanade Ludique : 3 Mini-jeux",
 							"markerBiomeId": "archipel_corallien",
 							"statKey": "archipel_minijeux_count",
 							"target": 3.0
@@ -17185,7 +17408,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							"markerBiomeId": "dump"
 						}
 					],
-					"text": "Complétez 🎡 AstroPark, 🏝️ Archipel & ♻️ Bric-Broc."
+					"text": "Complétez 🎡 AstroPark, 🕹️ Esplanade Ludique & ♻️ Bric-Broc."
 				},
 				{
 					"markerAnchorId": "",
@@ -17199,7 +17422,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							"flagKey": "enigme_pnc_ok",
 							"icon": "🛸",
 							"id": "epave_pnc",
-							"label": "Boîte Noire (Épave)",
+							"label": "Boîte Noire (1 des 2 épaves)",
 							"markerBiomeId": "epave_glitch"
 						},
 						{
@@ -17210,7 +17433,18 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							"markerBiomeId": "donjon_folklore",
 							"statKey": "donjon_dig_count",
 							"target": 6.0
-						},
+						}
+					],
+					"text": "Complétez les 2 épreuves (Boîte Noire & La mine)."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "etape_7_3_atteinte",
+					"stage": 68,
+					"status": "active",
+					"subObjectives": [
 						{
 							"flagKey": "tous_pnj_importants_parles",
 							"icon": "💬",
@@ -17226,7 +17460,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							"target": 4.0
 						}
 					],
-					"text": "Complétez les 3 épreuves (Boîte Noire, La mine & 4 PNJ importants)."
+					"text": "Parlez aux 4 PNJ importants (le 4e vous remettra les ingrédients Glorieux et la recette)."
 				},
 				{
 					"markerAnchorId": "",
@@ -17733,7 +17967,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 				}
 			],
 			"category": "side",
-			"description": "Assemblez la ⛵ Barque de Corail (🐚+🔩) et activez le mode Bateau/Nage pour naviguer librement dans l’Archipel Lunaire.",
+			"description": "Assemblez la ⛵ Barque de Corail (🐚+🔩) et activez le mode Bateau/Nage pour naviguer librement dans l’Archipel des Épaves.",
 			"giverActorId": "",
 			"icon": "⛵",
 			"id": "q_bateau_archipel",
@@ -17760,7 +17994,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 							"icon": "🌊",
 							"id": "activer_bateau_nage",
 							"label": "Activer ⛵ Bateau/Nage (depuis Assemblage)",
-							"markerBiomeId": "archipel_corallien"
+							"markerBiomeId": "epave_glitch"
 						}
 					],
 					"text": "Assemblez ⛵ Barque de Corail (🐚+🔩) au vaisseau puis activez le mode Bateau/Nage."
@@ -17772,7 +18006,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 					"setFlag": "q_bateau_archipel_done",
 					"stage": 100,
 					"status": "completed",
-					"text": "⛵ Mode Bateau/Nage activé ! Vous pouvez naviguer entre les îlots de l’Archipel."
+					"text": "⛵ Mode Bateau/Nage activé ! Vous pouvez naviguer entre les îlots de l’Archipel des Épaves."
 				}
 			],
 			"startFlag": "archipel_corallien_visite",
@@ -20716,6 +20950,7 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 <script src="../../runtime/fullscreen_popup.js"></script>
 <script src="../../runtime/dev_tools.js"></script>
 <script src="../../runtime/engine/elements_sprites.js"></script>
+<script src="../../runtime/minigd_votes.js"></script>
 <script src="../../runtime/engine/anchors.js"></script>
 <script src="../../runtime/engine/ship_pilot.js"></script>
 <script src="../../runtime/engine/ship_ui.js"></script>
@@ -20725,7 +20960,8 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 <script src="../../runtime/engine/scoped_host.js"></script>
 <script src="../../runtime/engine/conditions.js"></script>
 <script src="../../runtime/engine/hot_reload.js"></script>
+<script src="../../runtime/engine/back_navigation.js"></script>
 <script src="../../runtime/game_engine.js"></script>
-<div id="version-badge" aria-hidden="true">v0.2.2</div>
+<div id="version-badge" aria-hidden="true">v0.3.1</div>
 </body>
 </html>

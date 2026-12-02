@@ -281,11 +281,27 @@
     }
 
     function waitFrame() {
-      if (typeof requestAnimationFrame !== "function") return Promise.resolve();
       if (!overlayEl || !overlayEl.classList.contains("open")) {
         return Promise.resolve();
       }
-      return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(fallbackTimer);
+          resolve();
+        };
+        const fallbackTimer = setTimeout(finish, 80);
+        if (typeof requestAnimationFrame === "function") {
+          requestAnimationFrame(() => {
+            if (done) return;
+            requestAnimationFrame(finish);
+          });
+        } else {
+          setTimeout(finish, 0);
+        }
+      });
     }
 
     function openNow() {
@@ -538,19 +554,31 @@
       minVisibleMs: 320,
     });
 
-    async function fetchTextWithRetry(rawUrl, isHttp, maxAttempts = 3) {
+    async function fetchTextWithRetry(rawUrl, isHttp, maxAttempts = 3, timeoutMs = 10000) {
       let lastErr = null;
       for (let attempt = 0; attempt < maxAttempts; attempt++) {
         if (attempt > 0 && isHttp) {
           await new Promise((r) => setTimeout(r, attempt === 1 ? 150 : 350));
         }
         const fetchUrl = isHttp ? `${rawUrl}?_ts=${Date.now()}` : rawUrl;
+        let controller = null;
+        let timeoutId = null;
         try {
-          const resp = await fetch(fetchUrl, { cache: "no-store" });
+          const fetchOpts = { cache: "no-store" };
+          if (typeof AbortController === "function" && timeoutMs > 0) {
+            controller = new AbortController();
+            fetchOpts.signal = controller.signal;
+            timeoutId = setTimeout(() => {
+              try { controller.abort(); } catch (_e) {}
+            }, timeoutMs);
+          }
+          const resp = await fetch(fetchUrl, fetchOpts);
           if (!resp.ok) throw new Error(`HTTP ${resp.status} (${rawUrl})`);
           return await resp.text();
         } catch (err) {
           lastErr = err;
+        } finally {
+          if (timeoutId !== null) clearTimeout(timeoutId);
         }
       }
       throw lastErr || new Error(`Fetch failed (${rawUrl})`);

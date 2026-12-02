@@ -190,11 +190,10 @@
       function isAlienOnWater() {
         const al = host.game.alien;
         if (!al) return false;
-        const bid = String(host.game.activeBiomeId || "");
         const gen = typeof host.game.getActiveBiomeGenerator === "function" ? host.game.getActiveBiomeGenerator() : null;
         const env = typeof host.game.getBiomeGeneratorEnv === "function" ? host.game.getBiomeGeneratorEnv() : {};
 
-        if (bid === "archipel_corallien" && gen && typeof gen.sampleIslandHeight === "function") {
+        if (gen && typeof gen.sampleIslandHeight === "function") {
           const h = gen.sampleIslandHeight(al.x, al.y, env);
           const onBridge = typeof gen.pointOnBridge === "function" ? gen.pointOnBridge(al.x, al.y, env, 4) : false;
           const thr = Number(gen.LAND_THRESHOLD ?? 0.0);
@@ -202,7 +201,7 @@
         }
         if (gen && typeof gen.sampleTerritory === "function") {
           const terr = gen.sampleTerritory(al.x, al.y, env);
-          if (terr && terr.biomeId === "archipel_corallien") {
+          if (terr && (terr.theme === "archipel" || terr.biomeId === "archipel_corallien" || terr.biomeId === "epave_glitch")) {
             const archGen = window.AssemblageBiomeGenerators && window.AssemblageBiomeGenerators["biome_archipel"];
             if (archGen && typeof archGen.sampleIslandHeight === "function") {
               const h = archGen.sampleIslandHeight(al.x, al.y, env);

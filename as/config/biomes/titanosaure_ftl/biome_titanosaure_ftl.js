@@ -471,6 +471,26 @@
     }
   }
 
+  function onBack(_env) {
+    if (state.modalOpen && state.modalOpen !== "event" && state.modalOpen !== "gameover") {
+      state.modalOpen = null;
+      syncPauseState();
+      if (ui) ui.sync(state, true);
+      return true;
+    }
+    if (state.aimingSlot >= 0) {
+      state.aimingSlot = -1;
+      if (ui) ui.sync(state, true);
+      return true;
+    }
+    if (state.selectedCrewUid) {
+      state.selectedCrewUid = null;
+      if (ui) ui.sync(state, true);
+      return true;
+    }
+    return false;
+  }
+
   const generatorObj = {
     id: GENERATOR_ID,
     name: "Titanosaure FTL",
@@ -493,6 +513,7 @@
     onPointerDown,
     onPointerMove: () => false,
     onPointerUp: () => false,
+    onBack,
     getCreatures: () => [],
     damageCreature: () => ({ hit: false, killed: false }),
     deflectProjectilesAt: () => 0,

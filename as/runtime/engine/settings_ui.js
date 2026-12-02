@@ -182,6 +182,9 @@
         resetSettingsBtnPosition();
         dest = `${dest}&restart=1`;
       }
+      if (typeof api.disableBackGuardForNavigation === "function") {
+        api.disableBackGuardForNavigation();
+      }
       window.location.href = dest;
     }
 

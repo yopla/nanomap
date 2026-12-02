@@ -247,6 +247,7 @@
   const FILENAME = "campagne_totale_une.html";
   const STYLE_ID = "assemblage-ctu-style";
   const PX_PER_M = 18;
+  const VOLCAN_GLACE_TARGET_M = 100;
   const DUMP_TARGET_M = 500;
   const DUMP_TARGET_ITEMS = 3;
   const ARCHIPEL_TARGET_MINIGAMES = 3;
@@ -359,9 +360,12 @@
         killsChampi: Math.max(0, Math.floor(Number(saved.killsChampi || 0))),
         killsMarais: Math.max(0, Math.floor(Number(saved.killsMarais || 0))),
         archipelPlayed: Array.isArray(saved.archipelPlayed) ? saved.archipelPlayed.slice() : [],
+        volcanDistancePx: Math.max(0, Number(saved.volcanDistancePx || 0)),
+        glaceDistancePx: Math.max(0, Number(saved.glaceDistancePx || 0)),
         dumpDistancePx: Math.max(0, Number(saved.dumpDistancePx || 0)),
         dumpPlayedItems: Array.isArray(saved.dumpPlayedItems) ? saved.dumpPlayedItems.slice() : [],
         importantNpcsVisited: Array.isArray(saved.importantNpcsVisited) ? saved.importantNpcsVisited.slice() : [],
+        quest73Initialized: Boolean(saved.quest73Initialized),
         reward72Popped: Boolean(saved.reward72Popped),
         pending72RewardPop: Boolean(saved.pending72RewardPop),
         reward72ReadyNotified: Boolean(saved.reward72ReadyNotified),
@@ -387,9 +391,12 @@
           killsChampi: state.killsChampi,
           killsMarais: state.killsMarais,
           archipelPlayed: state.archipelPlayed.slice(),
+          volcanDistancePx: state.volcanDistancePx,
+          glaceDistancePx: state.glaceDistancePx,
           dumpDistancePx: state.dumpDistancePx,
           dumpPlayedItems: state.dumpPlayedItems.slice(),
           importantNpcsVisited: state.importantNpcsVisited.slice(),
+          quest73Initialized: state.quest73Initialized,
           reward72Popped: state.reward72Popped,
           pending72RewardPop: state.pending72RewardPop,
           reward72ReadyNotified: state.reward72ReadyNotified,
@@ -458,20 +465,47 @@
       }
 
       syncStat("archipel_minijeux_count", state.archipelPlayed.length);
+      const initVolcanM = Math.floor(state.volcanDistancePx / PX_PER_M);
+      const initGlaceM = Math.floor(state.glaceDistancePx / PX_PER_M);
+      syncStat("volcan_distance_m", initVolcanM);
+      syncStat("glace_distance_m", initGlaceM);
+      if (initVolcanM >= VOLCAN_GLACE_TARGET_M) setFlagOnce("volcan_visite");
+      if (initGlaceM >= VOLCAN_GLACE_TARGET_M) setFlagOnce("glace_visitee");
       syncStat("dump_distance_m", Math.floor(state.dumpDistancePx / PX_PER_M));
       syncStat("dump_played_count", state.dumpPlayedItems.length);
       syncDumpCombinedFlag();
       syncStat("pnj_importants_count", state.importantNpcsVisited.length);
 
+      let maraisBlobBase = 0;
+      let maraisTentacleBase = 0;
+      let maraisTentacleKillBase = 0;
+      let maraisVineBase = 0;
+
       function syncMaraisCompletion() {
         if (!host.progress || typeof host.progress.getFlag !== "function") return;
-        const tOk = Boolean(host.progress.getFlag("marais_tentacule_ok", false));
+        const alreadyDone = Boolean(host.progress.getFlag("chasse_marais_ok", false));
+        if (alreadyDone) {
+          setFlagOnce("marais_visite");
+          setFlagOnce("marais_blob_ok");
+          setFlagOnce("marais_tentacule_ok");
+          setFlagOnce("marais_liane_ok");
+        }
+        const visOk = Boolean(host.progress.getFlag("marais_visite", false));
         const bOk = Boolean(host.progress.getFlag("marais_blob_ok", false));
+        const tOk = Boolean(host.progress.getFlag("marais_tentacule_ok", false));
         const vOk = Boolean(host.progress.getFlag("marais_liane_ok", false));
-        const doneCount = (tOk ? 1 : 0) + (bOk ? 1 : 0) + (vOk ? 1 : 0);
+        if (bOk && !visOk) setFlagOnce("marais_visite");
+        if (tOk && !bOk) {
+          setFlagOnce("marais_visite");
+          setFlagOnce("marais_blob_ok");
+        }
+        const finalVis = Boolean(host.progress.getFlag("marais_visite", false));
+        const finalBlob = Boolean(host.progress.getFlag("marais_blob_ok", false));
+        const finalTent = Boolean(host.progress.getFlag("marais_tentacule_ok", false));
+        const doneCount = (finalVis ? 1 : 0) + (finalBlob ? 1 : 0) + (finalTent ? 1 : 0) + (vOk ? 1 : 0);
         syncStat("marais_tasks_done", doneCount);
-        if (tOk && bOk && vOk) {
-          setFlagOnce("chasse_marais_ok", "🪷 Épreuve du Marais accomplie (liane, tentacule & blob) !");
+        if (finalVis && finalBlob && finalTent && vOk) {
+          setFlagOnce("chasse_marais_ok", "🪢 Liane touchée ! Épreuve du Marais accomplie 🪷 !");
         }
       }
       syncMaraisCompletion();
@@ -592,17 +626,34 @@
         const bid = String(host.game.activeBiomeId || "");
         const al = host.game.alien;
 
-        // Les Marais : trouver une liane, toucher une tentacule, cogner un blob
-        const mr = getGenState("marais/biome_marais");
-        if (mr) {
-          if (Number(mr.tentaclesTouched || 0) >= 1 || Number(mr.tentaclesKilled || 0) >= 1) {
-            setFlagOnce("marais_tentacule_ok", "🌿 Tentacule du Marais touchée !");
+        // Les Marais (séquence 6.1) : visiter -> toucher un blob élastique -> toucher un tentacule -> toucher une liane
+        if (bid === "marais" && host.progress && typeof host.progress.getFlag === "function") {
+          const mr = getGenState("marais/biome_marais");
+          const curBlobs = Number(mr?.blobsBumped || 0);
+          const curTentacles = Number(mr?.tentaclesTouched || 0);
+          const curTentacleKills = Number(mr?.tentaclesKilled || 0);
+          const curVines = Number(mr?.vinesFound || 0);
+
+          if (curBlobs < maraisBlobBase) maraisBlobBase = 0;
+          if (curTentacles < maraisTentacleBase) maraisTentacleBase = 0;
+          if (curTentacleKills < maraisTentacleKillBase) maraisTentacleKillBase = 0;
+          if (curVines < maraisVineBase) maraisVineBase = 0;
+
+          if (!host.progress.getFlag("marais_visite", false)) {
+            setFlagOnce("marais_visite", "🪷 Marais visité ! Touchez maintenant un blob élastique 🫧.");
+            maraisBlobBase = curBlobs;
           }
-          if (Number(mr.blobsBumped || 0) >= 1) {
-            setFlagOnce("marais_blob_ok", "🫧 Blob du Marais cogné !");
+          if (host.progress.getFlag("marais_visite", false) && !host.progress.getFlag("marais_blob_ok", false) && curBlobs > maraisBlobBase) {
+            setFlagOnce("marais_blob_ok", "🫧 Blob élastique touché ! Touchez maintenant un tentacule 🌿.");
+            maraisTentacleBase = curTentacles;
+            maraisTentacleKillBase = curTentacleKills;
           }
-          if (Number(mr.vinesFound || 0) >= 1) {
-            setFlagOnce("marais_liane_ok", "🪢 Liane du Marais trouvée !");
+          if (host.progress.getFlag("marais_blob_ok", false) && !host.progress.getFlag("marais_tentacule_ok", false) && (curTentacles > maraisTentacleBase || curTentacleKills > maraisTentacleKillBase)) {
+            setFlagOnce("marais_tentacule_ok", "🌿 Tentacule touché ! Touchez maintenant une liane 🪢.");
+            maraisVineBase = curVines;
+          }
+          if (host.progress.getFlag("marais_tentacule_ok", false) && !host.progress.getFlag("marais_liane_ok", false) && curVines > maraisVineBase) {
+            setFlagOnce("marais_liane_ok");
           }
           syncMaraisCompletion();
         }
@@ -658,9 +709,12 @@
           setFlagOnce("dinodumb_joue_ok");
         }
 
-        // Épave (Boîte Noire PnC)
+        // Épave (Boîte Noire PnC — résolue dès qu'une des 2 épaves est décodée)
         const pnc = getGenState("crash_pnc/biome_crash_pnc");
-        if (pnc && pnc.solved === true) {
+        if (
+          pnc &&
+          (pnc.solved === true || pnc.solvedWreck1 === true || pnc.solvedWreck2 === true)
+        ) {
           if (setFlagOnce("enigme_pnc_ok", "🛸 Boîte Noire de l'Épave décodée !")) {
             if (host.events && typeof host.events.emit === "function") {
               host.events.emit("campaign:pivot_boite_noire", { source: "epave_glitch" });
@@ -732,7 +786,7 @@
             syncStat("archipel_minijeux_count", state.archipelPlayed.length);
           }
           if (state.archipelPlayed.length >= ARCHIPEL_TARGET_MINIGAMES) {
-            setFlagOnce("archipel_minijeux_ok", "🏝️ 3 Mini-jeux de l'Archipel explorés !");
+            setFlagOnce("archipel_minijeux_ok", "🕹️ 3 Mini-jeux de l'Esplanade Ludique explorés !");
           }
         }
 
@@ -740,6 +794,12 @@
         syncMission72ReadyFlag(true);
       }
 
+      let lastVolcanX = null;
+      let lastVolcanY = null;
+      let lastPersistedVolcanM = Math.floor(state.volcanDistancePx / PX_PER_M);
+      let lastGlaceX = null;
+      let lastGlaceY = null;
+      let lastPersistedGlaceM = Math.floor(state.glaceDistancePx / PX_PER_M);
       let lastDumpX = null;
       let lastDumpY = null;
       let lastPersistedDumpM = Math.floor(state.dumpDistancePx / PX_PER_M);
@@ -800,7 +860,7 @@
             biomeId: "archipel_corallien",
             emoji: String(best.anc.emoji || "🕹️"),
             title: rawDesc ? `${rawDesc} (mini-jeu proche)` : "Mini-jeu le plus proche",
-            description: "Mini-jeu le plus proche dans l'Archipel Lunaire.",
+            description: "Mini-jeu le plus proche dans l'Esplanade Ludique.",
             x: Number(best.anc.x),
             y: Number(best.anc.y),
             discovered: true,
@@ -830,7 +890,77 @@
         syncArchipelNearestCompass();
         const bid = String(host.game.activeBiomeId || "");
         const al = host.game.alien;
-        if (bid !== "dump" || !al || host.game.isAnyUIOpen()) {
+        const uiOpen = host.game.isAnyUIOpen();
+
+        // Suivi des 100 m dans Lave Volcanique (caldeira_magma) pour la quête 4.2
+        if (bid !== "caldeira_magma" || !al || uiOpen) {
+          if (bid !== "caldeira_magma") {
+            lastVolcanX = null;
+            lastVolcanY = null;
+          } else if (al) {
+            lastVolcanX = al.x;
+            lastVolcanY = al.y;
+          }
+        } else {
+          if (lastVolcanX !== null && lastVolcanY !== null) {
+            const stepPx = Math.hypot(al.x - lastVolcanX, al.y - lastVolcanY);
+            if (stepPx > 0.25 && stepPx < 180) {
+              state.volcanDistancePx += stepPx;
+              const meters = Math.floor(state.volcanDistancePx / PX_PER_M);
+              syncStat("volcan_distance_m", meters);
+              if (meters >= VOLCAN_GLACE_TARGET_M) {
+                if (setFlagOnce("volcan_visite", "🌋 100 m parcourus dans Lave Volcanique !")) {
+                  lastPersistedVolcanM = meters;
+                  persist();
+                } else if (meters - lastPersistedVolcanM >= 25) {
+                  lastPersistedVolcanM = meters;
+                  persist();
+                }
+              } else if (meters - lastPersistedVolcanM >= 10) {
+                lastPersistedVolcanM = meters;
+                persist();
+              }
+            }
+          }
+          lastVolcanX = al.x;
+          lastVolcanY = al.y;
+        }
+
+        // Suivi des 100 m dans Toundra Glaciaire (toundra_glaciaire) pour la quête 4.2
+        if (bid !== "toundra_glaciaire" || !al || uiOpen) {
+          if (bid !== "toundra_glaciaire") {
+            lastGlaceX = null;
+            lastGlaceY = null;
+          } else if (al) {
+            lastGlaceX = al.x;
+            lastGlaceY = al.y;
+          }
+        } else {
+          if (lastGlaceX !== null && lastGlaceY !== null) {
+            const stepPx = Math.hypot(al.x - lastGlaceX, al.y - lastGlaceY);
+            if (stepPx > 0.25 && stepPx < 180) {
+              state.glaceDistancePx += stepPx;
+              const meters = Math.floor(state.glaceDistancePx / PX_PER_M);
+              syncStat("glace_distance_m", meters);
+              if (meters >= VOLCAN_GLACE_TARGET_M) {
+                if (setFlagOnce("glace_visitee", "❄️ 100 m parcourus dans Toundra Glaciaire !")) {
+                  lastPersistedGlaceM = meters;
+                  persist();
+                } else if (meters - lastPersistedGlaceM >= 25) {
+                  lastPersistedGlaceM = meters;
+                  persist();
+                }
+              } else if (meters - lastPersistedGlaceM >= 10) {
+                lastPersistedGlaceM = meters;
+                persist();
+              }
+            }
+          }
+          lastGlaceX = al.x;
+          lastGlaceY = al.y;
+        }
+
+        if (bid !== "dump" || !al || uiOpen) {
           if (bid !== "dump") {
             lastDumpX = null;
             lastDumpY = null;
@@ -866,7 +996,7 @@
       });
 
       host.hooks.after("drawCompass", () => {
-        if (String(host.game.activeBiomeId || "") !== "dump") return;
+        const bid = String(host.game.activeBiomeId || "");
         if (host.game.showCompass === false || host.game.isAnyUIOpen()) return;
         const ctx = host.game.ctx;
         const layout = typeof host.game.getCompassLayout === "function" ? host.game.getCompassLayout() : null;
@@ -874,6 +1004,45 @@
 
         const { cx, cy, r } = layout;
         const viewW = Number(host.game.viewW || window.innerWidth || 800);
+
+        if (bid === "caldeira_magma" || bid === "toundra_glaciaire") {
+          const isVolcan = bid === "caldeira_magma";
+          const flagKey = isVolcan ? "volcan_visite" : "glace_visitee";
+          const alreadyDone = Boolean(host.progress && host.progress.getFlag(flagKey, false));
+          if (alreadyDone) return;
+          const meters = Math.min(
+            VOLCAN_GLACE_TARGET_M,
+            Math.floor((isVolcan ? state.volcanDistancePx : state.glaceDistancePx) / PX_PER_M)
+          );
+          const text = isVolcan
+            ? `🌋 ${meters}/${VOLCAN_GLACE_TARGET_M} m`
+            : `❄️ ${meters}/${VOLCAN_GLACE_TARGET_M} m`;
+          ctx.save();
+          ctx.font = "700 11.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+          const w = Math.ceil(ctx.measureText(text).width + 16);
+          const h = 22;
+          const px = Math.max(8, Math.min(viewW - w - 8, Math.round(cx - w * 0.5)));
+          const py = Math.round(cy + r + 24);
+          ctx.fillStyle = "rgba(12, 18, 30, 0.84)";
+          ctx.strokeStyle = isVolcan ? "#f97316" : "#38bdf8";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(px, py, w, h, 11);
+          } else {
+            ctx.rect(px, py, w, h);
+          }
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = isVolcan ? "#ffedd5" : "#e0f2fe";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, px + w * 0.5, py + h * 0.5 + 0.5);
+          ctx.restore();
+          return;
+        }
+
+        if (bid !== "dump") return;
         const meters = Math.floor(state.dumpDistancePx / PX_PER_M);
         const distDone = meters >= DUMP_TARGET_M || Boolean(host.progress && host.progress.getFlag("dump_500m_ok", false));
         const itemsCount = state.dumpPlayedItems.length;
@@ -920,27 +1089,65 @@
         );
         return Boolean(
           host.progress.getFlag("enigme_pnc_ok", false) &&
-          mineOk &&
-          host.progress.getFlag("tous_pnj_importants_parles", false)
+          mineOk
         );
       }
 
-      function syncMission72ReadyFlag(notify = true) {
-        if (!host.progress || typeof host.progress.setFlag !== "function") return false;
-        const ready = isMission72Complete() && !state.reward72Popped;
-        if (ready && notify && !activeDialogueId) {
-          deliver72RewardsFromDialogue();
+      function isQuest73Active() {
+        if (!host.progress || typeof host.progress.getFlag !== "function") return false;
+        return Boolean(
+          host.progress.getFlag("etape_7_3_atteinte", false) ||
+          isMission72Complete()
+        );
+      }
+
+      function ensureQuest73Initialized() {
+        if (!host.progress || typeof host.progress.getFlag !== "function" || typeof host.progress.setFlag !== "function") {
           return false;
         }
-        const cur = Boolean(host.progress.getFlag("recompense_7_2_prete", false));
-        if (cur !== ready) {
-          host.progress.setFlag("recompense_7_2_prete", ready, true);
+        if (!isQuest73Active()) return false;
+        if (state.quest73Initialized) return false;
+
+        // Compatibilité avec une sauvegarde déjà terminée avant la séparation 7.2 / 7.3
+        if (state.reward72Popped || host.progress.getFlag("recompenses_7_2_poppees", false)) {
+          state.quest73Initialized = true;
+          persist();
+          return false;
         }
-        return ready;
+
+        // Remise à 0 du compteur des 4 PNJ au lancement de la quête 7.3
+        state.quest73Initialized = true;
+        state.importantNpcsVisited = [];
+        persist();
+        host.progress.setFlag("etape_7_3_atteinte", true, true);
+        host.progress.setFlag("tous_pnj_importants_parles", false, true);
+        host.progress.setFlag("recompense_7_2_prete", false, true);
+        syncStat("pnj_importants_count", 0);
+        host.events.emit("quest:updated", { questId: "q_radio_campagne" });
+        return true;
+      }
+
+      function isFourthNpcFor73(npc) {
+        if (!npc || state.reward72Popped || !isQuest73Active()) return false;
+        ensureQuest73Initialized();
+        if (state.importantNpcsVisited.length >= IMPORTANT_NPCS.length) return true;
+        return (
+          state.importantNpcsVisited.length === IMPORTANT_NPCS.length - 1 &&
+          !state.importantNpcsVisited.includes(npc.id)
+        );
+      }
+
+      function syncMission72ReadyFlag(_notify = true) {
+        if (!host.progress || typeof host.progress.setFlag !== "function") return false;
+        ensureQuest73Initialized();
+        if (!activeDialogueId && host.progress.getFlag("recompense_7_2_prete", false)) {
+          host.progress.setFlag("recompense_7_2_prete", false, true);
+        }
+        return false;
       }
 
       function deliver72RewardsFromDialogue() {
-        if (state.reward72Popped || !isMission72Complete()) return false;
+        if (state.reward72Popped || !isQuest73Active()) return false;
         const bid = String(host.game.activeBiomeId || "");
 
         state.reward72Popped = true;
@@ -982,8 +1189,8 @@
               dropIndex: i,
               dropTotal: drops.length,
               baseAngle,
-              source: "mission_7_2_complete",
-              sourceId: "etape_7_2_epreuves",
+              source: "mission_7_3_complete",
+              sourceId: "etape_7_3_pnj",
               biomeId: bid,
               silent: false,
             });
@@ -991,14 +1198,14 @@
           if (alreadyCraftedFinal && typeof host.game.unlockRecipe === "function") {
             host.game.unlockRecipe(finalElementId);
           }
-          host.ui.showToast("🌟 Récompense 7.2 remise ! 🌀 Matrice Harmonique (Glorieuse), ☄️ Astrolabe Astral (Glorieux) et la recette 📜 🌟 Cœur Stellaire apparaissent autour de vous !");
+          host.ui.showToast("🌟 Récompense 7.3 remise ! 🌀 Diapason Cosmique (Glorieux), ☄️ Cadran des Comètes (Glorieux) et la recette 📜 🌟 Cœur de Supernova apparaissent autour de vous !");
         } else {
           host.game.addItem("matrice_harmonique_glorieuse", 1);
           host.game.addItem("astrolabe_astral_glorieux", 1);
           if (typeof host.game.unlockRecipe === "function") {
             host.game.unlockRecipe(finalElementId);
           }
-          host.ui.showToast("🌟 Récompense 7.2 remise ! 🌀 Matrice Harmonique (Glorieuse), ☄️ Astrolabe Astral (Glorieux) et la recette 📜 🌟 Cœur Stellaire ajoutés !");
+          host.ui.showToast("🌟 Récompense 7.3 remise ! 🌀 Diapason Cosmique (Glorieux), ☄️ Cadran des Comètes (Glorieux) et la recette 📜 🌟 Cœur de Supernova ajoutés !");
         }
 
         return true;
@@ -1037,8 +1244,10 @@
           state.killsMarais++;
           persist();
           syncStat("marais_kills", state.killsMarais);
-          if (actorId === "plante_tentacule") {
-            setFlagOnce("marais_tentacule_ok", "🌿 Tentacule du Marais touchée !");
+          if (actorId === "plante_tentacule" && host.progress && typeof host.progress.getFlag === "function" && host.progress.getFlag("marais_blob_ok", false) && !host.progress.getFlag("marais_tentacule_ok", false)) {
+            const mr = getGenState("marais/biome_marais");
+            maraisVineBase = Number(mr?.vinesFound || 0);
+            setFlagOnce("marais_tentacule_ok", "🌿 Tentacule touché ! Touchez maintenant une liane 🪢.");
             syncMaraisCompletion();
           }
         }
@@ -1060,7 +1269,7 @@
             syncStat("archipel_minijeux_count", state.archipelPlayed.length);
           }
           if (String(host.game.activeBiomeId || "") === "archipel_corallien" && state.archipelPlayed.length >= ARCHIPEL_TARGET_MINIGAMES) {
-            setFlagOnce("archipel_minijeux_ok", "🏝️ 3 Mini-jeux de l'Archipel joués !");
+            setFlagOnce("archipel_minijeux_ok", "🕹️ 3 Mini-jeux de l'Esplanade Ludique joués !");
           }
         }
       });
@@ -1133,15 +1342,30 @@
         if (p && (p.key === "etape_6_2_atteinte" || p.key === "telescope_dino_livre" || p.key === "talisman_polypode_livre")) {
           syncEtape62ActiveFlag();
         }
+        if (p && (p.key === "etape_7_3_atteinte" || p.key === "enigme_pnc_ok" || p.key === "la_mine_epreuve_ok") && p.value) {
+          ensureQuest73Initialized();
+        }
       });
 
-      function registerImportantNpcDialogue(dlgId) {
+      function registerImportantNpcDialogue(dlgId, opts = null) {
         if (!dlgId) return null;
         const npc = IMPORTANT_NPCS.find((n) => n.dialogues.includes(dlgId));
         if (!npc) return null;
-        if (!host.progress || !host.progress.getFlag("acte_4_ouvert", false)) return npc;
+        if (!isQuest73Active()) return npc;
+        ensureQuest73Initialized();
 
+        const fromRewardChoice = Boolean(opts && opts.fromRewardChoice);
         if (!state.importantNpcsVisited.includes(npc.id)) {
+          if (
+            state.importantNpcsVisited.length === IMPORTANT_NPCS.length - 1 &&
+            !fromRewardChoice &&
+            !state.reward72Popped
+          ) {
+            host.ui.showToast(
+              `🎁 Parlez à nouveau à ${npc.label} et choisissez la première option pour recevoir les ingrédients et la recette !`
+            );
+            return npc;
+          }
           state.importantNpcsVisited.push(npc.id);
           persist();
           syncStat("pnj_importants_count", state.importantNpcsVisited.length);
@@ -1158,14 +1382,18 @@
           }
           host.events.emit("quest:updated", { questId: "q_radio_campagne" });
         }
-        syncMission72ReadyFlag(false);
         return npc;
       }
 
       host.events.on("dialogue:started", (payload) => {
         syncEtape62ActiveFlag();
+        ensureQuest73Initialized();
         const dlgId = String(payload?.dialogueId || "").trim();
         activeDialogueId = dlgId;
+        const npc = IMPORTANT_NPCS.find((n) => n.dialogues.includes(dlgId));
+        if (host.progress && typeof host.progress.setFlag === "function") {
+          host.progress.setFlag("recompense_7_2_prete", isFourthNpcFor73(npc), true);
+        }
         if (payload && host.progress && host.progress.getFlag("etape_6_2_atteinte", false)) {
           if (
             (dlgId === "dlg_emissaire_polypode" || dlgId === "dlg_emissaire_polypode_autre_radio") &&
@@ -1184,7 +1412,7 @@
       });
 
       host.events.on("campaign:deliver_7_2_reward", () => {
-        if (state.reward72Popped || !isMission72Complete()) return;
+        if (state.reward72Popped || !isQuest73Active()) return;
         pending72DialogueDelivery = true;
         if (host.progress && typeof host.progress.setFlag === "function") {
           host.progress.setFlag("recompense_7_2_prete", false, true);
@@ -1197,9 +1425,13 @@
       host.events.on("dialogue:ended", (payload) => {
         const dlgId = String(payload?.dialogueId || "").trim();
         activeDialogueId = "";
-        const npc = registerImportantNpcDialogue(dlgId);
-        if (pending72DialogueDelivery || (npc && isMission72Complete() && !state.reward72Popped)) {
-          pending72DialogueDelivery = false;
+        const fromRewardChoice = pending72DialogueDelivery;
+        pending72DialogueDelivery = false;
+        if (host.progress && typeof host.progress.setFlag === "function") {
+          host.progress.setFlag("recompense_7_2_prete", false, true);
+        }
+        registerImportantNpcDialogue(dlgId, { fromRewardChoice });
+        if (fromRewardChoice && !state.reward72Popped) {
           deliver72RewardsFromDialogue();
         }
         if (pendingEndingTier) {
@@ -2842,19 +3074,78 @@
           if (questsSvc.registerTargetResolver(qid, fn)) registeredIds.push(qid);
         };
 
-        // 0. Principale — Étape 7.2 (stage 65) : boussole dynamique vers les 4 PNJ importants & biomes d'épreuves
+        // 0. Principale — Étape 7.2 (stage 65 : Boîte Noire & La mine) et Étape 7.3 (stage 68 : 4 PNJ importants)
         reg("q_radio_campagne", (entry, helpers) => {
-          if (!entry || entry.stage !== 65) return null;
+          if (!entry || (entry.stage !== 65 && entry.stage !== 68)) return null;
           const curBiome = String(helpers.curBiome || "").trim();
-          const epaveOk = Boolean(host.progress && host.progress.getFlag("enigme_pnc_ok", false));
-          const mineOk = Boolean(
-            host.progress && (
-              host.progress.getFlag("la_mine_epreuve_ok", false) ||
-              (host.progress.getFlag("donjon_creuse_ok", false) && host.progress.getFlag("trois_choix_ok", false))
-            )
-          );
-          const npcsOk = Boolean(host.progress && host.progress.getFlag("tous_pnj_importants_parles", false));
+          const destBiomes = [];
+          const pushBiome = (bid) => {
+            const clean = String(bid || "").trim();
+            if (clean && clean !== curBiome && !destBiomes.includes(clean)) destBiomes.push(clean);
+          };
 
+          if (entry.stage === 65) {
+            const epaveOk = Boolean(host.progress && host.progress.getFlag("enigme_pnc_ok", false));
+            const mineOk = Boolean(
+              host.progress && (
+                host.progress.getFlag("la_mine_epreuve_ok", false) ||
+                (host.progress.getFlag("donjon_creuse_ok", false) && host.progress.getFlag("trois_choix_ok", false))
+              )
+            );
+            if (!epaveOk && curBiome === "epave_glitch") {
+              const gens = typeof window !== "undefined" ? window.AssemblageBiomeGenerators : null;
+              const epaveGen = (gens && (gens["crash_pnc/biome_crash_pnc"] || gens["biome_crash_pnc"])) || null;
+              const st = epaveGen && typeof epaveGen._getState === "function" ? epaveGen._getState() : null;
+              if (st && st.mode === "pnc") {
+                return { targets: [], summaryText: "📍 Dans l'Épave (Point & Click)" };
+              }
+              const env = typeof host.game.getBiomeGeneratorEnv === "function"
+                ? host.game.getBiomeGeneratorEnv()
+                : null;
+              const wrecks = epaveGen && typeof epaveGen.getWreckTargets === "function"
+                ? epaveGen.getWreckTargets(env)
+                : [];
+              const wreckTargets = Array.isArray(wrecks)
+                ? wrecks
+                  .filter((w) => w && Number.isFinite(Number(w.x)) && Number.isFinite(Number(w.y)))
+                  .map((w) => ({
+                    id: `quest_epave:${w.id}`,
+                    kind: "wreck",
+                    anchorId: w.id,
+                    emoji: String(w.emoji || "🛸"),
+                    title: String(w.title || w.id),
+                    shortLabel: `${String(w.emoji || "🛸")} ${String(w.shortTitle || w.title || w.id)}`,
+                    description: String(w.description || ""),
+                    x: Number(w.x),
+                    y: Number(w.y),
+                    biomeId: "epave_glitch",
+                    inCurrentBiome: true,
+                    hasDirection: true,
+                  }))
+                : [];
+              if (wreckTargets.length > 0) {
+                return {
+                  targets: wreckTargets,
+                  summaryText: `📍 ${wreckTargets.map((t) => t.emoji).join(" ")} 2 Épaves (résoudre 1 PnC)`,
+                };
+              }
+              const bMeta = helpers.getBiomeMeta("epave_glitch");
+              return { targets: [], summaryText: `📍 Dans ce biome (${bMeta ? `${bMeta.icon || "🛸"} ${bMeta.name}` : "Archipel des Épaves"})` };
+            }
+            if (!mineOk && curBiome === "donjon_folklore") {
+              const bMeta = helpers.getBiomeMeta("donjon_folklore");
+              return { targets: [], summaryText: `📍 Dans ce biome (${bMeta ? `${bMeta.icon || "⛏️"} ${bMeta.name}` : "La mine"})` };
+            }
+            if (!epaveOk) pushBiome("epave_glitch");
+            if (!mineOk) pushBiome("donjon_folklore");
+            if (destBiomes.length > 0) {
+              return helpers.buildBiomeTarget(destBiomes);
+            }
+            return null;
+          }
+
+          // Stage 68 (7.3) : Parler aux 4 PNJ importants
+          ensureQuest73Initialized();
           const buildNpcDirectTargets = (npcs) => {
             const out = [];
             for (const npc of npcs) {
@@ -2882,42 +3173,21 @@
             return out;
           };
 
-          if (!npcsOk) {
-            const remainingNpcs = IMPORTANT_NPCS.filter((n) => !state.importantNpcsVisited.includes(n.id));
-            const localNpcTargets = buildNpcDirectTargets(remainingNpcs);
-            if (localNpcTargets.length > 0) {
-              const first = localNpcTargets[0];
-              const summaryText = localNpcTargets.length === 1
-                ? `📍 ${first.emoji} ${first.title}`
-                : `📍 ${localNpcTargets.map((t) => t.emoji).join(" ")} (${localNpcTargets.length} PNJ ici)`;
-              return { targets: localNpcTargets, summaryText };
+          const remainingNpcs = IMPORTANT_NPCS.filter((n) => !state.importantNpcsVisited.includes(n.id));
+          const targetNpcs = remainingNpcs.length > 0 ? remainingNpcs : IMPORTANT_NPCS;
+          const localNpcTargets = buildNpcDirectTargets(targetNpcs);
+          if (localNpcTargets.length > 0) {
+            const first = localNpcTargets[0];
+            const summaryText = localNpcTargets.length === 1
+              ? `📍 ${first.emoji} ${first.title}`
+              : `📍 ${localNpcTargets.map((t) => t.emoji).join(" ")} (${localNpcTargets.length} PNJ ici)`;
+            return { targets: localNpcTargets, summaryText };
+          }
+          for (const npc of targetNpcs) {
+            if (Array.isArray(npc.biomes) && npc.biomes.length > 0) {
+              pushBiome(npc.biomes[0]);
             }
           }
-
-          if (!epaveOk && curBiome === "epave_glitch") {
-            const bMeta = helpers.getBiomeMeta("epave_glitch");
-            return { targets: [], summaryText: `📍 Dans ce biome (${bMeta ? `${bMeta.icon || "🛸"} ${bMeta.name}` : "Épave"})` };
-          }
-          if (!mineOk && curBiome === "donjon_folklore") {
-            const bMeta = helpers.getBiomeMeta("donjon_folklore");
-            return { targets: [], summaryText: `📍 Dans ce biome (${bMeta ? `${bMeta.icon || "⛏️"} ${bMeta.name}` : "La mine"})` };
-          }
-
-          const destBiomes = [];
-          const pushBiome = (bid) => {
-            const clean = String(bid || "").trim();
-            if (clean && clean !== curBiome && !destBiomes.includes(clean)) destBiomes.push(clean);
-          };
-          if (!npcsOk) {
-            const remainingNpcs = IMPORTANT_NPCS.filter((n) => !state.importantNpcsVisited.includes(n.id));
-            for (const npc of remainingNpcs) {
-              if (Array.isArray(npc.biomes) && npc.biomes.length > 0) {
-                pushBiome(npc.biomes[0]);
-              }
-            }
-          }
-          if (!epaveOk) pushBiome("epave_glitch");
-          if (!mineOk) pushBiome("donjon_folklore");
           if (destBiomes.length > 0) {
             return helpers.buildBiomeTarget(destBiomes);
           }

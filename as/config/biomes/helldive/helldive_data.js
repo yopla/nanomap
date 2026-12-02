@@ -493,9 +493,17 @@
       const sectorCode = `${String.fromCharCode(65 + Math.floor(mRng() * 26))}-${10 + Math.floor(mRng() * 89)}`;
 
       // Select monster roster from the 8 monster types based on mission type + difficulty
-      const monsterIds = isCheat ? [] : mType.monsterIds.slice();
-      if (!isCheat && difficulty >= 4 && mType.eliteMonsterId && !monsterIds.includes(mType.eliteMonsterId)) {
-        monsterIds.push(mType.eliteMonsterId);
+      let monsterIds;
+      if (isCheat) {
+        const lightPool = mType.monsterIds.filter((id) => id !== "hd_titan" && id !== "hd_chargeur");
+        const nonBoss = mType.monsterIds.filter((id) => id !== "hd_titan");
+        const basePool = lightPool.length > 0 ? lightPool : nonBoss;
+        monsterIds = basePool.slice(0, 2);
+      } else {
+        monsterIds = mType.monsterIds.slice();
+        if (difficulty >= 4 && mType.eliteMonsterId && !monsterIds.includes(mType.eliteMonsterId)) {
+          monsterIds.push(mType.eliteMonsterId);
+        }
       }
 
       const objectives = buildObjectivesForMission(mType, difficulty, mRng);
@@ -509,11 +517,11 @@
         typeName: mType.name,
         icon: mType.icon,
         description: isCheat
-          ? `${mType.description} (Mission Cheat 0★ : aucun ennemi sur la carte.)`
+          ? `${mType.description} (Mission Cheat 0★ : très peu d'ennemis sur la carte.)`
           : mType.description,
         difficulty,
         isCheat,
-        noMobs: isCheat,
+        noMobs: false,
         terrainStyle: terrain,
         monsterIds,
         objectives,

@@ -174,11 +174,31 @@
     return { hit: hitAny, killed: killedAny, x: hitX, y: hitY };
   }
 
+  function snapOctopusLegs(oct) {
+    if (!oct || !Array.isArray(oct.legs)) return;
+    for (let i = 0; i < oct.legs.length; i++) {
+      const leg = oct.legs[i];
+      const fx = oct.x + Math.cos(leg.restAngle + oct.facing * 0.2) * oct.strideR;
+      const fy = oct.y + Math.sin(leg.restAngle + oct.facing * 0.2) * oct.strideR * 0.82;
+      leg.footX = fx;
+      leg.footY = fy;
+      leg.startX = fx;
+      leg.startY = fy;
+      leg.targetX = fx;
+      leg.targetY = fy;
+      leg.stepping = false;
+      leg.stepT = 0;
+      leg.liftZ = 0;
+    }
+  }
+
   function updateOctopusLegs(oct, dt) {
     const legCount = oct.legs.length;
+    const sc = Math.max(0.2, Number(oct.scale) || 1.0);
     const speed = Math.hypot(oct.vx, oct.vy);
-    const stepDuration = speed > 65 ? 0.14 : 0.21;
-    const stepThreshold = speed > 45 ? 18 : 22;
+    const stepDuration = speed > 65 * sc ? 0.12 : 0.19;
+    const stepThreshold = (speed > 45 * sc ? 18 : 22) * sc;
+    const liftAmp = 13 * sc;
 
     for (let i = 0; i < legCount; i++) {
       const leg = oct.legs[i];
@@ -190,12 +210,12 @@
           leg.footX = leg.targetX;
           leg.footY = leg.targetY;
           leg.liftZ = 0;
-          stepRipples.push({ x: leg.footX, y: leg.footY, r: 2, maxR: 11, life: 0.24, maxLife: 0.24 });
+          stepRipples.push({ x: leg.footX, y: leg.footY, r: 2 * sc, maxR: 11 * sc, life: 0.24, maxLife: 0.24 });
         } else {
           const t = U.smoothstep(0, 1, leg.stepT);
           leg.footX = U.lerp(leg.startX, leg.targetX, t);
           leg.footY = U.lerp(leg.startY, leg.targetY, t);
-          leg.liftZ = Math.sin(leg.stepT * Math.PI) * 13;
+          leg.liftZ = Math.sin(leg.stepT * Math.PI) * liftAmp;
         }
       } else {
         // Pied posé : strictement immobile au sol en coordonnées monde (aucun glissement)
@@ -364,7 +384,8 @@
   }
 
   function drawOne(ctx, oct, timeSec) {
-    const bob = Math.sin(timeSec * 4.5 + oct.phase) * 2.2;
+    const sc = Math.max(0.2, Number(oct.scale) || 1.0);
+    const bob = Math.sin(timeSec * 4.5 + oct.phase) * 2.2 * sc;
     const headX = oct.x;
     const headY = oct.y - oct.bodyHeight + bob;
 
@@ -380,7 +401,7 @@
     // Ombre du corps au sol
     ctx.fillStyle = "rgba(8, 14, 12, 0.34)";
     ctx.beginPath();
-    ctx.ellipse(oct.x, oct.y + 4, oct.bodyR * 0.95, oct.bodyR * 0.56, 0, 0, Math.PI * 2);
+    ctx.ellipse(oct.x, oct.y + 4 * sc, oct.bodyR * 0.95, oct.bodyR * 0.56, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Tentacules posés au sol (arrière d'abord selon footY, puis avant)
@@ -389,21 +410,21 @@
     sortedLegs.sort((a, b) => a.footY - b.footY);
     for (const leg of sortedLegs) {
       const sx = headX + Math.cos(leg.restAngle + oct.facing * 0.2) * (oct.bodyR * 0.55);
-      const sy = headY + 4 + Math.sin(leg.restAngle + oct.facing * 0.2) * (oct.bodyR * 0.35);
+      const sy = headY + 4 * sc + Math.sin(leg.restAngle + oct.facing * 0.2) * (oct.bodyR * 0.35);
       const fx = leg.footX;
       const fy = leg.footY - leg.liftZ;
       const kx = (sx + fx) * 0.5 + (fx - headX) * 0.24;
-      const ky = Math.min(sy, fy) - 10 - leg.liftZ * 0.35;
+      const ky = Math.min(sy, fy) - 10 * sc - leg.liftZ * 0.35;
 
       // Ombre de la patte
       ctx.fillStyle = "rgba(8, 14, 12, 0.24)";
       ctx.beginPath();
-      ctx.ellipse(leg.footX, leg.footY + 1, 4.8, 2.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(leg.footX, leg.footY + 1 * sc, 4.8 * sc, 2.8 * sc, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Tentacule courbé
       ctx.strokeStyle = U.rgbStr(U.shadeRGB(bodyRgb, -0.22));
-      ctx.lineWidth = 6.2;
+      ctx.lineWidth = Math.max(1.8, 6.2 * sc);
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(sx, sy);
@@ -411,7 +432,7 @@
       ctx.stroke();
 
       ctx.strokeStyle = U.rgbStr(bodyRgb);
-      ctx.lineWidth = 3.8;
+      ctx.lineWidth = Math.max(1.2, 3.8 * sc);
       ctx.beginPath();
       ctx.moveTo(sx, sy);
       ctx.quadraticCurveTo(kx, ky, fx, fy);
@@ -420,23 +441,23 @@
       // Ventouse / coussinet bien posé au sol
       ctx.fillStyle = U.rgbStr(U.shadeRGB(bodyRgb, 0.35));
       ctx.beginPath();
-      ctx.arc(fx, fy, 3.1, 0, Math.PI * 2);
+      ctx.arc(fx, fy, Math.max(1.2, 3.1 * sc), 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Corps (manteau bulbeux sans allocation de gradient par frame)
     ctx.fillStyle = U.rgbStr(U.shadeRGB(bodyRgb, -0.14));
     ctx.beginPath();
-    ctx.ellipse(headX, headY - 2, oct.bodyR, oct.bodyR * 0.88, 0, 0, Math.PI * 2);
+    ctx.ellipse(headX, headY - 2 * sc, oct.bodyR, oct.bodyR * 0.88, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = U.rgbStr(U.shadeRGB(bodyRgb, 0.22), 0.72);
     ctx.beginPath();
-    ctx.ellipse(headX - oct.bodyR * 0.16, headY - 2 - oct.bodyR * 0.18, oct.bodyR * 0.68, oct.bodyR * 0.54, 0, 0, Math.PI * 2);
+    ctx.ellipse(headX - oct.bodyR * 0.16, headY - 2 * sc - oct.bodyR * 0.18, oct.bodyR * 0.68, oct.bodyR * 0.54, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = U.rgbStr(U.shadeRGB(bodyRgb, 0.45), 0.7);
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = Math.max(1.0, 1.6 * sc);
     ctx.beginPath();
-    ctx.ellipse(headX, headY - 2, oct.bodyR, oct.bodyR * 0.88, 0, 0, Math.PI * 2);
+    ctx.ellipse(headX, headY - 2 * sc, oct.bodyR, oct.bodyR * 0.88, 0, 0, Math.PI * 2);
     ctx.stroke();
 
     // Yeux expressifs
@@ -445,28 +466,28 @@
     const perpX = -fwdY;
     const perpY = fwdX;
     const eyeBaseX = headX + fwdX * oct.bodyR * 0.38;
-    const eyeBaseY = headY + fwdY * oct.bodyR * 0.25 + 2;
+    const eyeBaseY = headY + fwdY * oct.bodyR * 0.25 + 2 * sc;
 
     for (const side of [-1, 1]) {
-      const ex = eyeBaseX + perpX * 6.5 * side;
-      const ey = eyeBaseY + perpY * 4.5 * side;
+      const ex = eyeBaseX + perpX * 6.5 * sc * side;
+      const ey = eyeBaseY + perpY * 4.5 * sc * side;
       ctx.fillStyle = oct.state === "attack" ? "#ffe0d6" : "#f5f9e8";
       ctx.beginPath();
-      ctx.arc(ex, ey, oct.state === "flee" ? 4.8 : 4.0, 0, Math.PI * 2);
+      ctx.arc(ex, ey, (oct.state === "flee" ? 4.8 : 4.0) * sc, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = oct.state === "attack" ? "#9e1c24" : "#18221e";
       ctx.beginPath();
-      ctx.arc(ex + fwdX * 1.3, ey + fwdY * 1.1, oct.state === "flee" ? 1.5 : 2.1, 0, Math.PI * 2);
+      ctx.arc(ex + fwdX * 1.3 * sc, ey + fwdY * 1.1 * sc, (oct.state === "flee" ? 1.5 : 2.1) * sc, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Barre de vie si blessé
     if (oct.hp < oct.maxHp) {
-      const bw = 30;
-      const bh = 4;
+      const bw = 30 * sc;
+      const bh = Math.max(2.5, 4 * sc);
       const bx = headX - bw * 0.5;
-      const by = headY - oct.bodyR - 11;
+      const by = headY - oct.bodyR - 11 * sc;
       const ratio = U.clamp(oct.hp / oct.maxHp, 0, 1);
       ctx.fillStyle = "rgba(8, 12, 14, 0.78)";
       ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
@@ -528,11 +549,13 @@
   }
 
   function draw25D(ctx, oct, projectPoint, eased, timeSec) {
-    const bob = Math.sin(timeSec * 4.5 + oct.phase) * 2.2;
+    const sc = Math.max(0.2, Number(oct.scale) || 1.0);
+    const bob = Math.sin(timeSec * 4.5 + oct.phase) * 2.2 * sc;
     const ground = projectPoint(oct.x, oct.y, 0);
     const headPt = projectPoint(oct.x, oct.y, oct.bodyHeight + bob);
     const gsc = ground.scale;
     const hsc = headPt.scale;
+    const shsc = hsc * sc;
 
     const patrolRgb = oct.customBaseRgb || [124, 82, 148];
     const baseRgb = oct.state === "flee"
@@ -546,7 +569,7 @@
     // Ombre au sol
     ctx.fillStyle = "rgba(8, 14, 12, 0.34)";
     ctx.beginPath();
-    ctx.ellipse(ground.x, ground.y + 4 * gsc, oct.bodyR * 0.95 * gsc, oct.bodyR * 0.56 * gsc * (1 - 0.25 * eased), 0, 0, Math.PI * 2);
+    ctx.ellipse(ground.x, ground.y + 4 * sc * gsc, oct.bodyR * 0.95 * gsc, oct.bodyR * 0.56 * gsc * (1 - 0.25 * eased), 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Pattes triées du fond vers l'avant (tableau réutilisé)
@@ -561,17 +584,17 @@
       const kneePt = projectPoint(
         (shX + leg.footX) * 0.5 + (leg.footX - oct.x) * 0.2,
         (shY + leg.footY) * 0.5 + (leg.footY - oct.y) * 0.2,
-        oct.bodyHeight * 0.72 + 8 + leg.liftZ * 0.45
+        oct.bodyHeight * 0.72 + 8 * sc + leg.liftZ * 0.45
       );
 
       // Ombre du pied posé au sol
       ctx.fillStyle = "rgba(8, 14, 12, 0.24)";
       ctx.beginPath();
-      ctx.ellipse(fgPt.x, fgPt.y, 4.8 * fgPt.scale, 2.8 * fgPt.scale, 0, 0, Math.PI * 2);
+      ctx.ellipse(fgPt.x, fgPt.y, 4.8 * sc * fgPt.scale, 2.8 * sc * fgPt.scale, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = U.rgbStr(U.shadeRGB(bodyRgb, -0.22));
-      ctx.lineWidth = Math.max(2, 6.0 * hsc);
+      ctx.lineWidth = Math.max(1.5, 6.0 * shsc);
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(shPt.x, shPt.y);
@@ -579,7 +602,7 @@
       ctx.stroke();
 
       ctx.strokeStyle = U.rgbStr(bodyRgb);
-      ctx.lineWidth = Math.max(1.4, 3.6 * hsc);
+      ctx.lineWidth = Math.max(1.0, 3.6 * shsc);
       ctx.beginPath();
       ctx.moveTo(shPt.x, shPt.y);
       ctx.quadraticCurveTo(kneePt.x, kneePt.y, fAirPt.x, fAirPt.y);
@@ -587,7 +610,7 @@
 
       ctx.fillStyle = U.rgbStr(U.shadeRGB(bodyRgb, 0.35));
       ctx.beginPath();
-      ctx.arc(fAirPt.x, fAirPt.y, 3.0 * fAirPt.scale, 0, Math.PI * 2);
+      ctx.arc(fAirPt.x, fAirPt.y, Math.max(1.1, 3.0 * sc * fAirPt.scale), 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -595,14 +618,14 @@
     const br = oct.bodyR * hsc;
     ctx.fillStyle = U.rgbStr(U.shadeRGB(bodyRgb, -0.06));
     ctx.beginPath();
-    ctx.ellipse(headPt.x, headPt.y - 2 * hsc, br, br * 0.88, 0, 0, Math.PI * 2);
+    ctx.ellipse(headPt.x, headPt.y - 2 * shsc, br, br * 0.88, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = U.rgbStr(U.shadeRGB(bodyRgb, 0.45), 0.7);
-    ctx.lineWidth = Math.max(1, 1.6 * hsc);
+    ctx.lineWidth = Math.max(0.9, 1.6 * shsc);
     ctx.stroke();
     ctx.fillStyle = U.rgbStr(U.shadeRGB(bodyRgb, 0.34), 0.55);
     ctx.beginPath();
-    ctx.ellipse(headPt.x - 4 * hsc, headPt.y - 6 * hsc, br * 0.52, br * 0.4, -0.25, 0, Math.PI * 2);
+    ctx.ellipse(headPt.x - 4 * shsc, headPt.y - 6 * shsc, br * 0.52, br * 0.4, -0.25, 0, Math.PI * 2);
     ctx.fill();
 
     // Yeux
@@ -611,27 +634,27 @@
     const perpX = -fwdY;
     const perpY = fwdX;
     const eyeBaseX = headPt.x + fwdX * br * 0.38;
-    const eyeBaseY = headPt.y + fwdY * br * 0.25 + 2 * hsc;
+    const eyeBaseY = headPt.y + fwdY * br * 0.25 + 2 * shsc;
 
     for (const side of [-1, 1]) {
-      const ex = eyeBaseX + perpX * 6.5 * side * hsc;
-      const ey = eyeBaseY + perpY * 4.5 * side * hsc;
+      const ex = eyeBaseX + perpX * 6.5 * side * shsc;
+      const ey = eyeBaseY + perpY * 4.5 * side * shsc;
       ctx.fillStyle = oct.state === "attack" ? "#ffe0d6" : "#f5f9e8";
       ctx.beginPath();
-      ctx.arc(ex, ey, (oct.state === "flee" ? 4.8 : 4.0) * hsc, 0, Math.PI * 2);
+      ctx.arc(ex, ey, (oct.state === "flee" ? 4.8 : 4.0) * shsc, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = oct.state === "attack" ? "#9e1c24" : "#18221e";
       ctx.beginPath();
-      ctx.arc(ex + fwdX * 1.3 * hsc, ey + fwdY * 1.1 * hsc, (oct.state === "flee" ? 1.5 : 2.1) * hsc, 0, Math.PI * 2);
+      ctx.arc(ex + fwdX * 1.3 * shsc, ey + fwdY * 1.1 * shsc, (oct.state === "flee" ? 1.5 : 2.1) * shsc, 0, Math.PI * 2);
       ctx.fill();
     }
 
     if (oct.hp < oct.maxHp) {
-      const bw = 30 * hsc;
-      const bh = 4 * hsc;
+      const bw = 30 * shsc;
+      const bh = Math.max(2, 4 * shsc);
       const bx = headPt.x - bw * 0.5;
-      const by = headPt.y - br - 11 * hsc;
+      const by = headPt.y - br - 11 * shsc;
       const ratio = U.clamp(oct.hp / oct.maxHp, 0, 1);
       ctx.fillStyle = "rgba(8, 12, 14, 0.78)";
       ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
@@ -676,6 +699,8 @@
     spawnChunk: spawnChunkOctopuses,
     spawnChunkOctopuses,
     updateOne,
+    updateLegs: updateOctopusLegs,
+    snapLegs: snapOctopusLegs,
     updateEffects,
     update: updateOctopuses,
     updateOctopuses,

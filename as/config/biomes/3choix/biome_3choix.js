@@ -219,6 +219,14 @@
     };
   }
 
+  function onBack(_env) {
+    if (fallbackOverlay) {
+      closeFallbackOverlay();
+      return true;
+    }
+    return false;
+  }
+
   const generatorObj = {
     id: GENERATOR_ID,
     name: "3 Choix — Le Conseil",
@@ -245,6 +253,7 @@
     onPointerDown,
     onPointerMove: () => false,
     onPointerUp: () => false,
+    onBack,
     reset,
     onUnload,
     showLoading: (biomeObj, statusText) => (T.loading ? T.loading.show(biomeObj, statusText) : Promise.resolve()),

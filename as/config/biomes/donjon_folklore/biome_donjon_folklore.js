@@ -4,9 +4,8 @@
   const GENERATOR_ID = "donjon_folklore/biome_donjon_folklore";
   const DF = (window.DonjonFolkloreBiome = window.DonjonFolkloreBiome || {});
   const P25D_KEY = "donjon_folklore_25d";
-  const BUBBLE_DIG_ID = "donjon_folklore_dig";
+  const BUBBLE_TOOL_TOGGLE_ID = "donjon_folklore_tool_toggle";
   const BUBBLE_BUILD_ID = "donjon_folklore_build";
-  const BUBBLE_OBSERVE_ID = "donjon_folklore_observe";
 
   let state = DF.grid.createInitialState(202641);
   let latestEnv = null;
@@ -265,6 +264,10 @@
     if (mode === "dig") notify("⛏️ Mode Creuser");
     else if (mode === "move") notify("👁️ Mode Observer");
     if (ui) ui.syncHud(state);
+  }
+
+  function toggleDigObserveMode() {
+    setToolMode(state.toolMode === "dig" ? "move" : "dig");
   }
 
   function openBuildMenu() {
@@ -558,14 +561,14 @@
     alienBubblesAttached = true;
     const canShow = () => !unloaded && !state.cardOpen && !state.buildMenuOpen;
     svc.register({
-      id: BUBBLE_DIG_ID,
-      icon: "⛏️",
-      color: () => (state.toolMode === "dig" ? "#fbbf24" : "#94a3b8"),
+      id: BUBBLE_TOOL_TOGGLE_ID,
+      icon: () => (state.toolMode === "move" ? "👁️" : "⛏️"),
+      color: () => (state.toolMode === "dig" || state.toolMode === "move" ? "#fbbf24" : "#94a3b8"),
       order: 21,
       isVisible: canShow,
       autoShow: canShow,
-      badge: () => (state.toolMode === "dig" ? "✓" : null),
-      onClick: () => setToolMode("dig"),
+      badge: () => (state.toolMode === "dig" || state.toolMode === "move" ? "✓" : null),
+      onClick: () => toggleDigObserveMode(),
     });
     svc.register({
       id: BUBBLE_BUILD_ID,
@@ -577,25 +580,14 @@
       badge: () => (state.toolMode === "room" ? "✓" : null),
       onClick: () => openBuildMenu(),
     });
-    svc.register({
-      id: BUBBLE_OBSERVE_ID,
-      icon: "👁️",
-      color: () => (state.toolMode === "move" ? "#fbbf24" : "#94a3b8"),
-      order: 23,
-      isVisible: canShow,
-      autoShow: canShow,
-      badge: () => (state.toolMode === "move" ? "✓" : null),
-      onClick: () => setToolMode("move"),
-    });
   }
 
   function detachAlienBubbles() {
     if (!alienBubblesAttached) return;
     const svc = latestEnv && typeof latestEnv.getService === "function" ? latestEnv.getService("alien_bubbles") : null;
     if (svc && typeof svc.unregister === "function") {
-      svc.unregister(BUBBLE_DIG_ID);
+      svc.unregister(BUBBLE_TOOL_TOGGLE_ID);
       svc.unregister(BUBBLE_BUILD_ID);
-      svc.unregister(BUBBLE_OBSERVE_ID);
     }
     alienBubblesAttached = false;
   }
@@ -821,6 +813,24 @@
     }
   }
 
+  function onBack(_env) {
+    if (state.cardOpen) {
+      if (DF.cards) {
+        if (typeof DF.cards.isAdvisorOpen === "function" && DF.cards.isAdvisorOpen()) {
+          DF.cards.closeAdvisor();
+        } else if (typeof DF.cards.deferCardModal === "function") {
+          DF.cards.deferCardModal(state);
+        }
+      }
+      return true;
+    }
+    if (state.buildMenuOpen) {
+      closeBuildMenu();
+      return true;
+    }
+    return false;
+  }
+
   const generatorObj = {
     id: GENERATOR_ID,
     name: "La mine (Robots mineurs × 3 Choix)",
@@ -843,6 +853,7 @@
     onPointerDown,
     onPointerMove,
     onPointerUp,
+    onBack,
     getCreatures: () => [],
     damageCreature: () => ({ hit: false, killed: false }),
     deflectProjectilesAt: () => 0,

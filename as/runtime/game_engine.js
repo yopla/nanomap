@@ -153,6 +153,7 @@
       craftLongPressMs: 150,
       camSmooth: 6.5,
       camZoom: 1.0,
+      archipelLayoutSalt: Math.floor(Math.random() * 0x7fffffff),
       showCompass: true,
       showShipCompassNeedle: true,
       shipTitle: "VAISSEAU",
@@ -201,6 +202,7 @@
       pointerScreenX: 0,
       pointerScreenY: 0,
       lastTouchMs: 0,
+      uiCloseInputGuardUntilMs: 0,
       joyActive: false,
       joyTouchId: null,
       joyOriginX: 0,
@@ -290,6 +292,7 @@
     if (remoteExts && Array.isArray(remoteExts.extensions)) {
       app.data.extensionsData = remoteExts;
       app.data.lastRemoteSnaps.exts = JSON.stringify(remoteExts);
+      if (window.AssemblageMinigdVotes) window.AssemblageMinigdVotes.configureFromExtensions(app.data.extensionsData);
     }
     if (remoteAnchors && Array.isArray(remoteAnchors.anchors)) {
       app.data.anchorsData = remoteAnchors;
@@ -326,6 +329,7 @@
   if (!app.data.lastRemoteSnaps.cfg) app.data.lastRemoteSnaps.cfg = JSON.stringify(GAME_CONFIG);
   if (!app.data.lastRemoteSnaps.elems) app.data.lastRemoteSnaps.elems = JSON.stringify(app.data.baseElementsData);
   if (!app.data.lastRemoteSnaps.exts) app.data.lastRemoteSnaps.exts = JSON.stringify(app.data.extensionsData);
+  if (window.AssemblageMinigdVotes) window.AssemblageMinigdVotes.configureFromExtensions(app.data.extensionsData);
   if (!app.data.lastRemoteSnaps.anchors) app.data.lastRemoteSnaps.anchors = JSON.stringify(app.data.anchorsData);
   if (!app.data.lastRemoteSnaps.actors) app.data.lastRemoteSnaps.actors = JSON.stringify(app.data.actorsData);
   if (!app.data.lastRemoteSnaps.tags) app.data.lastRemoteSnaps.tags = JSON.stringify(app.data.tagsData);
@@ -349,17 +353,8 @@
   const hubCraftBtnEl = document.getElementById("hub-craft-btn");
   const hubBiomesBtnEl = document.getElementById("hub-biomes-btn");
   const hubSavesBtnEl = document.getElementById("hub-saves-btn");
-  let hubIntegratorMapBtnEl = document.getElementById("hub-integrator-map-btn");
+  const hubIntegratorMapBtnEl = null;
   const shipHubChoicesRefEl = document.querySelector("#ship-view-hub .hub-choices");
-  if (!hubIntegratorMapBtnEl && shipHubChoicesRefEl) {
-    hubIntegratorMapBtnEl = document.createElement("button");
-    hubIntegratorMapBtnEl.id = "hub-integrator-map-btn";
-    hubIntegratorMapBtnEl.className = "hub-btn integrator-map";
-    hubIntegratorMapBtnEl.type = "button";
-    hubIntegratorMapBtnEl.style.display = "none";
-    hubIntegratorMapBtnEl.innerHTML = `<span class="hub-btn-icon">🗺️</span><span class="hub-btn-title">CARTE PLANÈTE</span><span class="hub-btn-sub">Déplacer le vaisseau</span>`;
-    shipHubChoicesRefEl.appendChild(hubIntegratorMapBtnEl);
-  }
   let hubIntegratorPilotBtnEl = document.getElementById("hub-integrator-pilot-btn");
   if (!hubIntegratorPilotBtnEl && shipHubChoicesRefEl) {
     hubIntegratorPilotBtnEl = document.createElement("button");
@@ -956,23 +951,28 @@
   app.state.shipViewMode = "hub";
 
   const THEME_FALLBACK_PALETTES = {
-    volcanic: { groundA: [38, 22, 20], groundB: [61, 30, 20], groundC: [28, 26, 36], accent: [255, 106, 43] },
-    glacial:  { groundA: [26, 42, 61], groundB: [39, 63, 89], groundC: [22, 51, 66], accent: [123, 227, 255] },
-    fungal:   { groundA: [26, 38, 31], groundB: [44, 31, 54], groundC: [23, 51, 42], accent: [182, 109, 255] },
-    marais:   { groundA: [34, 51, 38], groundB: [59, 58, 38], groundC: [22, 43, 41], accent: [155, 229, 100] },
-    default:  { groundA: [43, 36, 61], groundB: [71, 54, 46], groundC: [33, 56, 56], accent: [56, 224, 209] },
+    volcanic:    { groundA: [38, 22, 20], groundB: [61, 30, 20], groundC: [28, 26, 36], accent: [255, 106, 43] },
+    glacial:     { groundA: [26, 42, 61], groundB: [39, 63, 89], groundC: [22, 51, 66], accent: [123, 227, 255] },
+    fungal:      { groundA: [26, 38, 31], groundB: [44, 31, 54], groundC: [23, 51, 42], accent: [182, 109, 255] },
+    marais:      { groundA: [34, 51, 38], groundB: [59, 58, 38], groundC: [22, 43, 41], accent: [155, 229, 100] },
+    plaine_jeux: { groundA: [28, 45, 59], groundB: [41, 60, 77], groundC: [27, 58, 58], accent: [94, 242, 214] },
+    default:     { groundA: [43, 36, 61], groundB: [71, 54, 46], groundC: [33, 56, 56], accent: [56, 224, 209] },
   };
   app.consts.THEME_FALLBACK_PALETTES = THEME_FALLBACK_PALETTES;
 
   function applyActiveBiomeParams(biomeId) {
     const nextBiome = getBiomeById(biomeId);
+    const nextGenId = normalizeBiomeGeneratorId(nextBiome.generator);
     if (app.state.activeBiomeId && nextBiome && nextBiome.id && nextBiome.id !== app.state.activeBiomeId) {
       app.state.previousBiomeId = app.state.activeBiomeId;
+      if (nextGenId === "biome_plaine_jeux" || nextGenId === "biome_archipel" || nextBiome.id === "archipel_corallien") {
+        app.state.archipelLayoutSalt = (app.state.archipelLayoutSalt + 1 + Math.floor(Math.random() * 9973)) >>> 0;
+      }
     }
     app.state.activeBiome = nextBiome;
     app.state.activeBiomeId = nextBiome.id;
     app.state.activeBiomeTheme = nextBiome.theme || "astral";
-    app.state.activeBiomeGeneratorId = normalizeBiomeGeneratorId(nextBiome.generator);
+    app.state.activeBiomeGeneratorId = nextGenId;
     app.state.worldSeed = Math.floor(Number(nextBiome.worldSeed ?? 4242));
     app.state.rockDensity = Math.max(0, Math.min(2.5, Number(nextBiome.rockDensity ?? 1.0)));
     app.state.crystalDensity = Math.max(0, Math.min(2.5, Number(nextBiome.crystalDensity ?? 1.0)));
@@ -985,9 +985,12 @@
     app.state.accentRgb = hexToRgb(nextBiome.accentColor, fb.accent);
     app.state.activeLevel1Elements = getSpawnableElementsForBiome(app.state.activeBiomeId);
     resolveAnchors();
-    if (typeof ensureBiomeGeneratorLoaded === "function" && (!window.AssemblageBiomeGenerators || !window.AssemblageBiomeGenerators[app.state.activeBiomeGeneratorId])) {
+    if (!app.state.suppressAutoBiomeLoad && typeof ensureBiomeGeneratorLoaded === "function" && (!window.AssemblageBiomeGenerators || !window.AssemblageBiomeGenerators[app.state.activeBiomeGeneratorId])) {
       const targetGenId = app.state.activeBiomeGeneratorId;
       ensureBiomeGeneratorLoaded(targetGenId).then((loaded) => {
+        if (app.state.isProgressiveChunkLoading || (app.state.shipFlightAnim && app.state.shipFlightAnim.phase === "transit" && !app.state.shipFlightAnim.swapDone)) {
+          return;
+        }
         if (loaded && app.state.activeBiomeGeneratorId === targetGenId && typeof chunks !== "undefined" && typeof updateChunks === "function" && typeof alien !== "undefined") {
           resolveAnchors();
           if (typeof clearAllChunkActors === "function") clearAllChunkActors();
@@ -1005,7 +1008,7 @@
       }).finally(() => {
         if (typeof getBiomeLoadingUi === "function") {
           const loadingUi = getBiomeLoadingUi(targetGenId);
-          if (loadingUi) loadingUi.hide();
+          if (loadingUi && !app.state.isProgressiveChunkLoading) loadingUi.hide();
         }
       });
     }
@@ -1828,6 +1831,7 @@
   function resetZoomToAlien() { if (app.state.zoomStep !== 0) app.state.zoomStep = 0; }
 
   function updateChunks(px, py) {
+    if (app.state.isProgressiveChunkLoading) return;
     const cx = Math.floor(px / CHUNK_SIZE);
     const cy = Math.floor(py / CHUNK_SIZE);
     const minZoom = Math.max(0.2, Math.min(app.state.currentZoom, getTargetZoom()));
@@ -1873,7 +1877,7 @@
       ? Math.hypot(app.state.viewW, app.state.viewH) * 0.5
       : Math.max(app.state.viewW, app.state.viewH) * 0.5;
     const neededR = Math.ceil(viewSpan / (minZoom * CHUNK_SIZE)) + 1;
-    const loadR = Math.max(3, Math.min(7, neededR));
+    const loadR = Math.max(3, Math.min(5, neededR));
     const unloadR = loadR + 2;
     const key = cx + "," + cy + "," + loadR;
 
@@ -1889,53 +1893,68 @@
     pending.sort((a, b) => a.d2 - b.d2);
 
     const total = pending.length;
-    const yieldFrame = () => (
-      typeof requestAnimationFrame === "function"
-        ? new Promise((r) => requestAnimationFrame(r))
-        : new Promise((r) => setTimeout(r, 0))
-    );
+    const yieldFrame = () => new Promise((resolve) => {
+      let settled = false;
+      const doneYield = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(fallbackTimer);
+        resolve();
+      };
+      const fallbackTimer = setTimeout(doneYield, 60);
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(doneYield);
+      } else {
+        setTimeout(doneYield, 0);
+      }
+    });
 
-    if (typeof onProgress === "function") {
-      try { onProgress(0, 0, total); } catch (_e) {}
-    }
+    app.state.isProgressiveChunkLoading = true;
+    try {
+      if (typeof onProgress === "function") {
+        try { onProgress(0, 0, total); } catch (_e) {}
+      }
 
-    if (total > 0) {
-      // Laisse le navigateur peindre le cadre de chargement + 0% avant de lancer le calcul
-      await yieldFrame();
-      let done = 0;
-      const budgetMs = 24;
-      while (done < total) {
-        const tStart = performance.now();
+      if (total > 0) {
+        // Laisse le navigateur peindre le cadre de chargement + 0% avant de lancer le calcul
+        await yieldFrame();
+        let done = 0;
+        const budgetMs = 16;
         while (done < total) {
-          const item = pending[done];
-          if (!chunks.has(item.k)) {
-            chunks.set(item.k, generateChunk(item.x, item.y));
-            if (typeof spawnActorsForChunk === "function") spawnActorsForChunk(item.x, item.y);
+          const tStart = performance.now();
+          while (done < total) {
+            const item = pending[done];
+            if (!chunks.has(item.k)) {
+              chunks.set(item.k, generateChunk(item.x, item.y));
+              if (typeof spawnActorsForChunk === "function") spawnActorsForChunk(item.x, item.y);
+            }
+            done++;
+            if (performance.now() - tStart >= budgetMs) break;
           }
-          done++;
-          if (performance.now() - tStart >= budgetMs) break;
+          const pct = Math.min(100, Math.round((done / total) * 100));
+          if (typeof onProgress === "function") {
+            try { onProgress(pct, done, total); } catch (_e) {}
+          }
+          if (done < total) {
+            await yieldFrame();
+          }
         }
-        const pct = Math.min(100, Math.round((done / total) * 100));
-        if (typeof onProgress === "function") {
-          try { onProgress(pct, done, total); } catch (_e) {}
-        }
-        if (done < total) {
-          await yieldFrame();
-        }
+      } else if (typeof onProgress === "function") {
+        try { onProgress(100, 0, 0); } catch (_e) {}
       }
-    } else if (typeof onProgress === "function") {
-      try { onProgress(100, 0, 0); } catch (_e) {}
-    }
 
-    app.state.lastCenterKey = key;
-    for (const [k, ch] of chunks.entries()) {
-      if (Math.abs(ch.cx - cx) > unloadR || Math.abs(ch.cy - cy) > unloadR) {
-        if (ch._staticCanvas) { ch._staticCanvas.width = 0; ch._staticCanvas.height = 0; ch._staticCanvas = null; }
-        if (ch._ground25DCanvas) { ch._ground25DCanvas.width = 0; ch._ground25DCanvas.height = 0; ch._ground25DCanvas = null; }
-        if (ch.staticCanvas) { ch.staticCanvas.width = 0; ch.staticCanvas.height = 0; ch.staticCanvas = null; }
-        chunks.delete(k);
-        if (typeof unloadActorsForChunk === "function") unloadActorsForChunk(k);
+      app.state.lastCenterKey = key;
+      for (const [k, ch] of chunks.entries()) {
+        if (Math.abs(ch.cx - cx) > unloadR || Math.abs(ch.cy - cy) > unloadR) {
+          if (ch._staticCanvas) { ch._staticCanvas.width = 0; ch._staticCanvas.height = 0; ch._staticCanvas = null; }
+          if (ch._ground25DCanvas) { ch._ground25DCanvas.width = 0; ch._ground25DCanvas.height = 0; ch._ground25DCanvas = null; }
+          if (ch.staticCanvas) { ch.staticCanvas.width = 0; ch.staticCanvas.height = 0; ch.staticCanvas = null; }
+          chunks.delete(k);
+          if (typeof unloadActorsForChunk === "function") unloadActorsForChunk(k);
+        }
       }
+    } finally {
+      app.state.isProgressiveChunkLoading = false;
     }
   }
 
@@ -1965,13 +1984,20 @@
     if (!wasPaused && nowPaused) {
       pauseStartedAtMs = performance.now();
       pausedFrameRendered = false;
-      handlePressEnd();
+      cancelActivePointer();
+      alien.vx = 0;
+      alien.vy = 0;
       keys.clear();
     } else if (wasPaused && !nowPaused) {
       if (pauseStartedAtMs !== null) {
         pausedTotalOffsetMs += (performance.now() - pauseStartedAtMs);
         pauseStartedAtMs = null;
       }
+      cancelActivePointer();
+      alien.vx = 0;
+      alien.vy = 0;
+      keys.clear();
+      app.state.uiCloseInputGuardUntilMs = performance.now() + 200;
       pausedFrameRendered = false;
       lastTs = null;
       scheduleMainFrame();
@@ -2356,7 +2382,7 @@
   });
 
   function handlePressStart(clientX, clientY, touchId = null) {
-    if (isAnyUIOpen() || app.state.shipPilotActive) return;
+    if (isAnyUIOpen() || app.state.shipPilotActive || performance.now() < app.state.uiCloseInputGuardUntilMs) return;
     const pos = getCanvasPos(clientX, clientY);
     const locked = isInteractionsLocked();
 
@@ -2529,6 +2555,12 @@
   }
 
   // Universal Mouse + Touch events (100% compatible Safari, Chrome, Firefox, iOS, Android, iframes)
+  window.addEventListener("touchstart", () => {
+    app.state.lastTouchMs = performance.now();
+  }, { passive: true, capture: true });
+  window.addEventListener("touchend", () => {
+    app.state.lastTouchMs = performance.now();
+  }, { passive: true, capture: true });
   canvas.addEventListener("contextmenu", (e) => {
     e.preventDefault();
   });
@@ -2612,8 +2644,17 @@
     handlePressEnd(activeId);
   });
 
+  let backNavigation = null;
+
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (backNavigation && typeof backNavigation.handleBack === "function") {
+        if (backNavigation.handleBack("escape")) {
+          e.preventDefault();
+          if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+        }
+        return;
+      }
       if (isInteractionsLocked()) return;
       const questSvc = hostServicesMap.get("quests");
       const dialogueSvc = hostServicesMap.get("dialogue");
@@ -2905,7 +2946,11 @@
       activeGen.resolveTerrainConstraint(alien, prevX, prevY, constraintEnv);
     }
     resolveCollisions();
-    if (activeGen && typeof activeGen.update === "function") {
+    const isTransitSwapping = Boolean(
+      app.state.isProgressiveChunkLoading
+      || (app.state.shipFlightAnim && app.state.shipFlightAnim.phase === "transit" && !app.state.shipFlightAnim.swapDone)
+    );
+    if (!isTransitSwapping && activeGen && typeof activeGen.update === "function") {
       activeGen.update(dt, timeSec, getBiomeGeneratorEnv(timeSec));
     }
 
@@ -2927,10 +2972,12 @@
       app.state.currentZoom = lerp(app.state.currentZoom, getTargetZoom(), camT);
     }
 
-    updateChunks(
-      app.state.shipFlightAnim ? ship.x : alien.x,
-      app.state.shipFlightAnim ? ship.y : alien.y
-    );
+    if (!isTransitSwapping && !app.state.isProgressiveChunkLoading) {
+      updateChunks(
+        app.state.shipFlightAnim ? ship.x : alien.x,
+        app.state.shipFlightAnim ? ship.y : alien.y
+      );
+    }
 
     // Collect nearby Level 1 pickups
     if (!isAnyUIOpen()) {
@@ -3314,6 +3361,7 @@
     let bubblesOpenedAt = 0;
     let autoShowOpenedAt = 0;
     let wasAutoShowing = false;
+    let autoShowSuppressed = false;
     let isHoveringAlien = false;
     let hoveredBubbleId = null;
     let renderedBubbles = [];
@@ -3445,9 +3493,11 @@
         stopAlienMovement();
         if (bubblesOpen && !onlyBubbleId) {
           close();
+          autoShowSuppressed = true;
         } else {
           onlyBubbleId = null;
           bubblesOpen = true;
+          autoShowSuppressed = false;
           bubblesOpenedAt = app.state.currentFrameTimeSec || 0;
         }
         return true;
@@ -3507,6 +3557,7 @@
     });
 
     window.addEventListener("keydown", (e) => {
+      if (e.defaultPrevented) return;
       if (e.key === "Escape" && bubblesOpen) {
         close();
       }
@@ -3592,7 +3643,7 @@
       if (bubblesOpen) {
         visible = onlyBubbleId ? allVisible.filter((a) => a.id === onlyBubbleId) : allVisible;
       } else {
-        visible = getAutoShowActions(allVisible);
+        visible = autoShowSuppressed ? [] : getAutoShowActions(allVisible);
         isAutoMode = visible.length > 0;
       }
       if (visible.length === 0 || isAnyUIOpen() || isInteractionsLocked() || isAlienTapDelegatedToBiome() || alienScreenRadius <= 0) {
@@ -3683,11 +3734,12 @@
         drawCtx.stroke();
 
         // Icône uniquement dans la bulle
+        const iconText = String((typeof action.icon === "function" ? action.icon() : action.icon) || "✨");
         drawCtx.font = "20px system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
         drawCtx.textAlign = "center";
         drawCtx.textBaseline = "middle";
         drawCtx.fillStyle = "#ffffff";
-        drawCtx.fillText(String(action.icon || "✨"), bx + w * 0.5, by + h * 0.5 + 1);
+        drawCtx.fillText(iconText, bx + w * 0.5, by + h * 0.5 + 1);
 
         // Pastille de notification éventuelle en coin haut droit de la bulle
         if (badgeVal !== null) {
@@ -3719,13 +3771,15 @@
         if (!def || !def.id) return;
         const id = String(def.id).trim();
         if (!id) return;
+        const hasAutoShow = typeof def.autoShow === "function";
+        if (hasAutoShow) autoShowSuppressed = false;
         actions.set(id, {
           id,
-          icon: String(def.icon || "✨"),
+          icon: typeof def.icon === "function" ? def.icon : String(def.icon || "✨"),
           color: def.color || "#38e8ff",
           order: Number.isFinite(Number(def.order)) ? Number(def.order) : 50,
           isVisible: typeof def.isVisible === "function" ? def.isVisible : null,
-          autoShow: typeof def.autoShow === "function" ? def.autoShow : null,
+          autoShow: hasAutoShow ? def.autoShow : null,
           badge: typeof def.badge === "function" ? def.badge : null,
           onClick: typeof def.onClick === "function" ? def.onClick : null,
         });
@@ -3734,7 +3788,10 @@
         const key = String(id || "").trim();
         actions.delete(key);
         if (hoveredBubbleId === key) hoveredBubbleId = null;
-        if (getVisibleActions().length === 0) close();
+        if (getVisibleActions().length === 0) {
+          close();
+          autoShowSuppressed = false;
+        }
       },
       open,
       close,
@@ -4568,6 +4625,7 @@
     worldToScreenPos,
     isAnyUIOpen,
     isGamePaused,
+    hasPauseReason: (reason) => gamePausedReasons.has(String(reason || "default")),
     setGamePaused,
     isInteractionsLocked,
     setInteractionsLocked,
@@ -4600,6 +4658,7 @@
     buildExtTitleCardOptions,
     buildExtToastMessage,
     queueTitleCard,
+    closeTitleCard,
     deactivateExtension,
     loadAndActivateExtension,
     deactivateAllExtensions,
@@ -4631,6 +4690,18 @@
     hotRefreshRemoteData,
     tryRefreshExtensionsManifestFromDisk,
   } = Object.assign(app.api, window.AssemblageRuntime.createHotReloadManager(app));
+
+  backNavigation = (window.AssemblageRuntime && typeof window.AssemblageRuntime.createBackNavigation === "function")
+    ? window.AssemblageRuntime.createBackNavigation(app)
+    : null;
+  if (backNavigation) {
+    Object.assign(app.api, {
+      disableBackGuardForNavigation: backNavigation.disableBackGuardForNavigation,
+      ensureHistoryGuard: backNavigation.ensureHistoryGuard,
+    });
+    hostServicesMap.set("backNavigation", backNavigation);
+    window.AssemblageRuntime.backNavigation = backNavigation;
+  }
 
   window.AssemblageHost = {
     version: 1,
@@ -4672,6 +4743,9 @@
     await ensureBiomeGeneratorLoaded("biome_base", false, null);
   }
   await ensureBiomeGeneratorLoaded(app.state.activeBiomeGeneratorId, false, null);
+  if (app.state.activeBiomeGeneratorId === "biome_archipel" && window.AssemblageMinigdVotes) {
+    await window.AssemblageMinigdVotes.refreshVotes({ timeoutMs: 2000, force: false }).catch(() => null);
+  }
   resolveAnchors();
 
   async function loadBootBiomeWithNotice() {
@@ -4702,6 +4776,9 @@
       }
       if (typeof ensureActorsLoadedForList === "function" && hostActorsApi) {
         await ensureActorsLoadedForList(hostActorsApi.getForBiome(app.state.activeBiomeId));
+      }
+      if (targetGenId === "biome_archipel" && window.AssemblageMinigdVotes) {
+        await window.AssemblageMinigdVotes.refreshVotes({ timeoutMs: 1800, force: false }).catch(() => null);
       }
       resolveAnchors();
       if (typeof clearAllChunkActors === "function") clearAllChunkActors();
@@ -4739,7 +4816,14 @@
     if (typeof transferredState.useJoystick === "boolean") {
       setUseJoystick(transferredState.useJoystick, false);
     }
-    if (!applySaveObject(transferredState.payload, transferredState.slotId || "slot_1", true)) {
+    app.state.suppressAutoBiomeLoad = true;
+    let appliedTransferred = false;
+    try {
+      appliedTransferred = applySaveObject(transferredState.payload, transferredState.slotId || "slot_1", true);
+    } finally {
+      app.state.suppressAutoBiomeLoad = false;
+    }
+    if (!appliedTransferred) {
       updateChunks(alien.x, alien.y);
       syncUnlockedExtensions(false);
     } else {
@@ -4759,12 +4843,14 @@
     }
     app.state.currentSlotId = storageGet(app.consts.SAVE_LAST_KEY) || "slot_1";
     if (bootForceRestart) {
-      startNewGame(app.state.currentSlotId);
+      app.state.suppressAutoBiomeLoad = true;
+      try { startNewGame(app.state.currentSlotId); } finally { app.state.suppressAutoBiomeLoad = false; }
       if (!window.AssemblageBiomeGenerators[app.state.activeBiomeGeneratorId]) {
         await loadBootBiomeWithNotice();
       }
     } else if (storageGet(app.consts.SAVE_KEY_PREFIX + app.state.currentSlotId)) {
-      loadSlot(app.state.currentSlotId, true);
+      app.state.suppressAutoBiomeLoad = true;
+      try { loadSlot(app.state.currentSlotId, true); } finally { app.state.suppressAutoBiomeLoad = false; }
       if (!window.AssemblageBiomeGenerators[app.state.activeBiomeGeneratorId]) {
         await loadBootBiomeWithNotice();
       }
@@ -4772,6 +4858,9 @@
       updateChunks(alien.x, alien.y);
       syncUnlockedExtensions(false);
     }
+  }
+  if (backNavigation && typeof backNavigation.init === "function") {
+    backNavigation.init();
   }
   const bootQuestSvc = hostServicesMap.get("quests");
   if (bootQuestSvc && typeof bootQuestSvc.evaluateAutoStarts === "function") {

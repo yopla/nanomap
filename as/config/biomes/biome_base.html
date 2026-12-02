@@ -17,6 +17,7 @@
     volcanic: ["#ff8a4c", "#ffb84d"],
     glacial: ["#8cebff", "#a6d8ff"],
     fungal: ["#b66dff", "#8ef28d"],
+    ionic: ["#3df2ff", "#8c6bff", "#7af6ff"],
   };
   let latestEnv = null;
   let billboardRegistered = false;
@@ -110,15 +111,24 @@
 
     col = shadeRGB(col, elev * 0.14 + detail * 0.05);
 
+    const theme = env.theme || "astral";
+    if (theme === "ionic") {
+      // Subtils reflets de dunes ionisées en transparence (voile cyan / indigo)
+      const wave = 0.5 + 0.5 * Math.sin(wx * 0.0085 + wy * 0.0042 + detail * 2.4);
+      const ionTint = wave > 0.55 ? [61, 242, 255] : [132, 108, 255];
+      col = mixRGB(col, ionTint, 0.06 + wave * 0.08);
+    }
+
     const dist = Math.hypot(wx, wy);
     if (dist < env.LANDING_CLEAR_RADIUS) {
       const t = clamp(1 - dist / env.LANDING_CLEAR_RADIUS, 0, 1);
-      const theme = env.theme || "astral";
       const padRgb = theme === "volcanic"
         ? [61, 46, 46]
         : (theme === "glacial"
           ? [46, 64, 87]
-          : (theme === "fungal" ? [46, 61, 56] : [51, 54, 69]));
+          : (theme === "fungal"
+            ? [46, 61, 56]
+            : (theme === "ionic" ? [26, 52, 82] : [51, 54, 69])));
       col = mixRGB(col, padRgb, t * 0.75);
     }
     return rgbStr(col);
@@ -187,15 +197,34 @@
       const isVolc = activeBiomeTheme === "volcanic";
       const isGlac = activeBiomeTheme === "glacial";
       const isFung = activeBiomeTheme === "fungal";
+      const isIonic = activeBiomeTheme === "ionic";
       const base = shadeRGB(
-        isVolc ? (b > 0 ? [36, 31, 41] : [61, 36, 33]) : (isGlac ? (b > 0 ? [107, 143, 179] : [82, 112, 148]) : (isFung ? (b > 0 ? [51, 77, 66] : [71, 51, 87]) : (b > 0 ? [71, 61, 87] : [97, 74, 66]))),
+        isVolc
+          ? (b > 0 ? [36, 31, 41] : [61, 36, 33])
+          : (isGlac
+            ? (b > 0 ? [107, 143, 179] : [82, 112, 148])
+            : (isFung
+              ? (b > 0 ? [51, 77, 66] : [71, 51, 87])
+              : (isIonic
+                ? (b > 0 ? [48, 128, 178] : [76, 86, 172])
+                : (b > 0 ? [71, 61, 87] : [97, 74, 66])))),
         randRange(-0.08, 0.1)
       );
-      rocks.push({
-        x: wx, y: wy, pts,
-        col: rgbStr(base),
-        hi: rgbStr(isVolc ? mixRGB(base, [242, 92, 36], 0.28) : (isGlac ? mixRGB(base, [219, 245, 255], 0.48) : (isFung ? mixRGB(base, [158, 250, 117], 0.32) : shadeRGB(base, 0.18))))
-      });
+      if (isIonic) {
+        rocks.push({
+          x: wx, y: wy, pts,
+          col: rgbStr(base, 0.36),
+          hi: rgbStr(mixRGB(base, [130, 248, 255], 0.65), 0.34),
+          edge: rgbStr(mixRGB(base, [175, 252, 255], 0.78), 0.62),
+          shadow: "rgba(18, 56, 98, 0.22)"
+        });
+      } else {
+        rocks.push({
+          x: wx, y: wy, pts,
+          col: rgbStr(base),
+          hi: rgbStr(isVolc ? mixRGB(base, [242, 92, 36], 0.28) : (isGlac ? mixRGB(base, [219, 245, 255], 0.48) : (isFung ? mixRGB(base, [158, 250, 117], 0.32) : shadeRGB(base, 0.18))))
+        });
+      }
       if (radius >= 15) {
         colliders.push({ x: wx, y: wy, r: radius * 0.78 });
       }
@@ -214,10 +243,20 @@
           ? (b > 0.15 ? [140, 235, 255] : (b < -0.15 ? [199, 230, 255] : [107, 214, 245]))
           : (activeBiomeTheme === "fungal"
             ? (b > 0.15 ? [189, 112, 255] : (b < -0.15 ? [255, 102, 199] : [173, 250, 92]))
-            : (b > 0.15 ? [56, 224, 209] : (b < -0.15 ? [214, 89, 235] : [115, 242, 140]))));
+            : (activeBiomeTheme === "ionic"
+              ? (b > 0.15 ? [61, 242, 255] : (b < -0.15 ? [148, 118, 255] : [118, 224, 255]))
+              : (b > 0.15 ? [56, 224, 209] : (b < -0.15 ? [214, 89, 235] : [115, 242, 140])))));
       const sc = randRange(0.75, 1.35);
       const rot = randRange(0, Math.PI * 2);
-      crystals.push({ x: wx, y: wy, rgb, sc, rot });
+      if (activeBiomeTheme === "ionic") {
+        crystals.push({
+          x: wx, y: wy, rgb, sc, rot,
+          alpha: 0.48,
+          edge: rgbStr(shadeRGB(rgb, 0.55), 0.72)
+        });
+      } else {
+        crystals.push({ x: wx, y: wy, rgb, sc, rot });
+      }
       if (sc >= 1.1) {
         colliders.push({ x: wx, y: wy, r: 11 * sc });
       }
@@ -236,12 +275,14 @@
           ? (rng() > 0.4 ? [158, 240, 255] : [128, 245, 217])
           : (activeBiomeTheme === "fungal"
             ? (rng() > 0.45 ? [214, 107, 255] : [158, 250, 97])
-            : (rng() > 0.4 ? [82, 199, 148] : [235, 173, 82])));
+            : (activeBiomeTheme === "ionic"
+              ? (rng() > 0.42 ? [61, 242, 255] : [156, 120, 255])
+              : (rng() > 0.4 ? [82, 199, 148] : [235, 173, 82]))));
       flora.push({
         x: wx, y: wy, r: randRange(4, 9),
         rgb,
-        dark: rgbStr(shadeRGB(rgb, -0.25)),
-        light: rgbStr(shadeRGB(rgb, 0.2))
+        dark: activeBiomeTheme === "ionic" ? rgbStr(shadeRGB(rgb, -0.15), 0.34) : rgbStr(shadeRGB(rgb, -0.25)),
+        light: activeBiomeTheme === "ionic" ? rgbStr(shadeRGB(rgb, 0.35), 0.58) : rgbStr(shadeRGB(rgb, 0.2))
       });
     }
 
@@ -435,6 +476,22 @@
         g.strokeStyle = "rgba(168, 250, 107, 0.26)";
         g.lineWidth = 2;
         g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.stroke();
+      } else if (ch.theme === "ionic") {
+        // Bassin ionique translucide (halo cyan + voile indigo + cœur électrique)
+        g.fillStyle = "rgba(61, 242, 255, 0.11)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 1.14, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(116, 88, 245, 0.20)";
+        g.beginPath(); g.arc(c.x, c.y, c.r * 0.90, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(61, 242, 255, 0.26)";
+        g.beginPath(); g.arc(c.x - c.r * 0.08, c.y - c.r * 0.06, c.r * 0.56, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(204, 252, 255, 0.24)";
+        g.beginPath(); g.arc(c.x - c.r * 0.18, c.y - c.r * 0.16, c.r * 0.28, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(110, 246, 255, 0.44)";
+        g.lineWidth = 1.8;
+        g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = "rgba(170, 140, 255, 0.30)";
+        g.lineWidth = 1.2;
+        g.beginPath(); g.arc(c.x, c.y, c.r * 0.68, -Math.PI * 0.75, Math.PI * 0.35); g.stroke();
       } else {
         g.fillStyle = "rgba(15, 13, 25, 0.28)";
         g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2); g.fill();
@@ -472,6 +529,20 @@
         g.fillStyle = f.light;
         g.beginPath(); g.arc(f.x - f.r * 0.28, f.y - f.r * 0.22, f.r * 0.32, 0, Math.PI * 2); g.fill();
         g.beginPath(); g.arc(f.x + f.r * 0.32, f.y + f.r * 0.12, f.r * 0.22, 0, Math.PI * 2); g.fill();
+      } else if (ch.theme === "ionic") {
+        // Feux follets / bulles de plasma ionique en transparence
+        const ionRgb = f.rgb || [61, 242, 255];
+        g.fillStyle = rgbStr(ionRgb, 0.13);
+        g.beginPath(); g.arc(f.x, f.y, f.r * 1.75, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.dark;
+        g.beginPath(); g.arc(f.x, f.y, f.r * 1.05, 0, Math.PI * 2); g.fill();
+        g.fillStyle = f.light;
+        g.beginPath(); g.arc(f.x - f.r * 0.14, f.y - f.r * 0.14, f.r * 0.62, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(225, 253, 255, 0.85)";
+        g.beginPath(); g.arc(f.x - f.r * 0.20, f.y - f.r * 0.20, f.r * 0.24, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = rgbStr(ionRgb, 0.42);
+        g.lineWidth = 1.1;
+        g.beginPath(); g.arc(f.x, f.y, f.r * 1.05, 0, Math.PI * 2); g.stroke();
       } else {
         g.fillStyle = "rgba(0,0,0,0.22)";
         g.beginPath(); g.arc(f.x + 2, f.y + 3, f.r * 1.1, 0, Math.PI * 2); g.fill();
@@ -484,7 +555,7 @@
 
     // Rocks
     for (const r of ch.rocks) {
-      g.fillStyle = "rgba(5, 5, 13, 0.35)";
+      g.fillStyle = r.shadow || "rgba(5, 5, 13, 0.35)";
       g.beginPath();
       r.pts.forEach((p, idx) => idx ? g.lineTo(r.x + p[0] + 4, r.y + p[1] + 5) : g.moveTo(r.x + p[0] + 4, r.y + p[1] + 5));
       g.closePath(); g.fill();
@@ -494,6 +565,12 @@
       r.pts.forEach((p, idx) => idx ? g.lineTo(r.x + p[0], r.y + p[1]) : g.moveTo(r.x + p[0], r.y + p[1]));
       g.closePath(); g.fill();
 
+      if (r.edge) {
+        g.strokeStyle = r.edge;
+        g.lineWidth = 1.4;
+        g.stroke();
+      }
+
       g.fillStyle = r.hi;
       g.beginPath();
       r.pts.forEach((p, idx) => idx ? g.lineTo(r.x + p[0] * 0.55 - 2, r.y + p[1] * 0.55 - 2) : g.moveTo(r.x + p[0] * 0.55 - 2, r.y + p[1] * 0.55 - 2));
@@ -502,15 +579,22 @@
 
     // Crystals
     for (const cr of ch.crystals) {
-      g.fillStyle = rgbStr(cr.rgb, 0.14);
-      g.beginPath(); g.arc(cr.x, cr.y, 20 * cr.sc, 0, Math.PI * 2); g.fill();
+      const isGlass = typeof cr.alpha === "number";
+      g.fillStyle = rgbStr(cr.rgb, isGlass ? 0.18 : 0.14);
+      g.beginPath(); g.arc(cr.x, cr.y, (isGlass ? 24 : 20) * cr.sc, 0, Math.PI * 2); g.fill();
+      if (isGlass) {
+        g.fillStyle = rgbStr(cr.rgb, 0.10);
+        g.beginPath(); g.arc(cr.x, cr.y, 13 * cr.sc, 0, Math.PI * 2); g.fill();
+      }
       for (let i = 0; i < 3; i++) {
         const a = cr.rot + i * 2.1;
         const len = (14 - i * 2.5) * cr.sc;
         const wid = 4.5 * cr.sc;
         const dx = Math.cos(a), dy = Math.sin(a);
         const px = -dy, py = dx;
-        g.fillStyle = rgbStr(shadeRGB(cr.rgb, -0.15 * i));
+        g.fillStyle = isGlass
+          ? rgbStr(shadeRGB(cr.rgb, -0.10 * i), Math.max(0.28, cr.alpha - 0.06 * i))
+          : rgbStr(shadeRGB(cr.rgb, -0.15 * i));
         g.beginPath();
         g.moveTo(cr.x - dx * 3 * cr.sc, cr.y - dy * 3 * cr.sc);
         g.lineTo(cr.x + px * wid, cr.y + py * wid);
@@ -518,7 +602,12 @@
         g.lineTo(cr.x - px * wid, cr.y - py * wid);
         g.closePath();
         g.fill();
-        g.strokeStyle = rgbStr(shadeRGB(cr.rgb, 0.5));
+        if (cr.edge) {
+          g.strokeStyle = cr.edge;
+          g.lineWidth = 1.1;
+          g.stroke();
+        }
+        g.strokeStyle = isGlass ? "rgba(230, 254, 255, 0.85)" : rgbStr(shadeRGB(cr.rgb, 0.5));
         g.lineWidth = 1.5;
         g.beginPath();
         g.moveTo(cr.x, cr.y);

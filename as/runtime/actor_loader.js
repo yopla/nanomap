@@ -202,8 +202,18 @@
         const url = getActorScriptUrl(scriptId);
         const isHttp = (window.location.protocol === "http:" || window.location.protocol === "https:");
         const fetchUrl = isHttp ? `${url}?_ts=${Date.now()}` : url;
+        let controller = null;
+        let timeoutId = null;
         try {
-          const resp = await fetch(fetchUrl, { cache: "no-store" });
+          const fetchOpts = { cache: "no-store" };
+          if (typeof AbortController === "function") {
+            controller = new AbortController();
+            fetchOpts.signal = controller.signal;
+            timeoutId = setTimeout(() => {
+              try { controller.abort(); } catch (_e) {}
+            }, 10000);
+          }
+          const resp = await fetch(fetchUrl, fetchOpts);
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const code = await resp.text();
           if (!code.trim()) return getActorModule(scriptId);
@@ -215,6 +225,7 @@
           console.warn(`Impossible de charger le script d'acteur ${scriptId} (${url}):`, err);
           return getActorModule(scriptId);
         } finally {
+          if (timeoutId !== null) clearTimeout(timeoutId);
           loadingScripts.delete(scriptId);
         }
       })();

@@ -782,6 +782,7 @@
 
       const slowMul = d.slowTimer > 0 ? 0.62 : 1;
       const moveSpd = d.speed * (d.buffSpeed || 1) * slowMul;
+      const flying = Boolean(sp.flying);
 
       if (combatWild && combatWild.hp > 0) {
         const mvIdx = D.clamp(member.selectedMoveIdx || 0, 0, 2);
@@ -798,9 +799,22 @@
             ? 120
             : Math.max(46, (mv.range || 120) * 0.72);
 
-        if (dist > desiredDist + 14) {
-          d.vx = (dx / dist) * moveSpd;
-          d.vy = (dy / dist) * moveSpd;
+        const needsLos = mv.kind === "projectile" || mv.kind === "spread" || mv.kind === "beam";
+        const isMeleeDash = mv.kind === "melee_dash";
+        const losBlocked = needsLos
+          ? D.map.segmentHitsBlock(state.world, d.x, d.y, combatWild.x, combatWild.y)
+          : (isMeleeDash && !D.map.hasClearPath(state, d.x, d.y, combatWild.x, combatWild.y, { radius: d.radius * 0.75, flying }));
+
+        if (dist > desiredDist + 14 || losBlocked) {
+          const steer = D.map.getSteerTarget(d, combatWild.x, combatWild.y, state, dt, { radius: d.radius, flying });
+          const sdx = steer.x - d.x;
+          const sdy = steer.y - d.y;
+          const sdist = Math.hypot(sdx, sdy) || 1;
+          d.vx = (sdx / sdist) * moveSpd;
+          d.vy = (sdy / sdist) * moveSpd;
+          if (!steer.direct && sdist > 4) {
+            d.angle = Math.atan2(sdy, sdx);
+          }
         } else if (dist < desiredDist - 34 && desiredDist > 120) {
           d.vx = -(dx / dist) * moveSpd * 0.65;
           d.vy = -(dy / dist) * moveSpd * 0.65;
@@ -813,35 +827,54 @@
 
         d.x += d.vx * dt;
         d.y += d.vy * dt;
-        D.map.resolveEntityMapCollision(d, state, { radius: d.radius, flying: Boolean(sp.flying) });
+        D.map.resolveEntityMapCollision(d, state, { radius: d.radius, flying });
 
-        // Exécuter l'option de combat sélectionnée dès que prête et à portée
+        // Exécuter l'option de combat sélectionnée dès que prête, à portée et en ligne de vue
         const inRange = (mv.kind === "heal" || mv.kind === "shield" || mv.kind === "buff")
           ? true
-          : dist <= (mv.range || 140) + combatWild.radius;
+          : (!losBlocked && dist <= (mv.range || 140) + combatWild.radius);
         if (inRange && member.cooldowns[mvIdx] <= 0) {
+          d.angle = targetAng;
           executeMove(state, d, combatWild, mv, env);
           member.cooldowns[mvIdx] = mv.cooldown || 2.0;
         }
       } else {
-        // Mode balade : suivre l'alien gentiment
+        // Mode balade : suivre l'alien avec pathfinding autour des blocs/trous
         const formAng = (alien.facing || 0) + Math.PI + (i === 0 ? 0.55 : -0.55);
-        const tx = alien.x + Math.cos(formAng) * 56;
-        const ty = alien.y + Math.sin(formAng) * 56;
-        const dx = tx - d.x;
-        const dy = ty - d.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 14) {
-          const followSpd = Math.min(230, moveSpd * 1.25);
-          d.vx = (dx / dist) * followSpd;
-          d.vy = (dy / dist) * followSpd;
-          d.x += d.vx * dt;
-          d.y += d.vy * dt;
-          d.angle = Math.atan2(dy, dx);
-          D.map.resolveEntityMapCollision(d, state, { radius: d.radius, flying: Boolean(sp.flying) });
-        } else {
+        let tx = alien.x + Math.cos(formAng) * 56;
+        let ty = alien.y + Math.sin(formAng) * 56;
+        if (!D.map.isWalkable(tx, ty, state, { radius: d.radius, flying })) {
+          tx = alien.x;
+          ty = alien.y;
+        }
+        const distToAlien = Math.hypot(alien.x - d.x, alien.y - d.y);
+        if (distToAlien > 900) {
+          // Rattrapage sécurité si très loin (ex. téléportation)
+          d.x = tx;
+          d.y = ty;
+          D.map.resolveEntityMapCollision(d, state, { radius: d.radius, flying });
+          if (d._nav) d._nav.waypoints.length = 0;
+          spawnParticles(state, d.x, d.y, "#4ade80", 8, 90, 0.35);
           d.vx = 0;
           d.vy = 0;
+        } else {
+          const dist = Math.hypot(tx - d.x, ty - d.y);
+          if (dist > 14) {
+            const steer = D.map.getSteerTarget(d, tx, ty, state, dt, { radius: d.radius, flying });
+            const sdx = steer.x - d.x;
+            const sdy = steer.y - d.y;
+            const sdist = Math.hypot(sdx, sdy) || 1;
+            const followSpd = Math.min(230, moveSpd * 1.25);
+            d.vx = (sdx / sdist) * followSpd;
+            d.vy = (sdy / sdist) * followSpd;
+            d.x += d.vx * dt;
+            d.y += d.vy * dt;
+            d.angle = Math.atan2(sdy, sdx);
+            D.map.resolveEntityMapCollision(d, state, { radius: d.radius, flying });
+          } else {
+            d.vx = 0;
+            d.vy = 0;
+          }
         }
       }
       d.walkPhase += dt * (Math.hypot(d.vx, d.vy) > 10 ? 8 : 2);
@@ -900,21 +933,36 @@
             const mv = sp.moves[mvIdx] || sp.moves[0];
             const slowMul = w.slowTimer > 0 ? 0.62 : 1;
             const spd = w.speed * (w.buffSpeed || 1) * slowMul * 0.92;
+            const flying = Boolean(sp.flying);
             const desired = (mv.kind === "projectile" || mv.kind === "spread" || mv.kind === "beam") ? 190 : 88;
-            if (dist > desired) {
-              w.vx = (dx / dist) * spd;
-              w.vy = (dy / dist) * spd;
+            const needsLos = mv.kind === "projectile" || mv.kind === "spread" || mv.kind === "beam";
+            const isMeleeDash = mv.kind === "melee_dash";
+            const losBlocked = needsLos
+              ? D.map.segmentHitsBlock(state.world, w.x, w.y, target.x, target.y)
+              : (isMeleeDash && !D.map.hasClearPath(state, w.x, w.y, target.x, target.y, { radius: w.radius * 0.75, flying }));
+
+            if (dist > desired || losBlocked) {
+              const steer = D.map.getSteerTarget(w, target.x, target.y, state, dt, { radius: w.radius, flying });
+              const sdx = steer.x - w.x;
+              const sdy = steer.y - w.y;
+              const sdist = Math.hypot(sdx, sdy) || 1;
+              w.vx = (sdx / sdist) * spd;
+              w.vy = (sdy / sdist) * spd;
               w.x += w.vx * dt;
               w.y += w.vy * dt;
-              D.map.resolveEntityMapCollision(w, state, { radius: w.radius, flying: Boolean(sp.flying) });
+              if (!steer.direct && sdist > 4) {
+                w.angle = Math.atan2(sdy, sdx);
+              }
+              D.map.resolveEntityMapCollision(w, state, { radius: w.radius, flying });
             } else {
               w.vx = 0; w.vy = 0;
             }
 
             const inRange = (mv.kind === "heal" || mv.kind === "shield" || mv.kind === "buff")
               ? true
-              : dist <= (mv.range || 140) + target.radius;
+              : (!losBlocked && dist <= (mv.range || 140) + target.radius);
             if (inRange && w.cooldowns[mvIdx] <= 0) {
+              w.angle = Math.atan2(dy, dx);
               w.telegraphTimer = 0.42;
               w.pendingMoveIdx = mvIdx;
             }

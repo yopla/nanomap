@@ -660,6 +660,9 @@
                   api.fallbackBiomeLoadingUi.update("Génération du terrain…", useProg ? 0 : undefined);
                   await api.fallbackBiomeLoadingUi.waitFrame();
                 }
+                if (targetGenId === "biome_archipel" && window.AssemblageMinigdVotes) {
+                  await window.AssemblageMinigdVotes.refreshVotes({ timeoutMs: 1800, force: false }).catch(() => null);
+                }
                 api.applyActiveBiomeParams(targetB.id);
               }
               const nextGen = api.getActiveBiomeGenerator();
@@ -746,6 +749,9 @@
                 } else if (api.fallbackBiomeLoadingUi && api.fallbackBiomeLoadingUi.isActive()) {
                   api.fallbackBiomeLoadingUi.update("Génération du terrain…", useProg ? 0 : undefined);
                   await api.fallbackBiomeLoadingUi.waitFrame();
+                }
+                if (targetGenId === "biome_archipel" && window.AssemblageMinigdVotes) {
+                  await window.AssemblageMinigdVotes.refreshVotes({ timeoutMs: 1800, force: false }).catch(() => null);
                 }
                 api.applyActiveBiomeParams(targetB.id);
               }

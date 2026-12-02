@@ -19,7 +19,12 @@
     progressState.blobsBumped += 1;
   };
   M._onVineFound = (vine) => {
-    if (vine && !vine._discoveredByAlien) {
+    if (!vine) return;
+    const now = (typeof performance !== "undefined" && typeof performance.now === "function")
+      ? performance.now()
+      : Date.now();
+    if (!vine._lastTouchMs || now - vine._lastTouchMs >= 600) {
+      vine._lastTouchMs = now;
       vine._discoveredByAlien = true;
       progressState.vinesFound += 1;
     }

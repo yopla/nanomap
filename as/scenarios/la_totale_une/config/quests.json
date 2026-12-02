@@ -37,7 +37,7 @@
 				},
 				{
 					"stage": 30,
-					"text": "Activez le Joystick (👽) et visitez 🌋 Volcan & ❄️ Glace.",
+					"text": "Activez le Joystick (👽) et parcourez 100 m dans 🌋 Volcan & ❄️ Glace.",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -53,15 +53,19 @@
 						{
 							"id": "volcan",
 							"icon": "🌋",
-							"label": "Visiter Lave Volcanique",
+							"label": "100 m dans Lave Volcanique",
 							"flagKey": "volcan_visite",
+							"statKey": "volcan_distance_m",
+							"target": 100,
 							"markerBiomeId": "caldeira_magma"
 						},
 						{
 							"id": "glace",
 							"icon": "❄️",
-							"label": "Visiter Toundra Glaciaire",
+							"label": "100 m dans Toundra Glaciaire",
 							"flagKey": "glace_visitee",
+							"statKey": "glace_distance_m",
+							"target": 100,
 							"markerBiomeId": "toundra_glaciaire"
 						}
 					]
@@ -148,12 +152,37 @@
 					"rewardCount": 1,
 					"subObjectives": [
 						{
-							"id": "marais_epreuve",
+							"id": "marais_visite",
 							"icon": "🪷",
-							"label": "Marais : liane, tentacule & blob",
+							"label": "Visiter le Marais",
+							"flagKey": "marais_visite",
+							"hideIfFlag": "marais_visite",
+							"markerBiomeId": "marais"
+						},
+						{
+							"id": "marais_blob",
+							"icon": "🫧",
+							"label": "Marais : toucher un blob élastique",
+							"flagKey": "marais_blob_ok",
+							"showIfFlag": "marais_visite",
+							"hideIfFlag": "marais_blob_ok",
+							"markerBiomeId": "marais"
+						},
+						{
+							"id": "marais_tentacule",
+							"icon": "🌿",
+							"label": "Marais : toucher un tentacule",
+							"flagKey": "marais_tentacule_ok",
+							"showIfFlag": "marais_blob_ok",
+							"hideIfFlag": "marais_tentacule_ok",
+							"markerBiomeId": "marais"
+						},
+						{
+							"id": "marais_liane",
+							"icon": "🪢",
+							"label": "Marais : toucher une liane",
 							"flagKey": "chasse_marais_ok",
-							"statKey": "marais_tasks_done",
-							"target": 3,
+							"showIfFlag": "marais_tentacule_ok",
 							"markerBiomeId": "marais"
 						},
 						{
@@ -214,7 +243,7 @@
 				},
 				{
 					"stage": 60,
-					"text": "Complétez 🎡 AstroPark, 🏝️ Archipel & ♻️ Bric-Broc.",
+					"text": "Complétez 🎡 AstroPark, 🕹️ Esplanade Ludique & ♻️ Bric-Broc.",
 					"status": "active",
 					"markerAnchorId": "",
 					"setFlag": "",
@@ -232,8 +261,8 @@
 						},
 						{
 							"id": "archipel_mg",
-							"icon": "🏝️",
-							"label": "Archipel : 3 Mini-jeux",
+							"icon": "🕹️",
+							"label": "Esplanade Ludique : 3 Mini-jeux",
 							"flagKey": "archipel_minijeux_ok",
 							"statKey": "archipel_minijeux_count",
 							"target": 3,
@@ -250,15 +279,9 @@
 				},
 				{
 					"stage": 65,
-					"text": "Complétez les 3 épreuves (Boîte Noire, La mine & 4 PNJ importants).",
+					"text": "Complétez les 2 épreuves (Boîte Noire & La mine).",
 					"status": "active",
 					"markerAnchorId": "",
-					"markerAnchorIds": [
-						"ancre_emissaire_polypode",
-						"ancre_savant_dino",
-						"ancre_guide_champi",
-						"ancre_guide_ion"
-					],
 					"setFlag": "",
 					"rewardElementId": "",
 					"rewardCount": 1,
@@ -266,7 +289,7 @@
 						{
 							"id": "epave_pnc",
 							"icon": "🛸",
-							"label": "Boîte Noire (Épave)",
+							"label": "Boîte Noire (1 des 2 épaves)",
 							"flagKey": "enigme_pnc_ok",
 							"markerBiomeId": "epave_glitch"
 						},
@@ -278,7 +301,24 @@
 							"statKey": "donjon_dig_count",
 							"target": 6,
 							"markerBiomeId": "donjon_folklore"
-						},
+						}
+					]
+				},
+				{
+					"stage": 68,
+					"text": "Parlez aux 4 PNJ importants (le 4e vous remettra les ingrédients Glorieux et la recette).",
+					"status": "active",
+					"markerAnchorId": "",
+					"markerAnchorIds": [
+						"ancre_emissaire_polypode",
+						"ancre_savant_dino",
+						"ancre_guide_champi",
+						"ancre_guide_ion"
+					],
+					"setFlag": "etape_7_3_atteinte",
+					"rewardElementId": "",
+					"rewardCount": 1,
+					"subObjectives": [
 						{
 							"id": "pnj_importants",
 							"icon": "💬",
@@ -465,32 +505,39 @@
 					"key": "enigme_pnc_ok",
 					"requiredFlags": [
 						"enigme_pnc_ok",
-						"la_mine_epreuve_ok",
-						"tous_pnj_importants_parles"
+						"la_mine_epreuve_ok"
 					],
 					"fromStage": 65,
-					"setStage": 70
+					"setStage": 68
 				},
 				{
 					"onEvent": "flag_set",
 					"key": "la_mine_epreuve_ok",
 					"requiredFlags": [
 						"enigme_pnc_ok",
-						"la_mine_epreuve_ok",
-						"tous_pnj_importants_parles"
+						"la_mine_epreuve_ok"
 					],
 					"fromStage": 65,
-					"setStage": 70
+					"setStage": 68
 				},
 				{
 					"onEvent": "flag_set",
 					"key": "tous_pnj_importants_parles",
 					"requiredFlags": [
-						"enigme_pnc_ok",
-						"la_mine_epreuve_ok",
-						"tous_pnj_importants_parles"
+						"tous_pnj_importants_parles",
+						"recompenses_7_2_poppees"
 					],
-					"fromStage": 65,
+					"fromStage": 68,
+					"setStage": 70
+				},
+				{
+					"onEvent": "flag_set",
+					"key": "recompenses_7_2_poppees",
+					"requiredFlags": [
+						"tous_pnj_importants_parles",
+						"recompenses_7_2_poppees"
+					],
+					"fromStage": 68,
 					"setStage": 70
 				},
 				{
@@ -499,7 +546,8 @@
 					"requiredFlags": [
 						"enigme_pnc_ok",
 						"la_mine_epreuve_ok",
-						"tous_pnj_importants_parles"
+						"tous_pnj_importants_parles",
+						"recompenses_7_2_poppees"
 					],
 					"fromStage": 70,
 					"setStage": 80
@@ -990,7 +1038,7 @@
 			"title": "Secondaire — Barque de Corail (Bateau/Nage)",
 			"icon": "⛵",
 			"category": "side",
-			"description": "Assemblez la ⛵ Barque de Corail (🐚+🔩) et activez le mode Bateau/Nage pour naviguer librement dans l’Archipel Lunaire.",
+			"description": "Assemblez la ⛵ Barque de Corail (🐚+🔩) et activez le mode Bateau/Nage pour naviguer librement dans l’Archipel des Épaves.",
 			"autoStart": false,
 			"startFlag": "archipel_corallien_visite",
 			"giverActorId": "",
@@ -1027,13 +1075,13 @@
 							"icon": "🌊",
 							"label": "Activer ⛵ Bateau/Nage (depuis Assemblage)",
 							"flagKey": "mode_bateau_nage_active",
-							"markerBiomeId": "archipel_corallien"
+							"markerBiomeId": "epave_glitch"
 						}
 					]
 				},
 				{
 					"stage": 100,
-					"text": "⛵ Mode Bateau/Nage activé ! Vous pouvez naviguer entre les îlots de l’Archipel.",
+					"text": "⛵ Mode Bateau/Nage activé ! Vous pouvez naviguer entre les îlots de l’Archipel des Épaves.",
 					"status": "completed",
 					"markerAnchorId": "",
 					"setFlag": "q_bateau_archipel_done",

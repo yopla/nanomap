@@ -1,10 +1,15 @@
-// Orchestrateur du biome Point & Click Épave (config/biomes/crash_pnc/biome_crash_pnc.js)
+// Orchestrateur du biome Archipel des Épaves : terrain Archipel Lunaire + 2 Épaves lançant chacune un jeu Point & Click
+// (config/biomes/crash_pnc/biome_crash_pnc.js)
 (function () {
   const GENERATOR_ID = "crash_pnc/biome_crash_pnc";
   const C = window.CrashPncBiome;
   const SM = C.stateMod;
 
   const state = SM.createInitialState();
+  let mode = "archipel"; // "archipel" | "pnc"
+  let activeWreckId = null; // "wreck_glitch" | "wreck_selenite"
+  let exitCooldown = 0;
+
   let latestEnv = null;
   let boundCanvas = null;
   let moveHandler = null;
@@ -18,7 +23,424 @@
   let suppressNextTapUntil = 0;
   let hiddenHintEl = null;
   let prevHintDisplay = "";
+  let p25dAttached = false;
+  let enterBtnEl = null;
+  let enterBtnWreckId = null;
+  let wreckSitesCacheKey = "";
+  let wreckSitesCache = null;
 
+  const P25D_KEY = "crash_pnc_wrecks";
+
+  function getArchipelGen() {
+    return (window.AssemblageBiomeGenerators && window.AssemblageBiomeGenerators["biome_archipel"]) || null;
+  }
+
+  function getFlagSafe(env, key) {
+    const e = env || latestEnv;
+    if (e && typeof e.getFlag === "function") {
+      try {
+        return Boolean(e.getFlag(key, false));
+      } catch (_err) {}
+    }
+    return false;
+  }
+
+  function isWreck1Solved(env) {
+    return Boolean(state.solved || getFlagSafe(env, "enigme_pnc_1_ok"));
+  }
+
+  function isWreck2Solved(env) {
+    const p2 = C.pnc2 && typeof C.pnc2.getState === "function" ? C.pnc2.getState() : null;
+    return Boolean((p2 && p2.solved) || getFlagSafe(env, "enigme_pnc_2_ok"));
+  }
+
+  function markWreckSolved(wreckId, env) {
+    const e = env || latestEnv;
+    const isSecond = wreckId === "wreck_selenite";
+    if (e && typeof e.setFlag === "function") {
+      try {
+        e.setFlag(isSecond ? "enigme_pnc_2_ok" : "enigme_pnc_1_ok", true, true);
+        e.setFlag("enigme_pnc_ok", true, true);
+      } catch (_err) {}
+    }
+    if (e && typeof e.emitHostEvent === "function") {
+      try {
+        e.emitHostEvent("campaign:pivot_boite_noire", {
+          source: "epave_glitch",
+          wreckId,
+        });
+      } catch (_err) {}
+    }
+  }
+
+  // --- Placement déterministe des 2 épaves sur 2 îles atteignables de l'archipel ---
+  function computeExitPointNear(wx, wy, archGen, env) {
+    const offsets = [
+      [0, 92],
+      [-92, 0],
+      [92, 0],
+      [0, -92],
+      [-72, 72],
+      [72, 72],
+      [-72, -72],
+      [72, -72],
+      [0, 125],
+      [-125, 0],
+    ];
+    for (const [ox, oy] of offsets) {
+      const ex = wx + ox;
+      const ey = wy + oy;
+      if (!archGen || typeof archGen.isWalkable !== "function" || archGen.isWalkable(ex, ey, env)) {
+        return { x: ex, y: ey };
+      }
+    }
+    return { x: wx, y: wy + 70 };
+  }
+
+  function computeWreckSites(env) {
+    const baseEnv = (env && env.worldSeed !== undefined)
+      ? env
+      : (latestEnv && latestEnv.worldSeed !== undefined ? latestEnv : (env || {}));
+    const seed = Math.floor(Number(baseEnv.worldSeed ?? 202619));
+    const scale = Number(baseEnv.biomeScale ?? 1.0);
+    const e = Object.assign({}, baseEnv, { worldSeed: seed, biomeScale: scale });
+    const cacheKey = `${seed}|${scale.toFixed(3)}`;
+    if (wreckSitesCache && wreckSitesCacheKey === cacheKey) {
+      return wreckSitesCache;
+    }
+
+    const archGen = getArchipelGen();
+    let w1 = { x: 420, y: -120 };
+    let w2 = { x: -1180, y: 680 };
+
+    if (
+      archGen &&
+      typeof archGen.getReachableIslandCells === "function" &&
+      typeof archGen.getIslandForCell === "function" &&
+      typeof archGen.pickValidPointOnIsland === "function" &&
+      typeof archGen.hexDistance === "function"
+    ) {
+      const candidates = [];
+      const reachable = archGen.getReachableIslandCells(e, 7);
+      for (const key of reachable) {
+        const parts = key.split(",");
+        const gx = Number(parts[0]);
+        const gy = Number(parts[1]);
+        if (gx === 0 && gy === 0) continue;
+        const isl = archGen.getIslandForCell(gx, gy, e);
+        if (!isl || !isl.exists) continue;
+        const pt = archGen.pickValidPointOnIsland(isl, e, seed + 77);
+        if (!pt) continue;
+        const dOrigin = Math.hypot(pt.x, pt.y);
+        if (dOrigin < 260) continue;
+        candidates.push({
+          key,
+          gx,
+          gy,
+          x: pt.x,
+          y: pt.y,
+          dist: dOrigin,
+          angle: Math.atan2(pt.y, pt.x),
+          hex: archGen.hexDistance(gx, gy),
+        });
+      }
+      candidates.sort((a, b) => (a.hex - b.hex) || (a.dist - b.dist));
+
+      // Épave 1 : île proche/moyenne atteignable (distance hex 1-2)
+      const nearPool = candidates.filter((c) => c.hex >= 1 && c.hex <= 2);
+      const pick1 = nearPool[0] || candidates[0];
+      if (pick1) {
+        w1 = { x: pick1.x, y: pick1.y, key: pick1.key, angle: pick1.angle };
+      }
+
+      // Épave 2 : autre île atteignable bien séparée (distance >= 1250 px, écart angulaire >= 110°)
+      const farPool = candidates.filter((c) => {
+        if (pick1 && c.key === pick1.key) return false;
+        const d12 = Math.hypot(c.x - w1.x, c.y - w1.y);
+        if (d12 < 1250) return false;
+        if (pick1) {
+          let da = Math.abs(c.angle - pick1.angle);
+          if (da > Math.PI) da = Math.PI * 2 - da;
+          if (da < (110 * Math.PI) / 180) return false;
+        }
+        return c.hex >= 2;
+      });
+      const fallbackPool = candidates.filter((c) => (!pick1 || c.key !== pick1.key) && Math.hypot(c.x - w1.x, c.y - w1.y) >= 900);
+      const pick2 = farPool[0] || fallbackPool[0] || candidates[candidates.length - 1];
+      if (pick2 && (!pick1 || pick2.key !== pick1.key)) {
+        w2 = { x: pick2.x, y: pick2.y, key: pick2.key, angle: pick2.angle };
+      }
+    }
+
+    const exit1 = computeExitPointNear(w1.x, w1.y, archGen, e);
+    const exit2 = computeExitPointNear(w2.x, w2.y, archGen, e);
+
+    wreckSitesCacheKey = cacheKey;
+    wreckSitesCache = [
+      {
+        id: "wreck_glitch",
+        emoji: "🛸",
+        title: "Épave Glitch",
+        shortTitle: "Épave Glitch",
+        description: "Carcasse fumante du premier vaisseau (Point & Click — Réacteur & Cockpit).",
+        color: "#ff5c8a",
+        x: w1.x,
+        y: w1.y,
+        exitX: exit1.x,
+        exitY: exit1.y,
+      },
+      {
+        id: "wreck_selenite",
+        emoji: "🛰️",
+        title: "Sonde Sélène",
+        shortTitle: "Sonde Sélène",
+        description: "Sonde cryogénique prismatique (Point & Click — Labo Cryo & Coupole).",
+        color: "#fbbf24",
+        x: w2.x,
+        y: w2.y,
+        exitX: exit2.x,
+        exitY: exit2.y,
+      },
+    ];
+    return wreckSitesCache;
+  }
+
+  function getWreckTargets(env) {
+    const sites = computeWreckSites(env);
+    return sites.map((w) => ({
+      ...w,
+      solved: w.id === "wreck_glitch" ? isWreck1Solved(env) : isWreck2Solved(env),
+    }));
+  }
+
+  // --- Bouton DOM d'entrée à proximité d'une épave ---
+  function removeEnterButton() {
+    if (enterBtnEl && enterBtnEl.parentNode) {
+      enterBtnEl.parentNode.removeChild(enterBtnEl);
+    }
+    enterBtnEl = null;
+    enterBtnWreckId = null;
+  }
+
+  function syncEnterButton(nearbyWreck, env) {
+    if (typeof document === "undefined" || !document.body) return;
+    if (mode !== "archipel" || !nearbyWreck || exitCooldown > 0 || isExternalModalOpen()) {
+      removeEnterButton();
+      return;
+    }
+    if (!enterBtnEl) {
+      const btn = document.createElement("button");
+      btn.id = "crash-pnc-enter-btn";
+      btn.type = "button";
+      btn.style.cssText = [
+        "position:fixed",
+        "left:50%",
+        "bottom:28px",
+        "transform:translateX(-50%)",
+        "z-index:48",
+        "display:inline-flex",
+        "align-items:center",
+        "gap:8px",
+        "padding:11px 20px",
+        "border-radius:999px",
+        "border:2px solid #9cc6ff",
+        "background:rgba(14, 18, 36, 0.94)",
+        "color:#f0f7ff",
+        "font:800 14.5px system-ui, -apple-system, sans-serif",
+        "box-shadow:0 8px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(156, 198, 255, 0.28)",
+        "cursor:pointer",
+      ].join(";");
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (enterBtnWreckId) {
+          enterWreckPnc(enterBtnWreckId, latestEnv || env);
+        }
+      });
+      document.body.appendChild(btn);
+      enterBtnEl = btn;
+    }
+    enterBtnWreckId = nearbyWreck.id;
+    enterBtnEl.style.borderColor = nearbyWreck.solved ? "#4ade80" : nearbyWreck.color;
+    enterBtnEl.textContent = nearbyWreck.solved
+      ? `${nearbyWreck.emoji} Rejouer : ${nearbyWreck.shortTitle}`
+      : `${nearbyWreck.emoji} Explorer : ${nearbyWreck.shortTitle}`;
+  }
+
+  function enterWreckPnc(wreckId, env) {
+    const e = env || latestEnv;
+    const sites = getWreckTargets(e);
+    const wreck = sites.find((w) => w.id === wreckId) || sites[0];
+    if (!wreck) return;
+    removeEnterButton();
+    if (e && typeof e.stopAlienMovement === "function") {
+      e.stopAlienMovement();
+    }
+    mode = "pnc";
+    activeWreckId = wreck.id;
+    pointerDownInfo = null;
+    pinchState = null;
+    manualCameraHold = false;
+    if (wreck.id === "wreck_selenite" && C.pnc2 && typeof C.pnc2.onEnter === "function") {
+      C.pnc2.onEnter(e);
+    }
+    if (C.audio) C.audio.play("transition");
+  }
+
+  function exitPncToArchipel(env) {
+    const e = env || latestEnv;
+    const leavingWreckId = activeWreckId;
+    detachCanvasListeners();
+    if (C.pnc2 && typeof C.pnc2.onLeave === "function") {
+      C.pnc2.onLeave();
+    }
+    if (hiddenHintEl) {
+      hiddenHintEl.style.display = prevHintDisplay;
+      hiddenHintEl = null;
+      prevHintDisplay = "";
+    }
+    mode = "archipel";
+    activeWreckId = null;
+    exitCooldown = 0.7;
+    pointerDownInfo = null;
+    pinchState = null;
+    manualCameraHold = false;
+
+    const sites = getWreckTargets(e);
+    const wreck = sites.find((w) => w.id === leavingWreckId) || sites[0];
+    if (wreck && e && typeof e.teleportAlien === "function") {
+      e.teleportAlien(wreck.exitX, wreck.exitY);
+    }
+    if (C.audio) C.audio.play("transition");
+  }
+
+  // --- Dessin 2D / 2.5D des 2 épaves sur l'archipel ---
+  function drawWreckSite(ctx, w, timeSec, env) {
+    const pulse = 0.5 + 0.5 * Math.sin(timeSec * 3.8 + (w.id === "wreck_selenite" ? 2.1 : 0));
+    const al = env && env.alien;
+    const dist = al ? Math.hypot(al.x - w.x, al.y - w.y) : Infinity;
+    const isNear = dist <= 135;
+
+    ctx.save();
+    ctx.translate(w.x, w.y);
+
+    // Aura au sol + anneau d'interaction
+    ctx.fillStyle = w.solved
+      ? `rgba(74, 222, 128, ${(0.12 + pulse * 0.08).toFixed(3)})`
+      : (w.id === "wreck_glitch"
+        ? `rgba(255, 92, 138, ${(0.14 + pulse * 0.08).toFixed(3)})`
+        : `rgba(251, 191, 36, ${(0.14 + pulse * 0.08).toFixed(3)})`);
+    ctx.beginPath();
+    ctx.ellipse(0, 8, 72, 46, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = isNear ? "#ffffff" : (w.solved ? "#4ade80" : w.color);
+    ctx.lineWidth = isNear ? 2.8 : 1.8;
+    ctx.setLineDash(isNear ? [] : [8, 6]);
+    ctx.beginPath();
+    ctx.ellipse(0, 8, 64 + pulse * 4, 40 + pulse * 3, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (w.id === "wreck_glitch") {
+      // Carcasse crashée magenta / cyan
+      ctx.rotate(-0.18);
+      ctx.fillStyle = "#261c38";
+      ctx.strokeStyle = w.solved ? "#4ade80" : "#ff5c8a";
+      ctx.lineWidth = 2.6;
+      roundRectPath(ctx, -46, -24, 92, 44, 18);
+      ctx.fill();
+      ctx.stroke();
+      // Verrière
+      ctx.fillStyle = w.solved ? "rgba(74, 222, 128, 0.5)" : "rgba(56, 242, 230, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(16, -8, 18, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Panache fumée si non résolu
+      if (!w.solved) {
+        const sY = -28 - ((timeSec * 24) % 20);
+        ctx.fillStyle = "rgba(255, 92, 138, 0.32)";
+        ctx.beginPath();
+        ctx.arc(-18, sY, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.rotate(0.18);
+    } else {
+      // Sonde Sélène dorée / indigo
+      ctx.rotate(0.14);
+      // Panneaux solaires
+      ctx.fillStyle = "#1e3a5f";
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, -58, -14, 116, 24, 6);
+      ctx.fill();
+      ctx.stroke();
+      // Corps sphérique / coupole dorée
+      ctx.fillStyle = "#334155";
+      ctx.strokeStyle = w.solved ? "#4ade80" : "#fbbf24";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(0, -4, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = w.solved ? "rgba(74, 222, 128, 0.55)" : "rgba(129, 140, 248, 0.58)";
+      ctx.beginPath();
+      ctx.arc(0, -8, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.rotate(-0.14);
+    }
+
+    // Badge emoji + nom
+    ctx.font = "800 13px system-ui, -apple-system, sans-serif";
+    const label = w.solved ? `${w.emoji} ${w.shortTitle} ✓` : `${w.emoji} ${w.shortTitle}`;
+    const tw = Math.max(96, ctx.measureText(label).width + 20);
+    ctx.fillStyle = "rgba(12, 16, 32, 0.90)";
+    roundRectPath(ctx, -tw * 0.5, -64, tw, 24, 12);
+    ctx.fill();
+    ctx.strokeStyle = w.solved ? "#4ade80" : w.color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#f8fafc";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, 0, -52);
+
+    ctx.restore();
+  }
+
+  function attach25D() {
+    if (p25dAttached || typeof window === "undefined") return;
+    const p25d = window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+    if (!p25d || typeof p25d.registerSource !== "function") return;
+    p25dAttached = true;
+    p25d.registerSource(P25D_KEY, (push) => {
+      if (mode !== "archipel") return;
+      const env = latestEnv || {};
+      const timeSec = Number(env.timeSec) || 0;
+      const sites = getWreckTargets(env);
+      for (const w of sites) {
+        push(w.y, (ctx, projectPoint) => {
+          const pt = projectPoint(w.x, w.y, 12);
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
+          ctx.scale(pt.scale, pt.scale);
+          ctx.translate(-w.x, -w.y);
+          drawWreckSite(ctx, w, timeSec, env);
+          ctx.restore();
+        }, w.x);
+      }
+    });
+  }
+
+  function detach25D() {
+    if (!p25dAttached || typeof window === "undefined") return;
+    const p25d = window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+    if (p25d && typeof p25d.unregisterSource === "function") {
+      p25d.unregisterSource(P25D_KEY);
+    }
+    p25dAttached = false;
+  }
+
+  // --- PnC 1 (Épave Glitch) ---
   function getViewSize() {
     if (latestEnv && latestEnv.viewW && latestEnv.viewH) {
       return { w: latestEnv.viewW, h: latestEnv.viewH };
@@ -39,15 +461,6 @@
     const sx = ((clientX - rect.left) / Math.max(1, rect.width)) * vw;
     const sy = ((clientY - rect.top) / Math.max(1, rect.height)) * vh;
     return { x: sx, y: sy };
-  }
-
-  function resetCamera() {
-    state.camera.zoom = 1;
-    state.camera.panX = 0;
-    state.camera.panY = 0;
-    if (state.sceneCameras && state.scene) {
-      state.sceneCameras[state.scene] = { zoom: 1, panX: 0, panY: 0 };
-    }
   }
 
   function saveCurrentSceneCamera() {
@@ -187,8 +600,9 @@
         e.grantMissionReward(2);
       } catch (_err) {}
     }
+    markWreckSolved("wreck_glitch", e);
     if (e && typeof e.showToast === "function") {
-      e.showToast("🛸 Vaisseau stabilisé ! Signal rétabli !", { duration: 4200 });
+      e.showToast("🛸 Boîte Noire de l'Épave Glitch décodée !", { duration: 4200 });
     }
     setDialogue(
       "NOVA-9",
@@ -201,7 +615,6 @@
   function triggerHotspotAction(hotspotId, env) {
     const e = env || latestEnv;
     switch (hotspotId) {
-      // --- TABLEAU 1 : CRATÈRE ---
       case "beacon": {
         state.beaconChecked = true;
         state.alien.pose = "scan";
@@ -244,8 +657,6 @@
       case "canopy_entry":
         startSceneTransition("cockpit", 295, 530);
         break;
-
-      // --- TABLEAU 2 : BRÈCHE RÉACTEUR ---
       case "steam_valve": {
         if (state.valvePurged) {
           if (C.audio) C.audio.play("click");
@@ -344,8 +755,6 @@
       case "exit_cockpit":
         startSceneTransition("cockpit", 930, 520);
         break;
-
-      // --- TABLEAU 3 : COCKPIT ---
       case "black_box": {
         state.alien.pose = "tool";
         state.alien.poseTimer = 1.1;
@@ -515,16 +924,12 @@
       }
       case "use_wrench": {
         const hs = SM.getHotspotsForScene(state).find((h) => h.id === "steam_valve");
-        if (hs) {
-          walkToAndInteract(hs);
-        }
+        if (hs) walkToAndInteract(hs);
         break;
       }
       case "use_fuse": {
         const hs = SM.getHotspotsForScene(state).find((h) => h.id === "fuse_box");
-        if (hs) {
-          walkToAndInteract(hs);
-        }
+        if (hs) walkToAndInteract(hs);
         break;
       }
       case "check_bag": {
@@ -564,11 +969,7 @@
         state.alien.pose = "scan";
         state.alien.poseTimer = 1.3;
         if (C.audio) C.audio.play("scan");
-        setDialogue(
-          "MÉMOIRE",
-          "Code du Noyau projeté : ▲ Cyan · ● Ambre · ◆ Émeraude.",
-          "#38f2e6"
-        );
+        setDialogue("MÉMOIRE", "Code du Noyau projeté : ▲ Cyan · ● Ambre · ◆ Émeraude.", "#38f2e6");
         break;
       }
       case "auto_align": {
@@ -589,29 +990,23 @@
         }
         break;
       }
-      case "go_cockpit": {
+      case "go_cockpit":
         startSceneTransition("cockpit", 420, 510);
         break;
-      }
-      case "dance": {
+      case "dance":
         state.alien.pose = "dance";
         state.alien.poseTimer = 2.6;
         C.scenes.spawnConfettiBurst(state, state.alien.x, state.alien.y - 40, 26);
         if (C.audio) C.audio.play("victory");
         setDialogue("ALIEN", "Youpi ! L'épave est réparée et plus aucun glitch à l'horizon !", "#4ade80");
         break;
-      }
-      case "open_ship": {
-        if (e && typeof e.openShipUI === "function") {
-          e.openShipUI();
-        }
+      case "open_ship":
+        exitPncToArchipel(e);
         break;
-      }
-      case "replay": {
-        reset();
+      case "replay":
+        resetPnc1Only();
         if (C.audio) C.audio.play("transition");
         break;
-      }
       default:
         break;
     }
@@ -629,15 +1024,10 @@
     C.scenes.addRipple(state, tx, ty, "#ffb703");
   }
 
-  function update(dt, timeSec, env) {
-    latestEnv = env;
-
-    // Stop underlying top-down engine movement
+  function updatePnc1(dt, timeSec, env) {
     if (env && typeof env.stopAlienMovement === "function") {
       env.stopAlienMovement();
     }
-
-    // Hide #hint bar while Point & Click biome is active
     if (typeof document !== "undefined" && !hiddenHintEl) {
       const el = document.getElementById("hint");
       if (el) {
@@ -647,7 +1037,6 @@
       }
     }
 
-    // Attach pointermove, wheel & pinch-to-zoom touch listeners once
     if (env && env.canvas && boundCanvas !== env.canvas) {
       detachCanvasListeners();
       boundCanvas = env.canvas;
@@ -672,7 +1061,6 @@
         );
         const stPt = tf.toStage(sx, sy);
 
-        // Check HUD rects first
         let hudHit = null;
         for (const hr of state.hudRects) {
           if (sx >= hr.x && sx <= hr.x + hr.w && sy >= hr.y && sy <= hr.y + hr.h) {
@@ -787,7 +1175,6 @@
       boundCanvas.addEventListener("touchcancel", touchEndHandler, { passive: true });
     }
 
-    // Scene transition state machine
     if (state.transition.active) {
       const tr = state.transition;
       tr.t += dt;
@@ -832,7 +1219,6 @@
       }
     }
 
-    // Detect dramaturgy act progression -> highlight evolved bubbles
     const actInfo = SM.getDramaturgyAct(state);
     if (actInfo.act !== state.lastActSeen) {
       state.lastActSeen = actInfo.act;
@@ -842,20 +1228,16 @@
       }
     }
 
-    // Smooth glitch intensity toward act target
     const targetGlitch = actInfo.act === 0 ? 1.0 : (actInfo.act === 1 ? 0.68 : (actInfo.act === 2 ? 0.34 : 0.0));
     state.glitchIntensity += (targetGlitch - state.glitchIntensity) * Math.min(1, dt * 3.5);
 
-    // Timers
     if (state.radarPulse > 0) state.radarPulse = Math.max(0, state.radarPulse - dt);
     if (state.codeHoloTimer > 0) state.codeHoloTimer = Math.max(0, state.codeHoloTimer - dt);
     if (state.stepSfxCooldown > 0) state.stepSfxCooldown = Math.max(0, state.stepSfxCooldown - dt);
 
-    // Bubble spring animation
     const targetB = state.bubblesOpen ? 1 : 0;
     state.bubblesAnim += (targetB - state.bubblesAnim) * Math.min(1, dt * 14);
 
-    // Alien walking & pose
     const a = state.alien;
     a.blinkTimer -= dt;
     if (a.blinkTimer <= 0) a.blinkTimer = 2.6 + Math.random() * 2.5;
@@ -887,7 +1269,6 @@
       }
     }
 
-    // Soft camera follow on the alien (paused during manual drag pan until the alien moves again)
     if (!manualCameraHold && !pinchState && !state.transition.active && state.camera && state.camera.zoom > 1.01) {
       const { w: vw, h: vh } = getViewSize();
       const targetPanX = a.x - SM.STAGE_W * 0.5;
@@ -898,7 +1279,6 @@
       SM.clampCamera(state.camera, vw, vh);
     }
 
-    // Typewriter dialogue
     if (state.dialogue && state.dialogue.text) {
       if (state.dialogue.shownChars < state.dialogue.text.length) {
         state.dialogue.shownChars = Math.min(
@@ -914,13 +1294,166 @@
     C.scenes.updateParticles(state, dt, timeSec);
   }
 
-  function drawOverlay(ctx, viewW, viewH, timeSec, _env) {
-    const tf = SM.computeStageTransform(viewW, viewH, state.camera);
+  function wrapCanvasLines(ctx, text, maxW) {
+    const clean = String(text || "");
+    if (!clean || maxW <= 20) return clean ? [clean] : [];
+    const words = clean.split(/\s+/);
+    const lines = [];
+    let current = "";
+    for (const w of words) {
+      if (!w) continue;
+      const test = current ? `${current} ${w}` : w;
+      if (ctx.measureText(test).width <= maxW) {
+        current = test;
+      } else {
+        if (current) lines.push(current);
+        if (ctx.measureText(w).width <= maxW) {
+          current = w;
+        } else {
+          let chunk = "";
+          for (const ch of w) {
+            if (ctx.measureText(chunk + ch).width <= maxW) {
+              chunk += ch;
+            } else {
+              if (chunk) lines.push(chunk);
+              chunk = ch;
+            }
+          }
+          current = chunk;
+        }
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
 
-    // 1. Render active camera tableau
+  function drawHud(ctx, viewW, viewH, _timeSec) {
+    state.hudRects = [];
+    const isMobile = viewW < 620;
+    const compact = viewW < 820;
+
+    const safe = (window.AssemblageRuntime && typeof window.AssemblageRuntime.getSettingsSafeZone === "function")
+      ? window.AssemblageRuntime.getSettingsSafeZone()
+      : { left: 12, top: 12, clearLeft: 66, clearTop: 66 };
+    const leftPad = isMobile ? 10 : 14;
+    const biomesW = isMobile ? 98 : (compact ? 104 : 124);
+    const resetW = 42;
+    const btnH = 42;
+    const topY = Math.max(12, safe.top);
+    const biomesX = viewW - biomesW - leftPad;
+    const resetX = biomesX - resetW - 8;
+
+    state.hudRects.push({ id: "hud_biomes", x: biomesX, y: topY, w: biomesW, h: btnH });
+    state.hudRects.push({ id: "hud_reset", x: resetX, y: topY, w: resetW, h: btnH });
+
+    ctx.save();
+    ctx.fillStyle = state.hoveredHudId === "hud_biomes" ? "rgba(38, 48, 82, 0.95)" : "rgba(16, 20, 38, 0.88)";
+    roundRectPath(ctx, biomesX, topY, biomesW, btnH, 12);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(56, 242, 230, 0.7)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = "#e8f8ff";
+    ctx.font = isMobile ? "800 13.5px system-ui, -apple-system, sans-serif" : "800 14.5px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🛸 Biome", biomesX + biomesW * 0.5, topY + btnH * 0.5 + 1, biomesW - 10);
+
+    ctx.fillStyle = state.hoveredHudId === "hud_reset" ? "rgba(58, 28, 52, 0.95)" : "rgba(16, 20, 38, 0.88)";
+    roundRectPath(ctx, resetX, topY, resetW, btnH, 12);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 92, 138, 0.65)";
+    ctx.stroke();
+    ctx.fillStyle = "#ffd6e7";
+    ctx.font = "17px system-ui, sans-serif";
+    ctx.fillText("🔄", resetX + resetW * 0.5, topY + btnH * 0.5 + 1);
+
+    const rightLimit = viewW - 70;
+    const botPad = isMobile ? 12 : 14;
+    const invW = isMobile ? Math.min(196, Math.max(132, rightLimit - leftPad)) : (compact ? 148 : 234);
+    const invH = isMobile ? 46 : 48;
+
+    const invY = viewH - invH - botPad;
+    ctx.fillStyle = "rgba(14, 12, 28, 0.88)";
+    roundRectPath(ctx, leftPad, invY, invW, invH, 12);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    const items = [
+      { id: "inv_wrench", icon: "🔧", label: "Clé", owned: state.hasWrench },
+      { id: "inv_fuse", icon: "⚡", label: "Fusible", owned: state.hasFuse },
+      { id: "inv_code", icon: "🧠", label: "Code", owned: state.codeSeen },
+    ];
+    const slotW = (invW - 12) / 3;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      const sx = leftPad + 6 + i * slotW;
+      const sy = invY + 5;
+      state.hudRects.push({ id: it.id, x: sx, y: sy, w: slotW - 2, h: invH - 10 });
+      ctx.fillStyle = it.owned ? "rgba(56, 242, 230, 0.16)" : "rgba(255, 255, 255, 0.04)";
+      roundRectPath(ctx, sx, sy, slotW - 3, invH - 10, 8);
+      ctx.fill();
+      ctx.strokeStyle = it.owned ? "#38f2e6" : "rgba(148, 163, 184, 0.18)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.globalAlpha = it.owned ? 1 : 0.32;
+      ctx.font = compact ? "16px system-ui, sans-serif" : "14.5px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(compact ? it.icon : `${it.icon} ${it.label}`, sx + (slotW - 3) * 0.5, sy + (invH - 10) * 0.5 + 1, slotW - 8);
+      ctx.globalAlpha = 1;
+    }
+
+    const dlgX = isMobile ? leftPad : (leftPad + invW + 10);
+    const dlgW = isMobile ? Math.max(160, viewW - leftPad * 2) : Math.max(160, rightLimit - dlgX);
+
+    if (state.dialogue && state.dialogue.text && dlgW > 120) {
+      const textFont = isMobile
+        ? "600 14.5px system-ui, -apple-system, sans-serif"
+        : (compact ? "600 14.5px system-ui, -apple-system, sans-serif" : "600 15.5px system-ui, -apple-system, sans-serif");
+      const lineH = isMobile ? 20 : 22;
+      const padX = isMobile ? 14 : 16;
+      const maxTextW = Math.max(80, dlgW - padX * 2);
+
+      ctx.font = textFont;
+      const fullLines = wrapCanvasLines(ctx, state.dialogue.text, maxTextW);
+      const shown = state.dialogue.text.slice(0, Math.floor(state.dialogue.shownChars));
+      const shownLines = wrapCanvasLines(ctx, shown, maxTextW);
+      const lineCount = Math.max(1, fullLines.length);
+      const dlgH = Math.max(isMobile ? 64 : 68, 30 + lineCount * lineH + 14);
+      const dlgY = isMobile ? (invY - dlgH - 8) : (viewH - dlgH - botPad);
+
+      ctx.fillStyle = "rgba(14, 11, 28, 0.92)";
+      roundRectPath(ctx, dlgX, dlgY, dlgW, dlgH, 14);
+      ctx.fill();
+      ctx.strokeStyle = state.dialogue.accent || "#38f2e6";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      const speaker = state.dialogue.speaker || "ALIEN";
+      ctx.fillStyle = state.dialogue.accent || "#38f2e6";
+      ctx.font = "900 13px system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(speaker, dlgX + padX, dlgY + 9, maxTextW);
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = textFont;
+      for (let i = 0; i < shownLines.length; i++) {
+        ctx.fillText(shownLines[i], dlgX + padX, dlgY + 28 + i * lineH, maxTextW);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawOverlayPnc1(ctx, viewW, viewH, timeSec, _env) {
+    const tf = SM.computeStageTransform(viewW, viewH, state.camera);
     C.scenes.drawScene(ctx, state, timeSec, viewW, viewH, tf);
 
-    // 2. Render alien & evolving mini-bubbles inside stage space
     ctx.save();
     ctx.translate(tf.offsetX, tf.offsetY);
     ctx.scale(tf.scale, tf.scale);
@@ -928,10 +1461,8 @@
     C.alienRenderer.drawAlienBubbles(ctx, state, timeSec);
     ctx.restore();
 
-    // 3. Glitch scanlines / transition post-FX
     C.scenes.drawGlitchPostFX(ctx, state, timeSec, viewW, viewH);
 
-    // 4. Hover tooltip pill in stage space
     if (!isExternalModalOpen() && (state.hoveredHotspotId || state.hoveredAlien) && !state.bubblesOpen) {
       let tipTitle = "";
       let tipSub = "";
@@ -980,180 +1511,16 @@
       }
     }
 
-    // 5. Screen-space HUD (avoiding #settings-btn at top-left & #fullscreen-btn at bottom-right)
     drawHud(ctx, viewW, viewH, timeSec);
-  }
-
-  function wrapCanvasLines(ctx, text, maxW) {
-    const clean = String(text || "");
-    if (!clean || maxW <= 20) return clean ? [clean] : [];
-    const words = clean.split(/\s+/);
-    const lines = [];
-    let current = "";
-    for (const w of words) {
-      if (!w) continue;
-      const test = current ? `${current} ${w}` : w;
-      if (ctx.measureText(test).width <= maxW) {
-        current = test;
-      } else {
-        if (current) lines.push(current);
-        if (ctx.measureText(w).width <= maxW) {
-          current = w;
-        } else {
-          let chunk = "";
-          for (const ch of w) {
-            if (ctx.measureText(chunk + ch).width <= maxW) {
-              chunk += ch;
-            } else {
-              if (chunk) lines.push(chunk);
-              chunk = ch;
-            }
-          }
-          current = chunk;
-        }
-      }
-    }
-    if (current) lines.push(current);
-    return lines;
-  }
-
-  function drawHud(ctx, viewW, viewH, _timeSec) {
-    state.hudRects = [];
-    const isMobile = viewW < 620;
-    const compact = viewW < 820;
-
-    // Top-right action buttons: Reset & Biomes
-    const safe = (window.AssemblageRuntime && typeof window.AssemblageRuntime.getSettingsSafeZone === "function")
-      ? window.AssemblageRuntime.getSettingsSafeZone()
-      : { left: 12, top: 12, clearLeft: 66, clearTop: 66 };
-    const leftPad = isMobile ? 10 : 14;
-    const biomesW = isMobile ? 98 : (compact ? 104 : 124);
-    const resetW = 42;
-    const btnH = 42;
-    const topY = Math.max(12, safe.top);
-    const biomesX = viewW - biomesW - leftPad;
-    const resetX = biomesX - resetW - 8;
-
-    state.hudRects.push({ id: "hud_biomes", x: biomesX, y: topY, w: biomesW, h: btnH });
-    state.hudRects.push({ id: "hud_reset", x: resetX, y: topY, w: resetW, h: btnH });
-
-    ctx.save();
-    // Biomes button
-    ctx.fillStyle = state.hoveredHudId === "hud_biomes" ? "rgba(38, 48, 82, 0.95)" : "rgba(16, 20, 38, 0.88)";
-    roundRectPath(ctx, biomesX, topY, biomesW, btnH, 12);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(56, 242, 230, 0.7)";
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-    ctx.fillStyle = "#e8f8ff";
-    ctx.font = isMobile ? "800 13.5px system-ui, -apple-system, sans-serif" : "800 14.5px system-ui, -apple-system, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("🛸 Biomes", biomesX + biomesW * 0.5, topY + btnH * 0.5 + 1, biomesW - 10);
-
-    // Reset button
-    ctx.fillStyle = state.hoveredHudId === "hud_reset" ? "rgba(58, 28, 52, 0.95)" : "rgba(16, 20, 38, 0.88)";
-    roundRectPath(ctx, resetX, topY, resetW, btnH, 12);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255, 92, 138, 0.65)";
-    ctx.stroke();
-    ctx.fillStyle = "#ffd6e7";
-    ctx.font = "17px system-ui, sans-serif";
-    ctx.fillText("🔄", resetX + resetW * 0.5, topY + btnH * 0.5 + 1);
-
-    // Bottom Bar: Inventory strip + Dialogue Box (clear of #fullscreen-btn on bottom-right)
-    const rightLimit = viewW - 70;
-    const botPad = isMobile ? 12 : 14;
-    const invW = isMobile ? Math.min(196, Math.max(132, rightLimit - leftPad)) : (compact ? 148 : 234);
-    const invH = isMobile ? 46 : 48;
-
-    // Inventory bar
-    const invY = viewH - invH - botPad;
-    ctx.fillStyle = "rgba(14, 12, 28, 0.88)";
-    roundRectPath(ctx, leftPad, invY, invW, invH, 12);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-
-    const items = [
-      { id: "inv_wrench", icon: "🔧", label: "Clé", owned: state.hasWrench },
-      { id: "inv_fuse", icon: "⚡", label: "Fusible", owned: state.hasFuse },
-      { id: "inv_code", icon: "🧠", label: "Code", owned: state.codeSeen },
-    ];
-    const slotW = (invW - 12) / 3;
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
-      const sx = leftPad + 6 + i * slotW;
-      const sy = invY + 5;
-      state.hudRects.push({ id: it.id, x: sx, y: sy, w: slotW - 2, h: invH - 10 });
-      ctx.fillStyle = it.owned ? "rgba(56, 242, 230, 0.16)" : "rgba(255, 255, 255, 0.04)";
-      roundRectPath(ctx, sx, sy, slotW - 3, invH - 10, 8);
-      ctx.fill();
-      ctx.strokeStyle = it.owned ? "#38f2e6" : "rgba(148, 163, 184, 0.18)";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-
-      ctx.globalAlpha = it.owned ? 1 : 0.32;
-      ctx.font = compact ? "16px system-ui, sans-serif" : "14.5px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText(compact ? it.icon : `${it.icon} ${it.label}`, sx + (slotW - 3) * 0.5, sy + (invH - 10) * 0.5 + 1, slotW - 8);
-      ctx.globalAlpha = 1;
-    }
-
-    // Dialogue box (stacked full-width above inventory on mobile; side-by-side on tablet/desktop)
-    const dlgX = isMobile ? leftPad : (leftPad + invW + 10);
-    const dlgW = isMobile ? Math.max(160, viewW - leftPad * 2) : Math.max(160, rightLimit - dlgX);
-
-    // Dialogue box rendering with responsive multi-line wrap
-    if (state.dialogue && state.dialogue.text && dlgW > 120) {
-      const textFont = isMobile
-        ? "600 14.5px system-ui, -apple-system, sans-serif"
-        : (compact ? "600 14.5px system-ui, -apple-system, sans-serif" : "600 15.5px system-ui, -apple-system, sans-serif");
-      const lineH = isMobile ? 20 : 22;
-      const padX = isMobile ? 14 : 16;
-      const maxTextW = Math.max(80, dlgW - padX * 2);
-
-      ctx.font = textFont;
-      const fullLines = wrapCanvasLines(ctx, state.dialogue.text, maxTextW);
-      const shown = state.dialogue.text.slice(0, Math.floor(state.dialogue.shownChars));
-      const shownLines = wrapCanvasLines(ctx, shown, maxTextW);
-      const lineCount = Math.max(1, fullLines.length);
-      const dlgH = Math.max(isMobile ? 64 : 68, 30 + lineCount * lineH + 14);
-      const dlgY = isMobile ? (invY - dlgH - 8) : (viewH - dlgH - botPad);
-
-      ctx.fillStyle = "rgba(14, 11, 28, 0.92)";
-      roundRectPath(ctx, dlgX, dlgY, dlgW, dlgH, 14);
-      ctx.fill();
-      ctx.strokeStyle = state.dialogue.accent || "#38f2e6";
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-
-      const speaker = state.dialogue.speaker || "ALIEN";
-      ctx.fillStyle = state.dialogue.accent || "#38f2e6";
-      ctx.font = "900 13px system-ui, sans-serif";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      ctx.fillText(speaker, dlgX + padX, dlgY + 9, maxTextW);
-
-      ctx.fillStyle = "#f1f5f9";
-      ctx.font = textFont;
-      for (let i = 0; i < shownLines.length; i++) {
-        ctx.fillText(shownLines[i], dlgX + padX, dlgY + 28 + i * lineH, maxTextW);
-      }
-    }
-
-    ctx.restore();
   }
 
   function handleHudClick(hudId, env) {
     if (hudId === "hud_biomes") {
-      if (env && typeof env.openShipUI === "function") env.openShipUI();
+      exitPncToArchipel(env);
       return true;
     }
     if (hudId === "hud_reset") {
-      reset();
+      resetPnc1Only();
       if (C.audio) C.audio.play("transition");
       return true;
     }
@@ -1185,8 +1552,7 @@
     return false;
   }
 
-  function handleTap(sx, sy, env) {
-    // 1. HUD buttons
+  function handleTapPnc1(sx, sy, env) {
     for (const hr of state.hudRects) {
       if (sx >= hr.x && sx <= hr.x + hr.w && sy >= hr.y && sy <= hr.y + hr.h) {
         handleHudClick(hr.id, env);
@@ -1201,7 +1567,6 @@
     );
     const pt = tf.toStage(sx, sy);
 
-    // 2. Alien mini-bubbles
     if (state.bubblesOpen) {
       const bubbleHit = C.alienRenderer.hitTestAlienBubbles(pt.x, pt.y, state, (env && env.timeSec) || 0);
       if (bubbleHit) {
@@ -1210,7 +1575,6 @@
       }
     }
 
-    // 3. Click on Alien -> toggle evolving mini-bubbles
     if (C.alienRenderer.hitTestAlien(pt.x, pt.y, state)) {
       state.bubblesOpen = !state.bubblesOpen;
       state.hasNewBubbleBadge = false;
@@ -1219,13 +1583,11 @@
       return true;
     }
 
-    // 4. Click on scene hotspot
     const hotspots = SM.getHotspotsForScene(state);
     for (let i = hotspots.length - 1; i >= 0; i--) {
       const hs = hotspots[i];
       if (pt.x >= hs.x && pt.x <= hs.x + hs.w && pt.y >= hs.y && pt.y <= hs.y + hs.h) {
         state.bubblesOpen = false;
-        // Dials & sync button react immediately so adjusting the puzzle feels snappy
         if (hs.kind === "dial" || hs.id === "sync_btn") {
           triggerHotspotAction(hs.id, env);
         } else {
@@ -1235,7 +1597,6 @@
       }
     }
 
-    // 5. Click on walkable floor -> move alien there & close bubbles
     state.bubblesOpen = false;
     const bounds = SM.SCENES[state.scene].walkBounds;
     const tx = Math.max(bounds.minX, Math.min(bounds.maxX, pt.x));
@@ -1249,23 +1610,134 @@
     return true;
   }
 
-  function onPointerDown(_wx, _wy, sx, sy, touchId, env) {
-    latestEnv = env;
-    if (isExternalModalOpen() || pinchState) return true;
-    const isTouch = touchId !== null && touchId !== undefined && touchId !== "mouse";
-    pointerDownInfo = {
-      startSx: sx,
-      startSy: sy,
-      lastSx: sx,
-      lastSy: sy,
-      movedPx: 0,
-      isTouch,
-    };
-    return true;
+  // --- Wire callbacks du 2e PnC ---
+  if (C.pnc2) {
+    C.pnc2.setExitCallback((env) => exitPncToArchipel(env));
+    C.pnc2.setSolvedCallback((env) => markWreckSolved("wreck_selenite", env));
   }
 
-  function onPointerMove(_wx, _wy, sx, sy, env) {
+  // --- Dispatch unifié (Archipel <-> PnC 1 / PnC 2) ---
+  function update(dt, timeSec, env) {
     latestEnv = env;
+    if (mode === "pnc") {
+      if (activeWreckId === "wreck_selenite" && C.pnc2) {
+        C.pnc2.update(dt, timeSec, env);
+      } else {
+        updatePnc1(dt, timeSec, env);
+      }
+      return;
+    }
+
+    if (exitCooldown > 0) exitCooldown = Math.max(0, exitCooldown - dt);
+    attach25D();
+    const archGen = getArchipelGen();
+    if (archGen && typeof archGen.update === "function") {
+      archGen.update(dt, timeSec, env);
+    }
+
+    const al = env && env.alien;
+    let nearby = null;
+    if (al) {
+      const sites = getWreckTargets(env);
+      let bestD = 125;
+      for (const w of sites) {
+        const d = Math.hypot(al.x - w.x, al.y - w.y);
+        if (d <= bestD) {
+          bestD = d;
+          nearby = w;
+        }
+      }
+    }
+    syncEnterButton(nearby, env);
+  }
+
+  function drawWorldBefore(ctx, timeSec, env) {
+    latestEnv = env || latestEnv;
+    const archGen = getArchipelGen();
+    if (archGen && typeof archGen.drawWorldBefore === "function") {
+      archGen.drawWorldBefore(ctx, timeSec, env);
+    }
+    if (mode !== "archipel") return;
+    const p25d = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+    if ((p25d && typeof p25d.isActive === "function" && p25d.isActive()) || (typeof window !== "undefined" && window.Assemblage25DActive)) {
+      return;
+    }
+    const alienY = env && env.alien ? Number(env.alien.y) || 0 : 0;
+    const sites = getWreckTargets(env);
+    for (const w of sites) {
+      if (w.y < alienY) drawWreckSite(ctx, w, timeSec, env);
+    }
+  }
+
+  function drawWorldAfter(ctx, timeSec, env) {
+    latestEnv = env || latestEnv;
+    if (mode !== "archipel") return;
+    const p25d = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+    if ((p25d && typeof p25d.isActive === "function" && p25d.isActive()) || (typeof window !== "undefined" && window.Assemblage25DActive)) {
+      return;
+    }
+    const alienY = env && env.alien ? Number(env.alien.y) || 0 : 0;
+    const sites = getWreckTargets(env);
+    for (const w of sites) {
+      if (w.y >= alienY) drawWreckSite(ctx, w, timeSec, env);
+    }
+  }
+
+  function drawOverlay(ctx, viewW, viewH, timeSec, env) {
+    latestEnv = env || latestEnv;
+    if (mode === "pnc") {
+      if (activeWreckId === "wreck_selenite" && C.pnc2) {
+        C.pnc2.drawOverlay(ctx, viewW, viewH, timeSec, env);
+      } else {
+        drawOverlayPnc1(ctx, viewW, viewH, timeSec, env);
+      }
+      return;
+    }
+
+    const archGen = getArchipelGen();
+    if (archGen && typeof archGen.drawOverlay === "function") {
+      archGen.drawOverlay(ctx, viewW, viewH, timeSec, env);
+    }
+  }
+
+  function onPointerDown(wx, wy, sx, sy, touchId, env) {
+    latestEnv = env;
+    if (mode === "pnc") {
+      if (activeWreckId === "wreck_selenite" && C.pnc2) {
+        return C.pnc2.onPointerDown(wx, wy, sx, sy, touchId, env);
+      }
+      if (isExternalModalOpen() || pinchState) return true;
+      const isTouch = touchId !== null && touchId !== undefined && touchId !== "mouse";
+      pointerDownInfo = {
+        startSx: sx,
+        startSy: sy,
+        lastSx: sx,
+        lastSy: sy,
+        movedPx: 0,
+        isTouch,
+      };
+      return true;
+    }
+
+    // Mode archipel : clic direct sur une épave proche lance son PnC
+    if (exitCooldown <= 0 && !isExternalModalOpen() && env && env.alien) {
+      const sites = getWreckTargets(env);
+      for (const w of sites) {
+        if (Math.hypot(wx - w.x, wy - w.y) <= 78 && Math.hypot(env.alien.x - w.x, env.alien.y - w.y) <= 220) {
+          enterWreckPnc(w.id, env);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function onPointerMove(wx, wy, sx, sy, env, touchId) {
+    latestEnv = env;
+    if (mode !== "pnc") return false;
+    if (activeWreckId === "wreck_selenite" && C.pnc2) {
+      return C.pnc2.onPointerMove(wx, wy, sx, sy, env, touchId);
+    }
     if (!pointerDownInfo || isExternalModalOpen() || pinchState) return true;
     const dx = sx - pointerDownInfo.lastSx;
     const dy = sy - pointerDownInfo.lastSy;
@@ -1285,8 +1757,12 @@
     return true;
   }
 
-  function onPointerUp(env) {
+  function onPointerUp(env, touchId) {
     latestEnv = env;
+    if (mode !== "pnc") return false;
+    if (activeWreckId === "wreck_selenite" && C.pnc2) {
+      return C.pnc2.onPointerUp(env, touchId);
+    }
     if (!pointerDownInfo) return true;
     const info = pointerDownInfo;
     pointerDownInfo = null;
@@ -1295,79 +1771,143 @@
     }
     const tapLimit = info.isTouch ? 14 : 8;
     if (info.movedPx <= tapLimit) {
-      handleTap(info.lastSx, info.lastSy, env);
+      handleTapPnc1(info.lastSx, info.lastSy, env);
     }
     return true;
   }
 
-  function reset() {
+  function onBack(env) {
+    if (mode === "pnc") {
+      exitPncToArchipel(env || latestEnv);
+      return true;
+    }
+    return false;
+  }
+
+  function resetPnc1Only() {
     const fresh = SM.createInitialState();
     Object.assign(state, fresh);
     manualCameraHold = false;
   }
 
+  function reset() {
+    resetPnc1Only();
+    if (C.pnc2 && typeof C.pnc2.reset === "function") C.pnc2.reset();
+    mode = "archipel";
+    activeWreckId = null;
+    exitCooldown = 0;
+    wreckSitesCacheKey = "";
+    wreckSitesCache = null;
+    removeEnterButton();
+    const archGen = getArchipelGen();
+    if (archGen && typeof archGen.reset === "function") archGen.reset();
+  }
+
   function onUnload() {
     if (C.loading && typeof C.loading.hide === "function") C.loading.hide();
     detachCanvasListeners();
+    if (C.pnc2 && typeof C.pnc2.onLeave === "function") C.pnc2.onLeave();
+    detach25D();
+    removeEnterButton();
     if (hiddenHintEl) {
       hiddenHintEl.style.display = prevHintDisplay;
       hiddenHintEl = null;
       prevHintDisplay = "";
     }
+    const archGen = getArchipelGen();
+    if (archGen && typeof archGen.onUnload === "function") archGen.onUnload();
     reset();
   }
 
+  const delegateTerrain = (fnName, fallback) => (...args) => {
+    const archGen = getArchipelGen();
+    if (archGen && typeof archGen[fnName] === "function") {
+      return archGen[fnName](...args);
+    }
+    return fallback(...args);
+  };
+
   const generatorObj = {
     id: GENERATOR_ID,
-    name: "Épave",
-    description: "Aventure point & click en 3 tableaux autour du vaisseau crashé fumant et glitché.",
+    name: "Archipel des Épaves",
+    description: "Archipel lunaire abritant deux épaves à explorer en Point & Click.",
     nativeActorIds: [],
-    isSpaceshipHidden: () => true,
+    isSpaceshipHidden: () => mode === "pnc",
     getCompassTarget: () => null,
-    sampleElev: () => 0.25,
-    sampleBiome: () => 0.5,
-    sampleDetail: () => 0.5,
-    sampleGroundColor: () => "#171421",
-    isWalkable: () => true,
-    generateChunk: (cx, cy, env) => {
+    sampleElev: delegateTerrain("sampleElev", () => 0.25),
+    sampleBiome: delegateTerrain("sampleBiome", () => 0.5),
+    sampleDetail: delegateTerrain("sampleDetail", () => 0.5),
+    sampleGroundColor: delegateTerrain("sampleGroundColor", () => "#121b33"),
+    sampleIslandHeight: delegateTerrain("sampleIslandHeight", () => 0.25),
+    pointOnBridge: delegateTerrain("pointOnBridge", () => false),
+    LAND_THRESHOLD: 0.04,
+    isWalkable: delegateTerrain("isWalkable", () => true),
+    isAnchorValid: delegateTerrain("isAnchorValid", () => true),
+    findNearestValidAnchorPos: delegateTerrain("findNearestValidAnchorPos", (wx, wy) => ({ x: wx, y: wy })),
+    resolveTerrainConstraint: delegateTerrain("resolveTerrainConstraint", () => {}),
+    generateChunk: delegateTerrain("generateChunk", (cx, cy, env) => {
       const CHUNK_SIZE = (env && env.CHUNK_SIZE) || 512;
       const TILE_COUNT = (env && env.TILE_COUNT) || 8;
-      const subCount = TILE_COUNT * 2;
       return {
         cx,
         cy,
         ox: cx * CHUNK_SIZE,
         oy: cy * CHUNK_SIZE,
         generator: GENERATOR_ID,
-        theme: "crash_pnc",
-        accent: [255, 92, 138],
-        subCount,
-        subSize: CHUNK_SIZE / subCount,
-        tiles: new Array(subCount * subCount).fill("#130f1e"),
+        theme: "archipel",
+        accent: [156, 198, 255],
+        tiles: new Array(TILE_COUNT * TILE_COUNT).fill("#121b33"),
         craters: [],
         decor: [],
         colliders: [],
         pickups: [],
       };
-    },
-    drawChunk: () => {},
-    drawWorldBefore: () => {},
-    drawWorldAfter: () => {},
+    }),
+    drawChunk: delegateTerrain("drawChunk", () => {}),
+    drawWorldBefore,
+    drawWorldAfter,
     update,
     drawOverlay,
     onPointerDown,
     onPointerMove,
     onPointerUp,
+    onBack,
     reset,
     onUnload,
-    showLoading: (biomeObj, statusText) => (C.loading ? C.loading.show(biomeObj, statusText) : Promise.resolve()),
-    updateLoading: (statusText) => { if (C.loading) C.loading.update(statusText); },
-    hideLoading: () => { if (C.loading) C.loading.hide(); },
+    showLoadingDuringTransit: true,
+    showLoading: (biomeObj, statusText, opts) => (C.loading ? C.loading.show(biomeObj, statusText, opts) : Promise.resolve()),
+    updateLoading: (statusText, pct) => { if (C.loading) C.loading.update(statusText, pct); },
+    setLoadingProgress: (pct, statusText) => { if (C.loading) C.loading.setProgress(pct, statusText); },
+    hideLoading: (opts) => { if (C.loading) C.loading.hide(opts); },
     waitLoadingFrame: () => (C.loading ? C.loading.waitFrame() : Promise.resolve()),
-    _getState: () => state,
-    _triggerHotspot: (id) => triggerHotspotAction(id, latestEnv),
-    _triggerBubble: (id) => triggerAlienBubbleAction(id, latestEnv),
-    _goScene: (sc) => startSceneTransition(sc),
+    getWreckTargets,
+    enterWreckPnc,
+    exitPncToArchipel,
+    _getState: () => ({
+      mode,
+      activeWreckId,
+      solvedWreck1: isWreck1Solved(latestEnv),
+      solvedWreck2: isWreck2Solved(latestEnv),
+      solved: isWreck1Solved(latestEnv) || isWreck2Solved(latestEnv),
+      wrecks: getWreckTargets(latestEnv),
+      pnc1: state,
+      pnc2: C.pnc2 && typeof C.pnc2.getState === "function" ? C.pnc2.getState() : null,
+    }),
+    _triggerHotspot: (id) => (
+      activeWreckId === "wreck_selenite" && C.pnc2
+        ? C.pnc2._triggerHotspot(id)
+        : triggerHotspotAction(id, latestEnv)
+    ),
+    _triggerBubble: (id) => (
+      activeWreckId === "wreck_selenite" && C.pnc2
+        ? C.pnc2._triggerBubble(id)
+        : triggerAlienBubbleAction(id, latestEnv)
+    ),
+    _goScene: (sc) => (
+      activeWreckId === "wreck_selenite" && C.pnc2
+        ? C.pnc2._goScene(sc)
+        : startSceneTransition(sc)
+    ),
   };
 
   window.AssemblageBiomeGenerators = window.AssemblageBiomeGenerators || {};

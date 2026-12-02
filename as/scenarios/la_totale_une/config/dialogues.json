@@ -22,7 +22,24 @@
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "📦 Échanges & pacte des Polypodes",
+							"label": "🎁 Recevoir les ingrédients et la recette (🌟 Cœur de Supernova)",
+							"nextNodeId": "recompense_7_2",
+							"condition": {
+								"type": "flag",
+								"key": "recompense_7_2_prete",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:deliver_7_2_reward",
+									"value": "emissaire",
+									"count": 1
+								}
+							]
+						},
+						{
+							"label": "📦 Parlons de notre échange et du pacte.",
 							"nextNodeId": "hub_echanges",
 							"condition": {
 								"type": "always",
@@ -32,7 +49,7 @@
 							"effects": []
 						},
 						{
-							"label": "🧭 Pistes de mission & récits des Plaines",
+							"label": "🧭 J'ai des questions sur ma mission et les Plaines.",
 							"nextNodeId": "hub_mission",
 							"condition": {
 								"type": "always",
@@ -60,7 +77,7 @@
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "🌟 Échanger le Cœur de Supernova contre la Radio",
+							"label": "🌟 J'ai le Cœur de Supernova ! On échange contre ma Radio ?",
 							"nextNodeId": "echange_ok",
 							"condition": {
 								"type": "has_item",
@@ -95,7 +112,7 @@
 							]
 						},
 						{
-							"label": "🐙 Médaillon du Pacte & récompense des 4 peuples",
+							"label": "🐙 À propos du Médaillon et de l'accord des quatre peuples…",
 							"nextNodeId": "hub_pacte",
 							"condition": {
 								"type": "always",
@@ -105,7 +122,7 @@
 							"effects": []
 						},
 						{
-							"label": "↩️ Retour",
+							"label": "↩️ Parlons d'autre chose.",
 							"nextNodeId": "start",
 							"condition": {
 								"type": "always",
@@ -123,24 +140,7 @@
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
-							"nextNodeId": "recompense_7_2",
-							"condition": {
-								"type": "flag",
-								"key": "recompense_7_2_prete",
-								"count": 1
-							},
-							"effects": [
-								{
-									"type": "emit_event",
-									"key": "campaign:deliver_7_2_reward",
-									"value": "emissaire",
-									"count": 1
-								}
-							]
-						},
-						{
-							"label": "🐙 Remettre le Médaillon Polypode",
+							"label": "🐙 Tenez, je vous apporte le Médaillon Polypode !",
 							"nextNodeId": "talisman_ok",
 							"condition": {
 								"type": "has_item",
@@ -181,7 +181,7 @@
 							]
 						},
 						{
-							"label": "↩️ Retour",
+							"label": "↩️ Revenons aux échanges.",
 							"nextNodeId": "hub_echanges",
 							"condition": {
 								"type": "always",
@@ -196,44 +196,6 @@
 					"id": "hub_mission",
 					"speaker": "",
 					"text": "Nos antennes astrales captent tout ce qui frémit dans les plaines.\nDe quoi voulez-vous discuter, voyageur ?",
-					"onEnterEffects": [],
-					"choices": [
-						{
-							"label": "📡 Signaux, verrous & étapes en cours",
-							"nextNodeId": "hub_etapes",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						},
-						{
-							"label": "🐙 Qui sont les Polypodes ?",
-							"nextNodeId": "qui_etes_vous",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						},
-						{
-							"label": "↩️ Retour",
-							"nextNodeId": "start",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						}
-					]
-				},
-				{
-					"id": "hub_etapes",
-					"speaker": "",
-					"text": "Entre le verrou qui encercle l'orbite et les signaux qui se réveillent, chaque étape compte.\nSur quelle piste voulez-vous faire le point ?",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -254,7 +216,45 @@
 							]
 						},
 						{
-							"label": "📡 Faire le point sur le Relais Zéphyr",
+							"label": "📡 Faisons le point sur les signaux et mes pistes en cours.",
+							"nextNodeId": "hub_etapes",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "🐙 Qui êtes-vous exactement, les Polypodes ?",
+							"nextNodeId": "qui_etes_vous",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Parlons d'autre chose.",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "hub_etapes",
+					"speaker": "",
+					"text": "Entre le verrou qui encercle l'orbite et les signaux qui se réveillent, chaque étape compte.\nSur quelle piste voulez-vous faire le point ?",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "📡 Le Relais Zéphyr est prêt : vous captez quelque chose ?",
 							"nextNodeId": "resume_acte2",
 							"condition": {
 								"type": "flag",
@@ -271,25 +271,7 @@
 							]
 						},
 						{
-							"label": "🔭 Suite des pistes (Médaillon, Lunette, Boîte Noire)",
-							"nextNodeId": "hub_etapes_suite",
-							"condition": {
-								"type": "always",
-								"key": "",
-								"count": 1
-							},
-							"effects": []
-						}
-					]
-				},
-				{
-					"id": "hub_etapes_suite",
-					"speaker": "",
-					"text": "Plus on avance vers le cœur de la planète, plus les anciens secrets remontent à la surface…\nLequel vous préoccupe ?",
-					"onEnterEffects": [],
-					"choices": [
-						{
-							"label": "🐙 Le souci du Médaillon & la Lunette Jurassique",
+							"label": "🐙 Vous aviez un souci avec le Médaillon et la Lunette ?",
 							"nextNodeId": "probleme_medaillon",
 							"condition": {
 								"type": "flag",
@@ -299,7 +281,7 @@
 							"effects": []
 						},
 						{
-							"label": "🛸 Parler de la Boîte Noire",
+							"label": "🛸 J'ai découvert quelque chose à propos de la Boîte Noire.",
 							"nextNodeId": "pivot_boite_noire",
 							"condition": {
 								"type": "flag",
@@ -309,8 +291,8 @@
 							"effects": []
 						},
 						{
-							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"label": "↩️ Revenons en arrière.",
+							"nextNodeId": "hub_mission",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -328,7 +310,7 @@
 					"choices": [
 						{
 							"label": "Compris, merci !",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_mission",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -365,8 +347,8 @@
 							"effects": []
 						},
 						{
-							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"label": "↩️ Parlons d'autre chose.",
+							"nextNodeId": "hub_mission",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -384,7 +366,7 @@
 					"choices": [
 						{
 							"label": "J'irai les rencontrer !",
-							"nextNodeId": "start",
+							"nextNodeId": "qui_etes_vous",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -401,7 +383,7 @@
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "✅ J'accepte : Habiller la Map",
+							"label": "✅ Marché conclu, je vais décorer les Plaines !",
 							"nextNodeId": "quete_habillage_ok",
 							"condition": {
 								"type": "not_flag",
@@ -418,8 +400,8 @@
 							]
 						},
 						{
-							"label": "Pas maintenant",
-							"nextNodeId": "start",
+							"label": "Pas tout de suite, peut-être plus tard.",
+							"nextNodeId": "qui_etes_vous",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -436,8 +418,8 @@
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"label": "↩️ Merci ! Parlons d'autre chose.",
+							"nextNodeId": "qui_etes_vous",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -503,7 +485,7 @@
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "🕺 Revoir la danse des Polypodes",
+							"label": "🕺 Vous pouvez refaire la danse des Polypodes ?",
 							"nextNodeId": "talisman_ok",
 							"condition": {
 								"type": "always",
@@ -561,8 +543,8 @@
 							]
 						},
 						{
-							"label": "↩️ Autres sujets",
-							"nextNodeId": "start",
+							"label": "↩️ Parlons d'autre chose.",
+							"nextNodeId": "hub_etapes",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -598,11 +580,23 @@
 				{
 					"id": "recette_telescope",
 					"speaker": "",
-					"text": "Gloup ! On a retrouvé un vieux schéma dino dans nos coffres pour la 🔭 Lunette Jurassique :\n\n🔎 Lentille Chaud-Froid + 💥 Cartouche de Braise = 🔭 Lunette Jurassique !\n\nJe l'ai ajoutée à votre livre de recettes. Livrez-la au Savant Dino pour obtenir celle du 🐙 Médaillon Polypode !",
+					"text": "Gloup ! On a retrouvé un vieux schéma dino dans nos coffres pour la 🔭 Lunette Jurassique :\n\n🔎 Lentille Chaud-Froid (🔥 + ❄️) + 💥 Cartouche de Braise (🔩 + 🔥) = 🔭 Lunette Jurassique !\n\nJ'ai ajouté cette recette et celles de ses composants à votre livre de recettes. Livrez-la au Savant Dino pour obtenir celle du 🐙 Médaillon Polypode !",
 					"onEnterEffects": [
 						{
 							"type": "unlock_recipe",
 							"key": "telescope_dino",
+							"value": "",
+							"count": 1
+						},
+						{
+							"type": "unlock_recipe",
+							"key": "verre_thermique",
+							"value": "",
+							"count": 1
+						},
+						{
+							"type": "unlock_recipe",
+							"key": "bobine_plasma",
 							"value": "",
 							"count": 1
 						},
@@ -614,15 +608,15 @@
 						},
 						{
 							"type": "toast",
-							"key": "🔭 Recette de la Lunette Jurassique débloquée !",
+							"key": "🔭 Recettes de la Lunette Jurassique et de ses composants débloquées !",
 							"value": "",
 							"count": 1
 						}
 					],
 					"choices": [
 						{
-							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"label": "↩️ J'avais une autre question.",
+							"nextNodeId": "probleme_medaillon",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -649,7 +643,7 @@
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "🚀 Redécoller !",
+							"label": "🚀 Merci ! Je file préparer le redécollage !",
 							"nextNodeId": "",
 							"condition": {
 								"type": "always",
@@ -667,7 +661,7 @@
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "🌟 Récupérer la récompense !",
+							"label": "🌟 Merci infiniment, Émissaire !",
 							"nextNodeId": "",
 							"condition": {
 								"type": "always",
@@ -700,6 +694,23 @@
 					"text": "Gloup ! Nos réserves regorgent encore de radios longue portée récupérées sur d'anciennes épaves.\n\nRapportez un autre 🌟 Cœur de Supernova pour viser les 4 fins : 🧿 Rapide (Cheat), 🔧 Moyenne (Assemblage), 🏆 Grande (30/30) ou 🌟 Victoire Historique.",
 					"onEnterEffects": [],
 					"choices": [
+						{
+							"label": "🎁 Recevoir les ingrédients et la recette (🌟 Cœur de Supernova)",
+							"nextNodeId": "recompense_7_2",
+							"condition": {
+								"type": "flag",
+								"key": "recompense_7_2_prete",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:deliver_7_2_reward",
+									"value": "emissaire_autre_radio",
+									"count": 1
+								}
+							]
+						},
 						{
 							"label": "📦 Échanges & pacte des Polypodes",
 							"nextNodeId": "hub_echanges",
@@ -801,23 +812,6 @@
 					"text": "Nos chants racontent qu'un 🐙 Médaillon Polypode ravive la confiance des anciens, et que l'union des quatre peuples libère des reliques glorieuses.\nAvez-vous quelque chose à remettre ?",
 					"onEnterEffects": [],
 					"choices": [
-						{
-							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
-							"nextNodeId": "recompense_7_2",
-							"condition": {
-								"type": "flag",
-								"key": "recompense_7_2_prete",
-								"count": 1
-							},
-							"effects": [
-								{
-									"type": "emit_event",
-									"key": "campaign:deliver_7_2_reward",
-									"value": "emissaire_autre_radio",
-									"count": 1
-								}
-							]
-						},
 						{
 							"label": "🐙 Remettre le Médaillon Polypode",
 							"nextNodeId": "talisman_ok",
@@ -996,7 +990,7 @@
 						},
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_etapes",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1014,7 +1008,7 @@
 					"choices": [
 						{
 							"label": "Compris, merci !",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_etapes",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1051,8 +1045,8 @@
 							"effects": []
 						},
 						{
-							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"label": "↩️ Parlons d'autre chose.",
+							"nextNodeId": "hub_mission",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1070,7 +1064,7 @@
 					"choices": [
 						{
 							"label": "J'irai les rencontrer !",
-							"nextNodeId": "start",
+							"nextNodeId": "qui_etes_vous",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1087,7 +1081,7 @@
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "✅ J'accepte : Habiller la Map",
+							"label": "✅ Marché conclu, je vais décorer les Plaines !",
 							"nextNodeId": "quete_habillage_ok",
 							"condition": {
 								"type": "not_flag",
@@ -1104,8 +1098,8 @@
 							]
 						},
 						{
-							"label": "Pas maintenant",
-							"nextNodeId": "start",
+							"label": "Pas tout de suite, peut-être plus tard.",
+							"nextNodeId": "qui_etes_vous",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1122,8 +1116,8 @@
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"label": "↩️ Merci ! Parlons d'autre chose.",
+							"nextNodeId": "qui_etes_vous",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1248,7 +1242,7 @@
 						},
 						{
 							"label": "↩️ Autres sujets",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_etapes_suite",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1284,11 +1278,23 @@
 				{
 					"id": "recette_telescope",
 					"speaker": "",
-					"text": "Gloup ! On a retrouvé un vieux schéma dino dans nos coffres pour la 🔭 Lunette Jurassique :\n\n🔎 Lentille Chaud-Froid + 💥 Cartouche de Braise = 🔭 Lunette Jurassique !\n\nJe l'ai ajoutée à votre livre de recettes. Livrez-la au Savant Dino pour obtenir celle du 🐙 Médaillon Polypode !",
+					"text": "Gloup ! On a retrouvé un vieux schéma dino dans nos coffres pour la 🔭 Lunette Jurassique :\n\n🔎 Lentille Chaud-Froid (🔥 + ❄️) + 💥 Cartouche de Braise (🔩 + 🔥) = 🔭 Lunette Jurassique !\n\nJ'ai ajouté cette recette et celles de ses composants à votre livre de recettes. Livrez-la au Savant Dino pour obtenir celle du 🐙 Médaillon Polypode !",
 					"onEnterEffects": [
 						{
 							"type": "unlock_recipe",
 							"key": "telescope_dino",
+							"value": "",
+							"count": 1
+						},
+						{
+							"type": "unlock_recipe",
+							"key": "verre_thermique",
+							"value": "",
+							"count": 1
+						},
+						{
+							"type": "unlock_recipe",
+							"key": "bobine_plasma",
 							"value": "",
 							"count": 1
 						},
@@ -1300,7 +1306,7 @@
 						},
 						{
 							"type": "toast",
-							"key": "🔭 Recette de la Lunette Jurassique débloquée !",
+							"key": "🔭 Recettes de la Lunette Jurassique et de ses composants débloquées !",
 							"value": "",
 							"count": 1
 						}
@@ -1308,7 +1314,7 @@
 					"choices": [
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "probleme_medaillon",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1386,6 +1392,23 @@
 					"text": "Grrr-bonjour ! Un visiteur tombé des constellations !\nJe suis l'archiviste du ciel dino. Avant de percer le verrou orbital, il faut explorer le 🪷 Marais et sauver nos cousins au ☄️ Cratère !",
 					"onEnterEffects": [],
 					"choices": [
+						{
+							"label": "🎁 Recevoir les ingrédients et la recette (🌟 Cœur de Supernova)",
+							"nextNodeId": "recompense_7_2",
+							"condition": {
+								"type": "flag",
+								"key": "recompense_7_2_prete",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:deliver_7_2_reward",
+									"value": "dino",
+									"count": 1
+								}
+							]
+						},
 						{
 							"label": "🪷 En route pour le Marais et le Cratère !",
 							"nextNodeId": "mission_acte3_ok",
@@ -1481,8 +1504,38 @@
 									"count": 1
 								},
 								{
+									"type": "unlock_recipe",
+									"key": "noyau_puyo",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "essence_marais",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "balise_relais",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "capteur_fongique",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "cellule_ion",
+									"value": "",
+									"count": 1
+								},
+								{
 									"type": "toast",
-									"key": "🔭 Lunette livrée ! Recette du 🐙 Médaillon Polypode débloquée !",
+									"key": "🔭 Lunette livrée ! Recettes du 🐙 Médaillon Polypode et de ses composants débloquées !",
 									"value": "",
 									"count": 1
 								}
@@ -1508,6 +1561,16 @@
 						{
 							"label": "🎁 Grande Lunette & récompense des 4 peuples",
 							"nextNodeId": "hub_livraisons_suite",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1559,25 +1622,8 @@
 							]
 						},
 						{
-							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
-							"nextNodeId": "recompense_7_2",
-							"condition": {
-								"type": "flag",
-								"key": "recompense_7_2_prete",
-								"count": 1
-							},
-							"effects": [
-								{
-									"type": "emit_event",
-									"key": "campaign:deliver_7_2_reward",
-									"value": "dino",
-									"count": 1
-								}
-							]
-						},
-						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_livraisons",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1622,6 +1668,16 @@
 								"count": 1
 							},
 							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
 						}
 					]
 				},
@@ -1653,7 +1709,7 @@
 						},
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_science",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1691,7 +1747,7 @@
 						},
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_science",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1709,7 +1765,7 @@
 					"choices": [
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "ciel_jurassique",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1744,7 +1800,7 @@
 						},
 						{
 							"label": "Plus tard",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_projets",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1762,7 +1818,7 @@
 					"choices": [
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_projets",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1797,7 +1853,7 @@
 						},
 						{
 							"label": "Plus tard",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_projets",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1815,7 +1871,7 @@
 					"choices": [
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_projets",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1856,7 +1912,7 @@
 						},
 						{
 							"label": "↩️ Autres sujets",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_science",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -1920,7 +1976,7 @@
 				{
 					"id": "telescope_ok",
 					"speaker": "",
-					"text": "Magnifique optique ! Je vois déjà les anneaux du verrou tourner là-haut !\nEn échange, voici la recette secrète du 🐙 Médaillon Polypode que nos ancêtres gardaient.\n\n🎡 AstroPark, 🏝️ l'Archipel et ♻️ Bric-Broc s'ouvrent à vous !",
+					"text": "Magnifique optique ! Je vois déjà les anneaux du verrou tourner là-haut !\nEn échange, voici la recette secrète du 🐙 Médaillon Polypode et celles de ses composants que nos ancêtres gardaient.\n\n🎡 AstroPark, 🏝️ l'Archipel et ♻️ Bric-Broc s'ouvrent à vous !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -1938,11 +1994,41 @@
 				{
 					"id": "talisman_ingredients",
 					"speaker": "",
-					"text": "Grrr ! Dans nos archives d'alliance, le 🐙 Médaillon Polypode (Niv. 4) s'assemble ainsi :\n\n🫧 Perle Gel-Puyo + 📡 Relais Zéphyr N+1 = 🐙 Médaillon Polypode !\n\nSur quel ingrédient veux-tu le détail des recettes ?",
+					"text": "Grrr ! Dans nos archives d'alliance, le 🐙 Médaillon Polypode (Niv. 4) s'assemble ainsi :\n\n🫧 Perle Gel-Puyo + 📡 Relais Zéphyr N+1 = 🐙 Médaillon Polypode !\n\nJ'ai ajouté sa recette et celles de tous ses composants dans ton livre. Sur quel ingrédient veux-tu le détail ?",
 					"onEnterEffects": [
 						{
 							"type": "unlock_recipe",
 							"key": "talisman_polypode",
+							"value": "",
+							"count": 1
+						},
+						{
+							"type": "unlock_recipe",
+							"key": "noyau_puyo",
+							"value": "",
+							"count": 1
+						},
+						{
+							"type": "unlock_recipe",
+							"key": "essence_marais",
+							"value": "",
+							"count": 1
+						},
+						{
+							"type": "unlock_recipe",
+							"key": "balise_relais",
+							"value": "",
+							"count": 1
+						},
+						{
+							"type": "unlock_recipe",
+							"key": "capteur_fongique",
+							"value": "",
+							"count": 1
+						},
+						{
+							"type": "unlock_recipe",
+							"key": "cellule_ion",
 							"value": "",
 							"count": 1
 						}
@@ -1970,7 +2056,7 @@
 						},
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "demande_lunette",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2156,9 +2242,26 @@
 				{
 					"id": "start",
 					"speaker": "",
-					"text": "Hé, explorateur ! Bienvenue sous la canopée de la 🍄 Jungle Fongique.\nIci, les spores chuchotent tout ce qui traverse le secteur… et les meilleures pièces tombent sur les mobs !",
+					"text": "Hé, explorateur ! Bienvenue sous la canopée de la 🍄 Jungle Fongique.\nIci, les spores chuchotent tout ce qui traverse le secteur… et les meilleures pièces tombent sur les mobs !\n\nAstuce : assemble tous les éléments d'un niveau pour que les mobs te donnent de nouveaux éléments du niveau suivant.",
 					"onEnterEffects": [],
 					"choices": [
+						{
+							"label": "🎁 Recevoir les ingrédients et la recette (🌟 Cœur de Supernova)",
+							"nextNodeId": "recompense_7_2",
+							"condition": {
+								"type": "flag",
+								"key": "recompense_7_2_prete",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:deliver_7_2_reward",
+									"value": "champi",
+									"count": 1
+								}
+							]
+						},
 						{
 							"label": "🔫 Conseils de terrain & chasse",
 							"nextNodeId": "hub_terrain",
@@ -2236,23 +2339,6 @@
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
-							"nextNodeId": "recompense_7_2",
-							"condition": {
-								"type": "flag",
-								"key": "recompense_7_2_prete",
-								"count": 1
-							},
-							"effects": [
-								{
-									"type": "emit_event",
-									"key": "campaign:deliver_7_2_reward",
-									"value": "champi",
-									"count": 1
-								}
-							]
-						},
-						{
 							"label": "🍄 La vie dans la Jungle ?",
 							"nextNodeId": "vie_jungle",
 							"condition": {
@@ -2265,6 +2351,16 @@
 						{
 							"label": "🎒 Renforts & trouvailles de patrouille",
 							"nextNodeId": "hub_patrouille",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2302,7 +2398,7 @@
 						},
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_campement",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2315,7 +2411,7 @@
 				{
 					"id": "infos_combat",
 					"speaker": "",
-					"text": "Sortez votre 🔫 Fusil : clic droit, Espace ou 2e doigt !\nLes 🍄 Rôdeurs d'ici et les 🐙 Poulpes du Désert Ionique avalent des composants tombés de l'orbite : faites-les parler !",
+					"text": "Sortez votre 🔫 Fusil : clic droit, Espace ou 2e doigt !\nLes 🍄 Rôdeurs d'ici et les 🐙 Poulpes du Désert Ionique avalent des composants tombés de l'orbite : faites-les parler !\n\nImportant pour le loot : il faut avoir assemblé tous les éléments d'un niveau pour obtenir de nouveaux éléments du niveau suivant.",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -2330,7 +2426,7 @@
 						},
 						{
 							"label": "Compris !",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_terrain",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2343,7 +2439,7 @@
 				{
 					"id": "infos_relais",
 					"speaker": "",
-					"text": "Battez les mobs pour looter du bon matériel.\nNos spores servaient autrefois d'antennes naturelles pour les quatre peuples : vos recettes s'ouvriront au fil des assemblages jusqu'au 📡 Relais Zéphyr !",
+					"text": "Battez les mobs pour looter du bon matériel — n'oubliez pas qu'il faut avoir assemblé tous les éléments d'un niveau pour obtenir de nouveaux éléments du niveau suivant.\nNos spores servaient autrefois d'antennes naturelles pour les quatre peuples : vos recettes s'ouvriront au fil des assemblages jusqu'au 📡 Relais Zéphyr !",
 					"onEnterEffects": [],
 					"choices": [
 						{
@@ -2358,7 +2454,7 @@
 						},
 						{
 							"label": "À l'attaque !",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_terrain",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2393,7 +2489,7 @@
 						},
 						{
 							"label": "Plus tard",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_patrouille",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2411,7 +2507,7 @@
 					"choices": [
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_patrouille",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2439,7 +2535,7 @@
 						},
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_campement",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2477,6 +2573,18 @@
 									"count": 1
 								},
 								{
+									"type": "unlock_recipe",
+									"key": "verre_thermique",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "bobine_plasma",
+									"value": "",
+									"count": 1
+								},
+								{
 									"type": "set_flag",
 									"key": "champi_6_2_verre_donne",
 									"value": "true",
@@ -2492,7 +2600,7 @@
 						},
 						{
 							"label": "Déjà récupérée, merci !",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_patrouille",
 							"condition": {
 								"type": "flag",
 								"key": "champi_6_2_verre_donne",
@@ -2502,7 +2610,7 @@
 						},
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_patrouille",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2520,7 +2628,7 @@
 					"choices": [
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "patrouille_6_2",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2568,6 +2676,18 @@
 									"count": 1
 								},
 								{
+									"type": "unlock_recipe",
+									"key": "verre_thermique",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "bobine_plasma",
+									"value": "",
+									"count": 1
+								},
+								{
 									"type": "set_flag",
 									"key": "champi_6_2_bobine_donnee",
 									"value": "true",
@@ -2611,7 +2731,7 @@
 					"choices": [
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "infos_combat",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2659,6 +2779,36 @@
 									"count": 1
 								},
 								{
+									"type": "unlock_recipe",
+									"key": "noyau_puyo",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "essence_marais",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "balise_relais",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "capteur_fongique",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "cellule_ion",
+									"value": "",
+									"count": 1
+								},
+								{
 									"type": "set_flag",
 									"key": "champi_6_2_relais_donne",
 									"value": "true",
@@ -2702,7 +2852,7 @@
 					"choices": [
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "infos_relais",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2750,6 +2900,36 @@
 									"count": 1
 								},
 								{
+									"type": "unlock_recipe",
+									"key": "noyau_puyo",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "essence_marais",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "balise_relais",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "capteur_fongique",
+									"value": "",
+									"count": 1
+								},
+								{
+									"type": "unlock_recipe",
+									"key": "cellule_ion",
+									"value": "",
+									"count": 1
+								},
+								{
 									"type": "set_flag",
 									"key": "champi_6_2_noyau_donne",
 									"value": "true",
@@ -2793,7 +2973,7 @@
 					"choices": [
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "vie_jungle",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2851,9 +3031,26 @@
 				{
 					"id": "start",
 					"speaker": "",
-					"text": "Bzzzt ! Bienvenue dans le ⚡ Désert Ionique, le paradis des circuits !\nTirez sur les 🐙 Poulpes Ioniques pour looter des ⚡ Charges, et pensez au 📡 Relais Zéphyr : il évite les transitions « astéroïde » de votre vaisseau !",
+					"text": "Bzzzt ! Bienvenue dans le ⚡ Désert Ionique, le paradis des circuits !\nTirez sur les 🐙 Poulpes Ioniques pour looter du matériel (il faut avoir assemblé tous les éléments d'un niveau pour obtenir de nouveaux éléments !), et pensez au 📡 Relais Zéphyr : il évite les transitions « astéroïde » de votre vaisseau !",
 					"onEnterEffects": [],
 					"choices": [
+						{
+							"label": "🎁 Recevoir les ingrédients et la recette (🌟 Cœur de Supernova)",
+							"nextNodeId": "recompense_7_2",
+							"condition": {
+								"type": "flag",
+								"key": "recompense_7_2_prete",
+								"count": 1
+							},
+							"effects": [
+								{
+									"type": "emit_event",
+									"key": "campaign:deliver_7_2_reward",
+									"value": "ion",
+									"count": 1
+								}
+							]
+						},
 						{
 							"label": "⚡ Le Désert Ionique & ton atelier",
 							"nextNodeId": "bricolage_desert",
@@ -2893,23 +3090,6 @@
 					"onEnterEffects": [],
 					"choices": [
 						{
-							"label": "🎁 Recevoir les 2 éléments Glorieux & la recette finale",
-							"nextNodeId": "recompense_7_2",
-							"condition": {
-								"type": "flag",
-								"key": "recompense_7_2_prete",
-								"count": 1
-							},
-							"effects": [
-								{
-									"type": "emit_event",
-									"key": "campaign:deliver_7_2_reward",
-									"value": "ion",
-									"count": 1
-								}
-							]
-						},
-						{
 							"label": "🔧 Tu as un défi d'assemblage ?",
 							"nextNodeId": "quete_voie_craft_info",
 							"condition": {
@@ -2922,6 +3102,16 @@
 						{
 							"label": "🧿 Failles, raccourcis & plans d'atelier",
 							"nextNodeId": "hub_failles",
+							"condition": {
+								"type": "always",
+								"key": "",
+								"count": 1
+							},
+							"effects": []
+						},
+						{
+							"label": "↩️ Retour",
+							"nextNodeId": "start",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -2959,7 +3149,7 @@
 						},
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_defis",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -3289,7 +3479,7 @@
 						},
 						{
 							"label": "Plus tard",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_defis",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -3307,7 +3497,7 @@
 					"choices": [
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_defis",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -3342,7 +3532,7 @@
 						},
 						{
 							"label": "Je préfère éviter",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_failles",
 							"condition": {
 								"type": "always",
 								"key": "",
@@ -3360,7 +3550,7 @@
 					"choices": [
 						{
 							"label": "↩️ Retour",
-							"nextNodeId": "start",
+							"nextNodeId": "hub_failles",
 							"condition": {
 								"type": "always",
 								"key": "",

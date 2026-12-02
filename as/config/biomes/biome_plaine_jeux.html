@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Générateur de Biome : biome_plaine_jeux</title>
+</head>
+<body>
+<script data-preload="true">
+(function () {
+  const PJ = (window.PlaineJeuxBiome = window.PlaineJeuxBiome || {});
+  if (window.AssemblageRuntime && typeof window.AssemblageRuntime.registerBiomePreloader === "function") {
+    PJ.loading = window.AssemblageRuntime.registerBiomePreloader({
+      id: "plaine-jeux",
+      keys: ["biome_plaine_jeux", "archipel_corallien"],
+      icon: "🕹️",
+      title: "Esplanade Ludique",
+      message: "Déploiement de l'esplanade et classement des bornes de mini-jeux…",
+      defaultStatus: "Préparation des mini-jeux…",
+      accent: "#5ef2d6",
+      overlayBg: "rgba(10, 16, 28, 0.72)",
+      cardBg: "rgba(18, 28, 44, 0.96)",
+      cardShadow: "0 18px 48px rgba(4, 10, 22, 0.74), 0 0 28px rgba(94, 242, 214, 0.24)",
+      textColor: "#f0fdfa",
+      msgColor: "rgba(210, 248, 242, 0.90)",
+      pillBg: "rgba(94, 242, 214, 0.14)",
+      pillBorder: "rgba(94, 242, 214, 0.48)",
+      pillText: "#ccfbf1",
+      spinnerTrack: "rgba(94, 242, 214, 0.24)",
+      spinnerColor: "#5ef2d6",
+      dynamicFromBiome: true,
+      useBiomeDescription: true,
+      useCssAccentVar: true,
+      showProgress: false,
+      defaultDelayMs: 120,
+      minVisibleMs: 220,
+    });
+  }
+})();
+</script>
+<script>
+// Générateur de terrain Assemblage : biome_plaine_jeux (config/biomes/biome_plaine_jeux.html)
+// Esplanade plate et rapide dédiée aux portails MiniGD, classés hiérarchiquement par votes autour du vaisseau.
+(function () {
+  const GENERATOR_ID = "biome_plaine_jeux";
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hash2(ix, iy, seed) {
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+    n = (n ^ (n >>> 13)) >>> 0;
+    n = Math.imul(n, 1274126177) >>> 0;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296 * 2 - 1;
+  }
+
+  function valueNoise2D(x, y, seed) {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy, seed);
+    const b = hash2(ix + 1, iy, seed);
+    const c = hash2(ix, iy + 1, seed);
+    const d = hash2(ix + 1, iy + 1, seed);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  }
+
+  function fbm(x, y, seed, octaves) {
+    let val = 0, amp = 0.5, freq = 1, norm = 0;
+    for (let i = 0; i < octaves; i++) {
+      val += valueNoise2D(x * freq, y * freq, seed + i * 31) * amp;
+      norm += amp;
+      amp *= 0.5;
+      freq *= 2.02;
+    }
+    return val / norm;
+  }
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function mixRGB(c1, c2, t) {
+    return [lerp(c1[0], c2[0], t), lerp(c1[1], c2[1], t), lerp(c1[2], c2[2], t)];
+  }
+  function shadeRGB(c, amount) {
+    if (amount >= 0) {
+      return [lerp(c[0], 255, amount), lerp(c[1], 255, amount), lerp(c[2], 255, amount)];
+    }
+    const f = 1 + amount;
+    return [c[0] * f, c[1] * f, c[2] * f];
+  }
+  function rgbStr(c, a = 1) {
+    return `rgba(${Math.round(clamp(c[0], 0, 255))},${Math.round(clamp(c[1], 0, 255))},${Math.round(clamp(c[2], 0, 255))},${a})`;
+  }
+
+  function hashStringSeed(seed, str) {
+    let h = (2166136261 ^ (seed >>> 0)) >>> 0;
+    const s = String(str || "");
+    for (let i = 0; i < s.length; i++) {
+      h = (h ^ s.charCodeAt(i)) >>> 0;
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function shuffleInPlace(arr, rng) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function sampleBiome(wx, wy, env) {
+    const scale = (env && env.biomeScale) || 1.0;
+    const seed = (env && env.worldSeed) || 966829;
+    return fbm(wx * (0.00075 / scale), wy * (0.00075 / scale), seed + 101, 2);
+  }
+
+  function sampleElev(wx, wy, env) {
+    const scale = (env && env.biomeScale) || 1.0;
+    const seed = (env && env.worldSeed) || 966829;
+    return fbm(wx * (0.0014 / scale), wy * (0.0014 / scale), seed, 2);
+  }
+
+  function sampleDetail(wx, wy, env) {
+    const seed = (env && env.worldSeed) || 966829;
+    return valueNoise2D(wx * 0.009, wy * 0.009, seed + 202);
+  }
+
+  function sampleGroundColor(wx, wy, env) {
+    const elev = sampleElev(wx, wy, env);
+    const biome = sampleBiome(wx, wy, env);
+    const detail = sampleDetail(wx, wy, env);
+    const colA = (env && env.groundColA) || [28, 45, 59];
+    const colB = (env && env.groundColB) || [41, 60, 77];
+    const colC = (env && env.groundColC) || [27, 58, 58];
+
+    let col = biome < 0
+      ? mixRGB(colA, colB, clamp(-biome * 1.3, 0, 1))
+      : mixRGB(colA, colC, clamp(biome * 1.3, 0, 1));
+
+    col = shadeRGB(col, elev * 0.10 + detail * 0.04);
+
+    // Subtle concentric esplanade bands around the ship
+    const dist = Math.hypot(wx, wy);
+    const ringWave = 0.5 + 0.5 * Math.cos(dist * 0.011);
+    col = mixRGB(col, [94, 242, 214], 0.02 + ringWave * 0.025);
+
+    const clearR = (env && env.LANDING_CLEAR_RADIUS) || 190;
+    if (dist < clearR) {
+      const t = clamp(1 - dist / clearR, 0, 1);
+      col = mixRGB(col, [36, 56, 74], t * 0.68);
+    }
+    return rgbStr(col);
+  }
+
+  function isWalkable() {
+    return true;
+  }
+
+  function isAnchorValid(wx, wy, env) {
+    const clearR = (env && env.LANDING_CLEAR_RADIUS) || 190;
+    return Math.hypot(wx, wy) >= clearR + 70;
+  }
+
+  // Distribution hiérarchique des ancres mini-jeux selon les votes (meilleurs scores proches du vaisseau)
+  function distributeAnchors(anchors, env, opts = {}) {
+    if (!Array.isArray(anchors) || anchors.length === 0) return {};
+    const count = anchors.length;
+    const seed = (env && env.worldSeed) || 966829;
+    const pxPerM = Math.max(1, Number(opts && opts.ANCHOR_PIXELS_PER_METER) || 18);
+    const rng = mulberry32(hashStringSeed(seed, "plaine_jeux_anchor_dist_v1"));
+
+    const minSepM = 22;
+    const poolTarget = Math.max(count, Math.ceil(count * 1.58));
+    const candidates = [];
+
+    const hasMinSep = (cx, cy, list, sepM) => {
+      for (let i = 0; i < list.length; i++) {
+        if (Math.hypot(cx - list[i].xm, cy - list[i].ym) < sepM) return false;
+      }
+      return true;
+    };
+
+    // 1. Couronne proche (24-38 m) pour les mini-jeux les mieux classés
+    const nearSlotsCount = count >= 8 ? 3 : Math.min(2, count);
+    const nearBaseAng = rng() * Math.PI * 2;
+    for (let i = 0; i < nearSlotsCount; i++) {
+      const ang = nearBaseAng + (Math.PI * 2 * i) / nearSlotsCount + (rng() - 0.5) * 0.35;
+      const distM = 24 + rng() * 14;
+      const xm = Math.cos(ang) * distM;
+      const ym = Math.sin(ang) * distM;
+      const octant = Math.floor((((ang % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8;
+      candidates.push({
+        xm,
+        ym,
+        x: xm * pxPerM,
+        y: ym * pxPerM,
+        distM,
+        octant,
+        isNearRing: true,
+      });
+    }
+
+    // 2. Couronnes concentriques successives de 45 m à 235 m, stratifiées sur 8 octants
+    let ringRadiusM = 48;
+    let ringIdx = 0;
+    while (candidates.length < poolTarget && ringIdx < 24) {
+      const ringStep = 24 + Math.min(12, ringIdx * 1.5);
+      const octOrder = shuffleInPlace([0, 1, 2, 3, 4, 5, 6, 7], rng);
+      for (let oi = 0; oi < octOrder.length && candidates.length < poolTarget * 2; oi++) {
+        const oct = octOrder[oi];
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const ang = (oct + 0.12 + rng() * 0.76) * (Math.PI / 4);
+          const distM = ringRadiusM + (rng() - 0.3) * 14;
+          const xm = Math.cos(ang) * distM;
+          const ym = Math.sin(ang) * distM;
+          if (!isAnchorValid(xm * pxPerM, ym * pxPerM, env)) continue;
+          if (hasMinSep(xm, ym, candidates, minSepM)) {
+            candidates.push({
+              xm,
+              ym,
+              x: xm * pxPerM,
+              y: ym * pxPerM,
+              distM,
+              octant: oct,
+              isNearRing: false,
+            });
+            break;
+          }
+        }
+      }
+      ringRadiusM += ringStep;
+      ringIdx++;
+    }
+
+    if (candidates.length < count) {
+      let extraAng = rng() * Math.PI * 2;
+      let extraDist = ringRadiusM;
+      while (candidates.length < count) {
+        const xm = Math.cos(extraAng) * extraDist;
+        const ym = Math.sin(extraAng) * extraDist;
+        candidates.push({
+          xm,
+          ym,
+          x: xm * pxPerM,
+          y: ym * pxPerM,
+          distM: extraDist,
+          octant: 0,
+          isNearRing: false,
+        });
+        extraAng += 0.9;
+        extraDist += 6;
+      }
+    }
+
+    candidates.sort((a, b) => a.distM - b.distM);
+
+    const sortedAnchors = anchors.slice().sort((a, b) => {
+      const ida = String((a && a.id) || "");
+      const idb = String((b && b.id) || "");
+      return ida < idb ? -1 : (ida > idb ? 1 : 0);
+    });
+
+    const anchorScores = opts && opts.anchorScores && typeof opts.anchorScores === "object"
+      ? opts.anchorScores
+      : null;
+    const hasScoreData = Boolean(
+      anchorScores && sortedAnchors.some((a) => {
+        const aid = String((a && a.id) || "").trim();
+        return Boolean(aid && Object.prototype.hasOwnProperty.call(anchorScores, aid));
+      })
+    );
+
+    let orderedAnchors = sortedAnchors;
+    let orderedSlots = candidates.slice(0, Math.max(count, Math.min(candidates.length, poolTarget)));
+
+    if (hasScoreData) {
+      const layoutRng = mulberry32(
+        hashStringSeed(seed, "plaine_jeux_votes_layout_v1_" + String((opts && opts.layoutNoiseSalt) || 0))
+      );
+
+      orderedSlots = orderedSlots.slice().sort((a, b) => a.distM - b.distM);
+      let nearRingEnd = 0;
+      while (nearRingEnd < orderedSlots.length && orderedSlots[nearRingEnd].isNearRing) {
+        nearRingEnd++;
+      }
+      if (nearRingEnd > 1) {
+        const nearSlice = shuffleInPlace(orderedSlots.slice(0, nearRingEnd), layoutRng);
+        for (let i = 0; i < nearRingEnd; i++) {
+          orderedSlots[i] = nearSlice[i];
+        }
+      }
+
+      const ranked = sortedAnchors.map((anchor) => {
+        const aid = String((anchor && anchor.id) || "").trim();
+        const sc = (aid && anchorScores[aid]) || null;
+        return {
+          anchor,
+          score: sc ? Number(sc.score || 0) : 0,
+          total: sc ? Number(sc.total || 0) : 0,
+          tie: layoutRng(),
+          effRank: 0,
+        };
+      });
+
+      ranked.sort((a, b) => (b.score - a.score) || (a.tie - b.tie));
+
+      let minScore = Infinity;
+      let maxScore = -Infinity;
+      for (let i = 0; i < ranked.length; i++) {
+        if (ranked[i].score < minScore) minScore = ranked[i].score;
+        if (ranked[i].score > maxScore) maxScore = ranked[i].score;
+      }
+
+      if (maxScore !== minScore) {
+        const jitterRadius = Math.min(4, Math.max(1.5, ranked.length * 0.08));
+        for (let i = 0; i < ranked.length; i++) {
+          ranked[i].effRank = i + ((layoutRng() + layoutRng()) - 1) * jitterRadius;
+        }
+        ranked.sort((a, b) => a.effRank - b.effRank);
+
+        if (ranked.length >= 6) {
+          let positiveCount = 0;
+          for (let i = 0; i < ranked.length; i++) {
+            if (ranked[i].score > 0) positiveCount++;
+          }
+          if (positiveCount >= 3) {
+            const maxIdx = Math.min(ranked.length - 1, 28);
+            const discCandidates = [];
+            for (let i = 3; i <= maxIdx; i++) {
+              if (ranked[i].score >= 0) discCandidates.push(i);
+            }
+            if (discCandidates.length > 0) {
+              const pickIdx = discCandidates[Math.floor(layoutRng() * discCandidates.length)];
+              const tmp = ranked[2];
+              ranked[2] = ranked[pickIdx];
+              ranked[pickIdx] = tmp;
+            }
+          }
+        }
+      }
+
+      orderedAnchors = ranked.map((r) => r.anchor);
+    } else {
+      shuffleInPlace(orderedAnchors, rng);
+      shuffleInPlace(orderedSlots, rng);
+    }
+
+    const out = {};
+    const pairCount = Math.min(orderedAnchors.length, orderedSlots.length);
+    for (let i = 0; i < pairCount; i++) {
+      const aid = String((orderedAnchors[i] && orderedAnchors[i].id) || "").trim();
+      if (!aid) continue;
+      out[aid] = { x: orderedSlots[i].x, y: orderedSlots[i].y };
+    }
+    return out;
+  }
+
+  function generateChunk(cx, cy, env) {
+    const CHUNK_SIZE = env.CHUNK_SIZE;
+    const TILE_COUNT = env.TILE_COUNT;
+    const TILE_SIZE = env.TILE_SIZE;
+    const LANDING_CLEAR_RADIUS = env.LANDING_CLEAR_RADIUS;
+    const WORLD_SEED = env.worldSeed;
+    const ROCK_DENSITY = env.rockDensity;
+    const CRYSTAL_DENSITY = env.crystalDensity;
+    const activeBiomeTheme = env.theme || "plaine_jeux";
+    const activeBiomeId = env.biomeId;
+    const accentRgb = env.accentRgb || [94, 242, 214];
+    const activeLevel1Elements = Array.isArray(env.spawnableElements) ? env.spawnableElements : [];
+
+    const ox = cx * CHUNK_SIZE;
+    const oy = cy * CHUNK_SIZE;
+    const tiles = [];
+    for (let ty = 0; ty < TILE_COUNT; ty++) {
+      for (let tx = 0; tx < TILE_COUNT; tx++) {
+        const wx = ox + (tx + 0.5) * TILE_SIZE;
+        const wy = oy + (ty + 0.5) * TILE_SIZE;
+        tiles.push(sampleGroundColor(wx, wy, env));
+      }
+    }
+
+    const h = ((WORLD_SEED * 73856093) ^ (cx * 19349663) ^ (cy * 83492791)) >>> 0;
+    const rng = mulberry32(h);
+    const randRange = (a, b) => a + rng() * (b - a);
+    const randInt = (a, b) => Math.floor(a + rng() * (b - a + 1));
+
+    const craters = [];
+    const rocks = [];
+    const crystals = [];
+    const flora = [];
+    const pickups = [];
+    const colliders = [];
+
+    const craterCount = randInt(1, 2);
+    for (let i = 0; i < craterCount; i++) {
+      const lx = randRange(52, CHUNK_SIZE - 52);
+      const ly = randRange(52, CHUNK_SIZE - 52);
+      if (Math.hypot(ox + lx, oy + ly) < LANDING_CLEAR_RADIUS + 20) continue;
+      craters.push({ x: ox + lx, y: oy + ly, r: randRange(18, 40) });
+    }
+
+    const rockCount = Math.round(randInt(1, 3) * ROCK_DENSITY);
+    for (let i = 0; i < rockCount; i++) {
+      const lx = randRange(30, CHUNK_SIZE - 30);
+      const ly = randRange(30, CHUNK_SIZE - 30);
+      const wx = ox + lx, wy = oy + ly;
+      if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS + 20) continue;
+      const radius = randRange(7, 15);
+      const sides = randInt(5, 7);
+      const pts = [];
+      for (let s = 0; s < sides; s++) {
+        const a = (Math.PI * 2 * s) / sides + randRange(-0.2, 0.2);
+        const r = radius * randRange(0.75, 1.1);
+        pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+      }
+      const base = shadeRGB([58, 78, 96], randRange(-0.1, 0.1));
+      rocks.push({
+        x: wx,
+        y: wy,
+        pts,
+        col: rgbStr(base),
+        hi: rgbStr(mixRGB(base, accentRgb, 0.25)),
+      });
+    }
+
+    const crystalCount = Math.round(randInt(1, 2) * CRYSTAL_DENSITY);
+    for (let i = 0; i < crystalCount; i++) {
+      const lx = randRange(34, CHUNK_SIZE - 34);
+      const ly = randRange(34, CHUNK_SIZE - 34);
+      const wx = ox + lx, wy = oy + ly;
+      if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS + 15) continue;
+      const b = sampleBiome(wx, wy, env);
+      const rgb = b > 0.1 ? [94, 242, 214] : (b < -0.1 ? [125, 211, 252] : [167, 139, 250]);
+      crystals.push({ x: wx, y: wy, rgb, sc: randRange(0.65, 1.0), rot: randRange(0, Math.PI * 2) });
+    }
+
+    const floraCount = randInt(2, 5);
+    for (let i = 0; i < floraCount; i++) {
+      const lx = randRange(24, CHUNK_SIZE - 24);
+      const ly = randRange(24, CHUNK_SIZE - 24);
+      const wx = ox + lx, wy = oy + ly;
+      if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS - 20) continue;
+      const rgb = rng() > 0.45 ? [94, 242, 214] : [103, 232, 249];
+      flora.push({
+        x: wx,
+        y: wy,
+        r: randRange(3.5, 7),
+        rgb,
+        dark: rgbStr(shadeRGB(rgb, -0.30)),
+        light: rgbStr(shadeRGB(rgb, 0.25)),
+      });
+    }
+
+    if (activeLevel1Elements.length > 0) {
+      let totalWeight = 0;
+      for (const elW of activeLevel1Elements) {
+        totalWeight += Math.max(0, Number(elW.spawnWeight ?? 100));
+      }
+      const pickupCount = randInt(2, 4);
+      const chunkMask = typeof env.getChunkMask === "function" ? env.getChunkMask(activeBiomeId, cx, cy) : 0;
+      for (let i = 0; i < pickupCount; i++) {
+        const lx = randRange(40, CHUNK_SIZE - 40);
+        const ly = randRange(40, CHUNK_SIZE - 40);
+        const wx = ox + lx, wy = oy + ly;
+        if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS - 30) continue;
+        let elIdx = 0;
+        if (totalWeight > 0) {
+          const roll = rng() * totalWeight;
+          let acc = 0;
+          elIdx = activeLevel1Elements.length - 1;
+          for (let j = 0; j < activeLevel1Elements.length; j++) {
+            acc += Math.max(0, Number(activeLevel1Elements[j].spawnWeight ?? 100));
+            if (roll <= acc) { elIdx = j; break; }
+          }
+        } else {
+          elIdx = randInt(0, activeLevel1Elements.length - 1);
+        }
+        const el = activeLevel1Elements[elIdx];
+        if ((chunkMask & (1 << i)) !== 0) continue;
+        pickups.push({
+          index: i,
+          x: wx,
+          y: wy,
+          elementId: el.id,
+          icon: el.icon || "",
+          color: el.color || "#5ef2d6",
+          collected: false,
+        });
+      }
+    }
+
+    return {
+      cx,
+      cy,
+      ox,
+      oy,
+      generator: GENERATOR_ID,
+      theme: activeBiomeTheme,
+      accent: accentRgb,
+      tiles,
+      craters,
+      rocks,
+      crystals,
+      flora,
+      pickups,
+      colliders,
+    };
+  }
+
+  const CHUNK_CACHE_PAD = 48;
+
+  function renderStaticChunkCanvas(ch, env) {
+    if (typeof document === "undefined") return null;
+    const CHUNK_SIZE = env.CHUNK_SIZE;
+    const TILE_COUNT = env.TILE_COUNT;
+    const TILE_SIZE = env.TILE_SIZE;
+    const LANDING_CLEAR_RADIUS = env.LANDING_CLEAR_RADIUS;
+    const pad = CHUNK_CACHE_PAD;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = CHUNK_SIZE + pad * 2;
+    canvas.height = CHUNK_SIZE + pad * 2;
+    const g = canvas.getContext("2d");
+    if (!g) return null;
+
+    g.save();
+    g.translate(pad - ch.ox, pad - ch.oy);
+
+    for (let ty = 0; ty < TILE_COUNT; ty++) {
+      for (let tx = 0; tx < TILE_COUNT; tx++) {
+        g.fillStyle = ch.tiles[ty * TILE_COUNT + tx];
+        g.fillRect(ch.ox + tx * TILE_SIZE, ch.oy + ty * TILE_SIZE, TILE_SIZE + 1, TILE_SIZE + 1);
+      }
+    }
+
+    // Repères concentriques autour du vaisseau
+    const acc = ch.accent || env.accentRgb || [94, 242, 214];
+    const maxD = Math.hypot(
+      Math.max(Math.abs(ch.ox), Math.abs(ch.ox + CHUNK_SIZE)),
+      Math.max(Math.abs(ch.oy), Math.abs(ch.oy + CHUNK_SIZE))
+    );
+    const minD = Math.hypot(
+      clamp(0, ch.ox, ch.ox + CHUNK_SIZE),
+      clamp(0, ch.oy, ch.oy + CHUNK_SIZE)
+    );
+    const ringRadii = [165, 560, 1100, 1800, 2600, 3500];
+    for (const rr of ringRadii) {
+      if (rr + 8 < minD || rr - 8 > maxD) continue;
+      g.beginPath();
+      g.arc(0, 0, rr, 0, Math.PI * 2);
+      g.strokeStyle = rgbStr(acc, rr === 165 ? 0.24 : 0.09);
+      g.lineWidth = rr === 165 ? 2.4 : 1.5;
+      if (rr > 200) g.setLineDash([12, 16]);
+      g.stroke();
+      g.setLineDash([]);
+    }
+
+    if (ch.ox <= LANDING_CLEAR_RADIUS && ch.ox + CHUNK_SIZE >= -LANDING_CLEAR_RADIUS &&
+        ch.oy <= LANDING_CLEAR_RADIUS && ch.oy + CHUNK_SIZE >= -LANDING_CLEAR_RADIUS) {
+      g.beginPath();
+      g.arc(0, 0, 130, 0, Math.PI * 2);
+      g.strokeStyle = rgbStr(acc, 0.14);
+      g.lineWidth = 1.5;
+      g.stroke();
+    }
+
+    for (const c of ch.craters) {
+      g.fillStyle = "rgba(18, 28, 46, 0.24)";
+      g.beginPath();
+      g.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = rgbStr(acc, 0.16);
+      g.lineWidth = 1.6;
+      g.stroke();
+    }
+
+    for (const f of ch.flora) {
+      g.fillStyle = "rgba(0, 0, 0, 0.18)";
+      g.beginPath();
+      g.arc(f.x + 2, f.y + 3, f.r * 1.1, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = f.dark;
+      g.beginPath();
+      g.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = f.light;
+      g.beginPath();
+      g.arc(f.x - f.r * 0.2, f.y - f.r * 0.2, f.r * 0.52, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    for (const r of ch.rocks) {
+      g.fillStyle = "rgba(5, 8, 18, 0.28)";
+      g.beginPath();
+      r.pts.forEach((p, idx) => (idx ? g.lineTo(r.x + p[0] + 3, r.y + p[1] + 4) : g.moveTo(r.x + p[0] + 3, r.y + p[1] + 4)));
+      g.closePath();
+      g.fill();
+
+      g.fillStyle = r.col;
+      g.beginPath();
+      r.pts.forEach((p, idx) => (idx ? g.lineTo(r.x + p[0], r.y + p[1]) : g.moveTo(r.x + p[0], r.y + p[1])));
+      g.closePath();
+      g.fill();
+
+      g.fillStyle = r.hi;
+      g.beginPath();
+      r.pts.forEach((p, idx) => (idx ? g.lineTo(r.x + p[0] * 0.55 - 1.5, r.y + p[1] * 0.55 - 1.5) : g.moveTo(r.x + p[0] * 0.55 - 1.5, r.y + p[1] * 0.55 - 1.5)));
+      g.closePath();
+      g.fill();
+    }
+
+    for (const cr of ch.crystals) {
+      g.fillStyle = rgbStr(cr.rgb, 0.14);
+      g.beginPath();
+      g.arc(cr.x, cr.y, 18 * cr.sc, 0, Math.PI * 2);
+      g.fill();
+      for (let i = 0; i < 3; i++) {
+        const a = cr.rot + i * 2.1;
+        const len = (13 - i * 2.2) * cr.sc;
+        const wid = 4.2 * cr.sc;
+        const dx = Math.cos(a), dy = Math.sin(a);
+        const px = -dy, py = dx;
+        g.fillStyle = rgbStr(shadeRGB(cr.rgb, -0.14 * i));
+        g.beginPath();
+        g.moveTo(cr.x - dx * 3 * cr.sc, cr.y - dy * 3 * cr.sc);
+        g.lineTo(cr.x + px * wid, cr.y + py * wid);
+        g.lineTo(cr.x + dx * len, cr.y + dy * len);
+        g.lineTo(cr.x - px * wid, cr.y - py * wid);
+        g.closePath();
+        g.fill();
+      }
+    }
+
+    g.restore();
+    return canvas;
+  }
+
+  function drawChunk(ctx, ch, env) {
+    const cacheTag = (ch.theme || "") + "|" + env.CHUNK_SIZE;
+    if (!ch._staticCanvas || ch._staticCanvasTag !== cacheTag) {
+      ch._staticCanvas = renderStaticChunkCanvas(ch, env);
+      ch._staticCanvasTag = cacheTag;
+    }
+    if (ch._staticCanvas) {
+      ctx.drawImage(ch._staticCanvas, ch.ox - CHUNK_CACHE_PAD, ch.oy - CHUNK_CACHE_PAD);
+    }
+
+    if (typeof env.drawPickups === "function") {
+      env.drawPickups(ctx, ch);
+    }
+  }
+
+  window.AssemblageBiomeGenerators = window.AssemblageBiomeGenerators || {};
+  window.AssemblageBiomeGenerators[GENERATOR_ID] = {
+    id: GENERATOR_ID,
+    name: "Esplanade Ludique (Mini-jeux par votes)",
+    description: "Terrain plat et rapide classant les bornes MiniGD autour du vaisseau selon les votes.",
+    sampleBiome,
+    sampleElev,
+    sampleDetail,
+    sampleGroundColor,
+    isWalkable,
+    isAnchorValid,
+    distributeAnchors,
+    generateChunk,
+    drawChunk,
+    showLoadingDuringTransit: false,
+    showLoading: (biomeObj, statusText, opts) => (
+      window.PlaineJeuxBiome && window.PlaineJeuxBiome.loading
+        ? window.PlaineJeuxBiome.loading.show(biomeObj, statusText, opts)
+        : Promise.resolve()
+    ),
+    updateLoading: (statusText, pct) => {
+      if (window.PlaineJeuxBiome && window.PlaineJeuxBiome.loading) {
+        window.PlaineJeuxBiome.loading.update(statusText, pct);
+      }
+    },
+    hideLoading: (opts) => {
+      if (window.PlaineJeuxBiome && window.PlaineJeuxBiome.loading) {
+        window.PlaineJeuxBiome.loading.hide(opts);
+      }
+    },
+    waitLoadingFrame: () => (
+      window.PlaineJeuxBiome && window.PlaineJeuxBiome.loading
+        ? window.PlaineJeuxBiome.loading.waitFrame()
+        : Promise.resolve()
+    ),
+  };
+})();
+</script>
+</body>
+</html>

@@ -336,6 +336,92 @@
     cursor: default;
   }
 
+  .minigd-vote-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+    flex-shrink: 0;
+  }
+
+  .minigd-vote-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    height: 38px;
+    min-width: 58px;
+    padding: 0 10px;
+    border-radius: 14px;
+    border: 3px solid #161326;
+    font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    color: #161326;
+    box-shadow: 0 4px 0 #161326, 0 8px 18px rgba(0, 0, 0, 0.34);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    pointer-events: auto;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.1s cubic-bezier(0.2, 0.9, 0.3, 1.3), background 0.12s ease, box-shadow 0.1s ease;
+  }
+
+  .minigd-vote-btn::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 6px;
+    right: 6px;
+    height: 36%;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.36);
+    pointer-events: none;
+  }
+
+  .minigd-vote-btn > span {
+    position: relative;
+    z-index: 1;
+  }
+
+  .minigd-vote-btn.is-up {
+    background: #6ee7b7;
+  }
+  .minigd-vote-btn.is-up:hover {
+    background: #34d399;
+  }
+
+  .minigd-vote-btn.is-down {
+    background: #fda4af;
+  }
+  .minigd-vote-btn.is-down:hover {
+    background: #fb7185;
+  }
+
+  .minigd-vote-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #161326, 0 10px 22px rgba(0, 0, 0, 0.4);
+  }
+
+  .minigd-vote-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #161326;
+  }
+
+  .minigd-vote-btn.pop {
+    animation: minigdVotePop 0.28s cubic-bezier(0.2, 1.35, 0.4, 1);
+  }
+
+  @keyframes minigdVotePop {
+    0% { transform: scale(0.84); }
+    60% { transform: scale(1.14); }
+    100% { transform: scale(1); }
+  }
+
   #minigd-header-row {
     width: var(--minigd-size);
     display: flex;
@@ -1290,6 +1376,22 @@
     display: none !important;
   }
 
+  #minigd-transition-overlay.is-fullframe #minigd-vote-group {
+    pointer-events: auto;
+  }
+
+  #minigd-transition-overlay.is-dinodumb.has-archipel-votes #minigd-top-bar {
+    display: flex !important;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  #minigd-transition-overlay.is-dinodumb.has-archipel-votes #minigd-exit-btn,
+  #minigd-transition-overlay.is-dinodumb.has-archipel-votes #minigd-info-btn,
+  #minigd-transition-overlay.is-dinodumb.has-archipel-votes #minigd-loot-badge {
+    display: none !important;
+  }
+
   #minigd-transition-overlay.is-fullframe #minigd-info-card {
     inset: auto;
     top: 50%;
@@ -1358,6 +1460,7 @@
     }
     #minigd-top-bar { min-height: 36px; }
     .minigd-top-big-btn { width: 42px; height: 34px; font-size: 15px; }
+    .minigd-vote-btn { height: 34px; min-width: 50px; padding: 0 8px; font-size: 13px; }
     #minigd-minimap-box { width: 96px; height: 52px; }
     #minigd-stats-bar { padding: 4px 10px; font-size: 12px; }
   }
@@ -1861,6 +1964,10 @@
         if (session.onKeyDown) {
           window.removeEventListener("keydown", session.onKeyDown, true);
           session.onKeyDown = null;
+        }
+        if (session.unregisterBack) {
+          try { session.unregisterBack(); } catch (_e) {}
+          session.unregisterBack = null;
         }
 
         if (session.iframe) {
@@ -2435,6 +2542,7 @@
           meta: null,
           onMessage: null,
           onKeyDown: null,
+          unregisterBack: null,
           readyPromise: null,
           resolveReady: null,
           iframeReady: false,
@@ -2488,7 +2596,8 @@
         session.isFullFrame = session.layoutMode === "fullframe";
         session.ownExit = resolveOwnExit(session.meta, null);
         const activeBiomeId = String((host.game && host.game.activeBiomeId) || "").trim();
-        const isArchipelBiome = activeBiomeId === "archipel_corallien";
+        const activeBiomeGen = String((host.game && (host.game.activeBiomeGeneratorId || host.game.generator || (host.game.activeBiome && host.game.activeBiome.generator))) || "").trim();
+        const isArchipelBiome = activeBiomeId === "archipel_corallien" || activeBiomeGen === "biome_plaine_jeux" || activeBiomeGen === "biome_archipel";
         const sumMode = String(session.meta.showSummaryMode || "inherit").trim().toLowerCase();
         const effectiveShowSummary = sumMode === "always"
           ? true
@@ -2590,6 +2699,76 @@
           infoBtn.setAttribute("aria-label", "Aide");
           infoBtn.setAttribute("title", "Aide");
           topBar.appendChild(infoBtn);
+        }
+
+        const votesApi = (typeof window !== "undefined" && window.AssemblageMinigdVotes) || null;
+        const voteGameKey = (isArchipelBiome && votesApi && typeof votesApi.normalizeGameKey === "function")
+          ? votesApi.normalizeGameKey(session.targetKey || chosen.path)
+          : "";
+        if (voteGameKey) {
+          overlay.classList.add("has-archipel-votes");
+          stage.classList.add("has-top-extras");
+
+          const voteGroup = document.createElement("div");
+          voteGroup.id = "minigd-vote-group";
+          voteGroup.className = "minigd-vote-group";
+
+          const makeVoteBtn = (dir, emoji, label) => {
+            const btn = document.createElement("button");
+            btn.id = dir > 0 ? "minigd-vote-up-btn" : "minigd-vote-down-btn";
+            btn.className = `minigd-vote-btn ${dir > 0 ? "is-up" : "is-down"}`;
+            btn.type = "button";
+            btn.setAttribute("aria-label", label);
+            btn.setAttribute("title", label);
+            const iconSpan = document.createElement("span");
+            iconSpan.textContent = emoji;
+            iconSpan.setAttribute("aria-hidden", "true");
+            const countSpan = document.createElement("span");
+            countSpan.textContent = "0";
+            btn.appendChild(iconSpan);
+            btn.appendChild(countSpan);
+            for (const evName of ["mousedown", "touchstart", "pointerdown"]) {
+              btn.addEventListener(evName, (ev) => ev.stopPropagation());
+            }
+            btn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              votesApi.addVote(voteGameKey, dir);
+              btn.classList.remove("pop");
+              void btn.offsetWidth;
+              btn.classList.add("pop");
+              try { btn.blur(); } catch (_e) {}
+            });
+            return { btn, countSpan };
+          };
+
+          const upVote = makeVoteBtn(1, "👍", "Pouce en haut (+1)");
+          const downVote = makeVoteBtn(-1, "👎", "Pouce en bas (+1)");
+          voteGroup.appendChild(upVote.btn);
+          voteGroup.appendChild(downVote.btn);
+          if (infoBtn && infoBtn.parentNode === topBar) {
+            topBar.insertBefore(voteGroup, infoBtn);
+          } else {
+            topBar.appendChild(voteGroup);
+          }
+
+          const renderVotes = (v) => {
+            const upVal = Math.max(0, Math.floor(Number((v && v.up) || 0)));
+            const downVal = Math.max(0, Math.floor(Number((v && v.down) || 0)));
+            upVote.countSpan.textContent = String(upVal);
+            downVote.countSpan.textContent = String(downVal);
+          };
+
+          renderVotes(votesApi.getVotes(voteGameKey));
+          const unsubVotes = votesApi.subscribe((changedKey) => {
+            if (!changedKey || changedKey === voteGameKey) {
+              renderVotes(votesApi.getVotes(voteGameKey));
+            }
+          });
+          votesApi.fetchGameVotes(voteGameKey).catch(() => {});
+          session.cleanupFns.add(() => {
+            unsubVotes();
+            votesApi.flushPending(voteGameKey).catch(() => {});
+          });
         }
 
         const lootBadge = document.createElement("span");
@@ -4303,6 +4482,27 @@
           }
         };
         window.addEventListener("keydown", session.onKeyDown, true);
+
+        const backNav = (host.services && typeof host.services.get === "function" && host.services.get("backNavigation"))
+          || (window.AssemblageRuntime && window.AssemblageRuntime.backNavigation);
+        if (backNav && typeof backNav.registerHandler === "function") {
+          session.unregisterBack = backNav.registerHandler("minigd_session", () => {
+            if (session.aborted) return false;
+            if (session.settingsOpen) {
+              closeSettingsModal();
+              return true;
+            }
+            if (session.infoOpen) {
+              toggleInfo(false);
+              return true;
+            }
+            if (session.interactive && !session.exiting) {
+              exitMiniGame();
+              return true;
+            }
+            return true;
+          }, 95);
+        }
 
         // 2. Pré-calcul unique du fond flouté puis fondu enchaîné (0 -> 1) : fluide 60-120fps et zéro saut d'image !
         const frozenBg = createFrozenBlurredBg(session, canvas);

@@ -1571,8 +1571,8 @@
         const card = document.createElement("div");
         card.className = "hd-card" + (state.selectedMissionId === m.id ? " selected" : "");
         const stars = "★".repeat(m.difficulty) + "☆".repeat(5 - m.difficulty);
-        const cheatBadge = m.noMobs || m.difficulty === 0
-          ? `<span style="font-size:11px;font-weight:800;color:#80ed99;background:rgba(128,237,153,0.14);border:1px solid rgba(128,237,153,0.45);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;">CHEAT · Sans mob</span>`
+        const cheatBadge = m.isCheat || m.noMobs || m.difficulty === 0
+          ? `<span style="font-size:11px;font-weight:800;color:#80ed99;background:rgba(128,237,153,0.14);border:1px solid rgba(128,237,153,0.45);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;">CHEAT · Très peu de mobs</span>`
           : "";
 
         card.innerHTML = `
@@ -1601,12 +1601,16 @@
           const objChips = (selected.objectives || []).map((o) => (
             `<span class="hd-briefing-chip">${o.icon || "🎯"} ${o.label}</span>`
           )).join("");
-          const threatChips = (selected.noMobs || selected.difficulty === 0 || !selected.monsterIds || selected.monsterIds.length === 0)
+          const isCheatMission = Boolean(selected.isCheat || selected.difficulty === 0);
+          const monsterChips = (selected.monsterIds || []).slice(0, 2).map((id) => {
+            const d = defs[id];
+            return `<span class="hd-briefing-chip" style="border-color:rgba(255,77,109,0.35);color:#ffd6de;">${d ? d.icon : "👾"} ${d ? d.name : id}</span>`;
+          }).join("");
+          const threatChips = (selected.noMobs || !monsterChips)
             ? `<span class="hd-briefing-chip" style="border-color:rgba(128,237,153,0.45);color:#80ed99;">🕊️ Aucun mob (Cheat 0★)</span>`
-            : (selected.monsterIds || []).slice(0, 2).map((id) => {
-                const d = defs[id];
-                return `<span class="hd-briefing-chip" style="border-color:rgba(255,77,109,0.35);color:#ffd6de;">${d ? d.icon : "👾"} ${d ? d.name : id}</span>`;
-              }).join("");
+            : isCheatMission
+              ? `<span class="hd-briefing-chip" style="border-color:rgba(128,237,153,0.45);color:#80ed99;">🕊️ Très peu de mobs (Cheat 0★)</span>${monsterChips}`
+              : monsterChips;
 
           els.missionBriefing.style.display = "flex";
           els.missionBriefing.innerHTML = `

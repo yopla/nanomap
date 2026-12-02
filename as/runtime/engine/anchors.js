@@ -199,7 +199,34 @@
           (a) => String(a.positionMode || "fixed") === "generative_ship" && !a.useAngleRange
         );
         if (eligible.length > 0) {
-          biomeDistributed = activeGen.distributeAnchors(eligible, anchorEnv, { ANCHOR_PIXELS_PER_METER }) || {};
+          const anchorScores = {};
+          const votesApi = window.AssemblageMinigdVotes;
+          if (votesApi && typeof votesApi.normalizeGameKey === "function" && typeof votesApi.getVotes === "function") {
+            const exts = Array.isArray(data?.extensionsData?.extensions) ? data.extensionsData.extensions : [];
+            const minigdExt = exts.find((e) => {
+              if (!e || typeof e !== "object") return false;
+              const fn = String(e.filename || "").trim().toLowerCase();
+              const eid = String(e.id || "").trim().toLowerCase();
+              return fn === "transition_vers_minigd.html" || eid.includes("transition_vers_minigd");
+            });
+            const bindings = Array.isArray(minigdExt?.ui?.custom?.anchorBindings)
+              ? minigdExt.ui.custom.anchorBindings
+              : [];
+            for (const b of bindings) {
+              if (!b || typeof b !== "object") continue;
+              const bindAnchorId = String(b.anchorId || "").trim();
+              const mgPath = String(b.minigamePath || "").trim();
+              if (!bindAnchorId || !mgPath) continue;
+              const gameKey = votesApi.normalizeGameKey(mgPath);
+              if (!gameKey) continue;
+              anchorScores[bindAnchorId] = Object.assign({ gameKey }, votesApi.getVotes(gameKey));
+            }
+          }
+          biomeDistributed = activeGen.distributeAnchors(eligible, anchorEnv, {
+            ANCHOR_PIXELS_PER_METER,
+            anchorScores,
+            layoutNoiseSalt: state.archipelLayoutSalt || 0,
+          }) || {};
         }
       }
 

@@ -536,7 +536,7 @@
       const r = DF.data.getRoomById(t.room);
       if (r) return r.floorColor;
     }
-    if (isWalkableTile(t)) return "#4f5d70";
+    if (isWalkableTile(t)) return t.type === "sanctuary" ? "#626975" : "#878073";
     if (t.type === "filon_or") return "#3c2e19";
     if (t.type === "cristal_mana") return "#1d2d4a";
     return "#1c1f29";
@@ -715,29 +715,122 @@
     }
   }
 
+  const PEBBLE_VARIANTS = 6;
+  let pebbleFloorCache = null;
+  let pebbleSanctuaryCache = null;
+
+  function buildPebbleTileCanvas(seedIdx, isSanctuary) {
+    if (typeof document === "undefined") return null;
+    const c = document.createElement("canvas");
+    c.width = TILE_SIZE;
+    c.height = TILE_SIZE;
+    const g = c.getContext("2d");
+    if (!g) return null;
+
+    // Lit de gravier / terre battue entre les cailloux
+    g.fillStyle = isSanctuary ? "#404650" : "#524c43";
+    g.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
+
+    const palette = isSanctuary
+      ? ["#6a7280", "#7a8291", "#5e6673", "#858d9c", "#6f7785", "#767e8c"]
+      : ["#8e8679", "#a1988a", "#7b7469", "#aba294", "#867f73", "#978f82"];
+
+    const rng = (n) => hash2D(seedIdx * 31 + n, isSanctuary ? 911 : 313, 202641);
+
+    // Petits grains de gravier en fond
+    for (let i = 0; i < 16; i++) {
+      const gx = rng(i * 3 + 1) * TILE_SIZE;
+      const gy = rng(i * 3 + 2) * TILE_SIZE;
+      const gr = 1.0 + rng(i * 3 + 3) * 1.6;
+      g.fillStyle = i % 2 === 0 ? "rgba(255, 250, 240, 0.14)" : "rgba(12, 14, 18, 0.24)";
+      g.beginPath();
+      g.arc(gx, gy, gr, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    // Grille irrégulière 4x4 de cailloux arrondis bien répartis
+    const cols = 4;
+    const rows = 4;
+    const cellW = TILE_SIZE / cols;
+    const cellH = TILE_SIZE / rows;
+    let idx = 100;
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        idx += 7;
+        const jx = (rng(idx) - 0.5) * cellW * 0.48;
+        const jy = (rng(idx + 1) - 0.5) * cellH * 0.48;
+        const px = (col + 0.5) * cellW + jx;
+        const py = (r + 0.5) * cellH + jy;
+        const rx = 4.2 + rng(idx + 2) * 3.1;
+        const ry = 3.0 + rng(idx + 3) * 2.4;
+        const rot = (rng(idx + 4) - 0.5) * Math.PI;
+        const fillCol = palette[Math.floor(rng(idx + 5) * palette.length) % palette.length];
+
+        // Ombre portée du caillou
+        g.save();
+        g.translate(px + 0.9, py + 1.2);
+        g.rotate(rot);
+        g.fillStyle = "rgba(10, 12, 16, 0.38)";
+        g.beginPath();
+        g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+
+        // Corps du caillou
+        g.save();
+        g.translate(px, py);
+        g.rotate(rot);
+        g.fillStyle = fillCol;
+        g.beginPath();
+        g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        g.fill();
+
+        // Contour minéral subtil
+        g.strokeStyle = "rgba(20, 18, 15, 0.36)";
+        g.lineWidth = 0.85;
+        g.stroke();
+
+        // Reflet clair en haut-gauche pour le relief
+        g.fillStyle = "rgba(255, 252, 245, 0.22)";
+        g.beginPath();
+        g.ellipse(-rx * 0.25, -ry * 0.26, rx * 0.46, ry * 0.34, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+    }
+
+    return c;
+  }
+
+  function getPebbleTileCanvas(gx, gy, isSanctuary) {
+    if (typeof document === "undefined") return null;
+    if (!pebbleFloorCache) {
+      pebbleFloorCache = [];
+      for (let i = 0; i < PEBBLE_VARIANTS; i++) pebbleFloorCache.push(buildPebbleTileCanvas(i, false));
+    }
+    if (!pebbleSanctuaryCache) {
+      pebbleSanctuaryCache = [];
+      for (let i = 0; i < PEBBLE_VARIANTS; i++) pebbleSanctuaryCache.push(buildPebbleTileCanvas(i, true));
+    }
+    const pool = isSanctuary ? pebbleSanctuaryCache : pebbleFloorCache;
+    const v = Math.floor(hash2D(gx, gy, 404) * pool.length) % pool.length;
+    return pool[v] || null;
+  }
+
   function drawFloorAndPortal(ctx, tile, cx, cy, timeSec, state) {
     const half = TILE_SIZE * 0.5;
     const x0 = cx - half;
     const y0 = cy - half;
-    const alt = ((tile.gx + tile.gy) & 1) === 0;
+    const isSanctuary = tile.type === "sanctuary";
 
-    // Dalles métalliques CLAIRES pour détacher net les zones creusées des blocs rocheux
-    if (tile.type === "sanctuary") {
-      ctx.fillStyle = alt ? "#384559" : "#404f66";
+    // Sol en cailloux (sprites pré-rendus par variante pour rester fluide à 60 FPS)
+    const pebbleCanvas = getPebbleTileCanvas(tile.gx, tile.gy, isSanctuary);
+    if (pebbleCanvas) {
+      ctx.drawImage(pebbleCanvas, x0, y0, TILE_SIZE + 0.6, TILE_SIZE + 0.6);
     } else {
-      ctx.fillStyle = alt ? "#4c5a6e" : "#54647a";
+      ctx.fillStyle = isSanctuary ? "#626975" : "#878073";
+      ctx.fillRect(x0, y0, TILE_SIZE + 0.6, TILE_SIZE + 0.6);
     }
-    ctx.fillRect(x0, y0, TILE_SIZE + 0.6, TILE_SIZE + 0.6);
-
-    // Jointures de plaques d'acier
-    ctx.strokeStyle = "rgba(15, 23, 42, 0.36)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(x0 + 0.5, y0 + 0.5, TILE_SIZE - 1, TILE_SIZE - 1);
-
-    // Petits rivets discrets aux coins des dalles
-    ctx.fillStyle = "rgba(226, 232, 240, 0.16)";
-    ctx.fillRect(x0 + 4, y0 + 4, 2, 2);
-    ctx.fillRect(x0 + TILE_SIZE - 6, y0 + 4, 2, 2);
 
     // Ombre portée du mur situé juste au nord (renforce le creusement en contrebas)
     const northTile = state ? getTile(state, tile.gx, tile.gy - 1) : null;
