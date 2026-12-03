@@ -1304,6 +1304,7 @@
       hdr.style.cssText = "display:flex;align-items:center;justify-content:space-between;";
 
       const title = document.createElement("div");
+      title.className = "aq-journal-title";
       title.textContent = "📜 Journal de Quêtes";
       title.style.cssText = "font-weight:900;font-size:21px;color:#ffd875;";
 
@@ -1452,6 +1453,7 @@
 
         const badge = entry.status === "completed" ? "✅ Terminée" : (entry.status === "failed" ? "❌ Échouée" : "⏳ En cours");
         const header = document.createElement("div");
+        header.className = "aq-quest-header";
         header.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:900;font-size:17.5px;color:#fff;";
         const qText = st ? st.text : (q.description || "");
         const qCtx = `${q.title || ""} ${qText || ""}`.trim();
@@ -1459,11 +1461,13 @@
         titleSpan.innerHTML = formatRichTextHtml(`${q.icon || "📜"} ${q.title}`, 20, { contextText: qText });
         header.appendChild(titleSpan);
         const badgeSpan = document.createElement("span");
+        badgeSpan.className = "aq-quest-badge";
         badgeSpan.textContent = badge;
         badgeSpan.style.cssText = "font-size:13.5px;font-weight:800;opacity:0.95;white-space:nowrap;";
         header.appendChild(badgeSpan);
 
         const desc = document.createElement("div");
+        desc.className = "aq-quest-desc";
         desc.innerHTML = formatRichTextHtml(qText, 18, { contextText: q.title || "" });
         desc.style.cssText = "font-size:15.5px;color:#dcebfa;margin-top:8px;line-height:1.5;";
 
@@ -1484,6 +1488,7 @@
             const pillText = target > 0 ? `${cur}/${target}` : (done ? "Fait" : "À faire");
 
             const row = document.createElement("div");
+            row.className = "aq-quest-sub-row";
             row.style.cssText = done
               ? "display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:10px;border:1px solid rgba(88,224,152,0.45);background:rgba(20,52,42,0.52);font-size:14.5px;color:#b7f9d4;"
               : "display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:10px;border:1px solid rgba(130,175,215,0.25);background:rgba(14,24,42,0.68);font-size:14.5px;color:#d8ecf8;";
@@ -1508,6 +1513,7 @@
               : "flex:1 1 auto;min-width:0;line-height:1.35;";
 
             const pill = document.createElement("span");
+            pill.className = "aq-quest-sub-pill";
             pill.textContent = pillText;
             pill.style.cssText = done
               ? "flex:0 0 auto;font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(88,224,152,0.22);color:#82f5b4;white-space:nowrap;"
@@ -1524,6 +1530,7 @@
           const rwEl = getElementsById().get(String(st.rewardElementId).trim());
           if (rwEl) {
             const rwLine = document.createElement("div");
+            rwLine.className = "aq-quest-reward";
             rwLine.style.cssText = "margin-top:9px;font-size:14.5px;color:#86efac;font-weight:800;display:flex;align-items:center;gap:6px;";
             rwLine.innerHTML = `🎁 +${Math.max(1, Number(st.rewardCount || 1))} ${formatElementInlineHtml(rwEl, 20)}`;
             card.appendChild(rwLine);
@@ -1531,6 +1538,7 @@
         }
         if (isPrimaryGuideCard) {
           const guideHint = document.createElement("div");
+          guideHint.className = "aq-quest-guide";
           guideHint.textContent = "📖 Ouvrir le journal des étapes ›";
           guideHint.style.cssText = "margin-top:9px;font-size:13.5px;font-weight:800;color:#73fad1;display:flex;align-items:center;justify-content:flex-end;";
           card.appendChild(guideHint);

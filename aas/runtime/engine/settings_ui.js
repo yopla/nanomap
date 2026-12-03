@@ -23,6 +23,7 @@
       settingsAudioRowEl,
       settingsMusicMuteBtnEl,
       settingsSfxMuteBtnEl,
+      largeTextToggleEl,
       settingsReturnShipBtnEl,
       settingsScenarioRowEl,
       settingsScenarioSelectEl,
@@ -932,6 +933,68 @@
     }
     syncAudioMuteButtons();
 
+    const LARGE_TEXT_STORAGE_KEY = "assemblage_large_text";
+
+    function ensureLargeTextRowDom() {
+      let row = document.getElementById("settings-large-text-row");
+      let toggle = largeTextToggleEl || document.getElementById("large-text-toggle");
+      if (!toggle) {
+        const anchorRow = audioMuteDom.row || document.getElementById("settings-audio-row") || (joystickToggleEl && joystickToggleEl.closest("label.setting-row"));
+        if (anchorRow && anchorRow.parentNode) {
+          row = document.createElement("label");
+          row.id = "settings-large-text-row";
+          row.className = "setting-row";
+          row.setAttribute("for", "large-text-toggle");
+          row.innerHTML =
+            '<div class="setting-info">' +
+              '<div class="setting-label">Gros texte</div>' +
+              '<div class="setting-desc">Agrandit les textes des dialogues, quêtes et menus.</div>' +
+            '</div>' +
+            '<span class="switch">' +
+              '<input id="large-text-toggle" type="checkbox" />' +
+              '<span class="slider"></span>' +
+            '</span>';
+          anchorRow.insertAdjacentElement("afterend", row);
+          toggle = row.querySelector("#large-text-toggle");
+          const sw = row.querySelector(".switch");
+          if (sw) enableSwipeSwitch(sw);
+        }
+      }
+      return { row, toggle };
+    }
+
+    function readLargeTextPref() {
+      try {
+        return localStorage.getItem(LARGE_TEXT_STORAGE_KEY) === "1";
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function setLargeTextMode(enabled, persist = true) {
+      const on = Boolean(enabled);
+      state.largeText = on;
+      if (document.body) document.body.classList.toggle("large-text", on);
+      if (document.documentElement) document.documentElement.classList.toggle("large-text", on);
+      const { toggle } = ensureLargeTextRowDom();
+      if (toggle && toggle.checked !== on) toggle.checked = on;
+      if (persist) {
+        try {
+          localStorage.setItem(LARGE_TEXT_STORAGE_KEY, on ? "1" : "0");
+        } catch (_e) {}
+      }
+    }
+
+    const largeTextDom = ensureLargeTextRowDom();
+    setLargeTextMode(readLargeTextPref(), false);
+    if (largeTextDom.toggle) {
+      largeTextDom.toggle.addEventListener("change", () => {
+        setLargeTextMode(largeTextDom.toggle.checked, true);
+        const haTog = getHostAudio();
+        if (haTog && typeof haTog.playSfx === "function") haTog.playSfx("ui_toggle", { on: largeTextDom.toggle.checked });
+      });
+    }
+
     return {
       resetSettingsRestartConfirm,
       urlExistsHead,
@@ -953,6 +1016,7 @@
       resetSettingsBtnPosition,
       enableSwipeSwitch,
       syncAudioMuteButtons,
+      setLargeTextMode,
     };
   };
 })();

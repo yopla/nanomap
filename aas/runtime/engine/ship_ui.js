@@ -466,11 +466,74 @@
       }
     }
 
+    let lastGridLayoutAvailH = 0;
+    let lastGridLayoutHorizontal = null;
+
     function isHorizontalGridMode() {
       if (!gridWrapEl || typeof window.getComputedStyle !== "function") return false;
       const cs = window.getComputedStyle(gridWrapEl);
       return (cs.overflowX === "auto" || cs.overflowX === "scroll") && cs.overflowY === "hidden";
     }
+
+    function syncHorizontalGridMetrics(force = false) {
+      if (!gridWrapEl || !elementsGridEl || typeof window.getComputedStyle !== "function") return;
+      const horizontal = isHorizontalGridMode();
+      if (!horizontal) {
+        if (lastGridLayoutHorizontal !== false) {
+          elementsGridEl.style.removeProperty("--craft-grid-rows");
+          elementsGridEl.style.removeProperty("--craft-card-size");
+          elementsGridEl.style.removeProperty("--craft-icon-scale");
+          elementsGridEl.style.removeProperty("--craft-emoji-size");
+          lastGridLayoutHorizontal = false;
+          lastGridLayoutAvailH = 0;
+        }
+        return;
+      }
+      const csWrap = window.getComputedStyle(gridWrapEl);
+      const padY = (parseFloat(csWrap.paddingTop) || 0) + (parseFloat(csWrap.paddingBottom) || 0);
+      const availH = Math.floor(gridWrapEl.clientHeight - padY);
+      if (availH < 40) return;
+      if (!force && lastGridLayoutHorizontal === true && Math.abs(availH - lastGridLayoutAvailH) < 6) {
+        return;
+      }
+      lastGridLayoutHorizontal = true;
+      lastGridLayoutAvailH = availH;
+
+      const csGrid = window.getComputedStyle(elementsGridEl);
+      const gap = parseFloat(csGrid.rowGap) || 8;
+      const isLandscape = window.innerWidth > window.innerHeight;
+      let rows = 3;
+      if (isLandscape && window.innerHeight <= 540) {
+        if ((availH - gap * 2) / 3 >= 54) rows = 3;
+        else if ((availH - gap) / 2 >= 48) rows = 2;
+        else rows = 1;
+      } else if (window.innerWidth <= 720) {
+        rows = ((availH - gap * 2) / 3 >= 50) ? 3 : 2;
+      } else {
+        rows = ((availH - gap * 3) / 4 >= 92) ? 4 : (((availH - gap * 2) / 3 >= 58) ? 3 : 2);
+      }
+
+      const rawCard = Math.floor((availH - gap * (rows - 1)) / rows);
+      const cardSize = Math.max(46, Math.min(116, rawCard));
+      const iconScale = Math.max(0.62, Math.min(2.15, (cardSize - 10) / 48));
+      const emojiSize = Math.max(24, Math.round(cardSize * 0.66));
+
+      elementsGridEl.style.setProperty("--craft-grid-rows", String(rows));
+      elementsGridEl.style.setProperty("--craft-card-size", `${cardSize}px`);
+      elementsGridEl.style.setProperty("--craft-icon-scale", iconScale.toFixed(3));
+      elementsGridEl.style.setProperty("--craft-emoji-size", `${emojiSize}px`);
+    }
+
+    window.addEventListener("resize", () => {
+      if (state.uiOpen && state.shipViewMode === "craft") {
+        syncHorizontalGridMetrics(false);
+      }
+    });
+    window.addEventListener("orientationchange", () => {
+      if (state.uiOpen && state.shipViewMode === "craft") {
+        setTimeout(() => syncHorizontalGridMetrics(true), 80);
+      }
+    });
 
     function hitTestSlot(rect, x, y, pad) {
       return x >= rect.left - pad && x <= rect.right + pad && y >= rect.top - pad && y <= rect.bottom + pad;
@@ -1268,6 +1331,8 @@
         renderWorkbench();
         renderGrid();
         renderDescriptionPanel();
+        syncHorizontalGridMetrics(true);
+        requestAnimationFrame(() => syncHorizontalGridMetrics(true));
       } else if (isIntegratorMap) {
         imapView.needsAutoFit = true;
         renderIntegratorMapView();

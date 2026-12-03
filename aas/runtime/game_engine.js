@@ -468,6 +468,7 @@
   const settingsAudioRowEl = document.getElementById("settings-audio-row");
   const settingsMusicMuteBtnEl = document.getElementById("settings-music-mute-btn");
   const settingsSfxMuteBtnEl = document.getElementById("settings-sfx-mute-btn");
+  const largeTextToggleEl = document.getElementById("large-text-toggle");
   const settingsReturnShipBtnEl = document.getElementById("settings-return-ship-btn");
   const settingsScenarioRowEl = document.getElementById("settings-scenario-row");
   const settingsScenarioSelectEl = document.getElementById("settings-scenario-select");
@@ -552,7 +553,7 @@
     descPanelEl, descTitleEl, descBodyEl, descColRightEl, descDetailsBtnEl, descDetailsEl,
     descRecipeEl, descUsesBtnEl, descUsesEl, descExtActionsEl, descCloseBtnEl, dragGhostEl,
     settingsBtnEl, settingsOverlayEl, settingsCloseBtnEl, joystickToggleEl,
-    settingsAudioRowEl, settingsMusicMuteBtnEl, settingsSfxMuteBtnEl, settingsReturnShipBtnEl,
+    settingsAudioRowEl, settingsMusicMuteBtnEl, settingsSfxMuteBtnEl, largeTextToggleEl, settingsReturnShipBtnEl,
     settingsScenarioRowEl, settingsScenarioSelectEl, settingsScenarioConfirmEl,
     settingsScenarioCancelBtnEl, settingsScenarioResumeBtnEl, settingsScenarioRestartBtnEl,
     settingsRestartBtnEl, settingsRestartConfirmEl, settingsRestartCancelBtnEl, settingsRestartConfirmBtnEl,
