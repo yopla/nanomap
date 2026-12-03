@@ -2763,6 +2763,42 @@
 				"timeoutTitle": "CHRONO ÉCOULÉ",
 				"victoryTitle": "ACCORD RÉUSSI !"
 			}
+		},
+		{
+			"accentColor": "#38f2ff",
+			"controls": "Souris / Tactile (glisser pour piloter) • Flèches / ZQSD.",
+			"description": "Pilotez entre les puits gravitaires et astéroïdes magnétiques pour traverser 6 balises plasma de l'Arche Nébula-Zero.",
+			"family": "nebula",
+			"folder": "nebula",
+			"goal": "Franchissez les 6 balises plasma pour calibrer votre saut orbital.",
+			"icon": "🪐",
+			"id": "saut_gravite",
+			"layout": "framed",
+			"name": "Slalom Gravitaire",
+			"ownExit": false,
+			"params": {
+				"targetBeacons": 6
+			},
+			"path": "nebula/saut_gravite.html",
+			"presets": [],
+			"rewards": {},
+			"showSummaryMode": "never",
+			"tags": ["minijeu", "minigd"],
+			"texts": {
+				"controlsLabel": "Contrôles :",
+				"defeatTitle": "FIN DU VOL",
+				"descLabel": "Description :",
+				"endReturnHint": "Cliquez pour continuer",
+				"exitTooltip": "Passer l'interlude",
+				"goalLabel": "Objectif :",
+				"infoTooltip": "Règles & contrôles",
+				"pauseBadge": "⏸ EN PAUSE",
+				"resetTooltip": "Recommencer",
+				"resumeButtonText": "Reprendre",
+				"startButtonText": "▶ Décoller",
+				"timeoutTitle": "CHRONO ÉCOULÉ",
+				"victoryTitle": "SAUT CALIBRÉ !"
+			}
 		}
 	],
 	"sharedTexts": {

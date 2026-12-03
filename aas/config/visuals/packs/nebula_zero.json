@@ -1,0 +1,241 @@
+{
+	"version": 1,
+	"id": "nebula_zero",
+	"name": "🪐 Éclipse sur Nébula-Zero",
+	"visuals": {
+		"krix7_visuel": {
+			"name": "Krix-7 (Robot-Crabier Magnétique)",
+			"category": "extensions",
+			"tags": ["narration", "quete", "ferro", "raccourci"],
+			"layers": [
+				{ "name": "Ombre Sol", "type": "ellipse", "rx": 24, "ry": 8, "fill": "#090c1a", "stroke": "", "strokeW": 0, "visible": true, "x": 0, "y": 30, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.45 },
+				{ "name": "Pince Gauche", "type": "polygon", "closed": true, "pts": [[-16, -2], [-30, -16], [-24, -22], [-14, -10], [-20, -24], [-10, -20], [-10, -4]], "fill": "#fb923c", "stroke": "#0f172a", "strokeW": 2, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Pince Droite", "type": "polygon", "closed": true, "pts": [[16, -2], [30, -16], [24, -22], [14, -10], [20, -24], [10, -20], [10, -4]], "fill": "#fb923c", "stroke": "#0f172a", "strokeW": 2, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Pattes Base", "type": "polygon", "closed": true, "pts": [[-18, 12], [-26, 26], [-14, 22], [14, 22], [26, 26], [18, 12]], "fill": "#475569", "stroke": "#0f172a", "strokeW": 2, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Carapace Titane", "type": "ellipse", "rx": 20, "ry": 15, "fill": "$tint", "stroke": "#0f172a", "strokeW": 2.4, "visible": true, "x": 0, "y": 4, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Visière Ambre", "type": "rect", "w": 22, "h": 9, "rx": 4, "fill": "#0f172a", "stroke": "#38f2ff", "strokeW": 1.8, "visible": true, "x": 0, "y": -2, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Yeux LED", "type": "ellipse", "rx": 3, "ry": 3, "fill": "#fde047", "stroke": "", "strokeW": 0, "visible": true, "x": -5, "y": -2, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Yeux LED Droit", "type": "ellipse", "rx": 3, "ry": 3, "fill": "#fde047", "stroke": "", "strokeW": 0, "visible": true, "x": 5, "y": -2, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 }
+			]
+		},
+		"myra_lune_visuel": {
+			"name": "Myra-Lune (Botaniste Fibre Optique)",
+			"category": "extensions",
+			"tags": ["narration", "quete", "optique"],
+			"layers": [
+				{ "name": "Ombre Sol", "type": "ellipse", "rx": 20, "ry": 7, "fill": "#071a18", "stroke": "", "strokeW": 0, "visible": true, "x": 0, "y": 30, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.45 },
+				{ "name": "Chevelure Fibre", "type": "polygon", "closed": true, "pts": [[-16, -24], [0, -34], [18, -22], [24, 6], [12, 12], [-14, 12], [-24, 2]], "fill": "#34d399", "stroke": "#0f172a", "strokeW": 2, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Capsule Dorsale", "type": "rect", "w": 16, "h": 22, "rx": 6, "fill": "#0f766e", "stroke": "#a7f3d0", "strokeW": 1.8, "visible": true, "x": -12, "y": 6, "rot": -10, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Torse Combinaison", "type": "ellipse", "rx": 14, "ry": 17, "fill": "$tint", "stroke": "#0f172a", "strokeW": 2.2, "visible": true, "x": 0, "y": 10, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Visage", "type": "ellipse", "rx": 12, "ry": 12, "fill": "#d1fae5", "stroke": "#0f172a", "strokeW": 2.2, "visible": true, "x": 0, "y": -10, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Oculaire Optique", "type": "ellipse", "rx": 5, "ry": 4, "fill": "#38f2ff", "stroke": "#0f172a", "strokeW": 1.6, "visible": true, "x": 4, "y": -11, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 }
+			]
+		},
+		"orbis3_visuel": {
+			"name": "Orbis-3 (Astrophysicienne Gyroscopique)",
+			"category": "extensions",
+			"tags": ["narration", "quete", "gravite"],
+			"layers": [
+				{ "name": "Ombre Sol", "type": "ellipse", "rx": 22, "ry": 7, "fill": "#120a24", "stroke": "", "strokeW": 0, "visible": true, "x": 0, "y": 32, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.42 },
+				{ "name": "Anneau Gyroscopique", "type": "ellipse", "rx": 32, "ry": 10, "fill": "", "stroke": "#e879f9", "strokeW": 3.5, "visible": true, "x": 0, "y": 0, "rot": -22, "sx": 1, "sy": 1, "alpha": 0.95 },
+				{ "name": "Sphère Centrale", "type": "ellipse", "rx": 18, "ry": 18, "fill": "$tint", "stroke": "#0f172a", "strokeW": 2.4, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Oeil Lentille", "type": "ellipse", "rx": 8, "ry": 8, "fill": "#0f172a", "stroke": "#fde047", "strokeW": 2, "visible": true, "x": 3, "y": -2, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Pupille Étoile", "type": "ellipse", "rx": 3, "ry": 3, "fill": "#38f2ff", "stroke": "", "strokeW": 0, "visible": true, "x": 4, "y": -3, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Satellite Orbite", "type": "ellipse", "rx": 5, "ry": 5, "fill": "#fde047", "stroke": "#0f172a", "strokeW": 1.6, "visible": true, "x": 28, "y": -10, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 }
+			]
+		},
+		"frimak_visuel": {
+			"name": "Frimak (Curateur Cryo-Botanique)",
+			"category": "extensions",
+			"tags": ["narration", "quete", "cryo"],
+			"layers": [
+				{ "name": "Ombre Sol", "type": "ellipse", "rx": 22, "ry": 8, "fill": "#081c28", "stroke": "", "strokeW": 0, "visible": true, "x": 0, "y": 31, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.45 },
+				{ "name": "Scaphandre", "type": "ellipse", "rx": 17, "ry": 20, "fill": "$tint", "stroke": "#0f172a", "strokeW": 2.4, "visible": true, "x": 0, "y": 8, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Ceinture Thermale", "type": "rect", "w": 30, "h": 7, "rx": 3, "fill": "#4ade80", "stroke": "#0f172a", "strokeW": 1.8, "visible": true, "x": 0, "y": 12, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Dôme Casque", "type": "ellipse", "rx": 16, "ry": 15, "fill": "#bae6fd", "stroke": "#0f172a", "strokeW": 2.2, "visible": true, "x": 0, "y": -12, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.85 },
+				{ "name": "Fleur Interne", "type": "polygon", "closed": true, "pts": [[0, -22], [6, -13], [11, -18], [5, -8], [-5, -8], [-11, -18], [-6, -13]], "fill": "#4ade80", "stroke": "#064e3b", "strokeW": 1.5, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 }
+			]
+		},
+		"zephyr_omega_visuel": {
+			"name": "Zéphyr-Oméga (Ingénieur Solaire)",
+			"category": "extensions",
+			"tags": ["narration", "quete", "helios"],
+			"layers": [
+				{ "name": "Ombre Sol", "type": "ellipse", "rx": 22, "ry": 7, "fill": "#1f1208", "stroke": "", "strokeW": 0, "visible": true, "x": 0, "y": 31, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.45 },
+				{ "name": "Cape Photovoltaïque", "type": "polygon", "closed": true, "pts": [[-10, -8], [10, -8], [26, 24], [-26, 24]], "fill": "#1e293b", "stroke": "#fbbf24", "strokeW": 2.2, "visible": true, "x": 0, "y": 4, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Corps Solaire", "type": "ellipse", "rx": 13, "ry": 16, "fill": "$tint", "stroke": "#0f172a", "strokeW": 2.2, "visible": true, "x": 0, "y": 6, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Crête Prisme", "type": "polygon", "closed": true, "pts": [[0, -34], [12, -16], [0, -10], [-12, -16]], "fill": "#fde047", "stroke": "#0f172a", "strokeW": 2, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Visière Dorée", "type": "rect", "w": 18, "h": 7, "rx": 3, "fill": "#fb923c", "stroke": "#0f172a", "strokeW": 1.6, "visible": true, "x": 2, "y": -14, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 }
+			]
+		},
+		"solav_visuel": {
+			"name": "Sola-V (Commandante Holographique)",
+			"category": "extensions",
+			"tags": ["narration", "quete", "citadelle", "arche"],
+			"layers": [
+				{ "name": "Socle Projection", "type": "ellipse", "rx": 22, "ry": 7, "fill": "#38f2ff", "stroke": "#818cf8", "strokeW": 2, "visible": true, "x": 0, "y": 30, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.45 },
+				{ "name": "Aura Orbitale", "type": "ellipse", "rx": 28, "ry": 11, "fill": "", "stroke": "#38f2ff", "strokeW": 2.4, "visible": true, "x": 0, "y": 4, "rot": 15, "sx": 1, "sy": 1, "alpha": 0.85 },
+				{ "name": "Manteau Hologramme", "type": "polygon", "closed": true, "pts": [[-12, -6], [12, -6], [20, 26], [-20, 26]], "fill": "$tint", "stroke": "#e0f2fe", "strokeW": 2, "visible": true, "x": 0, "y": 2, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.9 },
+				{ "name": "Tête Sola-V", "type": "ellipse", "rx": 12, "ry": 13, "fill": "#bae6fd", "stroke": "#0f172a", "strokeW": 2, "visible": true, "x": 0, "y": -14, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.95 },
+				{ "name": "Couronne Étoile", "type": "polygon", "closed": true, "pts": [[-10, -24], [-4, -32], [0, -25], [4, -32], [10, -24]], "fill": "#fde047", "stroke": "#0f172a", "strokeW": 1.6, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 }
+			]
+		},
+		"relais_gravitaire_visuel": {
+			"name": "Grand Relais Gravitaire de l'Arche",
+			"category": "extensions",
+			"tags": ["arche", "citadelle"],
+			"layers": [
+				{ "name": "Anneau Externe", "type": "ellipse", "rx": 48, "ry": 48, "fill": "", "stroke": "#818cf8", "strokeW": 6, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.9 },
+				{ "name": "Anneau Interne", "type": "ellipse", "rx": 30, "ry": 30, "fill": "", "stroke": "#38f2ff", "strokeW": 4, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.95 },
+				{ "name": "Cœur Relais", "type": "polygon", "closed": true, "pts": [[0, -20], [17, 0], [0, 20], [-17, 0]], "fill": "#fde047", "stroke": "#0f172a", "strokeW": 2.4, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 }
+			]
+		},
+		"catapulte_mag_visuel": {
+			"name": "Catapulte Magnétique Express",
+			"category": "extensions",
+			"tags": ["raccourci", "vaisseau"],
+			"layers": [
+				{ "name": "Socle Ferro", "type": "rect", "w": 76, "h": 14, "rx": 5, "fill": "#334155", "stroke": "#0f172a", "strokeW": 2.4, "visible": true, "x": 0, "y": 24, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Rail Incliné", "type": "rect", "w": 84, "h": 12, "rx": 4, "fill": "#fb923c", "stroke": "#0f172a", "strokeW": 2.2, "visible": true, "x": 4, "y": 0, "rot": -28, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Bobine", "type": "ellipse", "rx": 14, "ry": 14, "fill": "#38f2ff", "stroke": "#0f172a", "strokeW": 2.2, "visible": true, "x": -18, "y": 14, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 }
+			]
+		},
+		"noyau_gravitaire_visuel": {
+			"name": "Noyau Gravitaire",
+			"category": "extensions",
+			"tags": ["relique", "arche"],
+			"layers": [
+				{ "name": "Orbite", "type": "ellipse", "rx": 34, "ry": 12, "fill": "", "stroke": "#f472b6", "strokeW": 4, "visible": true, "x": 0, "y": 0, "rot": -18, "sx": 1, "sy": 1, "alpha": 0.95 },
+				{ "name": "Sphère", "type": "ellipse", "rx": 18, "ry": 18, "fill": "#38f2ff", "stroke": "#0f172a", "strokeW": 2.4, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Éclat", "type": "polygon", "closed": true, "pts": [[0, -10], [4, -4], [10, 0], [4, 4], [0, 10], [-4, 4], [-10, 0], [-4, -4]], "fill": "#ffffff", "stroke": "", "strokeW": 0, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 }
+			]
+		},
+		"matrice_symbiotique_visuel": {
+			"name": "Matrice Symbiotique",
+			"category": "extensions",
+			"tags": ["relique", "symbiose"],
+			"layers": [
+				{ "name": "Étoile Solaire", "type": "polygon", "closed": true, "pts": [[0, -34], [9, -12], [32, -16], [14, 0], [32, 16], [9, 12], [0, 34], [-9, 12], [-32, 16], [-14, 0], [-32, -16], [-9, -12]], "fill": "#fde047", "stroke": "#0f172a", "strokeW": 2.4, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Cœur Émeraude", "type": "ellipse", "rx": 15, "ry": 15, "fill": "#34d399", "stroke": "#0f172a", "strokeW": 2.2, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Perle Cyan", "type": "ellipse", "rx": 7, "ry": 7, "fill": "#38f2ff", "stroke": "", "strokeW": 0, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 }
+			]
+		},
+		"drone_astre_visuel": {
+			"name": "Drone-Astre Symbiotique",
+			"category": "extensions",
+			"tags": ["symbiose", "vaisseau"],
+			"layers": [
+				{ "name": "Anneau Drone", "type": "ellipse", "rx": 20, "ry": 8, "fill": "", "stroke": "#34d399", "strokeW": 3, "visible": true, "x": 0, "y": 0, "rot": 12, "sx": 1, "sy": 1, "alpha": 0.95 },
+				{ "name": "Coque", "type": "ellipse", "rx": 12, "ry": 12, "fill": "#38f2ff", "stroke": "#0f172a", "strokeW": 2, "visible": true, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 },
+				{ "name": "Oeil", "type": "ellipse", "rx": 5, "ry": 5, "fill": "#fde047", "stroke": "#0f172a", "strokeW": 1.5, "visible": true, "x": 2, "y": -1, "rot": 0, "sx": 1, "sy": 1, "alpha": 1 }
+			]
+		}
+	},
+	"symbols": {
+		"krix7_anime": {
+			"name": "Krix-7 Animé",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{ "name": "Halo", "type": "ellipse", "rx": 28, "ry": 28, "fill": "#fb923c", "stroke": "", "strokeW": 0, "visible": true, "keys": [{ "f": 0, "x": 0, "y": 4, "alpha": 0.16, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": 4, "sx": 1.12, "sy": 1.12, "alpha": 0.28, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 4, "alpha": 0.16, "ease": "linear" }] },
+				{ "name": "Krix-7", "type": "instance", "visualId": "krix7_visuel", "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "rot": -2, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -4, "rot": 2, "sx": 1.03, "sy": 0.97, "alpha": 1, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "rot": -2, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear" }] }
+			]
+		},
+		"myra_lune_anime": {
+			"name": "Myra-Lune Animée",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{ "name": "Halo", "type": "ellipse", "rx": 26, "ry": 26, "fill": "#34d399", "stroke": "", "strokeW": 0, "visible": true, "keys": [{ "f": 0, "x": 0, "y": 2, "alpha": 0.18, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": 2, "sx": 1.1, "sy": 1.1, "alpha": 0.3, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 2, "alpha": 0.18, "ease": "linear" }] },
+				{ "name": "Myra-Lune", "type": "instance", "visualId": "myra_lune_visuel", "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -5, "rot": 2, "sx": 1.02, "sy": 1.02, "alpha": 1, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear" }] }
+			]
+		},
+		"orbis3_anime": {
+			"name": "Orbis-3 Animée",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{ "name": "Halo", "type": "ellipse", "rx": 30, "ry": 30, "fill": "#c084fc", "stroke": "", "strokeW": 0, "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.2, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -4, "sx": 1.15, "sy": 1.15, "alpha": 0.34, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "alpha": 0.2, "ease": "linear" }] },
+				{ "name": "Orbis-3", "type": "instance", "visualId": "orbis3_visuel", "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "rot": -5, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -8, "rot": 5, "sx": 1.03, "sy": 1.03, "alpha": 1, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "rot": -5, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear" }] }
+			]
+		},
+		"frimak_anime": {
+			"name": "Frimak Animé",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{ "name": "Halo", "type": "ellipse", "rx": 28, "ry": 28, "fill": "#7dd3fc", "stroke": "", "strokeW": 0, "visible": true, "keys": [{ "f": 0, "x": 0, "y": 2, "alpha": 0.18, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": 2, "sx": 1.1, "sy": 1.1, "alpha": 0.28, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 2, "alpha": 0.18, "ease": "linear" }] },
+				{ "name": "Frimak", "type": "instance", "visualId": "frimak_visuel", "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "rot": -2, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -4, "rot": 2, "sx": 1.02, "sy": 1.02, "alpha": 1, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "rot": -2, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear" }] }
+			]
+		},
+		"zephyr_omega_anime": {
+			"name": "Zéphyr-Oméga Animé",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{ "name": "Halo", "type": "ellipse", "rx": 28, "ry": 28, "fill": "#fbbf24", "stroke": "", "strokeW": 0, "visible": true, "keys": [{ "f": 0, "x": 0, "y": 2, "alpha": 0.18, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": 2, "sx": 1.14, "sy": 1.14, "alpha": 0.32, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 2, "alpha": 0.18, "ease": "linear" }] },
+				{ "name": "Zéphyr", "type": "instance", "visualId": "zephyr_omega_visuel", "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -6, "rot": 3, "sx": 1.03, "sy": 1.03, "alpha": 1, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear" }] }
+			]
+		},
+		"solav_anime": {
+			"name": "Sola-V Animée",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{ "name": "Halo", "type": "ellipse", "rx": 32, "ry": 32, "fill": "#38f2ff", "stroke": "", "strokeW": 0, "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.22, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -4, "sx": 1.16, "sy": 1.16, "alpha": 0.38, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "alpha": 0.22, "ease": "linear" }] },
+				{ "name": "Sola-V", "type": "instance", "visualId": "solav_visuel", "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -7, "rot": 0, "sx": 1.02, "sy": 1.02, "alpha": 1, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear" }] }
+			]
+		},
+		"relais_gravitaire_anime": {
+			"name": "Grand Relais Animé",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{ "name": "Relais", "type": "instance", "visualId": "relais_gravitaire_visuel", "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -4, "rot": 18, "sx": 1.05, "sy": 1.05, "alpha": 1, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear" }] }
+			]
+		},
+		"catapulte_mag_anime": {
+			"name": "Catapulte Magnétique Animée",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{ "name": "Catapulte", "type": "instance", "visualId": "catapulte_mag_visuel", "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -3, "rot": -2, "sx": 1.03, "sy": 1.03, "alpha": 1, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear" }] }
+			]
+		},
+		"noyau_gravitaire_pulse": {
+			"name": "Noyau Gravitaire Pulse",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{ "name": "Noyau", "type": "instance", "visualId": "noyau_gravitaire_visuel", "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "rot": 0, "sx": 0.96, "sy": 0.96, "alpha": 0.94, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -5, "rot": 10, "sx": 1.08, "sy": 1.08, "alpha": 1, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "rot": 0, "sx": 0.96, "sy": 0.96, "alpha": 0.94, "ease": "linear" }] }
+			]
+		},
+		"matrice_symbiotique_pulse": {
+			"name": "Matrice Symbiotique Pulse",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{ "name": "Matrice", "type": "instance", "visualId": "matrice_symbiotique_visuel", "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "rot": 0, "sx": 0.96, "sy": 0.96, "alpha": 0.94, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -4, "rot": 20, "sx": 1.1, "sy": 1.1, "alpha": 1, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "rot": 0, "sx": 0.96, "sy": 0.96, "alpha": 0.94, "ease": "linear" }] }
+			]
+		},
+		"drone_astre_anime": {
+			"name": "Drone-Astre Animé",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{ "name": "Drone", "type": "instance", "visualId": "drone_astre_visuel", "visible": true, "keys": [{ "f": 0, "x": 0, "y": 0, "rot": -6, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut" }, { "f": 30, "x": 0, "y": -6, "rot": 6, "sx": 1.04, "sy": 1.04, "alpha": 1, "ease": "easeInOut" }, { "f": 60, "x": 0, "y": 0, "rot": -6, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear" }] }
+			]
+		}
+	}
+}

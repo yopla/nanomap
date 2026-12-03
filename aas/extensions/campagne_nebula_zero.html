@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Orchestrateur Campagne — Éclipse sur Nébula-Zero</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "endingCinematicsJson",
+      "label": "Cinématiques des 3 Fins (JSON)",
+      "type": "textarea",
+      "default": "{\"catapulte\":\"nebula_fin_catapulte\",\"eveil\":\"nebula_fin_eveil\",\"symbiose\":\"nebula_fin_symbiose\"}"
+    }
+  ]
+}
+</script>
+<style>
+  .neb-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .neb-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(10, 18, 38, 0.94);
+    border: 2px solid rgba(56, 242, 255, 0.34);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .neb-card.done { border-color: rgba(52, 211, 153, 0.72); background: rgba(12, 38, 42, 0.92); }
+  .neb-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 800; color: #f8fafc; font-size: 16px; }
+  .neb-pill { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.45); color: #fde047; }
+  .neb-pill.done { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+  .neb-desc { font-size: 14px; line-height: 1.45; color: rgba(226, 238, 252, 0.9); }
+  .neb-btn {
+    margin-top: 4px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(56, 242, 255, 0.65);
+    background: linear-gradient(135deg, rgba(56, 242, 255, 0.9), rgba(52, 211, 153, 0.88));
+    color: #091224;
+    font-weight: 900;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  #nebula-journal-hud-btn {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top, 14px));
+    left: max(64px, calc(env(safe-area-inset-left, 12px) + 54px));
+    z-index: 920;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 2px solid rgba(56, 242, 255, 0.58);
+    background: rgba(10, 18, 38, 0.88);
+    color: #e2f2ff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+  #nebula-journal-hud-btn:hover {
+    background: rgba(18, 34, 68, 0.95);
+    border-color: #38f2ff;
+  }
+</style>
+<script>
+// Extension 100 % solo : campagne_nebula_zero.html
+// Suit les interactions des 6 secteurs, la quête annexe express, le Consensus des 6 Gardiens, le bouton HUD Journal et les 3 fins.
+(() => {
+  const FILENAME = "campagne_nebula_zero.html";
+  const STYLE_ID = "assemblage-nebula-style";
+  const JOURNAL_BTN_ID = "nebula-journal-hud-btn";
+
+  const ENDINGS = [
+    { id: "catapulte", flag: "fin_catapulte_nebula", icon: "🚀", title: "Fin 1 — Décollage par Catapulte Magnétique", desc: "Quête annexe express de Krix-7 : envolée rapide hors de Nébula-Zero grâce à la Catapulte Magnétique.", defaultCin: "nebula_fin_catapulte" },
+    { id: "eveil", flag: "fin_eveil_nebula", icon: "🪐", title: "Fin 2 — L'Éveil de l'Arche Nébula-Zero", desc: "Fin principale : rallumez le Grand Relais Gravitaire avec Sola-V grâce au Noyau Gravitaire.", defaultCin: "nebula_fin_eveil" },
+    { id: "symbiose", flag: "fin_symbiose_nebula", icon: "✨", title: "Fin 3 — Renaissance Symbiotique", desc: "Fin parfaite : unissez les 6 Gardiens pour forger la Matrice Symbiotique.", defaultCin: "nebula_fin_symbiose" },
+  ];
+
+  function escapeHtml(s) {
+    return String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  }
+
+  function injectStyle() {
+    const old = document.getElementById(STYLE_ID);
+    if (old) old.remove();
+    const src = Array.from(document.querySelectorAll("style")).find((el) => el.textContent && el.textContent.includes(".neb-wrap"));
+    if (!src) return () => {};
+    const st = document.createElement("style");
+    st.id = STYLE_ID;
+    st.textContent = src.textContent;
+    document.head.appendChild(st);
+    return () => { if (st.parentNode) st.remove(); };
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host) {
+      const removeStyle = injectStyle();
+      host.registerCleanup(removeStyle);
+
+      // Bouton HUD permanent pour ouvrir le Journal de Quête dès le démarrage
+      const oldBtn = document.getElementById(JOURNAL_BTN_ID);
+      if (oldBtn) oldBtn.remove();
+      const jBtn = document.createElement("button");
+      jBtn.id = JOURNAL_BTN_ID;
+      jBtn.type = "button";
+      jBtn.textContent = "📜 Journal";
+      jBtn.title = "Ouvrir le Journal de Quête";
+      jBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const questsSvc = host.services && typeof host.services.get === "function" ? host.services.get("quests") : null;
+        if (questsSvc && typeof questsSvc.toggleJournal === "function") {
+          questsSvc.toggleJournal(true);
+        }
+      });
+      document.body.appendChild(jBtn);
+      host.registerCleanup(() => { if (jBtn.parentNode) jBtn.remove(); });
+
+      let cinMap = {
+        catapulte: "nebula_fin_catapulte",
+        eveil: "nebula_fin_eveil",
+        symbiose: "nebula_fin_symbiose",
+      };
+      try {
+        const raw = JSON.parse(String(host.ui.getConfig("endingCinematicsJson", "{}") || "{}"));
+        if (raw && typeof raw === "object") cinMap = Object.assign(cinMap, raw);
+      } catch (_e) {}
+
+      const saved = host.state.get() || {};
+      const state = {
+        pylons: Number(saved.pylons || 0),
+        optics: Number(saved.optics || 0),
+        orbs: Number(saved.orbs || 0),
+        flowers: Number(saved.flowers || 0),
+        towers: Number(saved.towers || 0),
+        beacons: Number(saved.beacons || 0),
+        mobsDefeated: Number(saved.mobsDefeated || 0),
+        npcsVisited: Array.isArray(saved.npcsVisited) ? saved.npcsVisited.slice() : [],
+        consensusGranted: Boolean(saved.consensusGranted),
+        endings: Object.assign({ catapulte: false, eveil: false, symbiose: false }, saved.endings || {}),
+      };
+
+      function persist() {
+        host.state.set(state, true);
+      }
+
+      function setFlagOnce(flagKey, toastText = "") {
+        if (!host.progress || typeof host.progress.setFlag !== "function") return false;
+        if (host.progress.getFlag(flagKey, false)) return false;
+        host.progress.setFlag(flagKey, true, true);
+        if (toastText) host.ui.showToast(toastText);
+        return true;
+      }
+
+      function syncStat(statKey, val) {
+        if (!host.progress || typeof host.progress.setStat !== "function") return;
+        const clean = Math.max(0, Math.floor(Number(val || 0)));
+        if (Number(host.progress.getStat(statKey) || 0) !== clean) {
+          host.progress.setStat(statKey, clean, true);
+        }
+      }
+
+      function hasUnlockedItem(id) {
+        if (!host.game) return false;
+        const disc = host.game.discovered && typeof host.game.discovered.has === "function" && host.game.discovered.has(id);
+        const qty = typeof host.game.getQty === "function" && host.game.getQty(id) > 0;
+        return Boolean(disc || qty);
+      }
+
+      function syncCraftFlags() {
+        const hasBobine = hasUnlockedItem("bobine_plasma");
+        const hasOrb = hasUnlockedItem("module_orbite");
+        const hasBio = hasUnlockedItem("coeur_biodome");
+        if (hasBobine) setFlagOnce("bobine_plasma_ok");
+        if (hasOrb) setFlagOnce("module_orbite_ok");
+        if (hasBio) setFlagOnce("coeur_biodome_ok");
+        if (hasOrb && hasBio) setFlagOnce("nebula_paliers_prets");
+      }
+
+      function checkConsensusAndEclipse() {
+        syncCraftFlags();
+        const sectorsAwake =
+          (state.pylons >= 3 ? 1 : 0) +
+          (state.optics >= 2 ? 1 : 0) +
+          (state.orbs >= 2 ? 1 : 0) +
+          (state.flowers >= 2 ? 1 : 0) +
+          (state.towers >= 2 ? 1 : 0) +
+          (state.beacons >= 2 ? 1 : 0);
+
+        if (sectorsAwake >= 2 || state.npcsVisited.length >= 3) {
+          setFlagOnce("nebula_eclipse_revelation", "🌒 Archive du Protocole Éclipse déchiffrée !");
+        }
+
+        if (!state.consensusGranted) {
+          const discCount = host.game && host.game.discovered ? host.game.discovered.size : 0;
+          if ((state.npcsVisited.length >= 6 && sectorsAwake >= 3) || discCount >= 24) {
+            state.consensusGranted = true;
+            persist();
+            setFlagOnce("consensus_pret", "🔑 Clef du Consensus forgée par les 6 Gardiens !");
+            if (host.game && typeof host.game.addItem === "function") {
+              const hasIt = typeof host.game.getQty === "function" && host.game.getQty("clef_consensus") > 0;
+              if (!hasIt) host.game.addItem("clef_consensus", 1, true);
+            }
+          }
+        }
+      }
+
+      function syncProgressFlags() {
+        syncStat("nebula_pylons", state.pylons);
+        syncStat("nebula_optics", state.optics);
+        syncStat("nebula_orbs", state.orbs);
+        syncStat("nebula_flowers", state.flowers);
+        syncStat("nebula_towers", state.towers);
+        syncStat("nebula_beacons", state.beacons);
+        syncStat("nebula_mobs", state.mobsDefeated);
+        syncStat("nebula_npcs_count", state.npcsVisited.length);
+
+        if (state.pylons >= 3) setFlagOnce("ferro_pylons_ok", "🧲 3 pylônes inductifs activés dans la Baie !");
+        if (state.optics >= 2) setFlagOnce("optique_reseau_ok", "🧬 2 nœuds optiques synchronisés !");
+        if (state.orbs >= 2) setFlagOnce("gravite_orbes_ok", "🪐 2 orbes gravitaires verrouillés !");
+        if (state.flowers >= 2) setFlagOnce("cryo_serre_ok", "🧊 2 fleurs cryo-stellaires écloses !");
+        if (state.towers >= 2) setFlagOnce("helios_tours_ok", "☀️ 2 tours Hélios rechargées !");
+        if (state.beacons >= 2) setFlagOnce("citadelle_balises_ok", "🛰️ 2 balises de phase allumées !");
+        if (state.mobsDefeated >= 2) setFlagOnce("nebula_gardiens_calmes", "⚡ 2 sentinelles neutralisées !");
+        if (state.npcsVisited.length >= 6) setFlagOnce("six_gardiens_rencontres");
+        checkConsensusAndEclipse();
+      }
+
+      syncProgressFlags();
+
+      function handleBiomeEvent(detail) {
+        if (!detail || !detail.type) return;
+        const t = String(detail.type);
+        if (t === "ferro_pylon_activated") state.pylons += 1;
+        else if (t === "optic_node_synced") state.optics += 1;
+        else if (t === "grav_orb_locked") state.orbs += 1;
+        else if (t === "cryo_flower_bloomed") state.flowers += 1;
+        else if (t === "helios_tower_charged") state.towers += 1;
+        else if (t === "citadelle_beacon_lit") state.beacons += 1;
+        else return;
+        persist();
+        syncProgressFlags();
+      }
+
+      const bus = { emit: (type, payload) => handleBiomeEvent(Object.assign({ type }, payload || {})) };
+      window.AssemblageNebulaBus = bus;
+      const onDomEvent = (ev) => handleBiomeEvent(ev && ev.detail);
+      window.addEventListener("assemblage:nebula", onDomEvent);
+      host.registerCleanup(() => {
+        window.removeEventListener("assemblage:nebula", onDomEvent);
+        if (window.AssemblageNebulaBus === bus) delete window.AssemblageNebulaBus;
+      });
+
+      host.events.on("actor:killed", (ev) => {
+        if (!ev || !ev.actorId) return;
+        state.mobsDefeated += 1;
+        persist();
+        syncProgressFlags();
+      });
+
+      host.events.on("dialogue:started", (ev) => {
+        const dlgId = String((ev && ev.dialogue && ev.dialogue.id) || (ev && ev.dialogueId) || "").trim();
+        if (!dlgId) return;
+        if (!state.npcsVisited.includes(dlgId)) {
+          state.npcsVisited.push(dlgId);
+          persist();
+          syncProgressFlags();
+        }
+      });
+
+      host.events.on("element:crafted", () => {
+        checkConsensusAndEclipse();
+      });
+
+      host.events.on("item:added", () => {
+        checkConsensusAndEclipse();
+      });
+
+      function playCinematic(cinId, onDone) {
+        if (window.AssemblageCinematics && typeof window.AssemblageCinematics.playOverlay === "function") {
+          window.AssemblageCinematics.playOverlay(cinId, { onComplete: onDone });
+        } else if (typeof onDone === "function") {
+          onDone();
+        }
+      }
+
+      function openEndingsModal(justUnlockedId = "") {
+        const countDone = ENDINGS.filter((e) => state.endings[e.id]).length;
+        const cardsHtml = ENDINGS.map((e) => {
+          const unlocked = Boolean(state.endings[e.id]);
+          const isNew = e.id === justUnlockedId;
+          return `
+            <div class="neb-card ${unlocked ? "done" : ""}">
+              <div class="neb-head">
+                <span>${e.icon} ${escapeHtml(e.title)}</span>
+                <span class="neb-pill ${unlocked ? "done" : ""}">${unlocked ? (isNew ? "✨ Débloquée !" : "✅ Obtenue") : "🔒 À découvrir"}</span>
+              </div>
+              <div class="neb-desc">${escapeHtml(e.desc)}</div>
+              ${unlocked ? `<button type="button" class="neb-btn" data-replay-end="${e.id}">🎬 Rejouer la cinématique</button>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        host.ui.showModal({
+          icon: "🪐",
+          title: `Fins de Nébula-Zero (${countDone}/3)`,
+          html: `<div class="neb-wrap"><div class="neb-desc">Vous pouvez continuer votre exploration en monde ouvert pour découvrir les 3 fins différentes.</div>${cardsHtml}</div>`,
+          onMount(bodyEl) {
+            bodyEl.querySelectorAll("[data-replay-end]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const eid = String(btn.dataset.replayEnd || "");
+                const cinId = cinMap[eid] || "nebula_fin_eveil";
+                if (typeof host.ui.closeModal === "function") host.ui.closeModal();
+                playCinematic(cinId, () => openEndingsModal(""));
+              });
+            });
+          },
+        });
+      }
+
+      host.events.on("campaign:nebula_ending", (payload) => {
+        const rawKind = String((payload && payload.value) || "eveil").trim().toLowerCase();
+        const kind = (rawKind === "catapulte" || rawKind === "symbiose") ? rawKind : "eveil";
+        state.endings[kind] = true;
+        persist();
+        const def = ENDINGS.find((e) => e.id === kind) || ENDINGS[1];
+        setFlagOnce(def.flag);
+        setFlagOnce("premiere_fin_nebula");
+        const cinId = cinMap[kind] || def.defaultCin;
+        playCinematic(cinId, () => openEndingsModal(kind));
+      });
+
+      if (typeof host.ui.addSettingButton === "function") {
+        host.ui.addSettingButton({
+          id: "nebula_endings_gallery",
+          label: "🪐 Galerie des 3 Fins (Nébula-Zero)",
+          desc: "Consultez votre progression vers les 3 fins et rejouez leurs cinématiques.",
+          buttonText: "🪐 Voir",
+          onClick: () => {
+            try { host.game.closeSettingsUI(); } catch (_e) {}
+            openEndingsModal("");
+          },
+        });
+      }
+    },
+  };
+})();
+</script>
+</body>
+</html>

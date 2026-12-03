@@ -1,0 +1,215 @@
+{
+	"version": 1,
+	"notifyAfterFlag": "",
+	"quests": [
+		{
+			"id": "q_nebula_principale",
+			"title": "Réveiller l'Arche Nébula-Zero",
+			"icon": "🪐",
+			"category": "main",
+			"description": "Explorez librement les 6 secteurs de Nébula-Zero (ou la Planète unifiée 🌐), assemblez le Noyau Gravitaire et rejoignez Sola-V à la Citadelle.",
+			"autoStart": true,
+			"startFlag": "",
+			"giverActorId": "",
+			"tags": ["campagne", "quete", "arche"],
+			"stages": [
+				{
+					"stage": 10,
+					"text": "Parlez à Krix-7 🦀 dans la Baie de Ferrofluide (ou explorez déjà n'importe quel secteur du Vaisseau).",
+					"status": "active",
+					"markerAnchorId": "ancre_krix7",
+					"setFlag": "",
+					"rewardElementId": "",
+					"rewardCount": 1
+				},
+				{
+					"stage": 20,
+					"text": "Forgez 🛰️ Module Orbital et 🌐 Cœur de Biodôme en parcourant les 6 secteurs ouverts.",
+					"status": "active",
+					"markerAnchorId": "ancre_myra",
+					"markerAnchorIds": ["ancre_myra", "ancre_orbis3", "ancre_frimak", "ancre_zephyr"],
+					"setFlag": "",
+					"rewardElementId": "",
+					"rewardCount": 1,
+					"subObjectives": [
+						{ "id": "sub_orbite", "icon": "🛰️", "label": "Forger Module Orbital (Niv. 4)", "flagKey": "module_orbite_ok", "markerBiomeId": "plateau_gravite" },
+						{ "id": "sub_biodome", "icon": "🌐", "label": "Forger Cœur de Biodôme (Niv. 4)", "flagKey": "coeur_biodome_ok", "markerBiomeId": "serre_cryo" }
+					]
+				},
+				{
+					"stage": 30,
+					"text": "Assemblez 🛰️ Module Orbital + 🌐 Cœur de Biodôme → 🪐 Noyau Gravitaire (Niv. 5).",
+					"status": "active",
+					"markerAnchorId": "",
+					"markerShip": true,
+					"markerShipIcon": "🛸",
+					"markerShipLabel": "Vaisseau — Assemblage",
+					"setFlag": "",
+					"rewardElementId": "",
+					"rewardCount": 1
+				},
+				{
+					"stage": 40,
+					"text": "Apportez 🪐 Noyau Gravitaire (ou ✨ Matrice Symbiotique) à Sola-V 🛰️ dans la Citadelle Singulière !",
+					"status": "active",
+					"markerAnchorId": "ancre_solav",
+					"setFlag": "",
+					"rewardElementId": "",
+					"rewardCount": 1
+				},
+				{
+					"stage": 100,
+					"text": "L'Arche Nébula-Zero est réveillée et stabilisée !",
+					"status": "completed",
+					"markerAnchorId": "",
+					"setFlag": "q_nebula_principale_done",
+					"rewardElementId": "",
+					"rewardCount": 1
+				}
+			],
+			"autoTriggers": [
+				{ "onEvent": "flag_set", "key": "krix7_parle", "fromStage": 10, "setStage": 20 },
+				{ "onEvent": "flag_set", "key": "nebula_paliers_prets", "fromStage": 20, "setStage": 30 },
+				{ "onEvent": "item:added", "key": "noyau_gravitaire", "fromStage": 30, "setStage": 40 },
+				{ "onEvent": "flag_set", "key": "fin_eveil_nebula", "fromStage": 40, "setStage": 100 },
+				{ "onEvent": "flag_set", "key": "fin_symbiose_nebula", "fromStage": 40, "setStage": 100 }
+			]
+		},
+		{
+			"id": "q_catapulte_express",
+			"title": "Annexe — La Catapulte de Krix-7 (Fin Rapide)",
+			"icon": "🚀",
+			"category": "side",
+			"description": "Quête annexe pour finir vite : activez 3 pylônes (Baie), synchronisez 2 nœuds (Jungle Optique), forgez 1 Bobine Plasma et récupérez le Rail chez Krix-7.",
+			"autoStart": true,
+			"startFlag": "",
+			"giverActorId": "",
+			"tags": ["quete", "raccourci"],
+			"stages": [
+				{
+					"stage": 10,
+					"text": "Préparez la calibration de la Catapulte et demandez le 🛤️ Rail de Catapulte à Krix-7 🦀.",
+					"status": "active",
+					"markerAnchorId": "ancre_krix7",
+					"setFlag": "",
+					"rewardElementId": "",
+					"rewardCount": 1,
+					"subObjectives": [
+						{ "id": "cat_pylons", "icon": "🧲", "label": "3 pylônes dans la Baie", "flagKey": "ferro_pylons_ok", "statKey": "nebula_pylons", "target": 3, "markerBiomeId": "baie_ferrofluide" },
+						{ "id": "cat_optique", "icon": "🧬", "label": "2 nœuds en Jungle Optique", "flagKey": "optique_reseau_ok", "statKey": "nebula_optics", "target": 2, "markerBiomeId": "foret_optique" },
+						{ "id": "cat_bobine", "icon": "🔌", "label": "Forger 1 Bobine Plasma", "flagKey": "bobine_plasma_ok", "markerShip": true },
+						{ "id": "cat_rail", "icon": "🛤️", "label": "Prendre le Rail chez Krix-7", "flagKey": "rail_krix7_remis", "markerAnchorId": "ancre_krix7" }
+					]
+				},
+				{
+					"stage": 20,
+					"text": "Assemblez 🔌 Bobine Plasma + 🛤️ Rail → 🚀 Catapulte Magnétique, puis parlez à Krix-7 (Fin 1).",
+					"status": "active",
+					"markerAnchorId": "ancre_krix7",
+					"setFlag": "",
+					"rewardElementId": "",
+					"rewardCount": 1
+				},
+				{
+					"stage": 100,
+					"text": "Décollage express par Catapulte Magnétique accompli (Fin 1) !",
+					"status": "completed",
+					"markerAnchorId": "",
+					"setFlag": "q_catapulte_express_done",
+					"rewardElementId": "",
+					"rewardCount": 1
+				}
+			],
+			"autoTriggers": [
+				{ "onEvent": "flag_set", "key": "rail_krix7_remis", "fromStage": 10, "setStage": 20 },
+				{ "onEvent": "flag_set", "key": "fin_catapulte_nebula", "fromStage": 20, "setStage": 100 }
+			]
+		},
+		{
+			"id": "q_consensus_arche",
+			"title": "Annexe — Le Consensus des 6 Gardiens (Fin 3)",
+			"icon": "✨",
+			"category": "side",
+			"description": "Rencontrez les 6 Gardiens et réveillez 3 secteurs (ou 24 éléments découverts) pour obtenir la 🔑 Clef du Consensus et forger la ✨ Matrice Symbiotique.",
+			"autoStart": false,
+			"startFlag": "krix7_parle",
+			"giverActorId": "",
+			"tags": ["quete", "symbiose"],
+			"stages": [
+				{
+					"stage": 10,
+					"text": "Rencontrez les 6 Gardiens de l'Arche et réveillez les systèmes interactifs pour débloquer la 🔑 Clef du Consensus.",
+					"status": "active",
+					"markerAnchorId": "",
+					"setFlag": "",
+					"rewardElementId": "",
+					"rewardCount": 1,
+					"subObjectives": [
+						{ "id": "con_pnj", "icon": "💬", "label": "Parler aux 6 Gardiens", "flagKey": "six_gardiens_rencontres", "statKey": "nebula_npcs_count", "target": 6 },
+						{ "id": "con_grav", "icon": "🪐", "label": "Verrouiller 2 orbes (Anti-G)", "flagKey": "gravite_orbes_ok", "statKey": "nebula_orbs", "target": 2, "markerBiomeId": "plateau_gravite" },
+						{ "id": "con_cryo", "icon": "🧊", "label": "Ouvrir 2 fleurs (Biodôme)", "flagKey": "cryo_serre_ok", "statKey": "nebula_flowers", "target": 2, "markerBiomeId": "serre_cryo" }
+					]
+				},
+				{
+					"stage": 20,
+					"text": "Assemblez 🪐 Noyau Gravitaire + 🔑 Clef du Consensus → ✨ Matrice Symbiotique et apportez-la à Sola-V 🛰️.",
+					"status": "active",
+					"markerAnchorId": "ancre_solav",
+					"setFlag": "",
+					"rewardElementId": "",
+					"rewardCount": 1
+				},
+				{
+					"stage": 100,
+					"text": "Renaissance Symbiotique accomplie (Fin 3) !",
+					"status": "completed",
+					"markerAnchorId": "",
+					"setFlag": "q_consensus_arche_done",
+					"rewardElementId": "",
+					"rewardCount": 1
+				}
+			],
+			"autoTriggers": [
+				{ "onEvent": "flag_set", "key": "consensus_pret", "fromStage": 10, "setStage": 20 },
+				{ "onEvent": "flag_set", "key": "fin_symbiose_nebula", "fromStage": 20, "setStage": 100 }
+			]
+		},
+		{
+			"id": "q_exo_skins",
+			"title": "Annexe — Atelier d'Exo-Combinaisons",
+			"icon": "🧑‍🚀",
+			"category": "side",
+			"description": "Forgez le 🧑‍🚀 Module Exo-Skin (Goutte de Ferrofluide + Fibre Optique) ou ouvrez l'Atelier Skins Nébula-Zero dans Paramètres pour équiper une tenue.",
+			"autoStart": false,
+			"startFlag": "myra_parle",
+			"giverActorId": "",
+			"tags": ["quete", "avatar"],
+			"stages": [
+				{
+					"stage": 10,
+					"text": "Essayez une nouvelle Exo-Combinaison dans l'Atelier Skins Nébula-Zero.",
+					"status": "active",
+					"markerAnchorId": "",
+					"markerShip": true,
+					"markerShipIcon": "🧑‍🚀",
+					"markerShipLabel": "Atelier Skins Nébula-Zero",
+					"setFlag": "",
+					"rewardElementId": "",
+					"rewardCount": 1
+				},
+				{
+					"stage": 100,
+					"text": "Exo-Combinaison équipée !",
+					"status": "completed",
+					"markerAnchorId": "",
+					"setFlag": "q_exo_skins_done",
+					"rewardElementId": "",
+					"rewardCount": 1
+				}
+			],
+			"autoTriggers": [
+				{ "onEvent": "flag_set", "key": "skin_nebula_essaye", "fromStage": 10, "setStage": 100 }
+			]
+		}
+	]
+}

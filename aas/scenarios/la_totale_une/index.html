@@ -72,7 +72,7 @@
   }
   @keyframes bootLoadSpin { to { transform: rotate(360deg); } }
 </style>
-<link id="assemblage-main-css" rel="stylesheet" href="../../runtime/assemblage.css?v=v0.3.38-1796307166" />
+<link id="assemblage-main-css" rel="stylesheet" href="../../runtime/assemblage.css?v=v0.3.41-1796310979" />
 </head>
 <body>
 <div id="boot-loading-overlay" role="status" aria-live="polite">
@@ -388,6 +388,15 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			"includeInExport": true,
 			"isBase": false,
 			"name": "La Planète Carillon"
+		},
+		{
+			"description": "Aventure solo SF en monde ouvert : après un crash magnétique sur l'Arche Nébula-Zero, explorez librement 6 secteurs SF interactifs + la planète sphérique unifiée, boussole et journal actifs dès le départ, et débloquez la Fin Rapide (Catapulte), la Fin Principale (Éveil) ou la Fin Parfaite (Symbiose).",
+			"exported": true,
+			"icon": "🪐",
+			"id": "nebula_zero",
+			"includeInExport": true,
+			"isBase": false,
+			"name": "Éclipse sur Nébula-Zero"
 		}
 	]
 }/*SCENARIO_META_JSON_END*/,
@@ -18582,6 +18591,38 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 			}
 		},
 		{
+			"accentColor": "#38d6ff",
+			"controls": "",
+			"description": "Pilotez entre les puits gravitaires et astéroïdes magnétiques pour traverser 6 balises plasma de l'Arche Nébula-Zero.",
+			"family": "nebula",
+			"folder": "nebula",
+			"goal": "",
+			"icon": "🪐",
+			"id": "saut_gravite",
+			"layout": "framed",
+			"name": "Slalom Gravitaire",
+			"ownExit": false,
+			"params": {},
+			"path": "nebula/saut_gravite.html",
+			"presets": [],
+			"rewards": {},
+			"showSummaryMode": "inherit",
+			"tags": [],
+			"texts": {
+				"controlsLabel": "Contrôles :",
+				"descLabel": "Description :",
+				"endReturnHint": "Cliquez pour revenir au jeu principal",
+				"exitTooltip": "Revenir au jeu principal",
+				"goalLabel": "Objectif :",
+				"infoTooltip": "Titre, description, objectif et contrôles",
+				"pauseBadge": "⏸ EN PAUSE",
+				"resetTooltip": "Recommencer",
+				"resumeButtonText": "Reprendre",
+				"startButtonText": "▶ Commencer",
+				"timeoutTitle": "CHRONO ÉCOULÉ"
+			}
+		},
+		{
 			"accentColor": "#a78bfa",
 			"controls": "Pointer / Glisser ou Flèches/ZQSD : viser avec le canon (uubm/AtCs) • Clic / Espace : tirer (Obus / Rafale Sable oMbJ / Bouclier Quadtree hPEM) • Touches 1/2/3 ou Clic droit : changer de mode",
 			"description": "Fusion de AtCs.as (tourelles sur terrain destructible + visée parabolique), uubm.as (canon balistique), oMbJ.as (rafale & éboulement cellulaire du sable), 9WHW.as (sol stratifié pixel-perfect + débris), CZr2.as (blobs creuseurs + vagues marines), uQED.as (fragmentation quadtree récursive), hPEM.as (ajout/rebouchage quadtree) et kjOp.as (éclatement en dalles 3D).",
@@ -21061,30 +21102,30 @@ window.__ASSEMBLAGE_BOOT_DATA = {
 }/*MINIGD_MANIFEST_JSON_END*/
 };
 </script>
-<script src="../../runtime/visuals_loader.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/rig_cinematic_runtime.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/biome_loader.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/actor_loader.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/dialogue_runner.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/quest_manager.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/reward_manager.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/host_core.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/biome_audio.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/fullscreen_popup.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/dev_tools.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/engine/elements_sprites.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/minigd_votes.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/engine/anchors.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/engine/ship_pilot.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/engine/ship_ui.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/engine/saves.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/engine/settings_ui.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/engine/canvas_renderer.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/engine/scoped_host.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/engine/conditions.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/engine/hot_reload.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/engine/back_navigation.js?v=v0.3.38-1796307166"></script>
-<script src="../../runtime/game_engine.js?v=v0.3.38-1796307166"></script>
-<div id="version-badge" aria-hidden="true">v0.3.38</div>
+<script src="../../runtime/visuals_loader.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/rig_cinematic_runtime.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/biome_loader.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/actor_loader.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/dialogue_runner.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/quest_manager.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/reward_manager.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/host_core.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/biome_audio.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/fullscreen_popup.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/dev_tools.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/engine/elements_sprites.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/minigd_votes.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/engine/anchors.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/engine/ship_pilot.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/engine/ship_ui.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/engine/saves.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/engine/settings_ui.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/engine/canvas_renderer.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/engine/scoped_host.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/engine/conditions.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/engine/hot_reload.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/engine/back_navigation.js?v=v0.3.41-1796310979"></script>
+<script src="../../runtime/game_engine.js?v=v0.3.41-1796310979"></script>
+<div id="version-badge" aria-hidden="true">v0.3.41</div>
 </body>
 </html>

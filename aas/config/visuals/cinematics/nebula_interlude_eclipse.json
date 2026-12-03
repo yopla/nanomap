@@ -1,0 +1,148 @@
+{
+	"version": 1,
+	"id": "nebula_interlude_eclipse",
+	"name": "🌒 Le Protocole Éclipse (3 Plans)",
+	"description": "Interlude narratif : les systèmes réveillés projettent l'archive de l'Arche Nébula-Zero, mise en veille il y a 400 ans lors d'une grande tempête solaire.",
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0,
+	"music": {
+		"preset": "scifi_weird",
+		"durationSec": 9.0
+	},
+	"shots": [
+		{
+			"id": "ne1_flashback_solaire",
+			"title": "Plan 1 — L'Éruption d'Il y a 400 Ans",
+			"duration": 90,
+			"bgTop": "#1c0b16",
+			"bgMid": "#451822",
+			"bgBottom": "#6e2918",
+			"vignette": 0.25,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.0, "rot": 0, "shake": 1.5, "ease": "easeInOut" },
+				{ "f": 90, "x": 0, "y": 0, "zoom": 1.12, "rot": 0, "shake": 3.0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "ne1_meteors",
+					"name": "Tempête Solaire",
+					"kind": "preset_vector",
+					"preset": "meteor_storm",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.6,
+					"params": { "count": 14, "color": "#fbbf24", "accent": "#fb923c", "angle": 20, "speed": 1.25, "seed": 88 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.9, "ease": "linear" }]
+				},
+				{
+					"id": "ne1_relais",
+					"name": "Relais en Alerte",
+					"kind": "symbol",
+					"symbolId": "relais_gravitaire_anime",
+					"tint": "#fbbf24",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": 0, "sx": 1.65, "sy": 1.65, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "ne2_mise_en_veille",
+			"title": "Plan 2 — Mise en Sommeil Cryo-Optique",
+			"duration": 90,
+			"bgTop": "#081226",
+			"bgMid": "#112242",
+			"bgBottom": "#1b335c",
+			"vignette": 0.2,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.04, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 90, "x": 0, "y": -6, "zoom": 0.98, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "ne2_web",
+					"name": "Constellation de l'Arche",
+					"kind": "preset_vector",
+					"preset": "constellation_web",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.5,
+					"params": { "color": "#38f2ff", "count": 16 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.8, "ease": "linear" }]
+				},
+				{
+					"id": "ne2_orbis",
+					"name": "Orbis-3",
+					"kind": "symbol",
+					"symbolId": "orbis3_anime",
+					"tint": "#c084fc",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -110, "y": 20, "sx": 1.35, "sy": 1.35, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "ne2_frimak",
+					"name": "Frimak",
+					"kind": "symbol",
+					"symbolId": "frimak_anime",
+					"tint": "#7dd3fc",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 110, "y": 25, "sx": 1.35, "sy": 1.35, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "ne3_appel_solav",
+			"title": "Plan 3 — Sola-V Attend Votre Noyau",
+			"duration": 90,
+			"bgTop": "#0a1028",
+			"bgMid": "#16204a",
+			"bgBottom": "#242c66",
+			"vignette": 0.16,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 90, "x": 0, "y": -8, "zoom": 1.12, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "ne3_rays",
+					"name": "Faisceau Citadelle",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.45,
+					"params": { "rays": 7, "color": "#818cf8" },
+					"keys": [{ "f": 0, "x": 0, "y": -15, "alpha": 0.65, "ease": "linear" }]
+				},
+				{
+					"id": "ne3_solav",
+					"name": "Sola-V",
+					"kind": "symbol",
+					"symbolId": "solav_anime",
+					"tint": "#38f2ff",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": 10, "sx": 1.7, "sy": 1.7, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		}
+	]
+}

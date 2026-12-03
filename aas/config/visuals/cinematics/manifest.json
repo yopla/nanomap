@@ -141,6 +141,66 @@
 			"durationFrames": 450,
 			"fps": 30,
 			"durationSec": 15.0
+		},
+		{
+			"id": "nebula_crash_ouverture",
+			"name": "🪐 Crash sur Nébula-Zero (3 Plans)",
+			"description": "Ouverture SF de Nébula-Zero : attraction du Relais Gravitaire, crash dans la Baie de Ferrofluide et accueil de Krix-7.",
+			"category": "story",
+			"chapter": "Acte I — Nébula-Zero",
+			"tags": ["nebula", "crash", "ouverture"],
+			"shotsCount": 3,
+			"durationFrames": 330,
+			"fps": 30,
+			"durationSec": 11.0
+		},
+		{
+			"id": "nebula_interlude_eclipse",
+			"name": "🌒 Le Protocole Éclipse (3 Plans)",
+			"description": "Interlude narratif : archive de la tempête solaire d'il y a 400 ans et appel de Sola-V depuis la Citadelle.",
+			"category": "story",
+			"chapter": "Acte II — Nébula-Zero",
+			"tags": ["nebula", "eclipse", "revelation"],
+			"shotsCount": 3,
+			"durationFrames": 270,
+			"fps": 30,
+			"durationSec": 9.0
+		},
+		{
+			"id": "nebula_fin_catapulte",
+			"name": "🚀 Fin 1 — Décollage par Catapulte Magnétique (3 Plans)",
+			"description": "Fin Rapide : Krix-7 active la Catapulte Magnétique pour propulser le vaisseau hors de Nébula-Zero.",
+			"category": "ending",
+			"chapter": "Fins — Nébula-Zero",
+			"tags": ["nebula", "fin", "raccourci"],
+			"shotsCount": 3,
+			"durationFrames": 300,
+			"fps": 30,
+			"durationSec": 10.0
+		},
+		{
+			"id": "nebula_fin_eveil",
+			"name": "🪐 Fin 2 — L'Éveil de l'Arche Nébula-Zero (4 Plans)",
+			"description": "Fin Principale : le Noyau Gravitaire rallume le Grand Relais de Sola-V et stabilise toute l'Arche.",
+			"category": "ending",
+			"chapter": "Fins — Nébula-Zero",
+			"tags": ["nebula", "fin", "arche"],
+			"shotsCount": 4,
+			"durationFrames": 360,
+			"fps": 30,
+			"durationSec": 12.0
+		},
+		{
+			"id": "nebula_fin_symbiose",
+			"name": "✨ Fin 3 — Renaissance Symbiotique (4 Plans)",
+			"description": "Fin Parfaite : les 6 Gardiens activent la Matrice Symbiotique et offrent un Drone-Astre.",
+			"category": "ending",
+			"chapter": "Fins — Nébula-Zero",
+			"tags": ["nebula", "fin", "symbiose"],
+			"shotsCount": 4,
+			"durationFrames": 390,
+			"fps": 30,
+			"durationSec": 13.0
 		}
 	]
 }

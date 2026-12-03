@@ -18,6 +18,15 @@
 			"includeInExport": true,
 			"isBase": false,
 			"name": "La Planète Carillon"
+		},
+		{
+			"description": "Aventure solo SF en monde ouvert : après un crash magnétique sur l'Arche Nébula-Zero, explorez librement 6 secteurs SF interactifs + la planète sphérique unifiée, boussole et journal actifs dès le départ, et débloquez la Fin Rapide (Catapulte), la Fin Principale (Éveil) ou la Fin Parfaite (Symbiose).",
+			"exported": true,
+			"icon": "🪐",
+			"id": "nebula_zero",
+			"includeInExport": true,
+			"isBase": false,
+			"name": "Éclipse sur Nébula-Zero"
 		}
 	],
 	"version": 1

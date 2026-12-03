@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Atelier de Skins Nébula-Zero</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "targetElementId",
+      "label": "Élément déclencheur",
+      "type": "element",
+      "default": "module_exo_skin"
+    },
+    {
+      "key": "buttonText",
+      "label": "Texte du bouton",
+      "type": "text",
+      "default": "🧑‍🚀 Ouvrir l'Atelier Skins Nébula-Zero"
+    }
+  ]
+}
+</script>
+<style>
+  .nskin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 520px) { .nskin-grid { grid-template-columns: 1fr; } }
+  .nskin-card {
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(12, 20, 40, 0.95);
+    border: 2px solid rgba(56, 242, 255, 0.38);
+    color: #e2f2ff;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .nskin-card.active { border-color: #fde047; box-shadow: 0 0 0 1px #fde047; }
+  .nskin-title { font-weight: 800; font-size: 14px; }
+  .nskin-desc { font-size: 12.5px; color: rgba(203, 224, 246, 0.88); }
+  .nskin-reset {
+    margin-top: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(148, 163, 184, 0.5);
+    background: rgba(30, 41, 59, 0.85);
+    color: #e2e8f0;
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+<script>
+// Atelier de Skins SF exclusif à Éclipse sur Nébula-Zero : palette Exo-Combinaison + mini-drone orbital.
+(() => {
+  const FILENAME = "atelier_skins_nebula.html";
+  const STYLE_ID = "assemblage-nskin-style";
+
+  const SKINS = [
+    {
+      id: "ferro_cyan",
+      name: "Exo Ferro-Cyan",
+      icon: "🧲",
+      desc: "Combinaison bleu nuit magnétique et mini-bobine cyan orbitale.",
+      orbColor: "#38f2ff",
+      map: {
+        "#527aa8": "#1e3a5f",
+        "#3d5c85": "#132945",
+        "#293d5c": "#0b1a2e",
+        "#5cd661": "#38f2ff",
+        "#6bdb6b": "#a5f3fc",
+        "#47b852": "#0ea5e9",
+        "#d1ff6b": "#fde047",
+      },
+    },
+    {
+      id: "fibre_optique",
+      name: "Exo Fibre Optique",
+      icon: "🧬",
+      desc: "Tenue bio-luminescente de Myra-Lune avec luciole de données.",
+      orbColor: "#34d399",
+      map: {
+        "#527aa8": "#0f766e",
+        "#3d5c85": "#115e59",
+        "#293d5c": "#064e3b",
+        "#5cd661": "#34d399",
+        "#6bdb6b": "#a7f3d0",
+        "#47b852": "#10b981",
+        "#d1ff6b": "#38f2ff",
+      },
+    },
+    {
+      id: "pilote_antig",
+      name: "Pilote Anti-G",
+      icon: "🪐",
+      desc: "Combinaison violette d'Orbis-3 et anneau gyroscopique.",
+      orbColor: "#c084fc",
+      map: {
+        "#527aa8": "#5b21b6",
+        "#3d5c85": "#4c1d95",
+        "#293d5c": "#2e1065",
+        "#5cd661": "#e879f9",
+        "#6bdb6b": "#f5d0fe",
+        "#47b852": "#a855f7",
+        "#d1ff6b": "#38f2ff",
+      },
+    },
+    {
+      id: "cryo_botaniste",
+      name: "Cryo-Botaniste",
+      icon: "🧊",
+      desc: "Scaphandre menthe givrée de Frimak et bourgeon lumineux.",
+      orbColor: "#7dd3fc",
+      map: {
+        "#527aa8": "#0369a1",
+        "#3d5c85": "#075985",
+        "#293d5c": "#0c4a6e",
+        "#5cd661": "#7dd3fc",
+        "#6bdb6b": "#e0f2fe",
+        "#47b852": "#4ade80",
+        "#d1ff6b": "#a7f3d0",
+      },
+    },
+    {
+      id: "solaire_helios",
+      name: "Solaire Hélios",
+      icon: "☀️",
+      desc: "Armure d'obsidienne dorée de Zéphyr-Oméga et prisme solaire.",
+      orbColor: "#fbbf24",
+      map: {
+        "#527aa8": "#78350f",
+        "#3d5c85": "#451a03",
+        "#293d5c": "#1e293b",
+        "#5cd661": "#fbbf24",
+        "#6bdb6b": "#fef08a",
+        "#47b852": "#f97316",
+        "#d1ff6b": "#fde047",
+      },
+    },
+  ];
+
+  function injectStyle() {
+    const old = document.getElementById(STYLE_ID);
+    if (old) old.remove();
+    const src = Array.from(document.querySelectorAll("style")).find((el) => el.textContent && el.textContent.includes(".nskin-grid"));
+    if (!src) return () => {};
+    const st = document.createElement("style");
+    st.id = STYLE_ID;
+    st.textContent = src.textContent;
+    document.head.appendChild(st);
+    return () => { if (st.parentNode) st.remove(); };
+  }
+
+  function ensureColorHook(ctx) {
+    if (!ctx || ctx.__nebulaColorHooked) return;
+    const proto = Object.getPrototypeOf(ctx);
+    const fillDesc = Object.getOwnPropertyDescriptor(proto, "fillStyle");
+    const strokeDesc = Object.getOwnPropertyDescriptor(proto, "strokeStyle");
+    if (!fillDesc || !fillDesc.set || !strokeDesc || !strokeDesc.set) return;
+    ctx.__nebulaColorMapper = null;
+    ctx.__nebulaColorHooked = true;
+    Object.defineProperty(ctx, "fillStyle", {
+      configurable: true,
+      get() { return fillDesc.get.call(this); },
+      set(val) {
+        const m = this.__nebulaColorMapper;
+        fillDesc.set.call(this, m ? m(val) : val);
+      },
+    });
+    Object.defineProperty(ctx, "strokeStyle", {
+      configurable: true,
+      get() { return strokeDesc.get.call(this); },
+      set(val) {
+        const m = this.__nebulaColorMapper;
+        strokeDesc.set.call(this, m ? m(val) : val);
+      },
+    });
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host, ext) {
+      const removeStyle = injectStyle();
+      host.registerCleanup(removeStyle);
+
+      const saved = host.state.get() || {};
+      let activeSkinId = String(saved.skinId || "");
+      const targetElementId = String(host.ui.getConfig("targetElementId", "module_exo_skin") || "module_exo_skin").trim();
+      const buttonText = String(host.ui.getConfig("buttonText", "🧑‍🚀 Ouvrir l'Atelier Skins Nébula-Zero") || "🧑‍🚀 Atelier Skins").trim();
+
+      host.hooks.wrap("drawAlien", (origDraw, timeSec) => {
+        const skin = SKINS.find((s) => s.id === activeSkinId) || null;
+        if (!skin) return origDraw(timeSec);
+        const ctx = host.game.ctx;
+        ensureColorHook(ctx);
+        const prev = ctx.__nebulaColorMapper;
+        ctx.__nebulaColorMapper = (val) => {
+          const mapped = (typeof val === "string" && Object.prototype.hasOwnProperty.call(skin.map, val)) ? skin.map[val] : val;
+          return prev ? prev(mapped) : mapped;
+        };
+        let out;
+        try {
+          out = origDraw(timeSec);
+        } finally {
+          ctx.__nebulaColorMapper = prev;
+        }
+        const alien = host.game.alien;
+        if (alien && ctx) {
+          const t = Number(timeSec || 0) * 2.6;
+          const ox = alien.x + Math.cos(t) * 28;
+          const oy = alien.y - 16 + Math.sin(t * 1.3) * 8;
+          ctx.save();
+          ctx.strokeStyle = skin.orbColor;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(ox, oy, 9, 3.5, 0.2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = skin.orbColor;
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 5.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        return out;
+      });
+
+      function openModal() {
+        const cards = SKINS.map((s) => `
+          <button type="button" class="nskin-card ${s.id === activeSkinId ? "active" : ""}" data-nskin="${s.id}">
+            <div class="nskin-title">${s.icon} ${s.name}</div>
+            <div class="nskin-desc">${s.desc}</div>
+          </button>
+        `).join("");
+        host.ui.showModal({
+          icon: "🧑‍🚀",
+          title: "Atelier d'Exo-Combinaisons — Nébula-Zero",
+          html: `<div class="nskin-grid">${cards}</div><button type="button" class="nskin-reset" data-nskin-reset="1">↺ Apparence d'origine</button>`,
+          onMount(bodyEl) {
+            bodyEl.querySelectorAll("[data-nskin]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                activeSkinId = String(btn.dataset.nskin || "");
+                host.state.set({ skinId: activeSkinId }, true);
+                if (host.progress && typeof host.progress.setFlag === "function") {
+                  host.progress.setFlag("skin_nebula_essaye", true, true);
+                }
+                const sk = SKINS.find((x) => x.id === activeSkinId);
+                if (sk) host.ui.showToast(`${sk.icon} Exo-Skin équipé : ${sk.name}`);
+                openModal();
+              });
+            });
+            const rst = bodyEl.querySelector("[data-nskin-reset]");
+            if (rst) {
+              rst.addEventListener("click", () => {
+                activeSkinId = "";
+                host.state.set({ skinId: "" }, true);
+                host.ui.showToast("👽 Apparence d'origine restaurée");
+                openModal();
+              });
+            }
+          },
+        });
+      }
+
+      if (targetElementId) {
+        host.ui.addElementAction({
+          id: "nebula_skin_open",
+          elementId: targetElementId,
+          icon: "🧑‍🚀",
+          buttonText,
+          accentColor: ext.accentColor || "#38f2ff",
+          onClick: openModal,
+        });
+      }
+
+      if (typeof host.ui.addSettingButton === "function") {
+        host.ui.addSettingButton({
+          id: "nebula_skin_settings",
+          label: "🧑‍🚀 Atelier Skins Nébula-Zero",
+          desc: "Personnalisez votre Alien avec une Exo-Combinaison et son drone orbital.",
+          buttonText: "🧑‍🚀 Choisir",
+          onClick: () => {
+            try { host.game.closeSettingsUI(); } catch (_e) {}
+            openModal();
+          },
+        });
+      }
+    },
+  };
+})();
+</script>
+</body>
+</html>

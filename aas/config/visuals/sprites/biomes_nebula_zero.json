@@ -1,0 +1,81 @@
+{
+	"version": 1,
+	"id": "biomes_nebula_zero",
+	"name": "Biomes — Éclipse sur Nébula-Zero",
+	"category": "biomes",
+	"tags": [
+		"biomes",
+		"icons",
+		"spritesheet",
+		"nebula_zero"
+	],
+	"image": "biomes_nebula_zero.webp",
+	"tintImage": "",
+	"tintStrength": 0.0,
+	"frames": [
+		{
+			"id": "baie_ferrofluide",
+			"x": 0,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "foret_optique",
+			"x": 160,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "plateau_gravite",
+			"x": 320,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "serre_cryo",
+			"x": 480,
+			"y": 0,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "desert_helios",
+			"x": 0,
+			"y": 160,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "citadelle_singul",
+			"x": 160,
+			"y": 160,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		},
+		{
+			"id": "planete_nebula_zero",
+			"x": 320,
+			"y": 160,
+			"w": 160,
+			"h": 160,
+			"pivotX": 80,
+			"pivotY": 80
+		}
+	],
+	"clips": {}
+}

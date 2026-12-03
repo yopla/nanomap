@@ -43,6 +43,13 @@
 			"name": "medieval_fantasy"
 		},
 		{
+			"count": 32,
+			"description": "Table technologique dédiée au scénario « Éclipse sur Nébula-Zero » : 12 ressources SF des 6 biomes, 10 modules Niv. 2 (dont le Rail de Catapulte de Krix-7), 5 systèmes Niv. 3 (dont la Catapulte Magnétique), 3 reliques Niv. 4 et 2 cœurs finaux Niv. 5.",
+			"filename": "nebula_zero.json",
+			"id": "nebula_zero",
+			"name": "Nébula-Zero — Table Technologique (32 éléments)"
+		},
+		{
 			"count": 39,
 			"description": "Table thématique dédiée au scénario Odyssée de la Découverte : 14 ressources planétaires, 15 assemblages de niveau 2, 7 instruments avancés (dont 2 recettes génériques par #tags) et 3 reliques de l'Astrolabe.",
 			"filename": "odyssee_astrolabe.json",

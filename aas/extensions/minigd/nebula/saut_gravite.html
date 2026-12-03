@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Slalom Gravitaire</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #080f24;
+    color: #e2f2ff;
+    font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+    touch-action: none;
+  }
+  canvas#cv {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<script type="application/json" data-minigd>
+{
+  "id": "saut_gravite",
+  "name": "Slalom Gravitaire",
+  "icon": "🪐",
+  "description": "Pilotez entre les puits gravitaires et astéroïdes magnétiques pour traverser 6 balises plasma de l'Arche Nébula-Zero."
+}
+</script>
+<script src="../sdk.js"></script>
+<script>
+(() => {
+  const cv = document.getElementById("cv");
+  const ctx = cv.getContext("2d");
+
+  const TARGET_BEACONS = 6;
+  const NOTES = [196.0, 246.94, 293.66, 369.99, 440.0, 587.33];
+  let W = 560;
+  let H = 560;
+  let running = false;
+  let finished = false;
+  let audioEnabled = true;
+  let score = 0;
+  let beaconsDone = 0;
+  let invulnT = 0;
+
+  const ship = { x: 280, y: 420, tx: 280, ty: 420, hasTarget: false };
+  const keys = { left: false, right: false, up: false, down: false };
+  const stars = Array.from({ length: 52 }, (_, i) => ({
+    x: ((i * 149) % 100) / 100,
+    y: ((i * 79) % 100) / 100,
+    r: 1.1 + (i % 3) * 0.8,
+    spd: 28 + (i % 5) * 14,
+  }));
+  const beacons = [];
+  const wells = [];
+  const hazards = [];
+  const sparks = [];
+  let spawnBeaconT = 0.35;
+  let spawnHazardT = 1.15;
+  let spawnWellT = 2.0;
+  let audioCtx = null;
+
+  function playNote(idx) {
+    if (!audioEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      if (audioCtx.state !== "running") return;
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(NOTES[idx % NOTES.length], t);
+      osc.frequency.exponentialRampToValueAtTime(NOTES[idx % NOTES.length] * 1.45, t + 0.25);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.exponentialRampToValueAtTime(0.09, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.38);
+    } catch (_e) {}
+  }
+
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(320, cv.clientWidth || 560);
+    H = Math.max(320, cv.clientHeight || 560);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function resetGame() {
+    finished = false;
+    score = 0;
+    beaconsDone = 0;
+    invulnT = 0;
+    ship.x = W * 0.5;
+    ship.y = H * 0.78;
+    ship.tx = ship.x;
+    ship.ty = ship.y;
+    ship.hasTarget = false;
+    beacons.length = 0;
+    wells.length = 0;
+    hazards.length = 0;
+    sparks.length = 0;
+    spawnBeaconT = 0.25;
+    spawnHazardT = 1.1;
+    spawnWellT = 1.8;
+    sdk.sendStats(`🪐 Balises 0/${TARGET_BEACONS} • Score 0`);
+  }
+
+  const sdk = window.AssemblageMiniGDSDK.create({
+    id: "saut_gravite",
+    defaultParams: { targetBeacons: TARGET_BEACONS },
+    onConfig() {},
+    onStart() {
+      running = true;
+      resetGame();
+    },
+    onPause(p) {
+      running = !p;
+    },
+    onReset() {
+      running = true;
+      resetGame();
+    },
+    onAudioToggle(en) {
+      audioEnabled = Boolean(en);
+    },
+  });
+
+  function spawnBeacon() {
+    beacons.push({
+      x: 72 + Math.random() * (W - 144),
+      y: -30,
+      r: 28,
+      vy: 122 + Math.min(54, beaconsDone * 8),
+      col: ["#38f2ff", "#34d399", "#c084fc", "#7dd3fc", "#fbbf24", "#818cf8"][beaconsDone % 6],
+    });
+  }
+
+  function spawnHazard() {
+    hazards.push({
+      x: 42 + Math.random() * (W - 84),
+      y: -25,
+      vx: (Math.random() - 0.5) * 48,
+      vy: 155 + Math.random() * 55,
+      r: 14,
+      rot: Math.random() * Math.PI * 2,
+    });
+  }
+
+  function spawnWell() {
+    wells.push({
+      x: 80 + Math.random() * (W - 160),
+      y: -40,
+      vy: 95,
+      r: 46,
+      sign: Math.random() > 0.5 ? 1 : -1,
+    });
+  }
+
+  function update(dt) {
+    if (!running || finished) return;
+    if (invulnT > 0) invulnT = Math.max(0, invulnT - dt);
+
+    const spd = 295;
+    let mx = 0;
+    let my = 0;
+    if (keys.left) mx -= 1;
+    if (keys.right) mx += 1;
+    if (keys.up) my -= 1;
+    if (keys.down) my += 1;
+    if (mx !== 0 || my !== 0) {
+      const len = Math.hypot(mx, my);
+      ship.x += (mx / len) * spd * dt;
+      ship.y += (my / len) * spd * dt;
+      ship.hasTarget = false;
+    } else if (ship.hasTarget) {
+      const dx = ship.tx - ship.x;
+      const dy = ship.ty - ship.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 4) {
+        const step = Math.min(dist, spd * 1.15 * dt);
+        ship.x += (dx / dist) * step;
+        ship.y += (dy / dist) * step;
+      }
+    }
+
+    // Dérive douce des puits gravitaires
+    for (let i = wells.length - 1; i >= 0; i--) {
+      const w = wells[i];
+      w.y += w.vy * dt;
+      const dx = w.x - ship.x;
+      const dy = w.y - ship.y;
+      const d = Math.hypot(dx, dy);
+      if (d < w.r * 2.2 && d > 10) {
+        ship.x += (dx / d) * 46 * w.sign * dt;
+      }
+      if (w.y > H + 70) wells.splice(i, 1);
+    }
+
+    ship.x = Math.max(26, Math.min(W - 26, ship.x));
+    ship.y = Math.max(36, Math.min(H - 28, ship.y));
+
+    spawnBeaconT -= dt;
+    if (spawnBeaconT <= 0) {
+      spawnBeacon();
+      spawnBeaconT = 1.55;
+    }
+    spawnHazardT -= dt;
+    if (spawnHazardT <= 0) {
+      spawnHazard();
+      spawnHazardT = 1.45;
+    }
+    spawnWellT -= dt;
+    if (spawnWellT <= 0) {
+      spawnWell();
+      spawnWellT = 2.6;
+    }
+
+    for (const s of stars) s.y = (s.y + (s.spd * dt) / H) % 1;
+
+    for (let i = beacons.length - 1; i >= 0; i--) {
+      const bc = beacons[i];
+      bc.y += bc.vy * dt;
+      if (Math.hypot(ship.x - bc.x, ship.y - bc.y) <= bc.r + 18) {
+        playNote(beaconsDone);
+        beaconsDone += 1;
+        score += 100;
+        for (let k = 0; k < 14; k++) {
+          const a = (Math.PI * 2 * k) / 14;
+          sparks.push({ x: bc.x, y: bc.y, vx: Math.cos(a) * 95, vy: Math.sin(a) * 95, life: 0.5, col: bc.col });
+        }
+        beacons.splice(i, 1);
+        sdk.sendStats(`🪐 Balises ${beaconsDone}/${TARGET_BEACONS} • Score ${score}`);
+        if (beaconsDone >= TARGET_BEACONS) {
+          finished = true;
+          sdk.finish({ won: true, score, stats: { beacons: beaconsDone } });
+          return;
+        }
+        continue;
+      }
+      if (bc.y > H + 50) beacons.splice(i, 1);
+    }
+
+    for (let i = hazards.length - 1; i >= 0; i--) {
+      const hz = hazards[i];
+      hz.x += hz.vx * dt;
+      hz.y += hz.vy * dt;
+      hz.rot += dt * 3.2;
+      if (invulnT <= 0 && Math.hypot(ship.x - hz.x, ship.y - hz.y) <= hz.r + 15) {
+        invulnT = 0.85;
+        score = Math.max(0, score - 25);
+        sdk.sendStats(`🪐 Balises ${beaconsDone}/${TARGET_BEACONS} • Score ${score}`);
+        hazards.splice(i, 1);
+        continue;
+      }
+      if (hz.y > H + 40) hazards.splice(i, 1);
+    }
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const sp = sparks[i];
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.life -= dt;
+      if (sp.life <= 0) sparks.splice(i, 1);
+    }
+  }
+
+  function draw() {
+    const gr = ctx.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, "#050a18");
+    gr.addColorStop(0.55, "#0d1b3a");
+    gr.addColorStop(1, "#162a52");
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = "#e0f2fe";
+    for (const s of stars) {
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    for (const w of wells) {
+      ctx.save();
+      ctx.strokeStyle = w.sign > 0 ? "rgba(192, 132, 252, 0.45)" : "rgba(56, 242, 255, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const bc of beacons) {
+      ctx.save();
+      ctx.strokeStyle = bc.col;
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.ellipse(bc.x, bc.y, bc.r, bc.r * 0.56, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const hz of hazards) {
+      ctx.save();
+      ctx.translate(hz.x, hz.y);
+      ctx.rotate(hz.rot);
+      ctx.fillStyle = "#fb923c";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const px = Math.cos(a) * hz.r;
+        const py = Math.sin(a) * hz.r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const sp of sparks) {
+      ctx.globalAlpha = Math.max(0, sp.life / 0.5);
+      ctx.fillStyle = sp.col;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.save();
+    ctx.translate(ship.x, ship.y);
+    if (invulnT > 0 && Math.floor(invulnT * 14) % 2 === 0) ctx.globalAlpha = 0.45;
+    ctx.fillStyle = "#38f2ff";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 22, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#bae6fd";
+    ctx.beginPath();
+    ctx.arc(0, -3, 11, Math.PI, Math.PI * 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#5cd661";
+    ctx.beginPath();
+    ctx.arc(0, -5, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function setPointer(e) {
+    const rect = cv.getBoundingClientRect();
+    ship.tx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * W;
+    ship.ty = ((e.clientY - rect.top) / Math.max(1, rect.height)) * H;
+    ship.hasTarget = true;
+  }
+  cv.addEventListener("pointerdown", setPointer);
+  cv.addEventListener("pointermove", (e) => { if (e.buttons > 0 || e.pointerType === "touch") setPointer(e); });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "q") keys.left = true;
+    if (e.key === "ArrowRight" || e.key === "d") keys.right = true;
+    if (e.key === "ArrowUp" || e.key === "w" || e.key === "z") keys.up = true;
+    if (e.key === "ArrowDown" || e.key === "s") keys.down = true;
+  });
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "q") keys.left = false;
+    if (e.key === "ArrowRight" || e.key === "d") keys.right = false;
+    if (e.key === "ArrowUp" || e.key === "w" || e.key === "z") keys.up = false;
+    if (e.key === "ArrowDown" || e.key === "s") keys.down = false;
+  });
+
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+    lastT = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  sdk.ready({ actionLabel: "🪐 Décoller" });
+  if (!window.parent || window.parent === window) {
+    running = true;
+    resetGame();
+  }
+})();
+</script>
+</body>
+</html>

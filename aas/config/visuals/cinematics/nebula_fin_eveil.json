@@ -1,0 +1,230 @@
+{
+	"version": 1,
+	"id": "nebula_fin_eveil",
+	"name": "🪐 Fin 2 — L'Éveil de l'Arche Nébula-Zero (4 Plans)",
+	"description": "Fin Principale : le Noyau Gravitaire réactive le Grand Relais avec Sola-V ; les six secteurs de Nébula-Zero se stabilisent et libèrent l'Alien.",
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0,
+	"music": {
+		"preset": "scifi_victory",
+		"durationSec": 12.0
+	},
+	"shots": [
+		{
+			"id": "fe1_noyau",
+			"title": "Plan 1 — Remise du Noyau Gravitaire",
+			"duration": 90,
+			"bgTop": "#0a1028",
+			"bgMid": "#1b2452",
+			"bgBottom": "#2b3674",
+			"vignette": 0.18,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 0.98, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 90, "x": 0, "y": -8, "zoom": 1.12, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fe1_rays",
+					"name": "Rayons",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.4,
+					"params": { "rays": 8, "color": "#38f2ff" },
+					"keys": [{ "f": 0, "x": 0, "y": -20, "alpha": 0.65, "ease": "linear" }]
+				},
+				{
+					"id": "fe1_noyau",
+					"name": "Noyau Gravitaire",
+					"kind": "symbol",
+					"symbolId": "noyau_gravitaire_pulse",
+					"tint": "#38f2ff",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": -10, "sx": 1.85, "sy": 1.85, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fe1_solav",
+					"name": "Sola-V",
+					"kind": "symbol",
+					"symbolId": "solav_anime",
+					"tint": "#38f2ff",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 120, "y": 46, "sx": 1.45, "sy": 1.45, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fe1_alien",
+					"name": "Alien",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "idle_curieux",
+					"mood": "heureux",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -120, "y": 72, "sx": 1.08, "sy": 1.08, "alpha": 1, "lookX": 0, "lookY": -20, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "fe2_relais_eveil",
+			"title": "Plan 2 — Le Grand Relais Redémarre",
+			"duration": 90,
+			"bgTop": "#081632",
+			"bgMid": "#163062",
+			"bgBottom": "#254c82",
+			"vignette": 0.16,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 90, "x": 0, "y": 0, "zoom": 1.12, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fe2_waves",
+					"name": "Ondes Planétaires",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.8,
+					"params": { "count": 5, "maxRadius": 280, "color": "#38f2ff" },
+					"keys": [{ "f": 0, "x": 0, "y": -8, "alpha": 0.95, "ease": "linear" }]
+				},
+				{
+					"id": "fe2_relais",
+					"name": "Grand Relais",
+					"kind": "symbol",
+					"symbolId": "relais_gravitaire_anime",
+					"tint": "#38f2ff",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": -8, "sx": 2.15, "sy": 2.15, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "fe3_danse_alien",
+			"title": "Plan 3 — L'Arche Retrouve son Orbite",
+			"duration": 90,
+			"bgTop": "#0b1a3a",
+			"bgMid": "#183862",
+			"bgBottom": "#1e4b64",
+			"vignette": 0.14,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fe3_aurora",
+					"name": "Aurores",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.35,
+					"params": { "colors": ["#38f2ff", "#34d399", "#818cf8"], "waves": 3, "yOffset": -90, "amplitude": 32, "speed": 1.2 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.85, "ease": "linear" }]
+				},
+				{
+					"id": "fe3_ground",
+					"name": "Sol Citadelle",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"params": { "groundY": 115, "colorA": "#182442", "colorB": "#223a64" },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fe3_alien",
+					"name": "Alien Danse",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "danse_victoire",
+					"mood": "heureux",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": 72, "sx": 1.12, "sy": 1.12, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "fe4_envol",
+			"title": "Plan 4 — Départ Triomphal de Nébula-Zero",
+			"duration": 90,
+			"bgTop": "#050918",
+			"bgMid": "#0f2248",
+			"bgBottom": "#1b3a68",
+			"vignette": 0.14,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 0.98, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 90, "x": 0, "y": 0, "zoom": 1.08, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fe4_stars",
+					"name": "Étoiles",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.25,
+					"params": { "count": 95, "seed": 502, "twinkle": 1.2, "speedX": -5 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fe4_horizon",
+					"name": "Arche Nébula-Zero",
+					"kind": "preset_vector",
+					"preset": "planet_horizon",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.55,
+					"params": { "colorA": "#1e3a8a", "colorB": "#38f2ff", "glow": "#34d399" },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fe4_ship",
+					"name": "Vaisseau",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"params": { "thruster": 0.95, "smoke": 0, "cockpitAlien": true, "cockpitPanic": false },
+					"keys": [
+						{ "f": 0, "x": -110, "y": 30, "rot": -12, "sx": 0.9, "sy": 0.9, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 90, "x": 115, "y": -55, "rot": -16, "sx": 0.68, "sy": 0.68, "alpha": 1, "ease": "linear" }
+					]
+				}
+			]
+		}
+	]
+}

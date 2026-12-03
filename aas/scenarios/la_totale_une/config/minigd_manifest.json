@@ -299,6 +299,38 @@
 			}
 		},
 		{
+			"accentColor": "#38d6ff",
+			"controls": "",
+			"description": "Pilotez entre les puits gravitaires et astéroïdes magnétiques pour traverser 6 balises plasma de l'Arche Nébula-Zero.",
+			"family": "nebula",
+			"folder": "nebula",
+			"goal": "",
+			"icon": "🪐",
+			"id": "saut_gravite",
+			"layout": "framed",
+			"name": "Slalom Gravitaire",
+			"ownExit": false,
+			"params": {},
+			"path": "nebula/saut_gravite.html",
+			"presets": [],
+			"rewards": {},
+			"showSummaryMode": "inherit",
+			"tags": [],
+			"texts": {
+				"controlsLabel": "Contrôles :",
+				"descLabel": "Description :",
+				"endReturnHint": "Cliquez pour revenir au jeu principal",
+				"exitTooltip": "Revenir au jeu principal",
+				"goalLabel": "Objectif :",
+				"infoTooltip": "Titre, description, objectif et contrôles",
+				"pauseBadge": "⏸ EN PAUSE",
+				"resetTooltip": "Recommencer",
+				"resumeButtonText": "Reprendre",
+				"startButtonText": "▶ Commencer",
+				"timeoutTitle": "CHRONO ÉCOULÉ"
+			}
+		},
+		{
 			"accentColor": "#a78bfa",
 			"controls": "Pointer / Glisser ou Flèches/ZQSD : viser avec le canon (uubm/AtCs) • Clic / Espace : tirer (Obus / Rafale Sable oMbJ / Bouclier Quadtree hPEM) • Touches 1/2/3 ou Clic droit : changer de mode",
 			"description": "Fusion de AtCs.as (tourelles sur terrain destructible + visée parabolique), uubm.as (canon balistique), oMbJ.as (rafale & éboulement cellulaire du sable), 9WHW.as (sol stratifié pixel-perfect + débris), CZr2.as (blobs creuseurs + vagues marines), uQED.as (fragmentation quadtree récursive), hPEM.as (ajout/rebouchage quadtree) et kjOp.as (éclatement en dalles 3D).",

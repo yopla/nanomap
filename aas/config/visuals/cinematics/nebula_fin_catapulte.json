@@ -1,0 +1,180 @@
+{
+	"version": 1,
+	"id": "nebula_fin_catapulte",
+	"name": "🚀 Fin 1 — Décollage par Catapulte Magnétique (3 Plans)",
+	"description": "Fin Rapide : Krix-7 installe la Catapulte Magnétique de secours dans la Baie de Ferrofluide et propulse votre vaisseau hors de Nébula-Zero.",
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0,
+	"music": {
+		"preset": "scifi_victory",
+		"durationSec": 10.0
+	},
+	"shots": [
+		{
+			"id": "fc1_prep",
+			"title": "Plan 1 — Mise en Rail Express",
+			"duration": 95,
+			"bgTop": "#0b1428",
+			"bgMid": "#162a48",
+			"bgBottom": "#213f5e",
+			"vignette": 0.18,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 95, "x": 0, "y": -8, "zoom": 1.1, "rot": 0, "shake": 0.8, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fc1_ground",
+					"name": "Sol Baie",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"params": { "groundY": 112, "colorA": "#14243b", "colorB": "#1f3e52" },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fc1_catapulte",
+					"name": "Catapulte Magnétique",
+					"kind": "symbol",
+					"symbolId": "catapulte_mag_anime",
+					"tint": "#fb923c",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": 50, "sx": 1.6, "sy": 1.6, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fc1_krix",
+					"name": "Krix-7",
+					"kind": "symbol",
+					"symbolId": "krix7_anime",
+					"tint": "#38f2ff",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -135, "y": 62, "sx": 1.35, "sy": 1.35, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fc1_alien",
+					"name": "Alien",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "salut_coucou",
+					"mood": "heureux",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 130, "y": 72, "sx": 1.05, "sy": 1.05, "alpha": 1, "lookX": -40, "lookY": -15, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "fc2_lancement",
+			"title": "Plan 2 — Impulsion Supersonique !",
+			"duration": 100,
+			"bgTop": "#08122e",
+			"bgMid": "#142a58",
+			"bgBottom": "#264878",
+			"vignette": 0.16,
+			"transition": { "type": "flash_white", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.0, "rot": 0, "shake": 3.5, "ease": "easeOut" },
+				{ "f": 100, "x": 20, "y": -20, "zoom": 1.15, "rot": -3, "shake": 0.5, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fc2_warp",
+					"name": "Traînée Magnétique",
+					"kind": "preset_vector",
+					"preset": "warp_streaks",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.5,
+					"params": { "color": "#38f2ff", "count": 28 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.85, "ease": "linear" }]
+				},
+				{
+					"id": "fc2_ship",
+					"name": "Vaisseau Propulsé",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"params": { "thruster": 1.0, "smoke": 0, "cockpitAlien": true, "cockpitPanic": false },
+					"keys": [
+						{ "f": 0, "x": -120, "y": 90, "rot": -28, "sx": 1.05, "sy": 1.05, "alpha": 1, "ease": "easeIn" },
+						{ "f": 100, "x": 160, "y": -130, "rot": -30, "sx": 0.72, "sy": 0.72, "alpha": 1, "ease": "linear" }
+					]
+				}
+			]
+		},
+		{
+			"id": "fc3_salut_orbite",
+			"title": "Plan 3 — Cap Libre vers les Étoiles",
+			"duration": 105,
+			"bgTop": "#050918",
+			"bgMid": "#0f1e44",
+			"bgBottom": "#1b3664",
+			"vignette": 0.14,
+			"transition": { "type": "crossfade", "duration": 12 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 0.96, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 105, "x": 0, "y": 0, "zoom": 1.06, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fc3_stars",
+					"name": "Étoiles",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 105,
+					"parallax": 0.25,
+					"params": { "count": 90, "seed": 911, "twinkle": 1.2, "speedX": -4 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fc3_horizon",
+					"name": "Horizon Nébula-Zero",
+					"kind": "preset_vector",
+					"preset": "planet_horizon",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 105,
+					"parallax": 0.55,
+					"params": { "colorA": "#1e3a8a", "colorB": "#38f2ff", "glow": "#fb923c" },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fc3_ship",
+					"name": "Vaisseau",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 105,
+					"parallax": 1.0,
+					"params": { "thruster": 0.85, "smoke": 0, "cockpitAlien": true, "cockpitPanic": false },
+					"keys": [
+						{ "f": 0, "x": -110, "y": 20, "rot": -10, "sx": 0.85, "sy": 0.85, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 105, "x": 110, "y": -55, "rot": -14, "sx": 0.65, "sy": 0.65, "alpha": 1, "ease": "linear" }
+					]
+				}
+			]
+		}
+	]
+}

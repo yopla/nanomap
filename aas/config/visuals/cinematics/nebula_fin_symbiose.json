@@ -1,0 +1,281 @@
+{
+	"version": 1,
+	"id": "nebula_fin_symbiose",
+	"name": "✨ Fin 3 — Renaissance Symbiotique (4 Plans)",
+	"description": "Fin Parfaite : les 6 Gardiens unissent leurs secteurs grâce à la Matrice Symbiotique, font éclore l'Arche en jardin orbital et vous offrent un Drone-Astre.",
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0,
+	"music": {
+		"preset": "scifi_victory",
+		"durationSec": 13.0
+	},
+	"shots": [
+		{
+			"id": "fs1_matrice",
+			"title": "Plan 1 — Activation de la Matrice Symbiotique",
+			"duration": 95,
+			"bgTop": "#091826",
+			"bgMid": "#143844",
+			"bgBottom": "#1d4d4f",
+			"vignette": 0.16,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 0.98, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 95, "x": 0, "y": -6, "zoom": 1.12, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fs1_orbit",
+					"name": "Orbite Sacrée",
+					"kind": "preset_vector",
+					"preset": "sacred_orbit",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.7,
+					"params": { "radius": 140, "rings": 3, "color": "#fde047" },
+					"keys": [{ "f": 0, "x": 0, "y": -10, "alpha": 0.85, "ease": "linear" }]
+				},
+				{
+					"id": "fs1_matrice",
+					"name": "Matrice Symbiotique",
+					"kind": "symbol",
+					"symbolId": "matrice_symbiotique_pulse",
+					"tint": "#fde047",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": -10, "sx": 2.0, "sy": 2.0, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "fs2_gardiens",
+			"title": "Plan 2 — Les 6 Gardiens Réunis",
+			"duration": 100,
+			"bgTop": "#0e1634",
+			"bgMid": "#1c2c5a",
+			"bgBottom": "#204c5a",
+			"vignette": 0.14,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 0.94, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 100, "x": 0, "y": 0, "zoom": 1.02, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fs2_particles",
+					"name": "Particules d'Éclosion",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.5,
+					"params": { "mode": "rise", "count": 48, "color": "#34d399" },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.85, "ease": "linear" }]
+				},
+				{
+					"id": "fs2_krix",
+					"name": "Krix-7",
+					"kind": "symbol",
+					"symbolId": "krix7_anime",
+					"tint": "#38f2ff",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -240, "y": 50, "sx": 1.1, "sy": 1.1, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs2_myra",
+					"name": "Myra-Lune",
+					"kind": "symbol",
+					"symbolId": "myra_lune_anime",
+					"tint": "#34d399",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -145, "y": 40, "sx": 1.1, "sy": 1.1, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs2_orbis",
+					"name": "Orbis-3",
+					"kind": "symbol",
+					"symbolId": "orbis3_anime",
+					"tint": "#c084fc",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -50, "y": 10, "sx": 1.1, "sy": 1.1, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs2_frimak",
+					"name": "Frimak",
+					"kind": "symbol",
+					"symbolId": "frimak_anime",
+					"tint": "#7dd3fc",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 50, "y": 15, "sx": 1.1, "sy": 1.1, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs2_zephyr",
+					"name": "Zéphyr-Oméga",
+					"kind": "symbol",
+					"symbolId": "zephyr_omega_anime",
+					"tint": "#fbbf24",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 145, "y": 40, "sx": 1.1, "sy": 1.1, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs2_solav",
+					"name": "Sola-V",
+					"kind": "symbol",
+					"symbolId": "solav_anime",
+					"tint": "#38f2ff",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 240, "y": 48, "sx": 1.15, "sy": 1.15, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "fs3_drone_offert",
+			"title": "Plan 3 — Le Drone-Astre de la Symbiose",
+			"duration": 95,
+			"bgTop": "#0c1a34",
+			"bgMid": "#1a345a",
+			"bgBottom": "#264e62",
+			"vignette": 0.14,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 95, "x": 0, "y": -5, "zoom": 1.1, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fs3_ground",
+					"name": "Sol Citadelle",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"params": { "groundY": 115, "colorA": "#162d48", "colorB": "#1f4d4b" },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs3_alien",
+					"name": "Alien Heureux",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "danse_victoire",
+					"mood": "heureux",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -65, "y": 72, "sx": 1.1, "sy": 1.1, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs3_drone",
+					"name": "Drone-Astre",
+					"kind": "symbol",
+					"symbolId": "drone_astre_anime",
+					"tint": "#38f2ff",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [
+						{ "f": 0, "x": 95, "y": -20, "sx": 1.5, "sy": 1.5, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 50, "x": 35, "y": -35, "sx": 1.65, "sy": 1.65, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 95, "x": 80, "y": -25, "sx": 1.6, "sy": 1.6, "alpha": 1, "ease": "linear" }
+					]
+				}
+			]
+		},
+		{
+			"id": "fs4_envol_radieux",
+			"title": "Plan 4 — Nébula-Zero Fleurit dans l'Espace",
+			"duration": 100,
+			"bgTop": "#050918",
+			"bgMid": "#10284c",
+			"bgBottom": "#1b4b5c",
+			"vignette": 0.12,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 0.96, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 100, "x": 0, "y": 0, "zoom": 1.08, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fs4_stars",
+					"name": "Étoiles",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.25,
+					"params": { "count": 110, "seed": 777, "twinkle": 1.4, "speedX": -5 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs4_aurora",
+					"name": "Aurores Symbiotiques",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.4,
+					"params": { "colors": ["#34d399", "#38f2ff", "#fde047"], "waves": 4, "yOffset": -100, "amplitude": 36, "speed": 1.2 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.9, "ease": "linear" }]
+				},
+				{
+					"id": "fs4_horizon",
+					"name": "Arche Fleurie",
+					"kind": "preset_vector",
+					"preset": "planet_horizon",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.55,
+					"params": { "colorA": "#065f46", "colorB": "#34d399", "glow": "#fde047" },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs4_ship",
+					"name": "Vaisseau + Drone",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"params": { "thruster": 0.95, "smoke": 0, "cockpitAlien": true, "cockpitPanic": false },
+					"keys": [
+						{ "f": 0, "x": -110, "y": 30, "rot": -10, "sx": 0.9, "sy": 0.9, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 100, "x": 115, "y": -55, "rot": -14, "sx": 0.68, "sy": 0.68, "alpha": 1, "ease": "linear" }
+					]
+				}
+			]
+		}
+	]
+}
