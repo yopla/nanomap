@@ -238,14 +238,14 @@
       statVal = Math.max(0, Math.floor(Number(host.progress.getStat(sub.statKey) || 0)));
     }
     let done = Boolean(forceDone);
-    if (!done && sub.flagKey && host.progress && typeof host.progress.getFlag === "function") {
-      done = Boolean(host.progress.getFlag(sub.flagKey, false));
-    }
-    if (!done && sub.condition) {
-      done = evalCond(host, sub.condition, "none");
-    }
-    if (!done && sub.statKey && sub.target > 0 && statVal >= sub.target) {
-      done = true;
+    if (!done) {
+      if (sub.flagKey && host.progress && typeof host.progress.getFlag === "function") {
+        done = Boolean(host.progress.getFlag(sub.flagKey, false));
+      } else if (sub.condition) {
+        done = evalCond(host, sub.condition, "none");
+      } else if (sub.statKey && sub.target > 0 && statVal >= sub.target) {
+        done = true;
+      }
     }
     const current = sub.target > 0 ? (done ? sub.target : Math.min(sub.target, statVal)) : (done ? 1 : 0);
     const pillText = sub.target > 0

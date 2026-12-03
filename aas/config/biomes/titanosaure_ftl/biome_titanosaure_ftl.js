@@ -55,6 +55,7 @@
       clearTimeout(saveDebounceTimer);
       saveDebounceTimer = null;
     }
+    if (hydratedSeed !== state.seed) return;
     try {
       const payload = buildStatePayload();
       if (latestEnv && typeof latestEnv.setBiomeState === "function") {
@@ -484,8 +485,8 @@
       saveDebounceTimer = null;
     }
     const seed = (latestEnv && latestEnv.worldSeed) || 202653;
-    const fromSaveLoad = Boolean(opts && opts.fromSaveLoad);
-    if (!fromSaveLoad) {
+    const preserve = Boolean(opts && (opts.fromSaveLoad || opts.preserveState));
+    if (!preserve) {
       if (latestEnv && typeof latestEnv.clearBiomeState === "function") {
         latestEnv.clearBiomeState(BIOME_STATE_KEY);
       }
@@ -494,10 +495,10 @@
       }
     }
     state = S.createInitialState(seed);
-    hydratedSeed = fromSaveLoad ? null : seed;
-    unloaded = false;
+    hydratedSeed = (preserve || (opts && opts.fromNewGame)) ? null : seed;
+    unloaded = Boolean(opts && opts.inactive);
     syncPauseState();
-    if (!fromSaveLoad && latestEnv && typeof latestEnv.teleportAlien === "function") {
+    if (!preserve && !(opts && opts.fromNewGame) && !(opts && opts.inactive) && latestEnv && typeof latestEnv.teleportAlien === "function") {
       latestEnv.teleportAlien(0, 0);
     }
   }
@@ -517,6 +518,7 @@
       ui.destroy();
       ui = null;
     }
+    reset({ preserveState: true, inactive: true });
   }
 
   function onBack(_env) {

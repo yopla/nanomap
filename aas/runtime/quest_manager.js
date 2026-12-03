@@ -33,6 +33,7 @@
     const hostAudio = deps.hostAudio || null;
     const isExtensionUnlocked = deps.isExtensionUnlocked || (() => false);
     const hasElement = deps.hasElement || (() => false);
+    const getElementQty = deps.getElementQty || (() => 0);
     const isAnchorDiscovered = deps.isAnchorDiscovered || (() => false);
     const setGamePaused = deps.setGamePaused || (() => {});
     const getAnchorsData = deps.getAnchorsData || (() => ({ anchors: [] }));
@@ -625,7 +626,7 @@
       } else if (status === "failed") {
         setFlag(`quest:${q.id}:failed`, true);
       }
-      if (stDef.setFlag) {
+      if (stDef.setFlag && !getFlag(stDef.setFlag, false)) {
         setFlag(stDef.setFlag, true);
       }
       let rewardInfo = null;
@@ -712,15 +713,13 @@
 
     function isSubObjectiveDone(rawSub, entry) {
       if (!rawSub || typeof rawSub !== "object") return false;
+      if (entry && entry.status === "completed") return true;
       const flagKey = String(rawSub.flagKey || "").trim();
+      if (flagKey) return Boolean(getFlag(flagKey, false));
       const statKey = String(rawSub.statKey || "").trim();
       const target = Math.max(0, Math.floor(Number(rawSub.target || 0)));
       const statVal = statKey ? Math.max(0, Math.floor(Number(getStat(statKey) || 0))) : 0;
-      return Boolean(
-        (entry && entry.status === "completed")
-        || (flagKey && Boolean(getFlag(flagKey, false)))
-        || (statKey && target > 0 && statVal >= target)
-      );
+      return Boolean(statKey && target > 0 && statVal >= target);
     }
 
     function isSubObjectiveVisible(rawSub, entry) {
@@ -1189,12 +1188,65 @@
       }
       if (!key) return false;
       if (ev === "extension:unlocked") return Boolean(isExtensionUnlocked(key));
-      if (ev === "item:added") return Boolean(hasElement(key));
+      if (ev === "item:added") {
+        if (tr.requireInStock) {
+          return Number(getElementQty(key) || 0) >= Math.max(1, Number(tr.count || 1));
+        }
+        return Boolean(hasElement(key));
+      }
       if (ev === "anchor:discovered") return Boolean(isAnchorDiscovered(key));
       return false;
     }
 
-    function reconcileAutoTriggers(silent = true) {
+    function isTriggerFromStageAllowed(tr, curStage) {
+      const fromStage = Number((tr && tr.fromStage) || 0);
+      return fromStage <= 0 || curStage === fromStage;
+    }
+
+    function isVerifiableTriggerEvent(evName) {
+      const ev = normalizeTriggerEvent(evName);
+      return ev === "flag_set" || ev === "extension:unlocked" || ev === "item:added" || ev === "anchor:discovered";
+    }
+
+    function computeReachableStage(q) {
+      if (!q || !Array.isArray(q.stages) || q.stages.length === 0) return null;
+      const triggers = Array.isArray(q.autoTriggers) ? q.autoTriggers : [];
+      if (triggers.length === 0 || !triggers.every((tr) => tr && isVerifiableTriggerEvent(tr.onEvent))) {
+        return null;
+      }
+      const curStage = getStage(q.id);
+      const startStage = Number(q.stages[0].stage || 10);
+      if (curStage > startStage && !triggers.some((tr) => tr && Number(tr.setStage || 100) === curStage)) {
+        return null;
+      }
+      let reachable = startStage;
+      for (let guard = 0; guard < 30; guard++) {
+        let bestNext = reachable;
+        for (const tr of triggers) {
+          if (!tr || !isTriggerFromStageAllowed(tr, reachable) || !isAutoTriggerSatisfiedNow(tr)) continue;
+          const targetStage = Number(tr.setStage || 100);
+          if (targetStage > bestNext) bestNext = targetStage;
+        }
+        if (bestNext <= reachable) break;
+        reachable = bestNext;
+      }
+      return reachable;
+    }
+
+    function reconcileAutoTriggers(silent = true, opts = null) {
+      if (opts && opts.allowRepair) {
+        for (const q of getList()) {
+          if (!q) continue;
+          const curStage = getStage(q.id);
+          if (curStage <= 0) continue;
+          const curStatus = getStatus(q.id);
+          if (curStatus === "completed" || curStatus === "failed") continue;
+          const reachable = computeReachableStage(q);
+          if (reachable !== null && reachable < curStage) {
+            setStage(q.id, reachable, { silent: true, force: true });
+          }
+        }
+      }
       let changed = true;
       let guard = 0;
       while (changed && guard < 20) {
@@ -1209,7 +1261,7 @@
           const triggers = Array.isArray(q.autoTriggers) ? q.autoTriggers : [];
           let bestNextStage = curStage;
           for (const tr of triggers) {
-            if (!tr || !isAutoTriggerSatisfiedNow(tr)) continue;
+            if (!tr || !isTriggerFromStageAllowed(tr, curStage) || !isAutoTriggerSatisfiedNow(tr)) continue;
             const targetStage = Number(tr.setStage || 100);
             if (targetStage <= bestNextStage) continue;
             bestNextStage = targetStage;
@@ -1232,7 +1284,7 @@
           start(q.id, { silent });
         }
       }
-      reconcileAutoTriggers(silent);
+      reconcileAutoTriggers(silent, { allowRepair: true });
     }
 
     function handleTriggerEvent(eventName, key) {
@@ -1259,16 +1311,15 @@
           if (!matchesFlag && !matchesDirect) continue;
           if (!areRequiredFlagsMet(tr)) continue;
           if (trEv === "flag_set" && trKey && !Boolean(getFlag(trKey, false))) continue;
+          if (trEv === "item:added" && tr.requireInStock && Number(getElementQty(trKey) || 0) < Math.max(1, Number(tr.count || 1))) {
+            continue;
+          }
 
           const curStage = getStage(q.id);
-          const fromStage = Number(tr.fromStage || 0);
           const targetStage = Number(tr.setStage || 100);
           if (curStage <= 0) continue;
           if (targetStage <= curStage) continue;
-          if (fromStage > 0 && curStage !== fromStage) {
-            // Rattrapage si une étape antérieure ou intermédiaire a été sautée
-            if (!(curStage < fromStage || (fromStage < curStage && targetStage > curStage))) continue;
-          }
+          if (!isTriggerFromStageAllowed(tr, curStage)) continue;
           if (setStage(q.id, targetStage, tr.silent ? { silent: true } : null)) {
             anyChanged = true;
           }
@@ -1568,7 +1619,7 @@
       journalOverlay.style.display = journalOpen ? "flex" : "none";
       setGamePaused("quest_journal", journalOpen);
       if (journalOpen) {
-        reconcileAutoTriggers(true);
+        reconcileAutoTriggers(true, { allowRepair: true });
         unreadCount = 0;
         refreshJournalUi();
       } else if (notifQueue.length > 0 && !activeNotif) {

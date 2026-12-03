@@ -15,6 +15,7 @@
   let pointerDownInfo = null;
   let manualCameraHold = false;
   let suppressNextTapUntil = 0;
+  let autoSolve = null;
   let hiddenHintEl = null;
   let prevHintDisplay = "";
   let exitCallback = null;
@@ -449,6 +450,101 @@
     C.pnc2Scenes.addRipple(state, tx, ty, "#fbbf24");
   }
 
+  const AUTO_SOLVE_PNC2_STEPS = [
+    { type: "hotspot", scene: "hull", id: "solar_mirror", pause: 0.24 },
+    { type: "hotspot", scene: "hull", id: "breach_lab", pause: 0.05 },
+    { type: "hotspot", scene: "lab", id: "laser_emitter", pause: 0.26 },
+    { type: "hotspot", scene: "lab", id: "cryo_capsule", pause: 0.24 },
+    { type: "hotspot", scene: "lab", id: "exit_bridge", pause: 0.05 },
+    { type: "hotspot", scene: "bridge", id: "vault_box", pause: 0.24 },
+    { type: "chime", scene: "bridge", id: "chime_0", chimeIdx: 0, pause: 0.14 },
+    { type: "chime", scene: "bridge", id: "chime_1", chimeIdx: 1, pause: 0.14 },
+    { type: "chime", scene: "bridge", id: "chime_2", chimeIdx: 2, pause: 0.14 },
+    { type: "hotspot", scene: "bridge", id: "decode_btn", pause: 0.1 },
+  ];
+
+  function startAutoSolve() {
+    if (autoSolve && autoSolve.active) return;
+    const prevRewardGranted = Boolean(state.rewardGranted);
+    reset();
+    state.rewardGranted = prevRewardGranted;
+    state.introTimer = 0;
+    state.alien.pose = "idle";
+    state.alien.poseTimer = 0;
+    autoSolve = { active: true, stepIdx: 0, waitTimer: 0.14, dispatched: false };
+    setDialogue("AUTO-RÉSOLUTION", "Résolution rapide de la Sonde Sélène depuis le début…", "#fbbf24");
+    if (C.audio) C.audio.play("scan");
+  }
+
+  function updateAutoSolve(dt, env) {
+    if (!autoSolve || !autoSolve.active) return;
+    if (state.solved) {
+      autoSolve = null;
+      return;
+    }
+    if (state.transition.active) return;
+    const a = state.alien;
+    if (a.pendingAction) return;
+    if (Math.hypot(a.targetX - a.x, a.targetY - a.y) > 4) return;
+
+    if (autoSolve.waitTimer > 0) {
+      autoSolve.waitTimer = Math.max(0, autoSolve.waitTimer - dt);
+      return;
+    }
+
+    const step = AUTO_SOLVE_PNC2_STEPS[autoSolve.stepIdx];
+    if (!step) {
+      autoSolve = null;
+      return;
+    }
+
+    if (state.scene !== step.scene) {
+      startSceneTransition(step.scene);
+      return;
+    }
+
+    const hs = SM.getHotspotsForScene(state).find((h) => h.id === step.id);
+    if (!hs) {
+      autoSolve.stepIdx += 1;
+      autoSolve.dispatched = false;
+      return;
+    }
+
+    if (step.type === "hotspot") {
+      if (!autoSolve.dispatched) {
+        walkToAndInteract(hs);
+        autoSolve.dispatched = true;
+      } else {
+        autoSolve.stepIdx += 1;
+        autoSolve.dispatched = false;
+        autoSolve.waitTimer = step.pause || 0.2;
+      }
+      return;
+    }
+
+    if (step.type === "chime") {
+      if (!autoSolve.dispatched) {
+        const bounds = SM.SCENES[state.scene].walkBounds;
+        a.targetX = Math.max(bounds.minX, Math.min(bounds.maxX, hs.approachX));
+        a.targetY = Math.max(bounds.minY, Math.min(bounds.maxY, hs.approachY));
+        a.pendingAction = null;
+        state.bubblesOpen = false;
+        manualCameraHold = false;
+        C.pnc2Scenes.addRipple(state, a.targetX, a.targetY, "#fbbf24");
+        autoSolve.dispatched = true;
+        return;
+      }
+      if (state.chimes[step.chimeIdx] !== SM.TARGET_CODE[step.chimeIdx]) {
+        triggerHotspotAction(step.id, env);
+        autoSolve.waitTimer = step.pause || 0.14;
+      } else {
+        autoSolve.stepIdx += 1;
+        autoSolve.dispatched = false;
+        autoSolve.waitTimer = 0.06;
+      }
+    }
+  }
+
   function update(dt, timeSec, env) {
     latestEnv = env;
     if (env && typeof env.stopAlienMovement === "function") {
@@ -578,9 +674,11 @@
       boundCanvas.addEventListener("touchcancel", touchEndHandler, { passive: true });
     }
 
+    const isAutoSolving = Boolean(autoSolve && autoSolve.active);
+
     if (state.transition.active) {
       const tr = state.transition;
-      tr.t += dt;
+      tr.t += dt * (isAutoSolving ? 1.65 : 1.0);
       if (tr.phase === "out" && tr.t >= 0.16) {
         saveCurrentSceneCamera();
         state.scene = tr.nextScene;
@@ -626,13 +724,14 @@
     const dy = a.targetY - a.y;
     const dist = Math.hypot(dx, dy);
     if (dist > 4 && !state.transition.active) {
-      const step = Math.min(dist, 290 * dt);
+      const speed = isAutoSolving ? 820 : 290;
+      const step = Math.min(dist, speed * dt);
       a.x += (dx / dist) * step;
       a.y += (dy / dist) * step;
       if (Math.abs(dx) > 2) a.facing = dx >= 0 ? 1 : -1;
-      a.walkCycle += dt * 12;
+      a.walkCycle += dt * (isAutoSolving ? 22 : 12);
       if (state.stepSfxCooldown <= 0) {
-        state.stepSfxCooldown = 0.24;
+        state.stepSfxCooldown = isAutoSolving ? 0.15 : 0.24;
         if (C.audio) C.audio.play("step");
       }
     } else {
@@ -644,11 +743,14 @@
       }
     }
 
+    updateAutoSolve(dt, env);
+
     if (!manualCameraHold && !pinchState && !state.transition.active && state.camera && state.camera.zoom > 1.01) {
       const { w: vw, h: vh } = getViewSize();
       const targetPanX = a.x - SM.STAGE_W * 0.5;
       const targetPanY = (a.y - 55) - SM.STAGE_H * 0.5;
-      const followLerp = 1 - Math.exp(-2.2 * Math.min(0.1, Math.max(0, dt)));
+      const followRate = isAutoSolving ? 6.5 : 2.2;
+      const followLerp = 1 - Math.exp(-followRate * Math.min(0.1, Math.max(0, dt)));
       state.camera.panX += (targetPanX - state.camera.panX) * followLerp;
       state.camera.panY += (targetPanY - state.camera.panY) * followLerp;
       SM.clampCamera(state.camera, vw, vh);
@@ -693,19 +795,21 @@
       ? window.AssemblageRuntime.getSettingsSafeZone()
       : { left: 12, top: 12, clearLeft: 66, clearTop: 66 };
     const leftPad = isMobile ? 10 : 14;
-    const biomesW = isMobile ? 98 : (compact ? 104 : 124);
-    const resetW = 42;
+    const retourW = isMobile ? 96 : (compact ? 104 : 118);
     const btnH = 42;
     const topY = Math.max(12, safe.top);
-    const biomesX = viewW - biomesW - leftPad;
-    const resetX = biomesX - resetW - 8;
+    const retourX = viewW - retourW - leftPad;
+    const autoX = Math.max(leftPad, safe.clearLeft);
+    const maxAutoW = Math.max(106, retourX - autoX - 10);
+    const autoW = Math.min(isMobile ? 132 : (compact ? 142 : 158), maxAutoW);
+    const isAutoSolving = Boolean(autoSolve && autoSolve.active);
 
-    state.hudRects.push({ id: "hud_biomes", x: biomesX, y: topY, w: biomesW, h: btnH });
-    state.hudRects.push({ id: "hud_reset", x: resetX, y: topY, w: resetW, h: btnH });
+    state.hudRects.push({ id: "hud_biomes", x: retourX, y: topY, w: retourW, h: btnH });
+    state.hudRects.push({ id: "hud_autosolve", x: autoX, y: topY, w: autoW, h: btnH });
 
     ctx.save();
     ctx.fillStyle = state.hoveredHudId === "hud_biomes" ? "rgba(38, 48, 82, 0.95)" : "rgba(16, 20, 38, 0.88)";
-    roundRectPath(ctx, biomesX, topY, biomesW, btnH, 12);
+    roundRectPath(ctx, retourX, topY, retourW, btnH, 12);
     ctx.fill();
     ctx.strokeStyle = "rgba(251, 191, 36, 0.78)";
     ctx.lineWidth = 1.6;
@@ -714,16 +818,23 @@
     ctx.font = isMobile ? "800 13.5px system-ui, -apple-system, sans-serif" : "800 14.5px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("🛸 Biome", biomesX + biomesW * 0.5, topY + btnH * 0.5 + 1, biomesW - 10);
+    ctx.fillText("← Retour", retourX + retourW * 0.5, topY + btnH * 0.5 + 1, retourW - 12);
 
-    ctx.fillStyle = state.hoveredHudId === "hud_reset" ? "rgba(58, 28, 52, 0.95)" : "rgba(16, 20, 38, 0.88)";
-    roundRectPath(ctx, resetX, topY, resetW, btnH, 12);
+    ctx.fillStyle = isAutoSolving
+      ? "rgba(22, 62, 56, 0.94)"
+      : (state.hoveredHudId === "hud_autosolve" ? "rgba(38, 48, 82, 0.95)" : "rgba(16, 20, 38, 0.88)");
+    roundRectPath(ctx, autoX, topY, autoW, btnH, 12);
     ctx.fill();
-    ctx.strokeStyle = "rgba(129, 140, 248, 0.7)";
+    ctx.strokeStyle = isAutoSolving ? "rgba(74, 222, 128, 0.9)" : "rgba(129, 140, 248, 0.78)";
     ctx.stroke();
-    ctx.fillStyle = "#e0e7ff";
-    ctx.font = "17px system-ui, sans-serif";
-    ctx.fillText("🔄", resetX + resetW * 0.5, topY + btnH * 0.5 + 1);
+    ctx.fillStyle = isAutoSolving ? "#bbf7d0" : "#e0e7ff";
+    ctx.font = isMobile ? "800 12.5px system-ui, -apple-system, sans-serif" : "800 13.5px system-ui, -apple-system, sans-serif";
+    ctx.fillText(
+      isAutoSolving ? "⚡ Résolution…" : "⚡ Auto-résolution",
+      autoX + autoW * 0.5,
+      topY + btnH * 0.5 + 1,
+      autoW - 14
+    );
 
     const rightLimit = viewW - 70;
     const botPad = isMobile ? 12 : 14;
@@ -871,9 +982,8 @@
       exitToArchipel(env);
       return true;
     }
-    if (hudId === "hud_reset") {
-      reset();
-      if (C.audio) C.audio.play("transition");
+    if (hudId === "hud_autosolve") {
+      startAutoSolve();
       return true;
     }
     if (hudId === "inv_lens") {
@@ -902,6 +1012,9 @@
         handleHudClick(hr.id, env);
         return true;
       }
+    }
+    if (autoSolve && autoSolve.active) {
+      return true;
     }
     const tf = SM.computeStageTransform((env && env.viewW) || getViewSize().w, (env && env.viewH) || getViewSize().h, state.camera);
     const pt = tf.toStage(sx, sy);
@@ -993,9 +1106,11 @@
     const fresh = SM.createInitialState();
     Object.assign(state, fresh);
     manualCameraHold = false;
+    autoSolve = null;
   }
 
   function onLeave() {
+    autoSolve = null;
     detachCanvasListeners();
     if (hiddenHintEl) {
       hiddenHintEl.style.display = prevHintDisplay;
@@ -1009,6 +1124,7 @@
     pointerDownInfo = null;
     pinchState = null;
     manualCameraHold = false;
+    autoSolve = null;
   }
 
   C.pnc2 = {

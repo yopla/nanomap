@@ -107,10 +107,10 @@
   const REVEALED_CLASS = "god-param-mode-revealed";
   const UNLOCK_SEQUENCE = [
     "revenir",
-    "scenario",
     "recommencer",
     "revenir",
-    "scenario",
+    "recommencer",
+    "revenir",
     "recommencer",
   ];
   const SEQUENCE_TIMEOUT_MS = 6000;
@@ -443,9 +443,6 @@
         const returnBtn = document.getElementById("settings-return-ship-btn");
         const returnRow = returnBtn ? returnBtn.closest(".setting-row") : null;
         if (returnRow && returnRow.contains(target)) return "revenir";
-
-        const scenarioRow = document.getElementById("settings-scenario-row");
-        if (scenarioRow && scenarioRow.contains(target)) return "scenario";
 
         const restartBtn = document.getElementById("settings-restart-btn");
         const restartRow = restartBtn ? restartBtn.closest(".setting-row") : null;

@@ -188,6 +188,81 @@
       ctx.lineWidth = 1.6 * sc;
       drawHex(ctx, len, 0, (10 + prog * 14) * sc, prog * 2);
       ctx.stroke();
+    } else if (vfx === "atomic_beam") {
+      // Souffle Atomique de Godzilla : énorme faisceau bleu-cyan nucléaire + éclairs + anneaux
+      ctx.strokeStyle = "rgba(0, 245, 212, 0.35)";
+      ctx.lineWidth = w * 2.8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(len, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = w * 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(len, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(3, w * 0.65);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(len, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 2.2 * sc;
+      ctx.beginPath();
+      const segs = 16;
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const jy = (i === 0 || i === segs) ? 0 : Math.sin(i * 3.1 - timeSec * 42) * w * 1.2;
+        if (i === 0) ctx.moveTo(0, jy);
+        else ctx.lineTo(t * len, jy);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = "#00f5d4";
+      ctx.lineWidth = 2.0 * sc;
+      for (let i = 0; i < 5; i++) {
+        const rx = ((i * 0.2 + prog * 1.1) % 1) * len;
+        ctx.beginPath();
+        ctx.ellipse(rx, 0, 5 * sc, w * 1.15, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (vfx === "supernova_beam") {
+      // Rayon Supernova d'Astrodon : faisceau violet-or + étoiles tournantes
+      ctx.strokeStyle = "rgba(192, 132, 252, 0.35)";
+      ctx.lineWidth = w * 2.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(len, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#a855f7";
+      ctx.lineWidth = w * 1.45;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(len, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = Math.max(2.5, w * 0.52);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(len, 0);
+      ctx.stroke();
+
+      for (let i = 0; i < 6; i++) {
+        const sx = ((i * 0.18 + prog * 0.8) % 1) * len;
+        const sy = Math.sin(i * 2.4 + timeSec * 14) * w * 0.9;
+        ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#ffffff";
+        drawStar(ctx, sx, sy, 8 * sc, 3 * sc, 4, timeSec * 7 + i);
+        ctx.fill();
+      }
     } else {
       // Faisceau déploiement / rappel ou générique stylisé
       ctx.strokeStyle = b.color || "#4ade80";
@@ -1004,6 +1079,123 @@
     }
   }
 
+  function drawBossExplosion(ctx, exp, timeSec, projFn) {
+    if (!exp) return;
+    const prog = 1 - clamp(exp.life / Math.max(0.01, exp.maxLife), 0, 1);
+    const alpha = clamp(1 - Math.pow(prog, 1.6), 0, 1);
+    const gPt = mapPt(projFn, exp.x, exp.y, 0);
+    const midPt = mapPt(projFn, exp.x, exp.y, 26);
+    const topPt = mapPt(projFn, exp.x, exp.y, 290);
+    const sc = gPt.scale;
+    const is25d = typeof projFn === "function";
+    const pitchY = is25d ? 0.62 : 1.0;
+    const cols = exp.colors || ["#fde047", "#38bdf8", "#f97316"];
+    const c0 = cols[0] || "#fde047";
+    const c1 = cols[1] || "#38bdf8";
+    const c2 = cols[2] || "#f97316";
+
+    ctx.save();
+
+    // 1. Grande colonne de lumière céleste montant du boss vaincu
+    const colAlpha = clamp(1 - prog * 1.15, 0, 1);
+    if (colAlpha > 0.02) {
+      const colW = (52 * (1 - prog * 0.55) + Math.sin(timeSec * 28) * 6) * sc;
+      const grad = ctx.createLinearGradient(gPt.x, gPt.y, topPt.x, topPt.y);
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.22, c0);
+      grad.addColorStop(0.65, c1);
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.globalAlpha = colAlpha * 0.82;
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(gPt.x - colW, gPt.y);
+      ctx.lineTo(gPt.x + colW, gPt.y);
+      ctx.lineTo(topPt.x + colW * 0.35, topPt.y);
+      ctx.lineTo(topPt.x - colW * 0.35, topPt.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cœur blanc incandescent de la colonne
+      ctx.globalAlpha = colAlpha * 0.95;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(gPt.x - colW * 0.34, gPt.y);
+      ctx.lineTo(gPt.x + colW * 0.34, gPt.y);
+      ctx.lineTo(topPt.x + colW * 0.1, topPt.y);
+      ctx.lineTo(topPt.x - colW * 0.1, topPt.y);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 2. Rayons de supernova rotatifs à l'épicentre
+    const rayAlpha = clamp(1 - prog * 1.25, 0, 1);
+    if (rayAlpha > 0.02) {
+      ctx.save();
+      ctx.translate(midPt.x, midPt.y);
+      ctx.rotate(timeSec * 1.45);
+      const numRays = 12;
+      const maxLen = (70 + easeOutCubic(prog) * 210) * sc;
+      for (let i = 0; i < numRays; i++) {
+        const a = (i / numRays) * Math.PI * 2;
+        const rLen = maxLen * (i % 2 === 0 ? 1.0 : 0.68);
+        const spread = 0.085;
+        ctx.globalAlpha = rayAlpha * (i % 2 === 0 ? 0.65 : 0.42);
+        ctx.fillStyle = i % 3 === 0 ? "#ffffff" : (i % 3 === 1 ? c0 : c1);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a - spread) * rLen, Math.sin(a - spread) * rLen);
+        ctx.lineTo(Math.cos(a + spread) * rLen, Math.sin(a + spread) * rLen);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 3. Trois ondes de choc concentriques géantes au sol
+    for (let k = 0; k < 3; k++) {
+      const localP = clamp((prog - k * 0.11) / 0.78, 0, 1);
+      if (localP <= 0 || localP >= 1) continue;
+      const rRing = (28 + easeOutCubic(localP) * (240 + k * 55)) * sc;
+      const rAlpha = (1 - localP) * 0.9;
+      ctx.globalAlpha = rAlpha;
+      ctx.strokeStyle = k === 0 ? "#ffffff" : (k === 1 ? c0 : c2);
+      ctx.lineWidth = Math.max(2, (11 - k * 2.5) * (1 - localP * 0.7) * sc);
+      ctx.beginPath();
+      ctx.ellipse(gPt.x, gPt.y, rRing, rRing * pitchY, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 4. Anneaux d'énergie ascendants autour du pilier
+    for (let r = 0; r < 4; r++) {
+      const rp = clamp((prog * 1.4 - r * 0.14), 0, 1);
+      if (rp <= 0 || rp >= 1) continue;
+      const rPt = mapPt(projFn, exp.x, exp.y, rp * 220);
+      const rr = (66 - rp * 22) * rPt.scale;
+      ctx.globalAlpha = Math.sin(rp * Math.PI) * 0.88;
+      ctx.strokeStyle = r % 2 === 0 ? "#fde047" : c1;
+      ctx.lineWidth = Math.max(1.8, 3.8 * rPt.scale);
+      ctx.beginPath();
+      ctx.ellipse(rPt.x, rPt.y, rr, rr * 0.42, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 5. Étoile centrale brillante qui implose puis s'efface
+    const coreScale = prog < 0.18 ? (prog / 0.18) : (1 - (prog - 0.18) / 0.82);
+    if (coreScale > 0.02) {
+      const cr = (54 * coreScale) * sc;
+      ctx.globalAlpha = clamp(alpha * 1.15, 0, 1);
+      ctx.fillStyle = c0;
+      drawStar(ctx, midPt.x, midPt.y, cr * 1.35, cr * 0.55, 8, -timeSec * 3.5);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(midPt.x, midPt.y, cr * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
   const vfxMod = {
     drawBeam,
     drawAoeWave,
@@ -1011,6 +1203,7 @@
     drawProjectile,
     drawParticle,
     spawnImpactBurst,
+    drawBossExplosion,
   };
 
   if (typeof window !== "undefined") {

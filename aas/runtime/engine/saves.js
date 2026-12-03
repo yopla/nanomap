@@ -40,7 +40,7 @@
 
     let savesFeedbackTimer = null;
     let lastQuotaWarnMs = 0;
-    const LEGACY_BIOME_KEY_RE = /^assemblage_(donjon_folklore|astropark|titanosaure_ftl|jurassik_tactics)_v1_(\d+)$/;
+    const LEGACY_BIOME_KEY_RE = /^assemblage_(donjon_folklore|astropark|titanosaure_ftl|jurassik_tactics|dinopok)_v1_(\d+)$/;
     const BACKUP_KEY_RE = /^assemblage_save_v1_.*_bak$/;
 
     function getGameVersion() {
@@ -599,6 +599,20 @@
       syncIntegratorSeedFromBiomes();
     }
 
+    function resetAllLoadedBiomeGenerators(opts = {}) {
+      const gens = (typeof window !== "undefined" && window.AssemblageBiomeGenerators) || null;
+      if (!gens || typeof gens !== "object") return;
+      const seen = new Set();
+      const resetOpts = Object.assign({ inactive: true }, opts);
+      for (const gen of Object.values(gens)) {
+        if (!gen || seen.has(gen)) continue;
+        seen.add(gen);
+        if (typeof gen.reset === "function") {
+          try { gen.reset(resetOpts); } catch (_e) {}
+        }
+      }
+    }
+
     function applySaveObject(parsed, slotId, silentIfValid = false, rawStr = "") {
       const val = validateAndPrepareSave(parsed);
       if (val.status === "invalid") {
@@ -685,6 +699,7 @@
           }
         }
       }
+      resetAllLoadedBiomeGenerators({ fromSaveLoad: true });
       if (typeof api.clearAllChunkActors === "function") api.clearAllChunkActors();
       applySlotBiomeSeeds(d.world.biome_seeds);
       const savedShipByBiome = {};
@@ -784,6 +799,7 @@
         try { prevGen.onUnload(); } catch (_e) {}
       }
       if (biomeStates) biomeStates.clear();
+      resetAllLoadedBiomeGenerators({ fromNewGame: true });
       if (typeof api.clearAllChunkActors === "function") api.clearAllChunkActors();
       randomizeBiomeSeeds();
       purgeOrphanedLegacyBiomeKeys(false);
@@ -816,6 +832,7 @@
       state.shipContactLocked = false;
       api.updateChunks(alien.x, alien.y);
       saveCurrentSlot(true, slotId);
+      purgeOrphanedLegacyBiomeKeys(false);
       api.renderShipUI();
       if (state.shipViewMode === "saves") renderSavesView();
       api.syncUnlockedExtensions(false);

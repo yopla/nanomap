@@ -18,6 +18,7 @@
   let keyboardAttached = false;
   let p25dAttached = false;
   let alienBubblesAttached = false;
+  let arrivalIntroBubbles = true;
   let alienDigCooldown = 0;
   let unloaded = false;
   let lootTracker = null;
@@ -160,6 +161,7 @@
       clearTimeout(saveDebounceTimer);
       saveDebounceTimer = null;
     }
+    if (hydratedSeed !== state.seed) return;
     try {
       const payload = buildStatePayload();
       if (latestEnv && typeof latestEnv.setBiomeState === "function") {
@@ -325,20 +327,26 @@
     e.setGamePaused("la_mine_card", paused);
   }
 
+  function syncAlienBubbleAutoShow(suppressed) {
+    const svc = latestEnv && typeof latestEnv.getService === "function" ? latestEnv.getService("alien_bubbles") : null;
+    if (svc && typeof svc.setAutoShowSuppressed === "function") {
+      svc.setAutoShowSuppressed(Boolean(suppressed));
+    }
+  }
+
   function setToolMode(mode) {
     state.toolMode = mode;
     if (mode !== "move" && state.inspectedTarget) {
       state.inspectedTarget = null;
       if (ui) ui.renderInspect(state);
     }
+    if (mode === "dig" || mode === "room") {
+      syncAlienBubbleAutoShow(false);
+    }
     if (DF.data) DF.data.playSound("click");
     if (mode === "dig") notify("⛏️ Mode Creuser");
     else if (mode === "move") notify("👁️ Mode Observer");
     if (ui) ui.syncHud(state);
-  }
-
-  function toggleDigObserveMode() {
-    setToolMode(state.toolMode === "dig" ? "move" : "dig");
   }
 
   function openBuildMenu() {
@@ -372,6 +380,7 @@
       ui = DF.ui.createUI({
         setToolMode,
         selectRoom: (roomId) => {
+          arrivalIntroBubbles = false;
           state.selectedRoomId = roomId;
           state.toolMode = "room";
           state.buildMenuOpen = false;
@@ -379,6 +388,7 @@
             state.inspectedTarget = null;
             ui.renderInspect(state);
           }
+          syncAlienBubbleAutoShow(false);
           DF.data.playSound("click");
           ui.renderBuildMenu(state);
           ui.syncHud(state);
@@ -535,11 +545,13 @@
     const { gx, gy } = DF.grid.worldToTile(wx, wy);
     const tile = DF.grid.getTile(state, gx, gy);
     if (state.toolMode === "dig" && DF.grid.isDiggableTile(tile)) {
+      arrivalIntroBubbles = false;
       pointerPainting = true;
       applyWorldToolAt(wx, wy, false);
       return true;
     }
     if (state.toolMode === "room" && tile && tile.type === "floor") {
+      arrivalIntroBubbles = false;
       pointerPainting = true;
       applyWorldToolAt(wx, wy, false);
       return true;
@@ -578,9 +590,16 @@
       if (e.key === "Escape") closeBuildMenu();
       return;
     }
-    if (e.key === "1") setToolMode("dig");
-    else if (e.key === "2") openBuildMenu();
-    else if (e.key === "3") setToolMode("move");
+    if (e.key === "1") {
+      arrivalIntroBubbles = false;
+      setToolMode("dig");
+    } else if (e.key === "2") {
+      arrivalIntroBubbles = false;
+      openBuildMenu();
+    } else if (e.key === "3") {
+      arrivalIntroBubbles = false;
+      setToolMode("move");
+    }
   }
 
   function attachListeners() {
@@ -633,13 +652,16 @@
     const canShow = () => !unloaded && !state.cardOpen && !state.buildMenuOpen;
     svc.register({
       id: BUBBLE_TOOL_TOGGLE_ID,
-      icon: () => (state.toolMode === "move" ? "👁️" : "⛏️"),
-      color: () => (state.toolMode === "dig" || state.toolMode === "move" ? "#fbbf24" : "#94a3b8"),
+      icon: "⛏️",
+      color: () => (state.toolMode === "dig" ? "#fbbf24" : "#94a3b8"),
       order: 21,
       isVisible: canShow,
-      autoShow: canShow,
-      badge: () => (state.toolMode === "dig" || state.toolMode === "move" ? "✓" : null),
-      onClick: () => toggleDigObserveMode(),
+      autoShow: () => canShow() && (arrivalIntroBubbles || state.toolMode === "dig"),
+      badge: () => (state.toolMode === "dig" ? "✓" : null),
+      onClick: () => {
+        arrivalIntroBubbles = false;
+        setToolMode("dig");
+      },
     });
     svc.register({
       id: BUBBLE_BUILD_ID,
@@ -647,10 +669,22 @@
       color: () => (state.toolMode === "room" ? "#fbbf24" : "#38bdf8"),
       order: 22,
       isVisible: canShow,
-      autoShow: canShow,
+      autoShow: () => canShow() && (arrivalIntroBubbles || state.toolMode === "room"),
       badge: () => (state.toolMode === "room" ? "✓" : null),
-      onClick: () => openBuildMenu(),
+      onClick: () => {
+        arrivalIntroBubbles = false;
+        openBuildMenu();
+      },
     });
+    if (typeof svc.onAlienDismiss === "function") {
+      svc.onAlienDismiss("donjon_folklore", () => {
+        arrivalIntroBubbles = false;
+        pointerPainting = false;
+        if (state.toolMode === "dig" || state.toolMode === "room") {
+          setToolMode("move");
+        }
+      });
+    }
   }
 
   function detachAlienBubbles() {
@@ -659,6 +693,9 @@
     if (svc && typeof svc.unregister === "function") {
       svc.unregister(BUBBLE_TOOL_TOGGLE_ID);
       svc.unregister(BUBBLE_BUILD_ID);
+    }
+    if (svc && typeof svc.offAlienDismiss === "function") {
+      svc.offAlienDismiss("donjon_folklore");
     }
     alienBubblesAttached = false;
   }
@@ -853,7 +890,8 @@
       clearTimeout(saveDebounceTimer);
       saveDebounceTimer = null;
     }
-    if (!opts || !opts.fromSaveLoad) {
+    const preserve = Boolean(opts && (opts.fromSaveLoad || opts.preserveState));
+    if (!preserve) {
       if (latestEnv && typeof latestEnv.clearBiomeState === "function") {
         latestEnv.clearBiomeState(BIOME_STATE_KEY);
       }
@@ -863,7 +901,8 @@
     }
     state = DF.grid.createInitialState(state.seed || 202641);
     hydratedSeed = null;
-    unloaded = false;
+    arrivalIntroBubbles = true;
+    unloaded = Boolean(opts && opts.inactive);
     resetLootSnapshots();
     syncPauseState();
   }
@@ -893,6 +932,7 @@
         if (el && el.parentNode) el.parentNode.removeChild(el);
       });
     }
+    reset({ preserveState: true, inactive: true });
   }
 
   function onBack(_env) {

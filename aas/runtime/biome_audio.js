@@ -612,6 +612,716 @@
     "tactical_crit",
   ];
 
+  const MOOD_IDS = ["ambient", "pizzicato", "scifi"];
+  const MOOD_LABELS = {
+    ambient: "Ambiance étrange",
+    pizzicato: "Pizzicato espiègle",
+    scifi: "Signature Sci-Fi",
+  };
+  const MOOD_DURATION_RANGE_SEC = {
+    ambient: [72, 105],
+    pizzicato: [78, 112],
+    scifi: [82, 118],
+  };
+  const FIRST_MOOD_DURATION_RANGE_SEC = [65, 90];
+
+  // Profils mélodico-rythmiques "Pizzicato espiègle" : mystérieux, sautillants et enjoués pour chaque biome
+  const BIOME_PIZZICATO_PROFILES = {
+    plaine_astrale: {
+      bpm: 108,
+      stepsPerBar: 16,
+      swing: 0.14,
+      rootMidi: 65,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      chordRoots: [0, 2, 7, -3],
+      bassPattern: [0, null, null, 4, null, null, 2, null, 0, null, null, 4, null, 5, null, 4],
+      melodyA: [
+        { d: 4, acc: true }, null, 5, null, { d: 3, grace: -1 }, null, 4, null,
+        { d: 6, acc: true }, null, 4, null, 2, null, { d: 1, grace: 1 }, null,
+      ],
+      melodyB: [
+        { d: 7, acc: true, oct: 12 }, null, 6, 4, null, { d: 3, grace: -1 }, 4, null,
+        { d: 5, acc: true }, null, 4, 2, null, 3, 4, null,
+      ],
+      counterPattern: [null, null, null, null, 7, null, null, null, null, null, null, null, 9, null, 7, null],
+      counterVoice: "celesta",
+      percStyle: "shaker_tiptoe",
+      mysteryChromatic: 0.30,
+      airScale: 0.40,
+      reverbWet: 0.34,
+    },
+    caldeira_magma: {
+      bpm: 118,
+      stepsPerBar: 16,
+      swing: 0.10,
+      rootMidi: 50,
+      scale: [0, 1, 4, 5, 7, 8, 10],
+      chordRoots: [0, 1, 5, 0],
+      bassPattern: [0, null, 4, null, 0, null, 3, null, 0, null, 4, null, 1, null, 4, null],
+      melodyA: [
+        { d: 0, acc: true }, null, 1, 4, null, { d: 5, grace: -1 }, 4, null,
+        { d: 6, acc: true }, null, 4, 1, null, 4, 0, null,
+      ],
+      melodyB: [
+        { d: 7, acc: true }, null, 6, null, { d: 4, grace: 1 }, 5, 4, null,
+        { d: 3, acc: true }, null, 1, 4, null, 1, 0, null,
+      ],
+      counterPattern: [null, null, null, 7, null, null, null, null, null, null, null, 8, null, null, 7, null],
+      counterVoice: "marimba",
+      percStyle: "tribal_tap",
+      mysteryChromatic: 0.34,
+      airScale: 0.38,
+      reverbWet: 0.30,
+    },
+    toundra_glaciaire: {
+      bpm: 102,
+      stepsPerBar: 12,
+      swing: 0.12,
+      rootMidi: 63,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      chordRoots: [0, 6, 2, -5],
+      bassPattern: [0, null, 4, null, 2, null, 0, null, 4, null, 3, null],
+      melodyA: [
+        { d: 4, acc: true }, null, { d: 6, grace: -1 }, null, 4, null,
+        { d: 7, acc: true }, null, 5, null, 3, null,
+      ],
+      melodyB: [
+        { d: 8, acc: true }, null, 7, 6, null, 4,
+        { d: 5, acc: true }, null, 3, null, { d: 4, grace: -1 }, null,
+      ],
+      counterPattern: [null, null, null, 7, null, null, null, null, null, 9, null, null],
+      counterVoice: "glassBell",
+      percStyle: "crystal_tick",
+      mysteryChromatic: 0.28,
+      airScale: 0.42,
+      reverbWet: 0.40,
+    },
+    jungle_fongique: {
+      bpm: 112,
+      stepsPerBar: 16,
+      swing: 0.18,
+      rootMidi: 55,
+      scale: [0, 2, 3, 5, 7, 9, 10],
+      chordRoots: [0, 5, -2, 3],
+      bassPattern: [0, null, null, 4, null, 2, 0, null, 0, null, null, 4, null, 5, 3, null],
+      melodyA: [
+        { d: 2, acc: true }, null, 4, { d: 5, grace: -1 }, null, 4, 2, null,
+        { d: 6, acc: true }, null, 4, 3, null, 2, 0, null,
+      ],
+      melodyB: [
+        { d: 7, acc: true }, null, 5, 6, null, { d: 4, grace: 1 }, 5, null,
+        { d: 3, acc: true }, null, 2, 4, null, 3, 1, null,
+      ],
+      counterPattern: [null, null, 7, null, null, null, null, 9, null, null, null, null, 7, null, null, null],
+      counterVoice: "kalimba",
+      percStyle: "woodblock",
+      mysteryChromatic: 0.32,
+      airScale: 0.38,
+      reverbWet: 0.35,
+    },
+    desert_ionique: {
+      bpm: 114,
+      stepsPerBar: 16,
+      swing: 0.12,
+      rootMidi: 57,
+      scale: [0, 1, 4, 5, 7, 9, 10],
+      chordRoots: [0, -2, 4, 0],
+      bassPattern: [0, null, 4, null, 0, null, 4, 2, 0, null, 4, null, 5, null, 4, null],
+      melodyA: [
+        { d: 4, acc: true }, null, 3, { d: 2, grace: 1 }, null, 1, 0, null,
+        { d: 4, acc: true }, 5, null, 4, { d: 2, grace: -1 }, null, 1, null,
+      ],
+      melodyB: [
+        { d: 7, acc: true }, null, 5, 4, null, 6, 4, null,
+        { d: 2, acc: true }, null, 3, 1, null, 2, 0, null,
+      ],
+      counterPattern: [null, null, null, null, 7, null, null, 8, null, null, null, null, 7, null, null, null],
+      counterVoice: "kotoPluck",
+      percStyle: "spark_snap",
+      mysteryChromatic: 0.38,
+      airScale: 0.36,
+      reverbWet: 0.32,
+    },
+    archipel_corallien: {
+      bpm: 122,
+      stepsPerBar: 16,
+      swing: 0.16,
+      rootMidi: 60,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      chordRoots: [0, 5, 9, 7],
+      bassPattern: [0, null, 4, null, 2, null, 4, null, 0, null, 4, null, 5, null, 4, null],
+      melodyA: [
+        { d: 4, acc: true }, null, 6, null, { d: 7, grace: -1 }, 5, 4, null,
+        { d: 2, acc: true }, null, 4, 5, null, 3, 2, null,
+      ],
+      melodyB: [
+        { d: 7, acc: true }, 9, null, 7, { d: 6, grace: -1 }, null, 4, null,
+        { d: 5, acc: true }, null, 4, 2, null, 4, 0, null,
+      ],
+      counterPattern: [null, null, null, 7, null, null, null, 11, null, null, null, null, 9, null, null, null],
+      counterVoice: "rhodes",
+      percStyle: "bubble_pop",
+      mysteryChromatic: 0.24,
+      airScale: 0.38,
+      reverbWet: 0.30,
+    },
+    marais: {
+      bpm: 96,
+      stepsPerBar: 16,
+      swing: 0.20,
+      rootMidi: 52,
+      scale: [0, 2, 3, 5, 7, 8, 11],
+      chordRoots: [0, 5, 3, -2],
+      bassPattern: [0, null, null, 4, null, null, 3, null, 0, null, null, 4, null, 2, null, null],
+      melodyA: [
+        { d: 0, acc: true }, null, 2, { d: 3, grace: -1 }, null, 4, null, 6,
+        { d: 4, acc: true }, null, 3, null, { d: 2, grace: 1 }, 0, null, null,
+      ],
+      melodyB: [
+        { d: 7, acc: true }, null, 6, null, 4, 3, null, 4,
+        { d: 5, acc: true }, null, 3, 2, null, { d: 1, grace: 1 }, 0, null,
+      ],
+      counterPattern: [null, null, null, null, null, 7, null, null, null, null, null, 9, null, null, 7, null],
+      counterVoice: "waterDrop",
+      percStyle: "bubble_pop",
+      mysteryChromatic: 0.36,
+      airScale: 0.42,
+      reverbWet: 0.38,
+    },
+    cratere_helldive: {
+      bpm: 116,
+      stepsPerBar: 16,
+      swing: 0.08,
+      rootMidi: 48,
+      scale: [0, 2, 3, 6, 7, 9, 10],
+      chordRoots: [0, -2, 3, -5],
+      bassPattern: [0, null, 4, null, 0, null, 3, null, 0, null, 4, null, 5, null, 4, null],
+      melodyA: [
+        { d: 4, acc: true }, null, 3, 4, null, { d: 6, grace: -1 }, 4, null,
+        { d: 2, acc: true }, null, 3, 4, null, 1, 0, null,
+      ],
+      melodyB: [
+        { d: 7, acc: true }, null, 6, 4, null, 5, 3, null,
+        { d: 4, acc: true }, null, 3, 2, null, 0, 4, null,
+      ],
+      counterPattern: [null, null, null, 7, null, null, null, null, null, null, null, 7, null, null, 9, null],
+      counterVoice: "pizzSpark",
+      percStyle: "sonar_rim",
+      mysteryChromatic: 0.34,
+      airScale: 0.36,
+      reverbWet: 0.32,
+    },
+    jurassik_decale: {
+      bpm: 124,
+      stepsPerBar: 16,
+      swing: 0.16,
+      rootMidi: 67,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      chordRoots: [0, 5, 2, 7],
+      bassPattern: [0, null, 4, null, 2, null, 4, null, 0, null, 4, null, 5, null, 4, null],
+      melodyA: [
+        { d: 0, acc: true }, 2, null, 4, { d: 5, grace: -1 }, null, 4, 2,
+        { d: 6, acc: true }, null, 4, null, 3, 4, 2, null,
+      ],
+      melodyB: [
+        { d: 7, acc: true }, null, 5, 4, 6, null, 4, 2,
+        { d: 4, acc: true }, 5, null, 3, 2, null, 0, null,
+      ],
+      counterPattern: [null, null, 7, null, null, null, 9, null, null, null, 7, null, null, null, null, null],
+      counterVoice: "marimba",
+      percStyle: "woodblock",
+      mysteryChromatic: 0.24,
+      airScale: 0.36,
+      reverbWet: 0.28,
+    },
+    epave_glitch: {
+      bpm: 100,
+      stepsPerBar: 16,
+      swing: 0.11,
+      rootMidi: 54,
+      scale: [0, 2, 3, 6, 7, 8, 11],
+      chordRoots: [0, -3, 5, 2],
+      bassPattern: [0, null, null, 4, null, 0, null, null, 0, null, null, 4, null, 3, null, null],
+      melodyA: [
+        { d: 4, acc: true }, null, 3, null, { d: 6, grace: -1 }, null, 4, null,
+        null, { d: 5, acc: true }, 4, null, { d: 2, grace: 1 }, null, 0, null,
+      ],
+      melodyB: [
+        { d: 7, acc: true }, null, null, 6, 4, null, 3, null,
+        { d: 5, acc: true }, null, 4, null, 2, 1, null, 0,
+      ],
+      counterPattern: [null, null, null, null, 8, null, null, null, null, null, null, 7, null, null, 9, null],
+      counterVoice: "crystalPulse",
+      percStyle: "clockwork",
+      mysteryChromatic: 0.42,
+      airScale: 0.40,
+      reverbWet: 0.38,
+    },
+    astropark: {
+      bpm: 120,
+      stepsPerBar: 12,
+      swing: 0.08,
+      rootMidi: 58,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      chordRoots: [0, 5, 9, 7],
+      bassPattern: [0, null, null, 4, null, 4, 0, null, null, 2, null, 4],
+      melodyA: [
+        { d: 4, acc: true }, null, 5, { d: 6, grace: -1 }, null, 4,
+        { d: 7, acc: true }, null, 5, 4, null, 2,
+      ],
+      melodyB: [
+        { d: 9, acc: true }, null, 7, 6, null, 4,
+        { d: 5, acc: true }, null, 4, 2, null, 0,
+      ],
+      counterPattern: [null, null, 7, null, null, 9, null, null, 7, null, null, null],
+      counterVoice: "toyBox",
+      percStyle: "waltz_brush",
+      mysteryChromatic: 0.28,
+      airScale: 0.36,
+      reverbWet: 0.34,
+    },
+    donjon_folklore: {
+      bpm: 98,
+      stepsPerBar: 16,
+      swing: 0.14,
+      rootMidi: 50,
+      scale: [0, 2, 3, 5, 7, 9, 10],
+      chordRoots: [0, 3, -2, 0],
+      bassPattern: [0, null, null, 4, null, 2, null, null, 0, null, null, 4, null, 5, null, null],
+      melodyA: [
+        { d: 0, acc: true }, null, 2, 3, null, { d: 4, grace: -1 }, 2, null,
+        { d: 6, acc: true }, null, 4, null, 3, 2, 0, null,
+      ],
+      melodyB: [
+        { d: 7, acc: true }, null, 5, 4, null, 6, 4, null,
+        { d: 3, acc: true }, null, 4, 2, null, 1, 0, null,
+      ],
+      counterPattern: [null, null, null, null, 7, null, null, null, null, null, null, 9, null, null, 7, null],
+      counterVoice: "glassBell",
+      percStyle: "cave_tap",
+      mysteryChromatic: 0.35,
+      airScale: 0.42,
+      reverbWet: 0.42,
+    },
+    titanosaure_ftl: {
+      bpm: 94,
+      stepsPerBar: 12,
+      swing: 0.06,
+      rootMidi: 49,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      chordRoots: [0, 4, 2, -5],
+      bassPattern: [0, null, 4, null, 2, null, 0, null, 4, null, 5, null],
+      melodyA: [
+        { d: 4, acc: true }, null, 6, null, { d: 7, grace: -1 }, null,
+        { d: 5, acc: true }, null, 4, null, 2, null,
+      ],
+      melodyB: [
+        { d: 8, acc: true }, null, 7, null, 6, 4,
+        { d: 5, acc: true }, null, 3, 4, null, 2,
+      ],
+      counterPattern: [null, null, null, 7, null, null, null, null, null, 11, null, null],
+      counterVoice: "crystalPulse",
+      percStyle: "sonar_rim",
+      mysteryChromatic: 0.26,
+      airScale: 0.44,
+      reverbWet: 0.40,
+    },
+    jurassik_tactics: {
+      bpm: 110,
+      stepsPerBar: 16,
+      swing: 0.12,
+      rootMidi: 57,
+      scale: [0, 2, 3, 6, 7, 9, 10],
+      chordRoots: [0, 5, 3, -2],
+      bassPattern: [0, null, 4, null, 0, null, 2, null, 0, null, 4, null, 3, null, 4, null],
+      melodyA: [
+        { d: 4, acc: true }, null, 3, 2, null, { d: 4, grace: 1 }, 6, null,
+        { d: 5, acc: true }, null, 4, 3, null, 2, 0, null,
+      ],
+      melodyB: [
+        { d: 7, acc: true }, null, 6, 4, null, 3, 4, null,
+        { d: 5, acc: true }, null, 4, 2, null, 3, 0, null,
+      ],
+      counterPattern: [null, null, null, 7, null, null, null, 9, null, null, null, 7, null, null, null, null],
+      counterVoice: "kotoPluck",
+      percStyle: "clockwork",
+      mysteryChromatic: 0.36,
+      airScale: 0.38,
+      reverbWet: 0.32,
+    },
+    dump: {
+      bpm: 120,
+      stepsPerBar: 16,
+      swing: 0.18,
+      rootMidi: 64,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      chordRoots: [0, 5, 9, 7],
+      bassPattern: [0, null, null, 4, null, 2, null, 4, 0, null, null, 4, null, 5, 4, null],
+      melodyA: [
+        { d: 0, acc: true }, null, 4, { d: 3, grace: -1 }, null, 4, 2, null,
+        { d: 5, acc: true }, null, 4, 3, null, 2, 0, null,
+      ],
+      melodyB: [
+        { d: 7, acc: true }, 6, null, 4, { d: 5, grace: -1 }, null, 2, null,
+        { d: 4, acc: true }, null, 3, 2, null, 4, 0, null,
+      ],
+      counterPattern: [null, null, 7, null, null, null, 9, null, null, null, null, null, 7, null, 9, null],
+      counterVoice: "toyBox",
+      percStyle: "clockwork",
+      mysteryChromatic: 0.32,
+      airScale: 0.36,
+      reverbWet: 0.28,
+    },
+    monde_integre: {
+      bpm: 106,
+      stepsPerBar: 16,
+      swing: 0.14,
+      rootMidi: 60,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      chordRoots: [0, 2, 7, 5],
+      bassPattern: [0, null, null, 4, null, 2, null, 4, 0, null, null, 4, null, 5, null, 4],
+      melodyA: [
+        { d: 4, acc: true }, null, 5, 6, null, { d: 4, grace: -1 }, 2, null,
+        { d: 7, acc: true }, null, 5, null, 4, 3, 2, null,
+      ],
+      melodyB: [
+        { d: 8, acc: true }, null, 7, 5, null, 6, 4, null,
+        { d: 5, acc: true }, null, 4, 2, null, 3, 0, null,
+      ],
+      counterPattern: [null, null, null, 7, null, null, null, 9, null, null, null, null, 11, null, 7, null],
+      counterVoice: "celesta",
+      percStyle: "shaker_tiptoe",
+      mysteryChromatic: 0.28,
+      airScale: 0.40,
+      reverbWet: 0.34,
+    },
+  };
+
+  // Profils originaux et Sci-Fi très différenciés d'un biome à l'autre (16 archétypes uniques)
+  const BIOME_SCIFI_PROFILES = {
+    plaine_astrale: {
+      archetype: "berlin_arp",
+      styleLabel: "Polyrhythme Cosmique (Berlin-School)",
+      bpm: 104,
+      stepsPerBar: 16,
+      swing: 0.0,
+      rootMidi: 65,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      chordRoots: [0, 2, 4, -5],
+      bassVoice: "synthPluck",
+      arpVoice: "crystalPulse",
+      leadVoice: "nebulaVox",
+      bassPattern: [0, null, 0, null, 0, null, 4, null, 0, null, 0, null, 2, null, 4, null],
+      arpSeq: [0, 2, 4, 6, 7, 4, 9],
+      leadPattern: [4, null, null, null, null, null, 6, null, 7, null, null, null, null, null, 4, null],
+      chordSteps: [0],
+      drumPattern: { kick: [0, 8], hat: [2, 6, 10, 14] },
+      airScale: 0.45,
+      reverbWet: 0.48,
+    },
+    caldeira_magma: {
+      archetype: "plasma_industrial",
+      styleLabel: "Plasma Synthwave / Acid",
+      bpm: 118,
+      stepsPerBar: 16,
+      swing: 0.0,
+      rootMidi: 50,
+      scale: [0, 1, 4, 5, 7, 9, 10],
+      chordRoots: [0, 1, 5, 0],
+      bassVoice: "acidBass",
+      arpVoice: "synthPluck",
+      leadVoice: "laserChime",
+      bassPattern: [0, 0, 7, 0, 1, 0, 4, 0, 0, 0, 7, 0, 5, 4, 1, 0],
+      arpSeq: [0, 4, 7, 8, 4, 1, 7, 5],
+      leadPattern: [4, null, null, 5, null, null, 1, null, 7, null, null, null, 6, null, 4, null],
+      chordSteps: [0, 8],
+      drumPattern: { kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 6, 10, 14], metal: [6, 14] },
+      airScale: 0.50,
+      reverbWet: 0.34,
+    },
+    toundra_glaciaire: {
+      archetype: "cryo_idmbells",
+      styleLabel: "Cryo-IDM & Cloches en Phase",
+      bpm: 94,
+      stepsPerBar: 12,
+      swing: 0.04,
+      rootMidi: 63,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      chordRoots: [0, 6, 2, -5],
+      bassVoice: "nebulaVox",
+      arpVoice: "fmBell",
+      leadVoice: "glassBell",
+      bassPattern: [0, null, null, null, null, null, 4, null, null, null, null, null],
+      arpSeq: [0, 4, 6, 7, 9],
+      leadPattern: [7, null, null, 6, null, null, 4, null, null, 9, null, null],
+      chordSteps: [0],
+      drumPattern: { hat: [1, 4, 7, 10], glitch: [2, 5, 9, 11] },
+      airScale: 0.60,
+      reverbWet: 0.58,
+    },
+    jungle_fongique: {
+      archetype: "bio_polyrhythm",
+      styleLabel: "Bio-Dub Polyrhythmique",
+      bpm: 100,
+      stepsPerBar: 16,
+      swing: 0.14,
+      rootMidi: 55,
+      scale: [0, 2, 3, 5, 7, 9, 10],
+      chordRoots: [0, 5, -2, 3],
+      bassVoice: "acidBass",
+      arpVoice: "kalimba",
+      leadVoice: "dubChord",
+      bassPattern: [0, null, null, 0, null, null, 4, null, null, 2, null, null, 3, null, 4, null],
+      arpSeq: [0, 2, 4, 5, 7, 4],
+      leadPattern: [null, null, 4, null, null, null, null, null, null, null, 5, null, null, null, null, null],
+      chordSteps: [2, 10],
+      drumPattern: { kick: [0, 10], rim: [4, 12], pop: [3, 7, 15] },
+      airScale: 0.45,
+      reverbWet: 0.52,
+    },
+    desert_ionique: {
+      archetype: "electro_mirage",
+      styleLabel: "Mirage Électro-Acid",
+      bpm: 112,
+      stepsPerBar: 16,
+      swing: 0.08,
+      rootMidi: 57,
+      scale: [0, 1, 4, 5, 7, 9, 10],
+      chordRoots: [0, -2, 4, 0],
+      bassVoice: "acidBass",
+      arpVoice: "laserChime",
+      leadVoice: "theremin",
+      bassPattern: [0, null, 0, 7, 0, null, 4, null, 0, null, 1, 7, 4, null, 2, null],
+      arpSeq: [0, 4, 7, 9, 4, 1, 7, 10],
+      leadPattern: [4, null, null, null, 5, null, 4, null, 2, null, null, null, 1, null, 0, null],
+      chordSteps: [0, 8],
+      drumPattern: { kick: [0, 6, 8], snare: [4, 12], hat: [2, 5, 10, 14] },
+      airScale: 0.52,
+      reverbWet: 0.44,
+    },
+    archipel_corallien: {
+      archetype: "vapor_arcade",
+      styleLabel: "Néon Chiptune / Future Arcade",
+      bpm: 122,
+      stepsPerBar: 16,
+      swing: 0.06,
+      rootMidi: 60,
+      scale: [0, 2, 4, 7, 9, 11, 14],
+      chordRoots: [0, 5, 9, 7],
+      bassVoice: "pulseSquare",
+      arpVoice: "pulseSquare",
+      leadVoice: "rhodes",
+      bassPattern: [0, 7, 0, 7, 0, 7, 4, 7, 0, 7, 0, 7, 5, 7, 4, 7],
+      arpSeq: [0, 2, 4, 7, 9, 7, 4, 2],
+      leadPattern: [4, null, 5, null, 7, null, null, 9, null, 7, null, 5, 4, null, 2, null],
+      chordSteps: [0, 6, 12],
+      drumPattern: { kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 6, 10, 14] },
+      airScale: 0.35,
+      reverbWet: 0.38,
+    },
+    marais: {
+      archetype: "hydro_downtempo",
+      styleLabel: "Hydro-Downtempo Immergé",
+      bpm: 86,
+      stepsPerBar: 16,
+      swing: 0.16,
+      rootMidi: 52,
+      scale: [0, 2, 3, 5, 7, 9, 10],
+      chordRoots: [0, 5, 3, -2],
+      bassVoice: "theremin",
+      arpVoice: "waterDrop",
+      leadVoice: "fmBell",
+      bassPattern: [0, null, null, null, null, null, 3, null, 0, null, null, null, 2, null, null, null],
+      arpSeq: [0, 2, 4, 6, 4, 3, 7, 5],
+      leadPattern: [null, null, 4, null, null, null, 5, null, null, null, 3, null, null, null, 2, null],
+      chordSteps: [0, 10],
+      drumPattern: { kick: [0, 10], rim: [4, 12], pop: [2, 7, 11, 14] },
+      airScale: 0.56,
+      reverbWet: 0.54,
+    },
+    cratere_helldive: {
+      archetype: "orbital_tactical",
+      styleLabel: "Impulsion Orbitale Tactique",
+      bpm: 124,
+      stepsPerBar: 16,
+      swing: 0.0,
+      rootMidi: 48,
+      scale: [0, 2, 3, 7, 9, 10, 14],
+      chordRoots: [0, -2, 3, -5],
+      bassVoice: "synthPluck",
+      arpVoice: "telemetryPing",
+      leadVoice: "softBrass",
+      bassPattern: [0, 0, 4, 0, 0, 0, 3, 0, 0, 0, 4, 0, 5, 4, 3, 2],
+      arpSeq: [7, 4, 7, 9, 4],
+      leadPattern: [0, null, null, null, null, null, 3, null, 4, null, null, null, null, null, 2, null],
+      chordSteps: [0, 8],
+      drumPattern: { kick: [0, 4, 8, 12], rim: [4, 12], hat: [1, 3, 5, 7, 9, 11, 13, 15] },
+      airScale: 0.42,
+      reverbWet: 0.40,
+    },
+    jurassik_decale: {
+      archetype: "retro_safari_synth",
+      styleLabel: "Safari Synth-Funk 80s",
+      bpm: 116,
+      stepsPerBar: 16,
+      swing: 0.14,
+      rootMidi: 67,
+      scale: [0, 2, 4, 7, 9, 11, 14],
+      chordRoots: [0, 5, 2, 7],
+      bassVoice: "acidBass",
+      arpVoice: "crystalPulse",
+      leadVoice: "moogLead",
+      bassPattern: [0, null, 0, 4, null, 2, 4, null, 0, null, 0, 5, null, 4, 2, null],
+      arpSeq: [0, 4, 7, 5, 4, 2],
+      leadPattern: [4, null, 5, 7, null, null, 4, null, 2, null, 4, null, 5, null, 4, null],
+      chordSteps: [0, 6, 12],
+      drumPattern: { kick: [0, 6, 8, 14], snare: [4, 12], bongo: [2, 3, 10, 11] },
+      airScale: 0.35,
+      reverbWet: 0.36,
+    },
+    epave_glitch: {
+      archetype: "glitch_transmission",
+      styleLabel: "Télémétrie Glitch / IDM Brisé",
+      bpm: 98,
+      stepsPerBar: 16,
+      swing: 0.05,
+      rootMidi: 54,
+      scale: [0, 2, 3, 7, 9, 11, 14],
+      chordRoots: [0, -3, 5, 2],
+      bassVoice: "synthPluck",
+      arpVoice: "telemetryPing",
+      leadVoice: "holoStab",
+      bassPattern: [0, null, null, 0, null, 4, null, null, null, 0, null, 3, null, null, 2, null],
+      arpSeq: [0, 6, 3, 7, 9, 4, 2],
+      leadPattern: [null, null, 4, null, null, null, null, 6, null, null, 3, null, null, 5, null, null],
+      chordSteps: [0, 11],
+      drumPattern: { kick: [0, 9], glitch: [2, 5, 7, 13, 15], hat: [4, 12] },
+      glitchChance: 0.14,
+      airScale: 0.48,
+      reverbWet: 0.54,
+    },
+    astropark: {
+      archetype: "cosmic_carousel",
+      styleLabel: "Valse Zéro-G & Thérémine",
+      bpm: 108,
+      stepsPerBar: 12,
+      swing: 0.04,
+      rootMidi: 58,
+      scale: [0, 2, 4, 5, 7, 9, 11],
+      chordRoots: [0, 5, 9, 7],
+      bassVoice: "synthPluck",
+      arpVoice: "toyBox",
+      leadVoice: "theremin",
+      bassPattern: [0, null, null, null, 4, null, null, null, 2, null, null, null],
+      arpSeq: [0, 4, 7, 9, 7, 4],
+      leadPattern: [4, null, null, 6, null, null, 7, null, null, 5, null, null],
+      chordSteps: [0, 4, 8],
+      drumPattern: { kick: [0], brush: [4, 8, 10] },
+      airScale: 0.36,
+      reverbWet: 0.46,
+    },
+    donjon_folklore: {
+      archetype: "cavern_synth_dungeon",
+      styleLabel: "Donjon Techno-Folklore",
+      bpm: 96,
+      stepsPerBar: 16,
+      swing: 0.0,
+      rootMidi: 50,
+      scale: [0, 2, 3, 5, 7, 9, 10],
+      chordRoots: [0, 3, -2, 0],
+      bassVoice: "softBrass",
+      arpVoice: "cyberKoto",
+      leadVoice: "glassBell",
+      bassPattern: [0, null, null, null, 4, null, null, null, 0, null, null, null, 3, null, 2, null],
+      arpSeq: [0, 3, 4, 7, 5, 4, 2, 0],
+      leadPattern: [4, null, null, null, 6, null, 4, null, 3, null, null, null, 2, null, 0, null],
+      chordSteps: [0, 8],
+      drumPattern: { kick: [0, 8], metal: [4, 12], rim: [6, 14] },
+      airScale: 0.48,
+      reverbWet: 0.56,
+    },
+    titanosaure_ftl: {
+      archetype: "ftl_odyssey",
+      styleLabel: "Odyssée Hyperespace FTL",
+      bpm: 90,
+      stepsPerBar: 16,
+      swing: 0.0,
+      rootMidi: 49,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      chordRoots: [0, 4, 2, -5],
+      bassVoice: "synthPluck",
+      arpVoice: "telemetryPing",
+      leadVoice: "moogLead",
+      bassPattern: [0, 0, 0, 0, 4, 4, 4, 4, 2, 2, 2, 2, 4, 4, 5, 4],
+      arpSeq: [0, 4, 6, 7, 11, 7],
+      leadPattern: [4, null, null, null, null, null, 6, null, 7, null, null, null, 5, null, null, null],
+      chordSteps: [0, 8],
+      drumPattern: { kick: [0, 8], snare: [4, 12], hat: [2, 6, 10, 14] },
+      airScale: 0.52,
+      reverbWet: 0.56,
+    },
+    jurassik_tactics: {
+      archetype: "holo_chess",
+      styleLabel: "Échiquier Holographique (5/4)",
+      bpm: 106,
+      stepsPerBar: 10,
+      swing: 0.0,
+      rootMidi: 57,
+      scale: [0, 2, 3, 5, 7, 9, 10],
+      chordRoots: [0, 5, 3, -2],
+      bassVoice: "synthPluck",
+      arpVoice: "cyberKoto",
+      leadVoice: "holoStab",
+      bassPattern: [0, null, 4, null, 0, null, 2, null, 4, null],
+      arpSeq: [0, 2, 4, 6, 7, 4, 3],
+      leadPattern: [4, null, null, 5, null, null, 3, null, 2, null],
+      chordSteps: [0, 6],
+      drumPattern: { kick: [0, 6], rim: [2, 4, 8], hat: [1, 3, 5, 7, 9] },
+      airScale: 0.40,
+      reverbWet: 0.44,
+    },
+    dump: {
+      archetype: "scrapyard_electro",
+      styleLabel: "Robot-Funk & Circuit-Bent",
+      bpm: 114,
+      stepsPerBar: 16,
+      swing: 0.16,
+      rootMidi: 64,
+      scale: [0, 2, 4, 7, 9, 12, 14],
+      chordRoots: [0, 5, 9, 7],
+      bassVoice: "robotBoing",
+      arpVoice: "pulseSquare",
+      leadVoice: "toyBox",
+      bassPattern: [0, null, 4, null, 0, 2, null, 4, 0, null, 5, null, 3, null, 4, null],
+      arpSeq: [0, 4, 2, 7, 5, 4],
+      leadPattern: [4, null, 2, null, 5, null, 4, null, 7, null, 4, null, 2, 3, 0, null],
+      chordSteps: [0, 10],
+      drumPattern: { kick: [0, 8], metal: [4, 12], rim: [3, 7, 11, 14] },
+      airScale: 0.36,
+      reverbWet: 0.36,
+    },
+    monde_integre: {
+      archetype: "orbital_horizon",
+      styleLabel: "Suite Planétaire Kaléidoscope",
+      bpm: 102,
+      stepsPerBar: 16,
+      swing: 0.06,
+      rootMidi: 60,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      chordRoots: [0, 2, 7, 5],
+      bassVoice: "synthPluck",
+      arpVoice: "fmBell",
+      leadVoice: "moogLead",
+      bassPattern: [0, null, 4, null, 0, null, 2, null, 0, null, 4, null, 5, null, 4, null],
+      arpSeq: [0, 2, 4, 6, 7, 9, 7, 4],
+      leadPattern: [4, null, null, 6, null, null, 7, null, null, 5, null, null, 4, null, 2, null],
+      chordSteps: [0, 8],
+      drumPattern: { kick: [0, 8], snare: [4, 12], hat: [2, 6, 10, 14] },
+      airScale: 0.44,
+      reverbWet: 0.48,
+    },
+  };
+
   function resolveProfileId(biomeId, biomeObj) {
     const rawId = String(biomeId || "").trim();
     if (rawId && BIOME_PROFILES[rawId]) return rawId;
@@ -699,6 +1409,7 @@
 
     let ac = null;
     let musicMasterGain = null;
+    let moodBedGain = null;
     let accentDuckGain = null;
     let sceneFilter = null;
     let dryGain = null;
@@ -707,6 +1418,15 @@
     let noiseBuffer = null;
 
     let currentProfileId = "plaine_astrale";
+    let currentMood = "ambient";
+    let moodHistory = ["ambient"];
+    let moodElapsedSec = 0;
+    let moodTargetDurationSec = 78;
+    let lastMoodClockMs = 0;
+    let pendingMoodTarget = "";
+    let moodSeqTimerId = null;
+    let moodSeqStep = 0;
+    let moodSeqNextTime = 0;
     let activeAirLayer = null;
     let tickTimerId = null;
     let userUnlocked = false;
@@ -863,6 +1583,9 @@
           accentDuckGain = ac.createGain();
           accentDuckGain.gain.setValueAtTime(1.0, ac.currentTime);
 
+          moodBedGain = ac.createGain();
+          moodBedGain.gain.setValueAtTime(1.0, ac.currentTime);
+
           dryGain = ac.createGain();
           dryGain.gain.setValueAtTime(0.74, ac.currentTime);
 
@@ -893,6 +1616,7 @@
           comp.connect(musicMasterGain);
           musicMasterGain.connect(ac.destination);
 
+          moodBedGain.connect(accentDuckGain);
           accentDuckGain.connect(hp);
           noiseBuffer = buildLoopingPinkNoiseBuffer(ac, 4.0);
         } catch (_e) {
@@ -902,9 +1626,15 @@
       return ac;
     }
 
+    function connectMoodBed(node) {
+      if (!ac || !musicMasterGain || !sceneFilter || !accentDuckGain || !moodBedGain) return;
+      node.connect(moodBedGain);
+    }
+
     function connectVoice(node, bypassDuck = false) {
       if (!ac || !musicMasterGain || !sceneFilter || !accentDuckGain) return;
       if (bypassDuck) node.connect(sceneFilter);
+      else if (moodBedGain) node.connect(moodBedGain);
       else node.connect(accentDuckGain);
     }
 
@@ -955,8 +1685,17 @@
       } catch (_e) {}
     }
 
+    function updateAirLayerScale(scale = 1.0, tau = 0.65) {
+      if (!activeAirLayer || !ac || isMusicMuted() || suspended) return;
+      try {
+        const now = ac.currentTime;
+        const target = Math.max(0.002, (activeAirLayer.baseGain || 0.024) * clamp(scale, 0.05, 1.5));
+        smoothParamTarget(activeAirLayer.gain.gain, target, now, Math.max(0.12, tau));
+      } catch (_e) {}
+    }
+
     // Lit d'air sculpté à double bande : souffle large + résonateur spectral "chantant" à LFO asynchrones
-    function startAirLayer(profile, fadeSec = 2.4) {
+    function startAirLayer(profile, fadeSec = 2.4, airScale = 1.0) {
       const c = ensureGraph();
       if (!c || !noiseBuffer || isMusicMuted() || suspended) return;
       stopAirLayer(1.8);
@@ -998,21 +1737,23 @@
         const resGain = c.createGain();
         resGain.gain.setValueAtTime(0.45, now);
 
+        const baseGain = Math.max(0.004, (profile.airGain || 0.022) * 1.35);
+        const targetGain = Math.max(0.002, baseGain * clamp(airScale, 0.05, 1.5));
         const gain = c.createGain();
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(Math.max(0.004, (profile.airGain || 0.022) * 1.35), now + fadeSec);
+        gain.gain.linearRampToValueAtTime(targetGain, now + fadeSec);
 
         src.connect(filter);
         filter.connect(gain);
         src.connect(resFilter);
         resFilter.connect(resGain);
         resGain.connect(gain);
-        connectVoice(gain, false);
+        connectMoodBed(gain);
 
         src.start(now, Math.random() * 2.5);
         lfo.start(now);
         lfo2.start(now);
-        activeAirLayer = { src, filter, resFilter, resGain, gain, lfo, lfoGain, lfo2, lfo2Gain };
+        activeAirLayer = { src, filter, resFilter, resGain, gain, lfo, lfoGain, lfo2, lfo2Gain, baseGain };
       } catch (_e) {}
     }
 
@@ -1020,6 +1761,7 @@
     function playVoiceNote(voice, freq, startTime, dur, vol, pan = 0, bypassDuck = false) {
       if (!ac || isMusicMuted() || suspended || !Number.isFinite(freq) || freq < 28) return;
       const t = Math.max(ac.currentTime + 0.005, startTime);
+      const safeDur = Math.max(0.04, Number(dur) || 0.25);
       const gainPeak = Math.max(0.001, vol);
 
       let outTarget = null;
@@ -1029,15 +1771,21 @@
         outTarget = panner;
       }
 
-      const routeNode = (node) => {
+      const routeNode = (node, extraNodes = null) => {
         if (node && node.gain && typeof node.gain.linearRampToValueAtTime === "function") {
-          try { node.gain.linearRampToValueAtTime(0, t + dur + 0.015); } catch (_e) {}
+          try { node.gain.linearRampToValueAtTime(0, t + safeDur + 0.015); } catch (_e) {}
         }
         if (outTarget) node.connect(outTarget);
         else connectVoice(node, bypassDuck);
-        const cleanupMs = Math.max(80, Math.round((t - ac.currentTime + dur + 0.14) * 1000));
+        const cleanupMs = Math.max(80, Math.round((t - ac.currentTime + safeDur + 0.16) * 1000));
         setTimeout(() => {
           try { node.disconnect(); } catch (_e) {}
+          if (Array.isArray(extraNodes)) {
+            for (let i = 0; i < extraNodes.length; i++) {
+              if (!extraNodes[i]) continue;
+              try { extraNodes[i].disconnect(); } catch (_e) {}
+            }
+          }
           if (outTarget) { try { outTarget.disconnect(); } catch (_e) {} }
         }, cleanupMs);
       };
@@ -1358,6 +2106,370 @@
           bell.start(t);
           osc.stop(t + dur + 0.03);
           bell.stop(t + 0.11);
+        } else if (voice === "pizzicato") {
+          // Corde pincée espiègle : impulsion bruit 14 ms + triangle/sine + micro pitch-drop + filtre résonant de caisse
+          const osc1 = ac.createOscillator();
+          const osc2 = ac.createOscillator();
+          const flt = ac.createBiquadFilter();
+          const g = ac.createGain();
+          const g2 = ac.createGain();
+          const pDur = Math.max(0.14, Math.min(0.42, safeDur));
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc1.frequency.setValueAtTime(Math.max(30, freq * 1.016), t);
+          osc1.frequency.exponentialRampToValueAtTime(Math.max(28, freq), t + 0.022);
+          osc2.frequency.setValueAtTime(Math.max(56, freq * 2.0), t);
+          g2.gain.setValueAtTime(0.30, t);
+          g2.gain.exponentialRampToValueAtTime(0.001, t + Math.min(0.14, pDur * 0.55));
+          flt.type = "lowpass";
+          flt.Q.setValueAtTime(2.8, t);
+          flt.frequency.setValueAtTime(clamp(freq * 6.2, 420, 7200), t);
+          flt.frequency.exponentialRampToValueAtTime(clamp(freq * 1.35, 180, 3200), t + pDur * 0.85);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 1.04, t + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + pDur);
+          osc1.connect(flt);
+          osc2.connect(g2);
+          g2.connect(flt);
+          flt.connect(g);
+          const extra = [osc1, osc2, g2, flt];
+          if (noiseBuffer) {
+            const pSrc = ac.createBufferSource();
+            pSrc.buffer = noiseBuffer;
+            const pFlt = ac.createBiquadFilter();
+            pFlt.type = "bandpass";
+            pFlt.Q.setValueAtTime(2.6, t);
+            pFlt.frequency.setValueAtTime(clamp(freq * 3.1, 520, 4800), t);
+            const pG = ac.createGain();
+            pG.gain.setValueAtTime(0.28, t);
+            pG.gain.exponentialRampToValueAtTime(0.0001, t + 0.015);
+            pSrc.connect(pFlt);
+            pFlt.connect(pG);
+            pG.connect(flt);
+            pSrc.start(t, Math.random() * 2.0, 0.024);
+            extra.push(pSrc, pFlt, pG);
+          }
+          routeNode(g, extra);
+          osc1.start(t);
+          osc2.start(t);
+          osc1.stop(t + pDur + 0.03);
+          osc2.stop(t + pDur + 0.03);
+        } else if (voice === "pizzBass") {
+          // Contrebasse / basse pizzicato rebondissante sur la pointe des pieds
+          const osc1 = ac.createOscillator();
+          const osc2 = ac.createOscillator();
+          const flt = ac.createBiquadFilter();
+          const g = ac.createGain();
+          const g2 = ac.createGain();
+          const pDur = Math.max(0.16, Math.min(0.45, safeDur));
+          osc1.type = "sine";
+          osc2.type = "triangle";
+          osc1.frequency.setValueAtTime(Math.max(30, freq * 1.028), t);
+          osc1.frequency.exponentialRampToValueAtTime(Math.max(28, freq), t + 0.018);
+          osc2.frequency.setValueAtTime(Math.max(30, freq * 1.024), t);
+          osc2.frequency.exponentialRampToValueAtTime(Math.max(28, freq), t + 0.018);
+          g2.gain.setValueAtTime(0.42, t);
+          flt.type = "lowpass";
+          flt.Q.setValueAtTime(2.2, t);
+          flt.frequency.setValueAtTime(clamp(freq * 4.8, 220, 2600), t);
+          flt.frequency.exponentialRampToValueAtTime(clamp(freq * 1.15, 90, 900), t + pDur * 0.78);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 1.08, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + pDur);
+          osc1.connect(flt);
+          osc2.connect(g2);
+          g2.connect(flt);
+          flt.connect(g);
+          routeNode(g, [osc1, osc2, g2, flt]);
+          osc1.start(t);
+          osc2.start(t);
+          osc1.stop(t + pDur + 0.03);
+          osc2.stop(t + pDur + 0.03);
+        } else if (voice === "pizzSpark") {
+          // Pizzicato harmonique cristallin (3e harmonique + clic boisé léger)
+          const osc1 = ac.createOscillator();
+          const osc2 = ac.createOscillator();
+          const g2 = ac.createGain();
+          const g = ac.createGain();
+          const pDur = Math.max(0.12, Math.min(0.38, safeDur));
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc1.frequency.setValueAtTime(freq, t);
+          osc2.frequency.setValueAtTime(freq * 3.0, t);
+          g2.gain.setValueAtTime(0.24, t);
+          g2.gain.exponentialRampToValueAtTime(0.001, t + Math.min(0.12, pDur * 0.5));
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.92, t + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + pDur);
+          osc1.connect(g);
+          osc2.connect(g2);
+          g2.connect(g);
+          routeNode(g, [osc1, osc2, g2]);
+          osc1.start(t);
+          osc2.start(t);
+          osc1.stop(t + pDur + 0.03);
+          osc2.stop(t + pDur + 0.03);
+        } else if (voice === "acidBass") {
+          // Sawtooth 303 avec filtre passe-bas résonant vif
+          const osc = ac.createOscillator();
+          const flt = ac.createBiquadFilter();
+          const g = ac.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, t);
+          flt.type = "lowpass";
+          flt.Q.setValueAtTime(5.5, t);
+          flt.frequency.setValueAtTime(clamp(freq * 6.5, 280, 6200), t);
+          flt.frequency.exponentialRampToValueAtTime(clamp(freq * 1.3, 110, 2200), t + safeDur * 0.85);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.78, t + 0.007);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + safeDur);
+          osc.connect(flt);
+          flt.connect(g);
+          routeNode(g, [osc, flt]);
+          osc.start(t);
+          osc.stop(t + safeDur + 0.03);
+        } else if (voice === "pulseSquare") {
+          // Onde carrée rétro-arcade + légère seconde voix désaccordée + filtre brillant
+          const osc1 = ac.createOscillator();
+          const osc2 = ac.createOscillator();
+          const flt = ac.createBiquadFilter();
+          const g2 = ac.createGain();
+          const g = ac.createGain();
+          osc1.type = "square";
+          osc2.type = "square";
+          osc1.frequency.setValueAtTime(freq, t);
+          osc2.frequency.setValueAtTime(freq, t);
+          osc2.detune.setValueAtTime(7, t);
+          g2.gain.setValueAtTime(0.45, t);
+          flt.type = "lowpass";
+          flt.Q.setValueAtTime(1.8, t);
+          flt.frequency.setValueAtTime(clamp(freq * 5.2, 420, 6800), t);
+          flt.frequency.exponentialRampToValueAtTime(clamp(freq * 2.0, 260, 4200), t + safeDur * 0.9);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.44, t + 0.007);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + safeDur);
+          osc1.connect(flt);
+          osc2.connect(g2);
+          g2.connect(flt);
+          flt.connect(g);
+          routeNode(g, [osc1, osc2, g2, flt]);
+          osc1.start(t);
+          osc2.start(t);
+          osc1.stop(t + safeDur + 0.03);
+          osc2.stop(t + safeDur + 0.03);
+        } else if (voice === "theremin") {
+          // Thérémine Sci-Fi avec glissando d'entrée et vibrato doux
+          const osc = ac.createOscillator();
+          const vib = ac.createOscillator();
+          const vibG = ac.createGain();
+          const flt = ac.createBiquadFilter();
+          const g = ac.createGain();
+          const glideStart = Math.max(28, freq * (Math.random() < 0.5 ? 0.945 : 1.055));
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(glideStart, t);
+          osc.frequency.exponentialRampToValueAtTime(freq, t + Math.min(0.085, safeDur * 0.35));
+          vib.type = "sine";
+          vib.frequency.setValueAtTime(5.6, t);
+          vibG.gain.setValueAtTime(freq * 0.012, t);
+          vib.connect(vibG);
+          vibG.connect(osc.frequency);
+          flt.type = "lowpass";
+          flt.frequency.setValueAtTime(clamp(freq * 3.2, 340, 4800), t);
+          const atk = Math.min(0.11, safeDur * 0.25);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.85, t + atk);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + safeDur);
+          osc.connect(flt);
+          flt.connect(g);
+          routeNode(g, [osc, vib, vibG, flt]);
+          osc.start(t);
+          vib.start(t);
+          osc.stop(t + safeDur + 0.03);
+          vib.stop(t + safeDur + 0.03);
+        } else if (voice === "moogLead") {
+          // Duo sawtooth chaud désaccordé dans filtre passe-bas résonant + léger vibrato
+          const osc1 = ac.createOscillator();
+          const osc2 = ac.createOscillator();
+          const vib = ac.createOscillator();
+          const vibG = ac.createGain();
+          const flt = ac.createBiquadFilter();
+          const g = ac.createGain();
+          osc1.type = "sawtooth";
+          osc2.type = "sawtooth";
+          osc1.frequency.setValueAtTime(freq, t);
+          osc2.frequency.setValueAtTime(freq, t);
+          osc1.detune.setValueAtTime(-6, t);
+          osc2.detune.setValueAtTime(6, t);
+          vib.type = "sine";
+          vib.frequency.setValueAtTime(4.9, t);
+          vibG.gain.setValueAtTime(freq * 0.006, t);
+          vib.connect(vibG);
+          vibG.connect(osc1.frequency);
+          vibG.connect(osc2.frequency);
+          flt.type = "lowpass";
+          flt.Q.setValueAtTime(2.9, t);
+          flt.frequency.setValueAtTime(clamp(freq * 1.8, 220, 2400), t);
+          flt.frequency.linearRampToValueAtTime(clamp(freq * 4.4, 380, 4800), t + Math.min(0.14, safeDur * 0.3));
+          flt.frequency.exponentialRampToValueAtTime(clamp(freq * 1.4, 180, 2200), t + safeDur);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.56, t + Math.min(0.04, safeDur * 0.18));
+          g.gain.exponentialRampToValueAtTime(0.0001, t + safeDur);
+          osc1.connect(flt);
+          osc2.connect(flt);
+          flt.connect(g);
+          routeNode(g, [osc1, osc2, vib, vibG, flt]);
+          osc1.start(t);
+          osc2.start(t);
+          vib.start(t);
+          osc1.stop(t + safeDur + 0.03);
+          osc2.stop(t + safeDur + 0.03);
+          vib.stop(t + safeDur + 0.03);
+        } else if (voice === "dubChord") {
+          // Accord dub staccato avec 2 échos stéréo décalés à cutoff décroissant
+          const intervals = [0, 3, 7];
+          const echoes = [
+            { delay: 0, gainScale: 1.0, cutScale: 1.0, panOffset: pan },
+            { delay: 0.26, gainScale: 0.52, cutScale: 0.68, panOffset: clamp((pan || 0) - 0.36, -0.78, 0.78) },
+            { delay: 0.52, gainScale: 0.26, cutScale: 0.45, panOffset: clamp((pan || 0) + 0.38, -0.78, 0.78) },
+          ];
+          echoes.forEach((ec) => {
+            const et = t + ec.delay;
+            const eDur = Math.max(0.12, Math.min(0.28, safeDur * 0.65));
+            const flt = ac.createBiquadFilter();
+            flt.type = "lowpass";
+            flt.Q.setValueAtTime(2.6, et);
+            flt.frequency.setValueAtTime(clamp(freq * 4.5 * ec.cutScale, 260, 4200), et);
+            flt.frequency.exponentialRampToValueAtTime(clamp(freq * 1.2 * ec.cutScale, 160, 1600), et + eDur);
+            const g = ac.createGain();
+            g.gain.setValueAtTime(0.0001, et);
+            g.gain.linearRampToValueAtTime(gainPeak * 0.42 * ec.gainScale, et + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, et + eDur);
+            g.gain.linearRampToValueAtTime(0, et + eDur + 0.015);
+            flt.connect(g);
+            const ePan = createPanner(ec.panOffset);
+            if (ePan) {
+              g.connect(ePan);
+              connectVoice(ePan, bypassDuck);
+            } else {
+              connectVoice(g, bypassDuck);
+            }
+            const oscs = [];
+            for (let k = 0; k < intervals.length; k++) {
+              const o = ac.createOscillator();
+              o.type = "triangle";
+              o.frequency.setValueAtTime(freq * Math.pow(2, intervals[k] / 12), et);
+              o.connect(flt);
+              o.start(et);
+              o.stop(et + eDur + 0.03);
+              oscs.push(o);
+            }
+            scheduleDisconnect(oscs[0], [...oscs, flt, g, ePan]);
+          });
+          if (outTarget) { try { outTarget.disconnect(); } catch (_e) {} }
+        } else if (voice === "robotBoing") {
+          // Timbre ressort / circuit-bent robotique à rebond de pitch + FM courte
+          const car = ac.createOscillator();
+          const mod = ac.createOscillator();
+          const modG = ac.createGain();
+          const g = ac.createGain();
+          car.type = "triangle";
+          mod.type = "sine";
+          car.frequency.setValueAtTime(Math.max(30, freq * 0.76), t);
+          car.frequency.exponentialRampToValueAtTime(Math.max(32, freq * 1.14), t + 0.055);
+          car.frequency.exponentialRampToValueAtTime(Math.max(28, freq), t + Math.min(0.16, safeDur * 0.7));
+          mod.frequency.setValueAtTime(freq * 2.5, t);
+          modG.gain.setValueAtTime(freq * 0.8, t);
+          modG.gain.exponentialRampToValueAtTime(1.0, t + Math.min(0.18, safeDur * 0.75));
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.92, t + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + safeDur);
+          mod.connect(modG);
+          modG.connect(car.frequency);
+          car.connect(g);
+          routeNode(g, [car, mod, modG]);
+          car.start(t);
+          mod.start(t);
+          car.stop(t + safeDur + 0.03);
+          mod.stop(t + safeDur + 0.03);
+        } else if (voice === "holoStab") {
+          // Stab FM vitreux holographique à attaque nette et halo propre
+          const car = ac.createOscillator();
+          const mod = ac.createOscillator();
+          const modG = ac.createGain();
+          const flt = ac.createBiquadFilter();
+          const g = ac.createGain();
+          car.type = "sine";
+          mod.type = "triangle";
+          car.frequency.setValueAtTime(freq, t);
+          mod.frequency.setValueAtTime(freq * 3.5, t);
+          modG.gain.setValueAtTime(freq * 1.25, t);
+          modG.gain.exponentialRampToValueAtTime(1.5, t + Math.min(0.28, safeDur * 0.65));
+          flt.type = "lowpass";
+          flt.frequency.setValueAtTime(clamp(freq * 5.0, 480, 6500), t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.76, t + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + safeDur);
+          mod.connect(modG);
+          modG.connect(car.frequency);
+          car.connect(flt);
+          flt.connect(g);
+          routeNode(g, [car, mod, modG, flt]);
+          car.start(t);
+          mod.start(t);
+          car.stop(t + safeDur + 0.03);
+          mod.stop(t + safeDur + 0.03);
+        } else if (voice === "cyberKoto") {
+          // Corde synthé métallique vive : triangle + FM courte rapide + filtre résonant
+          const car = ac.createOscillator();
+          const mod = ac.createOscillator();
+          const modG = ac.createGain();
+          const flt = ac.createBiquadFilter();
+          const g = ac.createGain();
+          car.type = "triangle";
+          mod.type = "sine";
+          car.frequency.setValueAtTime(freq, t);
+          mod.frequency.setValueAtTime(freq * 2.0, t);
+          modG.gain.setValueAtTime(freq * 1.1, t);
+          modG.gain.exponentialRampToValueAtTime(1.0, t + Math.min(0.11, safeDur * 0.45));
+          flt.type = "lowpass";
+          flt.Q.setValueAtTime(2.8, t);
+          flt.frequency.setValueAtTime(clamp(freq * 6.0, 380, 7200), t);
+          flt.frequency.exponentialRampToValueAtTime(clamp(freq * 1.25, 200, 2600), t + safeDur * 0.85);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.86, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + safeDur);
+          mod.connect(modG);
+          modG.connect(car.frequency);
+          car.connect(flt);
+          flt.connect(g);
+          routeNode(g, [car, mod, modG, flt]);
+          car.start(t);
+          mod.start(t);
+          car.stop(t + safeDur + 0.03);
+          mod.stop(t + safeDur + 0.03);
+        } else if (voice === "fmBell") {
+          // Cloche FM cristalline précise pour l'IDM glaciaire et les arpèges orbitaux
+          const car = ac.createOscillator();
+          const mod = ac.createOscillator();
+          const modG = ac.createGain();
+          const g = ac.createGain();
+          car.type = "sine";
+          mod.type = "sine";
+          car.frequency.setValueAtTime(freq, t);
+          mod.frequency.setValueAtTime(freq * 2.41, t);
+          modG.gain.setValueAtTime(freq * 0.65, t);
+          modG.gain.exponentialRampToValueAtTime(0.8, t + Math.min(0.42, safeDur * 0.65));
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.80, t + 0.009);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + safeDur);
+          mod.connect(modG);
+          modG.connect(car.frequency);
+          car.connect(g);
+          routeNode(g, [car, mod, modG]);
+          car.start(t);
+          mod.start(t);
+          car.stop(t + safeDur + 0.03);
+          mod.stop(t + safeDur + 0.03);
         } else {
           // softBrass — nappe synthé sci-fi cuivrée douce
           const osc = ac.createOscillator();
@@ -1373,20 +2485,228 @@
           flt.type = "lowpass";
           flt.Q.setValueAtTime(1.6, t);
           flt.frequency.setValueAtTime(Math.max(240, freq * 1.4), t);
-          flt.frequency.linearRampToValueAtTime(Math.min(2200, freq * 3.2), t + Math.min(0.4, dur * 0.35));
-          flt.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.2), t + dur);
-          const atk = Math.min(0.32, dur * 0.3);
+          flt.frequency.linearRampToValueAtTime(Math.min(2200, freq * 3.2), t + Math.min(0.4, safeDur * 0.35));
+          flt.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.2), t + safeDur);
+          const atk = Math.min(0.32, safeDur * 0.3);
           g.gain.setValueAtTime(0.0001, t);
           g.gain.linearRampToValueAtTime(gainPeak * 0.65, t + atk);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + safeDur);
           osc.connect(flt);
           osc2.connect(flt);
           flt.connect(g);
-          routeNode(g);
+          routeNode(g, [osc, osc2, flt]);
           osc.start(t);
           osc2.start(t);
+          osc.stop(t + safeDur + 0.03);
+          osc2.stop(t + safeDur + 0.03);
+        }
+      } catch (_e) {}
+    }
+
+    // Percussions légères & électroniques pour les modes Pizzicato et Sci-Fi
+    function playPercHit(kind, startTime, vol, pan = 0, accent = false) {
+      if (!ac || isMusicMuted() || suspended) return;
+      const t = Math.max(ac.currentTime + 0.005, startTime);
+      const gainPeak = Math.max(0.001, vol * (accent ? 1.25 : 1.0));
+      const panner = createPanner(pan);
+      const attach = (g, nodes) => {
+        if (panner) {
+          g.connect(panner);
+          connectMoodBed(panner);
+          nodes.push(panner);
+        } else {
+          connectMoodBed(g);
+        }
+      };
+
+      try {
+        if (kind === "subKick") {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          const dur = 0.16;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(accent ? 132 : 112, t);
+          osc.frequency.exponentialRampToValueAtTime(40, t + 0.085);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak, t + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          g.gain.linearRampToValueAtTime(0, t + dur + 0.015);
+          osc.connect(g);
+          const nodes = [osc, g];
+          attach(g, nodes);
+          scheduleDisconnect(osc, nodes);
+          osc.start(t);
           osc.stop(t + dur + 0.03);
-          osc2.stop(t + dur + 0.03);
+        } else if (kind === "electroSnare") {
+          const osc = ac.createOscillator();
+          const og = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(195, t);
+          osc.frequency.exponentialRampToValueAtTime(105, t + 0.06);
+          og.gain.setValueAtTime(0.0001, t);
+          og.gain.linearRampToValueAtTime(gainPeak * 0.65, t + 0.004);
+          og.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+          og.gain.linearRampToValueAtTime(0, t + 0.105);
+          osc.connect(og);
+          const nodes = [osc, og];
+          attach(og, nodes);
+          scheduleDisconnect(osc, nodes);
+          osc.start(t);
+          osc.stop(t + 0.12);
+          if (noiseBuffer) {
+            const src = ac.createBufferSource();
+            src.buffer = noiseBuffer;
+            const flt = ac.createBiquadFilter();
+            flt.type = "bandpass";
+            flt.frequency.setValueAtTime(2400, t);
+            flt.Q.setValueAtTime(1.1, t);
+            const ng = ac.createGain();
+            ng.gain.setValueAtTime(0.0001, t);
+            ng.gain.linearRampToValueAtTime(gainPeak * 0.78, t + 0.004);
+            ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+            ng.gain.linearRampToValueAtTime(0, t + 0.135);
+            src.connect(flt);
+            flt.connect(ng);
+            connectMoodBed(ng);
+            scheduleDisconnect(src, [src, flt, ng]);
+            src.start(t, Math.random() * 2.0, 0.14);
+          }
+        } else if (kind === "crispHat" || kind === "waltzBrush") {
+          if (!noiseBuffer) return;
+          const isBrush = kind === "waltzBrush";
+          const dur = isBrush ? 0.075 : (accent ? 0.055 : 0.032);
+          const src = ac.createBufferSource();
+          src.buffer = noiseBuffer;
+          const flt = ac.createBiquadFilter();
+          flt.type = isBrush ? "bandpass" : "highpass";
+          flt.frequency.setValueAtTime(isBrush ? 3400 : 5400, t);
+          if (isBrush) flt.Q.setValueAtTime(1.6, t);
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak, t + (isBrush ? 0.012 : 0.003));
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          g.gain.linearRampToValueAtTime(0, t + dur + 0.012);
+          src.connect(flt);
+          flt.connect(g);
+          const nodes = [src, flt, g];
+          attach(g, nodes);
+          scheduleDisconnect(src, nodes);
+          src.start(t, Math.random() * 2.2, dur + 0.02);
+        } else if (kind === "woodblock") {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          const f = accent ? 940 : 720;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f * 1.05, t);
+          osc.frequency.exponentialRampToValueAtTime(f, t + 0.012);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak, t + 0.003);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
+          g.gain.linearRampToValueAtTime(0, t + 0.078);
+          osc.connect(g);
+          const nodes = [osc, g];
+          attach(g, nodes);
+          scheduleDisconnect(osc, nodes);
+          osc.start(t);
+          osc.stop(t + 0.085);
+        } else if (kind === "rimClick") {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(accent ? 1480 : 1180, t);
+          osc.frequency.exponentialRampToValueAtTime(620, t + 0.022);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak, t + 0.002);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.038);
+          g.gain.linearRampToValueAtTime(0, t + 0.048);
+          osc.connect(g);
+          const nodes = [osc, g];
+          attach(g, nodes);
+          scheduleDisconnect(osc, nodes);
+          osc.start(t);
+          osc.stop(t + 0.055);
+        } else if (kind === "laserBongo") {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          const f = accent ? 440 : 310;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f * 1.45, t);
+          osc.frequency.exponentialRampToValueAtTime(f, t + 0.045);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak, t + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+          g.gain.linearRampToValueAtTime(0, t + 0.125);
+          osc.connect(g);
+          const nodes = [osc, g];
+          attach(g, nodes);
+          scheduleDisconnect(osc, nodes);
+          osc.start(t);
+          osc.stop(t + 0.135);
+        } else if (kind === "metalClang") {
+          const car = ac.createOscillator();
+          const mod = ac.createOscillator();
+          const modG = ac.createGain();
+          const flt = ac.createBiquadFilter();
+          const g = ac.createGain();
+          const baseF = accent ? 460 : 340;
+          car.type = "triangle";
+          mod.type = "sine";
+          car.frequency.setValueAtTime(baseF, t);
+          mod.frequency.setValueAtTime(baseF * 2.71, t);
+          modG.gain.setValueAtTime(baseF * 1.4, t);
+          modG.gain.exponentialRampToValueAtTime(2.0, t + 0.14);
+          flt.type = "bandpass";
+          flt.Q.setValueAtTime(2.4, t);
+          flt.frequency.setValueAtTime(1600, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.85, t + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+          g.gain.linearRampToValueAtTime(0, t + 0.175);
+          mod.connect(modG);
+          modG.connect(car.frequency);
+          car.connect(flt);
+          flt.connect(g);
+          const nodes = [car, mod, modG, flt, g];
+          attach(g, nodes);
+          scheduleDisconnect(car, nodes);
+          car.start(t);
+          mod.start(t);
+          car.stop(t + 0.19);
+          mod.stop(t + 0.19);
+        } else if (kind === "hydroPop") {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          const f = accent ? 540 : 390;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f * 0.72, t);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.48, t + 0.042);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.078);
+          g.gain.linearRampToValueAtTime(0, t + 0.092);
+          osc.connect(g);
+          const nodes = [osc, g];
+          attach(g, nodes);
+          scheduleDisconnect(osc, nodes);
+          osc.start(t);
+          osc.stop(t + 0.10);
+        } else {
+          // glitchTick
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(accent ? 2600 : 1750, t);
+          osc.frequency.exponentialRampToValueAtTime(520, t + 0.018);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainPeak * 0.52, t + 0.002);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.025);
+          g.gain.linearRampToValueAtTime(0, t + 0.032);
+          osc.connect(g);
+          const nodes = [osc, g];
+          attach(g, nodes);
+          scheduleDisconnect(osc, nodes);
+          osc.start(t);
+          osc.stop(t + 0.04);
         }
       } catch (_e) {}
     }
@@ -1942,6 +3262,7 @@
         if (c && c.state === "suspended") {
           try { c.resume().catch(() => {}); } catch (_e) {}
         }
+        stopMoodSequencer();
         applyMixTargets(0.10);
         triggerAccent("volcano_alert");
         startTensionSequencer();
@@ -1950,6 +3271,11 @@
         applyMixTargets(0.35);
         if (meta && meta.won !== undefined) {
           triggerAccent(meta.won ? "minigd_win" : "minigd_lose");
+        }
+        if (!isMusicMuted() && !suspended && userUnlocked && !cinematicActive && !isOverlayDomBlocking()) {
+          if (currentMood === "pizzicato" || currentMood === "scifi") {
+            startMoodSequencer(0.35);
+          }
         }
       }
     }
@@ -2148,26 +3474,539 @@
       if (meta && meta.silent) return;
     }
 
+    function resolveScaleMidi(rootMidi, scale, chordRootSemi, deg, octaveOffset = 0) {
+      const s = Array.isArray(scale) && scale.length ? scale : [0, 2, 4, 6, 7, 9, 11];
+      const d = Math.round(Number(deg) || 0);
+      const oct = Math.floor(d / s.length) * 12;
+      const pos = ((d % s.length) + s.length) % s.length;
+      const midi = (Number(rootMidi) || 60) + (Number(chordRootSemi) || 0) + (Number(octaveOffset) || 0) + s[pos] + oct;
+      return clamp(midi, 24, 108);
+    }
+
+    function computeMoodDurationSec(moodId, isFirst = false) {
+      const range = isFirst
+        ? FIRST_MOOD_DURATION_RANGE_SEC
+        : (MOOD_DURATION_RANGE_SEC[moodId] || [75, 108]);
+      return Math.round(range[0] + Math.random() * (range[1] - range[0]));
+    }
+
+    function getCurrentAirScale() {
+      if (currentMood === "ambient") return 1.0;
+      if (currentMood === "pizzicato") {
+        const pizz = BIOME_PIZZICATO_PROFILES[currentProfileId] || BIOME_PIZZICATO_PROFILES.plaine_astrale;
+        return clamp(pizz.airScale ?? 0.40, 0.15, 0.85);
+      }
+      const scifi = BIOME_SCIFI_PROFILES[currentProfileId] || BIOME_SCIFI_PROFILES.plaine_astrale;
+      return clamp(scifi.airScale ?? 0.44, 0.15, 0.90);
+    }
+
+    function getCurrentReverbWet(profile) {
+      const p = profile || BIOME_PROFILES[currentProfileId] || BIOME_PROFILES.plaine_astrale;
+      if (currentMood === "pizzicato") {
+        const pizz = BIOME_PIZZICATO_PROFILES[currentProfileId] || BIOME_PIZZICATO_PROFILES.plaine_astrale;
+        return pizz.reverbWet ?? 0.34;
+      }
+      if (currentMood === "scifi") {
+        const scifi = BIOME_SCIFI_PROFILES[currentProfileId] || BIOME_SCIFI_PROFILES.plaine_astrale;
+        return scifi.reverbWet ?? 0.46;
+      }
+      return p.reverbWet ?? 0.48;
+    }
+
+    function getActiveStyleLabel() {
+      const scifi = BIOME_SCIFI_PROFILES[currentProfileId] || BIOME_SCIFI_PROFILES.plaine_astrale;
+      if (currentMood === "scifi") return scifi.styleLabel || "Signature Sci-Fi";
+      return MOOD_LABELS[currentMood] || "Ambiance étrange";
+    }
+
+    function pickNextMood() {
+      const recent2 = moodHistory.slice(-2);
+      const fresh = MOOD_IDS.filter((id) => id !== currentMood && !recent2.includes(id));
+      if (fresh.length) return fresh[0];
+      const others = MOOD_IDS.filter((id) => id !== currentMood);
+      return others[Math.floor(Math.random() * others.length)] || "ambient";
+    }
+
+    function dipMoodBedBriefly(dipGain = 0.30, holdSec = 0.55) {
+      if (!ac || !moodBedGain) return;
+      try {
+        const now = ac.currentTime;
+        smoothParamTarget(moodBedGain.gain, clamp(dipGain, 0.15, 1.0), now, 0.16);
+        moodBedGain.gain.setTargetAtTime(1.0, now + holdSec, 0.36);
+      } catch (_e) {}
+    }
+
+    // --- Séquenceur "Pizzicato espiègle" (mélodico-rythmique, mystérieux mais enjoué) ---
+    function playPizzicatoStep(profile, pizzProfile, stepIdx, t, stepDur) {
+      if (!ac || isMusicMuted() || suspended) return;
+      const stepsPerBar = pizzProfile.stepsPerBar || 16;
+      const bar = Math.floor(stepIdx / stepsPerBar);
+      const barInForm = bar % 8;
+      const stepInBar = stepIdx % stepsPerBar;
+      const chordRoots = Array.isArray(pizzProfile.chordRoots) && pizzProfile.chordRoots.length ? pizzProfile.chordRoots : [0];
+      const chordRoot = chordRoots[bar % chordRoots.length];
+      const scale = pizzProfile.scale || profile.scale || [0, 2, 4, 6, 7, 9, 11];
+      const rootMidi = pizzProfile.rootMidi || profile.rootMidi || 60;
+      const bassOctShift = rootMidi >= 60 ? -24 : -12;
+
+      // 1. Basse pizzicato sautillante sur la pointe des pieds
+      const bassDeg = Array.isArray(pizzProfile.bassPattern) ? pizzProfile.bassPattern[stepInBar] : null;
+      if (bassDeg !== null && bassDeg !== undefined) {
+        let bassMidi = resolveScaleMidi(rootMidi, scale, chordRoot, bassDeg, bassOctShift);
+        if ((barInForm === 3 || barInForm === 7) && stepInBar >= Math.floor(stepsPerBar * 0.65)) {
+          bassMidi = clamp(bassMidi + 7, 26, 62);
+        }
+        const isDownbeat = stepInBar === 0;
+        playVoiceNote("pizzBass", midiToHz(bassMidi), t, stepDur * 1.65, isDownbeat ? 0.088 : 0.068, -0.10, false);
+      }
+
+      // 2. Mélodie pizzicato A / B + pause espiègle en mesure 6 + double-stops en mesure 7
+      let melEntry = null;
+      if (barInForm < 4) {
+        melEntry = Array.isArray(pizzProfile.melodyA) ? pizzProfile.melodyA[stepInBar] : null;
+      } else if (barInForm === 4 || barInForm === 5) {
+        melEntry = Array.isArray(pizzProfile.melodyB) ? pizzProfile.melodyB[stepInBar] : null;
+      } else if (barInForm === 6) {
+        // Mesure 6 : pause malicieuse « sur la pointe des pieds »
+        if (stepInBar === 0 || stepInBar === Math.floor(stepsPerBar * 0.5)) {
+          const sparkMidi = resolveScaleMidi(rootMidi, scale, chordRoot, stepInBar === 0 ? 4 : 6, 12);
+          playVoiceNote("pizzSpark", midiToHz(sparkMidi), t, stepDur * 1.4, 0.044, stepInBar === 0 ? -0.32 : 0.32, false);
+        }
+      } else {
+        melEntry = Array.isArray(pizzProfile.melodyA) ? pizzProfile.melodyA[stepInBar] : null;
+      }
+
+      if (melEntry !== null && melEntry !== undefined) {
+        const isObj = typeof melEntry === "object";
+        const deg = isObj ? melEntry.d : melEntry;
+        const oct = isObj && Number.isFinite(melEntry.oct) ? melEntry.oct : 0;
+        const isAcc = isObj ? Boolean(melEntry.acc) : (stepInBar % 4 === 0);
+        const melMidi = resolveScaleMidi(rootMidi, scale, chordRoot, deg, oct);
+        const noteDur = stepDur * ((isObj && melEntry.stac) ? 1.15 : 1.75);
+        const pan = (((stepInBar % 4) - 1.5) * 0.16);
+        const graceOffset = (isObj && Number.isFinite(melEntry.grace))
+          ? melEntry.grace
+          : (isAcc && Math.random() < (pizzProfile.mysteryChromatic || 0.25) * 0.38 ? (Math.random() < 0.5 ? -1 : 1) : 0);
+
+        if (graceOffset !== 0) {
+          const graceT = Math.max(ac.currentTime + 0.005, t - 0.042);
+          const graceMidi = clamp(melMidi + graceOffset, 30, 104);
+          playVoiceNote("pizzicato", midiToHz(graceMidi), graceT, 0.085, 0.036, pan - 0.08, false);
+        }
+        playVoiceNote("pizzicato", midiToHz(melMidi), t, noteDur, isAcc ? 0.072 : 0.056, pan, false);
+
+        if ((barInForm === 5 || barInForm === 7) && isAcc) {
+          const harmMidi = resolveScaleMidi(rootMidi, scale, chordRoot, deg + 2, oct);
+          playVoiceNote("pizzSpark", midiToHz(harmMidi), t + 0.008, noteDur * 0.9, 0.034, -pan, false);
+        }
+      }
+
+      // 3. Contre-chant discret dans le timbre signature du biome (mesures 2, 3, 7)
+      if (barInForm === 2 || barInForm === 3 || barInForm === 7) {
+        const cntDeg = Array.isArray(pizzProfile.counterPattern) ? pizzProfile.counterPattern[stepInBar] : null;
+        if (cntDeg !== null && cntDeg !== undefined) {
+          const cntMidi = resolveScaleMidi(rootMidi, scale, chordRoot, cntDeg, 0);
+          const cVoice = pizzProfile.counterVoice || "celesta";
+          playVoiceNote(cVoice, midiToHz(cntMidi), t, stepDur * 2.2, 0.042, 0.34, false);
+        }
+      }
+
+      // 4. Percussion légère espiègle selon le style du biome
+      const pStyle = pizzProfile.percStyle || "woodblock";
+      if (pStyle === "shaker_tiptoe") {
+        if (stepInBar % 2 === 1) playPercHit("crispHat", t, 0.022, (stepInBar % 4 === 3 ? 0.24 : -0.24), stepInBar % 4 === 3);
+        if (stepInBar === 4 || stepInBar === 12) playPercHit("woodblock", t, 0.030, 0.16, stepInBar === 12);
+      } else if (pStyle === "tribal_tap") {
+        if (stepInBar === 0 || stepInBar === 6 || stepInBar === 10 || stepInBar === 14) {
+          playPercHit("laserBongo", t, 0.042, stepInBar < 8 ? -0.22 : 0.22, stepInBar === 0 || stepInBar === 10);
+        }
+        if (stepInBar === 4 || stepInBar === 12) playPercHit("rimClick", t, 0.030, 0.18, true);
+      } else if (pStyle === "crystal_tick") {
+        if (stepInBar % 3 === 2) playPercHit("glitchTick", t, 0.024, (stepInBar % 2 === 0 ? -0.3 : 0.3), stepInBar === 5);
+        if (stepInBar === 0 || stepInBar === 6) playPercHit("waltzBrush", t, 0.026, 0, stepInBar === 0);
+      } else if (pStyle === "bubble_pop") {
+        if (stepInBar === 3 || stepInBar === 7 || stepInBar === 11 || stepInBar === 15) {
+          playPercHit("hydroPop", t, 0.038, (stepInBar % 8 === 3 ? -0.28 : 0.28), stepInBar === 15);
+        }
+        if (stepInBar === 4 || stepInBar === 12) playPercHit("waltzBrush", t, 0.026, 0, false);
+      } else if (pStyle === "clockwork") {
+        if (stepInBar % 4 === 0) playPercHit("rimClick", t, 0.028, -0.20, stepInBar === 4 || stepInBar === 12);
+        if (stepInBar % 4 === 2) playPercHit("glitchTick", t, 0.020, 0.25, false);
+      } else if (pStyle === "waltz_brush") {
+        if (stepInBar === 0) playPercHit("woodblock", t, 0.026, -0.15, false);
+        if (stepInBar === 4 || stepInBar === 8) playPercHit("waltzBrush", t, 0.032, stepInBar === 4 ? -0.22 : 0.22, stepInBar === 4);
+      } else if (pStyle === "sonar_rim") {
+        if (stepInBar === 0 || stepInBar === 6 || (stepsPerBar > 12 && stepInBar === 12)) {
+          playPercHit("rimClick", t, 0.030, 0.22, stepInBar === 0);
+        }
+        if (stepInBar % 4 === 2) playPercHit("crispHat", t, 0.020, -0.22, false);
+      } else if (pStyle === "spark_snap") {
+        if (stepInBar === 4 || stepInBar === 12) playPercHit("rimClick", t, 0.034, 0.25, true);
+        if (stepInBar === 2 || stepInBar === 7 || stepInBar === 10 || stepInBar === 14) {
+          playPercHit("glitchTick", t, 0.022, -0.24, stepInBar === 7);
+        }
+      } else if (pStyle === "cave_tap") {
+        if (stepInBar === 0 || stepInBar === 8) playPercHit("woodblock", t, 0.028, -0.2, false);
+        if (stepInBar === 6 || stepInBar === 14) playPercHit("rimClick", t, 0.026, 0.28, stepInBar === 14);
+      } else {
+        // woodblock par défaut
+        if (stepInBar % 4 === 0) playPercHit("woodblock", t, 0.032, (stepInBar === 4 || stepInBar === 12) ? 0.22 : -0.18, stepInBar === 4 || stepInBar === 12);
+        if (stepInBar % 2 === 1) playPercHit("crispHat", t, 0.018, 0.15, false);
+      }
+    }
+
+    // --- Séquenceur "Signature Sci-Fi" (16 archétypes originaux très différenciés) ---
+    function playSciFiStep(profile, scifiProfile, stepIdx, t, stepDur) {
+      if (!ac || isMusicMuted() || suspended) return;
+      const stepsPerBar = scifiProfile.stepsPerBar || 16;
+      const bar = Math.floor(stepIdx / stepsPerBar);
+      const barInForm = bar % 8;
+      const section = Math.floor(bar / 8) % 2;
+      const stepInBar = stepIdx % stepsPerBar;
+      const chordRoots = Array.isArray(scifiProfile.chordRoots) && scifiProfile.chordRoots.length ? scifiProfile.chordRoots : [0];
+      const chordRoot = chordRoots[bar % chordRoots.length];
+      const scale = scifiProfile.scale || profile.scale || [0, 2, 4, 6, 7, 9, 11];
+      const rootMidi = scifiProfile.rootMidi || profile.rootMidi || 60;
+      const bassOctShift = rootMidi >= 60 ? -24 : -12;
+      const archetype = scifiProfile.archetype || "berlin_arp";
+
+      // 1. Basse Sci-Fi
+      const bassDeg = Array.isArray(scifiProfile.bassPattern) ? scifiProfile.bassPattern[stepInBar] : null;
+      if (bassDeg !== null && bassDeg !== undefined) {
+        const bMidi = resolveScaleMidi(rootMidi, scale, chordRoot, bassDeg, bassOctShift);
+        const bDur = (archetype === "hydro_downtempo" || archetype === "ftl_odyssey")
+          ? stepDur * 2.2
+          : (archetype === "cavern_synth_dungeon" ? stepDur * 3.1 : stepDur * 1.45);
+        playVoiceNote(scifiProfile.bassVoice || "synthPluck", midiToHz(bMidi), t, bDur, 0.072, -0.06, false);
+      }
+
+      // 2. Arpège / Séquence polyrythmique caractéristique de l'archétype
+      const arpSeq = Array.isArray(scifiProfile.arpSeq) && scifiProfile.arpSeq.length ? scifiProfile.arpSeq : [0, 4, 7];
+      const arpDeg = arpSeq[stepIdx % arpSeq.length];
+      let playArp = false;
+      let arpOct = rootMidi < 54 ? 12 : 0;
+      let arpVol = 0.048;
+      let arpDur = stepDur * 1.5;
+      let arpPan = (((stepIdx % 5) - 2) * 0.22);
+
+      if (archetype === "berlin_arp") {
+        playArp = (section === 0) ? (stepInBar % 2 === 0 || stepInBar === 7 || stepInBar === 15) : true;
+        arpVol = (stepInBar % 4 === 0) ? 0.056 : 0.038;
+        arpPan = Math.sin(stepIdx * 0.42) * 0.55;
+      } else if (archetype === "cryo_idmbells") {
+        playArp = (stepIdx % 3 === 0 || (section === 1 && stepInBar === 10));
+        arpOct = 12;
+        arpDur = stepDur * 2.6;
+        arpVol = 0.046;
+        arpPan = (stepIdx % 2 === 0 ? -0.48 : 0.48);
+      } else if (archetype === "bio_polyrhythm") {
+        playArp = (stepInBar % 3 === 0);
+        arpOct = 12;
+        arpVol = 0.052;
+      } else if (archetype === "orbital_tactical") {
+        playArp = (stepIdx % 3 === 0 || (barInForm % 4 === 3 && stepInBar >= 12));
+        arpOct = 12;
+        arpDur = stepDur * 1.2;
+        arpVol = 0.044;
+      } else if (archetype === "glitch_transmission") {
+        const dropRoll = Math.random();
+        playArp = (stepInBar % 2 === 0 || stepInBar === 11) && dropRoll > 0.26;
+        arpOct = dropRoll > 0.82 ? 24 : 12;
+        arpDur = stepDur * 1.1;
+        if (playArp && dropRoll > 0.86) {
+          const stutterMidi = resolveScaleMidi(rootMidi, scale, chordRoot, arpDeg + 2, arpOct);
+          playVoiceNote(scifiProfile.arpVoice || "telemetryPing", midiToHz(stutterMidi), t + stepDur * 0.48, stepDur * 0.7, 0.032, -arpPan, false);
+        }
+        if (stepInBar === 0 && barInForm % 4 === 2 && Math.random() < (scifiProfile.glitchChance || 0.14)) {
+          notifyAudioGlitch("scifi_epave", 0.32, 0.14, Math.max(0, t - ac.currentTime));
+        }
+      } else if (archetype === "holo_chess") {
+        playArp = (stepInBar % 2 === 0 || stepInBar === 7);
+        arpOct = 12;
+        arpVol = 0.050;
+      } else if (archetype === "orbital_horizon") {
+        playArp = (stepInBar % 2 === 0 || (barInForm % 2 === 1 && stepInBar >= 12));
+        arpPan = Math.sin(stepIdx * 0.45) * 0.62;
+        arpDur = stepDur * 1.9;
+      } else if (archetype === "vapor_arcade") {
+        playArp = (stepInBar % 2 === 0 || (barInForm % 4 === 3 && stepInBar >= 8));
+        arpVol = 0.044;
+      } else {
+        playArp = (stepInBar % 2 === 0 || (barInForm % 4 === 3 && stepInBar >= stepsPerBar - 4));
+      }
+
+      if (playArp) {
+        const arpMidi = resolveScaleMidi(rootMidi, scale, chordRoot, arpDeg, arpOct);
+        playVoiceNote(scifiProfile.arpVoice || "crystalPulse", midiToHz(arpMidi), t, arpDur, arpVol, arpPan, false);
+      }
+
+      // 3. Lead / Thérémine / Dub / Stab mélodique
+      const leadDeg = Array.isArray(scifiProfile.leadPattern) ? scifiProfile.leadPattern[stepInBar] : null;
+      const leadActiveBar = (archetype === "cosmic_carousel" || archetype === "retro_safari_synth" || archetype === "vapor_arcade")
+        ? true
+        : (barInForm % 2 === 1 || section === 1);
+      if (leadActiveBar && leadDeg !== null && leadDeg !== undefined) {
+        const leadOct = rootMidi < 55 ? 12 : 0;
+        const lMidi = resolveScaleMidi(rootMidi, scale, chordRoot, leadDeg, leadOct);
+        const lDur = (scifiProfile.leadVoice === "theremin" || scifiProfile.leadVoice === "moogLead" || scifiProfile.leadVoice === "nebulaVox")
+          ? stepDur * 3.2
+          : stepDur * 2.0;
+        playVoiceNote(scifiProfile.leadVoice || "moogLead", midiToHz(lMidi), t, lDur, 0.056, 0.24, false);
+      }
+
+      // 4. Accords / Stabs Sci-Fi sur chordSteps
+      const chordSteps = Array.isArray(scifiProfile.chordSteps) ? scifiProfile.chordSteps : [];
+      if (chordSteps.includes(stepInBar) && (barInForm % 2 === 0 || archetype === "bio_polyrhythm" || archetype === "cosmic_carousel")) {
+        if (archetype === "bio_polyrhythm") {
+          const dubMidi = resolveScaleMidi(rootMidi, scale, chordRoot, 0, 12);
+          playVoiceNote("dubChord", midiToHz(dubMidi), t, stepDur * 2.4, 0.048, -0.25, false);
+        } else if (archetype === "cosmic_carousel" && stepInBar > 0) {
+          const w1 = resolveScaleMidi(rootMidi, scale, chordRoot, 2, 0);
+          const w2 = resolveScaleMidi(rootMidi, scale, chordRoot, 4, 0);
+          playVoiceNote("rhodes", midiToHz(w1), t, stepDur * 1.9, 0.036, -0.24, false);
+          playVoiceNote("rhodes", midiToHz(w2), t, stepDur * 1.9, 0.036, 0.24, false);
+        } else {
+          const c1 = resolveScaleMidi(rootMidi, scale, chordRoot, 0, rootMidi < 54 ? 12 : 0);
+          const c2 = resolveScaleMidi(rootMidi, scale, chordRoot, 4, rootMidi < 54 ? 12 : 0);
+          const padVoice = (archetype === "orbital_tactical" || archetype === "cavern_synth_dungeon") ? "softBrass" : "nebulaVox";
+          playVoiceNote(padVoice, midiToHz(c1), t, stepDur * 4.5, 0.038, -0.30, false);
+          playVoiceNote(padVoice, midiToHz(c2), t, stepDur * 4.5, 0.034, 0.30, false);
+        }
+      }
+
+      // 5. Percussions Sci-Fi dédiées
+      const dp = scifiProfile.drumPattern || {};
+      if (Array.isArray(dp.kick) && dp.kick.includes(stepInBar)) {
+        playPercHit("subKick", t, 0.095, 0, stepInBar === 0);
+      }
+      if (Array.isArray(dp.snare) && dp.snare.includes(stepInBar)) {
+        playPercHit("electroSnare", t, 0.052, 0.08, stepInBar === 12);
+      }
+      if (Array.isArray(dp.hat) && dp.hat.includes(stepInBar)) {
+        playPercHit("crispHat", t, 0.024, (stepInBar % 4 === 2 ? 0.22 : -0.22), stepInBar % 4 === 2);
+      }
+      if (Array.isArray(dp.rim) && dp.rim.includes(stepInBar)) {
+        playPercHit("rimClick", t, 0.034, -0.22, stepInBar === 4);
+      }
+      if (Array.isArray(dp.bongo) && dp.bongo.includes(stepInBar)) {
+        playPercHit("laserBongo", t, 0.044, stepInBar < 8 ? -0.28 : 0.28, stepInBar === 2 || stepInBar === 10);
+      }
+      if (Array.isArray(dp.metal) && dp.metal.includes(stepInBar)) {
+        playPercHit("metalClang", t, 0.038, 0.26, stepInBar === 4);
+      }
+      if (Array.isArray(dp.pop) && dp.pop.includes(stepInBar)) {
+        playPercHit("hydroPop", t, 0.040, (stepInBar % 2 === 0 ? -0.3 : 0.3), false);
+      }
+      if (Array.isArray(dp.glitch) && dp.glitch.includes(stepInBar)) {
+        playPercHit("glitchTick", t, 0.026, (stepInBar % 2 === 0 ? -0.35 : 0.35), stepInBar === 7);
+      }
+      if (Array.isArray(dp.brush) && dp.brush.includes(stepInBar)) {
+        playPercHit("waltzBrush", t, 0.034, stepInBar === 4 ? -0.2 : 0.2, stepInBar === 4);
+      }
+    }
+
+    function stopMoodSequencer() {
+      if (moodSeqTimerId !== null) {
+        clearInterval(moodSeqTimerId);
+        moodSeqTimerId = null;
+      }
+    }
+
+    function startMoodSequencer(delaySec = 0.08) {
+      stopMoodSequencer();
+      if (currentMood !== "pizzicato" && currentMood !== "scifi") return;
+      const c = ensureGraph();
+      if (!c || isMusicMuted() || suspended || tensionMode || !userUnlocked || cinematicActive || isOverlayDomBlocking()) return;
+      moodSeqStep = 0;
+      moodSeqNextTime = c.currentTime + Math.max(0.04, delaySec);
+
+      const scheduleAhead = () => {
+        if (!ac || isMusicMuted() || suspended || tensionMode || cinematicActive || isOverlayDomBlocking()) return;
+        if (currentMood !== "pizzicato" && currentMood !== "scifi") return;
+
+        const profile = BIOME_PROFILES[currentProfileId] || BIOME_PROFILES.plaine_astrale;
+        const moodProf = currentMood === "pizzicato"
+          ? (BIOME_PIZZICATO_PROFILES[currentProfileId] || BIOME_PIZZICATO_PROFILES.plaine_astrale)
+          : (BIOME_SCIFI_PROFILES[currentProfileId] || BIOME_SCIFI_PROFILES.plaine_astrale);
+        const bpm = moodProf.bpm || 108;
+        const stepsPerBar = moodProf.stepsPerBar || 16;
+        const swing = clamp(moodProf.swing || 0, 0, 0.28);
+        const stepDur = (60 / bpm) / 4;
+        const now = ac.currentTime;
+
+        if (moodSeqNextTime < now - 0.16) moodSeqNextTime = now + 0.04;
+        let guard = 0;
+        while (moodSeqNextTime <= now + 0.22 && guard < 6) {
+          guard++;
+          const stepInBar = moodSeqStep % stepsPerBar;
+          if (stepInBar === 0 && pendingMoodTarget && pendingMoodTarget !== currentMood) {
+            const target = pendingMoodTarget;
+            pendingMoodTarget = "";
+            applyMoodSwitch(target, { reason: "auto_rotate" });
+            return;
+          }
+          if (currentMood === "pizzicato") {
+            playPizzicatoStep(profile, moodProf, moodSeqStep, moodSeqNextTime, stepDur);
+          } else {
+            playSciFiStep(profile, moodProf, moodSeqStep, moodSeqNextTime, stepDur);
+          }
+          const mult = (moodSeqStep % 2 === 0) ? (1 + swing) : (1 - swing);
+          moodSeqNextTime += stepDur * mult;
+          moodSeqStep++;
+        }
+      };
+
+      scheduleAhead();
+      moodSeqTimerId = setInterval(scheduleAhead, 70);
+    }
+
+    function applyMoodSwitch(nextMood, opts = {}) {
+      const targetMood = MOOD_IDS.includes(nextMood) ? nextMood : "ambient";
+      const prevMood = currentMood;
+      currentMood = targetMood;
+      pendingMoodTarget = "";
+      moodElapsedSec = 0;
+      moodTargetDurationSec = computeMoodDurationSec(currentMood, false);
+      lastMoodClockMs = Date.now();
+      if (moodHistory[moodHistory.length - 1] !== currentMood) {
+        moodHistory.push(currentMood);
+        if (moodHistory.length > 6) moodHistory.shift();
+      }
+
+      if (emitHostEvent) {
+        try {
+          emitHostEvent("audio:mood_changed", {
+            mood: currentMood,
+            prevMood,
+            label: MOOD_LABELS[currentMood],
+            styleLabel: getActiveStyleLabel(),
+            biomeId: currentProfileId,
+            reason: opts.reason || "manual",
+          });
+        } catch (_e) {}
+      }
+
+      if (!ac || isMusicMuted() || suspended || !userUnlocked || tensionMode) return;
+      const now = ac.currentTime;
+      const profile = BIOME_PROFILES[currentProfileId] || BIOME_PROFILES.plaine_astrale;
+
+      if (!opts.immediate && prevMood !== currentMood) {
+        dipMoodBedBriefly(0.30, 0.55);
+      }
+
+      stopMoodSequencer();
+      if (wetGain) {
+        try {
+          smoothParamTarget(wetGain.gain, getCurrentReverbWet(profile), now, 0.70);
+        } catch (_e) {}
+      }
+      if (activeAirLayer) {
+        updateAirLayerScale(getCurrentAirScale(), 0.75);
+      } else {
+        startAirLayer(profile, 2.0, getCurrentAirScale());
+      }
+
+      if (!opts.immediate && prevMood !== currentMood && !cinematicActive && !isOverlayDomBlocking()) {
+        const bridgeVoice = currentMood === "pizzicato"
+          ? "pizzicato"
+          : (currentMood === "scifi" ? (BIOME_SCIFI_PROFILES[currentProfileId]?.arpVoice || "crystalPulse") : (profile.primaryVoice || "nebulaVox"));
+        playScaledNotes(profile, [0, 4], 0, bridgeVoice, 0.14, 0.95, 0.044, false);
+      }
+
+      if (currentMood === "ambient") {
+        nextPadAt = now + (opts.immediate ? 0.35 : 0.75);
+        nextPhraseAt = now + (opts.immediate ? 1.0 : 1.45);
+        nextDetailAt = now + 4.2;
+      } else if (!cinematicActive && !isOverlayDomBlocking()) {
+        startMoodSequencer(opts.immediate ? 0.10 : 0.32);
+      }
+    }
+
+    function setMood(moodId, opts = {}) {
+      const normalized = String(moodId || "").trim().toLowerCase();
+      const target = MOOD_IDS.includes(normalized) ? normalized : "ambient";
+      if (target === currentMood && !opts.force) return currentMood;
+      applyMoodSwitch(target, { reason: opts.reason || "manual", immediate: Boolean(opts.immediate) });
+      return currentMood;
+    }
+
+    function cycleMood(opts = {}) {
+      const idx = MOOD_IDS.indexOf(currentMood);
+      const next = MOOD_IDS[(idx + 1) % MOOD_IDS.length];
+      return setMood(next, { reason: opts.reason || "cycle", immediate: Boolean(opts.immediate) });
+    }
+
+    function advanceMoodClock() {
+      const nowMs = Date.now();
+      if (!lastMoodClockMs) {
+        lastMoodClockMs = nowMs;
+        return;
+      }
+      const dt = Math.min(0.6, Math.max(0, (nowMs - lastMoodClockMs) / 1000));
+      lastMoodClockMs = nowMs;
+      moodElapsedSec += dt;
+
+      if (moodElapsedSec >= moodTargetDurationSec && !pendingMoodTarget) {
+        const nextMood = pickNextMood();
+        if (currentMood === "ambient" || moodSeqTimerId === null) {
+          applyMoodSwitch(nextMood, { reason: "auto_rotate" });
+        } else {
+          pendingMoodTarget = nextMood;
+        }
+      }
+    }
+
     function switchToProfile(nextProfileId, opts = {}) {
       const targetId = BIOME_PROFILES[nextProfileId] ? nextProfileId : "plaine_astrale";
       const changed = targetId !== currentProfileId;
       currentProfileId = targetId;
       const profile = BIOME_PROFILES[currentProfileId];
 
+      // Si on change de biome et que le mood courant joue déjà depuis longtemps, on en profite pour renouveler
+      if (changed && !opts.keepMood && moodElapsedSec >= 55) {
+        const nextMood = pickNextMood();
+        currentMood = nextMood;
+        pendingMoodTarget = "";
+        moodElapsedSec = 0;
+        moodTargetDurationSec = computeMoodDurationSec(currentMood, false);
+        if (moodHistory[moodHistory.length - 1] !== currentMood) {
+          moodHistory.push(currentMood);
+          if (moodHistory.length > 6) moodHistory.shift();
+        }
+        if (emitHostEvent) {
+          try {
+            emitHostEvent("audio:mood_changed", {
+              mood: currentMood,
+              label: MOOD_LABELS[currentMood],
+              styleLabel: getActiveStyleLabel(),
+              biomeId: currentProfileId,
+              reason: "biome_refresh",
+            });
+          } catch (_e) {}
+        }
+      }
+
       if (!ac || isMusicMuted() || suspended) return;
       const now = ac.currentTime;
       if (wetGain) {
         try {
-          smoothParamTarget(wetGain.gain, profile.reverbWet || 0.48, now, 0.65);
+          smoothParamTarget(wetGain.gain, getCurrentReverbWet(profile), now, 0.65);
         } catch (_e) {}
       }
       if (changed || !activeAirLayer) {
         chordIndex = 0;
         phraseStep = 0;
-        startAirLayer(profile, opts.immediate ? 1.4 : 2.4);
+        startAirLayer(profile, opts.immediate ? 1.4 : 2.4, getCurrentAirScale());
         nextPadAt = now + (opts.immediate ? 0.35 : 0.75);
         nextPhraseAt = now + (opts.immediate ? 1.1 : 1.5);
         nextDetailAt = now + 4.5;
+        if (!tensionMode && !cinematicActive && !isOverlayDomBlocking()) {
+          if (currentMood === "pizzicato" || currentMood === "scifi") {
+            startMoodSequencer(opts.immediate ? 0.14 : 0.45);
+          } else {
+            stopMoodSequencer();
+          }
+        }
       }
     }
 
@@ -2241,15 +4080,27 @@
       if (c.state === "suspended") return;
 
       applyMixTargets(0.28);
-      if (cinematicActive || tensionMode || isOverlayDomBlocking()) return;
+      if (cinematicActive || tensionMode || isOverlayDomBlocking()) {
+        lastMoodClockMs = Date.now();
+        if (moodSeqTimerId !== null) stopMoodSequencer();
+        return;
+      }
 
       checkIntegratedRegion();
+      advanceMoodClock();
 
       const profile = BIOME_PROFILES[currentProfileId] || BIOME_PROFILES.plaine_astrale;
       const now = c.currentTime;
 
       if (!activeAirLayer) {
-        startAirLayer(profile, 2.0);
+        startAirLayer(profile, 2.0, getCurrentAirScale());
+      }
+
+      if (currentMood === "pizzicato" || currentMood === "scifi") {
+        if (moodSeqTimerId === null) {
+          startMoodSequencer(0.15);
+        }
+        return;
       }
 
       if (now >= nextPadAt) {
@@ -2285,6 +4136,7 @@
 
     function unlockAndResume() {
       userUnlocked = true;
+      lastMoodClockMs = Date.now();
       if (isMusicMuted() || suspended) {
         applyMixTargets(0.15);
         return false;
@@ -2302,8 +4154,13 @@
       startScheduler();
       if (tensionMode) {
         startTensionSequencer();
-      } else if (!activeAirLayer) {
-        startAirLayer(BIOME_PROFILES[currentProfileId] || BIOME_PROFILES.plaine_astrale, 2.0);
+      } else {
+        if (!activeAirLayer) {
+          startAirLayer(BIOME_PROFILES[currentProfileId] || BIOME_PROFILES.plaine_astrale, 2.0, getCurrentAirScale());
+        }
+        if ((currentMood === "pizzicato" || currentMood === "scifi") && !cinematicActive && !isOverlayDomBlocking()) {
+          startMoodSequencer(0.20);
+        }
       }
       return true;
     }
@@ -2325,23 +4182,41 @@
     function setCinematicActive(flag) {
       cinematicActive = Boolean(flag);
       applyMixTargets(cinematicActive ? 0.14 : 0.75);
+      if (cinematicActive) {
+        stopMoodSequencer();
+      } else if (!isMusicMuted() && !suspended && userUnlocked && !tensionMode && !isOverlayDomBlocking()) {
+        lastMoodClockMs = Date.now();
+        if (currentMood === "pizzicato" || currentMood === "scifi") {
+          startMoodSequencer(0.25);
+        }
+      }
     }
 
     function setExternalFrameActive(flag) {
       externalFrameActive = Boolean(flag);
       applyMixTargets(0.25);
+      if (externalFrameActive || isOverlayDomBlocking()) {
+        stopMoodSequencer();
+      } else if (!isMusicMuted() && !suspended && userUnlocked && !tensionMode && !cinematicActive) {
+        lastMoodClockMs = Date.now();
+        if (currentMood === "pizzicato" || currentMood === "scifi") {
+          startMoodSequencer(0.25);
+        }
+      }
     }
 
     function suspend() {
       suspended = true;
       applyMixTargets(0.08);
       stopAirLayer(0.25);
+      stopMoodSequencer();
       stopTensionSequencer();
       stopScheduler();
     }
 
     function resume() {
       suspended = false;
+      lastMoodClockMs = Date.now();
       if (!isMusicMuted() && userUnlocked) {
         const c = ensureGraph();
         if (c && c.state === "suspended") {
@@ -2353,7 +4228,11 @@
         nextDetailAt = now + 5.0;
         applyMixTargets(0.8);
         startScheduler();
-        if (tensionMode) startTensionSequencer();
+        if (tensionMode) {
+          startTensionSequencer();
+        } else if ((currentMood === "pizzicato" || currentMood === "scifi") && !cinematicActive && !isOverlayDomBlocking()) {
+          startMoodSequencer(0.25);
+        }
       }
     }
 
@@ -2363,6 +4242,7 @@
         if (muted) {
           applyMixTargets(0.10);
           stopAirLayer(0.35);
+          stopMoodSequencer();
           stopTensionSequencer();
           stopScheduler();
         } else {
@@ -2448,6 +4328,7 @@
     }
 
     currentProfileId = resolveProfileId(getActiveBiomeId(), getActiveBiome());
+    moodTargetDurationSec = computeMoodDurationSec(currentMood, true);
     installUnlockListeners();
 
     return {
@@ -2463,14 +4344,31 @@
       resume,
       getCurrentProfileId: () => currentProfileId,
       getProfile: (id) => BIOME_PROFILES[resolveProfileId(id, null)] || null,
+      getMood: () => currentMood,
+      getMoodLabel: () => getActiveStyleLabel(),
+      getMoodState: () => ({
+        mood: currentMood,
+        label: MOOD_LABELS[currentMood],
+        styleLabel: getActiveStyleLabel(),
+        biomeId: currentProfileId,
+        elapsedSec: Math.round(moodElapsedSec),
+        targetDurationSec: moodTargetDurationSec,
+        pendingMood: pendingMoodTarget || null,
+      }),
+      setMood,
+      cycleMood,
     };
   }
 
   window.AssemblageRuntime.BiomeAudioMeta = {
     BIOME_PROFILES,
+    BIOME_PIZZICATO_PROFILES,
+    BIOME_SCIFI_PROFILES,
     BIOME_ALIASES,
     THEME_FALLBACKS,
     ACCENT_KINDS,
+    MOOD_IDS,
+    MOOD_LABELS,
     resolveProfileId,
   };
   window.AssemblageRuntime.createBiomeAudio = createBiomeAudio;

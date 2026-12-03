@@ -548,6 +548,76 @@
     return getVotes(key);
   }
 
+  async function syncClearedFieldToServer(key, field) {
+    if (!key || !isConfigured()) return;
+    const prevFlush = activeFlushes.get(key);
+    if (prevFlush) {
+      try { await prevFlush; } catch (_e) {}
+    }
+    const patchBody = {
+      updatedAt: { ".sv": "timestamp" },
+    };
+    patchBody[field] = 0;
+    try {
+      const res = await rtdbFetchJson(
+        `minigd_votes/${encodeURIComponent(key)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patchBody),
+        },
+        3500
+      );
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const srv = serverCounts.get(key) || { up: 0, down: 0 };
+      const nextSrv = { up: srv.up, down: srv.down };
+      nextSrv[field] = 0;
+      serverCounts.set(key, nextSrv);
+      saveCache();
+      notify(key);
+    } catch (err) {
+      logWarnOnce(`Réinitialisation du vote ${key} (${field}) impossible côté serveur (appliquée localement).`, err && err.message ? err.message : err);
+    }
+  }
+
+  function clearVote(rawGameKey, direction) {
+    const key = normalizeGameKey(rawGameKey);
+    if (!key) return { up: 0, down: 0, score: 0, total: 0 };
+    const dir = Number(direction);
+    if (!Number.isFinite(dir) || dir === 0) return getVotes(key);
+    const field = dir > 0 ? "up" : "down";
+
+    const srv = serverCounts.get(key) || { up: 0, down: 0 };
+    serverCounts.set(key, {
+      up: field === "up" ? 0 : srv.up,
+      down: field === "down" ? 0 : srv.down,
+    });
+
+    const pnd = pendingDeltas.get(key);
+    if (pnd) {
+      const nextUp = field === "up" ? 0 : pnd.up;
+      const nextDown = field === "down" ? 0 : pnd.down;
+      if (nextUp <= 0 && nextDown <= 0) pendingDeltas.delete(key);
+      else pendingDeltas.set(key, { up: nextUp, down: nextDown });
+    }
+
+    const flt = inFlightDeltas.get(key);
+    if (flt) {
+      const nextUp = field === "up" ? 0 : flt.up;
+      const nextDown = field === "down" ? 0 : flt.down;
+      if (nextUp <= 0 && nextDown <= 0) inFlightDeltas.delete(key);
+      else inFlightDeltas.set(key, { up: nextUp, down: nextDown });
+    }
+
+    saveCache();
+    notify(key);
+
+    syncClearedFieldToServer(key, field).catch(() => {});
+    return getVotes(key);
+  }
+
   loadCache();
 
   if (typeof window.addEventListener === "function") {
@@ -572,6 +642,7 @@
     refreshVotes,
     fetchGameVotes,
     addVote,
+    clearVote,
     flushPending,
     subscribe,
   };

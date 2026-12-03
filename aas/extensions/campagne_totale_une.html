@@ -374,6 +374,10 @@
         cheatFinalStock: Math.max(0, Math.floor(Number(saved.cheatFinalStock || 0))),
         gloriousFinalStock: Math.max(0, Math.floor(Number(saved.gloriousFinalStock || 0))),
         legitFinalStock: Math.max(0, Math.floor(Number(saved.legitFinalStock || 0))),
+        planeteBiomeLockActive: Boolean(saved.planeteBiomeLockActive),
+        planeteBiomeLockCleared: Boolean(saved.planeteBiomeLockCleared),
+        planeteSavedUnlockedBiomes: Array.isArray(saved.planeteSavedUnlockedBiomes) ? saved.planeteSavedUnlockedBiomes.slice() : [],
+        planeteApocalypseModalSeen: Boolean(saved.planeteApocalypseModalSeen),
         victoriesUnlocked: {
           petite: Boolean(savedVic.petite),
           moyenne_1: Boolean(savedVic.moyenne_1),
@@ -405,6 +409,10 @@
           cheatFinalStock: state.cheatFinalStock,
           gloriousFinalStock: state.gloriousFinalStock,
           legitFinalStock: state.legitFinalStock,
+          planeteBiomeLockActive: state.planeteBiomeLockActive,
+          planeteBiomeLockCleared: state.planeteBiomeLockCleared,
+          planeteSavedUnlockedBiomes: state.planeteSavedUnlockedBiomes.slice(),
+          planeteApocalypseModalSeen: state.planeteApocalypseModalSeen,
           victoriesUnlocked: Object.assign({}, state.victoriesUnlocked),
         }, true);
       }
@@ -659,65 +667,77 @@
         }
 
         // Bric-Broc : jouer sur 10 choses différentes
-        const dm = getGenState("dump/biome_dump");
-        if (dm && Array.isArray(dm.playedItems) && dm.playedItems.length > 0) {
-          let added = false;
-          for (const itemKey of dm.playedItems) {
-            const k = String(itemKey || "").trim();
-            if (k && !state.dumpPlayedItems.includes(k)) {
-              state.dumpPlayedItems.push(k);
-              added = true;
+        if (bid === "dump") {
+          const dm = getGenState("dump/biome_dump");
+          if (dm && Array.isArray(dm.playedItems) && dm.playedItems.length > 0) {
+            let added = false;
+            for (const itemKey of dm.playedItems) {
+              const k = String(itemKey || "").trim();
+              if (k && !state.dumpPlayedItems.includes(k)) {
+                state.dumpPlayedItems.push(k);
+                added = true;
+              }
             }
-          }
-          if (added) {
-            persist();
-            syncStat("dump_played_count", state.dumpPlayedItems.length);
-            if (state.dumpPlayedItems.length >= DUMP_TARGET_ITEMS) {
-              setFlagOnce("dump_10_items_ok", "🕹️ 3 objets différents testés dans Bric-Broc !");
+            if (added) {
+              persist();
+              syncStat("dump_played_count", state.dumpPlayedItems.length);
+              if (state.dumpPlayedItems.length >= DUMP_TARGET_ITEMS) {
+                setFlagOnce("dump_10_items_ok", "🕹️ 3 objets différents testés dans Bric-Broc !");
+              }
+              syncDumpCombinedFlag();
             }
-            syncDumpCombinedFlag();
           }
         }
 
         // Cratère : victoire ou extraction
-        const hd = getGenState("helldive/biome_helldive");
-        if (hd && hd.combat && (hd.combat.phase === "victory" || hd.combat.phase === "liftoff")) {
-          setFlagOnce("mission_helldive_ok", "☄️ Mission Cratère réussie !");
+        if (bid === "cratere_helldive") {
+          const hd = getGenState("helldive/biome_helldive");
+          if (hd && hd.combat && (hd.combat.phase === "victory" || hd.combat.phase === "liftoff")) {
+            setFlagOnce("mission_helldive_ok", "☄️ Mission Cratère réussie !");
+          }
         }
 
         // Dino Capture : au moins 2 dinos capturés (hors starter) ou >= 2 dans Dinodex
-        const dp = getGenState("dinopok/biome_dinopok");
-        if (dp && dp.capturedIds && typeof dp.capturedIds.size === "number") {
-          syncStat("dino_captured_count", dp.capturedIds.size);
-          if (dp.capturedIds.size >= 2) {
-            setFlagOnce("dino_capture_ok", "🦖 Dinos capturés dans Dino Capture !");
+        if (bid === "jurassik_decale") {
+          const dp = getGenState("dinopok/biome_dinopok");
+          if (dp && dp.capturedIds && typeof dp.capturedIds.size === "number") {
+            syncStat("dino_captured_count", dp.capturedIds.size);
+            if (dp.capturedIds.size >= 2) {
+              setFlagOnce("dino_capture_ok", "🦖 Dinos capturés dans Dino Capture !");
+            }
           }
         }
 
         // AstroPark : au moins 3 structures posées
-        const ap = getGenState("astropark/biome_astropark");
-        if (ap && Array.isArray(ap.placements)) {
-          syncStat("astropark_placements", ap.placements.length);
-          if (ap.placements.length >= 3) {
-            setFlagOnce("parc_amenage_ok", "🎡 Parc AstroPark aménagé !");
+        if (bid === "astropark") {
+          const ap = getGenState("astropark/biome_astropark");
+          if (ap && Array.isArray(ap.placements)) {
+            syncStat("astropark_placements", ap.placements.length);
+            if (ap.placements.length >= 3) {
+              setFlagOnce("parc_amenage_ok", "🎡 Parc AstroPark aménagé !");
+            }
           }
         }
 
         // Dino Ways to Die (fusionné dans Lave Volcanique)
-        const dd = getGenState("dinodumb/biome_dinodumb");
-        if (dd && (dd.hasAutoLaunched || dd.rescuesAttempted > 0 || dd.rescuesWon > 0)) {
-          setFlagOnce("dinodumb_joue_ok");
+        if (bid === "caldeira_magma") {
+          const dd = getGenState("dinodumb/biome_dinodumb");
+          if (dd && (dd.hasAutoLaunched || dd.rescuesAttempted > 0 || dd.rescuesWon > 0)) {
+            setFlagOnce("dinodumb_joue_ok");
+          }
         }
 
         // Épave (Boîte Noire PnC — résolue dès qu'une des 2 épaves est décodée)
-        const pnc = getGenState("crash_pnc/biome_crash_pnc");
-        if (
-          pnc &&
-          (pnc.solved === true || pnc.solvedWreck1 === true || pnc.solvedWreck2 === true)
-        ) {
-          if (setFlagOnce("enigme_pnc_ok", "🛸 Boîte Noire de l'Épave décodée !")) {
-            if (host.events && typeof host.events.emit === "function") {
-              host.events.emit("campaign:pivot_boite_noire", { source: "epave_glitch" });
+        if (bid === "epave_glitch") {
+          const pnc = getGenState("crash_pnc/biome_crash_pnc");
+          if (
+            pnc &&
+            (pnc.solved === true || pnc.solvedWreck1 === true || pnc.solvedWreck2 === true)
+          ) {
+            if (setFlagOnce("enigme_pnc_ok", "🛸 Boîte Noire de l'Épave décodée !")) {
+              if (host.events && typeof host.events.emit === "function") {
+                host.events.emit("campaign:pivot_boite_noire", { source: "epave_glitch" });
+              }
             }
           }
         }
@@ -747,17 +767,19 @@
         }
 
         // La mine (fusion Donjon + 3 Choix) : creusé >= 6 cases (ou 1 pièce) ET répondu à >= 1 carte 3 Choix
-        const df = getGenState("donjon_folklore/biome_donjon_folklore");
-        if (df) {
-          const dug = Number(df.digCount || 0);
-          const rooms = df.roomCounts ? Object.values(df.roomCounts).reduce((a, b) => a + Number(b || 0), 0) : 0;
-          const cardsAnswered = Number(df.cardsAnswered || 0);
-          syncStat("donjon_dig_count", rooms >= 1 ? Math.max(6, dug) : dug);
-          if (dug >= 6 || rooms >= 1) {
-            setFlagOnce("donjon_creuse_ok", "⛏️ Galeries de La mine creusées !");
-          }
-          if (cardsAnswered >= 1) {
-            setFlagOnce("trois_choix_ok", "📡 Conseil de l'Extérieur (3 Choix) consulté !");
+        if (bid === "donjon_folklore") {
+          const df = getGenState("donjon_folklore/biome_donjon_folklore");
+          if (df) {
+            const dug = Number(df.digCount || 0);
+            const rooms = df.roomCounts ? Object.values(df.roomCounts).reduce((a, b) => a + Number(b || 0), 0) : 0;
+            const cardsAnswered = Number(df.cardsAnswered || 0);
+            syncStat("donjon_dig_count", rooms >= 1 ? Math.max(6, dug) : dug);
+            if (dug >= 6 || rooms >= 1) {
+              setFlagOnce("donjon_creuse_ok", "⛏️ Galeries de La mine creusées !");
+            }
+            if (cardsAnswered >= 1) {
+              setFlagOnce("trois_choix_ok", "📡 Conseil de l'Extérieur (3 Choix) consulté !");
+            }
           }
         }
 
@@ -1093,8 +1115,21 @@
         );
       }
 
+      function isPriorActsFor73Complete() {
+        if (!host.progress || typeof host.progress.getFlag !== "function") return false;
+        return Boolean(
+          host.progress.getFlag("telescope_dino_livre", false) &&
+          host.progress.getFlag("talisman_polypode_livre", false) &&
+          host.progress.getFlag("parc_amenage_ok", false) &&
+          host.progress.getFlag("archipel_minijeux_ok", false) &&
+          host.progress.getFlag("dump_bricbroc_ok", false)
+        );
+      }
+
       function isQuest73Active() {
         if (!host.progress || typeof host.progress.getFlag !== "function") return false;
+        if (state.reward72Popped || host.progress.getFlag("recompenses_7_2_poppees", false)) return true;
+        if (!isPriorActsFor73Complete()) return false;
         return Boolean(
           host.progress.getFlag("etape_7_3_atteinte", false) ||
           isMission72Complete()
@@ -1261,14 +1296,14 @@
         if (key.includes("3choix")) {
           setFlagOnce("trois_choix_ok", "👑 Conseil des 3 Choix consulté !");
         }
-        if (key) {
+        if (key && String(host.game.activeBiomeId || "") === "archipel_corallien") {
           const mgKey = `mg:${key.trim()}`;
           if (!state.archipelPlayed.includes(mgKey)) {
             state.archipelPlayed.push(mgKey);
             persist();
             syncStat("archipel_minijeux_count", state.archipelPlayed.length);
           }
-          if (String(host.game.activeBiomeId || "") === "archipel_corallien" && state.archipelPlayed.length >= ARCHIPEL_TARGET_MINIGAMES) {
+          if (state.archipelPlayed.length >= ARCHIPEL_TARGET_MINIGAMES) {
             setFlagOnce("archipel_minijeux_ok", "🕹️ 3 Mini-jeux de l'Esplanade joués !");
           }
         }
@@ -1342,7 +1377,20 @@
         if (p && (p.key === "etape_6_2_atteinte" || p.key === "telescope_dino_livre" || p.key === "talisman_polypode_livre")) {
           syncEtape62ActiveFlag();
         }
-        if (p && (p.key === "etape_7_3_atteinte" || p.key === "enigme_pnc_ok" || p.key === "la_mine_epreuve_ok") && p.value) {
+        if (
+          p &&
+          (
+            p.key === "etape_7_3_atteinte" ||
+            p.key === "enigme_pnc_ok" ||
+            p.key === "la_mine_epreuve_ok" ||
+            p.key === "telescope_dino_livre" ||
+            p.key === "talisman_polypode_livre" ||
+            p.key === "parc_amenage_ok" ||
+            p.key === "archipel_minijeux_ok" ||
+            p.key === "dump_bricbroc_ok"
+          ) &&
+          p.value
+        ) {
           ensureQuest73Initialized();
         }
       });
@@ -1472,6 +1520,301 @@
         // TODO cinématique future : révélation de la Boîte Noire (Épave)
         openBoiteNoirePivotModal();
       });
+
+      // ============================================================
+      // TRANSITION POST-DANSE 7.1 -> PLANÈTE APOCALYPSE & PILOTAGE
+      // ============================================================
+      const PLANETE_BIOME_ID = "monde_integre";
+      let reLockingForPlanete = false;
+
+      if (host.progress && typeof host.progress.getFlag === "function") {
+        if (host.progress.getFlag("planete_apocalypse_lock_cleared", false)) {
+          state.planeteBiomeLockCleared = true;
+          state.planeteBiomeLockActive = false;
+        } else if (host.progress.getFlag("planete_apocalypse_lock_active", false)) {
+          state.planeteBiomeLockActive = true;
+        }
+        if (host.progress.getFlag("planete_apocalypse_modale_vue", false)) {
+          state.planeteApocalypseModalSeen = true;
+        }
+      }
+
+      function buildApocalypseModalIllustrationSvg() {
+        return `
+          <div style="margin-bottom:14px;border-radius:16px;border:3px solid #161326;overflow:hidden;background:#1a0b16;box-shadow:0 4px 0 #161326;">
+            <svg viewBox="0 0 360 164" width="100%" height="auto" style="display:block;max-height:184px;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration d'apocalypse sur la planète : météores, éclairs, volcan et failles de lave">
+              <defs>
+                <linearGradient id="ctu-apoc-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#140614"/>
+                  <stop offset="45%" stop-color="#450e1c"/>
+                  <stop offset="82%" stop-color="#9e241b"/>
+                  <stop offset="100%" stop-color="#e85d1a"/>
+                </linearGradient>
+                <radialGradient id="ctu-apoc-sun" cx="0.64" cy="0.62" r="0.46">
+                  <stop offset="0%" stop-color="#ffe066" stop-opacity="0.72"/>
+                  <stop offset="42%" stop-color="#ff6b2b" stop-opacity="0.4"/>
+                  <stop offset="100%" stop-color="#450e1c" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="ctu-apoc-lava" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff3a1"/>
+                  <stop offset="48%" stop-color="#ff8c1a"/>
+                  <stop offset="100%" stop-color="#d9261c"/>
+                </linearGradient>
+                <linearGradient id="ctu-apoc-hull" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#b8dcff"/>
+                  <stop offset="50%" stop-color="#5d84bc"/>
+                  <stop offset="100%" stop-color="#2c3e63"/>
+                </linearGradient>
+                <linearGradient id="ctu-apoc-dome" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#c4fff2" stop-opacity="0.94"/>
+                  <stop offset="100%" stop-color="#22b8cf" stop-opacity="0.74"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Ciel apocalyptique -->
+              <rect width="360" height="164" fill="url(#ctu-apoc-sky)"/>
+              <rect width="360" height="164" fill="url(#ctu-apoc-sun)"/>
+
+              <!-- Nuages de cendre lourds -->
+              <g fill="#230b17" opacity="0.88">
+                <ellipse cx="52" cy="24" rx="58" ry="20"/>
+                <ellipse cx="145" cy="18" rx="64" ry="22"/>
+                <ellipse cx="260" cy="22" rx="70" ry="20"/>
+                <ellipse cx="336" cy="34" rx="46" ry="18"/>
+              </g>
+              <g fill="#3a1220" opacity="0.72">
+                <ellipse cx="96" cy="34" rx="48" ry="13"/>
+                <ellipse cx="222" cy="32" rx="54" ry="14"/>
+                <ellipse cx="310" cy="44" rx="38" ry="12"/>
+              </g>
+
+              <!-- Éclairs rouges / jaunes -->
+              <path d="M58 26 L46 56 L60 58 L42 92 L58 68 L48 64 L66 32 Z" fill="#fff2a6" stroke="#ff5e1a" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M312 30 L299 58 L311 60 L295 88 L309 67 L300 63 L318 35 Z" fill="#ffd97d" stroke="#ff4d2e" stroke-width="1.3" stroke-linejoin="round" opacity="0.92"/>
+
+              <!-- Météores enflammés en chute -->
+              <g>
+                <path d="M120 8 L178 66" stroke="#ff6b2b" stroke-width="8" stroke-linecap="round" opacity="0.35"/>
+                <path d="M128 16 L178 66" stroke="#ffbe3b" stroke-width="4" stroke-linecap="round" opacity="0.82"/>
+                <circle cx="180" cy="68" r="8.5" fill="#4a1d1f" stroke="#161326" stroke-width="2.4"/>
+                <circle cx="182" cy="69" r="4.2" fill="#ffe066"/>
+              </g>
+              <g>
+                <path d="M230 12 L274 58" stroke="#ff5722" stroke-width="6.5" stroke-linecap="round" opacity="0.35"/>
+                <path d="M238 20 L274 58" stroke="#ffd24c" stroke-width="3" stroke-linecap="round" opacity="0.82"/>
+                <circle cx="275" cy="59" r="6.5" fill="#4a1d1f" stroke="#161326" stroke-width="2.2"/>
+                <circle cx="276" cy="60" r="3" fill="#fff3a1"/>
+              </g>
+              <g>
+                <path d="M20 34 L50 66" stroke="#ff7a29" stroke-width="4.5" stroke-linecap="round" opacity="0.42"/>
+                <circle cx="51" cy="67" r="4.5" fill="#52201d" stroke="#161326" stroke-width="1.8"/>
+                <circle cx="52" cy="68" r="2" fill="#ffe066"/>
+              </g>
+
+              <!-- Volcan en éruption à l'arrière-plan -->
+              <path d="M196 116 L232 62 L248 62 L286 116 Z" fill="#2b121c" stroke="#161326" stroke-width="2.6" stroke-linejoin="round"/>
+              <!-- Panache & fontaine de lave -->
+              <path d="M235 62 Q240 44 231 32 Q244 42 246 62 Z" fill="#ff7a1a"/>
+              <path d="M238 62 Q241 48 244 62 Z" fill="#fff3a1"/>
+              <path d="M234 64 L229 88 L236 108 M245 64 L252 84 L247 104" fill="none" stroke="url(#ctu-apoc-lava)" stroke-width="3.2" stroke-linecap="round"/>
+
+              <!-- Montagnes déchiquetées -->
+              <path d="M0 112 L34 86 L72 106 L112 80 L158 108 L198 94 L238 112 L292 84 L334 104 L360 92 L360 164 L0 164 Z" fill="#1e0c18" stroke="#161326" stroke-width="2.2" stroke-linejoin="round"/>
+
+              <!-- Sol fracturé de la Planète -->
+              <path d="M0 120 Q92 111 180 118 Q272 110 360 122 L360 164 L0 164 Z" fill="#2b1420" stroke="#161326" stroke-width="2.6"/>
+
+              <!-- Failles de lave incandescentes -->
+              <path d="M18 158 L46 138 L64 146 L94 128" fill="none" stroke="#ff4518" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+              <path d="M18 158 L46 138 L64 146 L94 128" fill="none" stroke="#ffe066" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M236 124 L262 140 L292 134 L334 156" fill="none" stroke="#ff4518" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+              <path d="M236 124 L262 140 L292 134 L334 156" fill="none" stroke="#ffe066" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Onde de choc d'impact à droite -->
+              <ellipse cx="298" cy="126" rx="28" ry="7" fill="#ff5722" opacity="0.38"/>
+              <path d="M286 125 L292 113 L298 122 L306 111 L309 124 L318 120 L310 129 Z" fill="#ffd24c" stroke="#161326" stroke-width="1.8" stroke-linejoin="round"/>
+
+              <!-- Vaisseau prêt à décoller (au centre) -->
+              <g transform="translate(166 118) rotate(-4)">
+                <ellipse cx="0" cy="13" rx="34" ry="7" fill="#ff7a1a" opacity="0.45"/>
+                <path d="M-20 -5 C-20 -24 20 -24 20 -5 Z" fill="url(#ctu-apoc-dome)" stroke="#161326" stroke-width="2.6"/>
+                <ellipse cx="0" cy="2" rx="38" ry="12" fill="url(#ctu-apoc-hull)" stroke="#161326" stroke-width="2.8"/>
+                <path d="M-31 1 Q0 9 31 1" fill="none" stroke="#38e0d1" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="-18" cy="4" r="2.8" fill="#ffd24c" stroke="#161326" stroke-width="1.4"/>
+                <circle cx="0" cy="6.5" r="2.8" fill="#ff4757" stroke="#161326" stroke-width="1.4"/>
+                <circle cx="18" cy="4" r="2.8" fill="#ffd24c" stroke="#161326" stroke-width="1.4"/>
+              </g>
+
+              <!-- Petit Alien paniqué à gauche -->
+              <g transform="translate(106 130)">
+                <line x1="0" y1="-21" x2="-3" y2="-30" stroke="#161326" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="-3" cy="-31" r="3.4" fill="#73fad1" stroke="#161326" stroke-width="1.8"/>
+                <ellipse cx="0" cy="-10" rx="11.5" ry="12.5" fill="#73fad1" stroke="#161326" stroke-width="2.6"/>
+                <!-- Yeux écarquillés -->
+                <circle cx="-3.5" cy="-12" r="3.6" fill="#ffffff" stroke="#161326" stroke-width="1.5"/>
+                <circle cx="4.8" cy="-12" r="3.6" fill="#ffffff" stroke="#161326" stroke-width="1.5"/>
+                <circle cx="-3.2" cy="-12" r="1.5" fill="#161326"/>
+                <circle cx="5.1" cy="-12" r="1.5" fill="#161326"/>
+                <!-- Bouche inquiète -->
+                <ellipse cx="0.8" cy="-4.5" rx="2.8" ry="3.4" fill="#161326"/>
+                <!-- Goutte de sueur -->
+                <path d="M13 -21 Q17 -16 14 -13 Q11 -16 13 -21 Z" fill="#66e3ff" stroke="#161326" stroke-width="1.3"/>
+                <!-- "!!" comic -->
+                <path d="M-20 -29 L-17 -19 M-17 -15 L-17 -14 M-13 -31 L-11 -21 M-11 -17 L-11 -16" stroke="#ffd24c" stroke-width="2.6" stroke-linecap="round"/>
+              </g>
+
+              <!-- Braises volantes -->
+              <g fill="#ffe066">
+                <circle cx="76" cy="96" r="1.8" opacity="0.9"/>
+                <circle cx="144" cy="88" r="1.5" opacity="0.8"/>
+                <circle cx="212" cy="84" r="2.1" opacity="0.85"/>
+                <circle cx="256" cy="94" r="1.6" opacity="0.85"/>
+                <circle cx="332" cy="112" r="1.9" opacity="0.9"/>
+                <circle cx="28" cy="116" r="1.5" opacity="0.8"/>
+              </g>
+            </svg>
+          </div>
+        `;
+      }
+
+      function openPlaneteApocalypseModal() {
+        if (state.planeteApocalypseModalSeen) return;
+        if (host.progress && typeof host.progress.getFlag === "function" && host.progress.getFlag("planete_apocalypse_modale_vue", false)) {
+          state.planeteApocalypseModalSeen = true;
+          return;
+        }
+        state.planeteApocalypseModalSeen = true;
+        setFlagOnce("planete_apocalypse_modale_vue");
+        persist();
+
+        const needPilot = Boolean(state.planeteBiomeLockActive && !state.planeteBiomeLockCleared);
+        const bodyText = needPilot
+          ? "La Planète entière est en plein cataclysme ! Les balises de navigation sont coupées : tous les autres biomes ont disparu du radar."
+          : "La Planète entière est en plein cataclysme : météores, failles de lave et tempêtes secouent l'horizon !";
+        const subText = needPilot
+          ? "Remontez dans le Vaisseau et lancez « 🚀 Piloter vaisseau » pour reprendre le contrôle et récupérer tous les biomes !"
+          : "Montez dans le Vaisseau pour piloter à travers la planète !";
+
+        host.ui.showModal({
+          icon: "☄️",
+          title: "Oulà, ça se complique..",
+          html: `
+            ${buildApocalypseModalIllustrationSvg()}
+            <p style="margin:0 0 10px 0;font-size:17px;line-height:1.55;color:#f1f9ff;font-weight:600;">${escapeHtml(bodyText)}</p>
+            <p style="margin:10px 0 0 0;font-size:14.5px;line-height:1.45;color:#ffd0b5;">${escapeHtml(subText)}</p>
+          `,
+        });
+      }
+
+      function activatePlaneteOnlyBiomeLock() {
+        if (state.planeteBiomeLockCleared) return;
+        if (host.progress && typeof host.progress.getFlag === "function" && host.progress.getFlag("planete_apocalypse_lock_cleared", false)) {
+          state.planeteBiomeLockCleared = true;
+          state.planeteBiomeLockActive = false;
+          persist();
+          return;
+        }
+        const biomes = (host.game && typeof host.game.getBiomes === "function") ? host.game.getBiomes() : [];
+        if (!state.planeteBiomeLockActive) {
+          const unlockedSnapshot = [];
+          for (const b of biomes) {
+            if (!b || !b.id || b.id === PLANETE_BIOME_ID) continue;
+            if (typeof host.game.isBiomeUnlocked === "function" && host.game.isBiomeUnlocked(b.id)) {
+              unlockedSnapshot.push(b.id);
+            }
+          }
+          if (!unlockedSnapshot.includes("plaine_astrale")) unlockedSnapshot.push("plaine_astrale");
+          state.planeteSavedUnlockedBiomes = unlockedSnapshot;
+          state.planeteBiomeLockActive = true;
+          if (host.progress && typeof host.progress.setFlag === "function") {
+            host.progress.setFlag("planete_apocalypse_lock_active", true, true);
+          }
+          persist();
+        }
+        reLockingForPlanete = true;
+        try {
+          if (host.game && typeof host.game.unlockBiome === "function") {
+            host.game.unlockBiome(PLANETE_BIOME_ID, false);
+          }
+          if (host.game && typeof host.game.lockBiome === "function") {
+            for (const b of biomes) {
+              if (!b || !b.id || b.id === PLANETE_BIOME_ID) continue;
+              host.game.lockBiome(b.id, false);
+            }
+          }
+        } finally {
+          reLockingForPlanete = false;
+        }
+      }
+
+      function restoreBiomesAfterPlanetePilot() {
+        if (!state.planeteBiomeLockActive) return;
+        state.planeteBiomeLockActive = false;
+        state.planeteBiomeLockCleared = true;
+        if (host.progress && typeof host.progress.setFlag === "function") {
+          host.progress.setFlag("planete_apocalypse_lock_active", false, true);
+          host.progress.setFlag("planete_apocalypse_lock_cleared", true, true);
+        }
+        const biomes = (host.game && typeof host.game.getBiomes === "function") ? host.game.getBiomes() : [];
+        const toRestore = state.planeteSavedUnlockedBiomes.length > 0
+          ? state.planeteSavedUnlockedBiomes.slice()
+          : biomes.map((b) => b && b.id).filter(Boolean);
+        if (!toRestore.includes(PLANETE_BIOME_ID)) toRestore.push(PLANETE_BIOME_ID);
+        if (host.game && typeof host.game.unlockBiome === "function") {
+          for (const bid of toRestore) {
+            host.game.unlockBiome(bid, false);
+          }
+        }
+        persist();
+        host.ui.showToast("🚀 Vaisseau piloté ! Tous les biomes sont de nouveau disponibles.");
+      }
+
+      // Ré-applique le verrou Planète uniquement si une sauvegarde est rechargée pendant cette phase
+      if (state.planeteBiomeLockActive && !state.planeteBiomeLockCleared) {
+        activatePlaneteOnlyBiomeLock();
+      }
+
+      // Si une règle tente de débloquer un autre biome avant le pilotage sur Planète, on le mémorise pour le restaurer après
+      host.events.on("biome:unlocked", (p) => {
+        if (reLockingForPlanete || !state.planeteBiomeLockActive || state.planeteBiomeLockCleared) return;
+        const bid = String((p && p.biomeId) || "").trim();
+        if (!bid || bid === PLANETE_BIOME_ID) return;
+        if (!state.planeteSavedUnlockedBiomes.includes(bid)) {
+          state.planeteSavedUnlockedBiomes.push(bid);
+          persist();
+        }
+        reLockingForPlanete = true;
+        try {
+          if (host.game && typeof host.game.lockBiome === "function") {
+            host.game.lockBiome(bid, false);
+          }
+        } finally {
+          reLockingForPlanete = false;
+        }
+      });
+
+      host.events.on("biome:travel_complete", (p) => {
+        const bid = String((p && p.biomeId) || host.game.activeBiomeId || "").trim();
+        if (bid === PLANETE_BIOME_ID) {
+          openPlaneteApocalypseModal();
+        }
+      });
+
+      host.events.on("ship:pilot_started", () => {
+        restoreBiomesAfterPlanetePilot();
+      });
+
+      host.events.on("ship:pilot_stopped", () => {
+        restoreBiomesAfterPlanetePilot();
+      });
+
+      if (String(host.game.activeBiomeId || "") === PLANETE_BIOME_ID && !state.planeteApocalypseModalSeen) {
+        setTimeout(() => {
+          if (String(host.game.activeBiomeId || "") === PLANETE_BIOME_ID && !state.planeteApocalypseModalSeen) {
+            openPlaneteApocalypseModal();
+          }
+        }, 350);
+      }
 
       let lastTalismanDanceAt = 0;
       function playTalismanDanceCinematic(cinId) {
@@ -1815,6 +2158,9 @@
           onCompleteCb = null;
           resolvePlay = null;
           cleanupState();
+          if (completed) {
+            activatePlaneteOnlyBiomeLock();
+          }
           if (typeof cb === "function") {
             try { cb(); } catch (err) { console.error("[PolypodeInterlude] onComplete:", err); }
           }

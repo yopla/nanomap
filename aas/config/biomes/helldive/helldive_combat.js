@@ -79,6 +79,21 @@
         return;
       }
     }
+    const hd = state.hubDropoff;
+    if (hd && hd.active) {
+      if (hd.timer < hd.dropStart) {
+        oct.hidden = true;
+        oct.x = alien.x;
+        oct.y = alien.y;
+        oct.vx = 0;
+        oct.vy = 0;
+        return;
+      }
+      if (hd.timer < hd.dropEnd) {
+        oct.hidden = false;
+        return;
+      }
+    }
     oct.hidden = false;
 
     if (oct.aimHoldTimer > 0) oct.aimHoldTimer = Math.max(0, oct.aimHoldTimer - dt);
@@ -1488,7 +1503,6 @@
         if (env && typeof env.grantMissionReward === "function") {
           state.stats.rewards = env.grantMissionReward(1 + Math.min(3, state.mission.difficulty));
         }
-        if (env && env.setGamePaused) env.setGamePaused("helldive_modal", true);
       }
     }
   }
@@ -1589,7 +1603,6 @@
     // Giant Pterodactyl extraction rendering
     const sh = state.shuttle;
     if (sh && sh.active && (sh.state === "landed" || sh.state === "liftoff" || (sh.state === "inbound" && sh.eta <= 3.5))) {
-      ctx.save();
       let drawX = sh.x;
       let drawY = sh.y;
       let sc = 1;
@@ -1648,303 +1661,605 @@
         }
       }
 
-      const span = (96 + flapCycle * 16) * wingSpread;
-      const sweepBack = -18 + flapCycle * 14;
-      const wristX = 24 + flapCycle * 5;
-      const wristY = span * 0.46;
+      drawPterodactyl(ctx, timeSec, {
+        drawX,
+        drawY,
+        sc,
+        heading,
+        wingSpread,
+        flapCycle,
+        headTurn,
+        shadowOffX,
+        shadowOffY,
+        shadowAlpha,
+        alienOnBack,
+        octopusOnBack: alienOnBack,
+        wingsFlapping,
+        isLanded: sh.state === "landed",
+      });
+    }
+  }
 
-      ctx.translate(drawX, drawY);
-      ctx.scale(sc, sc);
+  function drawPterodactyl(ctx, timeSec, opts) {
+    const {
+      drawX,
+      drawY,
+      sc = 1,
+      heading = 0,
+      wingSpread = 0.56,
+      flapCycle = 0,
+      headTurn = 0,
+      shadowOffX = 8,
+      shadowOffY = 14,
+      shadowAlpha = 0.44,
+      alienOnBack = false,
+      octopusOnBack = false,
+      wingsFlapping = false,
+      isLanded = false,
+    } = opts;
 
-      // Ground shadow matching pterodactyl wingspan
-      ctx.save();
-      ctx.translate(shadowOffX, shadowOffY);
-      ctx.rotate(heading);
-      ctx.fillStyle = `rgba(0,0,0,${shadowAlpha.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.moveTo(82, 0);
-      ctx.lineTo(wristX, -wristY);
-      ctx.lineTo(sweepBack, -span * 0.94);
-      ctx.quadraticCurveTo(-18, -span * 0.48, -34, -14);
-      ctx.lineTo(-48, 0);
-      ctx.lineTo(-34, 14);
-      ctx.quadraticCurveTo(-18, span * 0.48, sweepBack, span * 0.94);
-      ctx.lineTo(wristX, wristY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+    ctx.save();
+    const span = (96 + flapCycle * 16) * wingSpread;
+    const sweepBack = -18 + flapCycle * 14;
+    const wristX = 24 + flapCycle * 5;
+    const wristY = span * 0.46;
 
-      ctx.rotate(heading);
+    ctx.translate(drawX, drawY);
+    ctx.scale(sc, sc);
 
-      // Wingbeat wind gust streaks when flying / launching
-      if (wingsFlapping) {
-        const gustA = 0.22 + 0.18 * Math.abs(flapCycle);
-        ctx.strokeStyle = `rgba(255, 240, 210, ${gustA.toFixed(3)})`;
-        ctx.lineWidth = 2.4;
-        ctx.lineCap = "round";
-        for (const side of [-1, 1]) {
-          ctx.beginPath();
-          ctx.moveTo(sweepBack - 8, side * span * 0.88);
-          ctx.quadraticCurveTo(sweepBack - 26, side * span * 0.72, sweepBack - 44, side * span * 0.82);
-          ctx.stroke();
-        }
-      }
+    // Ground shadow matching pterodactyl wingspan
+    ctx.save();
+    ctx.translate(shadowOffX, shadowOffY);
+    ctx.rotate(heading);
+    ctx.fillStyle = `rgba(0,0,0,${shadowAlpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.moveTo(82, 0);
+    ctx.lineTo(wristX, -wristY);
+    ctx.lineTo(sweepBack, -span * 0.94);
+    ctx.quadraticCurveTo(-18, -span * 0.48, -34, -14);
+    ctx.lineTo(-48, 0);
+    ctx.lineTo(-34, 14);
+    ctx.quadraticCurveTo(-18, span * 0.48, sweepBack, span * 0.94);
+    ctx.lineTo(wristX, wristY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
-      // Boarding beacon pulse under pterodactyl when landed
-      if (sh.state === "landed") {
-        const pulse = 0.5 + 0.5 * Math.sin(timeSec * 7.5);
-        ctx.save();
-        ctx.strokeStyle = `rgba(56, 224, 209, ${(0.45 + 0.45 * pulse).toFixed(3)})`;
-        ctx.lineWidth = 2.6;
-        ctx.setLineDash([7, 6]);
+    ctx.rotate(heading);
+
+    // Wingbeat wind gust streaks when flying / launching
+    if (wingsFlapping) {
+      const gustA = 0.22 + 0.18 * Math.abs(flapCycle);
+      ctx.strokeStyle = `rgba(255, 240, 210, ${gustA.toFixed(3)})`;
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      for (const side of [-1, 1]) {
         ctx.beginPath();
-        ctx.arc(0, 0, 44 + pulse * 5, 0, Math.PI * 2);
+        ctx.moveTo(sweepBack - 8, side * span * 0.88);
+        ctx.quadraticCurveTo(sweepBack - 26, side * span * 0.72, sweepBack - 44, side * span * 0.82);
         ctx.stroke();
-        ctx.restore();
       }
+    }
 
-      // Tail rudder & hind legs
-      ctx.fillStyle = "#244952";
+    // Boarding beacon pulse under pterodactyl when landed
+    if (isLanded) {
+      const pulse = 0.5 + 0.5 * Math.sin(timeSec * 7.5);
+      ctx.save();
+      ctx.strokeStyle = `rgba(56, 224, 209, ${(0.45 + 0.45 * pulse).toFixed(3)})`;
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 44 + pulse * 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Tail rudder & hind legs
+    ctx.fillStyle = "#244952";
+    ctx.strokeStyle = "#142930";
+    ctx.lineWidth = 1.6;
+    for (const side of [-1, 1]) {
+      // Hind leg
+      ctx.beginPath();
+      ctx.ellipse(-28, side * 12, 11, 4.5, side * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Ivory talons
+      ctx.strokeStyle = "#f8f1d4";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-36, side * 12); ctx.lineTo(-42, side * 10);
+      ctx.moveTo(-36, side * 13); ctx.lineTo(-42, side * 14.5);
+      ctx.moveTo(-35, side * 14); ctx.lineTo(-40, side * 18);
+      ctx.stroke();
       ctx.strokeStyle = "#142930";
       ctx.lineWidth = 1.6;
-      for (const side of [-1, 1]) {
-        // Hind leg
-        ctx.beginPath();
-        ctx.ellipse(-28, side * 12, 11, 4.5, side * 0.25, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        // Ivory talons
-        ctx.strokeStyle = "#f8f1d4";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(-36, side * 12); ctx.lineTo(-42, side * 10);
-        ctx.moveTo(-36, side * 13); ctx.lineTo(-42, side * 14.5);
-        ctx.moveTo(-35, side * 14); ctx.lineTo(-40, side * 18);
-        ctx.stroke();
-        ctx.strokeStyle = "#142930";
-        ctx.lineWidth = 1.6;
-      }
-      // Short pointed pterosaur tail with crimson tip
-      ctx.fillStyle = "#2b5863";
+    }
+    // Short pointed pterosaur tail with crimson tip
+    ctx.fillStyle = "#2b5863";
+    ctx.beginPath();
+    ctx.moveTo(-24, -6);
+    ctx.lineTo(-50, 0);
+    ctx.lineTo(-24, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#e76f51";
+    ctx.beginPath();
+    ctx.moveTo(-40, 0);
+    ctx.lineTo(-48, -5.5);
+    ctx.lineTo(-56, 0);
+    ctx.lineTo(-48, 5.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Giant articulated leathery wings (left & right)
+    for (const side of [-1, 1]) {
+      const wGrad = ctx.createLinearGradient(0, 0, sweepBack, side * span);
+      wGrad.addColorStop(0, "#b83b24");
+      wGrad.addColorStop(0.55, "#df6a47");
+      wGrad.addColorStop(1, "#f4a261");
+
+      // Wing membrane (patagium)
+      ctx.fillStyle = wGrad;
+      ctx.strokeStyle = "#5c2018";
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = "round";
       ctx.beginPath();
-      ctx.moveTo(-24, -6);
-      ctx.lineTo(-50, 0);
-      ctx.lineTo(-24, 6);
+      ctx.moveTo(12, side * 11);
+      ctx.lineTo(wristX, side * wristY);
+      ctx.lineTo(sweepBack, side * span);
+      ctx.quadraticCurveTo(-8, side * span * 0.78, -16, side * span * 0.56);
+      ctx.quadraticCurveTo(-22, side * span * 0.3, -24, side * 12);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#e76f51";
+
+      // Wing membrane structural ribs / veins
+      ctx.strokeStyle = "rgba(92, 32, 24, 0.42)";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(-40, 0);
-      ctx.lineTo(-48, -5.5);
-      ctx.lineTo(-56, 0);
-      ctx.lineTo(-48, 5.5);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(wristX, side * wristY);
+      ctx.lineTo(-16, side * span * 0.56);
+      ctx.moveTo(wristX, side * wristY);
+      ctx.lineTo(-21, side * span * 0.34);
+      ctx.moveTo(H.lerp(wristX, sweepBack, 0.45), side * H.lerp(wristY, span, 0.45));
+      ctx.lineTo(-10, side * span * 0.72);
+      ctx.stroke();
 
-      // Giant articulated leathery wings (left & right)
-      for (const side of [-1, 1]) {
-        const wGrad = ctx.createLinearGradient(0, 0, sweepBack, side * span);
-        wGrad.addColorStop(0, "#b83b24");
-        wGrad.addColorStop(0.55, "#df6a47");
-        wGrad.addColorStop(1, "#f4a261");
+      // Leading-edge wing arm & elongated wing-finger bone
+      ctx.strokeStyle = "#3a7d7c";
+      ctx.lineWidth = 6.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(12, side * 11);
+      ctx.lineTo(wristX, side * wristY);
+      ctx.stroke();
+      ctx.strokeStyle = "#2b5863";
+      ctx.lineWidth = 3.8;
+      ctx.beginPath();
+      ctx.moveTo(wristX, side * wristY);
+      ctx.lineTo(sweepBack, side * span);
+      ctx.stroke();
 
-        // Wing membrane (patagium)
-        ctx.fillStyle = wGrad;
-        ctx.strokeStyle = "#5c2018";
-        ctx.lineWidth = 2.2;
-        ctx.lineJoin = "round";
+      // Wing-wrist ivory claws (classic pterodactyl silhouette)
+      ctx.fillStyle = "#f8f1d4";
+      ctx.strokeStyle = "#5c2018";
+      ctx.lineWidth = 1;
+      for (let cl = 0; cl < 3; cl++) {
+        const cx = wristX + 2 + cl * 1.5;
+        const cy = side * (wristY - 2 + cl * 2.5);
         ctx.beginPath();
-        ctx.moveTo(12, side * 11);
-        ctx.lineTo(wristX, side * wristY);
-        ctx.lineTo(sweepBack, side * span);
-        ctx.quadraticCurveTo(-8, side * span * 0.78, -16, side * span * 0.56);
-        ctx.quadraticCurveTo(-22, side * span * 0.3, -24, side * 12);
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + 8, cy + side * (2.5 - cl * 1.2));
+        ctx.lineTo(cx + 1, cy + side * 2.6);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-
-        // Wing membrane structural ribs / veins
-        ctx.strokeStyle = "rgba(92, 32, 24, 0.42)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(wristX, side * wristY);
-        ctx.lineTo(-16, side * span * 0.56);
-        ctx.moveTo(wristX, side * wristY);
-        ctx.lineTo(-21, side * span * 0.34);
-        ctx.moveTo(H.lerp(wristX, sweepBack, 0.45), side * H.lerp(wristY, span, 0.45));
-        ctx.lineTo(-10, side * span * 0.72);
-        ctx.stroke();
-
-        // Leading-edge wing arm & elongated wing-finger bone
-        ctx.strokeStyle = "#3a7d7c";
-        ctx.lineWidth = 6.2;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(12, side * 11);
-        ctx.lineTo(wristX, side * wristY);
-        ctx.stroke();
-        ctx.strokeStyle = "#2b5863";
-        ctx.lineWidth = 3.8;
-        ctx.beginPath();
-        ctx.moveTo(wristX, side * wristY);
-        ctx.lineTo(sweepBack, side * span);
-        ctx.stroke();
-
-        // Wing-wrist ivory claws (classic pterodactyl silhouette)
-        ctx.fillStyle = "#f8f1d4";
-        ctx.strokeStyle = "#5c2018";
-        ctx.lineWidth = 1;
-        for (let cl = 0; cl < 3; cl++) {
-          const cx = wristX + 2 + cl * 1.5;
-          const cy = side * (wristY - 2 + cl * 2.5);
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx + 8, cy + side * (2.5 - cl * 1.2));
-          ctx.lineTo(cx + 1, cy + side * 2.6);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        }
       }
+    }
 
-      // Muscular torso
-      ctx.fillStyle = "#2b5863";
-      ctx.strokeStyle = "#163038";
+    // Muscular torso
+    ctx.fillStyle = "#2b5863";
+    ctx.strokeStyle = "#163038";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(-2, 0, 31, 15.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Dorsal prehistoric ridge highlights
+    ctx.fillStyle = "#3e8b89";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 22, 9.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Evacuation saddle & harness ("Selle Arche")
+    const saddlePulse = 0.5 + 0.5 * Math.sin(timeSec * 8);
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = isLanded
+      ? `rgba(56, 224, 209, ${(0.65 + 0.35 * saddlePulse).toFixed(3)})`
+      : "#38e0d1";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(-16, -11, 28, 22, 7) : ctx.rect(-16, -11, 28, 22);
+    ctx.fill();
+    ctx.stroke();
+    // Saddle gold buckles / straps
+    ctx.strokeStyle = "#ffb703";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -14); ctx.lineTo(-6, 14);
+    ctx.moveTo(5, -13); ctx.lineTo(5, 13);
+    ctx.stroke();
+
+    // Companion octopus riding on the back of the saddle!
+    if (octopusOnBack) {
+      const ox = -10.5;
+      const oy = 0;
+      const wiggle = Math.sin(timeSec * 14) * 1.6;
+      // Little waving tentacles
+      ctx.strokeStyle = "#8a42c4";
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(-2, 0, 31, 15.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Dorsal prehistoric ridge highlights
-      ctx.fillStyle = "#3e8b89";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 22, 9.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Evacuation saddle & harness ("Selle Arche")
-      const saddlePulse = 0.5 + 0.5 * Math.sin(timeSec * 8);
-      ctx.fillStyle = "#1e293b";
-      ctx.strokeStyle = sh.state === "landed"
-        ? `rgba(56, 224, 209, ${(0.65 + 0.35 * saddlePulse).toFixed(3)})`
-        : "#38e0d1";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(-16, -11, 28, 22, 7) : ctx.rect(-16, -11, 28, 22);
-      ctx.fill();
-      ctx.stroke();
-      // Saddle gold buckles / straps
-      ctx.strokeStyle = "#ffb703";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-6, -14); ctx.lineTo(-6, 14);
-      ctx.moveTo(5, -13); ctx.lineTo(5, 13);
-      ctx.stroke();
-
-      // Alien riding on the pterodactyl's saddle once boarded!
-      if (alienOnBack) {
-        // Glowing cyan reins held by the alien
-        ctx.strokeStyle = "rgba(56, 224, 209, 0.85)";
-        ctx.lineWidth = 1.6;
+      ctx.lineCap = "round";
+      for (const side of [-1, 1]) {
         ctx.beginPath();
-        ctx.moveTo(4, -5); ctx.quadraticCurveTo(18, -8, 30, -5);
-        ctx.moveTo(4, 5); ctx.quadraticCurveTo(18, 8, 30, 5);
+        ctx.moveTo(ox - 2, oy + side * 3.5);
+        ctx.quadraticCurveTo(ox - 6.5, oy + side * (7.5 + wiggle * 0.4), ox - 9.5, oy + side * (5.5 + wiggle));
         ctx.stroke();
-        // Cute alien passenger
-        ctx.fillStyle = "#73f2d9";
-        ctx.strokeStyle = "#0c1420";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.arc(-2, 0, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#0c1420";
-        ctx.beginPath(); ctx.arc(1.5, -2.8, 2.1, 0, Math.PI * 2); ctx.arc(1.5, 2.8, 2.1, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#73f2d9";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(-5, -5.5); ctx.lineTo(-10, -10.5); ctx.moveTo(-5, 5.5); ctx.lineTo(-10, 10.5); ctx.stroke();
-      } else if (sh.state === "landed") {
-        // Glowing boarding chevron on empty saddle
-        ctx.fillStyle = `rgba(56, 224, 209, ${(0.55 + 0.4 * saddlePulse).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(-2, 0, 5.5 + saddlePulse * 2, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(ox + 0.5, oy + side * 4.2);
+        ctx.quadraticCurveTo(ox - 2.5, oy + side * 8.5, ox - 5.5, oy + side * (8 - wiggle * 0.5));
+        ctx.stroke();
       }
-
-      // Neck, Head, Iconic Cranial Crest & Long Beak
-      ctx.save();
-      ctx.translate(24, 0);
-      ctx.rotate(headTurn);
-
-      // Muscular neck
-      ctx.fillStyle = "#2b5863";
-      ctx.strokeStyle = "#163038";
-      ctx.lineWidth = 1.8;
+      // Octopus dome head
+      ctx.fillStyle = "#b565f2";
+      ctx.strokeStyle = "#31144d";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(-4, -9);
-      ctx.lineTo(18, -7);
-      ctx.lineTo(18, 7);
-      ctx.lineTo(-4, 9);
-      ctx.closePath();
+      ctx.arc(ox, oy, 5.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-
-      // Long sharp golden-ochre beak
-      ctx.fillStyle = "#f4a261";
-      ctx.strokeStyle = "#7a2e16";
-      ctx.lineWidth = 1.8;
+      // Bright eyes
+      ctx.fillStyle = "#f5f9e8";
       ctx.beginPath();
-      ctx.moveTo(22, -7.2);
-      ctx.lineTo(68, 0);
-      ctx.lineTo(22, 7.2);
-      ctx.closePath();
+      ctx.arc(ox + 2.4, oy - 2.1, 1.6, 0, Math.PI * 2);
+      ctx.arc(ox + 2.4, oy + 2.1, 1.6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      // Beak highlight ridge
-      ctx.strokeStyle = "#ffe08a";
+      ctx.fillStyle = "#18221e";
+      ctx.beginPath();
+      ctx.arc(ox + 3.0, oy - 2.1, 0.8, 0, Math.PI * 2);
+      ctx.arc(ox + 3.0, oy + 2.1, 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Alien riding on the pterodactyl's saddle once boarded!
+    if (alienOnBack) {
+      const ax = octopusOnBack ? 2.5 : -2;
+      // Glowing cyan reins held by the alien
+      ctx.strokeStyle = "rgba(56, 224, 209, 0.85)";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(26, 0);
-      ctx.lineTo(62, 0);
+      ctx.moveTo(ax + 5, -5); ctx.quadraticCurveTo(18, -8, 30, -5);
+      ctx.moveTo(ax + 5, 5); ctx.quadraticCurveTo(18, 8, 30, 5);
       ctx.stroke();
-
-      // Skull
-      ctx.fillStyle = "#3a7d7c";
-      ctx.strokeStyle = "#163038";
+      // Cute alien passenger
+      ctx.fillStyle = "#73f2d9";
+      ctx.strokeStyle = "#0c1420";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(ax, 0, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0c1420";
+      ctx.beginPath(); ctx.arc(ax + 3.5, -2.8, 2.1, 0, Math.PI * 2); ctx.arc(ax + 3.5, 2.8, 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#73f2d9";
       ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(ax - 3, -5.5); ctx.lineTo(ax - 8, -10.5); ctx.moveTo(ax - 3, 5.5); ctx.lineTo(ax - 8, 10.5); ctx.stroke();
+    } else if (isLanded) {
+      // Glowing boarding chevron on empty saddle
+      ctx.fillStyle = `rgba(56, 224, 209, ${(0.55 + 0.4 * saddlePulse).toFixed(3)})`;
       ctx.beginPath();
-      ctx.ellipse(20, 0, 12, 8.5, 0, 0, Math.PI * 2);
+      ctx.arc(-2, 0, 5.5 + saddlePulse * 2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
+    }
 
-      // Swept-back Pteranodon cranial crest (vivid terracotta & gold)
-      ctx.fillStyle = "#e76f51";
-      ctx.strokeStyle = "#5c2018";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(24, -4.2);
-      ctx.lineTo(-16, 0);
-      ctx.lineTo(24, 4.2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = "#ffb703";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(20, 0);
-      ctx.lineTo(-11, 0);
-      ctx.stroke();
+    // Neck, Head, Iconic Cranial Crest & Long Beak
+    ctx.save();
+    ctx.translate(24, 0);
+    ctx.rotate(headTurn);
 
-      // Fierce golden eyes
-      for (const side of [-1, 1]) {
-        ctx.fillStyle = "#ffd166";
-        ctx.beginPath(); ctx.arc(22, side * 5.6, 2.9, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#0c1420";
-        ctx.beginPath(); ctx.arc(23.1, side * 5.6, 1.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.arc(23.6, side * 5.1, 0.6, 0, Math.PI * 2); ctx.fill();
+    // Muscular neck
+    ctx.fillStyle = "#2b5863";
+    ctx.strokeStyle = "#163038";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-4, -9);
+    ctx.lineTo(18, -7);
+    ctx.lineTo(18, 7);
+    ctx.lineTo(-4, 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Long sharp golden-ochre beak
+    ctx.fillStyle = "#f4a261";
+    ctx.strokeStyle = "#7a2e16";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(22, -7.2);
+    ctx.lineTo(68, 0);
+    ctx.lineTo(22, 7.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Beak highlight ridge
+    ctx.strokeStyle = "#ffe08a";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(26, 0);
+    ctx.lineTo(62, 0);
+    ctx.stroke();
+
+    // Skull
+    ctx.fillStyle = "#3a7d7c";
+    ctx.strokeStyle = "#163038";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(20, 0, 12, 8.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Swept-back Pteranodon cranial crest (vivid terracotta & gold)
+    ctx.fillStyle = "#e76f51";
+    ctx.strokeStyle = "#5c2018";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(24, -4.2);
+    ctx.lineTo(-16, 0);
+    ctx.lineTo(24, 4.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#ffb703";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(20, 0);
+    ctx.lineTo(-11, 0);
+    ctx.stroke();
+
+    // Fierce golden eyes
+    for (const side of [-1, 1]) {
+      ctx.fillStyle = "#ffd166";
+      ctx.beginPath(); ctx.arc(22, side * 5.6, 2.9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#0c1420";
+      ctx.beginPath(); ctx.arc(23.1, side * 5.6, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(23.6, side * 5.1, 0.6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function startHubDropoff(state, env, targetX = 115, targetY = 70) {
+    if (env && typeof env.teleportAlien === "function") {
+      env.teleportAlien(targetX, targetY);
+    }
+    const startX = targetX - 360;
+    const startY = targetY - 280;
+    state.hubDropoff = {
+      active: true,
+      timer: 0,
+      duration: 1.5,
+      dropStart: 0.55,
+      dropEnd: 0.9,
+      targetX,
+      targetY,
+      startX,
+      startY,
+      alienLandX: targetX - 18,
+      alienLandY: targetY + 14,
+      octLandX: targetX + 24,
+      octLandY: targetY + 20,
+      dropped: false,
+    };
+    if (env && env.alien) {
+      env.alien.x = startX;
+      env.alien.y = startY;
+      env.alien.vx = 0;
+      env.alien.vy = 0;
+    }
+    if (env && env.cam) {
+      env.cam.x = targetX;
+      env.cam.y = targetY;
+    }
+    const oct = ensureCompanion(state, env);
+    if (oct) {
+      oct.hidden = true;
+      oct.x = startX;
+      oct.y = startY;
+      oct.vx = 0;
+      oct.vy = 0;
+    }
+    H.playSound("shuttle");
+  }
+
+  function updateHubDropoff(state, dt, _timeSec, env) {
+    const hd = state.hubDropoff;
+    if (!hd || !hd.active) return;
+    hd.timer += dt;
+    const t = hd.timer;
+    const alien = env && env.alien;
+    const oct = ensureCompanion(state, env);
+    const octMod = getCompanionMod();
+
+    if (t < hd.dropStart) {
+      // Phase 1: Pterodactyl swoops into the crater carrying alien + octopus
+      const p1 = H.clamp(t / hd.dropStart, 0, 1);
+      const ease = 1 - Math.pow(1 - p1, 3);
+      const drawX = H.lerp(hd.startX, hd.targetX, ease);
+      const drawY = H.lerp(hd.startY, hd.targetY, ease);
+      if (alien) {
+        alien.x = drawX;
+        alien.y = drawY;
+        alien.vx = 0;
+        alien.vy = 0;
       }
+      if (oct) {
+        oct.hidden = true;
+        oct.x = drawX;
+        oct.y = drawY;
+        oct.vx = 0;
+        oct.vy = 0;
+      }
+      if (env && env.cam) {
+        env.cam.x = H.lerp(env.cam.x, hd.targetX, H.clamp(dt * 8, 0, 1));
+        env.cam.y = H.lerp(env.cam.y, hd.targetY, H.clamp(dt * 8, 0, 1));
+      }
+    } else if (t < hd.dropEnd) {
+      // Phase 2: Touchdown — alien & octopus hop off onto the crater floor
+      if (!hd.dropped) {
+        hd.dropped = true;
+        if (oct) {
+          oct.hidden = false;
+          oct.x = hd.targetX;
+          oct.y = hd.targetY;
+          oct.vx = 0;
+          oct.vy = 0;
+          if (octMod && typeof octMod.snapLegs === "function") octMod.snapLegs(oct);
+        }
+      }
+      const p2 = H.clamp((t - hd.dropStart) / Math.max(0.01, hd.dropEnd - hd.dropStart), 0, 1);
+      const ease = 1 - Math.pow(1 - p2, 2);
+      if (alien) {
+        alien.x = H.lerp(hd.targetX, hd.alienLandX, ease);
+        alien.y = H.lerp(hd.targetY, hd.alienLandY, ease);
+        alien.vx = 0;
+        alien.vy = 0;
+      }
+      if (oct) {
+        oct.hidden = false;
+        oct.x = H.lerp(hd.targetX, hd.octLandX, ease);
+        oct.y = H.lerp(hd.targetY, hd.octLandY, ease);
+        oct.vx = 0;
+        oct.vy = 0;
+        if (octMod && typeof octMod.snapLegs === "function") octMod.snapLegs(oct);
+      }
+      if (env && env.cam) {
+        env.cam.x = H.lerp(env.cam.x, hd.targetX, H.clamp(dt * 8, 0, 1));
+        env.cam.y = H.lerp(env.cam.y, hd.targetY, H.clamp(dt * 8, 0, 1));
+      }
+    } else {
+      // Phase 3: Alien & octopus are free on the crater floor while pterodactyl flies off
+      if (!hd.dropped) {
+        hd.dropped = true;
+        if (alien) {
+          alien.x = hd.alienLandX;
+          alien.y = hd.alienLandY;
+        }
+        if (oct) {
+          oct.hidden = false;
+          oct.x = hd.octLandX;
+          oct.y = hd.octLandY;
+          if (octMod && typeof octMod.snapLegs === "function") octMod.snapLegs(oct);
+        }
+      }
+    }
 
-      ctx.restore();
+    if (t >= hd.duration) {
+      hd.active = false;
+      state.hubDropoff = null;
+    }
+  }
+
+  function drawHubDropoff(ctx, timeSec, state, _env) {
+    const hd = state && state.hubDropoff;
+    if (!hd || !hd.active) return;
+    const t = hd.timer;
+
+    // Brief dust ring on touchdown
+    if (t >= hd.dropStart - 0.05 && t <= hd.dropEnd + 0.2) {
+      const rp = H.clamp((t - (hd.dropStart - 0.05)) / ((hd.dropEnd + 0.2) - (hd.dropStart - 0.05)), 0, 1);
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 224, 178, ${((1 - rp) * 0.55).toFixed(3)})`;
+      ctx.lineWidth = 2.6 * (1 - rp * 0.5);
+      ctx.beginPath();
+      ctx.arc(hd.targetX, hd.targetY + 6, 18 + rp * 54, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     }
+
+    let drawX = hd.targetX;
+    let drawY = hd.targetY;
+    let sc = 1;
+    let heading = 0;
+    let wingSpread = 0.65;
+    let flapCycle = 0;
+    let shadowOffX = 8;
+    let shadowOffY = 14;
+    let shadowAlpha = 0.44;
+    let alienOnBack = false;
+    let octopusOnBack = false;
+    let wingsFlapping = true;
+
+    if (t < hd.dropStart) {
+      const p1 = H.clamp(t / hd.dropStart, 0, 1);
+      const ease = 1 - Math.pow(1 - p1, 3);
+      drawX = H.lerp(hd.startX, hd.targetX, ease);
+      drawY = H.lerp(hd.startY, hd.targetY, ease);
+      sc = H.lerp(1.42, 1.0, ease);
+      heading = H.lerp(0.55, 0, Math.pow(p1, 1.4));
+      wingSpread = H.lerp(1.02, 0.68, Math.pow(p1, 2.2));
+      flapCycle = Math.sin(timeSec * (11 + p1 * 4));
+      shadowOffX = H.lerp(52, 8, ease);
+      shadowOffY = H.lerp(62, 14, ease);
+      shadowAlpha = H.lerp(0.2, 0.44, ease);
+      alienOnBack = true;
+      octopusOnBack = true;
+      wingsFlapping = true;
+    } else if (t < hd.dropEnd) {
+      const p2 = H.clamp((t - hd.dropStart) / Math.max(0.01, hd.dropEnd - hd.dropStart), 0, 1);
+      drawX = hd.targetX;
+      drawY = hd.targetY;
+      sc = 1.0 + p2 * 0.05;
+      heading = H.lerp(0, -0.15, p2);
+      wingSpread = H.lerp(0.62, 0.96, p2);
+      flapCycle = -Math.sin(p2 * Math.PI) * 0.55;
+      shadowOffX = 8;
+      shadowOffY = 14;
+      shadowAlpha = 0.44;
+      alienOnBack = false;
+      octopusOnBack = false;
+      wingsFlapping = p2 >= 0.45;
+    } else {
+      const p3 = H.clamp((t - hd.dropEnd) / Math.max(0.01, hd.duration - hd.dropEnd), 0, 1);
+      drawX = hd.targetX + p3 * p3 * 540;
+      drawY = hd.targetY - p3 * p3 * 430;
+      sc = 1.05 + p3 * 0.6;
+      heading = H.lerp(-0.15, -0.64, H.clamp(p3 * 2.1, 0, 1));
+      wingSpread = 1.02;
+      flapCycle = Math.sin(timeSec * 16);
+      shadowOffX = 8 + p3 * 90;
+      shadowOffY = 14 + p3 * 110;
+      shadowAlpha = H.clamp(0.44 * (1 - p3 * 1.15), 0.03, 0.44);
+      alienOnBack = false;
+      octopusOnBack = false;
+      wingsFlapping = true;
+    }
+
+    drawPterodactyl(ctx, timeSec, {
+      drawX,
+      drawY,
+      sc,
+      heading,
+      wingSpread,
+      flapCycle,
+      headTurn: 0,
+      shadowOffX,
+      shadowOffY,
+      shadowAlpha,
+      alienOnBack,
+      octopusOnBack,
+      wingsFlapping,
+      isLanded: false,
+    });
   }
 
   function drawCombatOverlay(ctx, viewW, viewH, timeSec, state, env) {
@@ -2165,6 +2480,9 @@
     switchWeapon,
     throwStratagemBeacon,
     updateMission,
+    startHubDropoff,
+    updateHubDropoff,
+    drawHubDropoff,
     drawCombatWorld,
     drawCombatOverlay,
     damageMonster,

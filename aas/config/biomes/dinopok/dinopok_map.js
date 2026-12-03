@@ -25,8 +25,8 @@
       defeatTransition: null, // transition fondu/retour vaisseau quand toute l'équipe est KO
       recruitPrompt: null,
       world: null,
-      team: [],       // max 6
-      box: [],        // surplus capturé
+      team: [],       // illimité : tous les dinos capturés directement accessibles
+      box: [],        // héritage (inutilisé, conservé pour compatibilité)
       seenIds: new Set(),
       capturedIds: new Set(),
       deployedDinos: [],
@@ -35,16 +35,25 @@
       beams: [],
       aoeWaves: [],
       attackFx: [],
+      bossExplosions: [],
       particles: [],
       floatingTexts: [],
       capsules: [],
       combat: null,
+      bossIndex: 0,
+      pendingBossSpawn: null,
+      bossFlashTimer: 0,
+      bossFlashColor: "#fde047",
+      bossBannerTimer: 0,
+      bossBannerText: "",
+      bossBannerColor: "#fde047",
+      bossDefeatedCounts: {},
       campCooldown: 0,
       healPulseTimer: 0,
       shakeTimer: 0,
       shakeIntensity: 0,
       nextUid: 1,
-      stats: { wins: 0, captures: 0, koCount: 0 },
+      stats: { wins: 0, captures: 0, koCount: 0, bossWins: 0 },
       respawnTimer: 0,
     };
   }
@@ -737,24 +746,34 @@
     const actorsMod = window.AssemblageActors && window.AssemblageActors["dinopok_dinos"];
     const sp = actorsMod && actorsMod.DINO_BY_ID[speciesId];
     if (!sp) return null;
+    const isBoss = Boolean(sp.isBoss);
     const dist = Math.hypot(x, y);
-    const level = D.clamp(1 + Math.floor(dist / 480) + (sp.rare ? 2 : 0), 1, 8);
-    const hpScale = 1 + (level - 1) * 0.14;
+    const level = isBoss
+      ? (6 + (state.stats && state.stats.bossWins ? Math.min(4, state.stats.bossWins) : 0))
+      : D.clamp(1 + Math.floor(dist / 480) + (sp.rare ? 2 : 0), 1, 8);
+    const hpScale = isBoss ? (1 + Math.max(0, level - 6) * 0.1) : (1 + (level - 1) * 0.14);
     const maxHp = Math.round(sp.hp * hpScale);
     return {
       uid: state.nextUid++,
       actorId: sp.id,
       speciesId: sp.id,
       isAlly: false,
+      isBoss,
+      uncapturable: Boolean(sp.uncapturable || isBoss),
       level,
       x,
       y,
       homeX: x,
       homeY: y,
+      roamTargetX: x,
+      roamTargetY: y,
+      roamTimer: 0.4,
+      stepFxTimer: 0,
       vx: 0,
       vy: 0,
       angle: rng() * Math.PI * 2,
       radius: sp.radius,
+      collisionRadius: isBoss ? 24 : sp.radius,
       hp: maxHp,
       maxHp,
       speed: sp.speed,
@@ -779,20 +798,59 @@
     };
   }
 
+  function findFarBossPoint(state, rng, avoidPts = []) {
+    const w = state && state.world;
+    if (!w) return { x: 1050, y: -620 };
+    const maxDist = Math.max(1050, w.halfSize - 210);
+    const thresholds = [1150, 900, 680, 460];
+    for (const minAvoid of thresholds) {
+      for (let att = 0; att < 90; att++) {
+        const pt = findFreePoint(state, rng, 620, maxDist, false, 240);
+        let ok = true;
+        for (const ap of avoidPts) {
+          if (ap && Math.hypot(pt.x - ap.x, pt.y - ap.y) < minAvoid) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) return pt;
+      }
+    }
+    return findFreePoint(state, rng, 720, maxDist, false, 180);
+  }
+
+  function spawnRoamingBoss(state, bossIdx = 0, avoidPts = [], rngFn = Math.random) {
+    const actorsMod = window.AssemblageActors && window.AssemblageActors["dinopok_dinos"];
+    const bosses = actorsMod && actorsMod.BOSS_SPECIES;
+    if (!bosses || !bosses.length || !state.world) return null;
+    const idx = ((bossIdx % bosses.length) + bosses.length) % bosses.length;
+    const sp = bosses[idx];
+    const pt = findFarBossPoint(state, rngFn, avoidPts);
+    const boss = createWildDinoInstance(state, sp.id, pt.x, pt.y, rngFn);
+    if (!boss) return null;
+    const firstDest = findFreePoint(state, rngFn, 260, Math.max(960, state.world.halfSize - 220), false, 0);
+    boss.roamTargetX = firstDest.x;
+    boss.roamTargetY = firstDest.y;
+    boss.roamTimer = 14;
+    state.bossIndex = idx;
+    state.wildDinos.push(boss);
+    return boss;
+  }
+
   function spawnInitialWildDinos(state) {
     const actorsMod = window.AssemblageActors && window.AssemblageActors["dinopok_dinos"];
     if (!actorsMod || !state.world) return;
     state.wildDinos.length = 0;
 
     const rng = D.mulberry32(state.seed + 303);
-    const nonStarters = actorsMod.DINO_SPECIES.filter((s) => !s.starter);
+    const capturable = actorsMod.DINO_SPECIES;
     const maxDist = Math.max(960, state.world.halfSize - 170);
 
-    // Garantir la présence des 17 espèces non-starters bien espacées sur la carte (exploration nécessaire)
-    for (const sp of nonStarters) {
+    // Garantir la présence des 20 espèces capturables (starters inclus) bien espacées sur la carte
+    for (const sp of capturable) {
       let bestPt = null;
       for (let att = 0; att < 36; att++) {
-        const pt = findFreePoint(state, rng, 540, maxDist, Boolean(sp.flying), 560);
+        const pt = findFreePoint(state, rng, 520, maxDist, Boolean(sp.flying), 480);
         const z = getZoneAt(pt.x, pt.y, state.seed);
         bestPt = pt;
         if (z.id === sp.zone) break;
@@ -802,6 +860,9 @@
         if (wd) state.wildDinos.push(wd);
       }
     }
+
+    // Faire apparaître le 1er grand Boss errant : Godzilla Atomique !
+    spawnRoamingBoss(state, 0, [{ x: 0, y: 0 }], rng);
   }
 
   function maintainWildPopulation(state, dt, env) {
@@ -809,18 +870,21 @@
     state.respawnTimer += dt;
     if (state.respawnTimer < 10.0) return;
     state.respawnTimer = 0;
-    if (state.wildDinos.length >= 17) return;
+    const regularCount = state.wildDinos.filter((w) => !w.isBoss).length;
+    if (regularCount >= 20) return;
 
     const actorsMod = window.AssemblageActors && window.AssemblageActors["dinopok_dinos"];
     if (!actorsMod) return;
-    const pool = actorsMod.DINO_SPECIES.filter((s) => !s.starter);
+    const allCapturable = actorsMod.DINO_SPECIES;
+    const missing = allCapturable.filter((s) => !state.capturedIds.has(s.id) && !state.wildDinos.some((w) => w.speciesId === s.id));
+    const pool = missing.length > 0 ? missing : allCapturable;
     const sp = pool[Math.floor(Math.random() * pool.length)];
     const alien = env && env.alien ? env.alien : { x: 0, y: 0 };
     const maxDist = Math.max(960, state.world.halfSize - 170);
 
     for (let att = 0; att < 24; att++) {
-      const pt = findFreePoint(state, Math.random, 540, maxDist, Boolean(sp.flying), 520);
-      if (Math.hypot(pt.x - alien.x, pt.y - alien.y) > 650) {
+      const pt = findFreePoint(state, Math.random, 520, maxDist, Boolean(sp.flying), 460);
+      if (Math.hypot(pt.x - alien.x, pt.y - alien.y) > 620) {
         const wd = createWildDinoInstance(state, sp.id, pt.x, pt.y, Math.random);
         if (wd) state.wildDinos.push(wd);
         break;
@@ -1374,7 +1438,9 @@
     resolveTerrainConstraint,
     generateWorld,
     findFreePoint,
+    findFarBossPoint,
     createWildDinoInstance,
+    spawnRoamingBoss,
     spawnInitialWildDinos,
     maintainWildPopulation,
     generateChunk,

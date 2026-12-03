@@ -426,11 +426,85 @@
     },
   ];
 
+  const BOSS_SPECIES = [
+    {
+      id: "dp_boss_godzilla",
+      dexNum: 101,
+      name: "Godzilla Atomique",
+      starter: false,
+      isBoss: true,
+      uncapturable: true,
+      type: "electro",
+      bodyType: "theropod",
+      accessory: "boss_godzilla",
+      zone: "ruines",
+      icon: "🦖",
+      bossTitle: "Roi des Kaijus",
+      tagline: "Colosse nucléaire errant dont les plaques dorsales chargent un souffle atomique dévastateur. Incapturable !",
+      hp: 460, attack: 28, speed: 102, radius: 46, scale: 1.95,
+      colorMain: "#1c3d3f", colorBelly: "#497070", colorAccent: "#38bdf8",
+      bossColors: ["#38bdf8", "#00f5d4", "#fde047"],
+      moves: [
+        mv("souffle_atomique", "Souffle Atomique", "electro", "beam", 34, 2.6, 360, "#38bdf8", "atomic_beam", "Rayon nucléaire bleu incandescent à très longue portée."),
+        mv("pietinement_kaiju", "Piétinement Kaiju", "roche", "aoe_stomp", 32, 3.0, 190, "#00f5d4", "kaiju_stomp", "Onde sismique titanesque qui ébranle tout le terrain."),
+        mv("surcharge_nucleaire", "Surcharge Nucléaire", "feu", "aoe_wave", 28, 4.4, 215, "#fde047", "nuclear_pulse", "Impulsion radioactive radiale + boost de puissance.", { buffPower: 1.25, buffDur: 5.0 }),
+      ],
+    },
+    {
+      id: "dp_boss_astrodon",
+      dexNum: 102,
+      name: "Astrodon Galactique",
+      starter: false,
+      isBoss: true,
+      uncapturable: true,
+      type: "psy",
+      bodyType: "sauropod",
+      accessory: "boss_astrodon",
+      zone: "lagune",
+      icon: "🌌",
+      bossTitle: "Titan des Nébuleuses",
+      tagline: "Sauropode cosmique ceinturé d'anneaux d'astéroïdes qui courbe la gravité sur son passage. Incapturable !",
+      hp: 490, attack: 27, speed: 96, radius: 48, scale: 2.0,
+      colorMain: "#2e1065", colorBelly: "#a855f7", colorAccent: "#fde047",
+      bossColors: ["#c084fc", "#fde047", "#38bdf8"],
+      moves: [
+        mv("pluie_meteores", "Pluie de Météores", "psy", "spread", 17, 2.3, 360, "#fde047", "meteor_shard", "Projette un éventail de 5 comètes astrales.", { count: 5, spreadAngle: 0.72, speed: 385 }),
+        mv("rayon_supernova", "Rayon Supernova", "psy", "beam", 33, 2.8, 365, "#c084fc", "supernova_beam", "Faisceau stellaire concentré d'énergie cosmique."),
+        mv("distorsion_gravite", "Distorsion Gravité", "psy", "aoe_wave", 26, 4.2, 220, "#a855f7", "gravity_well", "Onde gravitationnelle qui ralentit tous les dinos proches.", { slowDur: 3.2 }),
+      ],
+    },
+    {
+      id: "dp_boss_volcanokylo",
+      dexNum: 103,
+      name: "Volcanokylo",
+      starter: false,
+      isBoss: true,
+      uncapturable: true,
+      type: "feu",
+      bodyType: "ankylo",
+      accessory: "boss_volcanokylo",
+      zone: "ambre",
+      icon: "🌋",
+      bossTitle: "Forteresse de Magma",
+      tagline: "Ankylosaure d'obsidienne gigantesque portant un volcan actif en éruption sur sa carapace. Incapturable !",
+      hp: 530, attack: 29, speed: 92, radius: 47, scale: 1.98,
+      colorMain: "#27272a", colorBelly: "#f97316", colorAccent: "#fde047",
+      bossColors: ["#ff5400", "#f97316", "#fde047"],
+      moves: [
+        mv("eruption_cataclysmique", "Éruption Cataclysmique", "feu", "aoe_stomp", 35, 3.0, 200, "#ff5400", "magma_eruption", "Déflagration volcanique qui secoue la carte."),
+        mv("bombes_lave", "Bombes de Lave", "roche", "spread", 17, 2.4, 340, "#f97316", "lava_bomb", "Catapulte 5 rochers de magma incandescents.", { count: 5, spreadAngle: 0.68, speed: 350 }),
+        mv("charge_magmatique", "Charge Magmatique", "feu", "melee_dash", 34, 3.6, 175, "#fde047", "magma_dash", "Ruée blindée en fusion avec bouclier de basalte.", { shieldAmount: 45 }),
+      ],
+    },
+  ];
+
+  const ALL_SPECIES = [...DINO_SPECIES, ...BOSS_SPECIES];
   const DINO_BY_ID = {};
-  for (const sp of DINO_SPECIES) {
+  for (const sp of ALL_SPECIES) {
     DINO_BY_ID[sp.id] = sp;
   }
   const STARTER_IDS = DINO_SPECIES.filter((d) => d.starter).map((d) => d.id);
+  const BOSS_IDS = BOSS_SPECIES.map((b) => b.id);
 
   // --- Outils de rendu Papier Découpé, Encrage Fin & Ombre Portée ---
   let cachedGrainPattern = null;
@@ -1687,11 +1761,194 @@
         }
         break;
       }
+      case "boss_godzilla": {
+        // Plaques dorsales atomiques dentelées de Godzilla (bleu-cyan incandescent)
+        const charge = 0.6 + 0.4 * Math.sin(timeSec * 6.5) + atkAmt * 0.55;
+        const glowCol = atkAmt > 0.15 ? "#e0f2fe" : "#38bdf8";
+        const plates = [
+          [-0.92, -0.14, -0.55, 0.56],
+          [-0.64, -0.28, -0.38, 0.72],
+          [-0.32, -0.44, -0.18, 0.96],
+          [0.02, -0.5, 0.02, 1.05],
+          [0.32, -0.42, 0.22, 0.78],
+        ];
+        // Halo atomique derrière les plaques
+        ctx.save();
+        ctx.globalAlpha = clamp(0.28 * charge, 0.12, 0.65);
+        ctx.fillStyle = "#00f5d4";
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.2, -r * 0.48, r * 0.82, r * 0.42, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        for (let i = 0; i < plates.length; i++) {
+          const [px, py, tilt, sz] = plates[i];
+          ctx.save();
+          ctx.translate(px * r, py * r);
+          ctx.rotate(tilt);
+          drawPaperPiece(ctx, (c) => {
+            tracePoly(c, [
+              [-r * 0.16 * sz, r * 0.22 * sz],
+              [-r * 0.2 * sz, -r * 0.12 * sz],
+              [-r * 0.06 * sz, -r * 0.18 * sz],
+              [0, -r * 0.48 * sz],
+              [r * 0.08 * sz, -r * 0.2 * sz],
+              [r * 0.2 * sz, -r * 0.08 * sz],
+              [r * 0.16 * sz, r * 0.22 * sz],
+            ]);
+          }, {
+            fill: i % 2 === 0 ? glowCol : "#00f5d4",
+            inkColor: "#0c2b3a",
+            inkWidth: ink * 0.9,
+            shadowDx: 1.2,
+            shadowDy: 1.8,
+          });
+          // Veine nucléaire interne
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = Math.max(1.2, r * 0.032);
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.1 * sz);
+          ctx.lineTo(0, -r * 0.32 * sz);
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Éclat atomique dans la gueule quand il attaque
+        if (atkAmt > 0.1) {
+          ctx.save();
+          ctx.globalAlpha = clamp(atkAmt, 0, 1);
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(r * 0.96, -r * 0.06, r * 0.22 * atkAmt, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(r * 0.96, -r * 0.06, r * 0.11 * atkAmt, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        break;
+      }
+      case "boss_astrodon": {
+        // Anneaux planétaires inclinés + astéroïdes en orbite + couronne supernova
+        ctx.save();
+        ctx.translate(r * 0.05, -r * 0.12);
+        ctx.rotate(-0.28 + Math.sin(timeSec * 1.6) * 0.06);
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.85)";
+        ctx.lineWidth = Math.max(2.6, r * 0.085);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 1.28, r * 0.34, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(192, 132, 252, 0.72)";
+        ctx.lineWidth = Math.max(1.6, r * 0.045);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 1.08, r * 0.25, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 4 mini-astéroïdes brillants en orbite
+        for (let i = 0; i < 4; i++) {
+          const oa = timeSec * 2.1 + (i * Math.PI) * 0.5;
+          const ax = Math.cos(oa) * r * 1.28;
+          const ay = Math.sin(oa) * r * 0.34;
+          drawPaperPiece(ctx, (c) => {
+            traceRegularPoly(c, ax, ay, r * 0.13, r * 0.11, 5, oa);
+          }, { fill: i % 2 === 0 ? "#fde047" : "#38bdf8", inkWidth: ink * 0.75, shadowDx: 0.8, shadowDy: 1.2 });
+        }
+        ctx.restore();
+
+        // Couronne stellaire sur la tête du sauropode
+        const crownY = -r * 0.96 + Math.sin(timeSec * 4) * r * 0.05;
+        drawPaperPiece(ctx, (c) => {
+          tracePoly(c, [
+            [r * 0.54, crownY + r * 0.18],
+            [r * 0.62, crownY - r * 0.14],
+            [r * 0.74, crownY + r * 0.04],
+            [r * 0.86, crownY - r * 0.22],
+            [r * 0.98, crownY + r * 0.04],
+            [r * 1.1, crownY - r * 0.12],
+            [r * 1.14, crownY + r * 0.18],
+          ]);
+        }, { fill: "#fde047", inkColor: "#3b0764", inkWidth: ink * 0.85, shadowDx: 1.0, shadowDy: 1.5 });
+        break;
+      }
+      case "boss_volcanokylo": {
+        // Volcan actif en éruption sur la carapace d'obsidienne
+        drawPaperPiece(ctx, (c) => {
+          tracePoly(c, [
+            [-r * 0.56, -r * 0.18],
+            [-r * 0.3, -r * 0.82],
+            [r * 0.24, -r * 0.82],
+            [r * 0.52, -r * 0.18],
+          ]);
+        }, { fill: "#18181b", inkColor: "#09090b", inkWidth: ink * 1.05, grain: true, shadowDx: 1.5, shadowDy: 2.2 });
+
+        // Coulées de lave incandescentes sur les flancs du volcan
+        const lavaPulse = 0.75 + 0.25 * Math.sin(timeSec * 7.5);
+        ctx.save();
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = Math.max(2.2, r * 0.075);
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.16, -r * 0.78);
+        ctx.lineTo(-r * 0.24, -r * 0.45);
+        ctx.lineTo(-r * 0.34, -r * 0.22);
+        ctx.moveTo(r * 0.08, -r * 0.78);
+        ctx.lineTo(r * 0.18, -r * 0.42);
+        ctx.lineTo(r * 0.28, -r * 0.22);
+        ctx.stroke();
+
+        // Cratère de magma lumineux au sommet
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.03, -r * 0.81, r * 0.26, r * 0.09, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(255, 84, 0, ${lavaPulse.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.03, -r * 0.82, r * 0.18, r * 0.06, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Braises montantes au-dessus du cratère
+        for (let i = 0; i < 4; i++) {
+          const ph = (timeSec * 1.8 + i * 0.25) % 1;
+          const ex = -r * 0.03 + Math.sin(timeSec * 5 + i * 2.1) * r * 0.22;
+          const ey = -r * 0.86 - ph * r * 0.58;
+          ctx.globalAlpha = (1 - ph) * 0.9;
+          ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#ff5400";
+          ctx.beginPath();
+          ctx.arc(ex, ey, r * (0.09 - ph * 0.05), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Massue de queue en magma fondu
+        drawPaperPiece(ctx, (c) => {
+          traceRegularPoly(c, -r * 1.38, r * 0.02, r * 0.28, r * 0.24, 6, timeSec * 1.2);
+        }, { fill: "#ff5400", inkColor: "#18181b", inkWidth: ink, shadowDx: 1.2, shadowDy: 1.8 });
+        break;
+      }
     }
     ctx.restore();
   }
 
-  function drawDinoStatusAuras(ctx, ent, r, hoverY, timeSec) {
+  function drawDinoStatusAuras(ctx, ent, r, hoverY, timeSec, sp) {
+    if ((sp && sp.isBoss) || ent.isBoss) {
+      const pulse = 0.5 + 0.5 * Math.sin(timeSec * 4.2);
+      const col = (sp && sp.colorAccent) || "#ef4444";
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.55 + pulse * 0.35;
+      ctx.lineWidth = 3.2;
+      ctx.setLineDash([12, 6]);
+      ctx.beginPath();
+      ctx.arc(0, hoverY + r * 0.12, r * (1.26 + pulse * 0.08), timeSec * 0.9, timeSec * 0.9 + Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "#fde047";
+      ctx.globalAlpha = 0.4 + pulse * 0.3;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, hoverY + r * 0.12, r * (1.12 - pulse * 0.04), -timeSec * 1.2, -timeSec * 1.2 + Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     if ((ent.shieldHp || 0) > 0) {
       ctx.save();
       ctx.strokeStyle = "rgba(114, 239, 221, 0.88)";
@@ -1728,21 +1985,31 @@
   }
 
   function drawDinoHud(ctx, ent, sp, r, hoverY) {
+    const isBoss = Boolean((sp && sp.isBoss) || ent.isBoss);
     const maxHp = Math.max(1, ent.maxHp || sp.hp);
-    const ratio = clamp((ent.hp !== undefined ? ent.hp : maxHp) / maxHp, 0, 1);
+    const curHp = Math.max(0, Math.round(ent.hp !== undefined ? ent.hp : maxHp));
+    const ratio = clamp(curHp / maxHp, 0, 1);
     const tInfo = TYPES[sp.type] || TYPES.feu;
-    const bw = Math.max(44, r * 2.15);
-    const by = -r - 22 + hoverY;
+    const bw = isBoss ? Math.max(118, r * 2.55) : Math.max(44, r * 2.15);
+    const bh = isBoss ? 9 : 5;
+    const by = -r - (isBoss ? 28 : 22) + hoverY;
 
     ctx.save();
-    ctx.fillStyle = "rgba(14, 10, 22, 0.82)";
+    ctx.fillStyle = isBoss ? "rgba(24, 8, 18, 0.92)" : "rgba(14, 10, 22, 0.82)";
     ctx.beginPath();
-    ctx.roundRect(-bw * 0.5 - 2, by - 2, bw + 4, 9, 4);
+    ctx.roundRect(-bw * 0.5 - 3, by - 3, bw + 6, bh + 6, 5);
     ctx.fill();
+    if (isBoss) {
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
 
-    ctx.fillStyle = ent.isAlly ? "#4ade80" : (ratio > 0.45 ? "#fbbf24" : "#ef4444");
+    ctx.fillStyle = isBoss
+      ? (ratio > 0.5 ? "#ef4444" : (ratio > 0.25 ? "#f97316" : "#fde047"))
+      : (ent.isAlly ? "#4ade80" : (ratio > 0.45 ? "#fbbf24" : "#ef4444"));
     ctx.beginPath();
-    ctx.roundRect(-bw * 0.5, by, bw * ratio, 5, 3);
+    ctx.roundRect(-bw * 0.5, by, bw * ratio, bh, 3);
     ctx.fill();
 
     if ((ent.shieldHp || 0) > 0) {
@@ -1751,14 +2018,16 @@
       ctx.fillRect(-bw * 0.5, by - 3, bw * sRatio, 2);
     }
 
-    ctx.font = "bold 11px system-ui, sans-serif";
+    ctx.font = isBoss ? "900 13px system-ui, sans-serif" : "bold 11px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillStyle = "#fffdf7";
-    ctx.strokeStyle = "rgba(18, 12, 28, 0.9)";
-    ctx.lineWidth = 2.6;
-    const label = `${tInfo.icon} ${sp.name}${ent.level ? ` N.${ent.level}` : ""}`;
-    ctx.strokeText(label, 0, by - 5);
-    ctx.fillText(label, 0, by - 5);
+    ctx.fillStyle = isBoss ? "#fef08a" : "#fffdf7";
+    ctx.strokeStyle = "rgba(18, 12, 28, 0.94)";
+    ctx.lineWidth = isBoss ? 3.2 : 2.6;
+    const label = isBoss
+      ? `👑 BOSS ${sp.icon} ${sp.name} (${curHp}/${maxHp})`
+      : `${tInfo.icon} ${sp.name}${ent.level ? ` N.${ent.level}` : ""}`;
+    ctx.strokeText(label, 0, by - (isBoss ? 7 : 5));
+    ctx.fillText(label, 0, by - (isBoss ? 7 : 5));
     ctx.restore();
   }
 
@@ -1783,7 +2052,7 @@
       drawGroundedShadow(ctx, 0, sp.flying ? 11 : 7, r * 0.96, r * 0.72, sp.flying ? 0.55 : 0, 0.62);
     }
 
-    drawDinoStatusAuras(ctx, ent, r, hoverY, timeSec);
+    drawDinoStatusAuras(ctx, ent, r, hoverY, timeSec, sp);
 
     ctx.save();
     ctx.translate(0, hoverY);
@@ -1816,7 +2085,7 @@
     const sp = DINO_BY_ID[ent.speciesId || ent.actorId] || DINO_SPECIES[0];
     const r = ent.radius || sp.radius || 21;
     const atkAmt = ent.animTimer > 0 ? clamp(ent.animTimer / 0.35, 0, 1) : 0;
-    const zBase = (sp.flying ? 26 : 12) + atkAmt * 6;
+    const zBase = (sp.flying ? 26 : (sp.isBoss ? 22 : 12)) + atkAmt * 6;
     const gPt = projectPoint(ent.x, ent.y, 0);
     const pt = projectPoint(ent.x, ent.y, zBase);
     const pitchY = 1 - 0.38 * (eased || 0);
@@ -1899,8 +2168,11 @@
     TYPES,
     TYPE_CHART,
     DINO_SPECIES,
+    BOSS_SPECIES,
+    ALL_SPECIES,
     DINO_BY_ID,
     STARTER_IDS,
+    BOSS_IDS,
     getTypeMultiplier,
     drawDino,
     drawDino25D,
@@ -1911,6 +2183,8 @@
       return {
         actorId: sp.id,
         speciesId: sp.id,
+        isBoss: Boolean(sp.isBoss),
+        uncapturable: Boolean(sp.uncapturable),
         x: Number(x) || 0,
         y: Number(y) || 0,
         vx: 0,
@@ -1938,7 +2212,7 @@
   };
 
   A["dinopok_dinos"] = mod;
-  for (const sp of DINO_SPECIES) {
+  for (const sp of ALL_SPECIES) {
     A[sp.id] = Object.assign({}, mod, {
       create: (x, y, rng, opts) => mod.create(x, y, rng, Object.assign({}, opts || {}, { actorId: sp.id })),
     });

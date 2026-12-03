@@ -107,21 +107,24 @@
     }
   }
 
+  const MAX_DEPLOYED_DINOS = 3;
+
   function deployDino(state, uid, env) {
     const member = state.team.find((m) => m.uid === uid);
     if (!member || member.hp <= 0) return false;
     if (member.deployed) return true;
 
-    // Max 2 dinos déployés simultanément
-    while (state.deployedDinos.length >= 2) {
+    // Max 3 dinos déployés simultanément
+    while (state.deployedDinos.length >= MAX_DEPLOYED_DINOS) {
       const oldest = state.deployedDinos[0];
       recallDino(state, oldest.uid, env, true);
     }
 
     const alien = (env && env.alien) || { x: 0, y: 0 };
-    const offAngle = state.deployedDinos.length === 0 ? 0.5 : -0.8;
-    let sx = alien.x + Math.cos(offAngle) * 44;
-    let sy = alien.y + Math.sin(offAngle) * 44;
+    const offAngles = [0.55, -0.55, Math.PI];
+    const offAngle = offAngles[state.deployedDinos.length % offAngles.length];
+    let sx = alien.x + Math.cos(offAngle) * 46;
+    let sy = alien.y + Math.sin(offAngle) * 46;
     const mod = getActorsMod();
     const sp = mod && mod.DINO_BY_ID[member.speciesId];
     const tmp = { x: sx, y: sy };
@@ -225,9 +228,10 @@
   }
 
   function getCaptureChance(wildDino) {
-    if (!wildDino) return 0;
+    if (!wildDino || wildDino.isBoss || wildDino.uncapturable) return 0;
     const mod = getActorsMod();
     const sp = mod && mod.DINO_BY_ID[wildDino.speciesId];
+    if (sp && (sp.isBoss || sp.uncapturable)) return 0;
     const hpRatio = D.clamp(wildDino.hp / Math.max(1, wildDino.maxHp), 0, 1);
     let chance = 0.35 + (1 - hpRatio) * 0.6;
     if (sp && sp.rare) chance *= 0.78;
@@ -239,12 +243,9 @@
     state.capturedIds.add(speciesId);
     const member = createTeamMember(state, speciesId, level);
     if (!member) return { member: null, toBox: false };
-    if (state.team.length < 6) {
-      state.team.push(member);
-      return { member, toBox: false };
-    }
-    state.box.push(member);
-    return { member, toBox: true };
+    // Aucune limite à 6 : tous les dinos capturés rejoignent directement l'équipe !
+    state.team.push(member);
+    return { member, toBox: false };
   }
 
   function throwCaptureCapsule(state, wildUid, env, opts = null) {
@@ -253,6 +254,14 @@
     const wild = state.wildDinos.find((w) => w.uid === wildUid)
       || (state.combat ? state.wildDinos.find((w) => w.uid === state.combat.wildUid) : null);
     if (!wild) return false;
+    if (wild.isBoss || wild.uncapturable) {
+      addFloatingText(state, wild.x, wild.y - (wild.radius || 44) - 10, "🚫 Boss incapturable !", "#fb7185", 15);
+      D.playSound("boss_reject");
+      if (env && typeof env.showToast === "function") {
+        env.showToast("🚫 Impossible de capturer un Boss ! Il faut le vaincre au combat !");
+      }
+      return false;
+    }
     const alien = (env && env.alien) || { x: wild.x - 90, y: wild.y };
     const chance = autoCapture ? 1 : (getCaptureChance(wild) / 100);
     state.capsules.push({
@@ -285,7 +294,7 @@
     if (!wildDino || (state.combat && state.combat.active)) return;
     const mod = getActorsMod();
     const sp = mod && mod.DINO_BY_ID[wildDino.speciesId];
-    state.seenIds.add(wildDino.speciesId);
+    if (!wildDino.isBoss) state.seenIds.add(wildDino.speciesId);
 
     // Sortir automatiquement le 1er dino valide si aucun n'est déployé
     if (state.deployedDinos.length === 0) {
@@ -294,17 +303,108 @@
     }
 
     const alien = (env && env.alien) || { x: wildDino.x, y: wildDino.y };
+    const isBoss = Boolean(wildDino.isBoss);
     state.combat = {
       active: true,
       wildUid: wildDino.uid,
+      isBoss,
       centerX: (alien.x + wildDino.x) * 0.5,
       centerY: (alien.y + wildDino.y) * 0.5,
-      bannerTimer: 2.6,
-      bannerText: `⚡ ${sp ? sp.name : "Dino"} sauvage (N.${wildDino.level}) surgit !`,
+      bannerTimer: isBoss ? 3.8 : 2.6,
+      bannerText: isBoss
+        ? `👑 BOSS ! ${sp ? `${sp.icon} ${sp.name}` : "Colosse"} (N.${wildDino.level}) — Incapturable !`
+        : `⚡ ${sp ? sp.name : "Dino"} sauvage (N.${wildDino.level}) surgit !`,
     };
-    D.playSound("encounter");
+    if (isBoss) {
+      state.shakeTimer = Math.max(state.shakeTimer || 0, 0.45);
+      state.shakeIntensity = 9;
+      D.playSound("boss_roar");
+      if (env && typeof env.showToast === "function" && sp) {
+        env.showToast(`👑 BOSS ! ${sp.icon} ${sp.name} vous défie ! Incapturable — sortez jusqu'à 3 dinos pour le vaincre !`);
+      }
+    } else {
+      D.playSound("encounter");
+      if (env && typeof env.showToast === "function" && sp) {
+        env.showToast(`⚔️ Combat contre ${sp.icon} ${sp.name} ! Appuyez sur un dino ou l'alien pour la pause.`);
+      }
+    }
+  }
+
+  function triggerBossDefeatExplosion(state, boss, sp, env) {
+    const bx = boss.x;
+    const by = boss.y;
+    const colors = (sp && sp.bossColors) || ["#fde047", "#38bdf8", "#f97316"];
+
+    const idx = state.wildDinos.indexOf(boss);
+    if (idx >= 0) state.wildDinos.splice(idx, 1);
+
+    state.stats.bossWins = (state.stats.bossWins || 0) + 1;
+    state.bossDefeatedCounts = state.bossDefeatedCounts || {};
+    state.bossDefeatedCounts[boss.speciesId] = (state.bossDefeatedCounts[boss.speciesId] || 0) + 1;
+
+    // Secousse massive + flash écran + bannière triomphale
+    state.shakeTimer = 0.95;
+    state.shakeIntensity = 15;
+    state.bossFlashTimer = 0.9;
+    state.bossFlashColor = colors[0];
+    state.bossBannerTimer = 4.2;
+    state.bossBannerText = `🏆 BOSS VAINCU ! ${sp ? `${sp.icon} ${sp.name}` : "Colosse"} pulvérisé !`;
+    state.bossBannerColor = "#fde047";
+
+    if (!Array.isArray(state.bossExplosions)) state.bossExplosions = [];
+    state.bossExplosions.push({
+      x: bx,
+      y: by,
+      colors,
+      life: 2.35,
+      maxLife: 2.35,
+      burstTimer: 0.16,
+      burstsLeft: 5,
+    });
+
+    // Multiples ondes de choc géantes
+    state.aoeWaves.push({ x: bx, y: by, r: 22, maxR: 320, color: "#ffffff", life: 0.72, maxLife: 0.72 });
+    state.aoeWaves.push({ x: bx, y: by, r: 16, maxR: 260, color: colors[0], life: 0.95, maxLife: 0.95 });
+    state.aoeWaves.push({ x: bx, y: by, r: 12, maxR: 210, color: colors[1], life: 1.15, maxLife: 1.15 });
+
+    // Pluie de feux d'artifice & étoiles montantes (2D + 2.5D)
+    const shapes = ["star", "diamond", "spark", "shard"];
+    for (let i = 0; i < 68; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 85 + Math.random() * 270;
+      state.particles.push({
+        x: bx + (Math.random() - 0.5) * 32,
+        y: by + (Math.random() - 0.5) * 32,
+        z: 16 + Math.random() * 28,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        vz: 70 + Math.random() * 190,
+        r: 4 + Math.random() * 6,
+        rot: a,
+        vrot: (Math.random() - 0.5) * 14,
+        shape: shapes[i % shapes.length],
+        color: i % 4 === 0 ? "#ffffff" : colors[i % colors.length],
+        life: 0.85 + Math.random() * 0.95,
+        maxLife: 1.8,
+      });
+    }
+
+    addFloatingText(state, bx, by - 54, `💥 ${sp ? sp.name : "BOSS"} VAINCU !`, "#fde047", 19);
+    D.playSound("boss_defeat");
+
+    // Programmer l'apparition d'un AUTRE boss ailleurs sur la map, un peu loin
+    const mod = getActorsMod();
+    const bossCount = (mod && mod.BOSS_SPECIES && mod.BOSS_SPECIES.length) || 3;
+    const nextIdx = ((state.bossIndex || 0) + 1) % bossCount;
+    state.pendingBossSpawn = {
+      timer: 2.2,
+      nextBossIndex: nextIdx,
+      prevX: bx,
+      prevY: by,
+    };
+
     if (env && typeof env.showToast === "function" && sp) {
-      env.showToast(`⚔️ Combat contre ${sp.icon} ${sp.name} ! Appuyez sur un dino ou l'alien pour la pause.`);
+      env.showToast(`🏆 EXPLOIT ! ${sp.icon} ${sp.name} a été vaincu ! Un autre Boss approche au loin...`);
     }
   }
 
@@ -317,8 +417,10 @@
     }
     state.stats.wins += 1;
 
-    // XP pour l'équipe déployée
-    const xpGain = 22 + wildDino.level * 12;
+    // XP pour l'équipe déployée (gros bonus sur un Boss)
+    const xpGain = wildDino.isBoss
+      ? (95 + wildDino.level * 22)
+      : (22 + wildDino.level * 12);
     for (const d of state.deployedDinos) {
       const m = d.teamRef;
       if (!m || m.hp <= 0) continue;
@@ -338,6 +440,14 @@
           addFloatingText(state, d.x, d.y - 36, `⬆️ NIVEAU ${m.level} !`, "#fde047", 14);
         }
       }
+    }
+
+    if (wildDino.isBoss) {
+      triggerBossDefeatExplosion(state, wildDino, sp, env);
+      if (env && typeof env.onActorKilled === "function" && wildDino && wildDino.actorId) {
+        env.onActorKilled(wildDino.actorId, wildDino.x, wildDino.y);
+      }
+      return;
     }
 
     if (autoCapture) {
@@ -508,7 +618,7 @@
             if (firstHealthy) deployDino(state, firstHealthy.uid, env);
           } else {
             for (let i = 0; i < state.deployedDinos.length; i++) {
-              state.deployedDinos[i].x = (i === 0 ? -42 : 42);
+              state.deployedDinos[i].x = (i - (state.deployedDinos.length - 1) * 0.5) * 46;
               state.deployedDinos[i].y = 148;
             }
           }
@@ -621,7 +731,7 @@
       const dashDist = target ? Math.min(82, Math.max(24, Math.hypot(target.x - attacker.x, target.y - attacker.y) * 0.72)) : 56;
       attacker.x += Math.cos(ang) * dashDist;
       attacker.y += Math.sin(ang) * dashDist;
-      D.map.resolveEntityMapCollision(attacker, state, { radius: attacker.radius, flying: Boolean(sp && sp.flying) });
+      D.map.resolveEntityMapCollision(attacker, state, { radius: attacker.collisionRadius || attacker.radius, flying: Boolean(sp && sp.flying) });
       if (state.attackFx) {
         state.attackFx.push({
           vfx: move.vfx,
@@ -690,7 +800,7 @@
           ex = px; ey = py; break;
         }
       }
-      state.beams.push({ x1: attacker.x, y1: attacker.y, x2: ex, y2: ey, color: move.color, vfx: move.vfx, type: move.type, life: 0.34, maxLife: 0.34, width: 11 });
+      state.beams.push({ x1: attacker.x, y1: attacker.y, x2: ex, y2: ey, color: move.color, vfx: move.vfx, type: move.type, life: attacker.isBoss ? 0.44 : 0.34, maxLife: attacker.isBoss ? 0.44 : 0.34, width: attacker.isBoss ? 20 : 11 });
       if (!D.map.segmentHitsBlock(state.world, attacker.x, attacker.y, target.x, target.y) &&
           Math.hypot(target.x - attacker.x, target.y - attacker.y) <= range + target.radius) {
         applyDamage(state, target, calcDmg, move.type, Math.cos(ang) * 10, Math.sin(ang) * 10, env);
@@ -735,7 +845,7 @@
           y: attacker.y + Math.sin(pa) * (attacker.radius + 8),
           vx: Math.cos(pa) * spd,
           vy: Math.sin(pa) * spd,
-          r: count > 1 ? 7 : 9,
+          r: attacker.isBoss ? 12 : (count > 1 ? 7 : 9),
           color: move.color,
           vfx: move.vfx,
           type: move.type,
@@ -819,8 +929,8 @@
           d.vx = -(dx / dist) * moveSpd * 0.65;
           d.vy = -(dy / dist) * moveSpd * 0.65;
         } else {
-          // Léger déplacement latéral pour esquiver autour des blocs
-          const strafe = i === 0 ? 1 : -1;
+          // Léger déplacement latéral pour esquiver autour des blocs (jusqu'à 3 dinos)
+          const strafe = [1, -1, 0.55][i % 3];
           d.vx = (-dy / dist) * moveSpd * 0.35 * strafe;
           d.vy = (dx / dist) * moveSpd * 0.35 * strafe;
         }
@@ -839,10 +949,13 @@
           member.cooldowns[mvIdx] = mv.cooldown || 2.0;
         }
       } else {
-        // Mode balade : suivre l'alien avec pathfinding autour des blocs/trous
-        const formAng = (alien.facing || 0) + Math.PI + (i === 0 ? 0.55 : -0.55);
-        let tx = alien.x + Math.cos(formAng) * 56;
-        let ty = alien.y + Math.sin(formAng) * 56;
+        // Mode balade : suivre l'alien en formation jusqu'à 3 dinos avec pathfinding autour des blocs/trous
+        const formOffsets = [0.68, -0.68, 0];
+        const formDists = [56, 56, 78];
+        const formAng = (alien.facing || 0) + Math.PI + formOffsets[i % 3];
+        const formDist = formDists[i % 3];
+        let tx = alien.x + Math.cos(formAng) * formDist;
+        let ty = alien.y + Math.sin(formAng) * formDist;
         if (!D.map.isWalkable(tx, ty, state, { radius: d.radius, flying })) {
           tx = alien.x;
           ty = alien.y;
@@ -934,15 +1047,16 @@
             const slowMul = w.slowTimer > 0 ? 0.62 : 1;
             const spd = w.speed * (w.buffSpeed || 1) * slowMul * 0.92;
             const flying = Boolean(sp.flying);
-            const desired = (mv.kind === "projectile" || mv.kind === "spread" || mv.kind === "beam") ? 190 : 88;
+            const colRad = w.collisionRadius || w.radius;
+            const desired = (mv.kind === "projectile" || mv.kind === "spread" || mv.kind === "beam") ? (w.isBoss ? 225 : 190) : (w.isBoss ? 115 : 88);
             const needsLos = mv.kind === "projectile" || mv.kind === "spread" || mv.kind === "beam";
             const isMeleeDash = mv.kind === "melee_dash";
             const losBlocked = needsLos
               ? D.map.segmentHitsBlock(state.world, w.x, w.y, target.x, target.y)
-              : (isMeleeDash && !D.map.hasClearPath(state, w.x, w.y, target.x, target.y, { radius: w.radius * 0.75, flying }));
+              : (isMeleeDash && !D.map.hasClearPath(state, w.x, w.y, target.x, target.y, { radius: colRad * 0.75, flying }));
 
             if (dist > desired || losBlocked) {
-              const steer = D.map.getSteerTarget(w, target.x, target.y, state, dt, { radius: w.radius, flying });
+              const steer = D.map.getSteerTarget(w, target.x, target.y, state, dt, { radius: colRad, flying });
               const sdx = steer.x - w.x;
               const sdy = steer.y - w.y;
               const sdist = Math.hypot(sdx, sdy) || 1;
@@ -953,7 +1067,7 @@
               if (!steer.direct && sdist > 4) {
                 w.angle = Math.atan2(sdy, sdx);
               }
-              D.map.resolveEntityMapCollision(w, state, { radius: w.radius, flying });
+              D.map.resolveEntityMapCollision(w, state, { radius: colRad, flying });
             } else {
               w.vx = 0; w.vy = 0;
             }
@@ -963,28 +1077,60 @@
               : (!losBlocked && dist <= (mv.range || 140) + target.radius);
             if (inRange && w.cooldowns[mvIdx] <= 0) {
               w.angle = Math.atan2(dy, dx);
-              w.telegraphTimer = 0.42;
+              w.telegraphTimer = w.isBoss ? 0.56 : 0.42;
               w.pendingMoveIdx = mvIdx;
             }
           }
         }
       } else {
-        // Patrouille calme hors combat
-        w.patrolTimer -= dt;
-        if (w.patrolTimer <= 0) {
-          w.patrolTimer = 1.6 + Math.random() * 2.2;
-          const toHome = Math.atan2(w.homeY - w.y, w.homeX - w.x);
-          w.patrolAngle = Math.hypot(w.homeX - w.x, w.homeY - w.y) > 150
-            ? toHome + (Math.random() - 0.5) * 0.6
-            : Math.random() * Math.PI * 2;
+        const colRad = w.collisionRadius || w.radius;
+        if (w.isBoss) {
+          // Les grands Boss se baladent sur TOUTE la carte de point en point
+          w.roamTimer = (w.roamTimer || 0) - dt;
+          const distToRoam = Math.hypot((w.roamTargetX || 0) - w.x, (w.roamTargetY || 0) - w.y);
+          if (distToRoam < 85 || w.roamTimer <= 0) {
+            const maxDist = state.world ? Math.max(960, state.world.halfSize - 220) : 1800;
+            const nextPt = D.map.findFreePoint(state, Math.random, 240, maxDist, false, 0);
+            w.roamTargetX = nextPt.x;
+            w.roamTargetY = nextPt.y;
+            w.roamTimer = 14 + Math.random() * 8;
+          }
+          const steer = D.map.getSteerTarget(w, w.roamTargetX, w.roamTargetY, state, dt, { radius: colRad, flying: false });
+          const sdx = steer.x - w.x;
+          const sdy = steer.y - w.y;
+          const sdist = Math.hypot(sdx, sdy) || 1;
+          const roamSpd = w.speed * 0.58;
+          w.vx = (sdx / sdist) * roamSpd;
+          w.vy = (sdy / sdist) * roamSpd;
+          w.x += w.vx * dt;
+          w.y += w.vy * dt;
+          if (sdist > 4) w.angle = Math.atan2(sdy, sdx);
+          D.map.resolveEntityMapCollision(w, state, { radius: colRad, flying: false });
+
+          // Petits nuages de poussière sous les pas lourds du Boss
+          w.stepFxTimer = (w.stepFxTimer || 0) - dt;
+          if (w.stepFxTimer <= 0) {
+            w.stepFxTimer = 0.55;
+            spawnParticles(state, w.x, w.y + 10, sp.colorAccent || "#fde047", 3, 45, 0.4);
+          }
+        } else {
+          // Patrouille calme hors combat
+          w.patrolTimer -= dt;
+          if (w.patrolTimer <= 0) {
+            w.patrolTimer = 1.6 + Math.random() * 2.2;
+            const toHome = Math.atan2(w.homeY - w.y, w.homeX - w.x);
+            w.patrolAngle = Math.hypot(w.homeX - w.x, w.homeY - w.y) > 150
+              ? toHome + (Math.random() - 0.5) * 0.6
+              : Math.random() * Math.PI * 2;
+          }
+          const spd = w.speed * 0.34;
+          w.vx = Math.cos(w.patrolAngle) * spd;
+          w.vy = Math.sin(w.patrolAngle) * spd;
+          w.x += w.vx * dt;
+          w.y += w.vy * dt;
+          w.angle = w.patrolAngle;
+          D.map.resolveEntityMapCollision(w, state, { radius: colRad, flying: Boolean(sp.flying) });
         }
-        const spd = w.speed * 0.34;
-        w.vx = Math.cos(w.patrolAngle) * spd;
-        w.vy = Math.sin(w.patrolAngle) * spd;
-        w.x += w.vx * dt;
-        w.y += w.vy * dt;
-        w.angle = w.patrolAngle;
-        D.map.resolveEntityMapCollision(w, state, { radius: w.radius, flying: Boolean(sp.flying) });
 
         // Déclenchement rencontre si l'alien ou un dino allié approche
         if (state.started && (!state.combat || !state.combat.active) && w.fleeCool <= 0) {
@@ -992,7 +1138,7 @@
           for (const d of state.deployedDinos) {
             triggerDist = Math.min(triggerDist, Math.hypot(d.x - w.x, d.y - w.y));
           }
-          if (triggerDist < 175) {
+          if (triggerDist < (w.isBoss ? 215 : 175)) {
             startEncounter(state, w, env);
           }
         }
@@ -1052,6 +1198,48 @@
       for (let i = state.attackFx.length - 1; i >= 0; i--) {
         state.attackFx[i].life -= dt;
         if (state.attackFx[i].life <= 0) state.attackFx.splice(i, 1);
+      }
+    }
+
+    // Explosions épiques de victoire sur un Boss (feux d'artifice en cascade)
+    if (Array.isArray(state.bossExplosions)) {
+      const shapes = ["star", "diamond", "spark"];
+      for (let i = state.bossExplosions.length - 1; i >= 0; i--) {
+        const exp = state.bossExplosions[i];
+        exp.life -= dt;
+        if (exp.burstsLeft > 0) {
+          exp.burstTimer -= dt;
+          if (exp.burstTimer <= 0) {
+            exp.burstTimer = 0.2;
+            exp.burstsLeft -= 1;
+            const ang = Math.random() * Math.PI * 2;
+            const dist = 28 + Math.random() * 88;
+            const bx = exp.x + Math.cos(ang) * dist;
+            const by = exp.y + Math.sin(ang) * dist;
+            const col = exp.colors[exp.burstsLeft % exp.colors.length] || "#fde047";
+            state.aoeWaves.push({ x: bx, y: by, r: 10, maxR: 135, color: col, life: 0.52, maxLife: 0.52 });
+            for (let k = 0; k < 18; k++) {
+              const pa = (k / 18) * Math.PI * 2 + Math.random() * 0.3;
+              const spd = 70 + Math.random() * 190;
+              state.particles.push({
+                x: bx,
+                y: by,
+                z: 18 + Math.random() * 35,
+                vx: Math.cos(pa) * spd,
+                vy: Math.sin(pa) * spd,
+                vz: 80 + Math.random() * 140,
+                r: 3.5 + Math.random() * 4.5,
+                rot: pa,
+                vrot: (Math.random() - 0.5) * 12,
+                shape: shapes[k % shapes.length],
+                color: k % 3 === 0 ? "#ffffff" : col,
+                life: 0.6 + Math.random() * 0.55,
+                maxLife: 1.15,
+              });
+            }
+          }
+        }
+        if (exp.life <= 0) state.bossExplosions.splice(i, 1);
       }
     }
 
@@ -1167,6 +1355,34 @@
     if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
     if (state.healPulseTimer > 0) state.healPulseTimer = Math.max(0, state.healPulseTimer - dt);
     if (state.campCooldown > 0) state.campCooldown = Math.max(0, state.campCooldown - dt);
+    if (state.bossFlashTimer > 0) state.bossFlashTimer = Math.max(0, state.bossFlashTimer - dt);
+    if (state.bossBannerTimer > 0) state.bossBannerTimer = Math.max(0, state.bossBannerTimer - dt);
+
+    // Apparition différée du prochain Boss ailleurs sur la carte (un peu loin)
+    if (state.pendingBossSpawn && !state.defeatTransition) {
+      state.pendingBossSpawn.timer -= dt;
+      if (state.pendingBossSpawn.timer <= 0) {
+        const pb = state.pendingBossSpawn;
+        state.pendingBossSpawn = null;
+        const alienPos = (env && env.alien) || { x: 0, y: 0 };
+        const newBoss = D.map.spawnRoamingBoss(state, pb.nextBossIndex, [alienPos, { x: pb.prevX, y: pb.prevY }], Math.random);
+        if (newBoss) {
+          const mod = getActorsMod();
+          const bsp = mod && mod.DINO_BY_ID[newBoss.speciesId];
+          const bCol = (bsp && bsp.colorAccent) || "#ef4444";
+          state.aoeWaves.push({ x: newBoss.x, y: newBoss.y, r: 16, maxR: 220, color: bCol, life: 0.9, maxLife: 0.9 });
+          spawnParticles(state, newBoss.x, newBoss.y, bCol, 28, 180, 0.75);
+          state.bossBannerTimer = 4.6;
+          state.bossBannerText = `👑 NOUVEAU BOSS ! ${bsp ? `${bsp.icon} ${bsp.name}` : "Colosse"} rôde ailleurs sur la carte !`;
+          state.bossBannerColor = bCol;
+          D.playSound("boss_spawn");
+          if (env && typeof env.showToast === "function" && bsp) {
+            const distM = Math.round(Math.hypot(newBoss.x - alienPos.x, newBoss.y - alienPos.y) / 18);
+            env.showToast(`👑 Un nouveau Boss est apparu à ${distM} m : ${bsp.icon} ${bsp.name} !`);
+          }
+        }
+      }
+    }
 
     if (state.defeatTransition) {
       updateDefeatTransition(state, dt, env);
@@ -1383,12 +1599,13 @@
     if (state.combat && state.combat.active) {
       const wild = state.wildDinos.find((w) => w.uid === state.combat.wildUid);
       if (wild) {
+        const isBoss = Boolean(wild.isBoss);
         ctx.save();
-        ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([10, 8]);
+        ctx.strokeStyle = isBoss ? "rgba(239, 68, 68, 0.52)" : "rgba(250, 204, 21, 0.35)";
+        ctx.lineWidth = isBoss ? 4.0 : 2.5;
+        ctx.setLineDash(isBoss ? [16, 10] : [10, 8]);
         ctx.beginPath();
-        ctx.arc(state.combat.centerX, state.combat.centerY, 240, timeSec * 0.4, timeSec * 0.4 + Math.PI * 2);
+        ctx.arc(state.combat.centerX, state.combat.centerY, isBoss ? 300 : 240, timeSec * 0.4, timeSec * 0.4 + Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.restore();
@@ -1399,11 +1616,12 @@
     for (const w of state.wildDinos) {
       if (w.telegraphTimer > 0) {
         ctx.save();
-        const p = 1 - D.clamp(w.telegraphTimer / 0.42, 0, 1);
-        ctx.strokeStyle = "#f97316";
-        ctx.lineWidth = 2.5;
+        const dur = w.isBoss ? 0.56 : 0.42;
+        const p = 1 - D.clamp(w.telegraphTimer / dur, 0, 1);
+        ctx.strokeStyle = w.isBoss ? "#ef4444" : "#f97316";
+        ctx.lineWidth = w.isBoss ? 4.2 : 2.5;
         ctx.beginPath();
-        ctx.arc(w.x, w.y, w.radius + 10 + (1 - p) * 16, 0, Math.PI * 2);
+        ctx.arc(w.x, w.y, w.radius + 10 + (1 - p) * (w.isBoss ? 26 : 16), 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -1493,6 +1711,13 @@
       }
     }
 
+    // Explosions de victoire Boss
+    if (vfxMod && typeof vfxMod.drawBossExplosion === "function" && Array.isArray(state.bossExplosions)) {
+      for (const exp of state.bossExplosions) {
+        vfxMod.drawBossExplosion(ctx, exp, timeSec, null);
+      }
+    }
+
     // Gros lasers de capture
     for (const c of state.capsules) {
       drawCaptureLaser(ctx, c, timeSec, null);
@@ -1549,6 +1774,11 @@
     }
     for (const p of state.projectiles) {
       push(p.y + 1, (ctx, projectPoint, _eased, timeSec) => vfxMod.drawProjectile(ctx, p, timeSec, projectPoint), p.x);
+    }
+    if (typeof vfxMod.drawBossExplosion === "function" && Array.isArray(state.bossExplosions)) {
+      for (const exp of state.bossExplosions) {
+        push(exp.y + 8, (ctx, projectPoint, _eased, timeSec) => vfxMod.drawBossExplosion(ctx, exp, timeSec, projectPoint), exp.x);
+      }
     }
     for (const c of state.capsules) {
       const sortY = Math.max(c.sy, c.ty) + 6;

@@ -412,6 +412,12 @@
     box-shadow: 0 1px 0 #161326;
   }
 
+  .minigd-vote-btn.is-holding {
+    transform: translateY(3px) scale(0.94);
+    box-shadow: 0 1px 0 #161326, 0 0 0 3px rgba(255, 210, 63, 0.72);
+    filter: brightness(0.92);
+  }
+
   .minigd-vote-btn.pop {
     animation: minigdVotePop 0.28s cubic-bezier(0.2, 1.35, 0.4, 1);
   }
@@ -1691,8 +1697,8 @@
       let currentPromptBinding = null;
       let lastAnchorBtnText = anchorLaunchBtn.textContent;
 
-      function resolveAnchorButtonLabel(binding) {
-        if (!binding) return "🕹️ Lancer le mini-jeu";
+      function resolveAnchorGameInfo(binding) {
+        if (!binding) return { icon: "🕹️", name: "", minigamePath: "", gameKey: "" };
         const rawPath = String(binding.minigamePath || "").trim();
         let icon = "";
         let name = "";
@@ -1729,9 +1735,165 @@
             }
           }
         }
-        const finalIcon = icon || "🕹️";
-        if (name) return `${finalIcon} Jouer : ${name}`;
-        return `${finalIcon} Lancer le mini-jeu`;
+        const votesApi = (typeof window !== "undefined" && window.AssemblageMinigdVotes) || null;
+        const gameKey = (votesApi && typeof votesApi.normalizeGameKey === "function" && rawPath && rawPath !== "__random__")
+          ? votesApi.normalizeGameKey(rawPath)
+          : rawPath.toLowerCase();
+        return {
+          icon: icon || "🕹️",
+          name,
+          minigamePath: rawPath,
+          gameKey,
+        };
+      }
+
+      function resolveAnchorButtonLabel(binding) {
+        if (!binding) return "🕹️ Lancer le mini-jeu";
+        const info = resolveAnchorGameInfo(binding);
+        if (info.name) return `${info.icon} Jouer : ${info.name}`;
+        return `${info.icon} Lancer le mini-jeu`;
+      }
+
+      const ASTROPARK_GAMES_STATE_KEY = "astropark_games";
+      const ASTROPARK_GAMES_LS_KEY = "assemblage_astropark_games_v1";
+      const BUBBLE_ASTROPARK_ID = "esplanade_send_to_astropark";
+      let astroParkGamesCache = null;
+
+      function isEsplanadeBiome() {
+        const activeBiomeId = String((host.game && host.game.activeBiomeId) || "").trim();
+        const activeBiomeGen = String((host.game && (host.game.activeBiomeGeneratorId || host.game.generator || (host.game.activeBiome && host.game.activeBiome.generator))) || "").trim();
+        return activeBiomeId === "archipel_corallien" || activeBiomeGen === "biome_plaine_jeux" || activeBiomeGen === "biome_archipel";
+      }
+
+      function loadAstroParkGames(forceReload = false) {
+        const rt = typeof window !== "undefined" ? window.AssemblageRuntime : null;
+        if (rt && typeof rt.getBiomeState === "function") {
+          const st = rt.getBiomeState(ASTROPARK_GAMES_STATE_KEY);
+          if (st && Array.isArray(st.games)) {
+            astroParkGamesCache = st.games.slice();
+            return astroParkGamesCache;
+          }
+        }
+        if (!forceReload && Array.isArray(astroParkGamesCache)) {
+          return astroParkGamesCache;
+        }
+        try {
+          if (typeof localStorage !== "undefined") {
+            const raw = localStorage.getItem(ASTROPARK_GAMES_LS_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) {
+                astroParkGamesCache = parsed;
+                return astroParkGamesCache;
+              }
+              if (parsed && Array.isArray(parsed.games)) {
+                astroParkGamesCache = parsed.games;
+                return astroParkGamesCache;
+              }
+            }
+          }
+        } catch (_e) {}
+        astroParkGamesCache = [];
+        return astroParkGamesCache;
+      }
+
+      function saveAstroParkGames(games) {
+        const clean = Array.isArray(games) ? games.slice() : [];
+        astroParkGamesCache = clean;
+        const rt = typeof window !== "undefined" ? window.AssemblageRuntime : null;
+        if (rt && typeof rt.setBiomeState === "function") {
+          rt.setBiomeState(ASTROPARK_GAMES_STATE_KEY, { games: clean });
+        }
+        try {
+          if (typeof localStorage !== "undefined") {
+            localStorage.setItem(ASTROPARK_GAMES_LS_KEY, JSON.stringify({ games: clean }));
+          }
+        } catch (_e) {}
+        if (host.events && typeof host.events.emit === "function") {
+          try { host.events.emit("astropark:games_updated", { games: clean }); } catch (_e) {}
+        }
+      }
+
+      function isGameInAstroPark(binding) {
+        if (!binding || !binding.minigamePath || binding.minigamePath === "__random__") return false;
+        const info = resolveAnchorGameInfo(binding);
+        if (!info.gameKey) return false;
+        const list = loadAstroParkGames();
+        return list.some((g) => g && (g.gameKey === info.gameKey || g.minigamePath === info.minigamePath));
+      }
+
+      function captureAnchorSkin(anchorId) {
+        const normAid = sanitizeAnchorId(anchorId);
+        const reg = typeof window !== "undefined" ? window.AssemblageAnchorVisuals : null;
+        const rec = (reg && typeof reg.get === "function" && normAid) ? reg.get(normAid) : null;
+        if (!rec) return null;
+        return {
+          sheetId: String(rec.sheetId || "").trim(),
+          frameId: String(rec.frameId || "").trim(),
+          visualId: String(rec.visualId || "").trim(),
+          animationId: String(rec.animationId || "").trim(),
+          scale: Number.isFinite(Number(rec.scale)) ? Number(rec.scale) : 1,
+          tint: String(rec.tint || "#6be5b8"),
+          tintStrength: Number.isFinite(Number(rec.tintStrength)) ? Number(rec.tintStrength) : 0,
+          showGroundHalo: Boolean(rec.showGroundHalo),
+        };
+      }
+
+      function sendCurrentEsplanadeGameToAstroPark() {
+        const target = currentPromptBinding;
+        if (!target || !target.minigamePath || target.minigamePath === "__random__") return;
+        const info = resolveAnchorGameInfo(target);
+        const skin = captureAnchorSkin(target.anchorId);
+        const entry = {
+          gameKey: info.gameKey || info.minigamePath.toLowerCase(),
+          minigamePath: info.minigamePath,
+          name: info.name || info.minigamePath,
+          icon: info.icon || "🕹️",
+          anchorId: target.anchorId || "",
+          showSummaryOnStart: Boolean(target.showSummaryOnStart),
+          displayMode: String(target.displayMode || ""),
+          skin,
+          addedAt: Date.now(),
+        };
+        const list = loadAstroParkGames();
+        const existingIdx = list.findIndex((g) => g && (g.gameKey === entry.gameKey || g.minigamePath === entry.minigamePath));
+        let alreadyPresent = false;
+        if (existingIdx >= 0) {
+          alreadyPresent = true;
+          list[existingIdx] = Object.assign({}, list[existingIdx], entry);
+        } else {
+          list.push(entry);
+        }
+        saveAstroParkGames(list);
+        const toastMsg = alreadyPresent
+          ? `🎡 ${entry.icon} ${entry.name} mis à jour dans AstroPark !`
+          : `🎡 ${entry.icon} ${entry.name} ajouté au menu jeux d'AstroPark !`;
+        if (host.ui && typeof host.ui.showToast === "function") {
+          host.ui.showToast(toastMsg, { duration: 2800 });
+        } else if (host.game && typeof host.game.showToast === "function") {
+          host.game.showToast(toastMsg, { duration: 2800 });
+        }
+      }
+
+      const alienBubblesSvc = (host.services && typeof host.services.get === "function")
+        ? host.services.get("alien_bubbles")
+        : null;
+      if (alienBubblesSvc && typeof alienBubblesSvc.register === "function") {
+        alienBubblesSvc.register({
+          id: BUBBLE_ASTROPARK_ID,
+          icon: "🎡",
+          color: "#ffd23f",
+          order: 35,
+          isVisible: () => {
+            if (destroyedExt || activeSession || !currentPromptBinding) return false;
+            if (!isEsplanadeBiome()) return false;
+            return Boolean(currentPromptBinding.minigamePath && currentPromptBinding.minigamePath !== "__random__");
+          },
+          badge: () => (isGameInAstroPark(currentPromptBinding) ? "✓" : null),
+          onClick: () => {
+            sendCurrentEsplanadeGameToAstroPark();
+          },
+        });
       }
 
       function setAnchorLaunchPrompt(binding) {
@@ -2038,6 +2200,9 @@
         destroyedExt = true;
         bindingsMap.clear();
         currentPromptBinding = null;
+        if (alienBubblesSvc && typeof alienBubblesSvc.unregister === "function") {
+          alienBubblesSvc.unregister(BUBBLE_ASTROPARK_ID);
+        }
         if (anchorLaunchBtn && anchorLaunchBtn.parentNode) {
           anchorLaunchBtn.remove();
         }
@@ -2713,6 +2878,7 @@
           voteGroup.id = "minigd-vote-group";
           voteGroup.className = "minigd-vote-group";
 
+          const LONG_PRESS_MS = 550;
           const makeVoteBtn = (dir, emoji, label) => {
             const btn = document.createElement("button");
             btn.id = dir > 0 ? "minigd-vote-up-btn" : "minigd-vote-down-btn";
@@ -2727,22 +2893,80 @@
             countSpan.textContent = "0";
             btn.appendChild(iconSpan);
             btn.appendChild(countSpan);
-            for (const evName of ["mousedown", "touchstart", "pointerdown"]) {
-              btn.addEventListener(evName, (ev) => ev.stopPropagation());
-            }
-            btn.addEventListener("click", (ev) => {
-              ev.stopPropagation();
-              votesApi.addVote(voteGameKey, dir);
+
+            let holdTimer = null;
+            let longPressTriggered = false;
+            let suppressClickUntil = 0;
+            let pressStartX = 0;
+            let pressStartY = 0;
+
+            const cancelHold = () => {
+              if (holdTimer !== null) {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+              }
+              btn.classList.remove("is-holding");
+            };
+
+            const triggerPop = () => {
               btn.classList.remove("pop");
               void btn.offsetWidth;
               btn.classList.add("pop");
+            };
+
+            for (const evName of ["mousedown", "touchstart"]) {
+              btn.addEventListener(evName, (ev) => ev.stopPropagation());
+            }
+            btn.addEventListener("contextmenu", (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+            });
+            btn.addEventListener("pointerdown", (ev) => {
+              ev.stopPropagation();
+              if (ev.pointerType === "mouse" && ev.button !== 0) return;
+              cancelHold();
+              longPressTriggered = false;
+              pressStartX = Number(ev.clientX) || 0;
+              pressStartY = Number(ev.clientY) || 0;
+              btn.classList.add("is-holding");
+              holdTimer = setTimeout(() => {
+                holdTimer = null;
+                longPressTriggered = true;
+                suppressClickUntil = Date.now() + 450;
+                btn.classList.remove("is-holding");
+                if (typeof votesApi.clearVote === "function") {
+                  votesApi.clearVote(voteGameKey, dir);
+                }
+                triggerPop();
+                try { btn.blur(); } catch (_e) {}
+              }, LONG_PRESS_MS);
+            });
+            btn.addEventListener("pointermove", (ev) => {
+              if (holdTimer === null) return;
+              const dx = (Number(ev.clientX) || 0) - pressStartX;
+              const dy = (Number(ev.clientY) || 0) - pressStartY;
+              if (Math.hypot(dx, dy) > 14) cancelHold();
+            });
+            for (const evName of ["pointerup", "pointercancel", "pointerleave"]) {
+              btn.addEventListener(evName, cancelHold);
+            }
+            session.cleanupFns.add(cancelHold);
+
+            btn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              if (longPressTriggered || Date.now() < suppressClickUntil) {
+                longPressTriggered = false;
+                return;
+              }
+              votesApi.addVote(voteGameKey, dir);
+              triggerPop();
               try { btn.blur(); } catch (_e) {}
             });
             return { btn, countSpan };
           };
 
-          const upVote = makeVoteBtn(1, "👍", "Pouce en haut (+1)");
-          const downVote = makeVoteBtn(-1, "👎", "Pouce en bas (+1)");
+          const upVote = makeVoteBtn(1, "👍", "Pouce en haut (+1, clic long : retirer)");
+          const downVote = makeVoteBtn(-1, "👎", "Pouce en bas (+1, clic long : retirer)");
           voteGroup.appendChild(upVote.btn);
           voteGroup.appendChild(downVote.btn);
           if (infoBtn && infoBtn.parentNode === topBar) {

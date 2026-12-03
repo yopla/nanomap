@@ -668,7 +668,7 @@
               }
               const nextGen = api.getActiveBiomeGenerator();
               if (nextGen && typeof nextGen.reset === "function") {
-                try { nextGen.reset(); } catch (_e) {}
+                try { nextGen.reset({ preserveState: true }); } catch (_e) {}
               }
               if (Array.isArray(remoteState.collectedChunks)) {
                 api.importCollectedChunksLRU(remoteState.collectedChunks);
@@ -759,7 +759,7 @@
               }
               const nextGen = api.getActiveBiomeGenerator();
               if (nextGen && typeof nextGen.reset === "function") {
-                try { nextGen.reset(); } catch (_e) {}
+                try { nextGen.reset({ preserveState: true }); } catch (_e) {}
               }
               api.importCollectedChunksLRU(snap.collectedChunks || []);
               if (typeof api.clearAllChunkActors === "function") api.clearAllChunkActors();

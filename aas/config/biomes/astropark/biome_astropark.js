@@ -78,7 +78,82 @@
   const BUBBLE_MAP_ID = "astropark_map";
 
   const BIOME_STATE_KEY = "astropark";
+  const ASTROPARK_GAMES_STATE_KEY = "astropark_games";
+  const ASTROPARK_GAMES_LS_KEY = "assemblage_astropark_games_v1";
   let saveDebounceTimer = null;
+
+  function loadSavedGames(env) {
+    const e = env || latestEnv;
+    let list = null;
+    if (e && typeof e.getBiomeState === "function") {
+      const st = e.getBiomeState(ASTROPARK_GAMES_STATE_KEY);
+      if (st && Array.isArray(st.games)) {
+        list = st.games.slice();
+      }
+    }
+    if (!list) {
+      try {
+        if (typeof localStorage !== "undefined") {
+          const raw = localStorage.getItem(ASTROPARK_GAMES_LS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) list = parsed;
+            else if (parsed && Array.isArray(parsed.games)) list = parsed.games;
+          }
+        }
+      } catch (_e) {}
+    }
+    state.savedGames = Array.isArray(list) ? list : [];
+    return state.savedGames;
+  }
+
+  function persistSavedGames(env) {
+    const e = env || latestEnv;
+    const clean = Array.isArray(state.savedGames) ? state.savedGames.slice() : [];
+    if (e && typeof e.setBiomeState === "function") {
+      e.setBiomeState(ASTROPARK_GAMES_STATE_KEY, { games: clean });
+    }
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(ASTROPARK_GAMES_LS_KEY, JSON.stringify({ games: clean }));
+      }
+    } catch (_e) {}
+  }
+
+  function launchSavedGame(gameKey) {
+    const key = String(gameKey || "").trim();
+    const list = loadSavedGames(latestEnv);
+    const entry = list.find((g) => g && (g.gameKey === key || g.minigamePath === key));
+    if (!entry || !entry.minigamePath) return;
+    const minigdSvc = (latestEnv && typeof latestEnv.getService === "function" && latestEnv.getService("minigd"))
+      || (typeof window !== "undefined" ? window.AssemblageMiniGD : null);
+    if (!minigdSvc || typeof minigdSvc.launch !== "function") {
+      notify("🕹️ Lanceur MiniGD indisponible.", "error");
+      return;
+    }
+    A.tech.playSound("click");
+    closeModal();
+    minigdSvc.launch(entry.minigamePath, {
+      showSummaryOnStart: Boolean(entry.showSummaryOnStart),
+      displayMode: entry.displayMode || "",
+    });
+  }
+
+  function removeSavedGame(gameKey) {
+    const key = String(gameKey || "").trim();
+    const list = loadSavedGames(latestEnv);
+    const idx = list.findIndex((g) => g && (g.gameKey === key || g.minigamePath === key));
+    if (idx < 0) return;
+    const removed = list[idx];
+    list.splice(idx, 1);
+    state.savedGames = list;
+    persistSavedGames(latestEnv);
+    A.tech.playSound("demolish");
+    notify(`🗑️ ${removed.icon || "🕹️"} ${removed.name || "Jeu"} retiré du menu jeux.`, "info");
+    if (ui && state.modalOpen) {
+      ui.renderModal(state, latestEnv ? latestEnv.timeSec : 0);
+    }
+  }
 
   function storageKey(seed) {
     return `assemblage_astropark_v1_${seed || 202629}`;
@@ -108,6 +183,7 @@
       clearTimeout(saveDebounceTimer);
       saveDebounceTimer = null;
     }
+    if (hydratedSeed !== state.seed) return;
     try {
       const payload = buildStatePayload();
       if (latestEnv && typeof latestEnv.setBiomeState === "function") {
@@ -224,6 +300,7 @@
 
   function openModal(tab = "build") {
     ensureUI();
+    loadSavedGames(latestEnv);
     const tr = ensureLootTracker(latestEnv);
     if (tr) tr.touch();
     state.inspectedTarget = null;
@@ -415,6 +492,7 @@
         openModal,
         closeModal,
         setModalTab: (tab) => {
+          loadSavedGames(latestEnv);
           state.modalTab = tab;
           A.tech.playSound("click");
           ui.renderModal(state, latestEnv ? latestEnv.timeSec : 0);
@@ -423,6 +501,8 @@
           state.modalCategory = cat;
           ui.renderModal(state, latestEnv ? latestEnv.timeSec : 0);
         },
+        launchSavedGame,
+        removeSavedGame,
         selectStructureForPlacement,
         openMinimapManage,
         closeMinimap,
@@ -527,6 +607,7 @@
     latestEnv = env;
     const seed = (env && env.worldSeed) || 202629;
     state.seed = seed;
+    loadSavedGames(env);
     if (!techLoaded) {
       techLoaded = true;
       const assetBase = env && typeof env.getAssetBase === "function" ? env.getAssetBase() : "";
@@ -798,7 +879,8 @@
       clearTimeout(saveDebounceTimer);
       saveDebounceTimer = null;
     }
-    if (!opts || !opts.fromSaveLoad) {
+    const preserve = Boolean(opts && (opts.fromSaveLoad || opts.preserveState));
+    if (!preserve) {
       if (latestEnv && typeof latestEnv.clearBiomeState === "function") {
         latestEnv.clearBiomeState(BIOME_STATE_KEY);
       }
@@ -810,7 +892,7 @@
     Object.assign(state, fresh);
     hydratedSeed = null;
     pendingArrivalBubbles = true;
-    unloaded = false;
+    unloaded = Boolean(opts && opts.inactive);
     resetLootSnapshots();
     syncPauseState();
   }
@@ -839,6 +921,7 @@
       });
     }
     A.visitors.resetRequestedScripts();
+    reset({ preserveState: true, inactive: true });
   }
 
   function onBack(_env) {

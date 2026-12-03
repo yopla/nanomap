@@ -174,6 +174,7 @@
     state.dropZone = chosenDrop;
     state.world.dropZone = chosenDrop;
     state.mode = "mission";
+    state.hubDropoff = null;
     state.loadoutOpen = false;
     state.telescopeOpen = false;
     state.minimapOpen = false;
@@ -241,6 +242,7 @@
     state.laserBeams.length = 0;
     state.combat = null;
     state.shuttle = null;
+    state.hubDropoff = null;
     state.armedStratagemIdx = -1;
     state.stratagemReadyIdx = -1;
     state.stratagemBuffer = [];
@@ -364,6 +366,31 @@
     H.combat.snapCompanionToAlien(state, latestEnv);
     if (latestEnv && typeof latestEnv.showToast === "function") {
       latestEnv.showToast("🌋 Retour au Cratère d'Origine");
+    }
+  }
+
+  function returnToHubAfterVictory(env) {
+    const e = env || latestEnv;
+    const rewards = Array.isArray(state.stats && state.stats.rewards) ? state.stats.rewards : [];
+    state.mode = "hub";
+    state.minimapOpen = false;
+    state.debriefOpen = false;
+    state.telescopeOpen = false;
+    state.loadoutOpen = false;
+    state.manualPaused = false;
+    if (Array.isArray(state.trainingRocks)) state.trainingRocks.length = 0;
+    if (Array.isArray(state.trainingRespawnQueue)) state.trainingRespawnQueue.length = 0;
+    state.trainingDestroyed = 0;
+    clearCombatArrays();
+    const actorMod = window.AssemblageActors && window.AssemblageActors["helldive_monstres"];
+    if (actorMod && typeof actorMod.reset === "function") actorMod.reset();
+    syncPauseState(e);
+    H.combat.startHubDropoff(state, e, 115, 70);
+    if (e && typeof e.showToast === "function") {
+      const rwText = rewards.length > 0
+        ? ` — ${rewards.map((r) => `${r.icon} ${r.name}`).join(" • ")}`
+        : "";
+      e.showToast(`🏆 Extraction réussie !${rwText}`);
     }
   }
 
@@ -875,11 +902,16 @@
 
     if ((state.mode === "mission" || state.mode === "training") && state.combat) {
       H.combat.updateMission(state, dt, timeSec, env);
-      if (state.mode === "mission" && (state.combat.phase === "victory" || state.combat.phase === "defeat") && !state.debriefOpen) {
+      if (state.mode === "mission" && state.combat.phase === "victory") {
+        returnToHubAfterVictory(env);
+      } else if (state.mode === "mission" && state.combat.phase === "defeat" && !state.debriefOpen) {
         state.debriefOpen = true;
         if (ui) ui.showDebrief(state);
         syncPauseState(env);
       }
+    }
+    if (state.mode === "hub" && state.hubDropoff && state.hubDropoff.active) {
+      H.combat.updateHubDropoff(state, dt, timeSec, env);
     }
 
     if (ui) ui.sync(state, env);
@@ -920,6 +952,9 @@
     } else if (state.mode === "mission") {
       H.map.drawMissionPropsAndStructures(ctx, timeSec, state);
       H.combat.drawCombatWorld(ctx, timeSec, state, env);
+    }
+    if (state.mode === "hub" && state.hubDropoff && state.hubDropoff.active) {
+      H.combat.drawHubDropoff(ctx, timeSec, state, env);
     }
   }
 
@@ -1095,6 +1130,7 @@
     _deployMission: deployMission,
     _openMinimap: openMinimap,
     _quitMissionToHub: quitMissionToHub,
+    _returnToHubAfterVictory: returnToHubAfterVictory,
     _setTrainingMode: setTrainingMode,
   };
 

@@ -228,6 +228,7 @@
       modalOpen: false,
       modalTab: "build",
       modalCategory: "all",
+      savedGames: [],
       minimapOpen: false,
       minimapMode: "manage", // "place" | "move" | "manage"
       minimapStructId: null,

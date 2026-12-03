@@ -194,6 +194,28 @@
       case "ko":
         playTone(260, 80, 0.28, "sawtooth", 0.08);
         break;
+      case "boss_roar":
+        playTone(150, 42, 0.45, "sawtooth", 0.12);
+        setTimeout(() => playTone(110, 36, 0.4, "square", 0.09), 110);
+        break;
+      case "boss_reject":
+        playTone(300, 120, 0.18, "sawtooth", 0.08);
+        setTimeout(() => playTone(180, 90, 0.2, "square", 0.08), 120);
+        break;
+      case "boss_defeat":
+        // Double explosion grave + fanfare héroïque triomphale
+        playTone(140, 28, 0.65, "sawtooth", 0.13);
+        playTone(95, 32, 0.75, "triangle", 0.12);
+        setTimeout(() => playTone(190, 45, 0.45, "sawtooth", 0.1), 180);
+        setTimeout(() => playTone(523, 659, 0.18, "triangle", 0.09), 340);
+        setTimeout(() => playTone(659, 784, 0.18, "triangle", 0.09), 500);
+        setTimeout(() => playTone(784, 1046, 0.34, "triangle", 0.1), 660);
+        setTimeout(() => playTone(1046, 1318, 0.42, "sine", 0.09), 840);
+        break;
+      case "boss_spawn":
+        playTone(85, 220, 0.36, "sawtooth", 0.1);
+        setTimeout(() => playTone(165, 55, 0.48, "sawtooth", 0.11), 220);
+        break;
     }
   }
 

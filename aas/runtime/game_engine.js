@@ -1545,6 +1545,20 @@
   }
   window.AssemblageRuntime = window.AssemblageRuntime || {};
   window.AssemblageRuntime.getSettingsSafeZone = getSettingsSafeZone;
+  window.AssemblageRuntime.getBiomeState = (key) => {
+    const k = String(key || "").trim();
+    return (k && biomeStates.has(k)) ? biomeStates.get(k) : null;
+  };
+  window.AssemblageRuntime.setBiomeState = (key, val) => {
+    const k = String(key || "").trim();
+    if (!k) return;
+    if (val && typeof val === "object") {
+      biomeStates.set(k, val);
+    } else {
+      biomeStates.delete(k);
+    }
+    app.state.autosaveDirty = true;
+  };
   app.api.getSettingsSafeZone = getSettingsSafeZone;
   window.addEventListener("resize", resize);
   window.addEventListener("orientationchange", () => {
@@ -3536,6 +3550,7 @@
   // Bulles d'actions contextuelles au clic sur l'alien (icône uniquement dans chaque bulle)
   const alienBubblesService = (() => {
     const actions = new Map();
+    const dismissListeners = new Map();
     let alienScreenX = -9999;
     let alienScreenY = -9999;
     let alienScreenRadius = 0;
@@ -3656,6 +3671,17 @@
       return null;
     }
 
+    function notifyAlienDismiss() {
+      for (const fn of dismissListeners.values()) {
+        if (typeof fn !== "function") continue;
+        try {
+          fn();
+        } catch (err) {
+          console.error("[AlienBubbles] onAlienDismiss error:", err);
+        }
+      }
+    }
+
     function handlePointerPress(pos, e) {
       const visible = getVisibleActions();
       if (visible.length === 0) {
@@ -3672,6 +3698,7 @@
         e.stopImmediatePropagation();
         stopAlienMovement();
         close();
+        autoShowSuppressed = false;
         if (typeof hitB.action.onClick === "function") {
           try { hitB.action.onClick(); } catch (err) { console.error("[AlienBubbles] onClick error:", err); }
         }
@@ -3681,9 +3708,11 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         stopAlienMovement();
-        if (bubblesOpen && !onlyBubbleIds) {
+        const hadVisibleBubbles = bubblesOpen || renderedBubbles.length > 0;
+        if (hadVisibleBubbles) {
           close();
           autoShowSuppressed = true;
+          notifyAlienDismiss();
         } else {
           onlyBubbleIds = null;
           bubblesOpen = true;
@@ -3986,6 +4015,19 @@
       open,
       close,
       isOpen: () => bubblesOpen,
+      setAutoShowSuppressed: (flag) => {
+        autoShowSuppressed = Boolean(flag);
+      },
+      onAlienDismiss(id, fn) {
+        const key = String(id || "").trim();
+        if (!key || typeof fn !== "function") return;
+        dismissListeners.set(key, fn);
+      },
+      offAlienDismiss(id) {
+        const key = String(id || "").trim();
+        if (!key) return;
+        dismissListeners.delete(key);
+      },
       isHitTargetOrBubble: (sx, sy) => {
         if (isAnyUIOpen() || isInteractionsLocked() || isAlienTapDelegatedToBiome()) return false;
         if (hitTestBubble(sx, sy)) return true;
@@ -4031,6 +4073,7 @@
         const key = String(eid || "").trim();
         return Boolean(key && (discovered.has(key) || getQty(key) > 0));
       },
+      getElementQty: (eid) => Number(getQty(String(eid || "").trim()) || 0),
       isAnchorDiscovered: (aid) => {
         const key = String(aid || "").trim();
         if (!key) return false;

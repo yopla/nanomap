@@ -53,6 +53,19 @@
         </div>`;
       }).join("");
       const hostProgressApi = getHostProgressApi();
+      const ba = RT.biomeAudio || null;
+      const moodState = (ba && typeof ba.getMoodState === "function") ? ba.getMoodState() : null;
+      const moodSection = moodState
+        ? `<div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:6px;">
+            <div style="color:#9fc4dc;margin-bottom:4px;">🎵 Bande-son (${moodState.biomeId}) : <strong style="color:#b8ffea;">${moodState.styleLabel || moodState.label}</strong> <span style="opacity:0.75;">(${moodState.elapsedSec}s/${moodState.targetDurationSec}s)</span></div>
+            <div style="display:flex;gap:5px;">
+              ${[["ambient", "Ambiance"], ["pizzicato", "Pizzicato"], ["scifi", "Sci-Fi"]].map(([mid, mlabel]) => {
+                const active = moodState.mood === mid;
+                return `<button type="button" data-dbg-mood="${mid}" style="flex:1;padding:4px 6px;border-radius:6px;border:1px solid ${active ? "#73fad1" : "#2b4c6e"};background:${active ? "#17424a" : "#0d1729"};color:${active ? "#d9fff3" : "#b8d6ea"};cursor:pointer;font-size:11px;">${mlabel}</button>`;
+              }).join("")}
+            </div>
+          </div>`
+        : "";
       dbgEl.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong style="color:#73fad1;">🛠️ Playtest Debug (Ctrl+Shift+D)</strong>
@@ -77,6 +90,7 @@
             <button type="button" data-dbg-give-all style="flex:1;padding:5px 8px;border-radius:6px;border:1px solid #ffd166;background:#2f2612;color:#ffe69b;cursor:pointer;">🎁 +5 tous éléments</button>
             <button type="button" data-dbg-unlock-biomes style="flex:1;padding:5px 8px;border-radius:6px;border:1px solid #9be564;background:#182e1b;color:#c9ff9e;cursor:pointer;">🌍 Débloquer biomes</button>
           </div>
+          ${moodSection}
           <div style="color:#9fc4dc;">Flags: ${Object.keys(hostProgressApi.getAllFlags()).length} • Stats: ${Object.keys(hostProgressApi.getAllStats()).length} • Entités: ${getWorldEntitiesMap().size}</div>
           <div style="max-height:150px;overflow:auto;border-top:1px solid rgba(255,255,255,0.1);padding-top:6px;">${extRows}</div>
         </div>
@@ -116,6 +130,18 @@
         renderBiomesView();
         saveCurrentSlot(true);
         showToast("🌍 Tous les biomes débloqués !");
+      });
+      dbgEl.querySelectorAll("[data-dbg-mood]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mid = btn.dataset.dbgMood;
+          if (ba && typeof ba.setMood === "function") {
+            if (typeof ba.unlockAndResume === "function") ba.unlockAndResume();
+            ba.setMood(mid, { reason: "debug_panel", force: true });
+            const st = typeof ba.getMoodState === "function" ? ba.getMoodState() : null;
+            showToast(`🎵 ${st?.styleLabel || mid}`);
+            renderDebugPanel();
+          }
+        });
       });
       dbgEl.querySelectorAll("[data-dbg-ext]").forEach((btn) => {
         btn.addEventListener("click", () => {

@@ -113,6 +113,7 @@
       clearTimeout(saveDebounceTimer);
       saveDebounceTimer = null;
     }
+    if (hydratedSeed !== state.seed) return;
     try {
       const payload = buildStatePayload();
       if (latestEnv && typeof latestEnv.setBiomeState === "function") {
@@ -807,8 +808,8 @@
       saveDebounceTimer = null;
     }
     const seed = (latestEnv && latestEnv.worldSeed) || 202667;
-    const fromSaveLoad = Boolean(opts && opts.fromSaveLoad);
-    if (!fromSaveLoad) {
+    const preserve = Boolean(opts && (opts.fromSaveLoad || opts.preserveState));
+    if (!preserve) {
       if (latestEnv && typeof latestEnv.clearBiomeState === "function") {
         latestEnv.clearBiomeState(BIOME_STATE_KEY);
       }
@@ -818,8 +819,8 @@
     }
     state = M.createInitialCampaignState(seed);
     lootTracker = null;
-    hydratedSeed = fromSaveLoad ? null : seed;
-    unloaded = false;
+    hydratedSeed = (preserve || (opts && opts.fromNewGame)) ? null : seed;
+    unloaded = Boolean(opts && opts.inactive);
     syncPauseState();
   }
 
@@ -838,6 +839,7 @@
       ui.destroy();
       ui = null;
     }
+    reset({ preserveState: true, inactive: true });
   }
 
   function onBack(_env) {

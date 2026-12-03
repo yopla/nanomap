@@ -129,6 +129,30 @@
         else if (visualId) av.ensureVisual(visualId);
       }
 
+      const normAnchorId = String(anchorId || "").trim().toLowerCase();
+      const skinRegistry = (window.AssemblageAnchorVisuals = window.AssemblageAnchorVisuals || new Map());
+      const skinRecord = {
+        anchorId: normAnchorId,
+        sheetId,
+        frameId,
+        visualId,
+        animationId,
+        scale: baseScale,
+        tint,
+        tintStrength,
+        showGroundHalo,
+      };
+      if (normAnchorId) {
+        skinRegistry.set(normAnchorId, skinRecord);
+        if (typeof host.registerCleanup === "function") {
+          host.registerCleanup(() => {
+            if (window.AssemblageAnchorVisuals && window.AssemblageAnchorVisuals.get(normAnchorId) === skinRecord) {
+              window.AssemblageAnchorVisuals.delete(normAnchorId);
+            }
+          });
+        }
+      }
+
       let appearT = 0;
       const hasHostLifecycle = Boolean(host.lifecycle && typeof host.lifecycle.setFade === "function");
       if (hasHostLifecycle) {

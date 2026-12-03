@@ -237,6 +237,8 @@
   function reset() {
     chunkStates.clear();
     superChunkPlans.clear();
+    discoveredTypes.clear();
+    playedItems.clear();
     cachedGuaranteedKey = "";
     cachedGuaranteedMap = null;
     sparks.length = 0;

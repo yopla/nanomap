@@ -104,6 +104,12 @@
           background: rgba(34, 22, 12, 0.92);
           color: #fef08a;
         }
+        .dp-pill-boss {
+          border-color: #ef4444;
+          background: rgba(44, 12, 18, 0.92);
+          color: #fecaca;
+          box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
+        }
 
         /* Backdrops & Modals */
         #${ROOT_ID} canvas[data-species-id] {
@@ -461,6 +467,7 @@
         root.innerHTML = `
           <div id="dp-hud-top">
             <div class="dp-pill" id="dp-zone-pill">🌿 Prairie Fougère</div>
+            <div class="dp-pill dp-pill-boss" id="dp-boss-pill" style="display:none;"></div>
             <div class="dp-pill" id="dp-combat-pill" style="display:none;"></div>
           </div>
 
@@ -516,6 +523,7 @@
 
       els = {
         zonePill: document.getElementById("dp-zone-pill"),
+        bossPill: document.getElementById("dp-boss-pill"),
         combatPill: document.getElementById("dp-combat-pill"),
         recruitBanner: document.getElementById("dp-recruit-banner"),
         recruitText: document.getElementById("dp-recruit-text"),
@@ -634,23 +642,28 @@
       const wildCombat = inCombat ? state.wildDinos.find((w) => w.uid === state.combat.wildUid) : null;
 
       if (target.kind === "alien") {
-        const capPct = wildCombat ? D.combat.getCaptureChance(wildCombat) : 0;
+        const isBossCombat = Boolean(wildCombat && wildCombat.isBoss);
+        const capPct = wildCombat && !isBossCombat ? D.combat.getCaptureChance(wildCombat) : 0;
         const wildSp = wildCombat ? mod.DINO_BY_ID[wildCombat.speciesId] : null;
         els.pauseModal.innerHTML = `
           <div class="dp-modal-header">
             <div>
               <div class="dp-modal-title">🦖 Menu Dino — Équipe de l'Alien</div>
-              <div style="font-size:15px; color:#cbd5e1; margin-top:2px;">${state.team.length > 0 ? "Choisissez quel dino sortir (max 2 dehors)." : "Allez voir le Savant Dino près du vaisseau pour obtenir votre premier dino."}</div>
+              <div style="font-size:15px; color:#cbd5e1; margin-top:2px;">${state.team.length > 0 ? `Choisissez quels dinos sortir (max 3 dehors • ${state.deployedDinos.length}/3 actifs • ${state.team.length} capturés).` : "Allez voir le Savant Dino près du vaisseau pour obtenir votre premier dino."}</div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${inCombat && wildCombat ? `<button class="dp-btn dp-btn-warn" id="dp-p-capture">⚡ Laser de Capture (${capPct}%)</button>` : ""}
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              ${inCombat && wildCombat
+                ? (isBossCombat
+                  ? `<span class="dp-badge" style="background:rgba(239,68,68,0.22); color:#fecaca; border:1px solid #ef4444; padding:8px 12px;">🚫 Boss incapturable</span>`
+                  : `<button class="dp-btn dp-btn-warn" id="dp-p-capture">⚡ Laser de Capture (${capPct}%)</button>`)
+                : ""}
               ${inCombat ? `<button class="dp-btn dp-btn-danger" id="dp-p-flee">🏃 Fuir</button>` : ""}
               <button class="dp-btn" id="dp-p-dex">📖 Dinodex (${state.capturedIds.size}/20)</button>
               <button class="dp-btn dp-btn-primary" id="dp-p-resume">▶ Reprendre</button>
             </div>
           </div>
           <div class="dp-modal-body">
-            ${inCombat && wildSp ? `<div style="padding:10px 14px; border-radius:12px; background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.4); font-size:15px;">⚔️ Adversaire : <strong>${wildSp.icon} ${wildSp.name}</strong> (N.${wildCombat.level}) — ${wildCombat.hp}/${wildCombat.maxHp} PV</div>` : ""}
+            ${inCombat && wildSp ? `<div style="padding:10px 14px; border-radius:12px; background:${isBossCombat ? "rgba(239,68,68,0.18)" : "rgba(250,204,21,0.12)"}; border:1px solid ${isBossCombat ? "rgba(239,68,68,0.65)" : "rgba(250,204,21,0.4)"}; font-size:15px;">${isBossCombat ? "👑 BOSS" : "⚔️ Adversaire"} : <strong>${wildSp.icon} ${wildSp.name}</strong> (N.${wildCombat.level}) — ${wildCombat.hp}/${wildCombat.maxHp} PV${isBossCombat ? " • 🚫 Incapturable" : ""}</div>` : ""}
             ${state.team.length === 0 ? `<div style="padding:18px 16px; border-radius:14px; background:rgba(20,38,34,0.9); border:1.5px solid rgba(74,222,128,0.45); font-size:15.5px; color:#d1fae5; line-height:1.5;">🔭 Vous n'avez pas encore de compagnon dinosaure.<br/>Approchez-vous du <strong>Savant Dino</strong> près du vaisseau pour choisir votre 1er dino !</div>` : `<div class="dp-roster-grid" id="dp-p-roster">
               ${state.team.map((m) => {
                 const sp = mod.DINO_BY_ID[m.speciesId];
@@ -735,23 +748,29 @@
         }
         const sp = mod.DINO_BY_ID[wild.speciesId];
         const t = mod.TYPES[sp.type];
-        const capPct = D.combat.getCaptureChance(wild);
-        const alreadyOwned = state.capturedIds.has(sp.id);
+        const isBoss = Boolean(wild.isBoss || sp.isBoss);
+        const capPct = isBoss ? 0 : D.combat.getCaptureChance(wild);
+        const alreadyOwned = !isBoss && state.capturedIds.has(sp.id);
         els.pauseModal.innerHTML = `
           <div class="dp-modal-header">
             <div style="display:flex; align-items:center; gap:12px;">
               <canvas data-species-id="${sp.id}" width="78" height="78" style="border-radius:14px; background:rgba(0,0,0,0.3);"></canvas>
               <div>
-                <div class="dp-modal-title">${sp.icon} ${sp.name} Sauvage <span style="font-size:15px; color:#fde047;">N.${wild.level}</span></div>
-                <div style="display:flex; gap:8px; align-items:center; margin-top:4px;">
+                <div class="dp-modal-title" style="${isBoss ? "color:#fde047;" : ""}">${isBoss ? "👑 BOSS — " : ""}${sp.icon} ${sp.name}${isBoss ? "" : " Sauvage"} <span style="font-size:15px; color:#fde047;">N.${wild.level}</span></div>
+                <div style="display:flex; gap:8px; align-items:center; margin-top:4px; flex-wrap:wrap;">
                   <span class="dp-badge" style="background:${t.bg}; color:${t.color};">${t.icon} ${t.label}</span>
                   <span style="font-size:15px; color:#fecaca;">PV ${wild.hp}/${wild.maxHp}</span>
+                  ${isBoss ? `<span class="dp-badge" style="background:rgba(239,68,68,0.22); color:#fecaca; border:1px solid #ef4444;">🚫 Incapturable</span>` : ""}
                   ${alreadyOwned ? `<span class="dp-badge" style="background:rgba(74,222,128,0.2); color:#86efac;">✓ Capturé</span>` : ""}
                 </div>
               </div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${inCombat ? `<button class="dp-btn dp-btn-warn" id="dp-p-capture">⚡ Laser de Capture (${capPct}%)</button>` : `<button class="dp-btn dp-btn-warn" id="dp-p-engage">⚔️ Engager le combat</button>`}
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              ${inCombat
+                ? (isBoss
+                  ? `<span class="dp-badge" style="background:rgba(239,68,68,0.22); color:#fecaca; border:1px solid #ef4444; padding:8px 12px;">⚔️ À vaincre au combat</span>`
+                  : `<button class="dp-btn dp-btn-warn" id="dp-p-capture">⚡ Laser de Capture (${capPct}%)</button>`)
+                : `<button class="dp-btn dp-btn-warn" id="dp-p-engage">${isBoss ? "👑 Défier le Boss !" : "⚔️ Engager le combat"}</button>`}
               <button class="dp-btn dp-btn-primary" id="dp-p-resume">▶ Reprendre</button>
             </div>
           </div>
@@ -842,6 +861,27 @@
         `;
       }
       html += `</div>`;
+
+      if (Array.isArray(mod.BOSS_SPECIES) && mod.BOSS_SPECIES.length > 0) {
+        const counts = state.bossDefeatedCounts || {};
+        html += `<div style="margin-top:14px; font-weight:900; font-size:17px; color:#fde047;">👑 Boss Errants Légendaires (Incapturables — ${state.stats.bossWins || 0} victoire${(state.stats.bossWins || 0) > 1 ? "s" : ""})</div>`;
+        html += `<div class="dp-dex-grid">`;
+        for (const bsp of mod.BOSS_SPECIES) {
+          const t = mod.TYPES[bsp.type];
+          const wins = counts[bsp.id] || 0;
+          const activeNow = state.wildDinos.some((w) => w.speciesId === bsp.id && !w.defeated);
+          html += `
+            <div class="dp-dex-card" style="border-color:${activeNow ? "#ef4444" : (wins > 0 ? "#fde047" : "rgba(239,68,68,0.4)")}; background:rgba(36,14,22,0.88);">
+              <div style="font-size:13px; color:${activeNow ? "#fca5a5" : "#fde047"}; font-weight:800;">${activeNow ? "🔴 Rôde sur la carte" : (wins > 0 ? `🏆 Vaincu ×${wins}` : "👑 Boss Errant")}</div>
+              <canvas data-species-id="${bsp.id}" width="78" height="78" style="border-radius:12px; background:rgba(0,0,0,0.34);"></canvas>
+              <div style="font-weight:900; font-size:16.5px; color:#fef08a;">${bsp.icon} ${bsp.name}</div>
+              <span class="dp-badge" style="background:${t.bg}; color:${t.color};">${t.icon} ${t.label} • 🚫 Incapturable</span>
+              <div style="font-size:13.5px; color:#fde68a; line-height:1.4;">${bsp.tagline}</div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
 
       if (state.box.length > 0) {
         html += `<div style="margin-top:8px; font-weight:900; color:#fde047;">📦 Dino-Box (${state.box.length}) — Cliquer pour échanger avec le 6e slot :</div><div style="display:flex; flex-wrap:wrap; gap:6px;">`;
@@ -1006,7 +1046,8 @@
       }
 
       // Throttle léger du HUD (toutes les 120ms ou si clé d'état change)
-      const syncKey = `${state.started}|${state.capturedIds.size}|${state.team.length}|${state.combat ? state.combat.wildUid : 0}|${state.deployedDinos.map((d) => `${d.uid}:${Math.round(d.hp)}`).join(",")}`;
+      const activeBoss = state.wildDinos.find((w) => w.isBoss && !w.defeated);
+      const syncKey = `${state.started}|${state.capturedIds.size}|${state.team.length}|${state.combat ? state.combat.wildUid : 0}|${activeBoss ? activeBoss.uid : 0}|${state.deployedDinos.map((d) => `${d.uid}:${Math.round(d.hp)}`).join(",")}`;
       if (syncKey === lastSyncKey && now - lastHudTick < 220) return;
       lastSyncKey = syncKey;
       lastHudTick = now;
@@ -1019,10 +1060,23 @@
         const wild = state.wildDinos.find((w) => w.uid === state.combat.wildUid);
         const wsp = wild ? mod.DINO_BY_ID[wild.speciesId] : null;
         els.combatPill.style.display = "inline-flex";
-        els.combatPill.className = "dp-pill dp-pill-combat";
-        els.combatPill.textContent = wsp ? `⚔️ ${wsp.icon} ${wsp.name} N.${wild.level} (${wild.hp}/${wild.maxHp} PV)` : "⚔️ Combat";
+        els.combatPill.className = (wild && wild.isBoss) ? "dp-pill dp-pill-boss" : "dp-pill dp-pill-combat";
+        els.combatPill.textContent = wsp
+          ? `${wild.isBoss ? "👑 BOSS" : "⚔️"} ${wsp.icon} ${wsp.name} N.${wild.level} (${wild.hp}/${wild.maxHp} PV)`
+          : "⚔️ Combat";
+        if (els.bossPill) els.bossPill.style.display = "none";
       } else {
         els.combatPill.style.display = "none";
+        if (els.bossPill) {
+          if (state.started && activeBoss && mod) {
+            const bsp = mod.DINO_BY_ID[activeBoss.speciesId];
+            const distM = Math.round(Math.hypot(activeBoss.x - alien.x, activeBoss.y - alien.y) / 18);
+            els.bossPill.style.display = "inline-flex";
+            els.bossPill.textContent = `👑 Boss : ${bsp ? `${bsp.icon} ${bsp.name}` : "Colosse"} • ${distM} m`;
+          } else {
+            els.bossPill.style.display = "none";
+          }
+        }
       }
 
       if (state.starterOpen && els.starterGrid.children.length === 0) {

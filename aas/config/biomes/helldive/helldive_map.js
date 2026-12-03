@@ -114,6 +114,7 @@
       laserBeams: [],
       combat: null,
       shuttle: null,
+      hubDropoff: null,
       minimapOpen: false,
       telescopeOpen: false,
       loadoutOpen: false,
@@ -574,6 +575,9 @@
 
   function resolveTerrainConstraint(alien, _prevX, _prevY, state) {
     if (state && state.combat && (state.combat.phase === "liftoff" || state.combat.phase === "victory")) {
+      return;
+    }
+    if (state && state.hubDropoff && state.hubDropoff.active && state.hubDropoff.timer < state.hubDropoff.dropStart) {
       return;
     }
     resolveEntityMapCollision(alien, state, { radius: 14, flying: false });

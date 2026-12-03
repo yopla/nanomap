@@ -197,6 +197,115 @@
         transform: translateY(3px);
         box-shadow: 0 1px 0 #161326;
       }
+      .ap-tab-toggle {
+        position: relative;
+        overflow: hidden;
+        appearance: none;
+        font-family: inherit;
+        height: 44px;
+        padding: 0 13px;
+        border-radius: 14px;
+        border: 3px solid #161326;
+        background: linear-gradient(180deg, #4f6fd6 0%, #374fa8 100%);
+        box-shadow: 0 4px 0 #161326;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 900;
+        text-shadow: 0 1.5px 0 #161326;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        flex-shrink: 0;
+        white-space: nowrap;
+        touch-action: manipulation;
+        transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.09s ease, filter 0.12s ease;
+      }
+      .ap-tab-toggle::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 6px;
+        right: 6px;
+        height: 34%;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.26);
+        pointer-events: none;
+      }
+      .ap-tab-toggle:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 0 #161326;
+        filter: brightness(1.06);
+      }
+      .ap-tab-toggle:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #161326;
+      }
+      .ap-tab-toggle.active {
+        background: linear-gradient(180deg, #5fffe6 0%, #2dd4bf 100%);
+        color: #161326;
+        text-shadow: none;
+      }
+      .ap-tab-toggle-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #ffd23f;
+        color: #161326;
+        border: 2px solid #161326;
+        font-size: 11.5px;
+        font-weight: 900;
+        text-shadow: none;
+        line-height: 1;
+      }
+      .ap-game-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ap-game-actions .ap-btn-play {
+        flex: 1;
+      }
+      .ap-btn.ap-btn-icon {
+        width: 44px;
+        min-width: 44px;
+        padding: 0;
+        flex: 0 0 44px;
+      }
+      .ap-empty-games {
+        padding: 28px 20px;
+        border-radius: 20px;
+        background: linear-gradient(180deg, #222e5d 0%, #192246 100%);
+        border: 3px dashed #6b7ab8;
+        box-shadow: 0 4px 0 #161326;
+        text-align: center;
+        color: #d6e9ff;
+      }
+      .ap-empty-games-icon {
+        font-size: 40px;
+        line-height: 1;
+        margin-bottom: 10px;
+      }
+      .ap-empty-games-title {
+        font-size: 17px;
+        font-weight: 900;
+        color: #ffd23f;
+        text-shadow: 0 1.5px 0 #161326;
+        margin-bottom: 6px;
+      }
+      .ap-empty-games-desc {
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.45;
+        max-width: 440px;
+        margin: 0 auto;
+        color: #c7d9f2;
+      }
 
       .ap-cat-bar {
         display: flex;
@@ -613,12 +722,17 @@
           padding-bottom: env(safe-area-inset-bottom, 0px);
         }
         .ap-sheet-handle { display: block; }
-        .ap-modal-head { padding: 9px 14px 11px; }
+        .ap-modal-head { padding: 9px 14px 11px; gap: 8px; }
+        .ap-modal-head-right { gap: 6px; }
+        .ap-tab-toggle { height: 40px; padding: 0 10px; font-size: 13px; }
+        .ap-tab-toggle-label { display: none; }
+        .ap-icon-close { width: 40px; height: 40px; }
         .ap-modal-title { font-size: 17px; }
         .ap-modal-sub { display: none; }
         .ap-modal-body { padding: 12px 12px 18px; }
         .ap-struct-grid { grid-template-columns: 1fr; gap: 11px; }
         .ap-card .ap-btn { width: 100%; min-height: 44px; font-size: 14px; }
+        .ap-card .ap-btn.ap-btn-icon { width: 44px; }
 
         /* Mini-map barre du bas ergonomique pouce */
         .ap-mm-title { font-size: 15.5px; }
@@ -770,6 +884,81 @@
       }
     }
 
+    function drawGameSkinPreview(canvas, game, timeSec) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 4, w * 0.5, h * 0.5, w * 0.72);
+      bg.addColorStop(0, "#24345c");
+      bg.addColorStop(1, "#10162b");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const skin = game && game.skin && typeof game.skin === "object" ? game.skin : null;
+      const av = typeof window !== "undefined" ? window.AssemblageVisuals : null;
+      let drawn = false;
+
+      if (skin && av) {
+        if (skin.sheetId && typeof av.getSpriteSheet === "function") {
+          const entry = av.getSpriteSheet(skin.sheetId);
+          if (entry && entry.img && entry.meta && Array.isArray(entry.meta.frames) && entry.meta.frames.length > 0) {
+            let idx = 0;
+            if (skin.frameId && entry.frameIndexById && entry.frameIndexById.has(String(skin.frameId))) {
+              idx = entry.frameIndexById.get(String(skin.frameId));
+            }
+            const fr = entry.meta.frames[idx] || entry.meta.frames[0];
+            if (fr) {
+              const fw = Math.max(1, Number(fr.w || 1));
+              const fh = Math.max(1, Number(fr.h || 1));
+              const pad = 8;
+              const scale = Math.min((w - pad) / fw, (h - pad) / fh);
+              const dw = fw * scale;
+              const dh = fh * scale;
+              ctx.drawImage(entry.img, fr.x, fr.y, fw, fh, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+              drawn = true;
+            }
+          } else if (typeof av.ensureSpriteSheet === "function") {
+            const p = av.ensureSpriteSheet(skin.sheetId);
+            if (p && typeof p.then === "function") {
+              p.then(() => {
+                if (canvas.isConnected) drawGameSkinPreview(canvas, game, timeSec);
+              }).catch(() => {});
+            }
+          }
+        }
+        if (!drawn && skin.animationId && typeof av.drawAnimation === "function") {
+          if (typeof av.ensureAnimation === "function") av.ensureAnimation(skin.animationId);
+          av.drawAnimation(ctx, skin.animationId, w * 0.5, h * 0.54, timeSec || 0, {
+            scale: 0.82,
+            tint: skin.tint || "#6be5b8",
+            alpha: 1,
+          });
+          drawn = true;
+        } else if (!drawn && skin.visualId && typeof av.drawVisual === "function") {
+          if (typeof av.ensureVisual === "function") av.ensureVisual(skin.visualId);
+          av.drawVisual(ctx, skin.visualId, w * 0.5, h * 0.54, {
+            scale: 0.82,
+            tint: skin.tint || "#6be5b8",
+            alpha: 1,
+          });
+          drawn = true;
+        }
+      }
+
+      if (!drawn) {
+        ctx.save();
+        ctx.font = "42px system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(String((game && game.icon) || "🕹️"), w * 0.5, h * 0.52);
+        ctx.restore();
+      }
+    }
+
     function renderModal(state, timeSec) {
       ensureDom();
       if (!modalOverlay) return;
@@ -779,91 +968,150 @@
       const structures = A.tech ? A.tech.getStructures() : [];
       const builtCount = state.tech.builtIds.size;
       const unlockedCount = state.tech.unlockedIds.size;
-      const cats = A.tech ? A.tech.CATEGORY_LABELS : { all: "Tout" };
+      const savedGames = Array.isArray(state.savedGames) ? state.savedGames : [];
+      const isGamesTab = state.modalTab === "games";
 
-      const catBtns = Object.entries(cats).map(([k, lbl]) =>
-        `<button type="button" class="ap-cat-chip ${state.modalCategory === k ? "active" : ""}" data-ap-cat="${k}">${escapeHtml(lbl)}</button>`
-      ).join("");
+      let titleHtml = "";
+      let subHtml = "";
+      let bodyHtml = "";
 
-      const unlockedList = structures.filter((s) =>
-        state.tech.unlockedIds.has(s.id) &&
-        (state.modalCategory === "all" || s.category === state.modalCategory)
-      );
-      const lockedPreview = structures.filter((s) =>
-        !state.tech.unlockedIds.has(s.id) &&
-        (state.modalCategory === "all" || s.category === state.modalCategory)
-      ).slice(0, 4);
+      if (isGamesTab) {
+        titleHtml = "🕹️ Jeux — AstroPark";
+        subHtml = savedGames.length > 0
+          ? `🎡 ${savedGames.length} mini-jeu${savedGames.length > 1 ? "x" : ""} importé${savedGames.length > 1 ? "s" : ""} depuis l'Esplanade`
+          : "🎡 Sélectionne un mini-jeu depuis l'Esplanade (bulle 🎡 sur l'alien)";
 
-      const cardsHtml = unlockedList.map((s) => {
-        const count = state.tech.builtCounts[s.id] || 0;
-        const isNew = state.tech.newlyUnlockedIds.has(s.id);
-        const canAfford = state.credits >= s.cost;
-        const nextUses = A.tech ? A.tech.getRecipesUsing(s.id).length : 0;
-        const sizeBadge = s.size || "M";
-        return `
-          <div class="ap-card unlocked">
-            <div class="ap-card-top">
-              <canvas class="ap-preview" width="96" height="96" data-ap-preview="${escapeHtml(s.id)}"></canvas>
-              <div class="ap-card-meta">
-                <div class="ap-card-title">
-                  <span>${escapeHtml(s.icon)} ${escapeHtml(s.name)}</span>
-                  <span class="ap-badge size">${escapeHtml(sizeBadge)}</span>
-                  ${isNew ? `<span class="ap-badge new">✨</span>` : ""}
-                  ${count > 0 ? `<span class="ap-badge built">×${count}</span>` : ""}
-                </div>
-                <div class="ap-card-stats">
-                  <span>🪙 ${s.cost}</span>
-                  <span>💵 +${s.income}</span>
-                  ${s.passiveIncome > 0 ? `<span>⚙️ +${s.passiveIncome}</span>` : ""}
-                  ${s.auraBonus > 0 ? `<span>✨ +${Math.round(s.auraBonus * 100)}%</span>` : ""}
-                  ${nextUses > 0 ? `<span>🔓 +${nextUses}</span>` : ""}
-                </div>
+        if (savedGames.length === 0) {
+          bodyHtml = `
+            <div class="ap-empty-games">
+              <div class="ap-empty-games-icon">🎡</div>
+              <div class="ap-empty-games-title">Aucun jeu dans le menu annexe</div>
+              <div class="ap-empty-games-desc">
+                Place-toi sur un jeu de l'Esplanade, clique sur l'alien puis sur la bulle <strong>🎡</strong> pour envoyer le mini-jeu et son skin ici.
               </div>
             </div>
-            <button type="button" class="ap-btn ${canAfford ? "gold" : ""}" data-ap-pick="${escapeHtml(s.id)}" ${canAfford ? "" : "disabled"}>
-              ${canAfford ? `Placer (-${s.cost} 🪙)` : `🪙 ${s.cost}`}
-            </button>
-          </div>
-        `;
-      }).join("");
-
-      const lockedHtml = lockedPreview.map((s) => {
-        const prog = A.tech.getUnlockProgress(state.tech, s.id);
-        const reqPills = prog.reqs.map((r) =>
-          `<span class="ap-req-pill ${r.done ? "done" : ""}">${r.done ? "✅" : "🔒"} ${escapeHtml(r.el.icon)} ${escapeHtml(r.el.name)}</span>`
-        ).join(" <span>+</span> ");
-        const sizeBadge = s.size || "M";
-        return `
-          <div class="ap-card locked">
-            <div class="ap-card-top">
-              <canvas class="ap-preview" width="96" height="96" data-ap-preview="${escapeHtml(s.id)}"></canvas>
-              <div class="ap-card-meta">
-                <div class="ap-card-title">
-                  <span>🔒 ${escapeHtml(s.icon)} ${escapeHtml(s.name)}</span>
-                  <span class="ap-badge size">${escapeHtml(sizeBadge)}</span>
+          `;
+        } else {
+          const gameCardsHtml = savedGames.map((g) => {
+            const gKey = String(g.gameKey || g.minigamePath || "");
+            const gIcon = String(g.icon || "🕹️");
+            const gName = String(g.name || g.minigamePath || "Mini-jeu");
+            const hasSkin = Boolean(g.skin && (g.skin.sheetId || g.skin.visualId || g.skin.animationId));
+            return `
+              <div class="ap-card unlocked">
+                <div class="ap-card-top">
+                  <canvas class="ap-preview" width="96" height="96" data-ap-game-preview="${escapeHtml(gKey)}"></canvas>
+                  <div class="ap-card-meta">
+                    <div class="ap-card-title">
+                      <span>${escapeHtml(gIcon)} ${escapeHtml(gName)}</span>
+                    </div>
+                    <div class="ap-card-stats">
+                      <span>🎡 Esplanade</span>
+                      ${hasSkin ? `<span>🎨 Skin</span>` : ""}
+                    </div>
+                  </div>
+                </div>
+                <div class="ap-game-actions">
+                  <button type="button" class="ap-btn gold ap-btn-play" data-ap-game-play="${escapeHtml(gKey)}">🕹️ Jouer</button>
+                  <button type="button" class="ap-btn danger ap-btn-icon" data-ap-game-remove="${escapeHtml(gKey)}" title="Retirer de la liste" aria-label="Retirer ${escapeHtml(gName)}">✕</button>
                 </div>
               </div>
-            </div>
-            <div class="ap-req-row">${reqPills}</div>
-          </div>
-        `;
-      }).join("");
+            `;
+          }).join("");
+          bodyHtml = `<div class="ap-struct-grid">${gameCardsHtml}</div>`;
+        }
+      } else {
+        titleHtml = "🏗️ Construire — AstroPark";
+        subHtml = `🎡 ${builtCount}/${structures.length} construites • 🔓 ${unlockedCount}/${structures.length} débloquées`;
 
-      const bodyHtml = `
-        <div class="ap-cat-bar">${catBtns}</div>
-        <div class="ap-struct-grid">${cardsHtml}${lockedHtml}</div>
-      `;
+        const cats = A.tech ? A.tech.CATEGORY_LABELS : { all: "Tout" };
+        const catBtns = Object.entries(cats).map(([k, lbl]) =>
+          `<button type="button" class="ap-cat-chip ${state.modalCategory === k ? "active" : ""}" data-ap-cat="${k}">${escapeHtml(lbl)}</button>`
+        ).join("");
+
+        const unlockedList = structures.filter((s) =>
+          state.tech.unlockedIds.has(s.id) &&
+          (state.modalCategory === "all" || s.category === state.modalCategory)
+        );
+        const lockedPreview = structures.filter((s) =>
+          !state.tech.unlockedIds.has(s.id) &&
+          (state.modalCategory === "all" || s.category === state.modalCategory)
+        ).slice(0, 4);
+
+        const cardsHtml = unlockedList.map((s) => {
+          const count = state.tech.builtCounts[s.id] || 0;
+          const isNew = state.tech.newlyUnlockedIds.has(s.id);
+          const canAfford = state.credits >= s.cost;
+          const nextUses = A.tech ? A.tech.getRecipesUsing(s.id).length : 0;
+          const sizeBadge = s.size || "M";
+          return `
+            <div class="ap-card unlocked">
+              <div class="ap-card-top">
+                <canvas class="ap-preview" width="96" height="96" data-ap-preview="${escapeHtml(s.id)}"></canvas>
+                <div class="ap-card-meta">
+                  <div class="ap-card-title">
+                    <span>${escapeHtml(s.icon)} ${escapeHtml(s.name)}</span>
+                    <span class="ap-badge size">${escapeHtml(sizeBadge)}</span>
+                    ${isNew ? `<span class="ap-badge new">✨</span>` : ""}
+                    ${count > 0 ? `<span class="ap-badge built">×${count}</span>` : ""}
+                  </div>
+                  <div class="ap-card-stats">
+                    <span>🪙 ${s.cost}</span>
+                    <span>💵 +${s.income}</span>
+                    ${s.passiveIncome > 0 ? `<span>⚙️ +${s.passiveIncome}</span>` : ""}
+                    ${s.auraBonus > 0 ? `<span>✨ +${Math.round(s.auraBonus * 100)}%</span>` : ""}
+                    ${nextUses > 0 ? `<span>🔓 +${nextUses}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="ap-btn ${canAfford ? "gold" : ""}" data-ap-pick="${escapeHtml(s.id)}" ${canAfford ? "" : "disabled"}>
+                ${canAfford ? `Placer (-${s.cost} 🪙)` : `🪙 ${s.cost}`}
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        const lockedHtml = lockedPreview.map((s) => {
+          const prog = A.tech.getUnlockProgress(state.tech, s.id);
+          const reqPills = prog.reqs.map((r) =>
+            `<span class="ap-req-pill ${r.done ? "done" : ""}">${r.done ? "✅" : "🔒"} ${escapeHtml(r.el.icon)} ${escapeHtml(r.el.name)}</span>`
+          ).join(" <span>+</span> ");
+          const sizeBadge = s.size || "M";
+          return `
+            <div class="ap-card locked">
+              <div class="ap-card-top">
+                <canvas class="ap-preview" width="96" height="96" data-ap-preview="${escapeHtml(s.id)}"></canvas>
+                <div class="ap-card-meta">
+                  <div class="ap-card-title">
+                    <span>🔒 ${escapeHtml(s.icon)} ${escapeHtml(s.name)}</span>
+                    <span class="ap-badge size">${escapeHtml(sizeBadge)}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="ap-req-row">${reqPills}</div>
+            </div>
+          `;
+        }).join("");
+
+        bodyHtml = `
+          <div class="ap-cat-bar">${catBtns}</div>
+          <div class="ap-struct-grid">${cardsHtml}${lockedHtml}</div>
+        `;
+      }
 
       modalOverlay.innerHTML = `
-        <div id="ap-modal-panel" role="dialog" aria-modal="true" aria-label="Construire AstroPark">
+        <div id="ap-modal-panel" role="dialog" aria-modal="true" aria-label="${isGamesTab ? "Jeux AstroPark" : "Construire AstroPark"}">
           <div class="ap-sheet-handle" aria-hidden="true"></div>
           <div class="ap-modal-head">
             <div class="ap-modal-head-info">
-              <div class="ap-modal-title">🏗️ Construire — AstroPark</div>
-              <div class="ap-modal-sub">🎡 ${builtCount}/${structures.length} construites • 🔓 ${unlockedCount}/${structures.length} débloquées</div>
+              <div class="ap-modal-title">${titleHtml}</div>
+              <div class="ap-modal-sub">${subHtml}</div>
             </div>
             <div class="ap-modal-head-right">
               <span class="ap-pill gold">🪙 ${Math.floor(state.credits)}</span>
+              <button type="button" class="ap-tab-toggle ${isGamesTab ? "active" : ""}" id="ap-modal-tab-toggle" aria-label="${isGamesTab ? "Basculer vers Construire" : "Basculer vers le menu de sélection de jeux"}" title="${isGamesTab ? "Revenir au menu Construire" : "Menu de sélection de jeux"}">
+                <span>${isGamesTab ? "🏗️" : "🕹️"}</span><span class="ap-tab-toggle-label">${isGamesTab ? "Construire" : "Jeux"}</span>${!isGamesTab && savedGames.length > 0 ? `<span class="ap-tab-toggle-count">${savedGames.length}</span>` : ""}
+              </button>
               <button type="button" class="ap-icon-close" id="ap-modal-close" aria-label="Fermer">✕</button>
             </div>
           </div>
@@ -871,21 +1119,55 @@
         </div>
       `;
 
-      modalOverlay.querySelectorAll("canvas[data-ap-preview]").forEach((cv) => {
-        const sid = cv.getAttribute("data-ap-preview");
-        const s = A.tech.getStructureById(sid);
-        if (s && A.map) A.map.drawStructurePreview(cv, s, timeSec || 0);
-      });
+      const tabToggleBtn = modalOverlay.querySelector("#ap-modal-tab-toggle");
+      if (tabToggleBtn) {
+        tabToggleBtn.addEventListener("click", () => {
+          actions.setModalTab(isGamesTab ? "build" : "games");
+        });
+      }
 
       const closeBtn = modalOverlay.querySelector("#ap-modal-close");
       if (closeBtn) closeBtn.addEventListener("click", () => actions.closeModal());
 
-      modalOverlay.querySelectorAll("[data-ap-cat]").forEach((btn) => {
-        btn.addEventListener("click", () => actions.setModalCategory(btn.getAttribute("data-ap-cat")));
-      });
-      modalOverlay.querySelectorAll("[data-ap-pick]").forEach((btn) => {
-        btn.addEventListener("click", () => actions.selectStructureForPlacement(btn.getAttribute("data-ap-pick")));
-      });
+      if (isGamesTab) {
+        const gamesByKey = new Map();
+        for (const g of savedGames) {
+          const k = String(g.gameKey || g.minigamePath || "");
+          if (k) gamesByKey.set(k, g);
+        }
+        modalOverlay.querySelectorAll("canvas[data-ap-game-preview]").forEach((cv) => {
+          const gKey = cv.getAttribute("data-ap-game-preview");
+          const g = gamesByKey.get(gKey);
+          if (g) drawGameSkinPreview(cv, g, timeSec || 0);
+        });
+        modalOverlay.querySelectorAll("[data-ap-game-play]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (typeof actions.launchSavedGame === "function") {
+              actions.launchSavedGame(btn.getAttribute("data-ap-game-play"));
+            }
+          });
+        });
+        modalOverlay.querySelectorAll("[data-ap-game-remove]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (typeof actions.removeSavedGame === "function") {
+              actions.removeSavedGame(btn.getAttribute("data-ap-game-remove"));
+            }
+          });
+        });
+      } else {
+        modalOverlay.querySelectorAll("canvas[data-ap-preview]").forEach((cv) => {
+          const sid = cv.getAttribute("data-ap-preview");
+          const s = A.tech.getStructureById(sid);
+          if (s && A.map) A.map.drawStructurePreview(cv, s, timeSec || 0);
+        });
+
+        modalOverlay.querySelectorAll("[data-ap-cat]").forEach((btn) => {
+          btn.addEventListener("click", () => actions.setModalCategory(btn.getAttribute("data-ap-cat")));
+        });
+        modalOverlay.querySelectorAll("[data-ap-pick]").forEach((btn) => {
+          btn.addEventListener("click", () => actions.selectStructureForPlacement(btn.getAttribute("data-ap-pick")));
+        });
+      }
     }
 
     function renderMinimap(state, env) {

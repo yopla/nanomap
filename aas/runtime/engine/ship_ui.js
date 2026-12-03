@@ -1617,7 +1617,7 @@
         }
         const nextGen = api.getActiveBiomeGenerator();
         if (nextGen && typeof nextGen.reset === "function") {
-          try { nextGen.reset(); } catch (_e) {}
+          try { nextGen.reset({ preserveState: true }); } catch (_e) {}
         }
         if (typeof api.clearAllChunkActors === "function") api.clearAllChunkActors();
         const hostActorsApi = world.hostActorsApi;
@@ -1799,6 +1799,7 @@
           }
         }
         if (typeof api.setGamePaused === "function") api.setGamePaused("biome_travel", false);
+        api.emitHostEvent("biome:travel_complete", { biomeId: state.activeBiomeId, fromBiomeId });
       }
     }
 
@@ -2396,6 +2397,23 @@
         state.showDescDetails = !state.showDescDetails;
         if (state.inspectedId) saveDescSessionState(state.inspectedId);
         renderDescriptionPanel();
+        if (state.showDescDetails) {
+          requestAnimationFrame(() => {
+            if (!state.showDescDetails) return;
+            const scrollToBottom = (el) => {
+              if (!el) return;
+              const maxTop = el.scrollHeight - el.clientHeight;
+              if (maxTop <= 0) return;
+              if (typeof el.scrollTo === "function") {
+                el.scrollTo({ top: maxTop, behavior: "smooth" });
+              } else {
+                el.scrollTop = maxTop;
+              }
+            };
+            scrollToBottom(descPanelEl);
+            scrollToBottom(descColRightEl);
+          });
+        }
       });
     }
     descUsesBtnEl.addEventListener("click", () => {

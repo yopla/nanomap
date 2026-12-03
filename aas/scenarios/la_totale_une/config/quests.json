@@ -18,8 +18,32 @@
 				},
 				{
 					"fromStage": 30,
+					"key": "volcan_visite",
+					"onEvent": "flag_set",
+					"requiredFlags": [
+						"volcan_visite",
+						"glace_visitee"
+					],
+					"setStage": 40
+				},
+				{
+					"fromStage": 30,
+					"key": "glace_visitee",
+					"onEvent": "flag_set",
+					"requiredFlags": [
+						"volcan_visite",
+						"glace_visitee"
+					],
+					"setStage": 40
+				},
+				{
+					"fromStage": 30,
 					"key": "acte_2_ouvert",
 					"onEvent": "flag_set",
+					"requiredFlags": [
+						"volcan_visite",
+						"glace_visitee"
+					],
 					"setStage": 40
 				},
 				{
@@ -27,6 +51,33 @@
 					"key": "guide_ion_parle",
 					"onEvent": "flag_set",
 					"setStage": 42
+				},
+				{
+					"fromStage": 40,
+					"key": "balise_relais",
+					"onEvent": "item:added",
+					"requiredFlags": [
+						"champi_chasse_ok"
+					],
+					"setStage": 45
+				},
+				{
+					"fromStage": 40,
+					"key": "relais_onde_pret",
+					"onEvent": "flag_set",
+					"requiredFlags": [
+						"champi_chasse_ok"
+					],
+					"setStage": 45
+				},
+				{
+					"fromStage": 40,
+					"key": "champi_chasse_ok",
+					"onEvent": "flag_set",
+					"requiredFlags": [
+						"relais_onde_pret"
+					],
+					"setStage": 45
 				},
 				{
 					"fromStage": 42,
