@@ -1354,6 +1354,7 @@
     line-height: 1.45;
   }
   #desc-panel {
+    position: relative;
     width: 100%;
     max-height: 215px;
     flex-shrink: 0;
@@ -1369,7 +1370,7 @@
     box-shadow:
       0 0 0 2px var(--ship-accent-border, rgba(255, 210, 63, 0.88)),
       0 5px 0 #0d0a1a;
-    padding: 16px 18px;
+    padding: 16px 52px 16px 18px;
     overflow: hidden;
   }
   #desc-panel.open { display: flex; }
@@ -1457,8 +1458,10 @@
   }
   #desc-details.open { display: flex; }
   #desc-close-btn {
-    flex-shrink: 0;
-    align-self: flex-start;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
     width: 32px;
     height: 32px;
     border-radius: 10px;
@@ -3870,6 +3873,7 @@
   }
   #fullscreen-btn { position: fixed; }
   .sp-boost-float { position: absolute; }
+  #desc-close-btn { position: absolute; }
 
   #exit-btn::before,
   #ship-back-btn::before,

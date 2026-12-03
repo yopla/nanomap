@@ -704,7 +704,15 @@
     window.addEventListener("touchend", (e) => {
       if (pendingGridTouch) {
         const pt = findDragTouch(e.changedTouches, pendingGridTouch.touchId);
-        if (pt || e.touches.length === 0) clearPendingGridTouch();
+        if (pt || e.touches.length === 0) {
+          const p = pendingGridTouch;
+          clearPendingGridTouch();
+          if (pt && Math.hypot(pt.clientX - p.startX, pt.clientY - p.startY) < 10) {
+            onElementCardClick(p.id, true);
+            suppressGridClickUntil = performance.now() + 400;
+            return;
+          }
+        }
       }
       if (!dragState || !dragState.isTouch) return;
       const t = findDragTouch(e.changedTouches, dragState.touchId);
@@ -852,6 +860,18 @@
       }
     }
 
+    function updateGridSelection(prevId, nextId) {
+      if (!elementsGridEl) return;
+      if (prevId) {
+        const prevCard = elementsGridEl.querySelector(`.el-card[data-el-id="${CSS.escape(prevId)}"]`);
+        if (prevCard) prevCard.classList.remove("selected");
+      }
+      if (nextId && nextId !== prevId) {
+        const nextCard = elementsGridEl.querySelector(`.el-card[data-el-id="${CSS.escape(nextId)}"]`);
+        if (nextCard) nextCard.classList.add("selected");
+      }
+    }
+
     function onElementCardClick(id, fromTouchEnd = false) {
       const now = performance.now();
       if (now < suppressClickUntil) return;
@@ -864,11 +884,12 @@
       }
       lastCardTapId = id;
       lastCardTapAt = now;
+      const prevId = state.inspectedId;
       state.inspectedId = state.inspectedId === id ? "" : id;
       state.showDescDetails = Boolean(state.inspectedId && isElementRecipeOnly(state.inspectedId));
       state.showUses = false;
       renderWorkbench();
-      renderGrid();
+      updateGridSelection(prevId, state.inspectedId);
       renderDescriptionPanel();
       if (state.inspectedId && typeof api.syncHistoryGuard === "function") {
         api.syncHistoryGuard();
@@ -2112,12 +2133,13 @@
     }
     function closeShipDescPanel() {
       if (!state.inspectedId) return false;
+      const prevId = state.inspectedId;
       state.inspectedId = "";
       state.showDescDetails = false;
       state.showUses = false;
       renderWorkbench();
       renderDescriptionPanel();
-      renderGrid();
+      updateGridSelection(prevId, "");
       return true;
     }
 
