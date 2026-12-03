@@ -623,46 +623,9 @@
           gap: clamp(6px, 1.2vh, 9px);
           pointer-events: none;
         }
-        #hd-ammo-badge {
+        #hd-reload-btn {
           pointer-events: auto;
-          cursor: pointer;
-          touch-action: none;
-          min-width: clamp(148px, 24vw, 232px);
-          max-width: 100%;
-          min-height: clamp(46px, 7.5vh, 62px);
-          padding: clamp(9px, 1.5vw, 13px) clamp(12px, 2vw, 20px);
-          border-radius: clamp(12px, 1.6vw, 15px);
-          border: 2px solid #ffb703;
-          background: linear-gradient(135deg, rgba(36, 28, 46, 0.95), rgba(16, 14, 24, 0.95));
-          color: #fff8eb;
-          font-weight: 900;
-          font-size: clamp(13px, 1.9vw, 16.5px);
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 7px;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58);
-          transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
-        }
-        #hd-ammo-badge:hover {
-          background: linear-gradient(135deg, rgba(54, 40, 32, 0.96), rgba(26, 20, 34, 0.96));
-          border-color: #ffd166;
-        }
-        #hd-ammo-badge:active { transform: scale(0.95); }
-        .hd-hud-actions-row {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-          gap: clamp(6px, 1.2vw, 9px);
-          pointer-events: none;
-          max-width: 100%;
-        }
-        #hd-reload-btn,
-        #hd-pause-btn {
-          pointer-events: auto;
+          min-width: clamp(98px, 15vw, 142px);
           min-height: clamp(44px, 7vh, 56px);
           padding: clamp(8px, 1.4vw, 12px) clamp(11px, 1.8vw, 18px);
           border-radius: clamp(11px, 1.5vw, 14px);
@@ -677,21 +640,117 @@
           touch-action: none;
           transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
         }
-        #hd-reload-btn { min-width: clamp(98px, 15vw, 142px); }
-        #hd-pause-btn {
-          min-width: clamp(82px, 12vw, 114px);
+        #hd-reload-btn:active { transform: scale(0.95); }
+
+        /* Octopus Pause & Weapon Bubbles */
+        @keyframes hdOctBubblePop {
+          from { opacity: 0; transform: translateY(6px) scale(0.86); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        #hd-octopus-bubbles {
+          position: fixed;
+          z-index: 25;
+          display: none;
+          flex-direction: column;
+          align-items: center;
+          gap: 6px;
+          pointer-events: none;
+          transform-origin: center bottom;
+        }
+        #hd-octopus-bubbles.open {
+          display: flex;
+          animation: hdOctBubblePop 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .hd-oct-pause-pill {
+          pointer-events: none;
+          padding: 3px 10px;
+          border-radius: 999px;
+          background: rgba(18, 14, 24, 0.94);
+          border: 1.5px solid rgba(255, 183, 3, 0.85);
+          color: #ffd166;
+          font-size: 11px;
+          font-weight: 900;
+          letter-spacing: 0.7px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+        .hd-oct-bubbles-row {
+          display: flex;
+          align-items: stretch;
+          justify-content: center;
+          gap: 10px;
+          pointer-events: none;
+        }
+        .hd-oct-bubble {
+          pointer-events: auto;
+          cursor: pointer;
+          touch-action: none;
+          position: relative;
+          min-width: 82px;
+          max-width: 132px;
+          padding: 8px 11px 9px;
+          border-radius: 15px;
+          border: 2px solid rgba(56, 224, 209, 0.8);
+          background: rgba(12, 27, 49, 0.96);
+          color: #f8f5ef;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 2px;
+          text-align: center;
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+          transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+        }
+        .hd-oct-bubble::after {
+          content: "";
+          position: absolute;
+          left: 50%;
+          bottom: -7px;
+          width: 10px;
+          height: 10px;
+          background: inherit;
+          border-right: 2px solid rgba(56, 224, 209, 0.8);
+          border-bottom: 2px solid rgba(56, 224, 209, 0.8);
+          transform: translateX(-50%) rotate(45deg);
+          border-bottom-right-radius: 2px;
+        }
+        .hd-oct-bubble:hover {
+          background: rgba(19, 41, 69, 0.98);
           border-color: #38e0d1;
-          background: linear-gradient(135deg, rgba(18, 52, 60, 0.94), rgba(14, 22, 32, 0.94));
-          color: #d6fff9;
+          transform: translateY(-2px);
         }
-        #hd-pause-btn.paused {
+        .hd-oct-bubble:active { transform: scale(0.95); }
+        .hd-oct-bubble.active {
           border-color: #ffb703;
-          background: linear-gradient(135deg, rgba(196, 108, 12, 0.96), rgba(112, 48, 10, 0.96));
-          color: #fff8eb;
-          box-shadow: 0 0 18px rgba(255, 183, 3, 0.5);
+          background: rgba(48, 34, 16, 0.97);
+          box-shadow: 0 0 18px rgba(255, 183, 3, 0.38), 0 8px 20px rgba(0, 0, 0, 0.5);
         }
-        #hd-reload-btn:active,
-        #hd-pause-btn:active { transform: scale(0.95); }
+        .hd-oct-bubble.active::after {
+          border-right-color: #ffb703;
+          border-bottom-color: #ffb703;
+        }
+        .hd-oct-bubble-icon {
+          font-size: 21px;
+          line-height: 1.1;
+        }
+        .hd-oct-bubble-name {
+          font-size: 12px;
+          font-weight: 900;
+          line-height: 1.15;
+          color: #fff8eb;
+          white-space: nowrap;
+        }
+        .hd-oct-bubble-ammo {
+          font-size: 10.5px;
+          font-weight: 800;
+          line-height: 1.1;
+          color: #9be7df;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+        }
+        .hd-oct-bubble.active .hd-oct-bubble-ammo {
+          color: #ffd166;
+        }
 
         @media (max-width: 680px) {
           #hd-hud-bottom {
@@ -715,15 +774,7 @@
           #hd-hud-right {
             max-width: 50%;
           }
-          #hd-ammo-badge {
-            min-width: 0;
-            min-height: 44px;
-            padding: 8px 11px;
-            font-size: clamp(12px, 3.1vw, 14px);
-            gap: 5px;
-          }
-          #hd-reload-btn,
-          #hd-pause-btn {
+          #hd-reload-btn {
             min-width: 0;
             min-height: 42px;
             padding: 8px 10px;
@@ -745,13 +796,7 @@
             padding: 6px 7px;
             font-size: 13.5px;
           }
-          #hd-ammo-badge {
-            min-height: 40px;
-            padding: 7px 9px;
-            font-size: 11.5px;
-          }
-          #hd-reload-btn,
-          #hd-pause-btn {
+          #hd-reload-btn {
             min-height: 38px;
             padding: 6px 8px;
             font-size: 11.5px;
@@ -767,14 +812,7 @@
             padding: 6px 10px;
             font-size: 14px;
           }
-          #hd-ammo-badge {
-            min-width: 0;
-            min-height: 42px;
-            padding: 8px 12px;
-            font-size: 13px;
-          }
-          #hd-reload-btn,
-          #hd-pause-btn {
+          #hd-reload-btn {
             min-width: 0;
             min-height: 40px;
             padding: 7px 11px;
@@ -1025,12 +1063,13 @@
             </div>
 
             <div id="hd-hud-right">
-              <button id="hd-ammo-badge" type="button" title="Changer d'arme">🔫 Libérateur · 32 / 32</button>
-              <div class="hd-hud-actions-row">
-                <button id="hd-pause-btn" class="hd-btn" type="button" title="Mettre en pause">⏸ Pause</button>
-                <button id="hd-reload-btn" class="hd-btn" type="button">🔄 Recharger</button>
-              </div>
+              <button id="hd-reload-btn" class="hd-btn" type="button">🔄 Recharger</button>
             </div>
+          </div>
+
+          <div id="hd-octopus-bubbles" aria-label="Pause et changement d'arme">
+            <div class="hd-oct-pause-pill">⏸ PAUSE</div>
+            <div id="hd-oct-bubbles-row" class="hd-oct-bubbles-row"></div>
           </div>
         </div>
 
@@ -1163,8 +1202,8 @@
         codeDigits: document.getElementById("hd-code-digits"),
         codeCancel: document.getElementById("hd-code-cancel"),
         reloadBtn: document.getElementById("hd-reload-btn"),
-        pauseBtn: document.getElementById("hd-pause-btn"),
-        ammoBadge: document.getElementById("hd-ammo-badge"),
+        octopusBubbles: document.getElementById("hd-octopus-bubbles"),
+        octBubblesRow: document.getElementById("hd-oct-bubbles-row"),
         teleModal: document.getElementById("hd-telescope-modal"),
         teleClose: document.getElementById("hd-tele-close"),
         missionsList: document.getElementById("hd-missions-list"),
@@ -1487,14 +1526,38 @@
       };
 
       bindHudTap(els.reloadBtn, () => actions.reloadWeapon());
-      bindHudTap(els.pauseBtn, () => {
-        if (actions.toggleManualPause) actions.toggleManualPause();
-      });
-      bindHudTap(els.ammoBadge, () => {
-        if (actions.cycleActiveWeapon) actions.cycleActiveWeapon();
-      });
       bindHudTap(els.codeCancel, () => actions.cancelStratagemInput());
       bindHudTap(els.stratReadyBar, () => actions.cancelStratagemInput());
+
+      if (els.octBubblesRow) {
+        let lastOctTouchTap = 0;
+        const handleOctWeaponBtn = (target) => {
+          const btn = target && typeof target.closest === "function" ? target.closest(".hd-oct-bubble") : null;
+          if (!btn || btn.disabled) return false;
+          const idx = Number(btn.dataset.weaponIdx);
+          if (Number.isFinite(idx)) {
+            if (actions.selectPauseWeapon) actions.selectPauseWeapon(idx);
+            else if (actions.selectActiveWeapon) actions.selectActiveWeapon(idx);
+          }
+          return true;
+        };
+        els.octBubblesRow.addEventListener("touchstart", (e) => {
+          const touch = e.changedTouches && e.changedTouches[0];
+          const elAt = touch && typeof document.elementFromPoint === "function"
+            ? document.elementFromPoint(touch.clientX, touch.clientY)
+            : e.target;
+          if (handleOctWeaponBtn(elAt || e.target)) {
+            e.preventDefault();
+            e.stopPropagation();
+            lastOctTouchTap = performance.now();
+          }
+        }, { passive: false });
+        els.octBubblesRow.addEventListener("click", (e) => {
+          if (performance.now() - lastOctTouchTap < 450) return;
+          e.stopPropagation();
+          handleOctWeaponBtn(e.target);
+        });
+      }
 
       if (els.stratSlots) {
         let lastStratTouchTap = 0;
@@ -1556,6 +1619,7 @@
       stopHudBubble(els.hudTop);
       stopHudBubble(els.hudStrats);
       stopHudBubble(els.hudRight);
+      stopHudBubble(els.octopusBubbles);
     }
 
     function renderTelescope(state) {
@@ -2433,27 +2497,79 @@
 
       const allDone = Boolean(state.world && state.world.objectives.every((o) => o.completed));
 
-      // Weapon ammo / heat (clickable button to switch weapon)
-      const wLabel = w.shortName || w.name;
-      const canSwitch = Array.isArray(state.selectedWeaponIds) && state.selectedWeaponIds.length > 1;
-      const switchHint = canSwitch ? " ⇄" : "";
-      if (w.isLaser) {
-        els.ammoBadge.textContent = c.overheated
-          ? `🔥 ${wLabel} · SURCHAUFFE (${Math.round(c.heat)}%)${switchHint}`
-          : `${w.icon} ${wLabel} · ${Math.round(c.heat)}%${switchHint}`;
-      } else if (c.reloading) {
-        els.ammoBadge.textContent = `🔄 ${wLabel} · Rechargement…${switchHint}`;
-      } else {
-        els.ammoBadge.textContent = `${w.icon} ${wLabel} · ${c.ammo} / ${w.magSize}${switchHint}`;
-      }
+      // Octopus pause & weapon selection bubbles
+      if (els.octopusBubbles && els.octBubblesRow) {
+        const showOctBubbles = Boolean(state.manualPaused);
+        els.octopusBubbles.classList.toggle("open", showOctBubbles);
+        if (showOctBubbles) {
+          const ids = Array.isArray(state.selectedWeaponIds) && state.selectedWeaponIds.length > 0
+            ? state.selectedWeaponIds.slice(0, 2)
+            : [state.selectedWeaponId || H.data.WEAPONS[0].id];
+          const activeIdx = Math.max(0, Math.min(ids.length - 1, Number(state.activeWeaponIdx) || 0));
+          const weaponStates = Array.isArray(c.weaponStates) ? c.weaponStates : [];
+          els.octBubblesRow.innerHTML = ids.map((wid, idx) => {
+            const wp = H.combat.getWeaponById(wid);
+            const isActive = idx === activeIdx;
+            const ws = isActive
+              ? { ammo: c.ammo, heat: c.heat, overheated: c.overheated, reloading: c.reloading }
+              : (weaponStates[idx] && weaponStates[idx].id === wp.id
+                ? weaponStates[idx]
+                : { ammo: wp.magSize, heat: 0, overheated: false, reloading: false });
+            let ammoTxt = "";
+            if (wp.isLaser) {
+              ammoTxt = ws.overheated ? `🔥 ${Math.round(ws.heat || 0)}%` : `${Math.round(ws.heat || 0)}%`;
+            } else if (isActive && c.reloading) {
+              ammoTxt = "🔄 Rechargement…";
+            } else {
+              ammoTxt = `${Math.max(0, Math.round(ws.ammo ?? wp.magSize))} / ${wp.magSize}`;
+            }
+            const label = wp.shortName || wp.name;
+            return `<button class="hd-oct-bubble${isActive ? " active" : ""}" data-weapon-idx="${idx}" type="button" title="${wp.name}">
+              <span class="hd-oct-bubble-icon">${wp.icon}</span>
+              <span class="hd-oct-bubble-name">${label}</span>
+              <span class="hd-oct-bubble-ammo">${ammoTxt}</span>
+            </button>`;
+          }).join("");
 
-      // Pause button state (direct pause without menu)
-      if (els.pauseBtn) {
-        const isPaused = Boolean(state.manualPaused);
-        els.pauseBtn.classList.toggle("paused", isPaused);
-        const pauseLabel = isPaused ? "▶ Reprendre" : "⏸ Pause";
-        if (els.pauseBtn.textContent !== pauseLabel) els.pauseBtn.textContent = pauseLabel;
-        els.pauseBtn.title = isPaused ? "Reprendre la partie" : "Mettre en pause";
+          let anchorX = (typeof window !== "undefined" ? window.innerWidth : 800) * 0.5;
+          let anchorY = (typeof window !== "undefined" ? window.innerHeight : 600) * 0.5;
+          let anchorR = 26;
+          const octSp = H.combat && typeof H.combat.getCompanionScreenPos === "function"
+            ? H.combat.getCompanionScreenPos(state, env)
+            : null;
+          const canvasRect = env && env.canvas && typeof env.canvas.getBoundingClientRect === "function"
+            ? env.canvas.getBoundingClientRect()
+            : { left: 0, top: 0 };
+          if (octSp) {
+            anchorX = canvasRect.left + octSp.x;
+            anchorY = canvasRect.top + octSp.y;
+            anchorR = Math.max(22, 26 * octSp.scale);
+          } else if (env && typeof env.worldToScreen === "function" && env.alien) {
+            const asp = env.worldToScreen(env.alien.x, env.alien.y);
+            anchorX = canvasRect.left + asp.x;
+            anchorY = canvasRect.top + asp.y;
+          }
+          const vw = typeof window !== "undefined" ? window.innerWidth : 800;
+          const vh = typeof window !== "undefined" ? window.innerHeight : 600;
+          const boxW = els.octopusBubbles.offsetWidth || 200;
+          const boxH = els.octopusBubbles.offsetHeight || 96;
+          const safe = (typeof window !== "undefined" && window.AssemblageRuntime && typeof window.AssemblageRuntime.getSettingsSafeZone === "function")
+            ? window.AssemblageRuntime.getSettingsSafeZone()
+            : { safeTop: 12, clearLeft: 66, clearTop: 66 };
+          const minY = Math.max(12, Math.ceil(safe.safeTop || 12) + 6);
+          let left = H.clamp(Math.round(anchorX - boxW * 0.5), 10, Math.max(10, vw - boxW - 10));
+          let top = Math.round(anchorY - anchorR - boxH - 12);
+          if (top < minY) {
+            top = H.clamp(Math.round(anchorY + anchorR + 14), minY, Math.max(minY, vh - boxH - 90));
+          }
+          if (top < (safe.clearTop || 66) && left < (safe.clearLeft || 66)) {
+            const shiftedX = Math.min(Math.max(10, vw - boxW - 10), safe.clearLeft || 66);
+            if (shiftedX >= (safe.clearLeft || 66)) left = shiftedX;
+            else top = Math.max(top, safe.clearTop || 66);
+          }
+          els.octopusBubbles.style.left = `${left}px`;
+          els.octopusBubbles.style.top = `${top}px`;
+        }
       }
 
       // Stratagem slots + Extraction slot (persistent DOM elements so clicks never drop during ticks)

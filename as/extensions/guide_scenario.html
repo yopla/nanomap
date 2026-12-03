@@ -425,36 +425,57 @@
         top: var(--settings-safe-top, max(66px, calc(env(safe-area-inset-top, 12px) + 54px)));
         left: var(--settings-btn-left, max(12px, env(safe-area-inset-left, 12px)));
         z-index: 35;
+        isolation: isolate;
+        overflow: visible;
         max-width: min(370px, calc(100vw - 84px));
         display: flex;
         align-items: flex-start;
         gap: 11px;
-        padding: 12px 15px;
-        border-radius: 16px;
-        background: rgba(11, 18, 32, 0.72);
-        border: 2px solid rgba(115, 250, 209, 0.45);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
-        backdrop-filter: blur(5px);
-        -webkit-backdrop-filter: blur(5px);
-        color: #eefcff;
+        padding: 12px 14px 12px 18px;
+        border-radius: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        color: #f4f8ff;
         text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-        font-family: inherit;
+        font-family: var(--paper-font, "Fredoka", "Nunito", system-ui, -apple-system, sans-serif);
         cursor: grab;
         user-select: none;
         touch-action: none;
         opacity: 0.92;
-        transition: transform 0.16s ease, border-color 0.16s ease, opacity 0.18s ease, background 0.18s ease;
+        --sg-accent: #5ef2d6;
+        transition: transform 0.12s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.16s ease;
+      }
+      #${HUD_ID}::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        transform: translate(5px, 7px);
+        background: rgba(2, 2, 7, 0.72);
+        clip-path: var(--cut-card-a, url(#paper-cut-card-a));
+        z-index: -2;
+        pointer-events: none;
+        transition: transform 0.12s cubic-bezier(0.22, 1.25, 0.36, 1);
+      }
+      #${HUD_ID}::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        clip-path: var(--cut-card-a, url(#paper-cut-card-a));
+        background:
+          linear-gradient(90deg, var(--sg-accent) 0 7px, transparent 7px),
+          linear-gradient(180deg, color-mix(in srgb, var(--sg-accent) 85%, #ffffff) 0 3.5px, transparent 3.5px),
+          radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px) 0 0 / 9px 9px,
+          linear-gradient(165deg, rgba(22, 23, 42, 0.74), rgba(12, 13, 26, 0.78));
+        z-index: -1;
+        pointer-events: none;
       }
       #${HUD_ID}:hover {
-        background: rgba(11, 18, 32, 0.72);
-        border-color: rgba(115, 250, 209, 0.72);
         opacity: 0.96;
-        transform: translateY(-1px);
+        transform: translate(-1px, -2px);
       }
       #${HUD_ID}.dragging {
         cursor: grabbing;
-        background: rgba(11, 18, 32, 0.72);
-        border-color: rgba(115, 250, 209, 0.85);
         opacity: 0.96;
         transform: none;
         transition: none;
@@ -463,13 +484,13 @@
         display: none !important;
       }
       #${HUD_ID}.jump-mode {
-        border-color: rgba(255, 206, 102, 0.58);
+        --sg-accent: #ffd859;
       }
       #${HUD_ID} .sg-jump-bar {
         display: none;
         align-items: center;
-        gap: 5px;
-        margin-top: 6px;
+        gap: 6px;
+        margin-top: 7px;
       }
       #${HUD_ID}.jump-mode .sg-jump-bar {
         display: flex;
@@ -477,24 +498,25 @@
       #${HUD_ID} .sg-jump-btn {
         flex: 1 1 0;
         padding: 5px 8px;
-        border-radius: 8px;
-        border: 1px solid rgba(115, 250, 209, 0.38);
-        background: rgba(115, 250, 209, 0.14);
+        border-radius: 0;
+        clip-path: var(--cut-btn, url(#paper-cut-btn));
+        border: none;
+        background: rgba(36, 35, 68, 0.86);
         color: #e8fff9;
         font-family: inherit;
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 800;
         line-height: 1.25;
         cursor: pointer;
         white-space: nowrap;
-        transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+        transition: transform 0.09s ease, background 0.12s ease;
       }
       #${HUD_ID} .sg-jump-btn:hover {
-        background: rgba(115, 250, 209, 0.28);
-        border-color: rgba(115, 250, 209, 0.72);
+        background: rgba(48, 47, 92, 0.94);
+        transform: translateY(-1px);
       }
       #${HUD_ID} .sg-jump-btn:active {
-        transform: scale(0.96);
+        transform: scale(0.95);
       }
       #${HUD_ID} .sg-jump-btn:disabled {
         opacity: 0.35;
@@ -502,16 +524,14 @@
         pointer-events: none;
       }
       #${HUD_ID} .sg-jump-btn.sg-jump-pick {
-        border-color: rgba(255, 206, 102, 0.45);
-        background: rgba(255, 206, 102, 0.15);
+        background: rgba(255, 216, 89, 0.22);
         color: #ffe8a8;
       }
       #${HUD_ID} .sg-jump-btn.sg-jump-pick:hover {
-        background: rgba(255, 206, 102, 0.28);
-        border-color: rgba(255, 206, 102, 0.8);
+        background: rgba(255, 216, 89, 0.34);
       }
       #${HUD_ID} .sg-icon {
-        font-size: 28px;
+        font-size: 27px;
         line-height: 1.1;
         flex: 0 0 auto;
         margin-top: 1px;
@@ -523,32 +543,33 @@
       #${HUD_ID} .sg-top {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 7px;
         margin-bottom: 3px;
       }
       #${HUD_ID} .sg-kicker {
         display: none;
       }
       #${HUD_ID} .sg-counter {
-        font-size: 12.5px;
-        font-weight: 800;
-        padding: 2px 8px;
-        border-radius: 999px;
-        background: rgba(115, 250, 209, 0.18);
-        color: #b5ffea;
+        font-size: 12px;
+        font-weight: 900;
+        padding: 2px 9px;
+        border-radius: 0;
+        clip-path: var(--cut-pill, url(#paper-cut-btn));
+        background: rgba(26, 25, 52, 0.88);
+        color: #ffd859;
       }
       #${HUD_ID} .sg-title {
         font-size: 15.5px;
-        font-weight: 800;
+        font-weight: 900;
         color: #ffffff;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       #${HUD_ID} .sg-obj {
-        font-size: 14.5px;
+        font-size: 14px;
         line-height: 1.4;
-        color: #cfe6f8;
+        color: #d2e4f8;
         margin-top: 3px;
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -557,112 +578,147 @@
       }
       #${HUD_ID} .sg-hide {
         flex: 0 0 auto;
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        border: 1.5px solid rgba(255, 255, 255, 0.22);
-        background: rgba(255, 255, 255, 0.12);
-        color: #d8ecf8;
-        font-size: 18px;
-        font-weight: 800;
+        width: 34px;
+        height: 34px;
+        border-radius: 0;
+        clip-path: var(--cut-btn, url(#paper-cut-btn));
+        border: none;
+        background: rgba(45, 44, 86, 0.82);
+        color: #e6f2ff;
+        font-size: 16px;
+        font-weight: 900;
         line-height: 1;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+        transition: background 0.12s ease, transform 0.09s ease;
       }
       #${HUD_ID} .sg-hide:hover {
-        background: rgba(255, 94, 108, 0.34);
-        border-color: rgba(255, 130, 140, 0.72);
+        background: rgba(232, 76, 92, 0.88);
         color: #ffffff;
+        transform: translateY(-1px);
       }
       #${HUD_ID} .sg-hide:active {
-        transform: scale(0.94);
+        transform: scale(0.93);
       }
       .sg-journal-list {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 13px;
         max-height: 58vh;
         overflow-y: auto;
-        padding-right: 4px;
+        padding: 2px 6px 8px 2px;
       }
       .sg-j-item {
-        padding: 14px 16px;
-        border-radius: 14px;
-        border: 1.5px solid rgba(130, 175, 215, 0.25);
-        background: rgba(15, 24, 42, 0.78);
+        position: relative;
+        isolation: isolate;
+        overflow: visible;
+        padding: 14px 16px 14px 20px;
+        border-radius: 0;
+        border: none;
+        background: transparent;
+        --sg-j-accent: rgba(148, 163, 184, 0.42);
+        --sg-j-bg: #242344;
+      }
+      .sg-j-item::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        transform: translate(4px, 6px);
+        background: var(--paper-shadow-card, #030309);
+        clip-path: var(--cut-card-a, url(#paper-cut-card-a));
+        z-index: -2;
+        pointer-events: none;
+      }
+      .sg-j-item::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        clip-path: var(--cut-card-a, url(#paper-cut-card-a));
+        background:
+          linear-gradient(90deg, var(--sg-j-accent) 0 7px, transparent 7px),
+          linear-gradient(180deg, var(--sg-j-accent) 0 4px, transparent 4px),
+          linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, transparent 36%),
+          var(--paper-grain, radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px) 0 0 / 9px 9px),
+          var(--sg-j-bg);
+        z-index: -1;
+        pointer-events: none;
+      }
+      .sg-j-item:nth-child(even)::before,
+      .sg-j-item:nth-child(even)::after {
+        clip-path: var(--cut-card-b, url(#paper-cut-card-b));
       }
       .sg-j-item.active {
-        border-color: rgba(115, 250, 209, 0.65);
-        background: rgba(18, 42, 54, 0.85);
+        --sg-j-accent: #ffd859;
+        --sg-j-bg: #29274d;
       }
       .sg-j-item.done {
-        opacity: 0.72;
-        border-color: rgba(115, 250, 209, 0.25);
+        opacity: 0.82;
+        --sg-j-accent: #2ed88f;
+        --sg-j-bg: #1c3139;
       }
       .sg-j-item.locked {
-        opacity: 0.45;
+        opacity: 0.52;
+        --sg-j-accent: rgba(148, 163, 184, 0.3);
+        --sg-j-bg: #18172c;
       }
       .sg-j-item.jump-unlocked {
-        opacity: 0.88;
-        border-color: rgba(255, 206, 102, 0.32);
+        opacity: 0.92;
+        --sg-j-accent: rgba(255, 216, 89, 0.65);
       }
       .sg-j-jump-bar {
         display: flex;
         align-items: center;
         gap: 8px;
         margin-bottom: 10px;
-        padding: 7px 10px;
-        border-radius: 10px;
-        border: 1px solid rgba(255, 206, 102, 0.4);
-        background: rgba(46, 36, 18, 0.55);
+        padding: 8px 12px;
+        border-radius: 0;
+        clip-path: var(--cut-card-b, url(#paper-cut-card-b));
+        border: none;
+        background: linear-gradient(90deg, #ffd859 0 5px, transparent 5px), #272238;
       }
       .sg-j-jump-label {
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 800;
         color: #ffe8a8;
         margin-right: auto;
       }
       .sg-j-jump-btn {
         flex: 0 0 auto;
-        padding: 4px 8px;
-        border-radius: 7px;
-        border: 1px solid rgba(115, 250, 209, 0.4);
-        background: rgba(20, 42, 54, 0.85);
+        padding: 5px 10px;
+        border-radius: 0;
+        clip-path: var(--cut-btn, url(#paper-cut-btn));
+        border: none;
+        background: #2d2c56;
         color: #e8fff9;
         font-family: inherit;
-        font-size: 11.5px;
-        font-weight: 700;
+        font-size: 12px;
+        font-weight: 800;
         cursor: pointer;
         white-space: nowrap;
-        transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+        transition: transform 0.09s ease, background 0.12s ease;
       }
       .sg-j-jump-btn:hover {
-        background: rgba(30, 62, 78, 0.96);
-        border-color: rgba(115, 250, 209, 0.78);
+        background: #39386b;
+        transform: translateY(-1px);
       }
       .sg-j-jump-btn:active {
-        transform: scale(0.96);
+        transform: scale(0.95);
       }
       .sg-j-jump-btn.prev {
-        border-color: rgba(112, 198, 255, 0.45);
-        background: rgba(20, 44, 72, 0.82);
+        background: #23496b;
         color: #cbeaff;
       }
       .sg-j-jump-btn.prev:hover {
-        background: rgba(30, 62, 100, 0.95);
-        border-color: rgba(132, 212, 255, 0.82);
+        background: #2d5d88;
       }
       .sg-j-jump-btn.next {
-        border-color: rgba(255, 206, 102, 0.48);
-        background: rgba(62, 46, 18, 0.78);
-        color: #ffe8a8;
+        background: #ffd859;
+        color: #161326;
       }
       .sg-j-jump-btn.next:hover {
-        background: rgba(86, 64, 24, 0.94);
-        border-color: rgba(255, 220, 128, 0.85);
+        background: #ffe380;
       }
       .sg-j-jump-btn:disabled {
         opacity: 0.36;
@@ -673,26 +729,27 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        font-weight: 800;
+        font-weight: 900;
         font-size: 16.5px;
-        color: #eefcff;
+        color: #f4f8ff;
       }
       .sg-j-status {
         margin-left: auto;
-        font-size: 13px;
-        font-weight: 800;
-        padding: 3px 10px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.08);
+        font-size: 12.5px;
+        font-weight: 900;
+        padding: 3px 11px;
+        border-radius: 0;
+        clip-path: var(--cut-pill, url(#paper-cut-btn));
+        background: #141528;
         color: #b7d2e8;
       }
       .sg-j-item.active .sg-j-status {
-        background: rgba(115, 250, 209, 0.18);
-        color: #73fad1;
+        background: #382d16;
+        color: #ffd859;
       }
       .sg-j-item.done .sg-j-status {
-        background: rgba(88, 224, 152, 0.16);
-        color: #82f5b4;
+        background: #17362e;
+        color: #73fad1;
       }
       .sg-j-obj {
         margin-top: 7px;
@@ -701,10 +758,14 @@
         color: #dceefa;
       }
       .sg-j-hint {
-        margin-top: 6px;
-        font-size: 14px;
+        margin-top: 8px;
+        padding: 6px 11px;
+        border-radius: 0;
+        clip-path: var(--cut-pill, url(#paper-cut-btn));
+        background: rgba(14, 15, 29, 0.72);
+        font-size: 13.5px;
         line-height: 1.45;
-        color: #9bc4df;
+        color: #ffe8a3;
       }
       .sg-sub-list {
         margin-top: 10px;
@@ -716,16 +777,16 @@
         display: flex;
         align-items: center;
         gap: 9px;
-        padding: 8px 11px;
-        border-radius: 10px;
-        border: 1px solid rgba(130, 175, 215, 0.25);
-        background: rgba(14, 24, 42, 0.66);
+        padding: 8px 12px;
+        border-radius: 0;
+        clip-path: var(--cut-btn-alt, url(#paper-cut-btn-alt));
+        border: none;
+        background: rgba(16, 17, 34, 0.72);
         font-size: 14px;
         color: #d8ecf8;
       }
       .sg-sub-item.done {
-        border-color: rgba(88, 224, 152, 0.42);
-        background: rgba(20, 52, 42, 0.48);
+        background: rgba(24, 58, 52, 0.76);
         color: #b7f9d4;
       }
       .sg-sub-check {
@@ -744,17 +805,18 @@
       }
       .sg-sub-pill {
         flex: 0 0 auto;
-        font-size: 13px;
-        font-weight: 800;
-        padding: 2px 9px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.08);
-        color: #ffd98a;
+        font-size: 12.5px;
+        font-weight: 900;
+        padding: 2px 10px;
+        border-radius: 0;
+        clip-path: var(--cut-pill, url(#paper-cut-btn));
+        background: #1a1934;
+        color: #ffd859;
         white-space: nowrap;
       }
       .sg-sub-item.done .sg-sub-pill {
-        background: rgba(88, 224, 152, 0.2);
-        color: #82f5b4;
+        background: #17362e;
+        color: #73fad1;
       }
       #${HUD_ID} .sg-hud-subs {
         display: none;
@@ -770,71 +832,84 @@
         align-items: center;
         gap: 4px;
         padding: 3px 9px;
-        border-radius: 999px;
-        font-size: 13px;
+        border-radius: 0;
+        clip-path: var(--cut-pill, url(#paper-cut-btn));
+        font-size: 12.5px;
         font-weight: 800;
-        border: 1px solid rgba(130, 175, 215, 0.35);
-        background: rgba(18, 30, 48, 0.78);
+        border: none;
+        background: rgba(36, 35, 68, 0.84);
         color: #d6eaf8;
         white-space: nowrap;
       }
       #${HUD_ID} .sg-hud-sub.done {
-        border-color: rgba(88, 224, 152, 0.55);
-        background: rgba(20, 62, 46, 0.72);
-        color: #8ef7bd;
+        background: rgba(26, 62, 56, 0.86);
+        color: #73fad1;
       }
       .sg-journal-actions {
         margin-top: 14px;
         padding-top: 13px;
-        border-top: 1px solid rgba(130, 175, 215, 0.22);
+        border-top: 1px solid rgba(130, 175, 215, 0.18);
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
       }
       .sg-act-btn {
+        position: relative;
+        isolation: isolate;
+        overflow: visible;
         flex: 1 1 150px;
         padding: 11px 14px;
-        border-radius: 11px;
-        border: 1.5px solid rgba(130, 175, 215, 0.38);
-        background: rgba(20, 34, 58, 0.88);
-        color: #eefcff;
-        font-family: inherit;
+        border-radius: 0;
+        border: none;
+        background: transparent;
+        color: #f4f8ff;
+        font-family: var(--paper-font, inherit);
         font-size: 14.5px;
-        font-weight: 800;
+        font-weight: 900;
         cursor: pointer;
-        transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        --sg-act-bg: #2d2c56;
+        transition: transform 0.09s cubic-bezier(0.22, 1.25, 0.36, 1);
       }
-      .sg-act-btn:hover {
-        background: rgba(30, 50, 82, 0.95);
-        border-color: rgba(160, 210, 245, 0.65);
+      .sg-act-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        transform: translate(3px, 4px);
+        background: var(--paper-shadow-card, #030309);
+        clip-path: var(--cut-btn, url(#paper-cut-btn));
+        z-index: -2;
+        pointer-events: none;
+        transition: transform 0.09s ease;
       }
-      .sg-act-btn:active {
-        transform: scale(0.98);
+      .sg-act-btn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        clip-path: var(--cut-btn, url(#paper-cut-btn));
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0 3.5px, transparent 3.5px),
+          var(--sg-act-bg);
+        z-index: -1;
+        pointer-events: none;
       }
+      .sg-act-btn:hover { transform: translate(-1px, -1.5px) scale(1.015); }
+      .sg-act-btn:active { transform: translate(2.5px, 3.5px) scale(0.97); }
+      .sg-act-btn:active::before { transform: translate(0.5px, 0.5px); }
       .sg-act-btn.skip {
-        border-color: rgba(255, 200, 92, 0.45);
-        background: rgba(62, 46, 18, 0.72);
-        color: #ffe29e;
-      }
-      .sg-act-btn.skip:hover {
-        background: rgba(84, 62, 22, 0.88);
-        border-color: rgba(255, 212, 118, 0.8);
+        --sg-act-bg: #ffd859;
+        color: #161326;
       }
       .sg-act-btn.restart {
-        border-color: rgba(255, 118, 138, 0.45);
-        background: rgba(66, 22, 34, 0.72);
-        color: #ffc2cc;
-      }
-      .sg-act-btn.restart:hover {
-        background: rgba(90, 28, 44, 0.9);
-        border-color: rgba(255, 140, 158, 0.82);
+        --sg-act-bg: #e84c5c;
+        color: #ffffff;
       }
       .sg-confirm-box {
         margin-top: 10px;
-        padding: 10px 12px;
-        border-radius: 10px;
-        border: 1px solid rgba(255, 188, 92, 0.45);
-        background: rgba(28, 22, 36, 0.92);
+        padding: 12px 14px;
+        border-radius: 0;
+        clip-path: var(--cut-card-a, url(#paper-cut-card-a));
+        border: none;
+        background: linear-gradient(90deg, #ffd859 0 6px, transparent 6px), #242138;
         display: none;
         flex-direction: column;
         gap: 9px;
@@ -843,10 +918,10 @@
         display: flex;
       }
       .sg-confirm-box.danger {
-        border-color: rgba(255, 118, 138, 0.55);
+        background: linear-gradient(90deg, #e84c5c 0 6px, transparent 6px), #2d1a2c;
       }
       .sg-confirm-text {
-        font-size: 12.5px;
+        font-size: 13px;
         line-height: 1.45;
         color: #f4f9ff;
       }
@@ -857,12 +932,12 @@
       }
       .sg-confirm-row .sg-act-btn {
         flex: 0 0 auto;
-        padding: 7px 12px;
+        padding: 7px 14px;
       }
       @media (max-width: 600px) {
         #${HUD_ID} {
           max-width: calc(100vw - 74px);
-          padding: 9px 12px;
+          padding: 9px 11px 9px 16px;
           gap: 9px;
         }
         #${HUD_ID} .sg-icon { font-size: 24px; }

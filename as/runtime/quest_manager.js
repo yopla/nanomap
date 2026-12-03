@@ -62,12 +62,13 @@
       st.id = STYLE_ID;
       st.textContent = `
         @keyframes aqNotifIn {
-          0% { opacity: 0; transform: translateY(14px) scale(0.95); }
-          100% { opacity: 1; transform: translateY(0) scale(1); }
+          0% { opacity: 0; transform: translateY(14px) scale(0.94) rotate(-1.1deg); }
+          65% { opacity: 1; transform: translateY(-2px) scale(1.01) rotate(0.3deg); }
+          100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
         }
         @keyframes aqNotifOut {
           0% { opacity: 1; transform: translateY(0) scale(1); }
-          100% { opacity: 0; transform: translateY(-8px) scale(0.96); }
+          100% { opacity: 0; transform: translateY(-8px) scale(0.96) rotate(0.8deg); }
         }
         #assemblage-quest-notif-overlay {
           position: fixed;
@@ -77,9 +78,7 @@
           align-items: center;
           justify-content: center;
           padding: var(--settings-safe-top, max(66px, calc(env(safe-area-inset-top, 12px) + 54px))) max(16px, env(safe-area-inset-right, 16px)) max(16px, env(safe-area-inset-bottom, 16px)) max(16px, env(safe-area-inset-left, 16px));
-          background: rgba(4, 8, 16, 0.72);
-          backdrop-filter: blur(5px);
-          -webkit-backdrop-filter: blur(5px);
+          background: var(--paper-veil, rgba(8, 7, 16, 0.84));
           pointer-events: auto;
         }
         #assemblage-quest-notif-overlay.open {
@@ -91,25 +90,35 @@
           width: min(500px, 94vw);
           max-height: 100%;
           overflow-y: auto;
-          background: rgba(16, 24, 44, 0.98);
-          border: 3.5px solid #161326;
-          border-radius: 20px;
+          background:
+            radial-gradient(ellipse at 50% -12%, rgba(255, 216, 89, 0.14), transparent 54%),
+            linear-gradient(165deg, var(--paper-bg, #16172a), var(--paper-bg-deep, #0c0d1a));
+          border: 2.5px solid var(--paper-ink, #070611);
+          border-top: 4px solid #ffd859;
+          border-right: 7px solid var(--paper-shadow, #020207);
+          border-bottom: 9px solid var(--paper-shadow, #020207);
+          border-radius: 0;
+          clip-path: var(--cut-panel-alt, url(#paper-cut-panel-alt));
           padding: 24px 26px;
-          color: #eef6ff;
-          font-family: "Fredoka", "Nunito", system-ui, -apple-system, sans-serif;
-          box-shadow: 0 0 0 2px rgba(246, 198, 86, 0.72), 6px 8px 0 #161326, 0 20px 54px rgba(0, 0, 0, 0.72);
-          animation: aqNotifIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          color: #f4f8ff;
+          font-family: var(--paper-font, "Fredoka", "Nunito", system-ui, -apple-system, sans-serif);
+          box-shadow: none;
+          animation: aqNotifIn 0.22s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
         }
         .aq-notif-card.completed {
-          background: linear-gradient(135deg, rgba(16, 42, 34, 0.98), rgba(16, 26, 46, 0.98));
-          box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.85), 6px 8px 0 #161326, 0 20px 54px rgba(0, 0, 0, 0.72);
+          border-top-color: #38e59d;
+          background:
+            linear-gradient(162deg, rgba(56, 229, 157, 0.1) 0%, transparent 36%),
+            linear-gradient(155deg, #193530, #13192c);
         }
         .aq-notif-card.failed {
-          background: rgba(42, 16, 26, 0.98);
-          box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.85), 6px 8px 0 #161326, 0 20px 54px rgba(0, 0, 0, 0.72);
+          border-top-color: #ff5e6c;
+          background:
+            linear-gradient(162deg, rgba(255, 94, 108, 0.1) 0%, transparent 36%),
+            linear-gradient(155deg, #321826, #191326);
         }
         .aq-notif-card.leaving {
-          animation: aqNotifOut 0.18s ease forwards;
+          animation: aqNotifOut 0.16s ease forwards;
         }
         .aq-notif-banner {
           display: flex;
@@ -121,18 +130,21 @@
           width: 68px;
           height: 68px;
           flex: 0 0 68px;
-          border-radius: 18px;
-          border: 3px solid #161326;
-          background: radial-gradient(circle at 50% 40%, rgba(246, 198, 86, 0.32), rgba(12, 20, 38, 0.95));
+          border-radius: 0;
+          clip-path: var(--cut-card-a, polygon(1.9% 1%, 98.8% 0%, 100% 98.1%, 0.7% 100%));
+          border: 3px solid var(--paper-ink, #090713);
+          border-right: 5px solid var(--paper-shadow, #06040e);
+          border-bottom: 5px solid var(--paper-shadow, #06040e);
+          background: radial-gradient(circle at 50% 40%, rgba(255, 210, 63, 0.28), #121124);
           display: flex;
           align-items: center;
           justify-content: center;
           font-size: 46px;
           line-height: 1;
-          box-shadow: 0 4px 0 #161326;
+          box-shadow: none;
         }
         .aq-notif-card.completed .aq-notif-medallion {
-          background: radial-gradient(circle at 50% 40%, rgba(74, 222, 128, 0.36), rgba(12, 30, 24, 0.95));
+          background: radial-gradient(circle at 50% 40%, rgba(56, 229, 157, 0.32), #122422);
         }
         .aq-notif-head-col {
           flex: 1 1 auto;
@@ -151,20 +163,21 @@
         .aq-notif-pill {
           display: inline-flex;
           align-items: center;
-          padding: 4px 12px;
-          border-radius: 999px;
-          border: 2px solid #161326;
-          background: rgba(246, 198, 86, 0.22);
+          padding: 4px 13px;
+          border-radius: 0;
+          clip-path: var(--cut-pill, polygon(3% 4%, 97.6% 0%, 99% 95%, 1.4% 100%));
+          border: none;
+          background: rgba(255, 210, 63, 0.22);
           color: #ffe394;
           font-size: 13.5px;
           font-weight: 900;
         }
         .aq-notif-card.completed .aq-notif-pill {
-          background: rgba(74, 222, 128, 0.22);
+          background: rgba(56, 229, 157, 0.22);
           color: #86efac;
         }
         .aq-notif-card.failed .aq-notif-pill {
-          background: rgba(255, 107, 107, 0.22);
+          background: rgba(255, 94, 108, 0.22);
           color: #fca5a5;
         }
         .aq-notif-queue-badge {
@@ -187,9 +200,11 @@
         .aq-notif-reward {
           margin-top: 14px;
           padding: 10px 14px;
-          border-radius: 12px;
-          background: rgba(74, 222, 128, 0.16);
-          border: 2px solid rgba(74, 222, 128, 0.5);
+          border-radius: 0;
+          clip-path: var(--cut-card-b, polygon(0.7% 1.8%, 99.3% 0.5%, 98.3% 99.4%, 1.6% 98.3%));
+          background: rgba(56, 229, 157, 0.16);
+          border: none;
+          border-left: 4px solid #38e59d;
           font-size: 15px;
           font-weight: 800;
           color: #bbf7d0;
@@ -206,71 +221,99 @@
           flex-wrap: wrap;
         }
         .aq-notif-btn {
-          border-radius: 12px;
+          position: relative;
+          isolation: isolate;
+          border-radius: 0;
           padding: 11px 18px;
           font-size: 15px;
           font-weight: 900;
           cursor: pointer;
-          border: 2.5px solid #161326;
-          background: rgba(28, 44, 72, 0.96);
+          border: none;
+          background: transparent;
           color: #e8f4ff;
-          box-shadow: 0 3px 0 #161326;
+          box-shadow: none;
+          transition: transform 0.09s ease;
         }
-        .aq-notif-btn:hover {
-          background: rgba(38, 60, 96, 0.98);
+        .aq-notif-btn::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          transform: translate(3px, 4px);
+          background: var(--paper-shadow, #06040e);
+          clip-path: var(--cut-btn, polygon(2.2% 2.6%, 98.6% 0%, 97.8% 97.4%, 0.6% 100%));
+          z-index: -2;
+          pointer-events: none;
         }
+        .aq-notif-btn::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: var(--aq-btn-fill, #262547);
+          clip-path: var(--cut-btn, polygon(2.2% 2.6%, 98.6% 0%, 97.8% 97.4%, 0.6% 100%));
+          z-index: -1;
+          pointer-events: none;
+        }
+        .aq-notif-btn:hover { transform: translate(-1px, -1.5px); }
+        .aq-notif-btn:active { transform: translate(2.5px, 3.5px); }
         .aq-notif-btn.primary {
-          background: linear-gradient(135deg, #ffd23f, #f59e0b);
+          --aq-btn-fill: #ffd23f;
           color: #161326;
         }
         .aq-notif-card.completed .aq-notif-btn.primary {
-          background: linear-gradient(135deg, #38e59d, #22c55e);
+          --aq-btn-fill: #2ed88f;
           color: #052011;
         }
         .aq-quest-card-clickable {
           cursor: pointer;
-          transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+          border-radius: 0 !important;
+          clip-path: var(--cut-card-a, polygon(1.9% 1%, 98.8% 0%, 100% 98.1%, 0.7% 100%));
+          border: 2.5px solid var(--paper-ink, #090713) !important;
+          border-right: 5px solid var(--paper-shadow, #06040e) !important;
+          border-bottom: 6px solid var(--paper-shadow, #06040e) !important;
+          box-shadow: none !important;
+          transition: transform 0.1s ease;
         }
         .aq-quest-card-clickable:hover,
         .aq-quest-card-clickable:focus-visible {
-          transform: translateY(-1px);
-          border-color: rgba(115, 250, 209, 0.85) !important;
-          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(115, 250, 209, 0.3);
+          transform: translate(-1px, -2px) rotate(-0.3deg);
+          border-top-color: #73fad1 !important;
           outline: none;
         }
+        .aq-quest-card-clickable:active {
+          transform: translate(2px, 3px);
+        }
         .aq-quest-card-selected {
-          border-color: rgba(255, 209, 102, 0.92) !important;
-          box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.36), 0 8px 22px rgba(255, 209, 102, 0.12);
-          background: linear-gradient(150deg, rgba(32, 40, 58, 0.94), rgba(18, 28, 46, 0.94)) !important;
+          border-top: 4px solid #ffd23f !important;
+          background: #272544 !important;
         }
         .aq-quest-card-main {
           position: relative;
-          border: 2.5px solid #ffd24c !important;
-          border-radius: 16px !important;
-          background: linear-gradient(155deg, rgba(46, 40, 62, 0.96), rgba(20, 28, 48, 0.96)) !important;
-          box-shadow: 0 0 0 2px #161326, 0 0 0 4.5px rgba(255, 210, 76, 0.42), 0 10px 26px rgba(245, 176, 36, 0.24), inset 0 1px 0 rgba(255, 240, 178, 0.45);
+          border: 2.5px solid var(--paper-ink, #090713) !important;
+          border-top: 4px solid #ffd24c !important;
+          border-right: 6px solid var(--paper-shadow, #06040e) !important;
+          border-bottom: 7px solid var(--paper-shadow, #06040e) !important;
+          border-radius: 0 !important;
+          clip-path: var(--cut-card-b, polygon(0.7% 1.8%, 99.3% 0.5%, 98.3% 99.4%, 1.6% 98.3%));
+          background: linear-gradient(155deg, #2d2745, #1b1a34) !important;
+          box-shadow: none !important;
         }
         .aq-quest-card-main.aq-quest-card-clickable:hover,
         .aq-quest-card-main.aq-quest-card-clickable:focus-visible {
-          transform: translateY(-1px);
-          border-color: #ffe27a !important;
-          box-shadow: 0 0 0 2px #161326, 0 0 0 4.5px rgba(255, 222, 106, 0.65), 0 12px 30px rgba(245, 176, 36, 0.34), inset 0 1px 0 rgba(255, 246, 204, 0.6);
+          transform: translate(-1px, -2px) rotate(-0.3deg);
+          border-top-color: #ffe27a !important;
           outline: none;
         }
         .aq-quest-card-main.completed {
-          border-color: #4ce0a8 !important;
-          background: linear-gradient(155deg, rgba(20, 48, 42, 0.96), rgba(18, 30, 48, 0.96)) !important;
-          box-shadow: 0 0 0 2px #161326, 0 0 0 4.5px rgba(76, 224, 168, 0.42), 0 10px 26px rgba(76, 224, 168, 0.2), inset 0 1px 0 rgba(167, 243, 208, 0.42);
+          border-top-color: #38e59d !important;
+          background: linear-gradient(155deg, #1b3634, #171e34) !important;
         }
         .aq-quest-card-main.completed.aq-quest-card-clickable:hover,
         .aq-quest-card-main.completed.aq-quest-card-clickable:focus-visible {
-          border-color: #7bf0c4 !important;
-          box-shadow: 0 0 0 2px #161326, 0 0 0 4.5px rgba(123, 240, 196, 0.62), 0 12px 30px rgba(76, 224, 168, 0.3), inset 0 1px 0 rgba(209, 250, 229, 0.55);
+          border-top-color: #7bf0c4 !important;
         }
         .aq-quest-card-main.failed {
-          border-color: #ff6e7a !important;
-          background: linear-gradient(155deg, rgba(48, 22, 34, 0.96), rgba(22, 24, 42, 0.96)) !important;
-          box-shadow: 0 0 0 2px #161326, 0 0 0 4.5px rgba(255, 110, 122, 0.42), 0 10px 26px rgba(255, 110, 122, 0.2), inset 0 1px 0 rgba(254, 202, 202, 0.35);
+          border-top-color: #ff5e6c !important;
+          background: linear-gradient(155deg, #351b2b, #1b1930) !important;
         }
         .aq-quest-footer {
           margin-top: 12px;
@@ -286,10 +329,11 @@
           font-size: 13.5px;
           font-weight: 700;
           color: #b8e2fc;
-          background: rgba(14, 24, 42, 0.78);
-          border: 1px solid rgba(110, 175, 220, 0.3);
-          border-radius: 999px;
-          padding: 6px 13px;
+          background: #141328;
+          border: none;
+          border-radius: 0;
+          clip-path: var(--cut-pill, polygon(3% 4%, 97.6% 0%, 99% 95%, 1.4% 100%));
+          padding: 6px 14px;
           max-width: 100%;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -298,27 +342,22 @@
         .aq-track-btn {
           appearance: none;
           -webkit-appearance: none;
-          border-radius: 999px;
-          padding: 6px 13px;
+          border-radius: 0;
+          clip-path: var(--cut-btn, polygon(2.2% 2.6%, 98.6% 0%, 97.8% 97.4%, 0.6% 100%));
+          padding: 6px 14px;
           font-size: 13.5px;
           font-weight: 800;
           cursor: pointer;
-          border: 1.5px solid rgba(140, 190, 235, 0.45);
-          background: rgba(22, 36, 58, 0.94);
+          border: none;
+          background: #252444;
           color: #e8f4ff;
-          transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+          transition: transform 0.09s ease;
         }
-        .aq-track-btn:hover {
-          border-color: rgba(255, 209, 102, 0.78);
-          background: rgba(34, 48, 72, 0.96);
-        }
-        .aq-track-btn:active {
-          transform: scale(0.96);
-        }
+        .aq-track-btn:hover { transform: translateY(-1px); background: #313059; }
+        .aq-track-btn:active { transform: translate(1.5px, 2px); }
         .aq-track-btn.active {
-          border-color: rgba(255, 209, 102, 0.92);
-          background: linear-gradient(135deg, rgba(255, 209, 102, 0.26), rgba(245, 158, 11, 0.22));
-          color: #ffe394;
+          background: #ffd23f;
+          color: #161326;
         }
         .aq-hdr-actions {
           display: flex;
@@ -326,18 +365,21 @@
           gap: 10px;
         }
         .aq-hdr-compass-btn {
-          background: rgba(56, 224, 255, 0.16);
-          border: 1.5px solid rgba(56, 224, 255, 0.55);
-          color: #c5f7ff;
-          border-radius: 10px;
+          background: #1f4c64;
+          border: none;
+          color: #d6fbff;
+          border-radius: 0;
+          clip-path: var(--cut-btn, polygon(2.2% 2.6%, 98.6% 0%, 97.8% 97.4%, 0.6% 100%));
           padding: 7px 14px;
           font-size: 14.5px;
           font-weight: 800;
           cursor: pointer;
-          transition: background 0.14s ease, border-color 0.14s ease;
+          transition: transform 0.09s ease;
         }
         .aq-hdr-compass-btn:hover {
-          background: rgba(56, 224, 255, 0.26);
+          background: #286280;
+          transform: translateY(-1px);
+        }
           border-color: rgba(56, 224, 255, 0.85);
         }
         #assemblage-quest-journal {
@@ -1244,17 +1286,18 @@
       journalOverlay.id = "assemblage-quest-journal";
       journalOverlay.style.cssText = [
         "position:fixed;inset:0;z-index:10040;display:none;align-items:center;justify-content:center;",
-        "background:rgba(4,8,16,0.62);backdrop-filter:blur(4px);pointer-events:auto;"
+        "background:var(--paper-veil,rgba(8,7,16,0.84));pointer-events:auto;"
       ].join("");
 
       const panel = document.createElement("div");
       panel.className = "aq-journal-panel";
       panel.style.cssText = [
-        "width:min(700px,95vw);background:rgba(14,22,38,0.98);",
-        "border:3px solid #161326;border-radius:20px;",
-        "box-shadow:0 0 0 2px rgba(246,198,86,0.55),6px 8px 0 #161326,0 18px 48px rgba(0,0,0,0.65);",
+        "width:min(700px,95vw);background:linear-gradient(165deg,var(--paper-bg,#16172a),var(--paper-bg-deep,#0c0d1a));",
+        "border:2.5px solid var(--paper-ink,#070611);border-top:4px solid #ffd859;",
+        "border-right:7px solid var(--paper-shadow,#020207);border-bottom:9px solid var(--paper-shadow,#020207);",
+        "border-radius:0;clip-path:var(--cut-panel,url(#paper-cut-panel));",
         "padding:22px 24px;display:flex;flex-direction:column;gap:16px;",
-        "color:#eef5ff;font-family:\"Fredoka\",\"Nunito\",system-ui,-apple-system,sans-serif;"
+        "color:#f4f8ff;font-family:var(--paper-font,\"Fredoka\",\"Nunito\",system-ui,-apple-system,sans-serif);"
       ].join("");
 
       const hdr = document.createElement("div");
@@ -1284,8 +1327,8 @@
       closeBtn.type = "button";
       closeBtn.textContent = "✕";
       closeBtn.style.cssText = [
-        "background:#ff5e6c;border:2.5px solid #161326;box-shadow:0 3px 0 #161326;",
-        "color:#ffffff;border-radius:10px;width:36px;height:36px;cursor:pointer;font-size:15px;font-weight:900;"
+        "background:#e84c5c;border:2.5px solid var(--paper-ink,#090713);border-right:4px solid var(--paper-shadow,#06040e);border-bottom:5px solid var(--paper-shadow,#06040e);",
+        "color:#ffffff;border-radius:0;clip-path:var(--cut-btn,polygon(2.2% 2.6%, 98.6% 0%, 97.8% 97.4%, 0.6% 100%));width:38px;height:38px;cursor:pointer;font-size:15px;font-weight:900;"
       ].join("");
       closeBtn.addEventListener("click", () => toggleJournal(false));
 

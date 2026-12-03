@@ -99,17 +99,19 @@
           #${CARD_ID} {
             --bl-accent: ${accentDefault};
             width: min(${maxWidth}px, 92vw);
-            border-radius: ${borderRadius}px;
+            border-radius: 0;
+            clip-path: var(--cut-panel, url(#paper-cut-panel));
             padding: 0 0 24px;
             overflow: hidden;
-            background: ${cfg.cardBg || "rgba(18, 18, 32, 0.96)"};
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: ${borderWidth}px solid #161326;
-            box-shadow: 0 0 0 2px var(--bl-accent), 6px 8px 0 #161326, ${cardShadow};
+            background: ${cfg.cardBg || "linear-gradient(165deg, #16172a, #0c0d1a)"};
+            border: ${borderWidth}px solid var(--paper-ink, #070611);
+            border-top: 4px solid var(--bl-accent);
+            border-right: 7px solid var(--paper-shadow, #020207);
+            border-bottom: 9px solid var(--paper-shadow, #020207);
+            box-shadow: none;
             color: ${cfg.textColor || "#f8fafc"};
             text-align: center;
-            font-family: "Fredoka", "Nunito", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            font-family: var(--paper-font, "Fredoka", "Nunito", system-ui, -apple-system, Segoe UI, Roboto, sans-serif);
             display: flex; flex-direction: column; align-items: center; gap: 0;
             ${animCard}
           }
@@ -145,16 +147,18 @@
             z-index: 2;
             width: 84px;
             height: 84px;
-            border-radius: 22px;
-            border: 3px solid #161326;
-            background: rgba(14, 20, 38, 0.9);
-            box-shadow: 0 4px 0 #161326;
+            border-radius: 0;
+            clip-path: var(--cut-card-a, polygon(1.9% 1%, 98.8% 0%, 100% 98.1%, 0.7% 100%));
+            border: 3px solid var(--paper-ink, #090713);
+            border-right: 5px solid var(--paper-shadow, #06040e);
+            border-bottom: 6px solid var(--paper-shadow, #06040e);
+            background: #151428;
+            box-shadow: none;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: ${iconSize}px;
             line-height: 1;
-            filter: ${iconFilter};
           }
           #${TITLE_ID} {
             font-size: ${titleSize}px;

@@ -155,11 +155,51 @@
     }
   }
 
-  function drawCompanion(ctx, timeSec, state, _env) {
+  function getCompanionScreenPos(state, env) {
+    const oct = state && state.companion;
+    if (!oct || oct.hidden) return null;
+    if (Number.isFinite(oct._screenX) && Number.isFinite(oct._screenY)) {
+      return {
+        x: oct._screenX,
+        y: oct._screenY,
+        scale: Number.isFinite(oct._screenScale) ? oct._screenScale : 1,
+      };
+    }
+    if (env && typeof env.worldToScreen === "function") {
+      const sp = env.worldToScreen(oct.x, oct.y);
+      const zoom = Number(env.currentZoom) || 1;
+      return {
+        x: sp.x,
+        y: sp.y - (oct.bodyHeight || 10) * zoom,
+        scale: zoom,
+      };
+    }
+    return null;
+  }
+
+  function drawCompanion(ctx, timeSec, state, env) {
     if (!state || !state.companion || state.companion.hidden) return;
     const oct = state.companion;
     const octMod = getCompanionMod();
     if (!octMod || typeof octMod.drawOne !== "function") return;
+    if (env && typeof env.worldToScreen === "function") {
+      const sp = env.worldToScreen(oct.x, oct.y);
+      const zoom = Number(env.currentZoom) || 1;
+      oct._screenX = sp.x;
+      oct._screenY = sp.y - (oct.bodyHeight || 10) * zoom;
+      oct._screenScale = zoom;
+    }
+    if (state.manualPaused && (state.mode === "mission" || state.mode === "training")) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 183, 3, 0.9)";
+      ctx.fillStyle = "rgba(255, 183, 3, 0.14)";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(oct.x, oct.y - (oct.bodyHeight || 10) * 0.45, Math.max(18, (oct.bodyR || 10) * 1.9), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
     octMod.drawOne(ctx, oct, timeSec);
     if (oct.muzzleFlash > 0) {
       const a = H.clamp(oct.muzzleFlash / 0.11, 0, 1);
@@ -186,6 +226,22 @@
     const oct = state.companion;
     const octMod = getCompanionMod();
     if (!octMod || typeof octMod.draw25D !== "function") return;
+    const bodyPt = projectPoint(oct.x, oct.y, oct.bodyHeight || 10);
+    oct._screenX = bodyPt.x;
+    oct._screenY = bodyPt.y;
+    oct._screenScale = bodyPt.scale || 1;
+    if (state.manualPaused && (state.mode === "mission" || state.mode === "training")) {
+      const ringR = Math.max(18, (oct.bodyR || 10) * 1.9) * (bodyPt.scale || 1);
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 183, 3, 0.9)";
+      ctx.fillStyle = "rgba(255, 183, 3, 0.14)";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(bodyPt.x, bodyPt.y, ringR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
     octMod.draw25D(ctx, oct, projectPoint, eased, timeSec);
     if (oct.muzzleFlash > 0) {
       const a = H.clamp(oct.muzzleFlash / 0.11, 0, 1);
@@ -1845,6 +1901,7 @@
     getStratagemById,
     ensureCompanion,
     snapCompanionToAlien,
+    getCompanionScreenPos,
     updateCompanion,
     drawCompanion,
     drawCompanion25D,

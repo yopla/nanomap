@@ -45,6 +45,7 @@
         selectHubWeaponById,
         toggleHubStratagemById,
         selectActiveWeapon,
+        selectPauseWeapon: (idx) => selectActiveWeapon(idx, { fromPauseBubble: true }),
         cycleActiveWeapon,
         reloadWeapon: () => {
           if (state.manualPaused) return;
@@ -351,9 +352,20 @@
     }
   }
 
-  function selectActiveWeapon(idx) {
-    if (state.manualPaused) return;
-    if (!H.combat.switchWeapon(state, idx, latestEnv)) return;
+  function selectActiveWeapon(idx, opts) {
+    const fromPauseBubble = Boolean(opts && opts.fromPauseBubble);
+    if (state.manualPaused && !fromPauseBubble) return;
+    const alreadyActive = Number(state.activeWeaponIdx) === Number(idx);
+    if (!alreadyActive) {
+      if (!H.combat.switchWeapon(state, idx, latestEnv)) return;
+    } else if (fromPauseBubble) {
+      H.playSound("beep");
+    }
+    if (fromPauseBubble && state.manualPaused) {
+      state.manualPaused = false;
+      syncPauseState();
+      return;
+    }
     if (ui && state.minimapOpen) ui.renderMinimap(state, latestEnv);
     if (ui) ui.sync(state, latestEnv, true);
   }
@@ -595,6 +607,41 @@
     }
   }
 
+  function isHitCompanion(wx, wy, sx, sy, env) {
+    const oct = state.companion;
+    if (!oct || oct.hidden) return false;
+    const e = env || latestEnv;
+    const alien = e && e.alien;
+    const sp = H.combat && typeof H.combat.getCompanionScreenPos === "function"
+      ? H.combat.getCompanionScreenPos(state, e)
+      : null;
+    if (sp && Number.isFinite(sx) && Number.isFinite(sy)) {
+      const hitR = Math.max(28, 32 * sp.scale);
+      const octDist = Math.hypot(sx - sp.x, sy - sp.y);
+      if (octDist <= hitR) {
+        if (alien && e && typeof e.worldToScreen === "function" && !(typeof window !== "undefined" && window.Assemblage25DActive)) {
+          const asp = e.worldToScreen(alien.x, alien.y);
+          const alienDist = Math.hypot(sx - asp.x, sy - asp.y);
+          if (alienDist < octDist && alienDist <= 28 * sp.scale) return false;
+        } else if (alien) {
+          const wOctDist = Math.hypot(wx - oct.x, wy - oct.y);
+          const wAlienDist = Math.hypot(wx - alien.x, wy - alien.y);
+          if (wAlienDist < wOctDist && wAlienDist <= 26) return false;
+        }
+        return true;
+      }
+    }
+    const wOctDist = Math.hypot(wx - oct.x, wy - oct.y);
+    if (wOctDist <= 34) {
+      if (alien) {
+        const wAlienDist = Math.hypot(wx - alien.x, wy - alien.y);
+        if (wAlienDist < wOctDist && wAlienDist <= 28) return false;
+      }
+      return true;
+    }
+    return false;
+  }
+
   function onPausedCanvasPointerDown(e) {
     if (!state.manualPaused) return;
     if (state.mode !== "mission" && state.mode !== "training") return;
@@ -607,7 +654,9 @@
     if (e.pointerType === "mouse" && e.button !== 0) return;
 
     const rect = latestEnv.canvas.getBoundingClientRect();
-    const w = latestEnv.screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const w = latestEnv.screenToWorld(sx, sy);
     if (state.combat && state.stratagemReadyIdx >= 0) {
       e.preventDefault();
       e.stopPropagation();
@@ -618,12 +667,22 @@
       }
       return;
     }
+    if (isHitCompanion(w.x, w.y, sx, sy, latestEnv)) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleManualPause();
+      return;
+    }
     const alien = latestEnv.alien;
     if (alien && Math.hypot(w.x - alien.x, w.y - alien.y) <= 42) {
       e.preventDefault();
       e.stopPropagation();
       openMinimap();
+      return;
     }
+    e.preventDefault();
+    e.stopPropagation();
+    toggleManualPause();
   }
 
   function attachListeners() {
@@ -764,7 +823,7 @@
     unloaded = true;
   }
 
-  function onPointerDown(wx, wy, _sx, _sy, _touchId, env) {
+  function onPointerDown(wx, wy, sx, sy, _touchId, env) {
     latestEnv = env;
     attachAlienBubble(env);
     const alien = env && env.alien;
@@ -772,6 +831,10 @@
       if (state.mode === "training" && state.combat && state.stratagemReadyIdx >= 0) {
         H.combat.throwStratagemBeacon(state, state.stratagemReadyIdx, wx, wy, env);
         if (ui) ui.sync(state, env, true);
+        return true;
+      }
+      if (state.mode === "training" && state.combat && isHitCompanion(wx, wy, sx, sy, env)) {
+        toggleManualPause();
         return true;
       }
       if (Math.hypot(wx - H.map.TELESCOPE_POS.x, wy - H.map.TELESCOPE_POS.y) <= 52) {
@@ -785,6 +848,10 @@
       if (state.stratagemReadyIdx >= 0) {
         H.combat.throwStratagemBeacon(state, state.stratagemReadyIdx, wx, wy, env);
         if (ui) ui.sync(state, env, true);
+        return true;
+      }
+      if (isHitCompanion(wx, wy, sx, sy, env)) {
+        toggleManualPause();
         return true;
       }
       if (alien && Math.hypot(wx - alien.x, wy - alien.y) <= 36) {

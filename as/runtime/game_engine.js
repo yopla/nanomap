@@ -6,6 +6,39 @@
   window.ASSEMBLAGE_ASSET_BASE = ASSET_BASE;
   window.ASSEMBLAGE_SCENARIO_ID = String(SCENARIO_META?.id || "base");
 
+  // Découpes courbes Bézier SVG (objectBoundingBox) pour le thème papier découpé D4×D0 (60 FPS mobile)
+  (function ensurePaperCutSvgDefs() {
+    if (typeof document === "undefined" || !document.body || document.getElementById("assemblage-paper-defs")) return;
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.id = "assemblage-paper-defs";
+    svg.setAttribute("width", "0");
+    svg.setAttribute("height", "0");
+    svg.setAttribute("aria-hidden", "true");
+    svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;";
+    svg.innerHTML = `<defs>
+      <clipPath id="paper-cut-panel" clipPathUnits="objectBoundingBox">
+        <path d="M 0.032,0.012 Q 0.50,0.000 0.968,0.014 Q 0.999,0.032 0.996,0.50 Q 0.998,0.968 0.966,0.989 Q 0.50,1.000 0.032,0.986 Q 0.001,0.966 0.004,0.50 Q 0.002,0.034 0.032,0.012 Z" />
+      </clipPath>
+      <clipPath id="paper-cut-panel-alt" clipPathUnits="objectBoundingBox">
+        <path d="M 0.028,0.015 Q 0.48,0.000 0.966,0.011 Q 0.998,0.030 0.995,0.48 Q 0.999,0.966 0.970,0.986 Q 0.52,1.000 0.034,0.989 Q 0.002,0.970 0.005,0.52 Q 0.001,0.032 0.028,0.015 Z" />
+      </clipPath>
+      <clipPath id="paper-cut-card-a" clipPathUnits="objectBoundingBox">
+        <path d="M 0.06,0.02 Q 0.52,0.00 0.95,0.03 Q 1.00,0.07 0.99,0.52 Q 0.99,0.94 0.94,0.98 Q 0.48,1.00 0.05,0.97 Q 0.00,0.93 0.01,0.48 Q 0.01,0.06 0.06,0.02 Z" />
+      </clipPath>
+      <clipPath id="paper-cut-card-b" clipPathUnits="objectBoundingBox">
+        <path d="M 0.05,0.03 Q 0.48,0.00 0.94,0.02 Q 0.99,0.06 0.99,0.48 Q 1.00,0.93 0.95,0.97 Q 0.52,1.00 0.06,0.98 Q 0.01,0.94 0.01,0.52 Q 0.00,0.07 0.05,0.03 Z" />
+      </clipPath>
+      <clipPath id="paper-cut-btn" clipPathUnits="objectBoundingBox">
+        <path d="M 0.06,0.04 Q 0.50,0.00 0.95,0.05 Q 1.00,0.14 0.99,0.50 Q 1.00,0.88 0.94,0.96 Q 0.50,1.00 0.05,0.95 Q 0.00,0.86 0.01,0.50 Q 0.00,0.12 0.06,0.04 Z" />
+      </clipPath>
+      <clipPath id="paper-cut-btn-alt" clipPathUnits="objectBoundingBox">
+        <path d="M 0.05,0.05 Q 0.50,0.00 0.94,0.04 Q 1.00,0.12 0.99,0.50 Q 1.00,0.86 0.95,0.95 Q 0.50,1.00 0.06,0.96 Q 0.00,0.88 0.01,0.50 Q 0.00,0.14 0.05,0.05 Z" />
+      </clipPath>
+    </defs>`;
+    document.body.prepend(svg);
+  })();
+
   const bootLoadingOverlayEl = document.getElementById("boot-loading-overlay");
   const bootLoadingStatusEl = document.getElementById("boot-loading-status");
   let bootLoadingHidden = false;
