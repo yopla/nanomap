@@ -1102,6 +1102,15 @@
           } else if (k === "craft_fail") {
             sfxTone(230, 150, 0.11, "sawtooth", 0.065, 0);
             sfxTone(165, 110, 0.13, "triangle", 0.06, 0.07);
+            emitHostEvent("audio:glitch", { source: "craft_fail", intensity: 0.45, duration: 0.15 });
+          } else if (k === "glitch") {
+            sfxTone(190, 82, 0.09, "sawtooth", 0.065, 0);
+            sfxNoise(0.11, 1850, 1.4, 0.055, 0.01);
+            emitHostEvent("audio:glitch", {
+              source: String(opts.source || "sfx_glitch"),
+              intensity: Number(opts.intensity) || 0.72,
+              duration: Number(opts.duration) || 0.18,
+            });
           } else if (k === "ui_click") {
             sfxTone(620, 740, 0.045, "sine", 0.055, 0);
           } else if (k === "ui_open") {

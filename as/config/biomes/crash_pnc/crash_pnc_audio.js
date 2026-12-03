@@ -107,6 +107,9 @@
       case "glitch":
         tone(190, 85, 0.09, "sawtooth", 0.05);
         noiseBurst(0.11, 1800, 0.06);
+        if (window.AssemblageRuntime && typeof window.AssemblageRuntime.triggerVideoGlitch === "function") {
+          window.AssemblageRuntime.triggerVideoGlitch({ source: "crash_pnc_glitch", intensity: 0.78, duration: 0.18 });
+        }
         break;
       case "steam":
         noiseBurst(0.55, 2200, 0.11);

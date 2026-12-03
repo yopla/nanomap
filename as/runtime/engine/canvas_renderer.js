@@ -792,6 +792,124 @@
       }
     }
 
+    const MAX_GLITCH_SLICES = 5;
+    const glitchSlices = [];
+    for (let i = 0; i < MAX_GLITCH_SLICES; i++) {
+      glitchSlices.push({ yRatio: 0, hPx: 3, xRatio: 0, wRatio: 1, kind: 0, shiftPx: 0 });
+    }
+    const videoGlitchState = {
+      remaining: 0,
+      duration: 0.18,
+      intensity: 0.6,
+      stepTimer: 0,
+      activeCount: 0,
+      lastTriggerMs: 0,
+    };
+    const reducedMotionQuery = (typeof window !== "undefined" && typeof window.matchMedia === "function")
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+
+    function reseedGlitchSlices(intensity) {
+      const reduced = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+      const saver = Boolean(state.batterySaver);
+      const count = reduced
+        ? 1
+        : (saver
+          ? Math.min(3, Math.max(2, Math.round(intensity * 3)))
+          : Math.min(MAX_GLITCH_SLICES, Math.max(2, Math.round(2 + intensity * 3))));
+      videoGlitchState.activeCount = count;
+      for (let i = 0; i < count; i++) {
+        const s = glitchSlices[i];
+        s.yRatio = 0.06 + Math.random() * 0.86;
+        s.hPx = reduced ? 2 : (2 + Math.floor(Math.random() * 5));
+        const fullWidth = reduced || Math.random() < 0.35;
+        s.xRatio = fullWidth ? 0 : (Math.random() * 0.28);
+        s.wRatio = fullWidth ? 1 : (0.45 + Math.random() * 0.55);
+        // 0 = cyan, 1 = magenta, 2 = dark dropout
+        s.kind = reduced ? 0 : (i === 0 ? 0 : (i === 1 ? 1 : (Math.random() < 0.38 ? 2 : (i & 1))));
+        s.shiftPx = reduced ? 0 : ((Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 6));
+      }
+    }
+
+    function triggerVideoGlitch(opts = {}) {
+      const nowMs = (typeof performance !== "undefined" && typeof performance.now === "function")
+        ? performance.now()
+        : Date.now();
+      const intensity = Math.max(0.15, Math.min(1.0, Number(opts.intensity ?? 0.62) || 0.62));
+      const duration = Math.max(0.08, Math.min(0.38, Number(opts.duration ?? 0.18) || 0.18));
+      // Anti-doublon si plusieurs sources audio émettent en même temps
+      if ((nowMs - videoGlitchState.lastTriggerMs) < 45 && intensity <= videoGlitchState.intensity + 0.05) {
+        return;
+      }
+      videoGlitchState.lastTriggerMs = nowMs;
+      videoGlitchState.duration = Math.max(videoGlitchState.remaining, duration);
+      videoGlitchState.remaining = videoGlitchState.duration;
+      videoGlitchState.intensity = Math.max(videoGlitchState.intensity * 0.5, intensity);
+      videoGlitchState.stepTimer = state.batterySaver ? 0.072 : 0.048;
+      reseedGlitchSlices(videoGlitchState.intensity);
+    }
+
+    function drawVideoGlitchOverlay(dt) {
+      if (videoGlitchState.remaining <= 0) return;
+      const stepDt = dt > 0 ? dt : 0;
+      videoGlitchState.remaining -= stepDt;
+      if (videoGlitchState.remaining <= 0) {
+        videoGlitchState.remaining = 0;
+        videoGlitchState.intensity = 0;
+        return;
+      }
+
+      const reduced = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+      const saver = Boolean(state.batterySaver);
+      if (stepDt > 0) {
+        videoGlitchState.stepTimer -= stepDt;
+        if (videoGlitchState.stepTimer <= 0) {
+          videoGlitchState.stepTimer = saver ? 0.072 : 0.048;
+          reseedGlitchSlices(videoGlitchState.intensity);
+        }
+      }
+
+      const { viewW, viewH } = state;
+      if (!viewW || !viewH) return;
+      const fade = Math.min(1, videoGlitchState.remaining / Math.max(0.05, videoGlitchState.duration * 0.55));
+      const env = fade * videoGlitchState.intensity;
+      if (env <= 0.015) return;
+
+      ctx.save();
+      // Frange chromatique ultra-légère sur les bords (2 fillRect, zéro readback GPU)
+      if (!reduced) {
+        const edgeW = env > 0.55 ? 3 : 2;
+        ctx.globalAlpha = 0.16 * env;
+        ctx.fillStyle = "#38f2e6";
+        ctx.fillRect(0, 0, edgeW, viewH);
+        ctx.fillStyle = "#ff4c8a";
+        ctx.fillRect(viewW - edgeW, 0, edgeW, viewH);
+      }
+
+      const count = videoGlitchState.activeCount;
+      for (let i = 0; i < count; i++) {
+        const s = glitchSlices[i];
+        const y = (s.yRatio * viewH) | 0;
+        const x = ((s.xRatio * viewW) + s.shiftPx) | 0;
+        const w = (s.wRatio * viewW) | 0;
+        if (s.kind === 2) {
+          ctx.globalAlpha = 0.24 * env;
+          ctx.fillStyle = "#0a0816";
+          ctx.fillRect(0, y, viewW, s.hPx);
+        } else {
+          ctx.globalAlpha = (reduced ? 0.12 : 0.22) * env;
+          ctx.fillStyle = s.kind === 0 ? "#38f2e6" : "#ff4c8a";
+          ctx.fillRect(x, y, w, s.hPx);
+          if (i === 0 && !reduced && !saver) {
+            ctx.globalAlpha = 0.24 * env;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(x, y, w, 1);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
     return {
       drawPickups,
       drawChunk,
@@ -803,6 +921,8 @@
       drawJoystick,
       drawWorld,
       drawShipFlightOverlay,
+      triggerVideoGlitch,
+      drawVideoGlitchOverlay,
     };
   };
 })();

@@ -679,6 +679,7 @@
   function createBiomeAudio(deps = {}) {
     const hostAudio = deps.hostAudio || window.AssemblageRuntime.hostAudio || null;
     const onHostEvent = typeof deps.onHostEvent === "function" ? deps.onHostEvent : null;
+    const emitHostEvent = typeof deps.emitHostEvent === "function" ? deps.emitHostEvent : null;
     const getActiveBiome = typeof deps.getActiveBiome === "function" ? deps.getActiveBiome : () => null;
     const getActiveBiomeId = typeof deps.getActiveBiomeId === "function" ? deps.getActiveBiomeId : () => "plaine_astrale";
     const getAlien = typeof deps.getAlien === "function" ? deps.getAlien : () => null;
@@ -1595,6 +1596,24 @@
       }
     }
 
+    function notifyAudioGlitch(source, intensity = 0.6, duration = 0.19, delaySec = 0) {
+      const fire = () => {
+        if (suspended || cinematicActive) return;
+        const payload = { source, intensity, duration };
+        if (emitHostEvent) {
+          try { emitHostEvent("audio:glitch", payload); } catch (_e) {}
+        } else if (window.AssemblageRuntime && typeof window.AssemblageRuntime.triggerVideoGlitch === "function") {
+          try { window.AssemblageRuntime.triggerVideoGlitch(payload); } catch (_e) {}
+        }
+      };
+      const delayMs = Math.round(Math.max(0, Number(delaySec) || 0) * 1000);
+      if (delayMs > 12) {
+        setTimeout(fire, delayMs);
+      } else {
+        fire();
+      }
+    }
+
     // Signatures sonores étranges spécifiques à chaque biome
     function playBiomeDetail(profile, startTime) {
       if (!ac || isMusicMuted() || suspended) return;
@@ -1618,6 +1637,12 @@
         // Onde radio courte distance + micro-bégaiement statique
         playRadioWisp(startTime, 1120 + Math.random() * 520, 0.55, 0.038, -0.32);
         playGranularDust(startTime + 0.18, 2800, 4, 0.030, 0.6);
+        notifyAudioGlitch(
+          kind,
+          kind === "sonar_glitch" ? 0.68 : 0.48,
+          kind === "sonar_glitch" ? 0.21 : 0.17,
+          Math.max(0, startTime - ac.currentTime)
+        );
       } else if (kind === "lantern_waltz") {
         // Boîte à musique légèrement désaccordée + poussière d'étoiles
         playRingModGlass(startTime, rootHz * 1.5, 2.01, 0.9, 0.034, -0.28);
@@ -1981,6 +2006,7 @@
         // Court-circuit synthé léger sur assemblage raté
         playSciFiSweep(280, 125, 0.28, 0.062, "sawtooth", 3.4);
         playVoiceNote("synthPluck", midiToHz(profile.rootMidi - 1), c.currentTime + 0.06, 0.25, 0.055, 0, true);
+        notifyAudioGlitch("craft_fail", 0.45, 0.15, 0);
       } else if (k === "extension_reveal") {
         // Révélation d'une nouvelle extension / carte titre
         duckBackgroundBriefly(0.46, 1.5);

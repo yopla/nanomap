@@ -3211,7 +3211,10 @@
     drawJoystick,
     drawWorld,
     drawShipFlightOverlay,
+    triggerVideoGlitch,
+    drawVideoGlitchOverlay,
   } = Object.assign(app.api, window.AssemblageRuntime.createCanvasRenderer(app));
+  window.AssemblageRuntime.triggerVideoGlitch = triggerVideoGlitch;
 
   // --- Système d'extensions HTML (chargement par nom de fichier, hooks d'interception & carton titre) ---
   const settingsExtSlotEl = document.getElementById("settings-extensions-slot");
@@ -3425,6 +3428,7 @@
     ? window.AssemblageRuntime.createBiomeAudio({
       hostAudio,
       onHostEvent,
+      emitHostEvent,
       getActiveBiome: () => app.state.activeBiome,
       getActiveBiomeId: () => app.state.activeBiomeId,
       getAlien: () => alien,
@@ -3433,6 +3437,11 @@
       isIntegratedBiome,
     })
     : null;
+  if (typeof onHostEvent === "function" && typeof triggerVideoGlitch === "function") {
+    onHostEvent("audio:glitch", (payload) => {
+      triggerVideoGlitch(payload || {});
+    });
+  }
   if (biomeAudio) {
     window.AssemblageRuntime.biomeAudio = biomeAudio;
     hostServicesMap.set("biomeAudio", biomeAudio);
@@ -5159,6 +5168,9 @@
     runHook("drawHudAfter", () => {}, timeSec);
     if (app.state.shipFlightAnim && typeof drawShipFlightOverlay === "function") {
       drawShipFlightOverlay(timeSec);
+    }
+    if (typeof drawVideoGlitchOverlay === "function") {
+      drawVideoGlitchOverlay(pausedNow ? 0 : dt);
     }
 
     if (pausedNow) {
