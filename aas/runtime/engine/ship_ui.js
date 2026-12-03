@@ -817,7 +817,8 @@
       const slotB = state.slotB;
       const craftLongPressMs = state.craftLongPressMs;
 
-      elementsGridEl.innerHTML = "";
+      const prevScrollLeft = gridWrapEl ? gridWrapEl.scrollLeft : 0;
+      const prevScrollTop = gridWrapEl ? gridWrapEl.scrollTop : 0;
       const filtered = state.elementsList.filter(el => {
         const qty = api.getQty(el.id);
         const isRecipeOnly = isElementRecipeOnly(el.id);
@@ -831,6 +832,7 @@
       });
 
       if (filtered.length === 0) {
+        elementsGridEl.replaceChildren();
         emptyMsgEl.style.display = "block";
         if (levelFilter === LEVEL_FILTER_MENU) {
           emptyMsgEl.textContent = showAllDiscovered
@@ -845,6 +847,7 @@
       }
       emptyMsgEl.style.display = "none";
 
+      const frag = document.createDocumentFragment();
       for (const el of filtered) {
         const qty = api.getQty(el.id);
         const rem = getRemainingQty(el.id);
@@ -936,7 +939,12 @@
           };
         }, { passive: false });
         card.addEventListener("click", () => onElementCardClick(el.id, false));
-        elementsGridEl.appendChild(card);
+        frag.appendChild(card);
+      }
+      elementsGridEl.replaceChildren(frag);
+      if (gridWrapEl) {
+        gridWrapEl.scrollLeft = prevScrollLeft;
+        gridWrapEl.scrollTop = prevScrollTop;
       }
     }
 

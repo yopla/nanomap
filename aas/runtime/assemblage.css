@@ -244,8 +244,11 @@
   }
   .slot-btn {
     min-width: 0;
+    height: 88px;
     min-height: 88px;
-    padding: 12px 16px;
+    max-height: 88px;
+    overflow: hidden;
+    padding: 10px 14px;
     border-radius: 16px;
     background: rgba(14, 22, 42, 0.95);
     border: 3px dashed rgba(108, 168, 224, 0.78);
@@ -347,8 +350,10 @@
   .btn-assemble {
     position: relative;
     overflow: hidden;
+    height: 68px;
     min-height: 68px;
-    padding: 8px 20px;
+    max-height: 68px;
+    padding: 6px 20px;
     border-radius: 16px;
     background: #38e59d;
     border: 3px solid #161326;
@@ -924,13 +929,18 @@
   }
   #bench-feedback {
     text-align: center;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
     color: #9bfce0;
     text-shadow: 0 2px 0 #161326;
-    line-height: 1.35;
+    height: 22px;
+    min-height: 22px;
+    line-height: 22px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  #bench-feedback:empty { display: none; }
+  #bench-feedback:empty { visibility: hidden; }
   .ship-toolbar {
     flex-shrink: 0;
     display: flex;
@@ -1586,12 +1596,13 @@
     #elements-grid {
       grid-template-columns: none;
       grid-auto-flow: column;
-      grid-template-rows: repeat(auto-fill, 84px);
-      grid-auto-columns: 84px;
+      grid-template-rows: repeat(3, 82px);
+      grid-auto-columns: 82px;
       height: 100%;
       width: max-content;
       min-width: 100%;
-      align-content: start;
+      align-content: center;
+      justify-content: start;
     }
     .el-card {
       width: 100%;
@@ -1638,7 +1649,7 @@
       grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
       gap: 7px;
     }
-    .slot-btn { min-height: 68px; padding: 8px 8px; font-size: 13.5px; border-radius: 13px; }
+    .slot-btn { height: 68px; min-height: 68px; max-height: 68px; padding: 6px 8px; font-size: 13.5px; border-radius: 13px; }
     .slot-btn.filled { padding: 4px; }
     .slot-icon { font-size: 40px; }
     .slot-sub { font-size: 11px; }
@@ -1646,11 +1657,14 @@
     .bench-arrow { display: none; }
     .btn-assemble {
       grid-column: 1 / 4;
-      min-height: 46px;
-      padding: 0 14px;
+      height: 48px;
+      min-height: 48px;
+      max-height: 48px;
+      padding: 2px 14px;
       font-size: 15px;
       border-radius: 13px;
     }
+    #bench-feedback { height: 19px; min-height: 19px; line-height: 19px; font-size: 12.5px; }
 
     #ship-view-hub { gap: clamp(6px, 1.4dvh, 11px); padding: 4px 2px; }
     #hub-biome-badge { padding: 2px 6px; gap: 6px; }
@@ -1746,13 +1760,14 @@
     #elements-grid {
       grid-template-columns: none;
       grid-auto-flow: column;
-      grid-template-rows: repeat(auto-fill, 74px);
+      grid-template-rows: repeat(2, 74px);
       grid-auto-columns: 74px;
       gap: 9px;
       height: 100%;
       width: max-content;
       min-width: 100%;
-      align-content: start;
+      align-content: center;
+      justify-content: start;
     }
     .el-card {
       border-radius: 12px;
@@ -1906,12 +1921,13 @@
       gap: 7px;
     }
     .bench-arrow { display: inline; }
-    .slot-btn { min-height: 44px; padding: 4px 8px; font-size: 12.5px; }
+    .slot-btn { height: 44px; min-height: 44px; max-height: 44px; padding: 4px 8px; font-size: 12.5px; }
     .slot-btn.filled { padding: 2px; overflow: hidden; }
     .slot-icon { font-size: 32px; }
     .slot-icon .el-sprite { transform: scale(0.68); margin: -9px; }
     .slot-sub { display: none; }
-    .btn-assemble { grid-column: auto; min-height: 44px; padding: 4px 12px; font-size: 13px; }
+    .btn-assemble { grid-column: auto; height: 44px; min-height: 44px; max-height: 44px; padding: 2px 12px; font-size: 13px; }
+    #bench-feedback { height: 17px; min-height: 17px; line-height: 17px; font-size: 11.5px; }
     .btn-assemble.has-target .assemble-action { font-size: 10px; }
     .btn-assemble .assemble-target { max-width: 150px; font-size: 11.5px; }
 
@@ -1935,13 +1951,14 @@
     #elements-grid {
       grid-template-columns: none;
       grid-auto-flow: column;
-      grid-template-rows: repeat(auto-fill, 60px);
-      grid-auto-columns: 60px;
+      grid-template-rows: repeat(2, 58px);
+      grid-auto-columns: 58px;
       gap: 7px;
       height: 100%;
       width: max-content;
       min-width: 100%;
-      align-content: start;
+      align-content: center;
+      justify-content: start;
     }
     .el-card {
       width: 100%;
