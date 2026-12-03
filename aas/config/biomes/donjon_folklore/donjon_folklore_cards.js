@@ -8,90 +8,90 @@
 
   const FALLBACK_RESOURCES = [
     {
-      id: "peuple", name: "Survivants", icon: "👥", color: "#4ade80", start: 50,
-      lowDeathTitle: "Révolte des Dortoirs",
-      lowDeathText: "Les survivants épuisés exigent plus d'humanité : les équipes ralentissent le temps d'apaiser les tensions.",
-      highDeathTitle: "Foule Hors de Contrôle",
-      highDeathText: "L'abri déborde de réfugiés euphoriques : il faut réorganiser les dortoirs en urgence.",
+      id: "peuple", name: "Habitants", icon: "👥", color: "#4ade80", start: 50,
+      lowDeathTitle: "Grande Bouderie des Dortoirs",
+      lowDeathText: "Les mineurs croisent les bras en pyjama et font la grève du sourire ! Il faut une pause chocolat chaud pour relancer la bonne humeur.",
+      highDeathTitle: "Fête Géante Hors de Contrôle",
+      highDeathText: "Tout le monde danse dans les galeries avec des confettis partout : impossible de retrouver les pioches avant un grand rangement !",
     },
     {
-      id: "tresor", name: "Ressources", icon: "📦", color: "#fbbf24", start: 50,
-      lowDeathTitle: "Épuisement des Réserves",
-      lowDeathText: "Les réserves d'eau et d'énergie tombent au plus bas : un rationnement d'urgence ponctionne l'abri.",
-      highDeathTitle: "Fièvre de l'Accaparement",
-      highDeathText: "L'afflux de matériaux déclenche des disputes dans les entrepôts avant un nouveau partage.",
+      id: "tresor", name: "Réserves", icon: "📦", color: "#fbbf24", start: 50,
+      lowDeathTitle: "Placards Vides !",
+      lowDeathText: "Plus un biscuit-champignon ni une pile de rechange ! Les lampes clignotent le temps de refaire les stocks en urgence.",
+      highDeathTitle: "Avalanche de Caisses",
+      highDeathText: "L'entrepôt déborde tellement que des montagnes de caisses roulent dans les couloirs : tout le monde doit trier avant de repartir !",
     },
     {
-      id: "armee", name: "Protection", icon: "🛡️", color: "#f87171", start: 50,
-      lowDeathTitle: "Brèche dans le Sas",
-      lowDeathText: "Sans défense suffisante, des pillards des cendres rôdent autour du Sas avant d'être repoussés.",
-      highDeathTitle: "Pression Martiale",
-      highDeathText: "La milice de protection impose un couvre-feu strict et réquisitionne du matériel.",
+      id: "armee", name: "Sécurité", icon: "🛡️", color: "#f87171", start: 50,
+      lowDeathTitle: "Farceurs dans le Sas !",
+      lowDeathText: "Sans surveillance, les Pirates de la Ferraille se faufilent pour peindre des moustaches sur nos robots et piquer des piles !",
+      highDeathTitle: "Règlement Ultra-Strict",
+      highDeathText: "Le Capitaine Krag impose le casque blindé même pour la sieste et trois mots de passe pour aller au goûter : il faut souffler un peu !",
     },
     {
       id: "savoir", name: "Science & Magie", icon: "⚗️", color: "#a78bfa", start: 50,
-      lowDeathTitle: "Panne & Obscurantisme",
-      lowDeathText: "Les purificateurs et runes d'éther se dérèglent avant que les chercheurs ne rétablissent le courant.",
-      highDeathTitle: "Surcharge Arcano-Quantique",
-      highDeathText: "Trop d'expériences techno-magiques simultanées forcent un recalibrage du cœur de l'abri.",
+      lowDeathTitle: "Panne de Gadgets",
+      lowDeathText: "Les cristaux d'éther font grève et les lampes parlent à l'envers : les inventeurs doivent tout recalibrer en vitesse.",
+      highDeathTitle: "Surcharge de Paillettes Magiques",
+      highDeathText: "Trop d'expériences en même temps font flotter les chaises au plafond ! Un grand coup de balai anti-gravité s'impose.",
     },
   ];
 
   const FALLBACK_ADVISORS = [
-    { id: "chanceliere", name: "Intendante Lyra", role: "Gestionnaire des Réserves", icon: "📦", color: "#fbbf24", focusResource: "tresor", bias: "pragmatic", catchphrase: "Dans un abri scellé, chaque ration gaspillée est une vie en moins demain." },
-    { id: "general", name: "Capitaine Krag", role: "Chef des Sas & Défenses", icon: "🛡️", color: "#f87171", focusResource: "armee", bias: "hawk", catchphrase: "La pitié n'a jamais colmaté une brèche quand la tempête de cendres frappe." },
-    { id: "archimage", name: "Techno-Mage Vex", role: "Chercheur Science & Magie", icon: "⚗️", color: "#a78bfa", focusResource: "savoir", bias: "mystic", catchphrase: "La science seule a brisé le monde ; son alliance avec la magie peut le recoudre." },
-    { id: "tribun", name: "Médiateur Milo", role: "Voix des Survivants", icon: "🗣️", color: "#4ade80", focusResource: "peuple", bias: "populist", catchphrase: "Si nous perdons notre humanité pour survivre, à quoi bon garder les lumières allumées ?" },
-    { id: "bouffon", name: "Éclaireur Pip", role: "Ferrailleur de la Surface", icon: "🎭", color: "#38bdf8", focusResource: "balanced", bias: "chaotic", catchphrase: "Dehors tout brûle, dedans tout tremble : gardons toujours un œil sur la sortie de secours !" },
+    { id: "chanceliere", name: "Intendante Lyra", role: "Gardienne des Réserves", icon: "📦", color: "#fbbf24", focusResource: "tresor", bias: "pragmatic", catchphrase: "Une pile économisée aujourd'hui, c'est deux lampes allumées et un goûter garanti demain !" },
+    { id: "general", name: "Capitaine Krag", role: "Chef du Grand Sas", icon: "🛡️", color: "#f87171", focusResource: "armee", bias: "hawk", catchphrase: "Un bon verrou bien huilé vaut mieux que dix excuses quand les Ferrailleurs débarquent !" },
+    { id: "archimage", name: "Techno-Mage Vex", role: "Inventeur Science & Magie", icon: "⚗️", color: "#a78bfa", focusResource: "savoir", bias: "mystic", catchphrase: "Un peu de science, une pincée de magie, et hop : ça brille (presque) sans faire boum !" },
+    { id: "tribun", name: "Médiateur Milo", role: "Ami des Habitants", icon: "🗣️", color: "#4ade80", focusResource: "peuple", bias: "populist", catchphrase: "Une mine heureuse, c'est une mine où tout le monde garde le sourire et partage ses biscuits !" },
+    { id: "bouffon", name: "Éclaireur Pip", role: "Chasseur de Trouvailles", icon: "🎭", color: "#38bdf8", focusResource: "balanced", bias: "chaotic", catchphrase: "Dehors c'est la pagaille, dedans ça creuse : gardons toujours un plan B rigolo sous le coude !" },
   ];
 
   const FALLBACK_QUESTIONS = [
     {
       id: "q01_famille_sas",
-      title: "Famille devant le Sas",
-      category: "Dilemme Moral",
+      title: "Famille sous la Pluie de Slime",
+      category: "Choix du Cœur",
       speaker: "Médiateur Milo",
       speakerIcon: "🗣️",
       portraitColor: "#4ade80",
-      text: "Une famille blessée frappe au sas sous une pluie acide. Nos filtres à air tournent déjà à la limite.",
+      text: "Une famille de voyageurs tout gluants frappe au grand sas : une averse de slime vert tombe dehors ! Nos douches-filtres tournent déjà à fond.",
       initialUnlocked: true,
       repeatable: true,
       choices: [
-        { id: "a", label: "Ouvrir le sas et les soigner", effects: { peuple: 10, tresor: -8, armee: -3, savoir: 0 }, resultText: "Le moral bondit dans l'abri, mais l'infirmerie entame ses réserves.", mood: "positive" },
-        { id: "b", label: "Passer des vivres par la trappe sans ouvrir", effects: { peuple: -3, tresor: -5, armee: 6, savoir: 0 }, resultText: "Ils repartent dans la brume avec de l'eau et des bandages.", mood: "neutral" },
-        { id: "c", label: "Verrouiller le sas et couper l'interphone", effects: { peuple: -12, tresor: 6, armee: 10, savoir: 0 }, resultText: "Les stocks sont saufs, mais la honte pèse sur les couloirs.", mood: "danger" },
+        { id: "a", label: "Ouvrir le sas et leur offrir douches chaudes et couvertures", effects: { peuple: 12, tresor: -10, armee: -4, savoir: 0 }, resultText: "Youpi ! Toute la famille est accueillie en héros, même si nos réserves de savon et de biscuits fondent vite.", mood: "positive" },
+        { id: "b", label: "Leur passer des parapluies-boucliers et des goûters par la trappe", effects: { peuple: -4, tresor: -6, armee: 6, savoir: 0 }, resultText: "Ils repartent bien équipés dans le brouillard vert, mais les habitants trouvent ça un peu dommage de ne pas les avoir invités.", mood: "neutral" },
+        { id: "c", label: "Garder le grand sas bien fermé et mettre le panneau « Complet »", effects: { peuple: -14, tresor: 6, armee: 10, savoir: 0 }, resultText: "Les stocks et les verrous sont intacts, mais les mineurs trouvent que manquer d'hospitalité, ce n'est pas très chic.", mood: "danger" },
       ],
     },
     {
       id: "q04_pillards_surface",
-      title: "Caravane de Pillards",
-      category: "Protection",
+      title: "La Bande des Ferrailleurs",
+      category: "Sécurité",
       speaker: "Capitaine Krag",
       speakerIcon: "🛡️",
       portraitColor: "#f87171",
-      text: "Des pillards blindés ont repéré nos conduits d'aération et exigent la moitié de nos batteries.",
+      text: "Les Pirates de la Ferraille klaxonnent devant nos conduits avec leurs buggies rafistolés ! Ils exigent la moitié de nos piles brillantes sinon ils bloquent la ventilation.",
       initialUnlocked: true,
       repeatable: true,
       choices: [
-        { id: "a", label: "Tendre une embuscade électrique sur les conduits", effects: { peuple: -3, tresor: -4, armee: 12, savoir: 3 }, resultText: "Une décharge foudroie leurs véhicules et les met en fuite.", mood: "positive" },
-        { id: "b", label: "Projeter une illusion sonore d'entité d'éther", effects: { peuple: 3, tresor: -2, armee: 4, savoir: 10 }, resultText: "Terrifiés par le spectre runique, les pillards abandonnent leur butin.", mood: "mystic" },
-        { id: "c", label: "Payer le tribut en batteries", effects: { peuple: 2, tresor: -12, armee: -6, savoir: 0 }, resultText: "L'abri reste intact, mais nos lumières baissent d'un cran.", mood: "danger" },
+        { id: "a", label: "Leur donner une caisse de piles pour qu'ils filent vite", effects: { peuple: 2, tresor: -12, armee: -8, savoir: 0 }, resultText: "Ils repartent en riant avec leur butin... mais Krag parie qu'ils reviendront bientôt en demander encore !", mood: "danger" },
+        { id: "b", label: "Lancer un piège à mousse collante par les conduits", effects: { peuple: -2, tresor: -4, armee: 14, savoir: 2 }, resultText: "SPLATCH ! Leurs buggies restent collés comme des mouches et les Ferrailleurs détalent à toute jambe !", mood: "positive" },
+        { id: "c", label: "Projeter un hologramme géant de dragon-cristal qui rugit", effects: { peuple: 4, tresor: -4, armee: 6, savoir: 10 }, resultText: "Les Ferrailleurs prennent leurs jambes à leur cou en criant « Maman ! » et laissent tomber des outils !", mood: "mystic" },
       ],
     },
     {
       id: "q03_filtre_eau",
-      title: "Le Filtre Défaillant",
+      title: "La Fontaine qui Fait Glouglou",
       category: "Science & Magie",
       speaker: "Techno-Mage Vex",
       speakerIcon: "⚗️",
       portraitColor: "#a78bfa",
-      text: "Le purificateur d'eau fuit. Faut-il sacrifier une relique runique ou tenter une réparation par magie électrique ?",
+      text: "Notre super purificateur d'eau a une grosse fuite ! Sans lui, l'eau du robinet aura goût de caillou poussiéreux.",
       initialUnlocked: true,
       repeatable: true,
       choices: [
-        { id: "a", label: "Sacrifier la relique pour réparer sans risque", effects: { peuple: 8, tresor: 4, armee: 0, savoir: -10 }, resultText: "L'eau redevient pure, au prix d'un précieux savoir perdu.", mood: "positive" },
-        { id: "b", label: "Tenter une réparation par magie électrique", effects: { peuple: -2, tresor: -5, armee: -3, savoir: 12 }, resultText: "Des arcs bleus stabilisent la cuve et produisent de l'éther pur !", mood: "mystic" },
-        { id: "c", label: "Démonter le chauffage d'un dortoir pour les pièces", effects: { peuple: -10, tresor: 6, armee: 2, savoir: 6 }, resultText: "Le filtre tient bon, mais le dortoir B grelotte toute la nuit.", mood: "danger" },
+        { id: "a", label: "Utiliser une vieille pièce magique rare pour réparer sans risque", effects: { peuple: 8, tresor: 4, armee: 0, savoir: -10 }, resultText: "L'eau redevient fraîche et cristalline ! Par contre, Vex pleure sa précieuse pièce de collection.", mood: "positive" },
+        { id: "b", label: "Démonter les chauffe-pieds du dortoir B pour bricoler un tuyau", effects: { peuple: -10, tresor: 8, armee: 2, savoir: 4 }, resultText: "La fuite est bouchée pile à temps, mais tout le dortoir B dort avec trois paires de chaussettes !", mood: "danger" },
+        { id: "c", label: "Réparer avec un rayon de cristal d'éther super chargé", effects: { peuple: -2, tresor: -4, armee: -2, savoir: 12 }, resultText: "ZAP ! Des étincelles bleues soudent le tuyau et l'eau devient légèrement pétillante et lumineuse !", mood: "mystic" },
       ],
     },
   ];
@@ -799,7 +799,7 @@
     const customQuote = question && question.advice && question.advice[advisor.id];
     const quote = (customQuote && String(customQuote).trim())
       ? String(customQuote).trim()
-      : `À mon avis, l'option ${["A", "B", "C"][bestIdx]} (« ${rec.label} ») convient le mieux à la survie de l'Abri.`;
+      : `À mon avis, l'option ${["A", "B", "C"][bestIdx]} (« ${rec.label} ») convient le mieux à notre belle Mine !`;
 
     return {
       advisor,
@@ -888,10 +888,10 @@
     cardOverlayEl.innerHTML = `
       <div class="df-ext-shell" role="dialog" aria-modal="true" aria-label="Conseil de l'Abri — 3 Choix">
         <div class="df-ext-head">
-          <span class="df-ext-badge">☢️ CONSEIL DE L'ABRI • Jour ${state.cardTurn || 1}${pendingLabel}</span>
+          <span class="df-ext-badge">⛏️ CONSEIL DE LA MINE • Jour ${state.cardTurn || 1}${pendingLabel}</span>
           <div class="df-ext-head-right">
-            <span class="df-ext-sub">Abri en pause</span>
-            <button type="button" class="df-ext-close" id="df-ext-defer" title="Retourner à l'abri (la notification reste disponible)">✕ Plus tard</button>
+            <span class="df-ext-sub">Mine en pause</span>
+            <button type="button" class="df-ext-close" id="df-ext-defer" title="Retourner à la mine (la notification reste disponible)">✕ Plus tard</button>
           </div>
         </div>
         <div class="df-kg-bar">${resHtml}</div>
@@ -1016,7 +1016,7 @@
 
     consequenceOverlayEl.innerHTML = `
       <div class="df-conseq-modal ${isCrisis ? "crisis" : ""}" role="dialog" aria-modal="true" aria-label="Conséquence">
-        <div class="df-conseq-kicker">${isCrisis ? "⚠️ Alerte de l'Abri" : "📜 Conséquence"}</div>
+        <div class="df-conseq-kicker">${isCrisis ? "⚠️ Alerte de la Mine" : "📜 Conséquence"}</div>
         ${choiceLabel ? `<div class="df-conseq-choice">« ${escapeHtml(choiceLabel)} »</div>` : ""}
         <div class="df-conseq-text">${escapeHtml(text)}</div>
         ${deltasHtml ? `<div class="df-conseq-deltas">${deltasHtml}</div>` : ""}
