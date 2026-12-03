@@ -13,6 +13,7 @@
   let started = false;
   let paused = false;
   let resolving = false;
+  let pendingConsequenceNext = null;
   let highlightedChoiceIdx = -1;
   let selectedAdvisorIdx = 0;
   let councilRewardedTurn = -1;
@@ -40,8 +41,8 @@
   };
 
   let texts = {
-    victoryTitle: "RÈGNE LÉGENDAIRE !",
-    defeatTitle: "FIN DU RÈGNE",
+    victoryTitle: "L'ABRI A SURVÉCU !",
+    defeatTitle: "CHUTE DE L'ABRI",
     returnButtonLabel: "🚀 Retour au biome",
   };
 
@@ -72,7 +73,14 @@
     els.cardSpeaker = $("cardSpeaker");
     els.cardTitle = $("cardTitle");
     els.cardText = $("cardText");
-    els.resultBanner = $("resultBanner");
+    els.consequenceOverlay = $("consequenceOverlay");
+    els.consequenceCard = $("consequenceCard");
+    els.consequenceKicker = $("consequenceKicker");
+    els.consequenceChoice = $("consequenceChoice");
+    els.consequenceText = $("consequenceText");
+    els.consequenceDeltas = $("consequenceDeltas");
+    els.consequenceBranches = $("consequenceBranches");
+    els.btnCloseConsequence = $("btnCloseConsequence");
     els.choicesRow = $("choicesRow");
     els.advisorDock = $("advisorDock");
     els.btnCouncil = $("btnCouncil");
@@ -289,7 +297,7 @@
   }
 
   function updateHudPills() {
-    if (els.turnPill) els.turnPill.textContent = `👑 Tour ${run.turn}`;
+    if (els.turnPill) els.turnPill.textContent = `☢️ Jour ${run.turn}`;
     if (els.bestPill) els.bestPill.textContent = `🏆 Record ${Math.max(getBestTurns(), run.turn - 1)}`;
     if (els.deckPill) {
       const avail = getAvailableQuestions().length;
@@ -348,7 +356,7 @@
     const accent = String((q && q.portraitColor) || "#f59e0b");
     const cat = String((q && q.category) || "Cour").toLowerCase();
     let motif = "";
-    if (cat.includes("économ") || cat.includes("econom")) {
+    if (cat.includes("ressourc") || cat.includes("économ") || cat.includes("econom")) {
       motif = `
         <g stroke="#161326" stroke-width="3" stroke-linejoin="round">
           <rect x="200" y="34" width="120" height="44" rx="10" fill="#b45309" />
@@ -358,7 +366,7 @@
           <circle cx="348" cy="58" r="12" fill="#ffd23f" />
           <circle cx="330" cy="66" r="10" fill="#f59e0b" />
         </g>`;
-    } else if (cat.includes("arm")) {
+    } else if (cat.includes("protect") || cat.includes("arm")) {
       motif = `
         <g stroke="#161326" stroke-width="3" stroke-linejoin="round">
           <path d="M214 20 L236 16 L278 62 L268 72 L226 26 Z" fill="#cbd5e1" />
@@ -366,7 +374,7 @@
           <path d="M260 16 L290 26 L284 60 L260 78 L236 60 L230 26 Z" fill="#ef4444" />
           <path d="M260 25 L278 32 L274 56 L260 68 L246 56 L242 32 Z" fill="#ffd23f" />
         </g>`;
-    } else if (cat.includes("arcan") || cat.includes("myst")) {
+    } else if (cat.includes("science") || cat.includes("magie") || cat.includes("arcan") || cat.includes("myst")) {
       motif = `
         <g stroke="#161326" stroke-width="3" stroke-linejoin="round">
           <circle cx="260" cy="48" r="28" fill="#6366f1" />
@@ -375,7 +383,7 @@
           <polygon points="184,26 189,36 200,38 191,45 193,56 184,50 175,56 177,45 168,38 179,36" fill="#ffd23f" />
           <circle cx="336" cy="28" r="7" fill="#f472b6" />
         </g>`;
-    } else if (cat.includes("crise")) {
+    } else if (cat.includes("crise") || cat.includes("surface")) {
       motif = `
         <g stroke="#161326" stroke-width="3" stroke-linejoin="round">
           <polygon points="260,12 308,76 212,76" fill="#ff5e6c" />
@@ -384,7 +392,7 @@
           <path d="M168 62 Q194 40 218 62" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
           <path d="M302 62 Q328 40 352 62" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
         </g>`;
-    } else if (cat.includes("peup")) {
+    } else if (cat.includes("surviv") || cat.includes("peup")) {
       motif = `
         <g stroke="#161326" stroke-width="3" stroke-linejoin="round">
           <rect x="176" y="42" width="38" height="42" rx="6" fill="#38bdf8" />
@@ -396,11 +404,11 @@
     } else {
       motif = `
         <g stroke="#161326" stroke-width="3" stroke-linejoin="round">
-          <path d="M214 68 L224 26 L246 46 L260 18 L274 46 L296 26 L306 68 Z" fill="#ffd23f" />
-          <rect x="212" y="64" width="96" height="14" rx="6" fill="#f59e0b" />
-          <circle cx="260" cy="48" r="7" fill="#38bdf8" />
-          <circle cx="235" cy="54" r="5" fill="#ff5e6c" />
-          <circle cx="285" cy="54" r="5" fill="#38e59d" />
+          <line x1="210" y1="34" x2="310" y2="34" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" />
+          <rect x="255" y="24" width="10" height="52" rx="4" fill="#cbd5e1" />
+          <path d="M196 54 L224 54 L210 34 Z" fill="#38bdf8" />
+          <path d="M296 54 L324 54 L310 34 Z" fill="#f472b6" />
+          <rect x="232" y="70" width="56" height="10" rx="5" fill="#f59e0b" />
         </g>`;
     }
     return `
@@ -423,6 +431,31 @@
         <path d="M0 78 Q130 62 260 76 T520 72 L520 92 L0 92 Z" fill="rgba(22, 19, 38, 0.45)" />
         ${motif}
       </svg>`;
+  }
+
+  function getChoiceSingleHint(choice) {
+    const eff = (choice && choice.effects) || {};
+    let bestRes = null;
+    let bestDelta = 0;
+    for (const r of gameData.resources || []) {
+      const d = Number(eff[r.id] || 0);
+      if (Math.abs(d) > Math.abs(bestDelta)) {
+        bestDelta = d;
+        bestRes = r;
+      }
+    }
+    if (bestRes && bestDelta !== 0) {
+      const arrow = bestDelta > 0 ? (bestDelta >= 12 ? "++" : "+") : (bestDelta <= -12 ? "--" : "-");
+      return {
+        text: `${bestRes.icon || "⚖️"} ${bestRes.name} ${arrow}`,
+        cls: bestDelta > 0 ? "up" : "down",
+      };
+    }
+    if (choice && choice.shortHint) {
+      const firstPart = String(choice.shortHint).split("•")[0].trim();
+      if (firstPart) return { text: firstPart, cls: "neutral" };
+    }
+    return { text: "⚖️ Équilibre", cls: "neutral" };
   }
 
   function renderCurrentQuestion() {
@@ -465,11 +498,13 @@
         btn.type = "button";
         btn.className = "choice-btn c" + idx;
         btn.dataset.choiceIdx = String(idx);
+        const hint = getChoiceSingleHint(choice);
         btn.innerHTML = `
           <span class="choice-top">
             <span class="choice-key">${keys[idx]}</span>
             <span class="choice-label">${escapeHtml(choice.label)}</span>
           </span>
+          <span class="choice-hint ${hint.cls}">${escapeHtml(hint.text)}</span>
         `;
         btn.addEventListener("mouseenter", () => showChoicePreview(idx));
         btn.addEventListener("mouseleave", clearChoicePreview);
@@ -492,18 +527,59 @@
     AudioMod.playCardDeal();
   }
 
-  function showResultBanner(resultText, unlockedTitles, blockedTitles) {
-    if (!els.resultBanner) return;
-    const pills = [];
-    unlockedTitles.forEach((t) => pills.push(`<span class="branch-pill unlock">🔓 Débloqué : ${escapeHtml(t)}</span>`));
-    blockedTitles.forEach((t) => pills.push(`<span class="branch-pill block">🚫 Bloqué : ${escapeHtml(t)}</span>`));
-    els.resultBanner.innerHTML = `
-      <div class="result-text">${escapeHtml(resultText || "Décision enregistrée.")}</div>
-      ${pills.length ? `<div class="branch-pills">${pills.join("")}</div>` : ""}
-    `;
-    els.resultBanner.classList.remove("hidden", "pop");
-    void els.resultBanner.offsetWidth;
-    els.resultBanner.classList.add("pop");
+  function openConsequenceOverlay(opts) {
+    if (!els.consequenceOverlay) {
+      if (opts && typeof opts.onClose === "function") opts.onClose();
+      return;
+    }
+    const isDanger = Boolean(opts && opts.isDanger);
+    if (els.consequenceCard) els.consequenceCard.classList.toggle("danger", isDanger);
+    if (els.consequenceKicker) {
+      els.consequenceKicker.textContent = isDanger ? "⚠️ Conséquence critique" : "📜 Conséquence";
+    }
+    if (els.consequenceChoice) {
+      els.consequenceChoice.textContent = opts && opts.choiceLabel ? `« ${opts.choiceLabel} »` : "";
+      els.consequenceChoice.classList.toggle("hidden", !(opts && opts.choiceLabel));
+    }
+    if (els.consequenceText) {
+      els.consequenceText.textContent = (opts && opts.resultText) || "Décision enregistrée.";
+    }
+    if (els.consequenceDeltas) {
+      const deltas = (opts && opts.deltas) || {};
+      const chips = [];
+      for (const r of gameData.resources || []) {
+        const d = Number(deltas[r.id] || 0);
+        if (d !== 0) {
+          chips.push(`<span class="consequence-delta-pill ${d > 0 ? "up" : "down"}">${escapeHtml(r.icon || "⚖️")} ${escapeHtml(r.name)} ${d > 0 ? "+" : ""}${d}</span>`);
+        }
+      }
+      els.consequenceDeltas.innerHTML = chips.join("");
+      els.consequenceDeltas.classList.toggle("hidden", chips.length === 0);
+    }
+    if (els.consequenceBranches) {
+      const pills = [];
+      ((opts && opts.unlockedTitles) || []).forEach((t) => pills.push(`<span class="branch-pill unlock">🔓 Débloqué : ${escapeHtml(t)}</span>`));
+      ((opts && opts.blockedTitles) || []).forEach((t) => pills.push(`<span class="branch-pill block">🚫 Bloqué : ${escapeHtml(t)}</span>`));
+      els.consequenceBranches.innerHTML = pills.join("");
+      els.consequenceBranches.classList.toggle("hidden", pills.length === 0);
+    }
+    if (els.btnCloseConsequence) {
+      els.btnCloseConsequence.textContent = (opts && opts.buttonLabel) || "Continuer ➔";
+    }
+    pendingConsequenceNext = (opts && opts.onClose) || null;
+    els.consequenceOverlay.classList.add("open");
+    if (els.btnCloseConsequence) {
+      setTimeout(() => { try { els.btnCloseConsequence.focus(); } catch (_e) {} }, 20);
+    }
+  }
+
+  function closeConsequenceOverlay() {
+    if (!els.consequenceOverlay || !els.consequenceOverlay.classList.contains("open")) return;
+    AudioMod.playUiClick();
+    els.consequenceOverlay.classList.remove("open");
+    const cb = pendingConsequenceNext;
+    pendingConsequenceNext = null;
+    if (typeof cb === "function") cb();
   }
 
   function findQuestionTitle(qid) {
@@ -587,7 +663,6 @@
     if (run.history.length > 8) run.history.pop();
 
     renderResources(deltas);
-    showResultBanner(choice.resultText, unlockedTitles, blockedTitles);
 
     if (run.turn > 0 && run.turn % 10 === 0 && !lethalRes) {
       FX.confettiRain(48);
@@ -599,30 +674,39 @@
       sdk.reportActivity(18 + bonus, { turn: run.turn, unlocked: unlockedTitles.length });
     }
 
-    setTimeout(() => {
-      if (lethalRes) {
-        const title = lethalDir === "low" ? lethalRes.lowDeathTitle : lethalRes.highDeathTitle;
-        const text = lethalDir === "low" ? lethalRes.lowDeathText : lethalRes.highDeathText;
+    openConsequenceOverlay({
+      isDanger: Boolean(lethalRes || choice.mood === "danger"),
+      choiceLabel: choice.label,
+      resultText: choice.resultText,
+      deltas,
+      unlockedTitles,
+      blockedTitles,
+      buttonLabel: lethalRes ? "Voir le bilan ➔" : "Continuer ➔",
+      onClose: () => {
+        if (lethalRes) {
+          const title = lethalDir === "low" ? lethalRes.lowDeathTitle : lethalRes.highDeathTitle;
+          const text = lethalDir === "low" ? lethalRes.lowDeathText : lethalRes.highDeathText;
+          resolving = false;
+          finishRun(false, title || "Chute de l'Abri", text || "Une jauge vitale a atteint un seuil critique.", lethalRes.icon);
+          return;
+        }
+
+        run.turn += 1;
+        saveBestTurns(run.turn - 1);
+
+        if (params.targetTurns > 0 && run.turn > params.targetTurns) {
+          FX.confettiRain(75);
+          AudioMod.playMilestone();
+          resolving = false;
+          finishRun(true, texts.victoryTitle || "L'ABRI A SURVÉCU !", `Vous avez maintenu l'Abri en vie pendant ${params.targetTurns} jours malgré les tempêtes !`, "☢️");
+          return;
+        }
+
+        run.currentQuestion = drawNextQuestion();
         resolving = false;
-        finishRun(false, title || "Chute du Royaume", text || "Une ressource a atteint un seuil fatal.", lethalRes.icon);
-        return;
-      }
-
-      run.turn += 1;
-      saveBestTurns(run.turn - 1);
-
-      if (params.targetTurns > 0 && run.turn > params.targetTurns) {
-        FX.confettiRain(75);
-        AudioMod.playMilestone();
-        resolving = false;
-        finishRun(true, texts.victoryTitle || "RÈGNE LÉGENDAIRE !", `Vous avez gouverné avec sagesse pendant ${params.targetTurns} tours !`, "👑");
-        return;
-      }
-
-      run.currentQuestion = drawNextQuestion();
-      resolving = false;
-      renderCurrentQuestion();
-    }, 520);
+        renderCurrentQuestion();
+      },
+    });
   }
 
   function finishRun(won, title, subtitle, icon) {
@@ -788,7 +872,8 @@
 
     if (els.gameoverOverlay) els.gameoverOverlay.classList.remove("open");
     if (els.councilOverlay) els.councilOverlay.classList.remove("open");
-    if (els.resultBanner) els.resultBanner.classList.add("hidden");
+    if (els.consequenceOverlay) els.consequenceOverlay.classList.remove("open");
+    pendingConsequenceNext = null;
 
     buildResourcesBar();
     renderResources(null);
@@ -878,11 +963,26 @@
         if (ev.target === els.councilOverlay) closeCouncil();
       });
     }
+    if (els.btnCloseConsequence) {
+      els.btnCloseConsequence.addEventListener("click", closeConsequenceOverlay);
+    }
+    if (els.consequenceOverlay) {
+      els.consequenceOverlay.addEventListener("click", (ev) => {
+        if (ev.target === els.consequenceOverlay) closeConsequenceOverlay();
+      });
+    }
 
     window.addEventListener("keydown", (ev) => {
       if (editorMode) return;
       const tag = ev.target && ev.target.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (els.consequenceOverlay && els.consequenceOverlay.classList.contains("open")) {
+        if (ev.key === "Enter" || ev.key === " " || ev.key === "Escape") {
+          ev.preventDefault();
+          closeConsequenceOverlay();
+        }
+        return;
+      }
       if (ev.key === "1" || ev.key === "ArrowLeft") {
         ev.preventDefault();
         const b = els.choicesRow && els.choicesRow.querySelector('.choice-btn[data-choice-idx="0"]');

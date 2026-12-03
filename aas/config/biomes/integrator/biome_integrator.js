@@ -1483,6 +1483,32 @@
       ctx.restore();
     }
 
+    // Zones apocalyptiques actives sur la mini-map
+    if (apocalypseFx && typeof apocalypseFx.getActiveZones === "function") {
+      const zones = apocalypseFx.getActiveZones();
+      if (zones.length > 0) {
+        const pulse = 0.55 + 0.45 * Math.sin(Date.now() * 0.008);
+        ctx.save();
+        for (let i = 0; i < zones.length; i++) {
+          const z = zones[i];
+          const zp = worldToScreen(z.x, z.y);
+          const r = Math.max(4, Math.min(18, (z.radius || 45) * zoom));
+          ctx.fillStyle = z.kind === "rift"
+            ? `rgba(255, 86, 26, ${(0.32 + pulse * 0.22).toFixed(3)})`
+            : `rgba(255, 62, 34, ${(0.28 + pulse * 0.26).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(zp.x, zp.y, r * (1.1 + pulse * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = `rgba(255, 210, 120, ${(0.55 + pulse * 0.35).toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(zp.x, zp.y, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
     // Marqueur du vaisseau (déplaçable en glisser-déposer)
     if (!viewState.hideShipMarker) {
       const sp = worldToScreen(destShipX, destShipY);
@@ -1509,6 +1535,9 @@
   }
 
   // ---- Générateur Runtime Assemblage ----
+  const apocalypseFx = (window.AssemblageIntegratorApocalypse && typeof window.AssemblageIntegratorApocalypse.create === "function")
+    ? window.AssemblageIntegratorApocalypse.create()
+    : null;
   let lastKnownRegionId = "";
   let regionBannerText = "";
   let regionBannerColor = "#5cebc9";
@@ -1960,6 +1989,9 @@
       if (Math.abs(shiftX) > 0.01 || Math.abs(shiftY) > 0.01) {
         alien.x = newX;
         alien.y = newY;
+        if (apocalypseFx && typeof apocalypseFx.applyWrapShift === "function") {
+          apocalypseFx.applyWrapShift(shiftX, shiftY);
+        }
         if (env && typeof env.applyTopologyWrap === "function") {
           env.applyTopologyWrap(shiftX, shiftY);
         }
@@ -1973,6 +2005,9 @@
       if (Math.abs(wrappedX - alien.x) > 0.01) {
         shiftX = wrappedX - alien.x;
         alien.x = wrappedX;
+        if (apocalypseFx && typeof apocalypseFx.applyWrapShift === "function") {
+          apocalypseFx.applyWrapShift(shiftX, 0);
+        }
         if (env && typeof env.applyTopologyWrap === "function") {
           env.applyTopologyWrap(shiftX, 0);
         }
@@ -2088,18 +2123,34 @@
     ) {
       baseGen.resetGlacialWind();
     }
+    if (apocalypseFx && typeof apocalypseFx.update === "function") {
+      apocalypseFx.update(dt, timeSec, env);
+    }
   }
 
   function drawWorldBefore(ctx, timeSec, env) {
-    if (glacialWindIntensity <= 0.01) return;
-    const baseGen = getBaseWindGen();
-    if (baseGen && typeof baseGen.drawGlacialWindGround === "function") {
-      baseGen.drawGlacialWindGround(ctx, timeSec, env, glacialWindIntensity);
+    if (glacialWindIntensity > 0.01) {
+      const baseGen = getBaseWindGen();
+      if (baseGen && typeof baseGen.drawGlacialWindGround === "function") {
+        baseGen.drawGlacialWindGround(ctx, timeSec, env, glacialWindIntensity);
+      }
+    }
+    if (apocalypseFx && typeof apocalypseFx.drawWorldBefore === "function") {
+      apocalypseFx.drawWorldBefore(ctx, timeSec, env);
+    }
+  }
+
+  function drawWorldAfter(ctx, timeSec, env) {
+    if (apocalypseFx && typeof apocalypseFx.drawWorldAfter === "function") {
+      apocalypseFx.drawWorldAfter(ctx, timeSec, env);
     }
   }
 
   function drawOverlay(ctx, viewW, viewH, timeSec, env) {
     if (!env || !env.alien) return;
+    if (apocalypseFx && typeof apocalypseFx.drawOverlay === "function") {
+      apocalypseFx.drawOverlay(ctx, viewW, viewH, timeSec, env);
+    }
     if (glacialWindIntensity > 0.004) {
       const baseGen = getBaseWindGen();
       if (baseGen && typeof baseGen.drawGlacialWindOverlay === "function") {
@@ -2198,6 +2249,9 @@
     if (baseGen && typeof baseGen.resetGlacialWind === "function") {
       baseGen.resetGlacialWind();
     }
+    if (apocalypseFx && typeof apocalypseFx.reset === "function") {
+      apocalypseFx.reset();
+    }
     lastMinimapKey = "";
     lastStaticWorldKey = "";
   }
@@ -2241,6 +2295,7 @@
     getCompassTarget,
     update,
     drawWorldBefore,
+    drawWorldAfter,
     drawOverlay,
     onPointerDown,
     reset,

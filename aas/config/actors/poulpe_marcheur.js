@@ -572,47 +572,77 @@
     ctx.ellipse(ground.x, ground.y + 4 * sc * gsc, oct.bodyR * 0.95 * gsc, oct.bodyR * 0.56 * gsc * (1 - 0.25 * eased), 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Pattes triées du fond vers l'avant (tableau réutilisé)
+    // Pattes triées du fond vers l'avant (tableau réutilisé + batching en 4 passes)
     const sortedLegs = oct._sortedLegs || (oct._sortedLegs = oct.legs.slice());
     sortedLegs.sort((a, b) => a.footY - b.footY);
-    for (const leg of sortedLegs) {
-      const shX = oct.x + Math.cos(leg.restAngle + oct.facing * 0.2) * (oct.bodyR * 0.55);
-      const shY = oct.y + Math.sin(leg.restAngle + oct.facing * 0.2) * (oct.bodyR * 0.35);
-      const shPt = projectPoint(shX, shY, oct.bodyHeight * 0.8 + bob);
+    const legGeom = oct._legGeom || (oct._legGeom = []);
+    const legCount = sortedLegs.length;
+    const facing02 = oct.facing * 0.2;
+    const bodyR55 = oct.bodyR * 0.55;
+    const bodyR35 = oct.bodyR * 0.35;
+    const shZ = oct.bodyHeight * 0.8 + bob;
+    const kneeBaseZ = oct.bodyHeight * 0.72 + 8 * sc;
+
+    for (let i = 0; i < legCount; i++) {
+      const leg = sortedLegs[i];
+      const ang = leg.restAngle + facing02;
+      const shX = oct.x + Math.cos(ang) * bodyR55;
+      const shY = oct.y + Math.sin(ang) * bodyR35;
+      const shPt = projectPoint(shX, shY, shZ);
       const fgPt = projectPoint(leg.footX, leg.footY, 0);
       const fAirPt = projectPoint(leg.footX, leg.footY, leg.liftZ);
       const kneePt = projectPoint(
         (shX + leg.footX) * 0.5 + (leg.footX - oct.x) * 0.2,
         (shY + leg.footY) * 0.5 + (leg.footY - oct.y) * 0.2,
-        oct.bodyHeight * 0.72 + 8 * sc + leg.liftZ * 0.45
+        kneeBaseZ + leg.liftZ * 0.45
       );
-
-      // Ombre du pied posé au sol
-      ctx.fillStyle = "rgba(8, 14, 12, 0.24)";
-      ctx.beginPath();
-      ctx.ellipse(fgPt.x, fgPt.y, 4.8 * sc * fgPt.scale, 2.8 * sc * fgPt.scale, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = U.rgbStr(U.shadeRGB(bodyRgb, -0.22));
-      ctx.lineWidth = Math.max(1.5, 6.0 * shsc);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(shPt.x, shPt.y);
-      ctx.quadraticCurveTo(kneePt.x, kneePt.y, fAirPt.x, fAirPt.y);
-      ctx.stroke();
-
-      ctx.strokeStyle = U.rgbStr(bodyRgb);
-      ctx.lineWidth = Math.max(1.0, 3.6 * shsc);
-      ctx.beginPath();
-      ctx.moveTo(shPt.x, shPt.y);
-      ctx.quadraticCurveTo(kneePt.x, kneePt.y, fAirPt.x, fAirPt.y);
-      ctx.stroke();
-
-      ctx.fillStyle = U.rgbStr(U.shadeRGB(bodyRgb, 0.35));
-      ctx.beginPath();
-      ctx.arc(fAirPt.x, fAirPt.y, Math.max(1.1, 3.0 * sc * fAirPt.scale), 0, Math.PI * 2);
-      ctx.fill();
+      let g = legGeom[i];
+      if (!g) { g = legGeom[i] = {}; }
+      g.shX = shPt.x; g.shY = shPt.y;
+      g.fgX = fgPt.x; g.fgY = fgPt.y; g.fgS = fgPt.scale;
+      g.faX = fAirPt.x; g.faY = fAirPt.y; g.faS = fAirPt.scale;
+      g.knX = kneePt.x; g.knY = kneePt.y;
     }
+
+    // 1. Ombres des pieds batchées en 1 fill
+    ctx.fillStyle = "rgba(8, 14, 12, 0.24)";
+    ctx.beginPath();
+    for (let i = 0; i < legCount; i++) {
+      const g = legGeom[i];
+      const rx = 4.8 * sc * g.fgS;
+      const ry = 2.8 * sc * g.fgS;
+      ctx.moveTo(g.fgX + rx, g.fgY);
+      ctx.ellipse(g.fgX, g.fgY, rx, ry, 0, 0, Math.PI * 2);
+    }
+    ctx.fill();
+
+    // 2. Contour externe des pattes batché en 1 stroke
+    ctx.lineCap = "round";
+    ctx.strokeStyle = U.rgbStr(U.shadeRGB(bodyRgb, -0.22));
+    ctx.lineWidth = Math.max(1.5, 6.0 * shsc);
+    ctx.beginPath();
+    for (let i = 0; i < legCount; i++) {
+      const g = legGeom[i];
+      ctx.moveTo(g.shX, g.shY);
+      ctx.quadraticCurveTo(g.knX, g.knY, g.faX, g.faY);
+    }
+    ctx.stroke();
+
+    // 3. Corps interne des pattes batché en 1 stroke
+    ctx.strokeStyle = U.rgbStr(bodyRgb);
+    ctx.lineWidth = Math.max(1.0, 3.6 * shsc);
+    ctx.stroke();
+
+    // 4. Ventouses / bouts de pattes batchés en 1 fill
+    ctx.fillStyle = U.rgbStr(U.shadeRGB(bodyRgb, 0.35));
+    ctx.beginPath();
+    for (let i = 0; i < legCount; i++) {
+      const g = legGeom[i];
+      const r = Math.max(1.1, 3.0 * sc * g.faS);
+      ctx.moveTo(g.faX + r, g.faY);
+      ctx.arc(g.faX, g.faY, r, 0, Math.PI * 2);
+    }
+    ctx.fill();
 
     // Manteau bulbeux (sans gradient radial par frame)
     const br = oct.bodyR * hsc;

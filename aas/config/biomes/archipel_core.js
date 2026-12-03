@@ -93,7 +93,8 @@
     [1, -1],
   ];
 
-  let archipelCacheKey = "";
+  let archipelCacheSeed = -1;
+  let archipelCacheCellSize = -1;
   let archipelLatticeCache = null;
   const islandCellCache = new Map();
   const bridgeEdgeCache = new Map();
@@ -106,9 +107,9 @@
   function ensureArchipelCache(env) {
     const seed = (env && env.worldSeed) || 482913;
     const cellSize = getCellSize(env);
-    const key = `${seed}|${cellSize.toFixed(2)}`;
-    if (archipelCacheKey !== key || !archipelLatticeCache) {
-      archipelCacheKey = key;
+    if (archipelCacheSeed !== seed || archipelCacheCellSize !== cellSize || !archipelLatticeCache) {
+      archipelCacheSeed = seed;
+      archipelCacheCellSize = cellSize;
       islandCellCache.clear();
       bridgeEdgeCache.clear();
       // Rotation globale choisie dans [11°, 19°] ou [41°, 49°] pour qu'aucun des 3 axes
@@ -146,7 +147,7 @@
 
   function getIslandForCell(gx, gy, env) {
     const basis = ensureArchipelCache(env);
-    const cacheKey = `${gx},${gy}`;
+    const cacheKey = (gx + 32768) * 65536 + (gy + 32768);
     const cached = islandCellCache.get(cacheKey);
     if (cached) return cached;
 
@@ -1117,7 +1118,7 @@
         const wy = oy + (ty + 0.5) * subSize;
         const h = sampleIslandHeightFromList(wx, wy, chunkIslands, basis.seed);
         tiles.push(sampleGroundColorFromHeight(wx, wy, h, env));
-        if (h > -0.045 && h < 0.025) {
+        if (h > -0.045 && h < 0.025 && !pointOnBridgeList(wx, wy, bridges, 4)) {
           foamDots.push({ x: wx, y: wy, r: subSize * 0.56 });
         }
       }
@@ -1154,11 +1155,13 @@
       const wx = ox + randRange(14, CHUNK_SIZE - 14);
       const wy = oy + randRange(14, CHUNK_SIZE - 14);
       if (sampleIslandHeightFromList(wx, wy, chunkIslands, basis.seed) >= -0.08) continue;
+      if (pointOnBridgeList(wx, wy, bridges, 6)) continue;
       seaStars.push({
         x: wx,
         y: wy,
         r: randRange(1.0, 2.6),
         phase: randRange(0, Math.PI * 2),
+        bucket: i % 3,
         streak: rng() < 0.35,
       });
     }
@@ -1290,7 +1293,9 @@
     };
   }
 
-  // --- Rendu d'un chunk (mer nocturne, écume argentée, cratères, ponts sélènes, îles, décors) ---
+  // --- Rendu d'un chunk (cache statique offscreen + couches animées batchées) ---
+  const CHUNK_CACHE_PAD = 36;
+
   function drawBridge(ctx, br) {
     ctx.save();
     // Ombre sur la mer lunaire
@@ -1310,131 +1315,147 @@
     ctx.lineTo(br.x2, br.y2);
     ctx.stroke();
 
-    // Dalles / traverses de pierre argentée
+    // Dalles / traverses de pierre argentée (2 lots batchés par parité)
     const plankSpacing = 12;
     const count = Math.max(2, Math.floor(br.len / plankSpacing));
-    for (let i = 0; i <= count; i++) {
-      const t = i / count;
-      const cx = br.x1 + br.ux * br.len * t;
-      const cy = br.y1 + br.uy * br.len * t;
-      const hw = br.halfW - 2;
-      ctx.strokeStyle = (i % 2 === 0) ? "#5d6884" : "#4c5670";
-      ctx.lineWidth = 7.5;
+    const hw = br.halfW - 2;
+    const pxd = br.px * hw;
+    const pyd = br.py * hw;
+    ctx.lineWidth = 7.5;
+    for (let parity = 0; parity < 2; parity++) {
+      ctx.strokeStyle = parity === 0 ? "#5d6884" : "#4c5670";
       ctx.beginPath();
-      ctx.moveTo(cx - br.px * hw, cy - br.py * hw);
-      ctx.lineTo(cx + br.px * hw, cy + br.py * hw);
+      for (let i = parity; i <= count; i += 2) {
+        const t = i / count;
+        const cx = br.x1 + br.ux * br.len * t;
+        const cy = br.y1 + br.uy * br.len * t;
+        ctx.moveTo(cx - pxd, cy - pyd);
+        ctx.lineTo(cx + pxd, cy + pyd);
+      }
       ctx.stroke();
     }
 
-    // Garde-corps d'argent + bornes à lanternes lunaires
+    // Garde-corps d'argent (lot unique)
     const railOff = br.halfW - 1;
+    const rpx = br.px * railOff;
+    const rpy = br.py * railOff;
     ctx.strokeStyle = "#9fb2d4";
     ctx.lineWidth = 3;
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(br.x1 + br.px * railOff * side, br.y1 + br.py * railOff * side);
-      ctx.lineTo(br.x2 + br.px * railOff * side, br.y2 + br.py * railOff * side);
-      ctx.stroke();
-    }
+    ctx.beginPath();
+    ctx.moveTo(br.x1 - rpx, br.y1 - rpy);
+    ctx.lineTo(br.x2 - rpx, br.y2 - rpy);
+    ctx.moveTo(br.x1 + rpx, br.y1 + rpy);
+    ctx.lineTo(br.x2 + rpx, br.y2 + rpy);
+    ctx.stroke();
 
+    // Bornes à lanternes lunaires (3 lots batchés : halos, socles, coeurs)
     const postSpacing = 54;
     const postCount = Math.max(2, Math.round(br.len / postSpacing));
+    const postOffX = br.px * (railOff + 1);
+    const postOffY = br.py * (railOff + 1);
+
+    ctx.fillStyle = "rgba(156, 204, 255, 0.30)";
+    ctx.beginPath();
     for (let i = 0; i <= postCount; i++) {
       const t = i / postCount;
       const cx = br.x1 + br.ux * br.len * t;
       const cy = br.y1 + br.uy * br.len * t;
-      for (const side of [-1, 1]) {
-        const px = cx + br.px * (railOff + 1) * side;
-        const py = cy + br.py * (railOff + 1) * side;
-        ctx.fillStyle = "rgba(156, 204, 255, 0.30)";
-        ctx.beginPath();
-        ctx.arc(px, py, 8.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#232a3d";
-        ctx.beginPath();
-        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#dceeff";
-        ctx.beginPath();
-        ctx.arc(px, py, 2.1, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const pxL = cx - postOffX, pyL = cy - postOffY;
+      const pxR = cx + postOffX, pyR = cy + postOffY;
+      ctx.moveTo(pxL + 8.5, pyL); ctx.arc(pxL, pyL, 8.5, 0, Math.PI * 2);
+      ctx.moveTo(pxR + 8.5, pyR); ctx.arc(pxR, pyR, 8.5, 0, Math.PI * 2);
     }
+    ctx.fill();
+
+    ctx.fillStyle = "#232a3d";
+    ctx.beginPath();
+    for (let i = 0; i <= postCount; i++) {
+      const t = i / postCount;
+      const cx = br.x1 + br.ux * br.len * t;
+      const cy = br.y1 + br.uy * br.len * t;
+      const pxL = cx - postOffX, pyL = cy - postOffY;
+      const pxR = cx + postOffX, pyR = cy + postOffY;
+      ctx.moveTo(pxL + 4.5, pyL); ctx.arc(pxL, pyL, 4.5, 0, Math.PI * 2);
+      ctx.moveTo(pxR + 4.5, pyR); ctx.arc(pxR, pyR, 4.5, 0, Math.PI * 2);
+    }
+    ctx.fill();
+
+    ctx.fillStyle = "#dceeff";
+    ctx.beginPath();
+    for (let i = 0; i <= postCount; i++) {
+      const t = i / postCount;
+      const cx = br.x1 + br.ux * br.len * t;
+      const cy = br.y1 + br.uy * br.len * t;
+      const pxL = cx - postOffX, pyL = cy - postOffY;
+      const pxR = cx + postOffX, pyR = cy + postOffY;
+      ctx.moveTo(pxL + 2.1, pyL); ctx.arc(pxL, pyL, 2.1, 0, Math.PI * 2);
+      ctx.moveTo(pxR + 2.1, pyR); ctx.arc(pxR, pyR, 2.1, 0, Math.PI * 2);
+    }
+    ctx.fill();
+
     ctx.restore();
   }
 
-  function drawChunk(ctx, ch, env) {
+  function renderStaticChunkCanvas(ch, env) {
+    if (typeof document === "undefined") return null;
     const CHUNK_SIZE = env.CHUNK_SIZE;
     const LANDING_CLEAR_RADIUS = env.LANDING_CLEAR_RADIUS;
     const subCount = ch.subCount || env.TILE_COUNT;
     const subSize = ch.subSize || env.TILE_SIZE;
-    const timeSec = Number(env.timeSec) || 0;
+    const pad = CHUNK_CACHE_PAD;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = CHUNK_SIZE + pad * 2;
+    canvas.height = CHUNK_SIZE + pad * 2;
+    const g = canvas.getContext("2d");
+    if (!g) return null;
+
+    // Couche strictement découpée au chunk [0, CHUNK_SIZE] (tuiles, zone d'atterrissage, ponts)
+    // pour éviter toute double superposition d'alpha entre chunks adjacents.
+    g.save();
+    g.beginPath();
+    g.rect(pad, pad, CHUNK_SIZE, CHUNK_SIZE);
+    g.clip();
+    g.translate(pad - ch.ox, pad - ch.oy);
 
     // 1. Tuiles sol lunaire / mer nocturne
     for (let ty = 0; ty < subCount; ty++) {
       for (let tx = 0; tx < subCount; tx++) {
-        ctx.fillStyle = ch.tiles[ty * subCount + tx];
-        ctx.fillRect(ch.ox + tx * subSize, ch.oy + ty * subSize, subSize + 1, subSize + 1);
+        g.fillStyle = ch.tiles[ty * subCount + tx];
+        g.fillRect(ch.ox + tx * subSize, ch.oy + ty * subSize, subSize + 1, subSize + 1);
       }
     }
 
-    // 1b. Reflets stellaires et reflets d'argent sur la mer
-    if (ch.seaStars && ch.seaStars.length > 0) {
-      for (const st of ch.seaStars) {
-        const alpha = 0.20 + 0.35 * (0.5 + 0.5 * Math.sin(timeSec * 1.9 + st.phase));
-        ctx.fillStyle = `rgba(220, 236, 255, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-        ctx.fill();
-        if (st.streak) {
-          ctx.fillStyle = `rgba(182, 214, 255, ${(alpha * 0.48).toFixed(3)})`;
-          ctx.fillRect(st.x - st.r * 3.5, st.y, st.r * 7, 1.3);
-        }
-      }
-    }
-
-    // 2. Écume argentée animée sur les rivages
-    if (ch.foamDots && ch.foamDots.length > 0) {
-      const pulse = 0.15 + 0.09 * Math.sin(timeSec * 2.1 + ch.cx * 0.7 + ch.cy * 0.5);
-      ctx.fillStyle = `rgba(196, 224, 255, ${pulse.toFixed(3)})`;
-      for (const fd of ch.foamDots) {
-        ctx.beginPath();
-        ctx.arc(fd.x, fd.y, fd.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // 2b. Cratères lunaires sur les îles
+    // 2. Cratères lunaires sur les îles
     if (ch.craters && ch.craters.length > 0) {
-      for (const cr of ch.craters) {
-        ctx.fillStyle = "rgba(205, 220, 245, 0.09)";
-        ctx.beginPath();
-        ctx.arc(cr.x, cr.y, cr.r * 1.14, 0, Math.PI * 2);
-        ctx.fill();
+      for (let i = 0; i < ch.craters.length; i++) {
+        const cr = ch.craters[i];
+        g.fillStyle = "rgba(205, 220, 245, 0.09)";
+        g.beginPath();
+        g.arc(cr.x, cr.y, cr.r * 1.14, 0, Math.PI * 2);
+        g.fill();
 
-        ctx.fillStyle = "rgba(10, 14, 28, 0.40)";
-        ctx.beginPath();
-        ctx.arc(cr.x, cr.y, cr.r, 0, Math.PI * 2);
-        ctx.fill();
+        g.fillStyle = "rgba(10, 14, 28, 0.40)";
+        g.beginPath();
+        g.arc(cr.x, cr.y, cr.r, 0, Math.PI * 2);
+        g.fill();
 
-        ctx.fillStyle = "rgba(28, 34, 56, 0.30)";
-        ctx.beginPath();
-        ctx.arc(cr.x + cr.r * 0.08, cr.y + cr.r * 0.08, cr.r * 0.78, 0, Math.PI * 2);
-        ctx.fill();
+        g.fillStyle = "rgba(28, 34, 56, 0.30)";
+        g.beginPath();
+        g.arc(cr.x + cr.r * 0.08, cr.y + cr.r * 0.08, cr.r * 0.78, 0, Math.PI * 2);
+        g.fill();
 
-        ctx.strokeStyle = "rgba(225, 238, 255, 0.36)";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(cr.x, cr.y, cr.r, -Math.PI * 0.9, -Math.PI * 0.1);
-        ctx.stroke();
+        g.strokeStyle = "rgba(225, 238, 255, 0.36)";
+        g.lineWidth = 1.8;
+        g.beginPath();
+        g.arc(cr.x, cr.y, cr.r, -Math.PI * 0.9, -Math.PI * 0.1);
+        g.stroke();
 
-        ctx.strokeStyle = "rgba(6, 10, 22, 0.32)";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(cr.x, cr.y, cr.r, Math.PI * 0.1, Math.PI * 0.9);
-        ctx.stroke();
+        g.strokeStyle = "rgba(6, 10, 22, 0.32)";
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.arc(cr.x, cr.y, cr.r, Math.PI * 0.1, Math.PI * 0.9);
+        g.stroke();
       }
     }
 
@@ -1442,102 +1463,186 @@
     if (ch.ox <= LANDING_CLEAR_RADIUS && ch.ox + CHUNK_SIZE >= -LANDING_CLEAR_RADIUS &&
         ch.oy <= LANDING_CLEAR_RADIUS && ch.oy + CHUNK_SIZE >= -LANDING_CLEAR_RADIUS) {
       const acc = ch.accent || env.accentRgb || [156, 198, 255];
-      ctx.beginPath();
-      ctx.arc(0, 0, 165, 0, Math.PI * 2);
-      ctx.strokeStyle = rgbStr(acc, 0.25);
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      g.beginPath();
+      g.arc(0, 0, 165, 0, Math.PI * 2);
+      g.strokeStyle = rgbStr(acc, 0.25);
+      g.lineWidth = 2.5;
+      g.stroke();
 
-      ctx.beginPath();
-      ctx.arc(0, 0, 130, 0, Math.PI * 2);
-      ctx.strokeStyle = rgbStr(acc, 0.16);
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      g.beginPath();
+      g.arc(0, 0, 130, 0, Math.PI * 2);
+      g.strokeStyle = rgbStr(acc, 0.16);
+      g.lineWidth = 1.5;
+      g.stroke();
     }
 
     // 4. Ponts d'argent et d'ardoise lunaire
     if (ch.bridges && ch.bridges.length > 0) {
-      for (const br of ch.bridges) {
-        drawBridge(ctx, br);
+      for (let i = 0; i < ch.bridges.length; i++) {
+        drawBridge(g, ch.bridges[i]);
       }
     }
 
-    // 5. Flore lunaire bioluminescente (ondulation lente en faible gravité)
-    const windSway = Math.sin(timeSec * 1.4 + ch.cx) * 1.3;
-    for (const f of ch.flora) {
-      ctx.fillStyle = "rgba(6, 10, 24, 0.34)";
-      ctx.beginPath();
-      ctx.arc(f.x + 3, f.y + 4, f.r * 1.05, 0, Math.PI * 2);
-      ctx.fill();
+    g.restore();
 
-      ctx.fillStyle = f.glow || "rgba(150, 195, 255, 0.12)";
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r * 1.3, 0, Math.PI * 2);
-      ctx.fill();
+    // Couche décors (peut déborder légèrement dans la marge pad)
+    g.save();
+    g.translate(pad - ch.ox, pad - ch.oy);
+
+    // 5. Flore lunaire bioluminescente
+    for (let fi = 0; fi < ch.flora.length; fi++) {
+      const f = ch.flora[fi];
+      g.fillStyle = "rgba(6, 10, 24, 0.34)";
+      g.beginPath();
+      g.arc(f.x + 3, f.y + 4, f.r * 1.05, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = f.glow || "rgba(150, 195, 255, 0.12)";
+      g.beginPath();
+      g.arc(f.x, f.y, f.r * 1.3, 0, Math.PI * 2);
+      g.fill();
 
       const fronds = f.fronds || 6;
-      for (let i = 0; i < fronds; i++) {
-        const a = f.rot + (Math.PI * 2 * i) / fronds;
-        const fx = f.x + Math.cos(a) * f.r + windSway * 0.4;
-        const fy = f.y + Math.sin(a) * f.r;
-        ctx.strokeStyle = i % 2 === 0 ? f.dark : f.light;
-        ctx.lineWidth = 3.2;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(f.x, f.y);
-        ctx.lineTo(fx, fy);
-        ctx.stroke();
+      g.lineWidth = 3.2;
+      g.lineCap = "round";
+      for (let parity = 0; parity < 2; parity++) {
+        g.strokeStyle = parity === 0 ? f.dark : f.light;
+        g.beginPath();
+        for (let i = parity; i < fronds; i += 2) {
+          const a = f.rot + (Math.PI * 2 * i) / fronds;
+          g.moveTo(f.x, f.y);
+          g.lineTo(f.x + Math.cos(a) * f.r, f.y + Math.sin(a) * f.r);
+        }
+        g.stroke();
       }
-      ctx.fillStyle = "#d8ecff";
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, 2.4, 0, Math.PI * 2);
-      ctx.fill();
+
+      g.fillStyle = "#d8ecff";
+      g.beginPath();
+      g.arc(f.x, f.y, 2.4, 0, Math.PI * 2);
+      g.fill();
     }
 
     // 6. Rochers de basalte lunaire
-    for (const r of ch.rocks) {
-      ctx.fillStyle = "rgba(4, 7, 18, 0.44)";
-      ctx.beginPath();
-      r.pts.forEach((p, idx) => idx ? ctx.lineTo(r.x + p[0] + 4, r.y + p[1] + 5) : ctx.moveTo(r.x + p[0] + 4, r.y + p[1] + 5));
-      ctx.closePath(); ctx.fill();
+    for (let ri = 0; ri < ch.rocks.length; ri++) {
+      const r = ch.rocks[ri];
+      const pts = r.pts;
+      g.fillStyle = "rgba(4, 7, 18, 0.44)";
+      g.beginPath();
+      for (let idx = 0; idx < pts.length; idx++) {
+        const p = pts[idx];
+        if (idx === 0) g.moveTo(r.x + p[0] + 4, r.y + p[1] + 5);
+        else g.lineTo(r.x + p[0] + 4, r.y + p[1] + 5);
+      }
+      g.closePath();
+      g.fill();
 
-      ctx.fillStyle = r.col;
-      ctx.beginPath();
-      r.pts.forEach((p, idx) => idx ? ctx.lineTo(r.x + p[0], r.y + p[1]) : ctx.moveTo(r.x + p[0], r.y + p[1]));
-      ctx.closePath(); ctx.fill();
+      g.fillStyle = r.col;
+      g.beginPath();
+      for (let idx = 0; idx < pts.length; idx++) {
+        const p = pts[idx];
+        if (idx === 0) g.moveTo(r.x + p[0], r.y + p[1]);
+        else g.lineTo(r.x + p[0], r.y + p[1]);
+      }
+      g.closePath();
+      g.fill();
 
-      ctx.fillStyle = r.hi;
-      ctx.beginPath();
-      r.pts.forEach((p, idx) => idx ? ctx.lineTo(r.x + p[0] * 0.55 - 2, r.y + p[1] * 0.55 - 2) : ctx.moveTo(r.x + p[0] * 0.55 - 2, r.y + p[1] * 0.55 - 2));
-      ctx.closePath(); ctx.fill();
+      g.fillStyle = r.hi;
+      g.beginPath();
+      for (let idx = 0; idx < pts.length; idx++) {
+        const p = pts[idx];
+        if (idx === 0) g.moveTo(r.x + p[0] * 0.55 - 2, r.y + p[1] * 0.55 - 2);
+        else g.lineTo(r.x + p[0] * 0.55 - 2, r.y + p[1] * 0.55 - 2);
+      }
+      g.closePath();
+      g.fill();
     }
 
     // 7. Cristaux sélènes bioluminescents
-    for (const cr of ch.crystals) {
-      ctx.fillStyle = rgbStr(cr.rgb, 0.22);
-      ctx.beginPath(); ctx.arc(cr.x, cr.y, 21 * cr.sc, 0, Math.PI * 2); ctx.fill();
+    for (let ci = 0; ci < ch.crystals.length; ci++) {
+      const cr = ch.crystals[ci];
+      g.fillStyle = rgbStr(cr.rgb, 0.22);
+      g.beginPath();
+      g.arc(cr.x, cr.y, 21 * cr.sc, 0, Math.PI * 2);
+      g.fill();
       for (let i = 0; i < 3; i++) {
         const a = cr.rot + i * 2.1;
         const len = (13 - i * 2.2) * cr.sc;
         const wid = 4.2 * cr.sc;
         const dx = Math.cos(a), dy = Math.sin(a);
         const px = -dy, py = dx;
-        ctx.fillStyle = rgbStr(shadeRGB(cr.rgb, -0.14 * i));
-        ctx.beginPath();
-        ctx.moveTo(cr.x - dx * 3 * cr.sc, cr.y - dy * 3 * cr.sc);
-        ctx.lineTo(cr.x + px * wid, cr.y + py * wid);
-        ctx.lineTo(cr.x + dx * len, cr.y + dy * len);
-        ctx.lineTo(cr.x - px * wid, cr.y - py * wid);
-        ctx.closePath();
-        ctx.fill();
+        g.fillStyle = rgbStr(shadeRGB(cr.rgb, -0.14 * i));
+        g.beginPath();
+        g.moveTo(cr.x - dx * 3 * cr.sc, cr.y - dy * 3 * cr.sc);
+        g.lineTo(cr.x + px * wid, cr.y + py * wid);
+        g.lineTo(cr.x + dx * len, cr.y + dy * len);
+        g.lineTo(cr.x - px * wid, cr.y - py * wid);
+        g.closePath();
+        g.fill();
       }
-      ctx.fillStyle = "rgba(240, 248, 255, 0.72)";
-      ctx.beginPath();
-      ctx.arc(cr.x, cr.y, 2.2 * cr.sc, 0, Math.PI * 2);
-      ctx.fill();
+      g.fillStyle = "rgba(240, 248, 255, 0.72)";
+      g.beginPath();
+      g.arc(cr.x, cr.y, 2.2 * cr.sc, 0, Math.PI * 2);
+      g.fill();
     }
 
-    // 8. Ressources récoltables
+    g.restore();
+    return canvas;
+  }
+
+  function drawChunk(ctx, ch, env) {
+    const timeSec = Number(env.timeSec) || 0;
+    const cacheTag = (ch.theme || "") + "|" + env.CHUNK_SIZE;
+    if (!ch._archipelStaticCanvas || ch._archipelStaticTag !== cacheTag) {
+      ch._archipelStaticCanvas = renderStaticChunkCanvas(ch, env);
+      ch._archipelStaticTag = cacheTag;
+    }
+
+    // 1. Fond, cratères, ponts, flore, rochers et cristaux pré-rendus en un seul blit
+    if (ch._archipelStaticCanvas) {
+      ctx.drawImage(ch._archipelStaticCanvas, ch.ox - CHUNK_CACHE_PAD, ch.oy - CHUNK_CACHE_PAD);
+    }
+
+    // 2. Reflets stellaires sur la mer (3 lots batchés, zéro allocation de chaîne)
+    if (ch.seaStars && ch.seaStars.length > 0) {
+      const prevAlpha = ctx.globalAlpha;
+      ctx.fillStyle = "#dcecff";
+      for (let b = 0; b < 3; b++) {
+        const alpha = 0.20 + 0.35 * (0.5 + 0.5 * Math.sin(timeSec * 1.9 + b * 2.094 + ch.cx * 0.37 + ch.cy * 0.53));
+        ctx.globalAlpha = prevAlpha * alpha;
+        ctx.beginPath();
+        let hasAny = false;
+        for (let i = 0; i < ch.seaStars.length; i++) {
+          const st = ch.seaStars[i];
+          if ((st.bucket !== undefined ? st.bucket : (i % 3)) !== b) continue;
+          hasAny = true;
+          ctx.moveTo(st.x + st.r, st.y);
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          if (st.streak) {
+            ctx.rect(st.x - st.r * 3.5, st.y, st.r * 7, 1.3);
+          }
+        }
+        if (hasAny) ctx.fill();
+      }
+      ctx.globalAlpha = prevAlpha;
+    }
+
+    // 3. Écume argentée animée sur les rivages (lot unique)
+    if (ch.foamDots && ch.foamDots.length > 0) {
+      const prevAlpha = ctx.globalAlpha;
+      const pulse = 0.15 + 0.09 * Math.sin(timeSec * 2.1 + ch.cx * 0.7 + ch.cy * 0.5);
+      ctx.globalAlpha = prevAlpha * pulse;
+      ctx.fillStyle = "#c4e0ff";
+      ctx.beginPath();
+      for (let i = 0; i < ch.foamDots.length; i++) {
+        const fd = ch.foamDots[i];
+        ctx.moveTo(fd.x + fd.r, fd.y);
+        ctx.arc(fd.x, fd.y, fd.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      ctx.globalAlpha = prevAlpha;
+    }
+
+    // 4. Ressources récoltables
     if (typeof env.drawPickups === "function") {
       env.drawPickups(ctx, ch);
     }
@@ -1664,8 +1769,9 @@
 
   function getCachedLunarVignette(viewW, viewH) {
     if (typeof document === "undefined" || viewW <= 0 || viewH <= 0) return null;
-    const w = Math.max(1, Math.round(viewW));
-    const h = Math.max(1, Math.round(viewH));
+    // Dégradé radial très doux : rendu au quart de résolution (16x moins de bande passante GPU sur mobile)
+    const w = Math.max(64, Math.round(viewW * 0.25));
+    const h = Math.max(64, Math.round(viewH * 0.25));
     const key = `${w}x${h}`;
     if (weatherRuntime.vignetteCanvas && weatherRuntime.vignetteKey === key) {
       return weatherRuntime.vignetteCanvas;
@@ -1983,6 +2089,8 @@
   const critterRuntime = {
     chunks: new Map(),
     seedKey: "",
+    lastCcx: null,
+    lastCcy: null,
     particles: [],
     nextId: 1,
   };
@@ -2095,14 +2203,17 @@
         wanderAngle: initAngle,
         hideAmount: 0,
         hopPhase: 0,
-        inWater: h < 0.02,
+        inWater: sp.habitat === "marine" ? true : (sp.habitat === "terrestrial" ? false : (h < 0.02)),
         alertLevel: 0,
         fleeDist,
         unhideDist,
         fxCooldown: 0,
+        moveCheckTimer: 0,
+        waterCheckTimer: 0,
+        cachedMoveAng: initAngle,
       });
     }
-    return list;
+    return { cx, cy, ox, oy, size: CHUNK_SIZE, list };
   }
 
   function ensureCritterChunks(env) {
@@ -2114,28 +2225,32 @@
       critterRuntime.chunks.clear();
       critterRuntime.particles.length = 0;
       critterRuntime.seedKey = seedKey;
+      critterRuntime.lastCcx = null;
+      critterRuntime.lastCcy = null;
     }
 
     const focus = (env && env.cam) || (env && env.alien) || { x: 0, y: 0 };
     const ccx = Math.floor((Number(focus.x) || 0) / CHUNK_SIZE);
     const ccy = Math.floor((Number(focus.y) || 0) / CHUNK_SIZE);
+    if (critterRuntime.lastCcx === ccx && critterRuntime.lastCcy === ccy) {
+      return;
+    }
+    critterRuntime.lastCcx = ccx;
+    critterRuntime.lastCcy = ccy;
 
     for (let dy = -2; dy <= 2; dy++) {
       for (let dx = -2; dx <= 2; dx++) {
         const cx = ccx + dx;
         const cy = ccy + dy;
-        const key = `${cx},${cy}`;
+        const key = (cx + 32768) * 65536 + (cy + 32768);
         if (!critterRuntime.chunks.has(key)) {
           critterRuntime.chunks.set(key, generateCritterChunk(cx, cy, env));
         }
       }
     }
 
-    for (const key of critterRuntime.chunks.keys()) {
-      const parts = key.split(",");
-      const cx = Number(parts[0]);
-      const cy = Number(parts[1]);
-      if (Math.abs(cx - ccx) > 4 || Math.abs(cy - ccy) > 4) {
+    for (const [key, ch] of critterRuntime.chunks.entries()) {
+      if (Math.abs(ch.cx - ccx) > 4 || Math.abs(ch.cy - ccy) > 4) {
         critterRuntime.chunks.delete(key);
       }
     }
@@ -2164,22 +2279,47 @@
     const ax = hasAlien ? alien.x : 0;
     const ay = hasAlien ? alien.y : 0;
 
-    for (const list of critterRuntime.chunks.values()) {
+    // Culling d'update : ne simule que les chunks proches de la caméra / de l'alien
+    const cam = (env && env.cam) || (hasAlien ? { x: ax, y: ay } : { x: 0, y: 0 });
+    const zoom = Math.max(0.25, Number(env && env.currentZoom) || 1);
+    const viewW = Number((env && env.viewW) || (env && env.canvas && env.canvas.width) || 1280);
+    const viewH = Number((env && env.viewH) || (env && env.canvas && env.canvas.height) || 720);
+    const activeHalf = Math.max(viewW, viewH) * 0.6 / zoom + 360;
+    const actMinX = cam.x - activeHalf;
+    const actMaxX = cam.x + activeHalf;
+    const actMinY = cam.y - activeHalf;
+    const actMaxY = cam.y + activeHalf;
+
+    for (const ch of critterRuntime.chunks.values()) {
+      if (ch.ox + ch.size < actMinX || ch.ox > actMaxX || ch.oy + ch.size < actMinY || ch.oy > actMaxY) {
+        continue;
+      }
+      const list = ch.list;
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
         const sp = CRITTER_BY_ID[c.species];
         if (!sp) continue;
 
-        c.inWater = sampleIslandHeight(c.x, c.y, env) < 0.02;
         if (c.fxCooldown > 0) c.fxCooldown = Math.max(0, c.fxCooldown - dt);
+        if (c.moveCheckTimer > 0) c.moveCheckTimer -= dt;
+        if (c.habitat === "amphibious") {
+          if (c.waterCheckTimer > 0) c.waterCheckTimer -= dt;
+          if (c.waterCheckTimer <= 0 && (c.vx !== 0 || c.vy !== 0)) {
+            c.inWater = sampleIslandHeight(c.x, c.y, env) < 0.02;
+            c.waterCheckTimer = 0.16;
+          }
+        }
 
         let dist = Infinity;
         let toAlienAng = c.gazeAngle;
         if (hasAlien) {
           const dx = ax - c.x;
           const dy = ay - c.y;
-          dist = Math.hypot(dx, dy);
-          toAlienAng = Math.atan2(dy, dx);
+          const dist2 = dx * dx + dy * dy;
+          if (dist2 < 129600) { // 360 * 360
+            dist = Math.sqrt(dist2);
+            toAlienAng = Math.atan2(dy, dx);
+          }
         }
 
         // Regard vers l'alien
@@ -2234,6 +2374,7 @@
             if (c.state !== "flee") {
               c.state = "flee";
               c.stateTimer = 1.6 + (c.phase % 1.2);
+              c.moveCheckTimer = 0;
               if (c.fxCooldown <= 0) {
                 spawnCritterParticle(c.inWater ? "ripple" : "puff", c.x, c.y, c.inWater ? 16 : 8);
                 c.fxCooldown = 0.28;
@@ -2247,9 +2388,13 @@
         // Exécution de l'état courant
         if (c.state === "flee") {
           c.stateTimer -= dt;
-          const awayAng = hasAlien ? Math.atan2(c.y - ay, c.x - ax) : c.angle;
-          const desired = awayAng + Math.sin(timeSec * 5 + c.phase) * 0.22;
-          const moveAng = pickValidMoveAngle(c, desired, 20, env);
+          if (c.moveCheckTimer <= 0) {
+            const awayAng = hasAlien ? Math.atan2(c.y - ay, c.x - ax) : c.angle;
+            const desired = awayAng + Math.sin(timeSec * 5 + c.phase) * 0.22;
+            c.cachedMoveAng = pickValidMoveAngle(c, desired, 20, env);
+            c.moveCheckTimer = 0.09;
+          }
+          const moveAng = c.cachedMoveAng;
           const isHopper = (c.species === "grenouille_lagon" || c.species === "oiseau_iles") && !c.inWater;
           if (moveAng !== null) {
             c.angle = lerpAngle(c.angle, moveAng, dt * 11);
@@ -2271,6 +2416,7 @@
             } else {
               c.vx = 0;
               c.vy = 0;
+              c.moveCheckTimer = 0;
             }
             if (c.fxCooldown <= 0) {
               spawnCritterParticle(c.inWater ? "ripple" : "puff", c.x, c.y, c.inWater ? 14 : 6.5);
@@ -2293,18 +2439,23 @@
           c.hopPhase = 0;
         } else if (c.state === "wander") {
           c.stateTimer -= dt;
-          const distHome = Math.hypot(c.x - c.homeX, c.y - c.homeY);
-          let desired = c.wanderAngle + Math.sin(timeSec * 1.8 + c.phase) * 0.35;
-          if (distHome > 220) {
-            desired = Math.atan2(c.homeY - c.y, c.homeX - c.x);
+          if (c.moveCheckTimer <= 0) {
+            const dxH = c.x - c.homeX;
+            const dyH = c.y - c.homeY;
+            let desired = c.wanderAngle + Math.sin(timeSec * 1.8 + c.phase) * 0.35;
+            if (dxH * dxH + dyH * dyH > 48400) { // 220 * 220
+              desired = Math.atan2(c.homeY - c.y, c.homeX - c.x);
+            }
+            c.cachedMoveAng = pickValidMoveAngle(c, desired, 16, env);
+            c.moveCheckTimer = 0.20;
           }
-          const moveAng = pickValidMoveAngle(c, desired, 16, env);
+          const moveAng = c.cachedMoveAng;
           if (moveAng !== null) {
             c.angle = lerpAngle(c.angle, moveAng, dt * 5.5);
             const spd = sp.wanderSpeed;
             const nx = c.x + Math.cos(c.angle) * spd * dt;
             const ny = c.y + Math.sin(c.angle) * spd * dt;
-            if (isCritterTerrainValid(c.habitat, nx, ny, env)) {
+            if (c.habitat === "amphibious" || isCritterTerrainValid(c.habitat, nx, ny, env)) {
               c.vx = (nx - c.x) / dt;
               c.vy = (ny - c.y) / dt;
               c.x = nx;
@@ -2316,11 +2467,13 @@
               }
             } else {
               c.wanderAngle += 1.4;
+              c.moveCheckTimer = 0;
             }
           } else {
             c.wanderAngle += 1.7;
             c.vx = 0;
             c.vy = 0;
+            c.moveCheckTimer = 0.25;
           }
           if (c.stateTimer <= 0) {
             c.state = "idle";
@@ -2339,6 +2492,7 @@
             c.state = "wander";
             c.stateTimer = 1.2 + ((Math.cos(timeSec * 2.3 + c.phase) * 0.5 + 0.5) * 1.4);
             c.wanderAngle = c.angle + (Math.sin(timeSec * 4.7 + c.phase) * 1.4);
+            c.moveCheckTimer = 0;
           }
         }
       }
@@ -2364,24 +2518,40 @@
     const ly = Math.sin(localLookAngle);
     const r = eyeR * (1 + widen * 0.18);
     const shift = Math.max(0.4, r - pupilR * 0.95);
+    const pxOff = lx * shift;
+    const pyOff = ly * shift;
+    const hiR = Math.max(0.55, pupilR * 0.36);
+    const hiOff = pupilR * 0.35;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
     for (let i = 0; i < offsets.length; i++) {
       const ex = offsets[i][0];
       const ey = offsets[i][1];
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
+      ctx.moveTo(ex + r, ey);
       ctx.arc(ex, ey, r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.arc(ex + lx * shift, ey + ly * shift, pupilR, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(ex + lx * shift - pupilR * 0.35, ey + ly * shift - pupilR * 0.35, Math.max(0.55, pupilR * 0.36), 0, Math.PI * 2);
-      ctx.fill();
     }
+    ctx.fill();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    for (let i = 0; i < offsets.length; i++) {
+      const px = offsets[i][0] + pxOff;
+      const py = offsets[i][1] + pyOff;
+      ctx.moveTo(px + pupilR, py);
+      ctx.arc(px, py, pupilR, 0, Math.PI * 2);
+    }
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    for (let i = 0; i < offsets.length; i++) {
+      const hx = offsets[i][0] + pxOff - hiOff;
+      const hy = offsets[i][1] + pyOff - hiOff;
+      ctx.moveTo(hx + hiR, hy);
+      ctx.arc(hx, hy, hiR, 0, Math.PI * 2);
+    }
+    ctx.fill();
   }
 
   function drawCritter(ctx, c, timeSec) {
@@ -2908,8 +3078,14 @@
       }
     }
 
-    // 2. Petits êtres de l'archipel
-    for (const list of critterRuntime.chunks.values()) {
+    // 2. Petits êtres de l'archipel (culling par chunk puis par individu)
+    const padCrit = 240;
+    for (const ch of critterRuntime.chunks.values()) {
+      if (ch.ox + ch.size + padCrit < minX || ch.ox - padCrit > maxX ||
+          ch.oy + ch.size + padCrit < minY || ch.oy - padCrit > maxY) {
+        continue;
+      }
+      const list = ch.list;
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
         if (c.x < minX || c.x > maxX || c.y < minY || c.y > maxY) continue;
@@ -2965,6 +3141,8 @@
     critterRuntime.chunks.clear();
     critterRuntime.particles.length = 0;
     critterRuntime.seedKey = "";
+    critterRuntime.lastCcx = null;
+    critterRuntime.lastCcy = null;
     archipelLootTracker = null;
     archipelLastAx = null;
     archipelLastAy = null;
@@ -3060,14 +3238,21 @@
     const mxArr = weatherRuntime.moteX;
     const myArr = weatherRuntime.moteY;
     const mrArr = weatherRuntime.moteR;
-    const mpArr = weatherRuntime.motePhase;
-    for (let i = 0; i < LUNAR_MOTE_COUNT; i++) {
-      const twinkle = 0.16 + 0.30 * (0.5 + 0.5 * Math.sin(timeSec * 1.7 + mpArr[i]));
-      ctx.fillStyle = `rgba(210, 230, 255, ${twinkle.toFixed(3)})`;
+    ctx.fillStyle = "#d2e6ff";
+    for (let b = 0; b < 3; b++) {
+      const twinkle = 0.16 + 0.30 * (0.5 + 0.5 * Math.sin(timeSec * 1.7 + b * 2.094));
+      ctx.globalAlpha = twinkle;
       ctx.beginPath();
-      ctx.arc(mxArr[i] * viewW, myArr[i] * viewH, mrArr[i], 0, Math.PI * 2);
+      for (let i = b; i < LUNAR_MOTE_COUNT; i += 3) {
+        const mx = mxArr[i] * viewW;
+        const my = myArr[i] * viewH;
+        const mr = mrArr[i];
+        ctx.moveTo(mx + mr, my);
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
+      }
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
 
     if (!prof) {
       ctx.restore();

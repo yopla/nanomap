@@ -4,9 +4,9 @@
   DF.loading = window.AssemblageRuntime.registerBiomePreloader({
     id: "df",
     keys: ["donjon_folklore/biome_donjon_folklore", "biome_donjon_folklore"],
-    icon: "⛏️",
-    title: "La mine",
-    message: "Démarrage des robots mineurs, forage des galeries et liaison avec le Conseil extérieur…",
+    icon: "☢️",
+    title: "L'Abri Souterrain",
+    message: "Creusement de l'abri, mise en route des filtres et liaison avec le Conseil des survivants…",
     defaultStatus: "Chargement…",
     accent: "#f59e0b",
     titleColor: "#fef3c7",

@@ -3,95 +3,95 @@
 // 5 boutons conseillers en bas ouvrant directement la fiche du conseiller cliqué.
 (function () {
   const DF = (window.DonjonFolkloreBiome = window.DonjonFolkloreBiome || {});
-  const CUSTOM_STORAGE_KEY = "assemblage_3choix_custom_data_v1";
+  const CUSTOM_STORAGE_KEY = "assemblage_3choix_custom_data_v2";
   const STYLE_ID = "df-cards-style";
 
   const FALLBACK_RESOURCES = [
     {
-      id: "peuple", name: "Peuple", icon: "👥", color: "#4ade80", start: 50,
-      lowDeathTitle: "Grève Générale des Galeries",
-      lowDeathText: "Les familles extérieures réclament de meilleures conditions : les puits ralentissent temporairement.",
-      highDeathTitle: "Euphorie Populaire",
-      highDeathText: "La foule envahit le conseil pour imposer une fête improvisée. Le calme revient après médiation.",
+      id: "peuple", name: "Survivants", icon: "👥", color: "#4ade80", start: 50,
+      lowDeathTitle: "Révolte des Dortoirs",
+      lowDeathText: "Les survivants épuisés exigent plus d'humanité : les équipes ralentissent le temps d'apaiser les tensions.",
+      highDeathTitle: "Foule Hors de Contrôle",
+      highDeathText: "L'abri déborde de réfugiés euphoriques : il faut réorganiser les dortoirs en urgence.",
     },
     {
-      id: "tresor", name: "Trésor", icon: "💰", color: "#fbbf24", start: 50,
-      lowDeathTitle: "Caisses à Sec",
-      lowDeathText: "Les réserves extérieures manquent de crédit : les guildes saisissent une part de l'or minier.",
-      highDeathTitle: "Fièvre Spéculative",
-      highDeathText: "L'afflux d'or déstabilise les marchands de la surface avant une régulation d'urgence.",
+      id: "tresor", name: "Ressources", icon: "📦", color: "#fbbf24", start: 50,
+      lowDeathTitle: "Épuisement des Réserves",
+      lowDeathText: "Les réserves d'eau et d'énergie tombent au plus bas : un rationnement d'urgence ponctionne l'abri.",
+      highDeathTitle: "Fièvre de l'Accaparement",
+      highDeathText: "L'afflux de matériaux déclenche des disputes dans les entrepôts avant un nouveau partage.",
     },
     {
-      id: "armee", name: "Armée", icon: "🛡️", color: "#f87171", start: 50,
-      lowDeathTitle: "Frontières Découvertes",
-      lowDeathText: "Sans patrouille en surface, quelques pillards rôdent autour du Puits avant d'être repoussés.",
+      id: "armee", name: "Protection", icon: "🛡️", color: "#f87171", start: 50,
+      lowDeathTitle: "Brèche dans le Sas",
+      lowDeathText: "Sans défense suffisante, des pillards des cendres rôdent autour du Sas avant d'être repoussés.",
       highDeathTitle: "Pression Martiale",
-      highDeathText: "L'état-major exige un tribut exceptionnel pour financer ses exercices.",
+      highDeathText: "La milice de protection impose un couvre-feu strict et réquisitionne du matériel.",
     },
     {
-      id: "savoir", name: "Savoir", icon: "🔮", color: "#a78bfa", start: 50,
-      lowDeathTitle: "Oubli des Plans",
-      lowDeathText: "Les schémas des foreuses s'égarent à la surface avant que les archivistes ne les restaurent.",
-      highDeathTitle: "Surcharge Théorique",
-      highDeathText: "Les savants lancent trop d'expériences simultanées, obligeant à recalibrer les instruments.",
+      id: "savoir", name: "Science & Magie", icon: "⚗️", color: "#a78bfa", start: 50,
+      lowDeathTitle: "Panne & Obscurantisme",
+      lowDeathText: "Les purificateurs et runes d'éther se dérèglent avant que les chercheurs ne rétablissent le courant.",
+      highDeathTitle: "Surcharge Arcano-Quantique",
+      highDeathText: "Trop d'expériences techno-magiques simultanées forcent un recalibrage du cœur de l'abri.",
     },
   ];
 
   const FALLBACK_ADVISORS = [
-    { id: "chanceliere", name: "Chancelière Lyra", role: "Maîtresse des Comptes", icon: "📜", color: "#fbbf24", focusResource: "tresor", bias: "pragmatic", catchphrase: "Un royaume sans or est un château de sable sous la pluie." },
-    { id: "general", name: "Général Krag", role: "Commandant de la Garde", icon: "⚔️", color: "#f87171", focusResource: "armee", bias: "hawk", catchphrase: "La diplomatie fonctionne bien mieux avec deux légions derrière soi." },
-    { id: "archimage", name: "Archimage Vex", role: "Gardien des Arcanes", icon: "🔮", color: "#a78bfa", focusResource: "savoir", bias: "mystic", catchphrase: "L'ignorance coûte toujours plus cher que la plus folle des expériences." },
-    { id: "tribun", name: "Tribun Milo", role: "Voix des Faubourgs", icon: "🗣️", color: "#4ade80", focusResource: "peuple", bias: "populist", catchphrase: "Écoutez la rue avant que la rue ne cesse de vous écouter." },
-    { id: "bouffon", name: "Bouffon Pip", role: "Observateur Impertinent", icon: "🃏", color: "#38bdf8", focusResource: "balanced", bias: "chaotic", catchphrase: "Quand les quatre sages se disputent, le fou voit l'issue de secours !" },
+    { id: "chanceliere", name: "Intendante Lyra", role: "Gestionnaire des Réserves", icon: "📦", color: "#fbbf24", focusResource: "tresor", bias: "pragmatic", catchphrase: "Dans un abri scellé, chaque ration gaspillée est une vie en moins demain." },
+    { id: "general", name: "Capitaine Krag", role: "Chef des Sas & Défenses", icon: "🛡️", color: "#f87171", focusResource: "armee", bias: "hawk", catchphrase: "La pitié n'a jamais colmaté une brèche quand la tempête de cendres frappe." },
+    { id: "archimage", name: "Techno-Mage Vex", role: "Chercheur Science & Magie", icon: "⚗️", color: "#a78bfa", focusResource: "savoir", bias: "mystic", catchphrase: "La science seule a brisé le monde ; son alliance avec la magie peut le recoudre." },
+    { id: "tribun", name: "Médiateur Milo", role: "Voix des Survivants", icon: "🗣️", color: "#4ade80", focusResource: "peuple", bias: "populist", catchphrase: "Si nous perdons notre humanité pour survivre, à quoi bon garder les lumières allumées ?" },
+    { id: "bouffon", name: "Éclaireur Pip", role: "Ferrailleur de la Surface", icon: "🎭", color: "#38bdf8", focusResource: "balanced", bias: "chaotic", catchphrase: "Dehors tout brûle, dedans tout tremble : gardons toujours un œil sur la sortie de secours !" },
   ];
 
   const FALLBACK_QUESTIONS = [
     {
       id: "q_fallback_1",
-      title: "Convoi de la Surface",
-      category: "Économie",
-      speaker: "Chancelière Lyra",
-      speakerIcon: "📜",
-      portraitColor: "#fbbf24",
-      text: "Un convoi marchand attend au Puits de Surface pour échanger des provisions contre nos premiers lingots.",
+      title: "Famille devant le Sas",
+      category: "Dilemme Moral",
+      speaker: "Médiateur Milo",
+      speakerIcon: "🗣️",
+      portraitColor: "#4ade80",
+      text: "Une famille blessée frappe au sas sous une pluie acide. Nos filtres à air tournent déjà à la limite.",
       initialUnlocked: true,
       repeatable: true,
       choices: [
-        { id: "a", label: "Négocier un échange équitable", effects: { peuple: 6, tresor: 6, armee: -2, savoir: 0 }, resultText: "Le convoi repart satisfait et approvisionne les cantines.", mood: "positive" },
-        { id: "b", label: "Taxer lourdement la cargaison", effects: { peuple: -8, tresor: 12, armee: 3, savoir: -2 }, resultText: "Les coffres se remplissent mais les marchands grondent.", mood: "danger" },
-        { id: "c", label: "Acheter leurs cartes géologiques", effects: { peuple: 2, tresor: -7, armee: 0, savoir: 10 }, resultText: "Les archives s'enrichissent de nouveaux relevés souterrains.", mood: "mystic" },
+        { id: "a", label: "Ouvrir le sas et les soigner", effects: { peuple: 10, tresor: -8, armee: -3, savoir: 0 }, resultText: "Le moral bondit dans l'abri, mais l'infirmerie entame ses réserves.", mood: "positive" },
+        { id: "b", label: "Passer des vivres par la trappe sans ouvrir", effects: { peuple: -3, tresor: -5, armee: 6, savoir: 0 }, resultText: "Ils repartent dans la brume avec de l'eau et des bandages.", mood: "neutral" },
+        { id: "c", label: "Verrouiller le sas et couper l'interphone", effects: { peuple: -12, tresor: 6, armee: 10, savoir: 0 }, resultText: "Les stocks sont saufs, mais la honte pèse sur les couloirs.", mood: "danger" },
       ],
     },
     {
       id: "q_fallback_2",
-      title: "Patrouille des Remparts",
-      category: "Armée",
-      speaker: "Général Krag",
-      speakerIcon: "⚔️",
+      title: "Caravane de Pillards",
+      category: "Protection",
+      speaker: "Capitaine Krag",
+      speakerIcon: "🛡️",
       portraitColor: "#f87171",
-      text: "Des bruits suspects résonnent hors de la mine. La garde demande des directives pour la nuit.",
+      text: "Des pillards blindés ont repéré nos conduits d'aération et exigent la moitié de nos batteries.",
       initialUnlocked: true,
       repeatable: true,
       choices: [
-        { id: "a", label: "Renforcer les tours de garde", effects: { peuple: -3, tresor: -5, armee: 10, savoir: 0 }, resultText: "Les remparts restent sûrs toute la nuit.", mood: "positive" },
-        { id: "b", label: "Envoyer des drones éclaireurs", effects: { peuple: 2, tresor: -4, armee: 4, savoir: 6 }, resultText: "Les sondes cartographient les abords sans alarmer le peuple.", mood: "mystic" },
-        { id: "c", label: "Laisser les milices locales veiller", effects: { peuple: 7, tresor: 4, armee: -8, savoir: 0 }, resultText: "Les habitants apprécient la confiance, mais la discipline fléchit.", mood: "neutral" },
+        { id: "a", label: "Tendre une embuscade électrique sur les conduits", effects: { peuple: -3, tresor: -4, armee: 12, savoir: 3 }, resultText: "Une décharge foudroie leurs véhicules et les met en fuite.", mood: "positive" },
+        { id: "b", label: "Projeter une illusion sonore d'entité d'éther", effects: { peuple: 3, tresor: -2, armee: 4, savoir: 10 }, resultText: "Terrifiés par le spectre runique, les pillards abandonnent leur butin.", mood: "mystic" },
+        { id: "c", label: "Payer le tribut en batteries", effects: { peuple: 2, tresor: -12, armee: -6, savoir: 0 }, resultText: "L'abri reste intact, mais nos lumières baissent d'un cran.", mood: "danger" },
       ],
     },
     {
       id: "q_fallback_3",
-      title: "Brevet des Ingénieurs",
-      category: "Savoir",
-      speaker: "Archimage Vex",
-      speakerIcon: "🔮",
+      title: "Le Filtre Défaillant",
+      category: "Science & Magie",
+      speaker: "Techno-Mage Vex",
+      speakerIcon: "⚗️",
       portraitColor: "#a78bfa",
-      text: "L'académie extérieure propose de tester une nouvelle turbine à quartz pour le Puits.",
+      text: "Le purificateur d'eau fuit. Faut-il sacrifier une relique runique ou tenter une réparation par magie électrique ?",
       initialUnlocked: true,
       repeatable: true,
       choices: [
-        { id: "a", label: "Financer le prototype", effects: { peuple: 2, tresor: -8, armee: 2, savoir: 11 }, resultText: "Le prototype ronronne et inspire toute l'académie.", mood: "mystic" },
-        { id: "b", label: "Partager les plans avec les guildes", effects: { peuple: 8, tresor: 5, armee: -2, savoir: -4 }, resultText: "La production civile profite immédiatement de l'idée.", mood: "positive" },
-        { id: "c", label: "Réserver l'usage aux forges militaires", effects: { peuple: -5, tresor: -2, armee: 9, savoir: 4 }, resultText: "L'armée s'équipe de turbines blindées.", mood: "neutral" },
+        { id: "a", label: "Sacrifier la relique pour réparer sans risque", effects: { peuple: 8, tresor: 4, armee: 0, savoir: -10 }, resultText: "L'eau redevient pure, au prix d'un précieux savoir perdu.", mood: "positive" },
+        { id: "b", label: "Tenter une réparation par magie électrique", effects: { peuple: -2, tresor: -5, armee: -3, savoir: 12 }, resultText: "Des arcs bleus stabilisent la cuve et produisent de l'éther pur !", mood: "mystic" },
+        { id: "c", label: "Démonter le chauffage d'un dortoir pour les pièces", effects: { peuple: -10, tresor: 6, armee: 2, savoir: 6 }, resultText: "Le filtre tient bon, mais le dortoir B grelotte toute la nuit.", mood: "danger" },
       ],
     },
   ];
@@ -104,11 +104,39 @@
   let loadPromise = null;
   let cardOverlayEl = null;
   let advisorOverlayEl = null;
+  let consequenceOverlayEl = null;
+  let pendingConsequenceClose = null;
   let resolving = false;
   let highlightedChoiceIdx = -1;
   let currentCallbacks = null;
   let currentState = null;
   let resultTimer = null;
+
+  function getChoiceSingleHint(choice, resources) {
+    const eff = (choice && choice.effects) || {};
+    const resList = Array.isArray(resources) && resources.length ? resources : FALLBACK_RESOURCES;
+    let bestRes = null;
+    let bestDelta = 0;
+    for (const r of resList) {
+      const d = Number(eff[r.id] || 0);
+      if (Math.abs(d) > Math.abs(bestDelta)) {
+        bestDelta = d;
+        bestRes = r;
+      }
+    }
+    if (bestRes && bestDelta !== 0) {
+      const arrow = bestDelta > 0 ? (bestDelta >= 12 ? "++" : "+") : (bestDelta <= -12 ? "--" : "-");
+      return {
+        text: `${bestRes.icon} ${bestRes.name} ${arrow}`,
+        cls: bestDelta > 0 ? "up" : "down",
+      };
+    }
+    if (choice && choice.shortHint) {
+      const firstPart = String(choice.shortHint).split("•")[0].trim();
+      if (firstPart) return { text: firstPart, cls: "neutral" };
+    }
+    return { text: "⚖️ Équilibre", cls: "neutral" };
+  }
 
   function escapeHtml(str) {
     return String(str || "")
@@ -179,7 +207,7 @@
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
-      #df-card-overlay, #df-advisor-overlay {
+      #df-card-overlay, #df-advisor-overlay, #df-consequence-overlay {
         position: fixed;
         inset: 0;
         z-index: 960;
@@ -193,8 +221,9 @@
         font-family: "Fredoka", "Nunito", system-ui, -apple-system, sans-serif;
         color: #f8fafc;
       }
-      #df-card-overlay.open, #df-advisor-overlay.open { display: flex; }
+      #df-card-overlay.open, #df-advisor-overlay.open, #df-consequence-overlay.open { display: flex; }
       #df-advisor-overlay { z-index: 970; background: rgba(6, 8, 16, 0.72); }
+      #df-consequence-overlay { z-index: 975; background: rgba(6, 8, 16, 0.78); }
 
       .df-ext-shell {
         width: min(820px, 100%);
@@ -321,68 +350,141 @@
         background: linear-gradient(160deg, rgba(30, 38, 66, 0.96), rgba(16, 20, 36, 0.98));
         border: 3px solid #090d16;
         border-radius: 18px;
-        padding: 14px 18px;
+        padding: 16px 20px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
       }
       .df-ext-illus {
         width: 100%;
-        height: 76px;
-        border-radius: 12px;
-        border: 2px solid #090d16;
+        height: 136px;
+        border-radius: 14px;
+        border: 2.5px solid #090d16;
         overflow: hidden;
       }
       .df-ext-illus svg { width: 100%; height: 100%; display: block; }
-      .df-ext-speaker-row { display: flex; align-items: center; gap: 12px; }
+      .df-ext-speaker-row { display: flex; align-items: center; gap: 14px; }
       .df-ext-avatar {
-        width: 50px;
-        height: 50px;
-        border-radius: 14px;
+        width: 58px;
+        height: 58px;
+        border-radius: 15px;
         border: 2.5px solid #f59e0b;
         background: #0f172a;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 27px;
+        font-size: 31px;
         flex-shrink: 0;
       }
-      .df-ext-speaker { font-size: 13.5px; font-weight: 800; color: #fcd34d; }
-      .df-ext-title { font-size: 19px; font-weight: 900; color: #fff; line-height: 1.15; }
-      .df-ext-text { font-size: 15.5px; line-height: 1.48; color: #e2e8f0; }
+      .df-ext-speaker { font-size: 16px; font-weight: 800; color: #fcd34d; }
+      .df-ext-title { font-size: 25px; font-weight: 900; color: #fff; line-height: 1.15; }
+      .df-ext-text { font-size: 20.5px; line-height: 1.48; color: #f1f5f9; }
 
-      .df-ext-result {
-        padding: 10px 14px;
-        border-radius: 13px;
-        background: rgba(15, 23, 42, 0.96);
-        border: 2px solid #f59e0b;
-        font-size: 14.5px;
-        font-weight: 700;
-        color: #fef3c7;
+      /* Cadre de conséquence par-dessus */
+      .df-conseq-modal {
+        width: min(560px, 94vw);
+        max-height: 88dvh;
+        overflow-y: auto;
+        background: linear-gradient(165deg, #1d2540 0%, #101528 100%);
+        border: 3.5px solid #090d16;
+        border-radius: 22px;
+        padding: 22px 24px;
+        box-shadow: 0 0 0 2.5px #f59e0b, 6px 8px 0 #090d16, 0 24px 60px rgba(0, 0, 0, 0.8);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
         text-align: center;
       }
-      .df-ext-result.hidden { display: none; }
+      .df-conseq-modal.crisis {
+        box-shadow: 0 0 0 2.5px #f87171, 6px 8px 0 #090d16, 0 24px 60px rgba(0, 0, 0, 0.8);
+      }
+      .df-conseq-kicker {
+        font-size: 14px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #fcd34d;
+      }
+      .df-conseq-modal.crisis .df-conseq-kicker { color: #fca5a5; }
+      .df-conseq-choice {
+        font-size: 16px;
+        font-weight: 800;
+        color: #cbd5e1;
+      }
+      .df-conseq-text {
+        font-size: 21px;
+        font-weight: 800;
+        line-height: 1.48;
+        color: #fef3c7;
+        background: rgba(10, 14, 28, 0.72);
+        border: 2px solid rgba(245, 158, 11, 0.45);
+        border-radius: 16px;
+        padding: 16px 18px;
+      }
+      .df-conseq-modal.crisis .df-conseq-text {
+        border-color: rgba(248, 113, 113, 0.65);
+        color: #ffe4e6;
+      }
+      .df-conseq-deltas {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+      .df-conseq-delta {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 15.5px;
+        font-weight: 900;
+        border: 2px solid #090d16;
+      }
+      .df-conseq-delta.up { background: rgba(74, 222, 128, 0.22); color: #86efac; }
+      .df-conseq-delta.down { background: rgba(248, 113, 113, 0.22); color: #fca5a5; }
+      .df-conseq-btn {
+        appearance: none;
+        font-family: inherit;
+        width: 100%;
+        padding: 14px 20px;
+        border-radius: 15px;
+        border: 3px solid #090d16;
+        background: linear-gradient(135deg, #ffd23f, #f59e0b);
+        color: #111827;
+        font-size: 19px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #090d16;
+        transition: transform 0.1s ease;
+      }
+      .df-conseq-btn:hover { transform: translateY(-2px); }
+      .df-conseq-btn:active { transform: translateY(2px); }
 
       /* Toujours 3 choix */
       .df-ext-choices {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
+        gap: 11px;
       }
       .df-ext-choice {
         border: 3px solid #090d16;
-        border-radius: 15px;
+        border-radius: 16px;
         background: linear-gradient(180deg, #273252, #182036);
         color: #fff;
-        padding: 12px 13px;
+        padding: 16px 16px;
         cursor: pointer;
         display: flex;
+        flex-direction: column;
         align-items: flex-start;
         gap: 9px;
         text-align: left;
         box-shadow: 0 4px 0 #090d16;
         transition: transform 0.12s ease, border-color 0.15s ease;
         font-family: inherit;
+      }
+      .df-ext-choice-top {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        width: 100%;
       }
       .df-ext-choice:hover { transform: translateY(-2px); border-color: #38bdf8; }
       .df-ext-choice:active { transform: translateY(2px); }
@@ -391,19 +493,44 @@
         box-shadow: 0 4px 0 #090d16, 0 0 18px rgba(251, 191, 36, 0.5);
       }
       .df-ext-key {
-        width: 24px;
-        height: 24px;
-        border-radius: 8px;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
         background: rgba(255, 255, 255, 0.14);
         border: 1.5px solid #090d16;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 13px;
+        font-size: 15px;
         font-weight: 900;
         flex-shrink: 0;
+        margin-top: 1px;
       }
-      .df-ext-clbl { font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+      .df-ext-clbl { font-size: 19px; font-weight: 800; line-height: 1.28; }
+      .df-ext-chint {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-left: 40px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 14.5px;
+        font-weight: 800;
+        line-height: 1.2;
+        border: 1.5px solid rgba(255, 255, 255, 0.18);
+        background: rgba(15, 23, 42, 0.72);
+        color: #e2e8f0;
+      }
+      .df-ext-chint.up {
+        border-color: rgba(74, 222, 128, 0.55);
+        background: rgba(74, 222, 128, 0.16);
+        color: #86efac;
+      }
+      .df-ext-chint.down {
+        border-color: rgba(248, 113, 113, 0.55);
+        background: rgba(248, 113, 113, 0.16);
+        color: #fca5a5;
+      }
 
       /* 5 boutons conseillers en bas */
       .df-adv-dock {
@@ -539,23 +666,26 @@
           border-radius: 14px;
           border-width: 2.5px;
         }
-        .df-ext-illus { height: 44px; border-radius: 9px; flex-shrink: 0; }
-        .df-ext-speaker-row { gap: 9px; flex-shrink: 0; }
-        .df-ext-avatar { width: 40px; height: 40px; font-size: 22px; border-radius: 11px; border-width: 2px; }
-        .df-ext-speaker { font-size: 12px; }
-        .df-ext-title { font-size: 16.5px; }
-        .df-ext-text { font-size: 14.5px; line-height: 1.38; }
-        .df-ext-result { flex-shrink: 0; padding: 7px 10px; font-size: 13px; }
-        .df-ext-choices { flex-shrink: 0; grid-template-columns: 1fr; gap: 6px; }
-        .df-ext-choice { padding: 9px 11px; gap: 8px; border-radius: 12px; border-width: 2.5px; box-shadow: 0 3px 0 #090d16; }
-        .df-ext-key { width: 22px; height: 22px; font-size: 12px; border-radius: 7px; }
-        .df-ext-clbl { font-size: 13.5px; line-height: 1.25; }
+        .df-ext-illus { height: 98px; border-radius: 11px; flex-shrink: 0; }
+        .df-ext-speaker-row { gap: 10px; flex-shrink: 0; }
+        .df-ext-avatar { width: 46px; height: 46px; font-size: 25px; border-radius: 12px; border-width: 2px; }
+        .df-ext-speaker { font-size: 14px; }
+        .df-ext-title { font-size: 20.5px; }
+        .df-ext-text { font-size: 18px; line-height: 1.4; }
+        .df-ext-choices { flex-shrink: 0; grid-template-columns: 1fr; gap: 7px; }
+        .df-ext-choice { padding: 12px 13px; gap: 6px; border-radius: 13px; border-width: 2.5px; box-shadow: 0 3px 0 #090d16; }
+        .df-ext-key { width: 26px; height: 26px; font-size: 14px; border-radius: 7px; }
+        .df-ext-clbl { font-size: 17px; line-height: 1.25; }
+        .df-ext-chint { margin-left: 36px; font-size: 14px; padding: 3px 9px; }
+        .df-conseq-modal { padding: 18px 18px; gap: 13px; }
+        .df-conseq-text { font-size: 19px; padding: 14px; }
+        .df-conseq-btn { font-size: 17.5px; padding: 13px 16px; }
         .df-adv-dock { flex-shrink: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; padding-top: 0; }
         .df-adv-btn { flex-direction: column; padding: 5px 2px; font-size: 10.5px; gap: 2px; border-radius: 11px; border-width: 2px; box-shadow: 0 2px 0 #090d16; }
         .df-adv-mini-svg { width: 24px; height: 24px; }
       }
       @media (max-width: 720px) and (max-height: 640px) {
-        .df-ext-illus { display: none; }
+        .df-ext-illus { height: 76px; }
       }
     `;
     (document.head || document.documentElement).appendChild(style);
@@ -581,6 +711,14 @@
         if (e.target === advisorOverlayEl) closeAdvisor();
       });
       document.body.appendChild(advisorOverlayEl);
+    }
+    if (!consequenceOverlayEl) {
+      consequenceOverlayEl = document.createElement("div");
+      consequenceOverlayEl.id = "df-consequence-overlay";
+      consequenceOverlayEl.addEventListener("click", (e) => {
+        if (e.target === consequenceOverlayEl) closeConsequenceOverlay();
+      });
+      document.body.appendChild(consequenceOverlayEl);
     }
   }
 
@@ -658,7 +796,7 @@
     const customQuote = question && question.advice && question.advice[advisor.id];
     const quote = (customQuote && String(customQuote).trim())
       ? String(customQuote).trim()
-      : `À mon avis, l'option ${["A", "B", "C"][bestIdx]} (« ${rec.label} ») convient le mieux à l'équilibre du royaume.`;
+      : `À mon avis, l'option ${["A", "B", "C"][bestIdx]} (« ${rec.label} ») convient le mieux à la survie de l'Abri.`;
 
     return {
       advisor,
@@ -717,12 +855,18 @@
     }).join("");
 
     const choices = ensureThreeChoices(q.choices);
-    const choicesHtml = choices.map((ch, idx) => `
+    const choicesHtml = choices.map((ch, idx) => {
+      const hint = getChoiceSingleHint(ch, deckData.resources);
+      return `
       <button type="button" class="df-ext-choice ${highlightedChoiceIdx === idx ? "advisor-pick" : ""}" data-df-choice="${idx}">
-        <span class="df-ext-key">${idx + 1}</span>
-        <span class="df-ext-clbl">${escapeHtml(ch.label)}</span>
+        <span class="df-ext-choice-top">
+          <span class="df-ext-key">${idx + 1}</span>
+          <span class="df-ext-clbl">${escapeHtml(ch.label)}</span>
+        </span>
+        <span class="df-ext-chint ${hint.cls}">${escapeHtml(hint.text)}</span>
       </button>
-    `).join("");
+    `;
+    }).join("");
 
     const advButtonsHtml = deckData.advisors.map((adv, idx) => {
       const svg = DF.sprites ? DF.sprites.getAdvisorSvg(adv.id) : "";
@@ -739,12 +883,12 @@
     const pendingLabel = pendingCount > 1 ? ` • ${pendingCount} notifs` : "";
 
     cardOverlayEl.innerHTML = `
-      <div class="df-ext-shell" role="dialog" aria-modal="true" aria-label="Conseil extérieur — 3 Choix">
+      <div class="df-ext-shell" role="dialog" aria-modal="true" aria-label="Conseil de l'Abri — 3 Choix">
         <div class="df-ext-head">
-          <span class="df-ext-badge">📡 L'EXTÉRIEUR • Tour ${state.cardTurn || 1}${pendingLabel}</span>
+          <span class="df-ext-badge">☢️ CONSEIL DE L'ABRI • Jour ${state.cardTurn || 1}${pendingLabel}</span>
           <div class="df-ext-head-right">
-            <span class="df-ext-sub">Mine en pause</span>
-            <button type="button" class="df-ext-close" id="df-ext-defer" title="Retourner à la mine (la notification reste disponible)">✕ Plus tard</button>
+            <span class="df-ext-sub">Abri en pause</span>
+            <button type="button" class="df-ext-close" id="df-ext-defer" title="Retourner à l'abri (la notification reste disponible)">✕ Plus tard</button>
           </div>
         </div>
         <div class="df-kg-bar">${resHtml}</div>
@@ -759,7 +903,6 @@
           </div>
           <div class="df-ext-text">${escapeHtml(q.text || "")}</div>
         </div>
-        <div class="df-ext-result hidden" id="df-ext-result"></div>
         <div class="df-ext-choices">${choicesHtml}</div>
         <div class="df-adv-dock">${advButtonsHtml}</div>
       </div>
@@ -849,6 +992,47 @@
     if (advisorOverlayEl) advisorOverlayEl.classList.remove("open");
   }
 
+  function closeConsequenceOverlay() {
+    if (consequenceOverlayEl) consequenceOverlayEl.classList.remove("open");
+    const cb = pendingConsequenceClose;
+    pendingConsequenceClose = null;
+    if (typeof cb === "function") cb();
+  }
+
+  function showConsequenceOverlay(opts) {
+    ensureDom();
+    if (!consequenceOverlayEl) return;
+    const isCrisis = Boolean(opts && opts.isCrisis);
+    const choiceLabel = (opts && opts.choiceLabel) || "";
+    const text = (opts && opts.text) || "Décision transmise à l'extérieur.";
+    const deltasHtml = ((opts && opts.deltas) || [])
+      .filter((d) => d.delta !== 0)
+      .map((d) => `<span class="df-conseq-delta ${d.delta > 0 ? "up" : "down"}">${escapeHtml(d.icon)} ${escapeHtml(d.name)} ${d.delta > 0 ? "+" : ""}${d.delta}</span>`)
+      .join("");
+    const btnLabel = (opts && opts.hasMore) ? "Carte suivante ➔" : "Fermer";
+
+    consequenceOverlayEl.innerHTML = `
+      <div class="df-conseq-modal ${isCrisis ? "crisis" : ""}" role="dialog" aria-modal="true" aria-label="Conséquence">
+        <div class="df-conseq-kicker">${isCrisis ? "⚠️ Alerte de l'Abri" : "📜 Conséquence"}</div>
+        ${choiceLabel ? `<div class="df-conseq-choice">« ${escapeHtml(choiceLabel)} »</div>` : ""}
+        <div class="df-conseq-text">${escapeHtml(text)}</div>
+        ${deltasHtml ? `<div class="df-conseq-deltas">${deltasHtml}</div>` : ""}
+        <button type="button" class="df-conseq-btn" id="df-conseq-close">${escapeHtml(btnLabel)}</button>
+      </div>
+    `;
+    consequenceOverlayEl.classList.add("open");
+    pendingConsequenceClose = (opts && opts.onClose) || null;
+
+    const btn = consequenceOverlayEl.querySelector("#df-conseq-close");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        if (DF.data) DF.data.playSound("click");
+        closeConsequenceOverlay();
+      });
+      setTimeout(() => { try { btn.focus(); } catch (_e) {} }, 20);
+    }
+  }
+
   function resolveChoice(state, idx) {
     if (resolving || !state.cardOpen || !state.activeCard) return;
     const q = state.activeCard;
@@ -919,35 +1103,41 @@
     state.pendingCardCount = Math.max(0, Number(state.pendingCardCount || 1) - 1);
     state.pendingCard = state.pendingCardCount > 0 ? pickQuestion(state) : null;
 
-    // Rafraîchir les jauges puis afficher le résultat brièvement avant de retourner creuser
+    // Rafraîchir les jauges puis afficher le cadre de conséquence par-dessus (fermé manuellement par le joueur)
     renderCardOverlay(state);
-    const resEl = cardOverlayEl ? cardOverlayEl.querySelector("#df-ext-result") : null;
-    if (resEl) {
-      resEl.textContent = bannerText;
-      resEl.classList.remove("hidden");
-    }
+    const deltaList = deckData.resources.map((r) => ({
+      icon: r.icon,
+      name: r.name,
+      delta: Number((choice.effects && choice.effects[r.id]) || 0),
+    }));
+    const hasMore = Number(state.pendingCardCount || 0) > 0;
 
-    if (resultTimer) clearTimeout(resultTimer);
-    resultTimer = setTimeout(() => {
-      resultTimer = null;
-      resolving = false;
-      const hasMore = Number(state.pendingCardCount || 0) > 0;
-      if (hasMore && state.cardOpen) {
-        highlightedChoiceIdx = -1;
-        const nextCard = state.pendingCard || pickQuestion(state);
-        state.pendingCard = nextCard;
-        state.activeCard = nextCard;
-        renderCardOverlay(state);
+    showConsequenceOverlay({
+      isCrisis: Boolean(crisisRes),
+      choiceLabel: choice.label,
+      text: bannerText,
+      deltas: deltaList,
+      hasMore,
+      onClose: () => {
+        resolving = false;
+        const stillMore = Number(state.pendingCardCount || 0) > 0;
+        if (stillMore && state.cardOpen) {
+          highlightedChoiceIdx = -1;
+          const nextCard = state.pendingCard || pickQuestion(state);
+          state.pendingCard = nextCard;
+          state.activeCard = nextCard;
+          renderCardOverlay(state);
+          if (currentCallbacks && typeof currentCallbacks.onResolved === "function") {
+            currentCallbacks.onResolved(state, choice);
+          }
+          return;
+        }
+        closeCardModal(state);
         if (currentCallbacks && typeof currentCallbacks.onResolved === "function") {
           currentCallbacks.onResolved(state, choice);
         }
-        return;
-      }
-      closeCardModal(state);
-      if (currentCallbacks && typeof currentCallbacks.onResolved === "function") {
-        currentCallbacks.onResolved(state, choice);
-      }
-    }, crisisRes ? 1850 : 1050);
+      },
+    });
   }
 
   function prepareNextCard(state) {
@@ -979,6 +1169,10 @@
   }
 
   function deferCardModal(state) {
+    if (consequenceOverlayEl && consequenceOverlayEl.classList.contains("open")) {
+      closeConsequenceOverlay();
+      return;
+    }
     if (resolving || !state || !state.cardOpen) return;
     if (DF.data) DF.data.playSound("click");
     if (state.activeCard && !state.pendingCard) {
@@ -993,6 +1187,8 @@
       clearTimeout(resultTimer);
       resultTimer = null;
     }
+    pendingConsequenceClose = null;
+    if (consequenceOverlayEl) consequenceOverlayEl.classList.remove("open");
     resolving = false;
     closeAdvisor();
     if (state) {
@@ -1010,11 +1206,14 @@
       clearTimeout(resultTimer);
       resultTimer = null;
     }
+    pendingConsequenceClose = null;
     currentState = null;
     if (cardOverlayEl && cardOverlayEl.parentNode) cardOverlayEl.parentNode.removeChild(cardOverlayEl);
     if (advisorOverlayEl && advisorOverlayEl.parentNode) advisorOverlayEl.parentNode.removeChild(advisorOverlayEl);
+    if (consequenceOverlayEl && consequenceOverlayEl.parentNode) consequenceOverlayEl.parentNode.removeChild(consequenceOverlayEl);
     cardOverlayEl = null;
     advisorOverlayEl = null;
+    consequenceOverlayEl = null;
   }
 
   DF.cards = {

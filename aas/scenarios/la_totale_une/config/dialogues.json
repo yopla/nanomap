@@ -1542,6 +1542,12 @@
 									"key": "🔭 Lunette livrée ! Recettes du 🐙 Médaillon Polypode et de ses composants débloquées !",
 									"type": "toast",
 									"value": ""
+								},
+								{
+									"count": 1,
+									"key": "campaign:dino_bricbroc_cinematic",
+									"type": "emit_event",
+									"value": "atelier_bricbroc_dinos"
 								}
 							],
 							"label": "🔭 Livrer la Lunette Jurassique",
@@ -1674,6 +1680,23 @@
 							"effects": [],
 							"label": "🦕 Que vois-tu dans le ciel ?",
 							"nextNodeId": "ciel_jurassique"
+						},
+						{
+							"condition": {
+								"count": 1,
+								"key": "telescope_dino_livre",
+								"type": "flag"
+							},
+							"effects": [
+								{
+									"count": 1,
+									"key": "campaign:dino_bricbroc_cinematic",
+									"type": "emit_event",
+									"value": "atelier_bricbroc_dinos"
+								}
+							],
+							"label": "🔧 Revoir l'atelier Bric-Broc des Dinos !",
+							"nextNodeId": "hub_science"
 						},
 						{
 							"condition": {
@@ -1985,6 +2008,23 @@
 				},
 				{
 					"choices": [
+						{
+							"condition": {
+								"count": 1,
+								"key": "",
+								"type": "always"
+							},
+							"effects": [
+								{
+									"count": 1,
+									"key": "campaign:dino_bricbroc_cinematic",
+									"type": "emit_event",
+									"value": "atelier_bricbroc_dinos"
+								}
+							],
+							"label": "🔧 Revoir l'atelier Bric-Broc des Dinos !",
+							"nextNodeId": "telescope_ok"
+						},
 						{
 							"condition": {
 								"count": 1,

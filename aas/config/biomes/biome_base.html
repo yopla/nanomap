@@ -873,35 +873,117 @@
     }
   }
 
-  function drawJungleMushroom(ctx, jm, x, y, drawScale, timeSec) {
-    const av = typeof window !== "undefined" ? window.AssemblageVisuals : null;
-    if (!av || typeof av.drawSpriteSheet !== "function") return;
+  const jungleMushroomFrameCache = new Map();
+  let jungleMushroomSheetRef = null;
+  const IS_COARSE_MOBILE = typeof window !== "undefined" && Boolean(
+    (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+    (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0 && Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 900)
+  );
 
-    ctx.save();
+  function getJungleMushroomFrameSprite(frameIdx) {
+    const av = typeof window !== "undefined" ? window.AssemblageVisuals : null;
+    if (!av || typeof av.getSpriteSheet !== "function") return null;
+    const entry = av.getSpriteSheet(JUNGLE_MUSHROOM_SHEET_ID);
+    if (!entry || !entry.img || !entry.meta || !Array.isArray(entry.meta.frames)) {
+      if (typeof av.ensureSpriteSheet === "function") av.ensureSpriteSheet(JUNGLE_MUSHROOM_SHEET_ID);
+      return null;
+    }
+    if (jungleMushroomSheetRef !== entry.img) {
+      jungleMushroomFrameCache.clear();
+      jungleMushroomSheetRef = entry.img;
+    }
+    const idx = Math.max(0, Math.min(entry.meta.frames.length - 1, Math.round(Number(frameIdx) || 0)));
+    const hit = jungleMushroomFrameCache.get(idx);
+    if (hit) return hit;
+
+    const fr = entry.meta.frames[idx];
+    if (!fr || typeof document === "undefined") return null;
+    const fx = Number(fr.x || 0);
+    const fy = Number(fr.y || 0);
+    const fw = Math.max(1, Number(fr.w || 1));
+    const fh = Math.max(1, Number(fr.h || 1));
+    const pivX = fr.pivotX !== undefined ? Number(fr.pivotX) : fw * 0.5;
+    const pivY = fr.pivotY !== undefined ? Number(fr.pivotY) : fh;
+
+    // Pré-réduction 0.5x (mipmap) pour éviter un downscale 5x-6x de la WebP 1048x763 à chaque frame sur mobile
+    const mip = 0.5;
+    const cw = Math.max(1, Math.round(fw * mip));
+    const ch = Math.max(1, Math.round(fh * mip));
+    const cv = document.createElement("canvas");
+    cv.width = cw;
+    cv.height = ch;
+    const g = cv.getContext("2d");
+    if (!g) return null;
+    g.imageSmoothingEnabled = true;
+    if ("imageSmoothingQuality" in g) g.imageSmoothingQuality = "high";
+    g.drawImage(entry.img, fx, fy, fw, fh, 0, 0, cw, ch);
+
+    const sprite = {
+      canvas: cv,
+      fw,
+      fh,
+      pivX,
+      pivY,
+    };
+    jungleMushroomFrameCache.set(idx, sprite);
+    return sprite;
+  }
+
+  function drawJungleMushroom(ctx, jm, x, y, drawScale, timeSec) {
+    const sprite = getJungleMushroomFrameSprite(jm.frameIdx);
+    if (!sprite) {
+      const av = typeof window !== "undefined" ? window.AssemblageVisuals : null;
+      if (av && typeof av.drawSpriteSheet === "function") {
+        av.drawSpriteSheet(ctx, JUNGLE_MUSHROOM_SHEET_ID, x, y, {
+          frame: jm.frameIdx,
+          scale: drawScale,
+          flipX: Boolean(jm.flipX),
+        });
+      }
+      return;
+    }
+
+    // Ombre portée au sol (sans save/restore)
     ctx.fillStyle = "rgba(8, 12, 20, 0.34)";
     ctx.beginPath();
     ctx.ellipse(x, y + 2 * drawScale, 112 * drawScale, 34 * drawScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Halo bioluminescent réservé aux grands champignons pour préserver les FPS en 2.5D
-    if ((jm.scale || 0) >= 0.18) {
+    // Halo bioluminescent réservé aux grands champignons (seuil plus strict sur mobile)
+    const glowMinScale = IS_COARSE_MOBILE ? 0.22 : 0.18;
+    if ((jm.scale || 0) >= glowMinScale) {
       const glowSprite = getRockPlantGlowSprite(jm.glowColor || "#b66dff");
       if (glowSprite) {
         const pulse = 0.13 + 0.04 * Math.sin((timeSec || 0) * 2.2 + (jm.swayPhase || 0));
         const gr = 112 * drawScale;
-        ctx.globalAlpha = pulse;
+        const prevAlpha = ctx.globalAlpha;
+        ctx.globalAlpha = prevAlpha * pulse;
         ctx.drawImage(glowSprite, x - gr, y - 155 * drawScale - gr, gr * 2, gr * 2);
+        ctx.globalAlpha = prevAlpha;
       }
     }
-    ctx.restore();
 
-    const rot = Math.sin((timeSec || 0) * (jm.swaySpeed || 1.6) + (jm.swayPhase || 0)) * 0.022 + (jm.wobble || 0) * 0.14;
-    av.drawSpriteSheet(ctx, JUNGLE_MUSHROOM_SHEET_ID, x, y, {
-      frame: jm.frameIdx,
-      scale: drawScale,
-      rot,
-      flipX: Boolean(jm.flipX),
-    });
+    const wobble = jm.wobble || 0;
+    const shouldSway = !IS_COARSE_MOBILE || (jm.scale || 0) >= 0.17 || Math.abs(wobble) > 0.005;
+    const rot = shouldSway
+      ? Math.sin((timeSec || 0) * (jm.swaySpeed || 1.6) + (jm.swayPhase || 0)) * 0.022 + wobble * 0.14
+      : 0;
+    const dw = sprite.fw * drawScale;
+    const dh = sprite.fh * drawScale;
+    const ox = -sprite.pivX * drawScale;
+    const oy = -sprite.pivY * drawScale;
+
+    if (!rot && !jm.flipX) {
+      ctx.drawImage(sprite.canvas, x + ox, y + oy, dw, dh);
+      return;
+    }
+
+    ctx.save();
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    if (jm.flipX) ctx.scale(-1, 1);
+    ctx.drawImage(sprite.canvas, ox, oy, dw, dh);
+    ctx.restore();
   }
 
   function ensureBillboardSource() {
@@ -935,10 +1017,13 @@
           if (ch.jungleMushrooms && ch.jungleMushrooms.length) {
             for (const jm of ch.jungleMushrooms) {
               if (jm.x < minX || jm.x > maxX || jm.y < minY || jm.y > maxY) continue;
-              pushBillboard(jm.y, (ctx, projectPoint, _blend, timeSec) => {
-                const pt = projectPoint(jm.x, jm.y, 0);
-                drawJungleMushroom(ctx, jm, pt.x, pt.y, jm.scale * pt.scale, timeSec);
-              }, jm.x);
+              if (!jm._draw25D) {
+                jm._draw25D = (ctx, projectPoint, _blend, timeSec) => {
+                  const pt = projectPoint(jm.x, jm.y, 0);
+                  drawJungleMushroom(ctx, jm, pt.x, pt.y, jm.scale * pt.scale, timeSec);
+                };
+              }
+              pushBillboard(jm.y, jm._draw25D, jm.x);
             }
           }
         }
@@ -981,9 +1066,12 @@
           if (ch.jungleMushrooms && ch.jungleMushrooms.length) {
             for (const jm of ch.jungleMushrooms) {
               if (jm.x < minX || jm.x > maxX || jm.y < minY || jm.y > maxY) continue;
-              push2D(jm.y, (ctx, timeSec) => {
-                drawJungleMushroom(ctx, jm, jm.x, jm.y, jm.scale, timeSec);
-              }, jm.x);
+              if (!jm._draw2D) {
+                jm._draw2D = (ctx, timeSec) => {
+                  drawJungleMushroom(ctx, jm, jm.x, jm.y, jm.scale, timeSec);
+                };
+              }
+              push2D(jm.y, jm._draw2D, jm.x);
             }
           }
         }

@@ -1505,6 +1505,305 @@
         c.restore();
       }
       c.restore();
+    } else if (preset === "bricbroc_ground") {
+      const gy = Number(params.groundY !== undefined ? params.groundY : 112);
+      const neonCol = params.neonColor || "#38bdf8";
+      const gearSpd = Number(params.gearSpeed !== undefined ? params.gearSpeed : 1.0);
+      const showCrane = params.showCrane !== false;
+      const drawGear = (gx, gyPos, r, teeth, rotRad, fillCol, strokeCol) => {
+        c.save();
+        c.translate(gx, gyPos);
+        c.rotate(rotRad);
+        const pts = [];
+        const steps = teeth * 4;
+        for (let i = 0; i < steps; i++) {
+          const a = (TAU * i) / steps;
+          const rad = (i % 4 === 1 || i % 4 === 2) ? r + 5 : r;
+          pts.push([Math.cos(a) * rad, Math.sin(a) * rad]);
+        }
+        drawPoly(c, pts, fillCol, strokeCol, 1.8);
+        c.fillStyle = "#191521";
+        c.beginPath(); c.arc(0, 0, r * 0.34, 0, TAU); c.fill();
+        c.restore();
+      };
+
+      // Distant scrap-heap silhouettes
+      drawPoly(c, [
+        [-780, gy + 10], [-640, gy - 68], [-540, gy - 34], [-430, gy - 92],
+        [-300, gy - 40], [-180, gy - 84], [-40, gy - 38], [120, gy - 96],
+        [260, gy - 44], [410, gy - 86], [560, gy - 36], [700, gy - 72],
+        [780, gy + 10], [780, 420], [-780, 420],
+      ], "#1f1b28", null, 0);
+
+      // Crooked industrial smokestacks & antenna silhouettes
+      drawPoly(c, [[-340, gy - 48], [-324, gy - 48], [-328, gy - 122], [-344, gy - 122]], "#292130", "#4b3832", 1.5);
+      drawPoly(c, [[220, gy - 52], [238, gy - 52], [232, gy - 134], [214, gy - 134]], "#292130", "#4b3832", 1.5);
+
+      // Giant background turning gears
+      drawGear(-245, gy - 26, 36, 10, lf * 0.015 * gearSpd, "#2f242c", "#784832");
+      drawGear(290, gy - 30, 42, 12, -lf * 0.012 * gearSpd, "#2b2533", "#475569");
+
+      // Gantry crane silhouette
+      if (showCrane) {
+        c.save();
+        c.strokeStyle = "#4c3b36";
+        c.lineWidth = 3.2;
+        c.beginPath();
+        c.moveTo(-470, gy - 12); c.lineTo(-455, gy - 148);
+        c.moveTo(-435, gy - 12); c.lineTo(-448, gy - 148);
+        c.moveTo(-475, gy - 142); c.lineTo(-270, gy - 156);
+        c.lineTo(-448, gy - 118);
+        c.stroke();
+        c.strokeStyle = "#64748b";
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.moveTo(-310, gy - 152); c.lineTo(-310, gy - 102 + Math.sin(lf * 0.05) * 4);
+        c.stroke();
+        c.fillStyle = "#f59e0b";
+        c.beginPath(); c.arc(-310, gy - 98 + Math.sin(lf * 0.05) * 4, 4.5, 0, TAU); c.fill();
+        c.restore();
+      }
+
+      // Main Bric-Broc asphalt & rust ground
+      const gGrad = c.createLinearGradient(0, gy, 0, 400);
+      gGrad.addColorStop(0, "#3a2d28");
+      gGrad.addColorStop(0.35, "#2b2530");
+      gGrad.addColorStop(1, "#181822");
+      drawPoly(c, [[-780, gy], [780, gy], [780, 420], [-780, 420]], gGrad, null, 0);
+
+      // Riveted scrap plates on the floor
+      const plates = [
+        [-420, gy + 26, 92, 22, -0.06],
+        [-170, gy + 44, 118, 26, 0.04],
+        [95, gy + 28, 104, 22, -0.04],
+        [330, gy + 48, 96, 24, 0.07],
+      ];
+      for (let i = 0; i < plates.length; i++) {
+        const pl = plates[i];
+        c.save();
+        c.translate(pl[0], pl[1]);
+        c.rotate(pl[4]);
+        drawPoly(c, roundedRectPts(pl[2], pl[3], 4), i % 2 === 0 ? "rgba(120,82,54,0.34)" : "rgba(71,85,105,0.32)", "rgba(245,158,11,0.28)", 1.3);
+        c.restore();
+      }
+
+      // Glowing neon/amber curb line
+      c.save();
+      c.strokeStyle = "#f59e0b";
+      c.lineWidth = 3.0;
+      c.beginPath(); c.moveTo(-780, gy); c.lineTo(780, gy); c.stroke();
+      c.strokeStyle = hexToRgba(neonCol, 0.45);
+      c.lineWidth = 6.5;
+      c.beginPath(); c.moveTo(-780, gy + 2); c.lineTo(780, gy + 2); c.stroke();
+      c.restore();
+    } else if (preset === "bricbroc_props") {
+      const variant = String(params.variant || "workbench");
+      const accent = params.accent || "#f59e0b";
+      const neon = params.neon || "#38bdf8";
+
+      if (variant === "workbench") {
+        // Light cone from gooseneck lamp
+        c.save();
+        const cone = c.createRadialGradient(-24, -68, 4, -8, -10, 86);
+        cone.addColorStop(0, "rgba(253,224,71,0.34)");
+        cone.addColorStop(1, "rgba(253,224,71,0)");
+        c.fillStyle = cone;
+        c.beginPath();
+        c.moveTo(-26, -72); c.lineTo(44, 4); c.lineTo(-68, 4); c.closePath();
+        c.fill();
+        c.restore();
+
+        // Bench legs & top
+        drawPoly(c, roundedRectPts(12, 54, 2), "#334155", "#0f172a", 2);
+        c.save(); c.translate(-46, 20); drawPoly(c, roundedRectPts(10, 46, 2), "#475569", "#0f172a", 2); c.restore();
+        c.save(); c.translate(46, 20); drawPoly(c, roundedRectPts(10, 46, 2), "#475569", "#0f172a", 2); c.restore();
+        drawPoly(c, roundedRectPts(124, 15, 4), "#92400e", "#1e1b24", 2.2);
+        c.save(); c.translate(0, -4); drawPoly(c, roundedRectPts(118, 5, 2), "#d97706", null, 0); c.restore();
+
+        // Gooseneck lamp
+        c.save();
+        c.strokeStyle = "#94a3b8";
+        c.lineWidth = 3.2;
+        c.beginPath(); c.moveTo(-48, -8); c.quadraticCurveTo(-56, -64, -26, -72); c.stroke();
+        drawPoly(c, [[-34, -76], [-18, -70], [-20, -60], [-36, -66]], accent, "#141d2e", 1.8);
+        c.restore();
+
+        // Vise + turning gear + neon gadget on bench
+        c.save(); c.translate(38, -14); drawPoly(c, roundedRectPts(18, 13, 3), "#64748b", "#0f172a", 1.8); c.restore();
+        c.save();
+        c.translate(-6, -18);
+        c.rotate(lf * 0.08);
+        const gPts = [];
+        for (let i = 0; i < 24; i++) {
+          const a = (TAU * i) / 24;
+          const r = (i % 4 === 1 || i % 4 === 2) ? 14 : 10;
+          gPts.push([Math.cos(a) * r, Math.sin(a) * r]);
+        }
+        drawPoly(c, gPts, "#cbd5e1", "#1e293b", 1.6);
+        c.fillStyle = neon;
+        c.beginPath(); c.arc(0, 0, 4.2, 0, TAU); c.fill();
+        c.restore();
+
+        // Coil spring
+        c.save();
+        c.strokeStyle = "#facc15";
+        c.lineWidth = 2.0;
+        c.beginPath();
+        for (let i = 0; i <= 5; i++) {
+          const sy = -10 - i * 3.5;
+          const sx = i % 2 === 0 ? 12 : 24;
+          if (i === 0) c.moveTo(sx, sy);
+          else c.lineTo(sx, sy);
+        }
+        c.stroke();
+        c.restore();
+      } else if (variant === "crt_stack") {
+        // Colored oil barrel on the left
+        c.save();
+        c.translate(-48, 6);
+        drawPoly(c, roundedRectPts(34, 48, 5), "#dc2626", "#141d2e", 2.2);
+        c.strokeStyle = "#fca5a5"; c.lineWidth = 2.0;
+        c.beginPath(); c.moveTo(-16, -8); c.lineTo(16, -8); c.moveTo(-16, 8); c.lineTo(16, 8); c.stroke();
+        c.restore();
+
+        // Bottom CRT TV
+        c.save();
+        c.translate(10, 6);
+        drawPoly(c, roundedRectPts(58, 46, 7), "#334155", "#0f172a", 2.2);
+        drawPoly(c, roundedRectPts(42, 32, 5), "#082f49", neon, 1.8);
+        c.fillStyle = neon;
+        c.font = "bold 13px monospace";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        const faces = ["^‿^", "o_O", "★‿★"];
+        c.fillText(faces[Math.floor(lf / 22) % faces.length], 0, 0);
+        c.restore();
+
+        // Top smaller CRT TV
+        c.save();
+        c.translate(14, -34);
+        c.rotate(-0.08);
+        drawPoly(c, roundedRectPts(42, 34, 6), "#475569", "#0f172a", 2.0);
+        drawPoly(c, roundedRectPts(30, 22, 4), "#1e1b4b", "#f472b6", 1.6);
+        c.fillStyle = "#f472b6";
+        c.font = "bold 10px monospace";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(Math.sin(lf * 0.25) > 0 ? "⚡‿⚡" : ">_<", 0, 0);
+        // Antennae
+        c.strokeStyle = "#94a3b8"; c.lineWidth = 2.0;
+        c.beginPath(); c.moveTo(-5, -17); c.lineTo(-14, -30); c.moveTo(5, -17); c.lineTo(14, -30); c.stroke();
+        c.restore();
+      } else if (variant === "scrap_pile") {
+        drawPoly(c, [[-58, 26], [-42, -16], [-12, -28], [20, -18], [52, 6], [62, 26]], "#3f3236", "#181524", 2.2);
+        drawPoly(c, [[-34, 22], [-18, -6], [14, -22], [38, 12], [10, 24]], "#64748b", "#181524", 1.8);
+        c.save();
+        c.translate(-12, -10);
+        c.rotate(lf * 0.05);
+        const gPts = [];
+        for (let i = 0; i < 20; i++) {
+          const a = (TAU * i) / 20;
+          const r = (i % 4 === 1 || i % 4 === 2) ? 16 : 11;
+          gPts.push([Math.cos(a) * r, Math.sin(a) * r]);
+        }
+        drawPoly(c, gPts, "#b45309", "#181524", 1.6);
+        c.restore();
+        const blink = 0.5 + 0.5 * Math.sin(lf * 0.25);
+        c.fillStyle = hexToRgba("#4ade80", blink);
+        c.beginPath(); c.arc(24, -4, 4.5, 0, TAU); c.fill();
+      } else if (variant === "neon_sign") {
+        c.save();
+        c.strokeStyle = "#475569";
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.moveTo(-360, -14);
+        c.quadraticCurveTo(0, 26, 360, -14);
+        c.stroke();
+        const bulbCols = ["#38bdf8", "#facc15", "#f472b6", "#4ade80", "#fb923c"];
+        for (let i = 0; i < 11; i++) {
+          const u = i / 10;
+          const bx = lerp(-320, 320, u);
+          const by = -14 + 4 * u * (1 - u) * 40;
+          const col = bulbCols[i % bulbCols.length];
+          const pulse = 0.58 + 0.42 * Math.sin(lf * 0.22 + i * 1.1);
+          c.fillStyle = hexToRgba(col, 0.28 * pulse);
+          c.beginPath(); c.arc(bx, by + 6, 13, 0, TAU); c.fill();
+          c.fillStyle = hexToRgba(col, 0.95 * pulse);
+          c.beginPath(); c.arc(bx, by + 6, 4.5, 0, TAU); c.fill();
+        }
+        c.restore();
+      } else if (variant === "tesla_gizmo") {
+        drawPoly(c, roundedRectPts(44, 14, 4), "#334155", "#0f172a", 2.0);
+        drawPoly(c, roundedRectPts(14, 62, 3), "#475569", "#0f172a", 2.0);
+        for (let r = 0; r < 4; r++) {
+          c.save(); c.translate(0, -16 - r * 10);
+          drawPoly(c, roundedRectPts(24, 5, 2), "#d97706", "#0f172a", 1.2);
+          c.restore();
+        }
+        c.fillStyle = "#c084fc";
+        c.beginPath(); c.arc(0, -56, 11, 0, TAU); c.fill();
+        c.strokeStyle = "#e0f2fe"; c.lineWidth = 2.0; c.stroke();
+        // Electric arcs
+        c.save();
+        c.strokeStyle = "#38bdf8";
+        c.lineWidth = 2.2;
+        for (let b = 0; b < 3; b++) {
+          const ang = lf * 0.18 + b * (TAU / 3);
+          const mx = Math.cos(ang) * 22 + Math.sin(lf * 0.9 + b) * 6;
+          const my = -56 + Math.sin(ang) * 22;
+          const ex = Math.cos(ang) * 44;
+          const ey = -56 + Math.sin(ang) * 40;
+          c.beginPath();
+          c.moveTo(0, -56);
+          c.lineTo(mx, my);
+          c.lineTo(ex, ey);
+          c.stroke();
+        }
+        c.restore();
+      } else if (variant === "observatory_ridge") {
+        // Elevated scrap-metal observation mound & railing for Savant Dino in background
+        drawPoly(c, [[-110, 48], [-82, -6], [84, -6], [116, 48]], "#252946", "#3fb5ad", 2.0);
+        drawPoly(c, roundedRectPts(136, 10, 3), "#39417d", "#e8bd5a", 1.8);
+        c.save();
+        c.strokeStyle = "#94a3b8";
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.moveTo(-62, -5); c.lineTo(-62, -26);
+        c.moveTo(62, -5); c.lineTo(62, -26);
+        c.moveTo(-64, -22); c.lineTo(64, -22);
+        c.stroke();
+        c.fillStyle = hexToRgba("#ffd32a", 0.3 + 0.2 * Math.sin(lf * 0.16));
+        c.beginPath(); c.arc(-62, -30, 12, 0, TAU); c.fill();
+        c.fillStyle = "#ffd32a";
+        c.beginPath(); c.arc(-62, -30, 4.2, 0, TAU); c.fill();
+        c.restore();
+      }
+    } else if (preset === "craft_sparks") {
+      const cnt = clamp(Math.round(params.count || 14), 4, 36);
+      const col = params.color || "#ffd32a";
+      const accent = params.accent || "#fb923c";
+      const rate = Number(params.rate !== undefined ? params.rate : 1.0);
+      const spread = Number(params.spread !== undefined ? params.spread : 58);
+      for (let i = 0; i < cnt; i++) {
+        const phase = ((lf * 0.055 * rate + i / cnt) % 1 + 1) % 1;
+        const dir = (hash01(i * 11, 91) - 0.5) * Math.PI * 1.15 - Math.PI * 0.5;
+        const speed = spread * (0.55 + 0.7 * hash01(i * 17, 37));
+        const sx = Math.cos(dir) * speed * phase;
+        const sy = Math.sin(dir) * speed * phase + phase * phase * 42;
+        const a = 1 - phase;
+        const sc = i % 3 === 0 ? "#38bdf8" : (i % 2 === 0 ? col : accent);
+        c.save();
+        c.globalAlpha *= a;
+        c.strokeStyle = sc;
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.moveTo(sx, sy);
+        c.lineTo(sx - Math.cos(dir) * 6, sy - Math.sin(dir) * 5 - phase * 6);
+        c.stroke();
+        c.fillStyle = "#ffffff";
+        c.beginPath(); c.arc(sx, sy, 2.1 * (1 - phase * 0.5), 0, TAU); c.fill();
+        c.restore();
+      }
     }
   }
 
@@ -2424,6 +2723,150 @@
           if (stoppedSciFi) return;
           stoppedSciFi = true;
           window.clearInterval(sfTimerId);
+          try {
+            const now = ac.currentTime;
+            master.gain.cancelScheduledValues(now);
+            master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+            master.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+            window.setTimeout(() => {
+              try { ac.close().catch(() => {}); } catch (_e) {}
+            }, 120);
+          } catch (_e) {
+            try { ac.close().catch(() => {}); } catch (_e2) {}
+          }
+        },
+      };
+    }
+
+    // --- Atelier Bric-Broc des Dinos (Groove bricoleur curieux & métallique ~116 BPM) ---
+    if (preset === "bricbroc_workshop") {
+      const bpm = Math.max(80, Math.min(165, Number(musicCfg.bpm || 116)));
+      const eighthSec = 60 / bpm / 2;
+      const durationSec = Math.max(3.0, Number(musicCfg.durationSec || 15.0));
+      const totalSteps = Math.max(16, Math.round(durationSec / eighthSec));
+
+      let stoppedBric = false;
+      let nextStep = 0;
+      const tStart = ac.currentTime + 0.03;
+
+      // C Lydian / Pentatonique curieuse : C, D, E, F#, G, A, B
+      const BASS_C = [130.81, 146.83, 164.81, 196.00, 146.83, 164.81, 185.00, 196.00];
+      const LEAD_LYD = [261.63, 293.66, 329.63, 369.99, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25];
+
+      function playPizzBass(t, freq, vol = 0.24, dur = 0.24) {
+        const osc = ac.createOscillator();
+        const flt = ac.createBiquadFilter();
+        const g = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(620, t);
+        flt.frequency.exponentialRampToValueAtTime(190, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+        osc.connect(flt); flt.connect(g); g.connect(comp);
+        osc.start(t); osc.stop(t + dur + 0.03);
+      }
+
+      function playWoodyNote(t, freq, vol = 0.13, dur = 0.22) {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+        osc.connect(g); g.connect(comp);
+        osc.start(t); osc.stop(t + dur + 0.03);
+      }
+
+      function playAnvilClink(t, freq = 1180, vol = 0.09) {
+        const o1 = ac.createOscillator();
+        const o2 = ac.createOscillator();
+        const g = ac.createGain();
+        o1.type = "triangle"; o2.type = "sine";
+        o1.frequency.setValueAtTime(freq, t);
+        o2.frequency.setValueAtTime(freq * 1.49, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.14);
+        o1.connect(g); o2.connect(g); g.connect(comp);
+        o1.start(t); o2.start(t);
+        o1.stop(t + 0.16); o2.stop(t + 0.16);
+      }
+
+      function playGearTick(t, vol = 0.05) {
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuf;
+        const bp = ac.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(3400, t);
+        bp.Q.value = 3.5;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.035);
+        src.connect(bp); bp.connect(g); g.connect(comp);
+        src.start(t); src.stop(t + 0.05);
+      }
+
+      const MELODY_IDX = [0, 2, 4, 3, 5, 4, 2, 1, 0, 3, 5, 6, 7, 5, 4, 2];
+
+      function scheduleBricStep(stepIdx) {
+        const localStep = musicCfg.loop ? (stepIdx % totalSteps) : stepIdx;
+        const t = tStart + stepIdx * eighthSec;
+        const sec = localStep * eighthSec;
+        const barStep = localStep % 8;
+
+        // Walking bass sur les temps pairs
+        if (barStep % 2 === 0) {
+          const bFreq = BASS_C[(Math.floor(localStep / 2)) % BASS_C.length];
+          playPizzBass(t, bFreq, 0.25, eighthSec * 1.4);
+        }
+
+        // Cliquetis mécaniques légers en continu
+        playGearTick(t, barStep % 2 === 0 ? 0.045 : 0.032);
+
+        // Coups d'enclume / clé à molette sur contretemps (plans craft & ensemble)
+        if ((barStep === 3 || barStep === 7) && (sec < 5.8 || sec >= 11.4)) {
+          playAnvilClink(t, barStep === 3 ? 1120 : 1480, 0.085);
+        }
+
+        // Mélodie curieuse & réfléchie (marche mains dans le dos + observation du savant)
+        if (barStep % 2 === 0 || (localStep % 16 === 5) || (localStep % 16 === 13)) {
+          const note = LEAD_LYD[MELODY_IDX[localStep % MELODY_IDX.length]];
+          const isSavant = sec >= 8.6 && sec < 12.2;
+          playWoodyNote(t, isSavant ? note * 1.5 : note, isSavant ? 0.11 : 0.135, eighthSec * 1.5);
+        }
+      }
+
+      const bricTimerId = window.setInterval(() => {
+        if (stoppedBric) return;
+        const horizon = ac.currentTime + 0.45;
+        while (tStart + nextStep * eighthSec <= horizon) {
+          if (!musicCfg.loop && nextStep >= totalSteps) break;
+          scheduleBricStep(nextStep);
+          nextStep++;
+        }
+      }, 90);
+
+      const bricInitHorizon = ac.currentTime + 0.45;
+      while (tStart + nextStep * eighthSec <= bricInitHorizon && nextStep < totalSteps) {
+        scheduleBricStep(nextStep);
+        nextStep++;
+      }
+
+      return {
+        resume() {
+          if (!stoppedBric && ac.state === "suspended") {
+            try { ac.resume().catch(() => {}); } catch (_e) {}
+          }
+        },
+        stop() {
+          if (stoppedBric) return;
+          stoppedBric = true;
+          window.clearInterval(bricTimerId);
           try {
             const now = ac.currentTime;
             master.gain.cancelScheduledValues(now);

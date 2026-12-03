@@ -214,7 +214,7 @@
     return {
       x: T.map.PLAY_POS.x,
       y: T.map.PLAY_POS.y,
-      label: "👑 Trône — 3 Choix",
+      label: "☢️ Sas — 3 Choix",
       color: "#f59e0b",
     };
   }
@@ -229,8 +229,8 @@
 
   const generatorObj = {
     id: GENERATOR_ID,
-    name: "3 Choix — Le Conseil",
-    description: "Biome inspiré de Reigns avec 4 ressources, 50 questions à 3 choix, un Conseil de 5 conseillers et un éditeur complet.",
+    name: "3 Choix — Le Conseil de l'Abri",
+    description: "Survie post-apocalyptique et dilemmes moraux : 4 jauges (Survivants, Ressources, Protection, Science & Magie), 50 dilemmes à 3 choix et 5 conseillers.",
     nativeActorIds: [],
     getCompassTarget,
     sampleElev: (wx, wy) => T.map.sampleElev(wx, wy, state),

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>3 Choix — Le Conseil Astral</title>
+<title>3 Choix — Le Conseil de l'Abri</title>
 <link rel="stylesheet" href="../bd_theme.css" />
 <link rel="stylesheet" href="3choix.css" />
 </head>
@@ -11,26 +11,26 @@
 <script type="application/json" data-spawn-minigame>
 {
   "id": "3choix",
-  "name": "3 Choix — Le Conseil Astral",
+  "name": "3 Choix — Le Conseil de l'Abri",
   "family": "3choix",
-  "icon": "👑",
+  "icon": "☢️",
   "layout": "fullframe",
   "ownExit": true,
   "accentColor": "#f59e0b",
   "showSummaryMode": "never",
   "tags": ["minijeu", "3choix"],
-  "description": "Jeu de décisions royales inspiré de Reigns : maintenez l'équilibre entre 4 ressources à travers 50 questions à 3 choix, consultez vos 5 conseillers et débloquez ou bloquez des arcs entiers.",
-  "goal": "Survivez et gouvernez le plus longtemps possible sans laisser aucune des 4 ressources tomber à 0 ni monter à 100.",
-  "controls": "Souris / Tactile (choisir A, B ou C, ouvrir le Conseil ou l'Éditeur) • Clavier (1/2/3 ou Flèches + C pour Conseil).",
+  "description": "Jeu de survie et de choix moraux post-apocalyptiques : maintenez l'équilibre entre Survivants, Ressources, Protection et Science & Magie à travers 50 dilemmes à 3 choix et 5 conseillers de l'Abri.",
+  "goal": "Faites survivre l'Abri le plus longtemps possible sans laisser aucune des 4 jauges tomber à 0 ni monter à 100.",
+  "controls": "Souris / Tactile (choisir 1, 2 ou 3, consulter un conseiller ou l'Éditeur) • Clavier (1/2/3 ou Flèches + C pour Conseil).",
   "fields": [
-    { "key": "targetTurns", "label": "Tours pour victoire légendaire (0 = infini)", "type": "number", "default": 25, "min": 0, "max": 100, "step": 5, "group": "Partie" },
+    { "key": "targetTurns", "label": "Jours pour victoire de l'Abri (0 = infini)", "type": "number", "default": 25, "min": 0, "max": 100, "step": 5, "group": "Partie" },
     { "key": "showExactDeltas", "label": "Afficher les valeurs exactes au survol", "type": "bool", "default": false, "group": "Interface" },
     { "key": "councilHints", "label": "Afficher l'aide du Conseil", "type": "bool", "default": true, "group": "Interface" },
     { "key": "soundEnabled", "label": "Effets sonores", "type": "bool", "default": true, "group": "Audio" }
   ],
   "texts": [
-    { "key": "victoryTitle", "label": "Titre de victoire", "type": "text", "default": "RÈGNE LÉGENDAIRE !" },
-    { "key": "defeatTitle", "label": "Titre de défaite", "type": "text", "default": "FIN DU RÈGNE" },
+    { "key": "victoryTitle", "label": "Titre de victoire", "type": "text", "default": "L'ABRI A SURVÉCU !" },
+    { "key": "defeatTitle", "label": "Titre de défaite", "type": "text", "default": "CHUTE DE L'ABRI" },
     { "key": "returnButtonLabel", "label": "Bouton retour", "type": "text", "default": "🚀 Retour au biome" }
   ]
 }
@@ -42,7 +42,7 @@
 <div id="gameView">
   <div class="top-hud">
     <div class="hud-group">
-      <div class="hud-pill" id="turnPill">👑 Tour 1</div>
+      <div class="hud-pill" id="turnPill">☢️ Jour 1</div>
     </div>
     <div class="hud-group">
       <button class="hud-btn edit" id="btnOpenEditor" title="Éditer questions, influences et liens">✏️ Éditer</button>
@@ -69,28 +69,38 @@
       </div>
       <div class="card-text" id="cardText">Chargement du conseil…</div>
     </div>
-
-    <div class="result-banner hidden" id="resultBanner"></div>
   </div>
 
   <div class="choices-row" id="choicesRow"></div>
 
   <div class="bottom-actions advisor-dock" id="advisorDock"></div>
 
+  <!-- Cadre Conséquence par-dessus -->
+  <div class="overlay" id="consequenceOverlay">
+    <div class="modal-card consequence-card" id="consequenceCard">
+      <div class="consequence-kicker" id="consequenceKicker">📜 Conséquence</div>
+      <div class="consequence-choice" id="consequenceChoice"></div>
+      <div class="consequence-text" id="consequenceText"></div>
+      <div class="consequence-deltas" id="consequenceDeltas"></div>
+      <div class="branch-pills" id="consequenceBranches"></div>
+      <button type="button" class="btn-primary consequence-close-btn" id="btnCloseConsequence">Continuer ➔</button>
+    </div>
+  </div>
+
   <!-- Tiroir Conseil -->
   <div class="overlay" id="councilOverlay">
     <div class="modal-card">
       <div class="council-head">
-        <div class="council-title">🏛️ Le Conseil des Sages</div>
+        <div class="council-title">🏛️ Conseil de l'Abri</div>
         <button type="button" class="hud-btn exit" id="councilCloseBtn">✕</button>
       </div>
       <div class="advisor-tabs" id="advisorTabs"></div>
       <div class="advisor-body">
         <div class="advisor-id-row">
-          <div class="advisor-portrait" id="advisorPortrait">📜</div>
+          <div class="advisor-portrait" id="advisorPortrait">📦</div>
           <div>
-            <div class="advisor-name" id="advisorName">Chancelière Lyra</div>
-            <div class="advisor-role" id="advisorRole">Maîtresse des Comptes</div>
+            <div class="advisor-name" id="advisorName">Intendante Lyra</div>
+            <div class="advisor-role" id="advisorRole">Gestionnaire des Réserves</div>
           </div>
         </div>
         <div class="advisor-quote" id="advisorQuote">…</div>
@@ -113,17 +123,17 @@
   <!-- Game Over / Victoire -->
   <div class="overlay" id="gameoverOverlay">
     <div class="modal-card go-center">
-      <div class="go-icon" id="goIcon">👑</div>
-      <div class="go-title" id="goTitle">FIN DU RÈGNE</div>
-      <div class="go-subtitle" id="goSubtitle">Résumé de votre règne</div>
+      <div class="go-icon" id="goIcon">☢️</div>
+      <div class="go-title" id="goTitle">CHUTE DE L'ABRI</div>
+      <div class="go-subtitle" id="goSubtitle">Bilan de votre survie</div>
       <div class="stats-grid">
-        <div class="stat-box"><div class="stat-val" id="goTurns">0</div><div class="stat-lbl">Tours</div></div>
+        <div class="stat-box"><div class="stat-val" id="goTurns">0</div><div class="stat-lbl">Jours</div></div>
         <div class="stat-box"><div class="stat-val" id="goUnlockedCount">0</div><div class="stat-lbl">Débloquées</div></div>
         <div class="stat-box"><div class="stat-val" id="goBlockedCount">0</div><div class="stat-lbl">Bloquées</div></div>
       </div>
       <div class="go-history" id="goHistory"></div>
       <div class="card-actions">
-        <button type="button" class="btn-primary" id="btnReplay">↻ Nouveau règne</button>
+        <button type="button" class="btn-primary" id="btnReplay">↻ Nouvel abri</button>
         <button type="button" class="btn-secondary" id="btnGoEditor">✏️ Éditer les questions</button>
         <button type="button" class="btn-secondary" id="btnReturnBiome">🚀 Retour au biome</button>
       </div>

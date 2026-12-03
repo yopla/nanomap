@@ -707,21 +707,21 @@
 
     const item = {
       id: newId,
-      title: `Nouvelle Question #${n}`,
-      category: "Cour",
-      speaker: "Émissaire Royal",
-      speakerIcon: "📜",
+      title: `Nouveau Dilemme #${n}`,
+      category: "Dilemme Moral",
+      speaker: "Médiateur Milo",
+      speakerIcon: "🗣️",
       portraitColor: "#38bdf8",
-      text: "Quel décret souhaitez-vous proclamer aujourd'hui, Majesté ?",
+      text: "Une nouvelle crise éclate dans les couloirs de l'Abri. Quelle décision prenez-vous ?",
       initialUnlocked: true,
       repeatable: false,
       weight: 1,
       minTurn: 0,
       advice: {},
       choices: [
-        { id: "a", label: "Soutenir le peuple", shortHint: "Peuple + • Trésor -", effects: Object.assign({}, emptyEffects, { peuple: 10, tresor: -6 }), unlocks: [], blocks: [], resultText: "Le peuple vous acclame.", mood: "positive" },
-        { id: "b", label: "Renforcer les coffres", shortHint: "Trésor + • Peuple -", effects: Object.assign({}, emptyEffects, { tresor: 10, peuple: -6 }), unlocks: [], blocks: [], resultText: "Les coffres se remplissent.", mood: "neutral" },
-        { id: "c", label: "Consulter les érudits", shortHint: "Savoir + • Armée -", effects: Object.assign({}, emptyEffects, { savoir: 10, armee: -4 }), unlocks: [], blocks: [], resultText: "De nouvelles pistes émergent.", mood: "mystic" },
+        { id: "a", label: "Aider les survivants", shortHint: "Survivants +", effects: Object.assign({}, emptyEffects, { peuple: 10, tresor: -6 }), unlocks: [], blocks: [], resultText: "Les survivants reprennent espoir.", mood: "positive" },
+        { id: "b", label: "Préserver les ressources", shortHint: "Ressources +", effects: Object.assign({}, emptyEffects, { tresor: 10, peuple: -6 }), unlocks: [], blocks: [], resultText: "Les réserves de l'Abri sont sécurisées.", mood: "neutral" },
+        { id: "c", label: "Tenter une solution science & magie", shortHint: "Science & Magie +", effects: Object.assign({}, emptyEffects, { savoir: 10, armee: -4 }), unlocks: [], blocks: [], resultText: "Le labo arcano-scientifique ouvre une nouvelle piste.", mood: "mystic" },
       ],
     };
     working.questions.push(item);

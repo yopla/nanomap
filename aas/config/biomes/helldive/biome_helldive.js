@@ -1020,7 +1020,7 @@
     };
 
     if (state.highlightedStepId === "__extraction__") {
-      return { x: w.extraction.x, y: w.extraction.y, label: "🛸 Navette", color: "#38e0d1" };
+      return { x: w.extraction.x, y: w.extraction.y, label: "🦅 Ptérodactyle", color: "#38e0d1" };
     }
     if (state.highlightedStepId) {
       const idx = w.objectives.findIndex((o) => o.id === state.highlightedStepId);
@@ -1029,7 +1029,7 @@
     // Fallback: first incomplete objective, or extraction once all done
     const firstPending = w.objectives.findIndex((o) => !o.completed);
     if (firstPending >= 0) return resolveObjTarget(w.objectives[firstPending], firstPending);
-    return { x: w.extraction.x, y: w.extraction.y, label: "🛸 Navette", color: "#38e0d1" };
+    return { x: w.extraction.x, y: w.extraction.y, label: "🦅 Ptérodactyle", color: "#38e0d1" };
   }
 
   function onBack(_env) {
@@ -1051,7 +1051,7 @@
   const generatorObj = {
     id: GENERATOR_ID,
     name: "Cratère (Sauvetage Dinos, Feu & Roche)",
-    description: "Cratère volcanique de la fin des dinosaures : télescope de missions de sauvetage (dinosaures, nids, œufs), entités de feu et de roche, stratagèmes et évacuation par navette.",
+    description: "Cratère volcanique de la fin des dinosaures : télescope de missions de sauvetage (dinosaures, nids, œufs), entités de feu et de roche, stratagèmes et évacuation par ptérodactyle géant.",
     nativeActorIds: [
       "hd_eclaireur", "hd_traqueur", "hd_cracheur", "hd_chargeur",
       "hd_scarabee", "hd_mortier", "hd_sentinelle", "hd_titan",

@@ -31,7 +31,7 @@
         flex-direction: column;
         align-items: center;
         gap: 8px;
-        max-width: calc(100vw - 24px);
+        max-width: calc(100vw - 2 * var(--settings-safe-left, 68px));
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         color: #f8fafc;
         pointer-events: none;
@@ -378,23 +378,23 @@
       @media (max-width: 767px) {
         #df-hud-top {
           top: max(6px, env(safe-area-inset-top, 6px));
-          left: max(6px, env(safe-area-inset-left, 6px));
-          right: max(6px, env(safe-area-inset-right, 6px));
+          left: var(--settings-safe-left, max(68px, calc(env(safe-area-inset-left, 12px) + 56px)));
+          right: max(8px, env(safe-area-inset-right, 8px));
           transform: none;
           max-width: none;
         }
         .df-res-bar-wrap { width: 100%; }
         .df-res-bar {
           width: 100%;
-          padding: 6px;
-          gap: 5px;
+          padding: 5px;
+          gap: 4px;
           border-radius: 16px;
         }
         .df-pill {
           flex: 1 1 auto;
-          font-size: 14.5px;
-          padding: 6px 9px;
-          min-height: 34px;
+          font-size: 13.5px;
+          padding: 5px 8px;
+          min-height: 30px;
         }
         .df-card-notif { min-height: 52px; padding: 10px 20px 10px 14px; gap: 12px; }
         .df-card-notif-count { min-width: 30px; height: 30px; font-size: 15px; }
@@ -549,11 +549,11 @@
       }).join("");
 
       buildOverlayEl.innerHTML = `
-        <div class="df-build-shell" role="dialog" aria-modal="true" aria-label="Construire un secteur">
+        <div class="df-build-shell" role="dialog" aria-modal="true" aria-label="Construire un module d'abri">
           <div class="df-build-head">
             <div>
-              <div class="df-build-title">🏗️ Construire / Fabriquer</div>
-              <div class="df-build-sub">Choisissez un secteur puis cliquez sur une case de sol pour le poser (🪙 ${Math.floor(state.gold)})</div>
+              <div class="df-build-title">🏗️ Construire l'Abri</div>
+              <div class="df-build-sub">Choisissez un module d'abri puis cliquez sur une galerie creusée pour le bâtir (📦 ${Math.floor(state.gold)})</div>
             </div>
             <button type="button" class="df-btn secondary icon-close" id="df-build-close" aria-label="Fermer">✕</button>
           </div>
@@ -609,13 +609,13 @@
 
       resBarWrapEl.innerHTML = `
         <div class="df-res-bar">
-          <span class="df-pill gold" title="Or de La mine">🪙 ${Math.floor(state.gold)}</span>
-          <span class="df-pill ${popFull ? "full" : ""}" title="Mineurs / Capacité">🤖 ${state.creatures.length}/${cap}</span>
+          <span class="df-pill gold" title="Ressources de l'Abri">📦 ${Math.floor(state.gold)}</span>
+          <span class="df-pill ${popFull ? "full" : ""}" title="Occupants de l'Abri / Capacité">🤖 ${state.creatures.length}/${cap}</span>
           <span class="df-pill" title="Pierre Brute">🪨 ${st.df_pierre || 0}</span>
           <span class="df-pill" title="Bois Racinaire">🪵 ${st.df_racine || 0}</span>
           <span class="df-pill" title="Minerai de Fer">⛓️ ${st.df_minerai_fer || 0}</span>
           <span class="df-pill" title="Spores & Champignons">🍄 ${st.df_champignon || 0}</span>
-          <span class="df-pill" title="Éclats de Mana">💎 ${st.df_eclat_mana || 0}</span>
+          <span class="df-pill" title="Éclats d'Éther">💎 ${st.df_eclat_mana || 0}</span>
         </div>
       `;
 

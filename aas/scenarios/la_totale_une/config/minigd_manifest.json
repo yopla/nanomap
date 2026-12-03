@@ -2,15 +2,15 @@
 	"games": [
 		{
 			"accentColor": "#f59e0b",
-			"controls": "Souris / Tactile (choisir A, B ou C, ouvrir le Conseil ou l'Éditeur) • Clavier (1/2/3 ou Flèches + C pour Conseil).",
-			"description": "Jeu de décisions royales inspiré de Reigns : maintenez l'équilibre entre 4 ressources à travers 50 questions à 3 choix, consultez vos 5 conseillers et débloquez ou bloquez des arcs entiers.",
+			"controls": "Souris / Tactile (choisir 1, 2 ou 3, consulter un conseiller ou l'Éditeur) • Clavier (1/2/3 ou Flèches + C pour Conseil).",
+			"description": "Jeu de survie et de choix moraux post-apocalyptiques : maintenez l'équilibre entre Survivants, Ressources, Protection et Science & Magie à travers 50 dilemmes à 3 choix et 5 conseillers de l'Abri.",
 			"family": "3choix",
 			"folder": "3choix",
-			"goal": "Survivez et gouvernez le plus longtemps possible sans laisser aucune des 4 ressources tomber à 0 ni monter à 100.",
-			"icon": "👑",
+			"goal": "Faites survivre l'Abri le plus longtemps possible sans laisser aucune des 4 jauges tomber à 0 ni monter à 100.",
+			"icon": "☢️",
 			"id": "3choix",
 			"layout": "fullframe",
-			"name": "3 Choix — Le Conseil Astral",
+			"name": "3 Choix — Le Conseil de l'Abri",
 			"ownExit": true,
 			"params": {
 				"councilHints": true,
@@ -28,7 +28,7 @@
 			],
 			"texts": {
 				"controlsLabel": "Contrôles :",
-				"defeatTitle": "FIN DU RÈGNE",
+				"defeatTitle": "CHUTE DE L'ABRI",
 				"descLabel": "Description :",
 				"endReturnHint": "Cliquez pour revenir au jeu principal",
 				"exitTooltip": "Revenir au jeu principal",
@@ -40,7 +40,7 @@
 				"returnButtonLabel": "🚀 Retour au biome",
 				"startButtonText": "▶ Commencer",
 				"timeoutTitle": "CHRONO ÉCOULÉ",
-				"victoryTitle": "RÈGNE LÉGENDAIRE !"
+				"victoryTitle": "L'ABRI A SURVÉCU !"
 			}
 		},
 		{

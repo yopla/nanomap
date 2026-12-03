@@ -158,10 +158,10 @@
   window.AssemblageExtensions[FILENAME] = {
     onActivate(host, ext) {
       const isBiomeDefaultOnly = Boolean(ext && ext.__biomeDefaultOnly === true);
-      const savedState = (!isBiomeDefaultOnly && host.state && typeof host.state.get === "function")
+      const savedState = (host.state && typeof host.state.get === "function")
         ? (host.state.get() || {})
         : {};
-      let globalEnabled25D = Boolean(savedState.enabled25D);
+      let globalEnabled25D = isBiomeDefaultOnly ? false : Boolean(savedState.enabled25D);
       const biomeOverrides = (savedState.biomeOverrides && typeof savedState.biomeOverrides === "object")
         ? Object.assign({}, savedState.biomeOverrides)
         : {};
@@ -193,7 +193,7 @@
       function computeEffective25D() {
         const defKey = getDefault25DBiomeKey();
         if (defKey) {
-          if (!isBiomeDefaultOnly && Object.prototype.hasOwnProperty.call(biomeOverrides, defKey)) {
+          if (Object.prototype.hasOwnProperty.call(biomeOverrides, defKey)) {
             return Boolean(biomeOverrides[defKey]);
           }
           return true;
@@ -204,8 +204,14 @@
       let enabled25D = computeEffective25D();
       let settingInputEl = null;
 
-      const toggleLabel = getCustomText(ext, "toggleLabel", "Parallaxe 2.5D (Don't Starve)");
-      const toggleDesc = getCustomText(ext, "toggleDesc", "Active la vue 2.5D en plans 2D multiplan qui suivent la caméra (0 impact FPS si désactivée).");
+      const toggleLabel = getCustomText(ext, "toggleLabel", isBiomeDefaultOnly ? "Vue 2.5D (Parallaxe)" : "Parallaxe 2.5D (Don't Starve)");
+      const toggleDesc = getCustomText(
+        ext,
+        "toggleDesc",
+        isBiomeDefaultOnly
+          ? "Désactivez cet interrupteur pour basculer ce biome en vue 2D classique (0 impact FPS)."
+          : "Active la vue 2.5D en plans 2D multiplan qui suivent la caméra (0 impact FPS si désactivée)."
+      );
       const toastOn = getCustomText(ext, "toastOn", "🏔️ Mode 2.5D multiplan activé");
       const toastOff = getCustomText(ext, "toastOff", "🗺️ Vue 2D classique restaurée (0 impact FPS)");
 
@@ -257,27 +263,37 @@
         zLift: 1 - (enabled25D ? pitch : 1) * 0.22,
       };
 
-      function projectPoint(wx, wy, z) {
+      const IS_COARSE_MOBILE = typeof window !== "undefined" && Boolean(
+        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+        (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0 && Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 900)
+      );
+      const _ptA = { x: 0, y: 0, scale: 1 };
+      const _ptB = { x: 0, y: 0, scale: 1 };
+      const _ptC = { x: 0, y: 0, scale: 1 };
+
+      function projectPointInto(wx, wy, z, out) {
         const rawDx = wx - proj.camX;
         const rawDy = wy - proj.camY;
         const dx = (rawDx * proj.cosA - rawDy * proj.sinA) * proj.zoom;
         const dy = (rawDx * proj.sinA + rawDy * proj.cosA) * proj.zoom;
         const ez = z * proj.blend;
         if (ez === 0) {
-          return {
-            x: proj.cx + dx,
-            y: proj.cy + dy * proj.pitch,
-            scale: proj.zoom,
-          };
+          out.x = proj.cx + dx;
+          out.y = proj.cy + dy * proj.pitch;
+          out.scale = proj.zoom;
+          return out;
         }
         const pFactor = (ez / 260) * proj.pStrength;
         const nx = clamp(dx / proj.refHalfX, -1.35, 1.35);
         const ny = clamp((dy * proj.pitch) / proj.refHalfY, -1.35, 1.35);
-        return {
-          x: proj.cx + dx + nx * 195 * pFactor * proj.zoom,
-          y: proj.cy + dy * proj.pitch + ny * 260 * pFactor * proj.zoom - ez * proj.zoom * proj.zLift,
-          scale: proj.zoom * (1 + pFactor * 0.16),
-        };
+        out.x = proj.cx + dx + nx * 195 * pFactor * proj.zoom;
+        out.y = proj.cy + dy * proj.pitch + ny * 260 * pFactor * proj.zoom - ez * proj.zoom * proj.zLift;
+        out.scale = proj.zoom * (1 + pFactor * 0.16);
+        return out;
+      }
+
+      function projectPoint(wx, wy, z) {
+        return projectPointInto(wx, wy, z, { x: 0, y: 0, scale: 1 });
       }
 
       function depthOf(wx, wy) {
@@ -421,6 +437,104 @@
             }
           }
         }
+
+        // Ponts d'argent et d'ardoise lunaire (archipel) pré-rendus dans le cache du chunk (clippés à [0, CHUNK_SIZE])
+        if (ch.bridges && ch.bridges.length > 0) {
+          for (let bi = 0; bi < ch.bridges.length; bi++) {
+            const br = ch.bridges[bi];
+            g.save();
+            g.strokeStyle = "rgba(4, 7, 18, 0.52)";
+            g.lineWidth = br.halfW * 2 + 6;
+            g.lineCap = "butt";
+            g.beginPath();
+            g.moveTo(br.x1 + 4, br.y1 + 6);
+            g.lineTo(br.x2 + 4, br.y2 + 6);
+            g.stroke();
+
+            g.strokeStyle = "#283046";
+            g.lineWidth = br.halfW * 2;
+            g.beginPath();
+            g.moveTo(br.x1, br.y1);
+            g.lineTo(br.x2, br.y2);
+            g.stroke();
+
+            const plankSpacing = 12;
+            const count = Math.max(2, Math.floor(br.len / plankSpacing));
+            const hw = br.halfW - 2;
+            const pxd = br.px * hw;
+            const pyd = br.py * hw;
+            g.lineWidth = 7.5;
+            for (let parity = 0; parity < 2; parity++) {
+              g.strokeStyle = parity === 0 ? "#5d6884" : "#4c5670";
+              g.beginPath();
+              for (let i = parity; i <= count; i += 2) {
+                const t = i / count;
+                const bx = br.x1 + br.ux * br.len * t;
+                const by = br.y1 + br.uy * br.len * t;
+                g.moveTo(bx - pxd, by - pyd);
+                g.lineTo(bx + pxd, by + pyd);
+              }
+              g.stroke();
+            }
+
+            const railOff = br.halfW - 1;
+            const rpx = br.px * railOff;
+            const rpy = br.py * railOff;
+            g.strokeStyle = "#9fb2d4";
+            g.lineWidth = 3;
+            g.beginPath();
+            g.moveTo(br.x1 - rpx, br.y1 - rpy);
+            g.lineTo(br.x2 - rpx, br.y2 - rpy);
+            g.moveTo(br.x1 + rpx, br.y1 + rpy);
+            g.lineTo(br.x2 + rpx, br.y2 + rpy);
+            g.stroke();
+
+            const postSpacing = 54;
+            const postCount = Math.max(2, Math.round(br.len / postSpacing));
+            const postOffX = br.px * (railOff + 1);
+            const postOffY = br.py * (railOff + 1);
+
+            g.fillStyle = "rgba(156, 204, 255, 0.30)";
+            g.beginPath();
+            for (let i = 0; i <= postCount; i++) {
+              const t = i / postCount;
+              const bx = br.x1 + br.ux * br.len * t;
+              const by = br.y1 + br.uy * br.len * t;
+              const pxL = bx - postOffX, pyL = by - postOffY;
+              const pxR = bx + postOffX, pyR = by + postOffY;
+              g.moveTo(pxL + 8.5, pyL); g.arc(pxL, pyL, 8.5, 0, Math.PI * 2);
+              g.moveTo(pxR + 8.5, pyR); g.arc(pxR, pyR, 8.5, 0, Math.PI * 2);
+            }
+            g.fill();
+
+            g.fillStyle = "#232a3d";
+            g.beginPath();
+            for (let i = 0; i <= postCount; i++) {
+              const t = i / postCount;
+              const bx = br.x1 + br.ux * br.len * t;
+              const by = br.y1 + br.uy * br.len * t;
+              const pxL = bx - postOffX, pyL = by - postOffY;
+              const pxR = bx + postOffX, pyR = by + postOffY;
+              g.moveTo(pxL + 4.5, pyL); g.arc(pxL, pyL, 4.5, 0, Math.PI * 2);
+              g.moveTo(pxR + 4.5, pyR); g.arc(pxR, pyR, 4.5, 0, Math.PI * 2);
+            }
+            g.fill();
+
+            g.fillStyle = "#dceeff";
+            g.beginPath();
+            for (let i = 0; i <= postCount; i++) {
+              const t = i / postCount;
+              const bx = br.x1 + br.ux * br.len * t;
+              const by = br.y1 + br.uy * br.len * t;
+              const pxL = bx - postOffX, pyL = by - postOffY;
+              const pxR = bx + postOffX, pyR = by + postOffY;
+              g.moveTo(pxL + 2.1, pyL); g.arc(pxL, pyL, 2.1, 0, Math.PI * 2);
+              g.moveTo(pxR + 2.1, pyR); g.arc(pxR, pyR, 2.1, 0, Math.PI * 2);
+            }
+            g.fill();
+            g.restore();
+          }
+        }
         g.restore();
 
         ch._ground25DCanvas = c;
@@ -469,18 +583,22 @@
 
         // Écume argentée animée (archipel) batchée en un seul chemin
         if (ch.foamDots && ch.foamDots.length > 0) {
+          const prevAlpha = ctx.globalAlpha;
           const pulse = 0.15 + 0.09 * Math.sin(timeSec * 2.1 + ch.cx * 0.7 + ch.cy * 0.5);
-          ctx.fillStyle = `rgba(196, 224, 255, ${pulse.toFixed(3)})`;
+          ctx.globalAlpha = prevAlpha * pulse;
+          ctx.fillStyle = "#c4e0ff";
           ctx.beginPath();
-          for (const fd of ch.foamDots) {
+          for (let i = 0; i < ch.foamDots.length; i++) {
+            const fd = ch.foamDots[i];
             ctx.moveTo(fd.x + fd.r, fd.y);
             ctx.arc(fd.x, fd.y, fd.r, 0, Math.PI * 2);
           }
           ctx.fill();
+          ctx.globalAlpha = prevAlpha;
         }
 
-        // Ponts d'argent et d'ardoise lunaire (archipel)
-        if (ch.bridges && ch.bridges.length > 0) {
+        // Ponts d'argent : déjà pré-rendus dans ch._ground25DCanvas ; fallback uniquement si cache indisponible
+        if (!cached && ch.bridges && ch.bridges.length > 0) {
           for (const br of ch.bridges) {
             ctx.save();
             ctx.strokeStyle = "rgba(4, 7, 18, 0.52)";
@@ -498,56 +616,15 @@
             ctx.lineTo(br.x2, br.y2);
             ctx.stroke();
 
-            const plankSpacing = 12;
-            const count = Math.max(2, Math.floor(br.len / plankSpacing));
-            for (let i = 0; i <= count; i++) {
-              const t = i / count;
-              const bx = br.x1 + br.ux * br.len * t;
-              const by = br.y1 + br.uy * br.len * t;
-              const hw = br.halfW - 2;
-              ctx.strokeStyle = (i % 2 === 0) ? "#5d6884" : "#4c5670";
-              ctx.lineWidth = 7.5;
-              ctx.beginPath();
-              ctx.moveTo(bx - br.px * hw, by - br.py * hw);
-              ctx.lineTo(bx + br.px * hw, by + br.py * hw);
-              ctx.stroke();
-            }
-
             const railOff = br.halfW - 1;
             ctx.strokeStyle = "#9fb2d4";
             ctx.lineWidth = 3;
-            for (const side of [-1, 1]) {
-              ctx.beginPath();
-              ctx.moveTo(br.x1 + br.px * railOff * side, br.y1 + br.py * railOff * side);
-              ctx.lineTo(br.x2 + br.px * railOff * side, br.y2 + br.py * railOff * side);
-              ctx.stroke();
-            }
-
-            const postSpacing = 54;
-            const postCount = Math.max(2, Math.round(br.len / postSpacing));
-            for (let i = 0; i <= postCount; i++) {
-              const t = i / postCount;
-              const bx = br.x1 + br.ux * br.len * t;
-              const by = br.y1 + br.uy * br.len * t;
-              for (const side of [-1, 1]) {
-                const px = bx + br.px * (railOff + 1) * side;
-                const py = by + br.py * (railOff + 1) * side;
-                ctx.fillStyle = "rgba(156, 204, 255, 0.30)";
-                ctx.beginPath();
-                ctx.arc(px, py, 8.5, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = "#232a3d";
-                ctx.beginPath();
-                ctx.arc(px, py, 4.5, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = "#dceeff";
-                ctx.beginPath();
-                ctx.arc(px, py, 2.1, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            }
+            ctx.beginPath();
+            ctx.moveTo(br.x1 - br.px * railOff, br.y1 - br.py * railOff);
+            ctx.lineTo(br.x2 - br.px * railOff, br.y2 - br.py * railOff);
+            ctx.moveTo(br.x1 + br.px * railOff, br.y1 + br.py * railOff);
+            ctx.lineTo(br.x2 + br.px * railOff, br.y2 + br.py * railOff);
+            ctx.stroke();
             ctx.restore();
           }
         }
@@ -795,19 +872,26 @@
       }
 
       function drawRockBillboard(ctx, r) {
-        const base = projectPoint(r.x, r.y, 0);
-        const mid = projectPoint(r.x, r.y, 10);
-        const top = projectPoint(r.x, r.y, 18);
+        const base = projectPointInto(r.x, r.y, 0, _ptA);
+        const top = projectPointInto(r.x, r.y, 18, _ptC);
+        const pts = r.pts;
+        const len = pts.length;
+        const hasRot = proj.camAngle !== 0;
+        const cosA = proj.cosA;
+        const sinA = proj.sinA;
+        const pitch = proj.pitch;
+        const bSc = base.scale;
+        const tSc = top.scale;
 
         // Ombre projetée au sol
         ctx.fillStyle = r.shadow || "rgba(5, 5, 13, 0.36)";
         ctx.beginPath();
-        for (let i = 0; i < r.pts.length; i++) {
-          const p = r.pts[i];
-          const rpx = p[0] * proj.cosA - p[1] * proj.sinA;
-          const rpy = p[0] * proj.sinA + p[1] * proj.cosA;
-          const px = base.x + (rpx + 5) * base.scale;
-          const py = base.y + (rpy * proj.pitch + 3) * base.scale;
+        for (let i = 0; i < len; i++) {
+          const p = pts[i];
+          const rpx = hasRot ? (p[0] * cosA - p[1] * sinA) : p[0];
+          const rpy = hasRot ? (p[0] * sinA + p[1] * cosA) : p[1];
+          const px = base.x + (rpx + 5) * bSc;
+          const py = base.y + (rpy * pitch + 3) * bSc;
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
@@ -817,12 +901,12 @@
         // Couche 1 : Base sombre (z = 0)
         ctx.fillStyle = r.col;
         ctx.beginPath();
-        for (let i = 0; i < r.pts.length; i++) {
-          const p = r.pts[i];
-          const rpx = p[0] * proj.cosA - p[1] * proj.sinA;
-          const rpy = p[0] * proj.sinA + p[1] * proj.cosA;
-          const px = base.x + rpx * base.scale;
-          const py = base.y + rpy * proj.pitch * base.scale;
+        for (let i = 0; i < len; i++) {
+          const p = pts[i];
+          const rpx = hasRot ? (p[0] * cosA - p[1] * sinA) : p[0];
+          const rpy = hasRot ? (p[0] * sinA + p[1] * cosA) : p[1];
+          const px = base.x + rpx * bSc;
+          const py = base.y + rpy * pitch * bSc;
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
@@ -830,39 +914,42 @@
         ctx.fill();
         if (r.edge) {
           ctx.strokeStyle = r.edge;
-          ctx.lineWidth = Math.max(1, 1.2 * base.scale);
+          ctx.lineWidth = Math.max(1, 1.2 * bSc);
           ctx.stroke();
         }
 
-        // Couche 2 : Corps intermédiaire décalé en parallaxe (z = 10)
-        ctx.fillStyle = r.col;
-        ctx.beginPath();
-        for (let i = 0; i < r.pts.length; i++) {
-          const p = r.pts[i];
-          const rpx = p[0] * proj.cosA - p[1] * proj.sinA;
-          const rpy = p[0] * proj.sinA + p[1] * proj.cosA;
-          const px = mid.x + rpx * 0.88 * mid.scale;
-          const py = mid.y + rpy * proj.pitch * 0.88 * mid.scale;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fill();
+        // Couche 2 : Corps intermédiaire (omis sur mobile pour réduire de ~35% le fillrate/polygones)
+        if (!IS_COARSE_MOBILE) {
+          const mid = projectPointInto(r.x, r.y, 10, _ptB);
+          const mSc = mid.scale;
+          ctx.fillStyle = r.col;
+          ctx.beginPath();
+          for (let i = 0; i < len; i++) {
+            const p = pts[i];
+            const rpx = hasRot ? (p[0] * cosA - p[1] * sinA) : p[0];
+            const rpy = hasRot ? (p[0] * sinA + p[1] * cosA) : p[1];
+            const px = mid.x + rpx * 0.88 * mSc;
+            const py = mid.y + rpy * pitch * 0.88 * mSc;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
 
-        // Contour subtil entre plans pour lire le volume 2.5D
-        ctx.strokeStyle = r.edge || "rgba(0, 0, 0, 0.22)";
-        ctx.lineWidth = Math.max(1, 1.3 * mid.scale);
-        ctx.stroke();
+          ctx.strokeStyle = r.edge || "rgba(0, 0, 0, 0.22)";
+          ctx.lineWidth = Math.max(1, 1.3 * mSc);
+          ctx.stroke();
+        }
 
         // Couche 3 : Crête lumineuse supérieure (z = 18)
         ctx.fillStyle = r.hi;
         ctx.beginPath();
-        for (let i = 0; i < r.pts.length; i++) {
-          const p = r.pts[i];
-          const rpx = p[0] * proj.cosA - p[1] * proj.sinA;
-          const rpy = p[0] * proj.sinA + p[1] * proj.cosA;
-          const px = top.x + (rpx * 0.56 - 2) * top.scale;
-          const py = top.y + (rpy * proj.pitch * 0.56 - 1.5) * top.scale;
+        for (let i = 0; i < len; i++) {
+          const p = pts[i];
+          const rpx = hasRot ? (p[0] * cosA - p[1] * sinA) : p[0];
+          const rpy = hasRot ? (p[0] * sinA + p[1] * cosA) : p[1];
+          const px = top.x + (rpx * 0.56 - 2) * tSc;
+          const py = top.y + (rpy * pitch * 0.56 - 1.5) * tSc;
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
@@ -870,17 +957,34 @@
         ctx.fill();
         if (r.edge) {
           ctx.strokeStyle = r.edge;
-          ctx.lineWidth = Math.max(0.9, 1.1 * top.scale);
+          ctx.lineWidth = Math.max(0.9, 1.1 * tSc);
           ctx.stroke();
         }
       }
 
       function drawCrystalBillboard(ctx, cr) {
-        const base = projectPoint(cr.x, cr.y, 0);
+        const base = projectPointInto(cr.x, cr.y, 0, _ptA);
         const sc = base.scale;
+        const isGlass = typeof cr.alpha === "number";
+
+        let cCache = cr._c25d;
+        if (!cCache) {
+          const spireCols = [];
+          for (let i = 0; i < CRYSTAL_SPIRES.length; i++) {
+            const sp = CRYSTAL_SPIRES[i];
+            spireCols.push(isGlass
+              ? rgbStr(shadeRGB(cr.rgb, sp.shade), Math.max(0.28, cr.alpha - 0.05 * i))
+              : rgbStr(shadeRGB(cr.rgb, sp.shade)));
+          }
+          cCache = cr._c25d = {
+            groundCol: rgbStr(cr.rgb, 0.16),
+            spireCols,
+            highlightCol: isGlass ? "rgba(230, 254, 255, 0.9)" : rgbStr(shadeRGB(cr.rgb, 0.55), 0.9),
+          };
+        }
 
         // Halo au sol
-        ctx.fillStyle = rgbStr(cr.rgb, 0.16);
+        ctx.fillStyle = cCache.groundCol;
         ctx.beginPath();
         ctx.ellipse(base.x, base.y, 20 * cr.sc * sc, 20 * cr.sc * proj.pitch * sc, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -898,11 +1002,12 @@
           const upTipX = cr.x + (sp.dx + tiltX) * cr.sc;
           const upTipY = cr.y + sp.dy * cr.sc;
 
-          const bPt = projectPoint(cr.x + sp.dx * cr.sc * proj.blend, cr.y + sp.dy * cr.sc * proj.blend, 0);
-          const tPt = projectPoint(
+          const bPt = projectPointInto(cr.x + sp.dx * cr.sc * proj.blend, cr.y + sp.dy * cr.sc * proj.blend, 0, _ptB);
+          const tPt = projectPointInto(
             flatTipX + (upTipX - flatTipX) * proj.blend,
             flatTipY + (upTipY - flatTipY) * proj.blend,
-            spH
+            spH,
+            _ptC
           );
           const w = spW * bPt.scale;
           const aScr = a + proj.camAngle;
@@ -913,10 +1018,7 @@
           const perpX = Math.cos(pAng) * w;
           const perpY = Math.sin(pAng) * proj.pitch * w;
 
-          const isGlass = typeof cr.alpha === "number";
-          ctx.fillStyle = isGlass
-            ? rgbStr(shadeRGB(cr.rgb, sp.shade), Math.max(0.28, cr.alpha - 0.05 * i))
-            : rgbStr(shadeRGB(cr.rgb, sp.shade));
+          ctx.fillStyle = cCache.spireCols[i];
           ctx.beginPath();
           ctx.moveTo(bPt.x - perpX, bPt.y - perpY);
           ctx.lineTo(tPt.x, tPt.y);
@@ -931,7 +1033,7 @@
           }
 
           // Arête brillante
-          ctx.strokeStyle = isGlass ? "rgba(230, 254, 255, 0.9)" : rgbStr(shadeRGB(cr.rgb, 0.55), 0.9);
+          ctx.strokeStyle = cCache.highlightCol;
           ctx.lineWidth = Math.max(1, 1.5 * tPt.scale);
           ctx.beginPath();
           ctx.moveTo(bPt.x - perpX * 0.2, bPt.y - perpY * 0.2);
@@ -1678,12 +1780,15 @@
           }
         }
 
-        // PASSE 3 : Extensions drawWorldAfter (tirs, visuels d'ancre) sur le plan du sol
+        // PASSE 3 : Générateur de biome drawWorldAfter & Extensions drawWorldAfter (tirs, visuels d'ancre) sur le plan du sol
         ctx.save();
         ctx.translate(proj.cx, proj.cy);
         ctx.scale(zoom, zoom * proj.pitch);
         if (proj.camAngle) ctx.rotate(proj.camAngle);
         ctx.translate(-cam.x, -cam.y);
+        if (activeGen25D && typeof activeGen25D.drawWorldAfter === "function") {
+          activeGen25D.drawWorldAfter(ctx, timeSec, env);
+        }
         host.game.runHook("drawWorldAfter", () => {}, timeSec);
         ctx.restore();
 
@@ -1740,7 +1845,9 @@
           const gwScreenX = gw ? (gw.dirX * proj.cosA - gw.dirY * proj.sinA) * 140 * gw.effectiveWind : 0;
           const gwScreenY = gw ? (gw.dirX * proj.sinA + gw.dirY * proj.cosA) * 140 * gw.effectiveWind : 0;
           ctx.save();
-          const moteStep = env.theme === "fungal" ? 2 : 1;
+          ctx.fillStyle = `rgb(${moteRgb})`;
+          const baseAlpha = ctx.globalAlpha * eased;
+          const moteStep = env.theme === "fungal" ? (IS_COARSE_MOBILE ? 3 : 2) : 1;
           for (let i = 0; i < fgMotes.length; i += moteStep) {
             const m = fgMotes[i];
             const wx = m.x + timeSec * (m.vx + gwScreenX * m.parallax) + moteOffsetX * m.parallax;
@@ -1748,7 +1855,7 @@
             const sx = (((wx % spanW) + spanW) % spanW) - 80;
             const sy = (((wy % spanH) + spanH) % spanH) - 80;
             const pulse = 0.65 + 0.35 * Math.sin(timeSec * 2.1 + m.phase);
-            ctx.fillStyle = `rgba(${moteRgb},${(m.alpha * pulse * eased).toFixed(3)})`;
+            ctx.globalAlpha = baseAlpha * m.alpha * pulse;
             ctx.beginPath();
             ctx.arc(sx, sy, m.r, 0, Math.PI * 2);
             ctx.fill();
@@ -1835,7 +1942,22 @@
         }
       }
 
+      function syncSettingRowBiomeFlag() {
+        const isDef25D = Boolean(getDefault25DBiomeKey());
+        const svc = host.services.get("parallax25d");
+        if (svc && typeof svc.setBiomeDefault25D === "function") {
+          svc.setBiomeDefault25D(isDef25D);
+        }
+        if (settingInputEl) {
+          const row = settingInputEl.closest(".setting-row");
+          if (row) {
+            row.dataset.biomeDefault25d = isDef25D ? "1" : "0";
+          }
+        }
+      }
+
       function syncEffective25D(immediate = true) {
+        syncSettingRowBiomeFlag();
         applyEffective25D(computeEffective25D(), immediate);
       }
 
@@ -1852,6 +1974,7 @@
         const svc = host.services.get("parallax25d");
         if (svc) {
           if (typeof svc.setBiomeSyncHandler === "function") svc.setBiomeSyncHandler(null);
+          if (typeof svc.setBiomeDefault25D === "function") svc.setBiomeDefault25D(false);
           if (typeof svc.setRendererMounted === "function") svc.setRendererMounted(false);
         }
       });
@@ -1859,30 +1982,32 @@
       syncEffective25D(true);
       host.events.on("biome:changed", () => syncEffective25D(true));
 
-      if (!isBiomeDefaultOnly) {
-        settingInputEl = host.ui.addSettingToggle({
-          id: "parallaxe_25d",
-          label: toggleLabel,
-          desc: toggleDesc,
-          checked: enabled25D,
-          onChange(checked) {
-            const next = Boolean(checked);
-            const defKey = getDefault25DBiomeKey();
-            if (defKey) {
-              biomeOverrides[defKey] = next;
-            } else {
-              globalEnabled25D = next;
-            }
-            host.state.set({
-              enabled25D: globalEnabled25D,
-              biomeOverrides: Object.assign({}, biomeOverrides),
-            }, true);
-            applyEffective25D(next, false);
-            const msg = next ? toastOn : toastOff;
-            if (msg.trim()) host.ui.showToast(msg);
-          },
-        });
-      }
+      settingInputEl = host.ui.addSettingToggle({
+        id: "parallaxe_25d",
+        label: toggleLabel,
+        desc: toggleDesc,
+        checked: enabled25D,
+        onChange(checked) {
+          const next = Boolean(checked);
+          const defKey = getDefault25DBiomeKey();
+          if (defKey) {
+            biomeOverrides[defKey] = next;
+          } else {
+            globalEnabled25D = next;
+          }
+          const nextState = isBiomeDefaultOnly
+            ? { biomeOverrides: Object.assign({}, biomeOverrides) }
+            : {
+                enabled25D: globalEnabled25D,
+                biomeOverrides: Object.assign({}, biomeOverrides),
+              };
+          host.state.set(nextState, true);
+          applyEffective25D(next, false);
+          const msg = next ? toastOn : toastOff;
+          if (msg.trim()) host.ui.showToast(msg);
+        },
+      });
+      syncSettingRowBiomeFlag();
     },
 
     onDeactivate() {

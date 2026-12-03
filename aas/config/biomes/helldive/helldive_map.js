@@ -1252,9 +1252,9 @@
     ctx.fillStyle = allDone ? "#38e0d1" : "#adb5bd";
     ctx.font = "900 18px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("H", ex.x, ex.y + 6);
+    ctx.fillText("E", ex.x, ex.y + 6);
     ctx.font = "800 11px sans-serif";
-    ctx.fillText(allDone ? "🛸 EXTRACTION PRÊTE" : "🔒 EXTRACTION", ex.x, ex.y - ex.r - 10);
+    ctx.fillText(allDone ? "🦅 EXTRACTION PRÊTE" : "🔒 EXTRACTION", ex.x, ex.y - ex.r - 10);
 
     drawFireZones(ctx, state);
 

@@ -479,14 +479,14 @@
 							"flagKey": "enigme_pnc_ok",
 							"icon": "🛸",
 							"id": "epave_pnc",
-							"label": "Boîte Noire (1 des 2 épaves)",
+							"label": "Boîte Noire (Archipel des Épaves)",
 							"markerBiomeId": "epave_glitch"
 						},
 						{
 							"flagKey": "la_mine_epreuve_ok",
 							"icon": "⛏️",
 							"id": "la_mine",
-							"label": "Aller à la mine (creuser 6 cases & 3 Choix)",
+							"label": "Aller à la mine (creuser 6 cases & répondre à une notif)",
 							"markerBiomeId": "donjon_folklore",
 							"statKey": "donjon_dig_count",
 							"target": 6.0

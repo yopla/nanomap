@@ -129,6 +129,18 @@
 			"durationFrames": 390,
 			"fps": 30,
 			"durationSec": 13.0
+		},
+		{
+			"id": "atelier_bricbroc_dinos",
+			"name": "🔧 L'Atelier Bric-Broc des Dinos (5 Plans)",
+			"description": "Cinématique en 5 plans dans une ambiance Bric-Broc : dinos qui craftent et réfléchissent en marchant (mains dans le dos, menton gratté), avec le Savant Dino et son télescope en arrière-plan.",
+			"category": "story",
+			"chapter": "Acte III — Atelier Bric-Broc",
+			"tags": ["dino", "bricbroc", "craft", "telescope", "savant"],
+			"shotsCount": 5,
+			"durationFrames": 450,
+			"fps": 30,
+			"durationSec": 15.0
 		}
 	]
 }

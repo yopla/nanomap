@@ -99,6 +99,7 @@
     let parallax25DActive = false;
     let parallax25DProjector = null;
     let parallax25DRendererMounted = false;
+    let parallax25DBiomeDefault = false;
     let parallax25DBiomeSyncHandler = null;
     const parallax25DBillboardSources = (typeof window !== "undefined" && window.Assemblage25DBillboardSources instanceof Map)
       ? window.Assemblage25DBillboardSources
@@ -115,6 +116,10 @@
       isRendererMounted: () => parallax25DRendererMounted,
       setRendererMounted(val) {
         parallax25DRendererMounted = Boolean(val);
+      },
+      isBiomeDefault25D: () => parallax25DBiomeDefault,
+      setBiomeDefault25D(val) {
+        parallax25DBiomeDefault = Boolean(val);
       },
       setBiomeSyncHandler(fn) {
         parallax25DBiomeSyncHandler = typeof fn === "function" ? fn : null;

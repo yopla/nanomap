@@ -162,7 +162,10 @@
         playTone(210, 42, 0.42, "sawtooth", 0.14);
         break;
       case "shuttle":
-        playTone(160, 320, 0.45, "triangle", 0.1);
+        // Giant pterodactyl screech & powerful wingbeat
+        playTone(1120, 560, 0.34, "sawtooth", 0.085);
+        playTone(540, 260, 0.42, "triangle", 0.09);
+        playTone(130, 68, 0.48, "sine", 0.08);
         break;
       case "objective":
         playTone(523, 784, 0.24, "triangle", 0.09);

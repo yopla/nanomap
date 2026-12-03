@@ -1,6 +1,6 @@
 // Données canoniques du biome Cratère :
 // - 6 armes jouables
-// - 6 stratagèmes + 1 stratagème d'extraction (Navette)
+// - 6 stratagèmes + 1 stratagème d'extraction (Ptérodactyle géant)
 // - 6 archétypes de missions + sélection des 8 types de monstres selon le type de mission
 // - Générateur procédural de lots de 3 missions
 (function () {
@@ -222,12 +222,12 @@
 
   const EXTRACTION_STRATAGEM = {
     id: "extraction_shuttle",
-    name: "Navette Arche",
-    icon: "🛸",
+    name: "Ptérodactyle Géant",
+    icon: "🦅",
     code: ["down", "up", "right", "down", "up"],
     callInTime: 25,
     color: "#38e0d1",
-    description: "Appelle la navette d'évacuation Arche sur la zone d'extraction (25s).",
+    description: "Appelle le ptérodactyle géant d'évacuation sur la zone d'extraction (25s).",
   };
 
   // 6 types de missions adaptés à la fin des dinosaures (sauvetage de dinos, nids, œufs, failles magmatiques)

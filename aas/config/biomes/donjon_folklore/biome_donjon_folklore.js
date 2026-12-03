@@ -915,8 +915,8 @@
 
   const generatorObj = {
     id: GENERATOR_ID,
-    name: "La mine (Robots mineurs × 3 Choix)",
-    description: "Creusez les galeries, équipez 12 secteurs industriels avec robots mineurs, lutins mécaniques et acteurs de la planète, tout en répondant au Conseil extérieur.",
+    name: "L'Abri Souterrain (Survie × 3 Choix)",
+    description: "Creusez la roche pour bâtir un abri post-apocalyptique en 12 modules (dortoirs, serres, protection, labo science & magie) tout en tranchant les dilemmes moraux du Conseil.",
     handlesAlienTap: () => false,
     isSpaceshipHidden: () => false,
     getCompassTarget,

@@ -76,10 +76,10 @@
     const focusRes = resources.find((r) => r.id === advisor.focusResource);
 
     if (deathWarning) {
-      return `Attention Majesté ! Plusieurs options frôlent la catastrophe. La voie ${letter} (« ${recommendedChoice.label} ») reste la moins périlleuse.`;
+      return `Alerte ! Plusieurs options risquent de condamner l'Abri. La voie ${letter} (« ${recommendedChoice.label} ») reste la moins risquée.`;
     }
     if (advisor.bias === "chaotic") {
-      return `Mon petit doigt me murmure la voie ${letter} : « ${recommendedChoice.label} ». Promis, ça mettra de l'ambiance au banquet !`;
+      return `Mon instinct de ferrailleur penche pour la voie ${letter} : « ${recommendedChoice.label} ». Quitte à survivre, autant improviser !`;
     }
     if (focusRes) {
       const d = Number(eff[focusRes.id] || 0);
@@ -87,10 +87,10 @@
         return `Pour préserver ${focusRes.icon} ${focusRes.name}, je recommande clairement l'option ${letter} (« ${recommendedChoice.label} »).`;
       }
       if (d < 0) {
-        return `Même si ${focusRes.icon} ${focusRes.name} y perd un peu, l'option ${letter} (« ${recommendedChoice.label} ») protège l'équilibre général.`;
+        return `Même si ${focusRes.icon} ${focusRes.name} en souffre un peu, l'option ${letter} (« ${recommendedChoice.label} ») protège la survie de l'Abri.`;
       }
     }
-    return `Après calcul, l'option ${letter} (« ${recommendedChoice.label} ») me paraît la décision la plus sage.`;
+    return `Tout bien pesé, l'option ${letter} (« ${recommendedChoice.label} ») me paraît le choix le plus lucide.`;
   }
 
   function evaluateAdvisor(advisor, question, stateValues, resources) {

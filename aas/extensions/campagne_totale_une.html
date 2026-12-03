@@ -1506,6 +1506,39 @@
         playTalismanDanceCinematic(payload && payload.value);
       });
 
+      let lastDinoBricbrocAt = 0;
+      function playDinoBricbrocCinematic(cinId) {
+        const now = Date.now();
+        if (now - lastDinoBricbrocAt < 400) return;
+        if (window.AssemblageCinematics && typeof window.AssemblageCinematics.isPlaying === "function" && window.AssemblageCinematics.isPlaying()) {
+          return;
+        }
+        if (!window.AssemblageCinematics || typeof window.AssemblageCinematics.playOverlay !== "function") {
+          return;
+        }
+        lastDinoBricbrocAt = now;
+        const targetId = String(cinId || "atelier_bricbroc_dinos").trim() || "atelier_bricbroc_dinos";
+        const audioDucked = Boolean(host.audio && typeof host.audio.setDucked === "function");
+        const isMuted = Boolean(host.audio && typeof host.audio.isMuted === "function" && host.audio.isMuted());
+        if (audioDucked) host.audio.setDucked(true);
+        let restored = false;
+        const restoreAudio = () => {
+          if (restored) return;
+          restored = true;
+          if (audioDucked) host.audio.setDucked(false);
+        };
+        Promise.resolve(window.AssemblageCinematics.playOverlay(targetId, {
+          muted: isMuted,
+          onComplete: restoreAudio,
+        })).then((ok) => {
+          if (!ok) restoreAudio();
+        }).catch(restoreAudio);
+      }
+
+      host.events.on("campaign:dino_bricbroc_cinematic", (payload) => {
+        playDinoBricbrocCinematic(payload && payload.value);
+      });
+
       host.events.on("dialogue:choice", (p) => {
         if (!p) return;
         if (
@@ -1513,6 +1546,11 @@
           (p.dialogueId === "dlg_emissaire_polypode" || p.dialogueId === "dlg_emissaire_polypode_autre_radio")
         ) {
           playTalismanDanceCinematic("danse_talisman_polypodes");
+        } else if (
+          p.nextNodeId === "telescope_ok" &&
+          p.dialogueId === "dlg_savant_dino"
+        ) {
+          playDinoBricbrocCinematic("atelier_bricbroc_dinos");
         }
       });
 
@@ -1521,6 +1559,7 @@
       // ============================================================
       if (window.AssemblageRigs && typeof window.AssemblageRigs.loadRig === "function") {
         window.AssemblageRigs.loadRig("polypode_danseur");
+        window.AssemblageRigs.loadRig("dino_bricoleur");
       }
 
       const POLYPODE_INTERLUDE_ID = "danse_polypodes_7_1";

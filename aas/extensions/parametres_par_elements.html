@@ -324,13 +324,17 @@
           const rows = slotEl.querySelectorAll("[data-ext-setting]");
           let visibleCount = 0;
 
+          const p25dSvc = host.services && typeof host.services.get === "function" ? host.services.get("parallax25d") : null;
+          const isBiomeDefault25D = Boolean(p25dSvc && typeof p25dSvc.isBiomeDefault25D === "function" && p25dSvc.isBiomeDefault25D());
+
           rows.forEach((row) => {
             const fn = String(row.dataset.extSetting || "").trim();
             const rule = rulesByFilename.get(fn);
             if (rule) {
               row.dataset.ppeManaged = "1";
               row.classList.remove("ext-setting-hidden-by-anchor");
-              const isVisible = godActive || Boolean(state.visible[rule.id]);
+              const biomeDefault25DVisible = fn === "parallaxe_25d.html" && (row.dataset.biomeDefault25d === "1" || isBiomeDefault25D);
+              const isVisible = godActive || Boolean(state.visible[rule.id]) || biomeDefault25DVisible;
               row.classList.toggle("ext-setting-hidden-by-rule", !isVisible);
               if (isVisible) visibleCount++;
             } else {

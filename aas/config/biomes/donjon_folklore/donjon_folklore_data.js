@@ -34,12 +34,12 @@
     { id: "df_festin_immortel", name: "Nectar des Mythes", level: 4, icon: "🌟", color: "#f472b6", description: "Élixir festif d'ambroisie des 20 êtres.", recipe: ["df_banquet_royal", "df_bain_thermal"], tags: ["donjon_folklore", "craft"], dungeon: { role: "relic", room: "taverne", workTime: 6.0, goldValue: 150 } }
   ];
 
-  // 12 pièces — thème « Les robots mineurs » (ids conservés pour compatibilité)
+  // 12 modules d'Abri Souterrain post-apocalyptique (ids conservés pour compatibilité)
   const ROOMS = [
     {
       id: "antre",
-      name: "Docks de Charge",
-      icon: "🔋",
+      name: "Dortoirs & Docks",
+      icon: "🛏️",
       color: "#38bdf8",
       floorColor: "#1e293b",
       trimColor: "#38bdf8",
@@ -49,7 +49,7 @@
       moraleBonus: 2,
       kingdomImpact: { armee: 0.8, peuple: 0.6 },
       attracts: ["df_etre_kobold", "df_etre_domovoi"],
-      description: "Station de recharge des robots mineurs (+2 capacité par case) qui assemble les Couchettes Runiques."
+      description: "Couchettes pressurisées et bornes de charge de l'abri (+2 capacité par case)."
     },
     {
       id: "couvoir",
@@ -64,12 +64,12 @@
       moraleBonus: 2,
       kingdomImpact: { peuple: 1.4 },
       attracts: ["df_etre_kodama", "df_etre_chaneque"],
-      description: "Cultive des Spores & Champignons bioluminescents en continu pour ravitailler les équipages."
+      description: "Cultive des spores et champignons nutritifs à l'abri des pluies acides pour nourrir les survivants."
     },
     {
       id: "tresor",
-      name: "Chambre des Lingots",
-      icon: "💰",
+      name: "Entrepôt de Ressources",
+      icon: "📦",
       color: "#fbbf24",
       floorColor: "#332813",
       trimColor: "#f59e0b",
@@ -79,11 +79,11 @@
       moraleBonus: 3,
       kingdomImpact: { tresor: 1.5 },
       attracts: ["df_etre_leprechaun", "df_etre_ekeko"],
-      description: "Trie les pépites extraites, frappe les pièces d'or et génère des intérêts miniers."
+      description: "Stocke, trie et rationne les réserves vitales et les matériaux récupérés de l'abri."
     },
     {
       id: "scierie",
-      name: "Atelier de Découpe",
+      name: "Atelier d'Étayage",
       icon: "🪚",
       color: "#d97706",
       floorColor: "#2e241b",
@@ -94,11 +94,11 @@
       moraleBonus: 1,
       kingdomImpact: { peuple: 0.7, tresor: 0.7 },
       attracts: ["df_etre_korrigane", "df_etre_leshy"],
-      description: "Scie circulaire industrielle débitant Pierre Taillée et Planches d'étayage."
+      description: "Débite poutres et dalles de renfort pour stabiliser les galeries de l'abri contre les secousses."
     },
     {
       id: "fonderie",
-      name: "Haut-Fourneau",
+      name: "Fonderie de Blindage",
       icon: "🔥",
       color: "#f97316",
       floorColor: "#361e16",
@@ -109,11 +109,11 @@
       moraleBonus: 1,
       kingdomImpact: { armee: 1.4 },
       attracts: ["df_etre_djinn"],
-      description: "Fond le Minerai de Fer en Lingots et forge l'équipement blindé des mineurs."
+      description: "Fond le minerai en plaques d'acier pour blinder les sas et l'équipement de protection."
     },
     {
       id: "atelier",
-      name: "Chaîne Robotique",
+      name: "Atelier de Récupération",
       icon: "⚙️",
       color: "#eab308",
       floorColor: "#282824",
@@ -124,12 +124,12 @@
       moraleBonus: 2,
       kingdomImpact: { savoir: 0.8, tresor: 0.7 },
       attracts: ["df_etre_anansi", "df_etre_nisse"],
-      description: "Bras articulés assemblant Rouages des Colons et Automates de forage."
+      description: "Assemble filtres à air, engrenages et drones de maintenance à partir de pièces récupérées."
     },
     {
       id: "bibliotheque",
-      name: "Centre de Données",
-      icon: "🖥️",
+      name: "Labo Science & Magie",
+      icon: "🧪",
       color: "#818cf8",
       floorColor: "#1b203d",
       trimColor: "#6366f1",
@@ -139,12 +139,12 @@
       moraleBonus: 3,
       kingdomImpact: { savoir: 1.5 },
       attracts: ["df_etre_kitsune", "df_etre_simurgh"],
-      description: "Serveurs géologiques qui compilent l'Encre Runique et les Grimoires techniques."
+      description: "Préserve les archives d'avant la chute et marie science appliquée et runes d'éther."
     },
     {
       id: "alchimie",
-      name: "Raffinerie Cristal",
-      icon: "💎",
+      name: "Distillerie d'Éther",
+      icon: "⚗️",
       color: "#38bdf8",
       floorColor: "#142938",
       trimColor: "#0ea5e9",
@@ -154,11 +154,11 @@
       moraleBonus: 2,
       kingdomImpact: { savoir: 1.3 },
       attracts: ["df_etre_quetzal"],
-      description: "Polit les Cristaux Focalisés et synthétise les Élixirs énergétiques."
+      description: "Raffine les cristaux d'éther en sérums antiradiation et élixirs techno-magiques."
     },
     {
       id: "thermes",
-      name: "Station Vapeur & Huile",
+      name: "Station Décontamination",
       icon: "♨️",
       color: "#2dd4bf",
       floorColor: "#143033",
@@ -169,12 +169,12 @@
       moraleBonus: 5,
       kingdomImpact: { peuple: 1.3 },
       attracts: ["df_etre_huldra", "df_etre_naga"],
-      description: "Bains de graissage et vapeur tiède restaurant énergie et moral des robots et acteurs."
+      description: "Douches à vapeur purifiée et soins de décontamination restaurant l'énergie des survivants."
     },
     {
       id: "taverne",
-      name: "Cantine des Mineurs",
-      icon: "🍺",
+      name: "Réfectoire de l'Abri",
+      icon: "🍲",
       color: "#fb923c",
       floorColor: "#332219",
       trimColor: "#ea580c",
@@ -184,11 +184,11 @@
       moraleBonus: 6,
       kingdomImpact: { peuple: 1.5 },
       attracts: ["df_etre_dokkaebi"],
-      description: "Foyer convivial où tout le monde partage Banquets Légendaires et huiles raffinées."
+      description: "Foyer chaleureux où les survivants partagent rations chaudes et espoir malgré le ciel gris."
     },
     {
       id: "caserne",
-      name: "Hangar de Sécurité",
+      name: "Poste de Protection",
       icon: "🛡️",
       color: "#f43f5e",
       floorColor: "#331923",
@@ -199,11 +199,11 @@
       moraleBonus: 2,
       kingdomImpact: { armee: 1.6 },
       attracts: ["df_etre_taniwha", "df_etre_bunyip"],
-      description: "Poste tactique et radar où les gardiens s'entraînent pour sécuriser la mine."
+      description: "Poste de garde, radars et sas blindés pour protéger l'abri des pillards et tempêtes."
     },
     {
       id: "sanctuaire",
-      name: "Cœur Réacteur",
+      name: "Cœur Réacteur Arcanique",
       icon: "⚛️",
       color: "#e879f9",
       floorColor: "#29183b",
@@ -214,7 +214,7 @@
       moraleBonus: 5,
       kingdomImpact: { savoir: 1.0, tresor: 0.8 },
       attracts: ["df_etre_qilin"],
-      description: "Réacteur central à cristaux qui alimente toute la mine (+1 capacité par case)."
+      description: "Réacteur hybride science & magie qui alimente tout l'abri (+1 capacité par case)."
     }
   ];
 

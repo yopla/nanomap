@@ -2092,11 +2092,11 @@
       ctx.font = "900 10px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("H", exX, exY + 0.5);
+      ctx.fillText("E", exX, exY + 0.5);
       if (w >= 260) {
         ctx.font = "800 9.5px sans-serif";
         ctx.fillStyle = allDone ? "#38e0d1" : "#94a3b8";
-        ctx.fillText(allDone ? "NAVETTE" : "EXTRACTION", exX, exY + 17);
+        ctx.fillText(allDone ? "PTÉRO" : "EXTRACTION", exX, exY + 17);
       }
 
       // Objectives (numbered badges + icons + short labels)
@@ -2486,7 +2486,7 @@
           const exDistM = Math.round(Math.hypot(ex.x - alien.x, ex.y - alien.y) / 18);
           const exHi = state.highlightedStepId === "__extraction__";
           const exLine = `<div class="hd-obj-item ${exHi ? "highlighted-ext" : ""}" data-step-id="__extraction__" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;min-height:42px;border-radius:10px;background:rgba(56,224,209,0.08);border:1.5px solid ${allDone ? "#38e0d1" : "rgba(148,163,184,0.35)"};color:${allDone ? "#38e0d1" : "#cbd5e1"};">
-            <span><strong>${exHi ? "🎯 " : ""}H</strong> 🛸 ${allDone ? "Zone d'Extraction (PRÊTE)" : "Zone d'Extraction (verrouillée)"}</span>
+            <span><strong>${exHi ? "🎯 " : ""}E</strong> 🦅 ${allDone ? "Zone d'Extraction (PRÊTE)" : "Zone d'Extraction (verrouillée)"}</span>
             <span style="white-space:nowrap;font-weight:700;">${dirArrow(ex.x - alien.x, ex.y - alien.y)} ${exDistM} m</span>
           </div>`;
           els.minimapObjs.innerHTML = objHtml + exLine;
@@ -2710,8 +2710,8 @@
           cls: `hd-strat-slot ${cls}`.trim(),
           disabled: false,
           borderColor: "#38e0d1",
-          topText: "🛸 [5]",
-          subText: "NAVETTE",
+          topText: "🦅 [5]",
+          subText: "PTÉRO",
         });
       }
 

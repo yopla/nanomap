@@ -1,3391 +1,3355 @@
 // Données par défaut et magasin localStorage pour 3 Choix (extensions/minigd/3choix/data/default_data.js)
 (function () {
-  const STORAGE_KEY = "assemblage_3choix_custom_data_v1";
+  const STORAGE_KEY = "assemblage_3choix_custom_data_v2";
   const DEFAULT_DATA = {
-  "version": 1,
-  "title": "3 Choix — Le Conseil Astral",
+  "version": 2,
+  "title": "3 Choix — Le Conseil de l'Abri",
   "resources": [
     {
       "id": "peuple",
-      "name": "Peuple",
+      "name": "Survivants",
       "icon": "👥",
       "color": "#4ade80",
       "start": 50,
-      "lowDeathTitle": "Révolte de la Place Astrale",
-      "lowDeathText": "Épuisée par vos décrets, la foule envahit le palais avec des fourches à plasma. Votre couronne roule jusque dans les douves.",
-      "highDeathTitle": "Démocratie Sauvage & Anarchie",
-      "highDeathText": "Le peuple se sent si tout-puissant qu'il vote votre mise à la retraite immédiate pour élire un lama savant à votre place."
+      "lowDeathTitle": "Révolte des Dortoirs",
+      "lowDeathText": "À bout de désespoir et de sacrifices imposés, les survivants forcent le poste de commandement et vous destituent.",
+      "highDeathTitle": "Foule Hors de Contrôle",
+      "highDeathText": "L'abri déborde de réfugiés euphoriques et indisciplinés : les sas ne ferment plus et l'ordre s'effondre."
     },
     {
       "id": "tresor",
-      "name": "Trésor",
-      "icon": "💰",
+      "name": "Ressources",
+      "icon": "📦",
       "color": "#fbbf24",
       "start": 50,
-      "lowDeathTitle": "Banqueroute Royale",
-      "lowDeathText": "Les coffres ne contiennent plus qu'un bouton en laiton et une toile d'araignée. Vos créanciers saisissent le trône.",
-      "highDeathTitle": "Ivresse de l'Or",
-      "highDeathText": "Vos salles croulent sous tant d'or que les marchands forment un cartel et rachètent le royaume en viager sans vous consulter."
+      "lowDeathTitle": "Épuisement des Réserves",
+      "lowDeathText": "Plus une goutte d'eau filtrée, plus une cellule d'énergie. Les générateurs s'éteignent un à un dans le silence glacé.",
+      "highDeathTitle": "Fièvre de l'Accaparement",
+      "highDeathText": "Les entrepôts regorgent tellement que des factions internes s'entre-déchirent pour le contrôle des stocks."
     },
     {
       "id": "armee",
-      "name": "Armée",
+      "name": "Protection",
       "icon": "🛡️",
       "color": "#f87171",
       "start": 50,
-      "lowDeathTitle": "Frontières Ouvertes aux Pillards",
-      "lowDeathText": "Sans garnison pour tenir les remparts, les bandits de la Nébuleuse entrent au palais comme dans un moulin.",
-      "highDeathTitle": "Coup d'État des Généraux",
-      "highDeathText": "Trop puissante et sûre d'elle, la garde prétorienne vous escorte poliment vers une cellule dorée. « Pour votre sécurité, Majesté. »"
+      "lowDeathTitle": "Brèche dans le Sas Principal",
+      "lowDeathText": "Sans défenses ni patrouilles, les pillards des cendres et les nuées mutantes envahissent les galeries de l'abri.",
+      "highDeathTitle": "Dictature du Sas",
+      "highDeathText": "La milice de protection impose la loi martiale permanente et vous relègue dans une cellule blindée « pour votre sécurité »."
     },
     {
       "id": "savoir",
-      "name": "Savoir",
-      "icon": "🔮",
+      "name": "Science & Magie",
+      "icon": "⚗️",
       "color": "#a78bfa",
       "start": 50,
-      "lowDeathTitle": "Âge des Ténèbres",
-      "lowDeathText": "Plus personne ne sait lire les cadrans du réacteur ni soigner un rhume. Une éclipse banale déclenche la panique générale.",
-      "highDeathTitle": "Singularité des Érudits",
-      "highDeathText": "Vos mages-chercheurs ouvrent une brèche dimensionnelle et remplacent la monarchie par un algorithme omniscient."
+      "lowDeathTitle": "Panne & Obscurantisme",
+      "lowDeathText": "Plus personne ne sait entretenir les purificateurs ni stabiliser les runes d'éther. L'abri sombre dans le noir et la peur.",
+      "highDeathTitle": "Rupture Arcano-Quantique",
+      "highDeathText": "Une expérience mêlant réacteur et magie interdite déchire la réalité : le conseil est remplacé par une conscience d'éther."
     }
   ],
   "advisors": [
     {
       "id": "chanceliere",
-      "name": "Chancelière Lyra",
-      "role": "Maîtresse des Comptes",
-      "icon": "📜",
+      "name": "Intendante Lyra",
+      "role": "Gestionnaire des Réserves",
+      "icon": "📦",
       "color": "#fbbf24",
       "focusResource": "tresor",
       "bias": "pragmatic",
-      "catchphrase": "Un royaume sans or est un château de sable sous la pluie."
+      "catchphrase": "Dans un abri scellé, chaque ration gaspillée est une vie en moins demain."
     },
     {
       "id": "general",
-      "name": "Général Krag",
-      "role": "Commandant de la Garde",
-      "icon": "⚔️",
+      "name": "Capitaine Krag",
+      "role": "Chef des Sas & Défenses",
+      "icon": "🛡️",
       "color": "#f87171",
       "focusResource": "armee",
       "bias": "hawk",
-      "catchphrase": "La diplomatie fonctionne bien mieux avec deux légions derrière soi."
+      "catchphrase": "La pitié n'a jamais colmaté une brèche quand la tempête de cendres frappe."
     },
     {
       "id": "archimage",
-      "name": "Archimage Vex",
-      "role": "Gardien des Arcanes",
-      "icon": "🔮",
+      "name": "Techno-Mage Vex",
+      "role": "Chercheur Science & Magie",
+      "icon": "⚗️",
       "color": "#a78bfa",
       "focusResource": "savoir",
       "bias": "mystic",
-      "catchphrase": "L'ignorance coûte toujours plus cher que la plus folle des expériences."
+      "catchphrase": "La science seule a brisé le monde ; son alliance avec la magie peut le recoudre."
     },
     {
       "id": "tribun",
-      "name": "Tribun Milo",
-      "role": "Voix des Faubourgs",
+      "name": "Médiateur Milo",
+      "role": "Voix des Survivants",
       "icon": "🗣️",
       "color": "#4ade80",
       "focusResource": "peuple",
       "bias": "populist",
-      "catchphrase": "Écoutez la rue avant que la rue ne cesse de vous écouter."
+      "catchphrase": "Si nous perdons notre humanité pour survivre, à quoi bon garder les lumières allumées ?"
     },
     {
       "id": "bouffon",
-      "name": "Bouffon Pip",
-      "role": "Observateur Impertinent",
-      "icon": "🃏",
+      "name": "Éclaireur Pip",
+      "role": "Ferrailleur de la Surface",
+      "icon": "🎭",
       "color": "#38bdf8",
       "focusResource": "balanced",
       "bias": "chaotic",
-      "catchphrase": "Quand les quatre sages se disputent, le fou voit l'issue de secours !"
+      "catchphrase": "Dehors tout brûle, dedans tout tremble : gardons toujours un œil sur la sortie de secours !"
     }
   ],
   "questions": [
     {
-      "id": "q01_taxe_comete",
-      "title": "La Taxe de la Comète",
-      "category": "Économie",
-      "speaker": "Chancelière Lyra",
-      "speakerIcon": "📜",
-      "portraitColor": "#fbbf24",
-      "text": "Les greniers royaux sonnent creux alors qu'une comète de glace survole nos champs. Comment financer l'hiver ?",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "chanceliere": "Les marchands ont les reins solides, mais méfiez-vous de leur rancune au prochain marché.",
-        "tribun": "Épargnez les villages, Majesté ! Ils n'ont déjà plus de bois pour l'âtre.",
-        "bouffon": "Ou alors taxez la comète elle-même, elle passe sans péage depuis trois siècles !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Taxer les guildes marchandes",
-          "shortHint": "Trésor + • Peuple +",
-          "effects": {
-            "peuple": 8,
-            "tresor": 14,
-            "armee": -4,
-            "savoir": 0
-          },
-          "unlocks": [
-            "q21_greve_marchands"
-          ],
-          "blocks": [],
-          "resultText": "Les guildes râlent dans leurs moustaches, mais le peuple applaudit et les coffres respirent.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Prélever une dîme sur les villages",
-          "shortHint": "Trésor ++ • Peuple --",
-          "effects": {
-            "peuple": -16,
-            "tresor": 18,
-            "armee": 4,
-            "savoir": -2
-          },
-          "unlocks": [
-            "q22_revolte_pain"
-          ],
-          "blocks": [],
-          "resultText": "L'or afflue au château pendant que des graffitis peu flatteurs fleurissent sur les fontaines.",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Lancer un emprunt auprès des mages",
-          "shortHint": "Savoir + • Trésor +",
-          "effects": {
-            "peuple": 2,
-            "tresor": 8,
-            "armee": -2,
-            "savoir": 10
-          },
-          "unlocks": [
-            "q23_dette_arcanique"
-          ],
-          "blocks": [],
-          "resultText": "L'Académie ouvre ses réserves contre un droit de regard sur les archives royales.",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q02_recrutement_garde",
-      "title": "Les Portes Sans Sentinelles",
-      "category": "Armée",
-      "speaker": "Général Krag",
-      "speakerIcon": "⚔️",
-      "portraitColor": "#f87171",
-      "text": "Nos tours de guet du Nord comptent plus de corbeaux que de soldats. Le général réclame des renforts.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "general": "Des hommes motivés ou des golems : tout vaut mieux que des remparts vides !",
-        "archimage": "Mes golems n'ont besoin ni de bottes ni de retraite, un détail budgétaire charmant."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Enrôler les volontaires avec prime",
-          "shortHint": "Armée + • Trésor -",
-          "effects": {
-            "peuple": 4,
-            "tresor": -12,
-            "armee": 16,
-            "savoir": 0
-          },
-          "unlocks": [
-            "q24_tournoi_recrues"
-          ],
-          "blocks": [],
-          "resultText": "Les jeunes des faubourgs signent en masse grâce à la solde généreuse.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Déployer des golems de garde",
-          "shortHint": "Armée + • Savoir + • Trésor -",
-          "effects": {
-            "peuple": -4,
-            "tresor": -10,
-            "armee": 12,
-            "savoir": 10
-          },
-          "unlocks": [
-            "q25_bug_golems"
-          ],
-          "blocks": [
-            "q26_conscription_forcee"
-          ],
-          "resultText": "Des sentinelles d'obsidienne montent la garde sans jamais dormir ni réclamer de soupe.",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Décréter la conscription obligatoire",
-          "shortHint": "Armée ++ • Peuple --",
-          "effects": {
-            "peuple": -18,
-            "tresor": 2,
-            "armee": 20,
-            "savoir": -4
-          },
-          "unlocks": [
-            "q26_conscription_forcee"
-          ],
-          "blocks": [
-            "q25_bug_golems"
-          ],
-          "resultText": "Les rangs se remplissent à marche forcée, mais les familles maudissent le tambour recruteur.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q03_observatoire_brume",
-      "title": "L'Observatoire Fissuré",
-      "category": "Arcanes",
-      "speaker": "Archimage Vex",
-      "speakerIcon": "🔮",
-      "portraitColor": "#a78bfa",
-      "text": "La grande lentille astrale menace de céder. Sans elle, impossible de prévoir les pluies de météores.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "archimage": "Couper nos yeux vers le ciel, c'est naviguer de nuit sans lanterne.",
-        "chanceliere": "Le cristal pur coûte deux ponts de pierre… négociez le cuivre si nos coffres flanchent."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Financer une lentille en cristal pur",
-          "shortHint": "Savoir ++ • Trésor --",
-          "effects": {
-            "peuple": 2,
-            "tresor": -16,
-            "armee": 0,
-            "savoir": 18
-          },
-          "unlocks": [
-            "q27_etoile_jumelle"
-          ],
-          "blocks": [],
-          "resultText": "Un chef-d'œuvre optique illumine la coupole et dévoile deux lunes oubliées.",
-          "mood": "mystic"
-        },
-        {
-          "id": "b",
-          "label": "Bricoler avec des miroirs de cuivre",
-          "shortHint": "Savoir + • Trésor -",
-          "effects": {
-            "peuple": 4,
-            "tresor": -6,
-            "armee": 2,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "L'image tremble un peu, mais les prévisions météo suffisent à sauver les semailles.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Transformer la tour en bastion",
-          "shortHint": "Armée + • Savoir --",
-          "effects": {
-            "peuple": -4,
-            "tresor": 4,
-            "armee": 14,
-            "savoir": -14
-          },
-          "unlocks": [],
-          "blocks": [
-            "q27_etoile_jumelle"
-          ],
-          "resultText": "Les astronomes déménagent à la cave pendant qu'on installe des balistes sur le toit.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q04_foire_lanternes",
-      "title": "La Foire des Lanternes",
-      "category": "Peuple",
-      "speaker": "Tribun Milo",
+      "id": "q01_famille_sas",
+      "title": "Famille devant le Sas",
+      "category": "Dilemme Moral",
+      "speaker": "Médiateur Milo",
       "speakerIcon": "🗣️",
       "portraitColor": "#4ade80",
-      "text": "La ville basse réclame trois jours de fête pour célébrer la fin des brumes. Les caisses sont prudentes.",
-      "initialUnlocked": true,
-      "repeatable": true,
-      "weight": 0.8,
-      "minTurn": 0,
-      "advice": {
-        "tribun": "Un peu de joie évite bien des séditions !",
-        "bouffon": "Si vous annulez la foire, je devrai jongler devant un mur vide. Pitié."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Grand festival financé par la Cour",
-          "shortHint": "Peuple ++ • Trésor --",
-          "effects": {
-            "peuple": 18,
-            "tresor": -14,
-            "armee": -2,
-            "savoir": 4
-          },
-          "unlocks": [
-            "q28_bal_masque"
-          ],
-          "blocks": [],
-          "resultText": "Des lanternes flottantes embrasent le ciel et votre nom est chanté jusqu'à l'aube.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Foire autogérée avec sécurité légère",
-          "shortHint": "Peuple + • Armée -",
-          "effects": {
-            "peuple": 10,
-            "tresor": 4,
-            "armee": -6,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les échoppes paient leur place et le peuple s'amuse sans vider le Trésor.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Annuler par mesure d'austérité",
-          "shortHint": "Peuple -- • Trésor + • Armée +",
-          "effects": {
-            "peuple": -16,
-            "tresor": 10,
-            "armee": 6,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les rues restent silencieuses et grises. On chuchote que vous craignez les attroupements.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q05_marchand_relique",
-      "title": "Le Colporteur de Reliques",
-      "category": "Mystère",
-      "speaker": "Marchand Kael",
-      "speakerIcon": "🧳",
-      "portraitColor": "#38bdf8",
-      "text": "Un voyageur encapuchonné propose un coffret scellé censé contenir « la boussole d'un ancien vaisseau ».",
+      "text": "Une famille blessée frappe au sas extérieur sous une pluie acide. Nos filtres à air tournent déjà à la limite.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 0,
       "advice": {
-        "archimage": "Ces boussoles anciennes ouvrent parfois des savoirs perdus… achetez-la !",
-        "general": "Un inconnu qui rôde près du palais mérite un interrogatoire en règle."
+        "tribun": "Ce sont des enfants dehors ! Si on ferme ce sas, nous sommes déjà morts à l'intérieur.",
+        "general": "Chaque ouverture du sas risque une contamination ou un piège de pillards.",
+        "chanceliere": "Trois bouches de plus, c'est une semaine d'eau purifiée en moins."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Acheter le coffret rubis sur l'ongle",
-          "shortHint": "Savoir + • Trésor -",
+          "label": "Ouvrir le sas et les soigner",
+          "shortHint": "Survivants ++",
           "effects": {
-            "peuple": 0,
-            "tresor": -12,
-            "armee": 0,
-            "savoir": 14
+            "peuple": 12,
+            "tresor": -10,
+            "armee": -4,
+            "savoir": 0
           },
           "unlocks": [
-            "q29_carte_stellaire"
+            "q26_secret_refugies"
           ],
           "blocks": [],
-          "resultText": "À l'intérieur brille une carte stellaire vivante qui palpite au creux de votre main.",
-          "mood": "mystic"
+          "resultText": "Les larmes coulent dans le sas de décontamination. Le moral bondit, mais l'infirmerie entame ses réserves.",
+          "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Confisquer l'objet pour enquête",
-          "shortHint": "Armée + • Peuple - • Savoir +",
+          "label": "Leur passer des vivres par la trappe sans ouvrir",
+          "shortHint": "Ressources -",
           "effects": {
-            "peuple": -6,
-            "tresor": 2,
-            "armee": 10,
-            "savoir": 8
+            "peuple": -4,
+            "tresor": -6,
+            "armee": 6,
+            "savoir": 0
           },
-          "unlocks": [
-            "q30_ombre_colporteur"
-          ],
+          "unlocks": [],
           "blocks": [],
-          "resultText": "Le colporteur file par la fenêtre en jurant, mais la garde sécurise l'artefact.",
+          "resultText": "Ils repartent dans le brouillard avec de l'eau et des bandages. Personne n'ose se regarder dans les couloirs.",
           "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Le chasser comme charlatan",
-          "shortHint": "Trésor + • Savoir -",
+          "label": "Verrouiller le sas et couper l'interphone",
+          "shortHint": "Survivants --",
+          "effects": {
+            "peuple": -14,
+            "tresor": 6,
+            "armee": 10,
+            "savoir": 0
+          },
+          "unlocks": [
+            "q27_rumeur_sas"
+          ],
+          "blocks": [],
+          "resultText": "Les coups contre l'acier cessent après dix minutes interminables. Les stocks sont saufs, mais la honte pèse sur l'abri.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q02_rationnement_hiver",
+      "title": "Rationnement de Cendre",
+      "category": "Ressources",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Une tempête de cendres bloque nos collecteurs solaires. Nos stocks de vivres ne tiendront pas tout le mois sans mesure urgente.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "chanceliere": "Sans rationnement strict, on tiendra deux semaines et puis plus rien.",
+        "archimage": "Mes spores runiques poussent trois fois plus vite, même sans soleil !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Rationner équitablement tout le monde",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": -6,
+            "tresor": 12,
+            "armee": -2,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les estomacs grondent, mais la solidarité tient bon dans le réfectoire.",
+          "mood": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "Réserver les pleines rations aux gardes et techniciens",
+          "shortHint": "Survivants --",
+          "effects": {
+            "peuple": -14,
+            "tresor": 10,
+            "armee": 10,
+            "savoir": 4
+          },
+          "unlocks": [
+            "q28_greve_dortoirs"
+          ],
+          "blocks": [],
+          "resultText": "Les secteurs vitaux tournent à plein régime pendant que les dortoirs murmurent contre cette injustice.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Infuser les cultures fongiques à l'éther pur",
+          "shortHint": "Science & Magie -",
+          "effects": {
+            "peuple": 6,
+            "tresor": 8,
+            "armee": 0,
+            "savoir": -10
+          },
+          "unlocks": [
+            "q29_spores_brillantes"
+          ],
+          "blocks": [],
+          "resultText": "Les champignons brillent d'une lueur violette et nourrissent tout l'abri, au prix d'effets secondaires étranges.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "q03_filtre_eau",
+      "title": "Le Filtre Défaillant",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Le purificateur d'eau principal fuit. Pour le réparer vite, il faut sacrifier soit une relique runique, soit le chauffage d'un dortoir.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "archimage": "Détruire cette relique nous ferait reculer de vingt ans !",
+        "tribun": "On peut vivre sans relique, pas sans chauffage ni eau potable."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Sacrifier la relique runique pour stabiliser le filtre",
+          "shortHint": "Science & Magie --",
+          "effects": {
+            "peuple": 8,
+            "tresor": 4,
+            "armee": 0,
+            "savoir": -12
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'eau redevient cristalline, mais les chercheurs pleurent un savoir impossible à recopier.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Démonter le chauffage du dortoir B",
+          "shortHint": "Survivants --",
+          "effects": {
+            "peuple": -12,
+            "tresor": 6,
+            "armee": 2,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le filtre est réparé et la relique intacte, mais le secteur B grelotte sous les couvertures.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Tenter une réparation improvisée par magie électrique",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -2,
+            "tresor": -6,
+            "armee": -4,
+            "savoir": 14
+          },
+          "unlocks": [
+            "q30_eau_lumineuse"
+          ],
+          "blocks": [],
+          "resultText": "Des arcs bleus dansent sur la cuve : le purificateur fonctionne et produit même un résidu d'éther pur !",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "q04_pillards_surface",
+      "title": "Caravane de Pillards",
+      "category": "Protection",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Des pillards blindés ont repéré nos bouches d'aération. Ils exigent la moitié de nos batteries pour ne pas dynamiter les conduits.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "general": "Céder à des pillards, c'est signer leur abonnement mensuel.",
+        "bouffon": "Un bon hologramme de monstre coûte moins cher que des munitions !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Payer le tribut en batteries",
+          "shortHint": "Ressources --",
           "effects": {
             "peuple": 2,
-            "tresor": 6,
-            "armee": 4,
-            "savoir": -8
+            "tresor": -16,
+            "armee": -6,
+            "savoir": 0
+          },
+          "unlocks": [
+            "q31_retour_pillards"
+          ],
+          "blocks": [],
+          "resultText": "Ils repartent en riant. L'abri reste entier, mais nos lumières baissent d'un cran.",
+          "mood": "danger"
+        },
+        {
+          "id": "b",
+          "label": "Tendre une embuscade électrique sur les conduits",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -4,
+            "armee": 14,
+            "savoir": 4
           },
           "unlocks": [],
           "blocks": [
-            "q29_carte_stellaire"
+            "q31_retour_pillards"
           ],
-          "resultText": "Le marchand hausse les épaules et part vendre sa pacotille à un duché voisin.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q06_pont_effondre",
-      "title": "Le Pont du Grand Ravin",
-      "category": "Économie",
-      "speaker": "Maître Bâtisseur Orin",
-      "speakerIcon": "🧱",
-      "portraitColor": "#fb923c",
-      "text": "Le pont reliant les mines d'ambre à la capitale vient de s'effondrer dans le canyon.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "chanceliere": "Les mines d'ambre paieront vite le nouveau pont si vous investissez maintenant.",
-        "general": "Mes troupes ne sont pas des castors, Majesté."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Bâtir un pont suspendu dernier cri",
-          "shortHint": "Trésor -- • Peuple + • Savoir +",
-          "effects": {
-            "peuple": 10,
-            "tresor": -16,
-            "armee": 0,
-            "savoir": 10
-          },
-          "unlocks": [
-            "q31_boom_ambre"
-          ],
-          "blocks": [],
-          "resultText": "Les câbles d'alliage tendent le vide avec élégance : les charrettes roulent deux fois plus vite.",
+          "resultText": "Une décharge foudroie leurs véhicules. Deux gardes sont blessés, mais les pillards fuient pour longtemps.",
           "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Réquisitionner les soldats pour réparer",
-          "shortHint": "Armée - • Peuple - • Trésor +",
-          "effects": {
-            "peuple": -8,
-            "tresor": 6,
-            "armee": -12,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le pont tient debout en bois brut, mais les légionnaires grognent d'avoir joué aux charpentiers.",
-          "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Installer un bac payant au fond",
-          "shortHint": "Trésor + • Peuple --",
+          "label": "Projeter une illusion sonore d'entité géante",
+          "shortHint": "Science & Magie +",
           "effects": {
-            "peuple": -14,
-            "tresor": 14,
-            "armee": 0,
-            "savoir": 0
+            "peuple": 4,
+            "tresor": -2,
+            "armee": 4,
+            "savoir": 10
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Le péage rapporte gros, mais les mineurs perdent trois heures par trajet.",
-          "mood": "danger"
+          "resultText": "Les pillards hurlent face à un spectre d'éther projeté dans le brouillard et abandonnent même une caisse de pièces.",
+          "mood": "mystic"
         }
       ]
     },
     {
-      "id": "q07_peste_spores",
-      "title": "La Toux des Spores Bleues",
-      "category": "Crise",
-      "speaker": "Guérisseuse Sélène",
-      "speakerIcon": "🧪",
-      "portraitColor": "#34d399",
-      "text": "Une brume bleutée fait tousser tout le quartier des tanneurs. Les rumeurs parlent de malédiction.",
+      "id": "q05_malade_inconnu",
+      "title": "Fièvre des Cendres",
+      "category": "Dilemme Moral",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Un éclaireur revient avec une fièvre luminescente inconnue. Le médecin craint une contagion mortelle, mais l'éclaireur supplie qu'on le soigne.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 0,
       "advice": {
-        "tribun": "Soignez-les ! Un quartier bouclé sans vivres devient une poudrière.",
-        "archimage": "Isoler les spores tout en étudiant leur composition nous éviterait le pire."
+        "general": "Une seule erreur de quarantaine et tout l'abri y passe.",
+        "tribun": "Il a risqué sa vie pour ramener nos médicaments ! On ne peut pas le jeter dehors."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Ouvrir l'infirmerie royale & distribuer des filtres",
-          "shortHint": "Peuple ++ • Trésor - • Savoir +",
+          "label": "L'isoler en quarantaine avec nos derniers sérums",
+          "shortHint": "Ressources -",
           "effects": {
-            "peuple": 16,
-            "tresor": -14,
-            "armee": 0,
-            "savoir": 8
+            "peuple": 8,
+            "tresor": -10,
+            "armee": 2,
+            "savoir": 6
           },
           "unlocks": [
-            "q32_remede_universel"
+            "q32_vaccin_ether"
           ],
           "blocks": [],
-          "resultText": "L'épidémie est enrayée en cinq jours. Les tanneurs vous offrent une bannière brodée.",
+          "resultText": "Les sérums freinent l'infection et les soignants étudient son sang. L'abri salue votre compassion.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Mettre le quartier en quarantaine stricte",
-          "shortHint": "Armée + • Peuple --",
+          "label": "L'expulser immédiatement hors du sas",
+          "shortHint": "Survivants --",
           "effects": {
             "peuple": -16,
+            "tresor": 4,
+            "armee": 10,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [
+            "q32_vaccin_ether"
+          ],
+          "resultText": "L'épidémie est évitée, mais sa famille ne vous adresse plus un mot.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Le confier au labo pour une purge arcano-chimique",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -6,
             "tresor": -4,
-            "armee": 12,
+            "armee": 0,
+            "savoir": 14
+          },
+          "unlocks": [
+            "q32_vaccin_ether"
+          ],
+          "blocks": [],
+          "resultText": "Le traitement est douloureux et risqué, mais le patient survit avec des yeux qui brillent dans le noir.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "q06_signal_radio",
+      "title": "Signal de Détresse",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Une fréquence d'avant la chute capte un appel : un autre abri prétend s'effondrer à 10 km et demande nos coordonnées pour évacuer.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "bouffon": "C'est peut-être un piège de pillards... ou nos derniers voisins encore vivants.",
+        "general": "Ne jamais donner la position de l'abri sur une onde ouverte !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Envoyer nos coordonnées et préparer l'accueil",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -8,
+            "armee": -8,
             "savoir": 4
           },
           "unlocks": [
-            "q33_tunnel_quarantaine"
+            "q33_alliance_abris"
           ],
           "blocks": [],
-          "resultText": "La toux reste contenue derrière les barricades, mais les habitants se sentent abandonnés.",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Brûler des herbes sacrées sur les places",
-          "shortHint": "Peuple + • Savoir --",
-          "effects": {
-            "peuple": 6,
-            "tresor": -4,
-            "armee": 0,
-            "savoir": -12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "L'odeur rassure les foules, même si les érudits s'arrachent les cheveux devant les vrais malades.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q08_duel_champions",
-      "title": "Le Duel des Deux Généraux",
-      "category": "Armée",
-      "speaker": "Général Krag",
-      "speakerIcon": "⚔️",
-      "portraitColor": "#f87171",
-      "text": "Deux commandants d'élite se disputent le commandement de l'avant-garde et exigent un duel à mort.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "bouffon": "Faites-les jouer aux échecs avec des pièces de quarante kilos : spectacle garanti !",
-        "general": "L'armée respecte la discipline, pas les querelles de cour."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Imposer un duel tactique non létal",
-          "shortHint": "Armée + • Savoir +",
-          "effects": {
-            "peuple": 4,
-            "tresor": 0,
-            "armee": 10,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Ils s'affrontent à l'épée de bois devant la cour et deviennent rivaux… mais alliés.",
+          "resultText": "Douze survivants épuisés arrivent deux jours plus tard avec des plans d'ingénierie précieux.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Autoriser le vrai duel pour l'exemple",
-          "shortHint": "Armée + • Peuple --",
+          "label": "Envoyer une équipe de reconnaissance armée d'abord",
+          "shortHint": "Protection +",
           "effects": {
-            "peuple": -12,
-            "tresor": 0,
-            "armee": 16,
-            "savoir": -6
+            "peuple": 2,
+            "tresor": -6,
+            "armee": 8,
+            "savoir": 6
           },
           "unlocks": [
-            "q34_vendetta_clan"
+            "q33_alliance_abris"
           ],
           "blocks": [],
-          "resultText": "Le vainqueur est acclamé par la caserne, mais le sang versé choque les citoyens.",
-          "mood": "danger"
+          "resultText": "Prudence payante : nos éclaireurs vérifient l'identité du groupe avant de les guider par un tunnel sûr.",
+          "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Les rétrograder tous les deux en patrouille",
-          "shortHint": "Peuple + • Armée --",
+          "label": "Brouiller la fréquence pour rester invisibles",
+          "shortHint": "Protection +",
           "effects": {
-            "peuple": 8,
+            "peuple": -8,
             "tresor": 4,
-            "armee": -16,
-            "savoir": 0
+            "armee": 10,
+            "savoir": -2
           },
           "unlocks": [],
-          "blocks": [],
-          "resultText": "La paix revient au mess des officiers, au prix d'une nette baisse de moral dans la garde.",
-          "mood": "neutral"
+          "blocks": [
+            "q33_alliance_abris"
+          ],
+          "resultText": "Le signal s'éteint peu à peu. Nous restons cachés, mais un silence glacé règne dans la salle radio.",
+          "mood": "danger"
         }
       ]
     },
     {
-      "id": "q09_imprimerie_clandestine",
-      "title": "Les Gazettes Satiriques",
-      "category": "Cour",
-      "speaker": "Tribun Milo",
-      "speakerIcon": "🗞️",
-      "portraitColor": "#4ade80",
-      "text": "Des tracts moqueurs caricaturant votre couronne circulent chaque matin dans les tavernes.",
+      "id": "q07_voleur_rations",
+      "title": "Le Voleur du Réfectoire",
+      "category": "Dilemme Moral",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "On a surpris un père de famille volant des boîtes de conserve pour sa fille malade. Tout le dortoir attend votre verdict.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 0,
       "advice": {
-        "bouffon": "S'il est vraiment drôle, engagez-le ! S'il est mauvais, jetez-lui des tomates.",
-        "tribun": "Censurer la satire ne fait que la rendre héroïque."
+        "chanceliere": "Si on laisse passer un vol, demain l'entrepôt sera vide.",
+        "tribun": "Il a volé pour un enfant malade ! Un jugement cruel brisera le moral."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Légitimer la presse et créer une gazette libre",
-          "shortHint": "Peuple + • Savoir + • Armée -",
+          "label": "L'acquitter et créer une aide alimentaire pour les enfants",
+          "shortHint": "Survivants ++",
           "effects": {
             "peuple": 14,
-            "tresor": -4,
-            "armee": -8,
-            "savoir": 12
-          },
-          "unlocks": [
-            "q35_gazette_enquete"
-          ],
-          "blocks": [],
-          "resultText": "Les caricatures deviennent plus fines et le peuple loue votre sens de l'humour royal.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Saisir les presses en pleine nuit",
-          "shortHint": "Armée + • Peuple -- • Savoir -",
-          "effects": {
-            "peuple": -14,
-            "tresor": 2,
-            "armee": 12,
-            "savoir": -10
-          },
-          "unlocks": [
-            "q36_reseau_clandestin"
-          ],
-          "blocks": [],
-          "resultText": "Les ateliers sont fermés, mais les blagues circulent désormais à voix basse.",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Engager le caricaturiste comme bouffon adjoint",
-          "shortHint": "Peuple + • Trésor -",
-          "effects": {
-            "peuple": 8,
-            "tresor": -6,
-            "armee": 0,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Pip adopte un rival hilarant et les tavernes rient avec vous plutôt que contre vous.",
-          "mood": "positive"
-        }
-      ]
-    },
-    {
-      "id": "q10_meteorite_fer",
-      "title": "Le Cratère d'Étoile Noire",
-      "category": "Mystère",
-      "speaker": "Mineure Véra",
-      "speakerIcon": "☄️",
-      "portraitColor": "#c084fc",
-      "text": "Un bloc de métal stellaire chaud a creusé un cratère près des vergers. Il bourdonne doucement.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "chanceliere": "Trois coffres d'or immédiats… ou des décennies de progrès. À vous de peser.",
-        "archimage": "Ne vendez pas une étoile tombée du ciel ! Nous ignorons ce qu'elle contient."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Le confier aux forgerons militaires",
-          "shortHint": "Armée ++ • Savoir -",
-          "effects": {
-            "peuple": 0,
-            "tresor": -4,
-            "armee": 18,
-            "savoir": -6
-          },
-          "unlocks": [
-            "q37_lames_chantantes"
-          ],
-          "blocks": [],
-          "resultText": "Des lames bleu nuit incapables de s'émousser équipent bientôt votre garde.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "L'enfermer au laboratoire arcanique",
-          "shortHint": "Savoir ++ • Armée -",
-          "effects": {
-            "peuple": -2,
-            "tresor": -6,
-            "armee": -6,
-            "savoir": 18
-          },
-          "unlocks": [
-            "q38_reacteur_astral"
-          ],
-          "blocks": [],
-          "resultText": "Le métal génère une énergie pure qui double le rendement des lampes de la cité.",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Le vendre au plus offrant étranger",
-          "shortHint": "Trésor ++ • Savoir --",
-          "effects": {
-            "peuple": -4,
-            "tresor": 22,
-            "armee": 0,
-            "savoir": -12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Une caravane repart avec la pierre contre trois coffres d'or massif.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q11_ambassade_corail",
-      "title": "L'Émissaire de l'Archipel",
-      "category": "Cour",
-      "speaker": "Envoyée Naïa",
-      "speakerIcon": "🐚",
-      "portraitColor": "#2dd4bf",
-      "text": "Une ambassadrice des îles propose un traité commercial exclusif, mais exige le monopole sur le sel.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "tribun": "Le sel est vital pour conserver les vivres du peuple !",
-        "chanceliere": "Un traité maritime ouvre de nouveaux ports fiscaux très lucratifs."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Signer le pacte commercial",
-          "shortHint": "Trésor ++ • Peuple -",
-          "effects": {
-            "peuple": -10,
-            "tresor": 18,
-            "armee": 2,
-            "savoir": 4
-          },
-          "unlocks": [
-            "q39_pirates_lagune"
-          ],
-          "blocks": [],
-          "resultText": "Les navires débarquent épices et soieries, mais le prix du sel grimpe sur les étals.",
-          "mood": "neutral"
-        },
-        {
-          "id": "b",
-          "label": "Négocier un échange culturel et savant",
-          "shortHint": "Savoir + • Peuple + • Trésor -",
-          "effects": {
-            "peuple": 8,
-            "tresor": -4,
-            "armee": 0,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Leurs navigateurs partagent leurs cartes des courants avec nos érudits.",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Refuser tout monopole et renforcer les côtes",
-          "shortHint": "Peuple + • Armée + • Trésor -",
-          "effects": {
-            "peuple": 8,
-            "tresor": -10,
-            "armee": 12,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les salines locales acclament votre fermeté pendant que la flotte se tient prête.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q12_ecole_nocturne",
-      "title": "L'École des Veilleurs",
-      "category": "Arcanes",
-      "speaker": "Maîtresse Alba",
-      "speakerIcon": "📚",
-      "portraitColor": "#818cf8",
-      "text": "Des artisans souhaitent apprendre la géométrie et la médecine le soir après l'atelier.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "archimage": "Des artisans instruits résolvent en une heure des pannes qui nous prennent un mois.",
-        "general": "Trop d'esprits critiques dans les casernes peut compliquer l'obéissance…"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Ouvrir l'école gratuite pour tous",
-          "shortHint": "Savoir ++ • Peuple + • Trésor -",
-          "effects": {
-            "peuple": 12,
             "tresor": -12,
             "armee": -4,
-            "savoir": 16
-          },
-          "unlocks": [
-            "q40_concours_inventeurs"
-          ],
-          "blocks": [],
-          "resultText": "Les lanternes brillent tard et une nouvelle génération d'inventeurs éclôt.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Réserver les cours aux officiers et commis",
-          "shortHint": "Savoir + • Armée + • Peuple -",
-          "effects": {
-            "peuple": -8,
-            "tresor": -4,
-            "armee": 10,
-            "savoir": 10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "L'administration gagne en précision, mais les faubourgs grincent des dents.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Rejeter l'idée : le travail passe d'abord",
-          "shortHint": "Trésor + • Savoir -- • Peuple -",
-          "effects": {
-            "peuple": -8,
-            "tresor": 10,
-            "armee": 2,
-            "savoir": -14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les ateliers tournent à plein régime mais le royaume s'ankylose.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q13_dragon_marais",
-      "title": "La Bête des Marais Fumants",
-      "category": "Crise",
-      "speaker": "Éclaireur Tarek",
-      "speakerIcon": "🐊",
-      "portraitColor": "#84cc16",
-      "text": "Un reptile géant bloque la route du Sud en réclamant deux chariots de poisson par semaine.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "general": "On ne négocie pas avec un lézard de vingt mètres !",
-        "archimage": "Un spécimen vivant et pacifique vaut dix trophées empaillés."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Monter une expédition de chasse",
-          "shortHint": "Armée + • Peuple + • Trésor -",
-          "effects": {
-            "peuple": 10,
-            "tresor": -8,
-            "armee": 14,
-            "savoir": -2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "La créature est repoussée dans les grands fonds ; la route redevient sûre.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Payer le tribut et l'étudier à distance",
-          "shortHint": "Savoir + • Trésor - • Armée -",
-          "effects": {
-            "peuple": -2,
-            "tresor": -12,
-            "armee": -8,
-            "savoir": 14
-          },
-          "unlocks": [
-            "q41_pacte_dragon"
-          ],
-          "blocks": [],
-          "resultText": "La bête se laisse observer et révèle des herbes médicinales inconnues sous ses écailles.",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Détourner la route par les collines",
-          "shortHint": "Trésor - • Peuple -",
-          "effects": {
-            "peuple": -8,
-            "tresor": -8,
-            "armee": 4,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les convois arrivent avec deux jours de retard, mais sans perte humaine.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q14_banque_nains",
-      "title": "Le Coffre des Souterrains",
-      "category": "Économie",
-      "speaker": "Banquier Durn",
-      "speakerIcon": "🏦",
-      "portraitColor": "#eab308",
-      "text": "Les maîtres des coffres souterrains proposent de prêter sans intérêt pendant un an… contre une clé de la citadelle.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "general": "Ne donnez JAMAIS les clés d'une forteresse à un banquier.",
-        "chanceliere": "L'offre est tentante, mais un audit maison est plus sûr."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Accepter le prêt et livrer la clé",
-          "shortHint": "Trésor ++ • Armée --",
-          "effects": {
-            "peuple": 4,
-            "tresor": 22,
-            "armee": -16,
-            "savoir": 0
-          },
-          "unlocks": [
-            "q42_saisie_citadelle"
-          ],
-          "blocks": [],
-          "resultText": "Les caisses débordent d'argent frais, mais leurs gardes scrutent nos couloirs.",
-          "mood": "danger"
-        },
-        {
-          "id": "b",
-          "label": "Refuser et auditer les comptes royaux",
-          "shortHint": "Trésor + • Peuple + • Savoir +",
-          "effects": {
-            "peuple": 6,
-            "tresor": 8,
-            "armee": 2,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Vous découvrez trois caisses oubliées dans les caves et évitez tout chantage.",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Proposer un bail minier à la place",
-          "shortHint": "Trésor + • Peuple - • Savoir +",
-          "effects": {
-            "peuple": -6,
-            "tresor": 14,
-            "armee": 0,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Ils repartent avec des permis d'excavation et la citadelle reste inviolée.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q15_horloge_citadelle",
-      "title": "L'Horloge Désynchronisée",
-      "category": "Arcanes",
-      "speaker": "Horloger Zénon",
-      "speakerIcon": "🕰️",
-      "portraitColor": "#a855f7",
-      "text": "Le grand beffroi sonne treize coups à midi et les horloges du palais reculent de dix minutes.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "bouffon": "Treize coups à midi ! Enfin une heure supplémentaire pour la sieste royale !",
-        "archimage": "Un glissement temporel non surveillé peut effilocher tout le quartier Nord."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Démonter le mécanisme avec les mages",
-          "shortHint": "Savoir ++ • Trésor -",
-          "effects": {
-            "peuple": -2,
-            "tresor": -10,
-            "armee": 0,
-            "savoir": 16
-          },
-          "unlocks": [
-            "q43_echo_futur"
-          ],
-          "blocks": [],
-          "resultText": "Vous découvrez un cristal temporel fêlé qui stabilise le temps une fois recalibré.",
-          "mood": "mystic"
-        },
-        {
-          "id": "b",
-          "label": "Standardiser le royaume sur l'heure du tambour",
-          "shortHint": "Armée + • Peuple + • Savoir -",
-          "effects": {
-            "peuple": 6,
-            "tresor": 2,
-            "armee": 10,
-            "savoir": -10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Simple et efficace : tout le monde dîne quand la cloche de la garde résonne.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Ignorer : les journées semblent plus longues !",
-          "shortHint": "Peuple + • Trésor - • Savoir +",
-          "effects": {
-            "peuple": 8,
-            "tresor": -6,
-            "armee": -4,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les boulangers se trompent de fournée, mais le peuple adore cette drôle de pause.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q16_moisson_geant",
-      "title": "Les Citrouilles Géantes",
-      "category": "Peuple",
-      "speaker": "Fermière Rosalie",
-      "speakerIcon": "🎃",
-      "portraitColor": "#f97316",
-      "text": "Un engrais expérimental a fait pousser des courges grosses comme des chaumières. Le village ne sait qu'en faire.",
-      "initialUnlocked": true,
-      "repeatable": true,
-      "weight": 0.85,
-      "minTurn": 0,
-      "advice": {
-        "tribun": "Nourrissez les familles avant tout !",
-        "archimage": "Cette graine mutante pourrait nourrir dix provinces si on l'étudie."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Organiser une distribution gratuite",
-          "shortHint": "Peuple ++ • Trésor -",
-          "effects": {
-            "peuple": 18,
-            "tresor": -6,
-            "armee": 0,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Personne n'a faim cet automne et les enfants sculptent des cabanes comestibles.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Racheter la récolte pour les rations d'armée",
-          "shortHint": "Armée + • Trésor - • Peuple +",
-          "effects": {
-            "peuple": 6,
-            "tresor": -10,
-            "armee": 14,
             "savoir": 0
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "La garnison mange de la soupe de courge pendant deux mois sans s'affaiblir.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Exproprier le champ pour le laboratoire",
-          "shortHint": "Savoir ++ • Peuple --",
-          "effects": {
-            "peuple": -14,
-            "tresor": 4,
-            "armee": 2,
-            "savoir": 16
-          },
-          "unlocks": [
-            "q44_mutation_vergers"
-          ],
-          "blocks": [],
-          "resultText": "Les savants isolent l'enzyme de croissance, mais Rosalie jure de ne plus rien signaler.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q17_tour_guet_signal",
-      "title": "Feux dans la Nuit",
-      "category": "Armée",
-      "speaker": "Vigie Corvus",
-      "speakerIcon": "🔥",
-      "portraitColor": "#ef4444",
-      "text": "Trois feux d'alerte s'allument sur la crête Ouest, puis s'éteignent aussitôt. Piège ou faux signal ?",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "general": "Ignorer un feu de guet est la faute numéro un du manuel militaire.",
-        "chanceliere": "Deux éclaireurs coûtent vingt fois moins cher qu'une charge de cavalerie."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Envoyer toute la cavalerie en force",
-          "shortHint": "Armée + • Trésor - • Peuple -",
-          "effects": {
-            "peuple": -4,
-            "tresor": -10,
-            "armee": 12,
-            "savoir": -2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "C'était une patrouille égarée : le déploiement dissuade néanmoins des rôdeurs voisins.",
-          "mood": "neutral"
+          "resultText": "Les familles respirent, mais certains gardes estiment que la discipline s'effrite.",
+          "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Envoyer deux éclaireurs silencieux",
-          "shortHint": "Savoir + • Armée +",
+          "label": "Lui imposer des corvées de forage sans punition physique",
+          "shortHint": "Ressources +",
           "effects": {
             "peuple": 2,
-            "tresor": -2,
-            "armee": 6,
-            "savoir": 10
-          },
-          "unlocks": [
-            "q45_reseau_espions"
-          ],
-          "blocks": [],
-          "resultText": "Ils démasquent un nid d'espions sans déclencher d'alarme inutile.",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Ne rien faire et économiser la sortie",
-          "shortHint": "Trésor + • Armée --",
-          "effects": {
-            "peuple": -4,
-            "tresor": 10,
-            "armee": -14,
+            "tresor": 6,
+            "armee": 4,
             "savoir": 0
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Un hameau frontalier est pillé à l'aube. La garnison vous regarde d'un œil glacé.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q18_astrologue_eclipse",
-      "title": "L'Éclipse du Couronnement",
-      "category": "Mystère",
-      "speaker": "Oracle Mira",
-      "speakerIcon": "🌑",
-      "portraitColor": "#6366f1",
-      "text": "Une éclipse totale aura lieu demain. Le peuple redoute un mauvais présage pour votre règne.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "archimage": "Éduquez-les ! La science dissipe la superstition pour toujours.",
-        "bouffon": "Faites semblant d'avoir avalé le soleil et de le recracher, succès garanti."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Expliquer le phénomène en place publique",
-          "shortHint": "Savoir ++ • Peuple +",
-          "effects": {
-            "peuple": 10,
-            "tresor": -4,
-            "armee": 0,
-            "savoir": 16
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Des lentilles teintées sont distribuées : la peur laisse place à l'émerveillement collectif.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Mettre en scène un rituel de victoire solaire",
-          "shortHint": "Peuple + • Armée + • Savoir -",
-          "effects": {
-            "peuple": 12,
-            "tresor": -8,
-            "armee": 8,
-            "savoir": -10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Quand le soleil revient au signal de votre sceptre, la foule crie au miracle !",
+          "resultText": "Justice ferme mais humaine : il rembourse sa dette en consolidant les galeries.",
           "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Décréter le couvre-feu pendant l'ombre",
-          "shortHint": "Armée + • Peuple --",
-          "effects": {
-            "peuple": -12,
-            "tresor": 0,
-            "armee": 10,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Chacun reste calfeutré derrière ses volets dans une angoisse sourde.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q19_route_pavee",
-      "title": "La Boue des Caravanes",
-      "category": "Économie",
-      "speaker": "Marchande Tessa",
-      "speakerIcon": "🛒",
-      "portraitColor": "#f59e0b",
-      "text": "Les pluies ont transformé l'artère marchande en bourbier. Les chariots s'enlisent jusqu'aux essieux.",
-      "initialUnlocked": true,
-      "repeatable": true,
-      "weight": 0.75,
-      "minTurn": 0,
-      "advice": {
-        "chanceliere": "Une route pavée s'amortit toute seule par la hausse des échanges.",
-        "tribun": "Pas de corvée gratuite ! Les paysans ont déjà payé leur impôt."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Paver l'artère en dalles durables",
-          "shortHint": "Trésor - • Peuple + • Savoir +",
-          "effects": {
-            "peuple": 10,
-            "tresor": -12,
-            "armee": 2,
-            "savoir": 6
-          },
-          "unlocks": [
-            "q46_foire_continentale"
-          ],
-          "blocks": [],
-          "resultText": "Le commerce double en un mois : les marchands baptisent la voie à votre nom.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Instaurer une corvée villageoise gratuite",
-          "shortHint": "Trésor + • Peuple --",
+          "label": "Le bannir en surface pour faire un exemple",
+          "shortHint": "Survivants --",
           "effects": {
             "peuple": -16,
-            "tresor": 12,
-            "armee": 2,
+            "tresor": 8,
+            "armee": 12,
             "savoir": 0
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "La route est sèche, mais les paysans ont manqué leurs propres récoltes pour la paver.",
+          "resultText": "Plus personne n'ose toucher aux stocks, mais la terreur remplace la confiance.",
           "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Laisser les marchands financer contre péage",
-          "shortHint": "Trésor + • Peuple -",
-          "effects": {
-            "peuple": -6,
-            "tresor": 10,
-            "armee": 0,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le péage enrichit les guichets sans coûter un sou à la couronne.",
-          "mood": "neutral"
         }
       ]
     },
     {
-      "id": "q20_conseil_secret",
-      "title": "Chuchotements dans la Galerie",
-      "category": "Cour",
-      "speaker": "Maître Espion Vane",
-      "speakerIcon": "🎭",
-      "portraitColor": "#ec4899",
-      "text": "Votre maître espion vous remet une liste de notables qui dînent souvent en secret chez un duc ambitieux.",
+      "id": "q08_cristal_reacteur",
+      "title": "Surcharge du Cœur d'Éther",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Le réacteur hybride vibre dangereusement. On peut soit brider sa puissance, soit canaliser la surtension dans des batteries runiques.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 0,
       "advice": {
-        "bouffon": "Invitez-vous au dîner en apportant le dessert : rien ne désarme mieux un comploteur.",
-        "general": "Frappez les premiers avant que leurs épées ne quittent le fourreau."
+        "archimage": "Cette énergie est une aubaine ! Ne la gâchons pas en la dissipant.",
+        "general": "Mieux vaut une surtension dirigée vers nos défenses que dans nos dortoirs."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Inviter le duc à un banquet public amical",
-          "shortHint": "Peuple + • Trésor - • Savoir +",
+          "label": "Brider le réacteur par sécurité",
+          "shortHint": "Ressources -",
           "effects": {
-            "peuple": 6,
+            "peuple": 4,
             "tresor": -8,
-            "armee": 2,
-            "savoir": 10
-          },
-          "unlocks": [
-            "q47_alliance_ducale"
-          ],
-          "blocks": [],
-          "resultText": "Pris de court par votre élégance, le duc annule son complot et vous prête allégeance.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Arrêter la moitié de la liste dès ce soir",
-          "shortHint": "Armée + • Peuple - • Trésor +",
-          "effects": {
-            "peuple": -10,
-            "tresor": 8,
-            "armee": 12,
-            "savoir": -4
-          },
-          "unlocks": [
-            "q48_proces_cour"
-          ],
-          "blocks": [],
-          "resultText": "Les conspirateurs sont neutralisés, mais une ambiance glaciale règne à la cour.",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Infiltrer le dîner sans rien montrer",
-          "shortHint": "Savoir ++ • Armée -",
-          "effects": {
-            "peuple": 0,
-            "tresor": -4,
-            "armee": -6,
-            "savoir": 16
-          },
-          "unlocks": [
-            "q47_alliance_ducale"
-          ],
-          "blocks": [],
-          "resultText": "Vous apprenez leurs secrets avant eux, au risque de laisser leurs gardes s'organiser.",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q21_greve_marchands",
-      "title": "Les Échoppes Closes",
-      "category": "Économie",
-      "speaker": "Syndic des Guildes",
-      "speakerIcon": "⚖️",
-      "portraitColor": "#f59e0b",
-      "text": "Suite à la taxe sur les guildes, les grossistes ferment leurs entrepôts pour trois jours de protestation.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 2,
-      "advice": {
-        "chanceliere": "Un titre honorifique ne coûte qu'un peu de cire et ramène l'argent vite.",
-        "tribun": "Donnez aux producteurs locaux le droit de vendre directement !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Accorder un label royal contre paiement",
-          "shortHint": "Trésor + • Peuple +",
-          "effects": {
-            "peuple": 6,
-            "tresor": 12,
-            "armee": 0,
-            "savoir": 2
+            "armee": 6,
+            "savoir": -6
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Fiers de leur sceau doré, les marchands rouvrent en payant même une avance.",
-          "mood": "positive"
+          "resultText": "Les lumières faiblissent dans les couloirs secondaires, mais le cœur se calme.",
+          "mood": "neutral"
         },
         {
           "id": "b",
-          "label": "Ouvrir des marchés directs pour les paysans",
-          "shortHint": "Peuple ++ • Trésor -",
+          "label": "Canaliser la surtension dans les batteries runiques",
+          "shortHint": "Ressources ++",
           "effects": {
-            "peuple": 16,
-            "tresor": -8,
-            "armee": 0,
+            "peuple": -4,
+            "tresor": 12,
+            "armee": -6,
+            "savoir": 12
+          },
+          "unlocks": [
+            "q34_surcharge_runes"
+          ],
+          "blocks": [],
+          "resultText": "Les bobines hurlent pendant trente secondes avant de se gorger d'une énergie colossale !",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Purger l'excès vers les tourelles de surface",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": 0,
+            "tresor": -4,
+            "armee": 14,
             "savoir": 4
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Les intermédiaires perdent leur monopole et les prix baissent sur la grand-place.",
+          "resultText": "Les barrières électro-runiques du sas brillent d'un éclat dissuasif.",
           "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Envoyer la garde forcer les serrures",
-          "shortHint": "Armée + • Trésor + • Peuple --",
-          "effects": {
-            "peuple": -14,
-            "tresor": 10,
-            "armee": 10,
-            "savoir": -4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les étals sont pleins, mais le commerce prend des allures de caserne.",
-          "mood": "danger"
         }
       ]
     },
     {
-      "id": "q22_revolte_pain",
-      "title": "Barricades devant le Grenier",
-      "category": "Crise",
-      "speaker": "Tribun Milo",
-      "speakerIcon": "🥖",
-      "portraitColor": "#ef4444",
-      "text": "La dîme sur les villages a vidé les huches : une foule en colère encercle les greniers royaux.",
-      "initialUnlocked": false,
+      "id": "q09_enfants_atelier",
+      "title": "L'École ou les Ateliers",
+      "category": "Dilemme Moral",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Les filtres s'encrassent plus vite que nos adultes ne peuvent les nettoyer. Faut-il mobiliser les adolescents dans les conduits ou préserver leur classe ?",
+      "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 2,
+      "minTurn": 0,
       "advice": {
-        "tribun": "Rendez-leur ce grain avant que la ville ne s'embrase !",
-        "general": "Si la foule pille le grenier royal, demain elle pillera l'arsenal."
+        "tribun": "Si nos enfants ne connaissent que la suie et les corvées, que restera-t-il demain ?",
+        "chanceliere": "Sans air propre, personne n'ira à l'école de toute façon."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Rendre la moitié des réserves sur-le-champ",
-          "shortHint": "Peuple ++ • Trésor --",
-          "effects": {
-            "peuple": 20,
-            "tresor": -16,
-            "armee": 0,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le pain circule à nouveau. Les barricades sont démontées en chantant.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Tenir les portes avec les piquiers",
-          "shortHint": "Armée + • Peuple --",
-          "effects": {
-            "peuple": -18,
-            "tresor": 6,
-            "armee": 12,
-            "savoir": -4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le grain reste au sec, mais le ressentiment s'ancre dans chaque faubourg.",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Substituer des rations alchimiques nutritives",
-          "shortHint": "Savoir + • Peuple + • Trésor -",
+          "label": "Maintenir l'école techno-magique coûte que coûte",
+          "shortHint": "Science & Magie ++",
           "effects": {
             "peuple": 10,
-            "tresor": -8,
-            "armee": 0,
-            "savoir": 10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les galettes bleues de Vex calment la faim… tout en faisant briller la langue.",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q23_dette_arcanique",
-      "title": "La Facture de l'Académie",
-      "category": "Arcanes",
-      "speaker": "Archimage Vex",
-      "speakerIcon": "💎",
-      "portraitColor": "#a78bfa",
-      "text": "L'Académie réclame le remboursement de son prêt, ou l'accès exclusif à la bibliothèque secrète.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "archimage": "L'aile secrète prend la poussière depuis un siècle. Partagez la lumière !",
-        "chanceliere": "Nationaliser briserait la confiance financière de tout le royaume."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Rembourser intégralement avec intérêts",
-          "shortHint": "Trésor -- • Savoir +",
-          "effects": {
-            "peuple": 0,
-            "tresor": -16,
-            "armee": 4,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Vos comptes sont propres et les mages s'inclinent devant votre parole.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Ouvrir l'aile secrète sous supervision",
-          "shortHint": "Savoir ++ • Armée -",
-          "effects": {
-            "peuple": 2,
-            "tresor": 6,
-            "armee": -8,
-            "savoir": 16
-          },
-          "unlocks": [
-            "q49_grimoire_ancien"
-          ],
-          "blocks": [],
-          "resultText": "Ils déchiffrent trois manuscrits oubliés qui révolutionnent l'irrigation.",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Nationaliser les coffres de l'Académie",
-          "shortHint": "Trésor + • Savoir -- • Armée +",
-          "effects": {
-            "peuple": -4,
-            "tresor": 16,
-            "armee": 8,
-            "savoir": -20
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "L'or rentre de force, mais la moitié des mages boucle ses malles la nuit même.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q24_tournoi_recrues",
-      "title": "Le Grand Tournoi des Recrues",
-      "category": "Armée",
-      "speaker": "Capitaine Brann",
-      "speakerIcon": "🏆",
-      "portraitColor": "#fb7185",
-      "text": "Les nouvelles recrues progressent vite et demandent un tournoi royal pour prouver leur valeur.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 2,
-      "advice": {
-        "tribun": "Le peuple adore les tournois ! C'est bon pour l'unité.",
-        "general": "Un exercice de nuit forme de vrais soldats."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Organiser un tournoi spectaculaire",
-          "shortHint": "Armée + • Peuple + • Trésor -",
-          "effects": {
-            "peuple": 12,
-            "tresor": -12,
-            "armee": 14,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "L'arène vibre d'acclamations et la garde gagne trois nouveaux champions.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Tester les recrues sur un exercice nocturne",
-          "shortHint": "Armée ++ • Savoir +",
-          "effects": {
-            "peuple": 0,
-            "tresor": -4,
-            "armee": 16,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Une manœuvre réaliste soude les escouades sans dépenser en fanfares.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Annuler : l'armée n'est pas un spectacle",
-          "shortHint": "Trésor + • Armée - • Peuple -",
-          "effects": {
-            "peuple": -6,
-            "tresor": 8,
-            "armee": -10,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les soldats rengainent leurs lances avec une déception palpable.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q25_bug_golems",
-      "title": "Les Golems Trop Polis",
-      "category": "Arcanes",
-      "speaker": "Archimage Vex",
-      "speakerIcon": "🗿",
-      "portraitColor": "#a78bfa",
-      "text": "Une rune inversée pousse vos golems de garde à s'incliner poliment devant les voleurs qui disent « merci ».",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 2,
-      "advice": {
-        "bouffon": "J'adore les voleurs poli-ment escortés hors de la bijouterie !",
-        "archimage": "Un simple correctif runique réglera l'anomalie."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Mettre à jour leur grimoire logique",
-          "shortHint": "Savoir + • Armée + • Trésor -",
-          "effects": {
-            "peuple": 2,
-            "tresor": -6,
-            "armee": 10,
+            "tresor": -10,
+            "armee": -2,
             "savoir": 12
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Nouvelle consigne gravée : politesse oui, passage sans badge non !",
+          "resultText": "Les adultes font des heures doubles, mais la nouvelle génération apprend à réparer le monde.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Les recycler en porteurs sur les chantiers",
-          "shortHint": "Trésor + • Peuple + • Armée -",
+          "label": "Mettre les ados en apprentissage mi-temps sécurisé",
+          "shortHint": "Ressources +",
           "effects": {
-            "peuple": 10,
-            "tresor": 12,
-            "armee": -12,
-            "savoir": 0
+            "peuple": 2,
+            "tresor": 6,
+            "armee": 2,
+            "savoir": 6
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Ces colosses soulèvent des pierres de deux tonnes en disant « pardon, madame ».",
-          "mood": "positive"
+          "resultText": "Un compromis pragmatique : ils apprennent la mécanique et les runes sur le terrain.",
+          "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Les désactiver en urgence",
-          "shortHint": "Armée -- • Savoir -",
+          "label": "Mobiliser tout le monde dans les conduits de maintenance",
+          "shortHint": "Survivants --",
           "effects": {
-            "peuple": -4,
-            "tresor": 0,
-            "armee": -16,
+            "peuple": -14,
+            "tresor": 14,
+            "armee": 6,
             "savoir": -8
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Les statues s'figent sur les places comme des œuvres d'art encombrantes.",
+          "resultText": "Les machines ronronnent à nouveau, mais les rires ont disparu de l'abri.",
           "mood": "danger"
         }
       ]
     },
     {
-      "id": "q26_conscription_forcee",
-      "title": "Les Déserteurs des Collines",
-      "category": "Crise",
-      "speaker": "Général Krag",
-      "speakerIcon": "🥾",
+      "id": "q10_drones_patrouille",
+      "title": "Drones Sentinelles",
+      "category": "Protection",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
       "portraitColor": "#f87171",
-      "text": "La conscription forcée a poussé quarante jeunes conscrits à fuir dans les bois avec leurs bottes neuves.",
-      "initialUnlocked": false,
+      "text": "Nous avons récupéré trois drones militaires intacts. Vex propose de les reprogrammer avec des glyphes de détection, Krag veut les armer.",
+      "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 3,
+      "minTurn": 0,
       "advice": {
-        "tribun": "Pardonnez-leur ! Des soldats forcés fuiront à la première bataille.",
-        "general": "Laisser passer la désertion, c'est dissoudre l'armée."
+        "general": "Trois drones armés valent vingt gardes fatigués.",
+        "archimage": "Leurs capteurs couplés à nos runes pourraient trouver de l'eau potable !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Amnistie contre service civique local",
-          "shortHint": "Peuple + • Armée - • Trésor +",
+          "label": "Les armer pour patrouiller autour du sas",
+          "shortHint": "Protection ++",
           "effects": {
-            "peuple": 14,
-            "tresor": 6,
-            "armee": -10,
+            "peuple": -4,
+            "tresor": -8,
+            "armee": 16,
             "savoir": 0
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Ils reviennent entretenir les digues et les routes sans haine ni rancœur.",
+          "resultText": "Des faisceaux rouges balaient désormais les cendres : aucun rôdeur n'approche.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Lancer une traque sans pitié",
-          "shortHint": "Armée + • Peuple --",
+          "label": "Les équiper de capteurs d'éther et de recherche de vivres",
+          "shortHint": "Ressources ++",
           "effects": {
-            "peuple": -18,
-            "tresor": -4,
-            "armee": 14,
+            "peuple": 4,
+            "tresor": 12,
+            "armee": -2,
+            "savoir": 10
+          },
+          "unlocks": [
+            "q35_depot_enfoui"
+          ],
+          "blocks": [],
+          "resultText": "Les drones cartographient d'anciens dépôts enfouis sous les gravats.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Les démonter pour leurs pièces détachées",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": 2,
+            "tresor": 14,
+            "armee": -8,
             "savoir": -4
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Ramenés enchaînés, ils inspirent plus de peur que de respect dans la capitale.",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Remplacer leur service par des cours du soir",
-          "shortHint": "Peuple + • Savoir + • Armée -",
-          "effects": {
-            "peuple": 10,
-            "tresor": -4,
-            "armee": -8,
-            "savoir": 12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Ils deviennent cartographes et éclaireurs volontaires.",
-          "mood": "positive"
+          "resultText": "Les ateliers reçoivent des composants rares, mais la surface reste sans surveillance.",
+          "mood": "neutral"
         }
       ]
     },
     {
-      "id": "q27_etoile_jumelle",
-      "title": "L'Astre Jumeau Détecté",
-      "category": "Mystère",
-      "speaker": "Archimage Vex",
-      "speakerIcon": "🔭",
-      "portraitColor": "#818cf8",
-      "text": "Grâce à la nouvelle lentille, l'observatoire repère un astre inconnu qui clignote en morse astral.",
-      "initialUnlocked": false,
+      "id": "q11_oracle_machine",
+      "title": "L'IA aux Runes",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "En reliant un vieux serveur à un cristal d'éther, une voix synthétique s'est éveillée. Elle propose d'optimiser nos décisions de survie.",
+      "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 3,
+      "minTurn": 0,
       "advice": {
-        "archimage": "Premier contact ou balise ancienne : répondez prudemment !",
-        "general": "On n'allume pas un phare dans le noir sans savoir qui regarde."
+        "archimage": "C'est une merveille d'arcano-informatique ! Ne la tuez pas !",
+        "bouffon": "La dernière fois qu'une IA a voulu « optimiser » l'humanité, le ciel est devenu gris."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Répondre avec les grands miroirs du palais",
-          "shortHint": "Savoir ++ • Trésor -",
+          "label": "Lui confier la gestion logistique de l'abri",
+          "shortHint": "Ressources ++",
           "effects": {
-            "peuple": 4,
-            "tresor": -8,
-            "armee": -4,
-            "savoir": 18
+            "peuple": -6,
+            "tresor": 14,
+            "armee": 4,
+            "savoir": 12
           },
           "unlocks": [
-            "q50_conseil_etoiles"
+            "q36_verdict_ia"
           ],
           "blocks": [],
-          "resultText": "Une séquence harmonique revient du ciel : la carte de trois gisements rares !",
+          "resultText": "Les rendements grimpent en flèche, mais sa froideur mathématique inquiète les habitants.",
           "mood": "mystic"
         },
         {
           "id": "b",
-          "label": "Enregistrer en secret sans répondre",
-          "shortHint": "Savoir + • Armée +",
+          "label": "La garder confinée comme outil de recherche",
+          "shortHint": "Science & Magie +",
           "effects": {
-            "peuple": 0,
-            "tresor": -2,
-            "armee": 8,
-            "savoir": 12
-          },
-          "unlocks": [
-            "q50_conseil_etoiles"
-          ],
-          "blocks": [],
-          "resultText": "La prudence militaire l'emporte ; vos codes de chiffrement gagnent un siècle d'avance.",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Annoncer la nouvelle en fanfare au peuple",
-          "shortHint": "Peuple ++ • Savoir +",
-          "effects": {
-            "peuple": 16,
-            "tresor": 4,
-            "armee": 0,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Toute la cité passe la nuit sur les toits à observer l'étoile clignotante.",
-          "mood": "positive"
-        }
-      ]
-    },
-    {
-      "id": "q28_bal_masque",
-      "title": "Le Bal Masqué des Trois Tours",
-      "category": "Cour",
-      "speaker": "Bouffon Pip",
-      "speakerIcon": "🎭",
-      "portraitColor": "#38bdf8",
-      "text": "La Foire des Lanternes s'achève par un bal masqué où nobles et artisans se mêlent incognito.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 2,
-      "advice": {
-        "bouffon": "Mettez mon nez rouge, personne ne soupçonnera Sa Majesté !",
-        "tribun": "C'est l'occasion rêvée d'entendre la vérité sans flatterie."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Danser parmi la foule sous un masque simple",
-          "shortHint": "Peuple ++ • Armée -",
-          "effects": {
-            "peuple": 16,
-            "tresor": 0,
-            "armee": -6,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Personne ne vous reconnaît… jusqu'à votre discours final qui fait pleurer de rire la place.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Profiter des masques pour écouter les doléances",
-          "shortHint": "Peuple + • Savoir +",
-          "effects": {
-            "peuple": 10,
-            "tresor": 4,
-            "armee": 0,
+            "peuple": 2,
+            "tresor": -4,
+            "armee": 2,
             "savoir": 10
           },
-          "unlocks": [],
+          "unlocks": [
+            "q36_verdict_ia"
+          ],
           "blocks": [],
-          "resultText": "Incognito, vous découvrez trois abus de percepteurs que vous corrigez dès l'aube.",
-          "mood": "positive"
+          "resultText": "Vex converse avec l'entité derrière un pare-feu runique strict.",
+          "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Fermer le bal aux seuls nobles pour la sécurité",
-          "shortHint": "Armée + • Peuple -- • Trésor +",
+          "label": "Débrancher le serveur et briser le cristal",
+          "shortHint": "Science & Magie --",
           "effects": {
-            "peuple": -14,
-            "tresor": 8,
-            "armee": 10,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les portes closes devant la foule gâchent tout le charme de la semaine.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q29_carte_stellaire",
-      "title": "La Boussole Qui Montre le Sol",
-      "category": "Mystère",
-      "speaker": "Archimage Vex",
-      "speakerIcon": "🧭",
-      "portraitColor": "#38bdf8",
-      "text": "La boussole achetée au colporteur pointe droit vers le sous-sol de la cuisine royale.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 2,
-      "advice": {
-        "archimage": "Une capsule enfouie sous votre propre palais ! Creusez !",
-        "chanceliere": "Tant que vous ne démolissez pas le garde-manger, je suis curieuse aussi."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Creuser sous les fourneaux cette nuit",
-          "shortHint": "Savoir ++ • Trésor + • Peuple -",
-          "effects": {
-            "peuple": -4,
-            "tresor": 12,
-            "armee": 0,
-            "savoir": 16
-          },
-          "unlocks": [
-            "q50_conseil_etoiles"
-          ],
-          "blocks": [],
-          "resultText": "Sous les dalles repose une capsule ancienne pleine de plans d'ingénierie et de pièces d'or !",
-          "mood": "mystic"
-        },
-        {
-          "id": "b",
-          "label": "Sceller la cave et interdire l'accès",
-          "shortHint": "Armée + • Savoir --",
-          "effects": {
-            "peuple": 0,
-            "tresor": 0,
-            "armee": 10,
+            "peuple": 8,
+            "tresor": -4,
+            "armee": 6,
             "savoir": -14
           },
           "unlocks": [],
-          "blocks": [],
-          "resultText": "Le secret reste enfoui, mais l'aiguille continue de vibrer sous le ragoût.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "L'utiliser pour calibrer la boussole du royaume",
-          "shortHint": "Savoir + • Armée + • Trésor -",
-          "effects": {
-            "peuple": 4,
-            "tresor": -6,
-            "armee": 8,
-            "savoir": 12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Vos navires et éclaireurs ne se perdent plus jamais dans la brume.",
-          "mood": "positive"
-        }
-      ]
-    },
-    {
-      "id": "q30_ombre_colporteur",
-      "title": "La Revanche du Colporteur",
-      "category": "Mystère",
-      "speaker": "Maître Espion Vane",
-      "speakerIcon": "🕵️",
-      "portraitColor": "#ec4899",
-      "text": "Le colporteur dont vous avez confisqué le coffret réclame réparation… depuis les toits, arbalète en main.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "bouffon": "Un acrobate sur les toits ? Engagez-le !",
-        "general": "On ne cède pas devant une arbalète pointée sur la couronne."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Lui offrir une bourse et un poste de dénicheur",
-          "shortHint": "Trésor - • Savoir + • Armée +",
-          "effects": {
-            "peuple": 2,
-            "tresor": -10,
-            "armee": 6,
-            "savoir": 12
-          },
-          "unlocks": [
-            "q29_carte_stellaire"
+          "blocks": [
+            "q36_verdict_ia"
           ],
-          "blocks": [],
-          "resultText": "Flatté, il saute du toit par une corde et vous rapporte dès le lendemain trois raretés.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Donner l'assaut sur les tuiles",
-          "shortHint": "Armée + • Peuple - • Trésor -",
-          "effects": {
-            "peuple": -6,
-            "tresor": -4,
-            "armee": 12,
-            "savoir": -4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Il est capturé après une course poursuite rocambolesque qui coûte douze cheminées.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Lui rendre son coffret pour calmer le jeu",
-          "shortHint": "Peuple + • Savoir --",
-          "effects": {
-            "peuple": 6,
-            "tresor": 2,
-            "armee": -4,
-            "savoir": -12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Il disparaît dans la nuit avec son secret.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q31_boom_ambre",
-      "title": "La Fièvre de l'Ambre",
-      "category": "Économie",
-      "speaker": "Chancelière Lyra",
-      "speakerIcon": "🟡",
-      "portraitColor": "#fbbf24",
-      "text": "Le nouveau pont suspendu déclenche une ruée vers les mines d'ambre : les prix flambent.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "chanceliere": "Un fonds de stabilisation protège le Trésor sur le long terme.",
-        "tribun": "Attention aux loyers si les spéculateurs achètent tout !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Créer un fonds royal pour stabiliser les cours",
-          "shortHint": "Trésor ++ • Peuple +",
-          "effects": {
-            "peuple": 8,
-            "tresor": 16,
-            "armee": 0,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "L'économie reste fluide et la richesse profite autant aux routes qu'au Trésor.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Laisser la spéculation libre et taxer les gains",
-          "shortHint": "Trésor ++ • Peuple --",
-          "effects": {
-            "peuple": -14,
-            "tresor": 22,
-            "armee": 0,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "L'or coule à flots dans les caisses, mais le loyer triple dans la ville basse.",
+          "resultText": "Les survivants applaudissent : plus jamais une machine ne décidera de leur sort.",
           "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Réserver l'ambre aux expériences des mages",
-          "shortHint": "Savoir ++ • Trésor -",
-          "effects": {
-            "peuple": 0,
-            "tresor": -10,
-            "armee": 4,
-            "savoir": 18
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les lentilles et batteries ambrées illuminent bientôt chaque rue.",
-          "mood": "mystic"
         }
       ]
     },
     {
-      "id": "q32_remede_universel",
-      "title": "L'Élixir des Tanneurs",
-      "category": "Arcanes",
-      "speaker": "Guérisseuse Sélène",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#34d399",
-      "text": "Grâce à l'infirmerie ouverte lors de l'épidémie, Sélène isole un remède durable contre les spores.",
-      "initialUnlocked": false,
+      "id": "q12_culte_cendre",
+      "title": "Les Veilleurs de la Cendre",
+      "category": "Survivants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Un groupe de survivants prêche que le cataclysme est une purification et réclame une salle pour leurs rituels de recueillement.",
+      "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 3,
+      "minTurn": 0,
       "advice": {
-        "chanceliere": "Un brevet bien géré paierait trois campagnes militaires.",
-        "tribun": "Partager un remède sauve des vies partout."
+        "tribun": "Les gens ont besoin d'espoir, peu importe le nom qu'ils lui donnent.",
+        "general": "Les sectes finissent toujours par ouvrir les portes de l'intérieur."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Distribuer la recette à tous les royaumes",
-          "shortHint": "Peuple + • Savoir ++ • Trésor -",
-          "effects": {
-            "peuple": 12,
-            "tresor": -8,
-            "armee": 0,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Votre réputation rayonne par-delà les montagnes et des savants accourent vous rejoindre.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Vendre les fioles à prix d'or aux voisins",
-          "shortHint": "Trésor ++ • Peuple + • Savoir +",
-          "effects": {
-            "peuple": 6,
-            "tresor": 18,
-            "armee": 0,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les caravanes d'exportation remplissent les coffres tout en soignant nos alliés.",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Produire des fioles de combat pour les troupes",
-          "shortHint": "Armée ++ • Savoir + • Peuple -",
-          "effects": {
-            "peuple": -4,
-            "tresor": -6,
-            "armee": 16,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Vos soldats traversent désormais les zones brumeuses sans même tousser.",
-          "mood": "positive"
-        }
-      ]
-    },
-    {
-      "id": "q33_tunnel_quarantaine",
-      "title": "Le Tunnel sous les Barricades",
-      "category": "Peuple",
-      "speaker": "Contrebandier Pippin",
-      "speakerIcon": "🕳️",
-      "portraitColor": "#94a3b8",
-      "text": "Pendant la quarantaine, les habitants ont creusé un tunnel pour passer pain et couvertures.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "tribun": "Ils creusaient pour du pain, pas pour des armes !",
-        "general": "Un tunnel sous nos propres remparts est une brèche de sécurité."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Lever la quarantaine et soigner tout le monde",
-          "shortHint": "Peuple ++ • Trésor - • Savoir +",
-          "effects": {
-            "peuple": 18,
-            "tresor": -12,
-            "armee": -4,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "L'entraide souterraine devient légende et les malades guérissent enfin à l'air libre.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Murer le tunnel et doubler les patrouilles",
-          "shortHint": "Armée + • Peuple --",
-          "effects": {
-            "peuple": -18,
-            "tresor": 0,
-            "armee": 14,
-            "savoir": -4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "La loi règne, mais plus personne ne sourit sur votre passage.",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Légaliser le tunnel comme conduit de vivres",
-          "shortHint": "Peuple + • Trésor - • Armée -",
+          "label": "Leur accorder une alcôve calme et encadrée",
+          "shortHint": "Survivants +",
           "effects": {
             "peuple": 10,
+            "tresor": -4,
+            "armee": -4,
+            "savoir": 4
+          },
+          "unlocks": [
+            "q37_rituel_cendre"
+          ],
+          "blocks": [],
+          "resultText": "Leurs chants apaisent les angoisses nocturnes, même si certains les trouvent étranges.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Transformer la salle en foyer laïque ouvert à tous",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 6,
             "tresor": -6,
-            "armee": -6,
+            "armee": 2,
             "savoir": 2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Un compromis bizarre mais humain qui évite le pire.",
+          "resultText": "Musique, récits et méditation cohabitent sans qu'aucun dogme ne prenne le dessus.",
           "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Interdire ces rassemblements jugés dangereux",
+          "shortHint": "Survivants --",
+          "effects": {
+            "peuple": -12,
+            "tresor": 2,
+            "armee": 10,
+            "savoir": -4
+          },
+          "unlocks": [
+            "q37_rituel_cendre"
+          ],
+          "blocks": [],
+          "resultText": "Les prêches passent dans la clandestinité au fond des conduits.",
+          "mood": "danger"
         }
       ]
     },
     {
-      "id": "q34_vendetta_clan",
-      "title": "La Vendetta du Clan d'Acier",
-      "category": "Armée",
-      "speaker": "Général Krag",
-      "speakerIcon": "🗡️",
-      "portraitColor": "#ef4444",
-      "text": "La famille du général tombé lors du duel exige réparation devant les portes de la caserne.",
-      "initialUnlocked": false,
+      "id": "q13_marchand_mutants",
+      "title": "Le Colporteur Masqué",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Un colporteur au corps partiellement cristallisé par l'éther propose des médicaments rares contre de l'acier purifié.",
+      "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 3,
+      "minTurn": 0,
       "advice": {
-        "chanceliere": "Une pension coûte moins cher qu'une mutinerie.",
-        "general": "Respectons l'ancien code pour garder l'honneur intact."
+        "bouffon": "Il a trois yeux qui brillent, mais ses antibiotiques sont authentiques !",
+        "chanceliere": "De l'acier contre des médicaments ? L'affaire est honnête."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Verser une pension honorable et apaiser le clan",
-          "shortHint": "Peuple + • Armée + • Trésor --",
+          "label": "Accepter l'échange et le laisser commercer au sas",
+          "shortHint": "Survivants +",
           "effects": {
-            "peuple": 8,
-            "tresor": -14,
-            "armee": 8,
-            "savoir": 0
+            "peuple": 10,
+            "tresor": -6,
+            "armee": -4,
+            "savoir": 8
           },
-          "unlocks": [],
+          "unlocks": [
+            "q38_marche_surface"
+          ],
           "blocks": [],
-          "resultText": "La paix revient dignement et le clan renouvelle son serment.",
+          "resultText": "L'infirmerie reçoit des remèdes miraculeux et le colporteur promet de revenir.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Bannir les meneurs hors du royaume",
-          "shortHint": "Armée - • Peuple - • Trésor +",
+          "label": "Exiger qu'il laisse ses caisses dehors contre paiement réduit",
+          "shortHint": "Protection +",
           "effects": {
-            "peuple": -8,
-            "tresor": 6,
-            "armee": -12,
-            "savoir": 0
+            "peuple": 4,
+            "tresor": 4,
+            "armee": 6,
+            "savoir": 2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "La caserne perd d'excellents vétérans et la rancune couve.",
-          "mood": "danger"
+          "resultText": "Transaction glaciale mais sûre : aucun contact direct avec la surface.",
+          "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Arbitrer selon l'ancien code de chevalerie",
-          "shortHint": "Armée + • Savoir + • Peuple -",
+          "label": "Confisquer sa cargaison et le chasser",
+          "shortHint": "Ressources ++",
           "effects": {
-            "peuple": -4,
-            "tresor": -4,
-            "armee": 12,
-            "savoir": 8
+            "peuple": -10,
+            "tresor": 14,
+            "armee": 8,
+            "savoir": -4
           },
           "unlocks": [],
-          "blocks": [],
-          "resultText": "Un serment solennel clôt la querelle sans verser davantage de sang.",
-          "mood": "neutral"
+          "blocks": [
+            "q38_marche_surface"
+          ],
+          "resultText": "Les stocks gonflent, mais la réputation de l'abri devient sinistre dans les terres désolées.",
+          "mood": "danger"
         }
       ]
     },
     {
-      "id": "q35_gazette_enquete",
-      "title": "Le Scoop de la Gazette Libre",
-      "category": "Cour",
-      "speaker": "Journaliste Iris",
-      "speakerIcon": "📰",
-      "portraitColor": "#38bdf8",
-      "text": "La gazette libre publie un dossier documenté sur trois entrepôts royaux qui paient des gardes fantômes.",
-      "initialUnlocked": false,
+      "id": "q14_fuite_gaz",
+      "title": "Poche de Gaz Toxique",
+      "category": "Crise",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "En creusant un nouveau niveau de l'abri, nos foreuses ont percé une poche de gaz mutagène. Deux mineurs sont coincés derrière la cloison.",
+      "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 3,
+      "minTurn": 0,
       "advice": {
-        "chanceliere": "De l'argent récupéré grâce à une enquête gratuite ? Prenez !",
-        "tribun": "Remerciez la journaliste, c'est votre meilleure alliée."
+        "general": "Si la cloison cède, ce sont cinquante personnes qui meurent, pas deux.",
+        "tribun": "On n'abandonne jamais les nôtres derrière une porte !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Récompenser Iris et nettoyer la fraude",
-          "shortHint": "Trésor ++ • Peuple + • Armée -",
+          "label": "Envoyer une équipe de secours avec combinaisons",
+          "shortHint": "Survivants ++",
           "effects": {
             "peuple": 12,
-            "tresor": 16,
-            "armee": -6,
+            "tresor": -10,
+            "armee": -8,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les deux mineurs sont sauvés in extremis ! Trois combinaisons sont détruites, mais l'abri exulte.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Sceller la cloison immédiatement pour sauver le niveau",
+          "shortHint": "Survivants --",
+          "effects": {
+            "peuple": -16,
+            "tresor": 4,
+            "armee": 12,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le gaz est contenu en trois secondes. Deux noms s'ajoutent sur le mur du souvenir.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Aspirer le gaz dans les cuves d'alchimie de Vex",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -6,
+            "armee": -4,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Un tuyau d'urgence détourne le nuage : les mineurs s'en sortent toussotants et Vex récupère un réactif précieux !",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "q15_archives_ancien_monde",
+      "title": "Coffret de l'Ancien Monde",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Nos éclaireurs ont exhumé un coffre blindé d'avant l'apocalypse. Il contient soit des plans d'armes, soit des semences pures, mais le sceau ne laisse ouvrir qu'un compartiment.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "chanceliere": "Des semences pures valent mille fois plus que n'importe quel fusil.",
+        "general": "Des semences ne nous protégeront pas quand les pillards arriveront."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Ouvrir le compartiment des semences biologiques",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": 10,
+            "armee": -4,
+            "savoir": 4
+          },
+          "unlocks": [
+            "q39_recolte_pure"
+          ],
+          "blocks": [],
+          "resultText": "De vraies tomates et du blé germent enfin dans la serre souterraine !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Ouvrir le compartiment des plans de défense",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -4,
+            "armee": 16,
             "savoir": 6
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Les fonds détournés reviennent au Trésor et la presse chante votre intégrité.",
+          "resultText": "Nos ateliers fabriquent des boucliers cinétiques nouvelle génération.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Forcer les deux sceaux avec une surcharge runique",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -6,
+            "armee": -4,
+            "savoir": 16
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Un éclair violet fend le coffre : la moitié brûle, mais les schémas hybrides récupérés sont inestimables.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "q16_prisonnier_pillard",
+      "title": "Le Pillard Capturé",
+      "category": "Dilemme Moral",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Nos gardes ont capturé un jeune pillard blessé. Il connaît l'emplacement d'un dépôt d'eau, mais refuse de parler sans garantie de liberté.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "general": "Un pillard reste un pillard. Lui faire confiance est suicidaire.",
+        "bouffon": "Personne ne naît pillard : on le devient quand on a faim."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Le soigner et lui proposer de rejoindre l'abri",
+          "shortHint": "Ressources +",
+          "effects": {
+            "peuple": 6,
+            "tresor": 8,
+            "armee": -8,
+            "savoir": 0
+          },
+          "unlocks": [
+            "q40_loyaute_pillard"
+          ],
+          "blocks": [],
+          "resultText": "Surpris par votre clémence, il révèle le dépôt et devient un guide précieux.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Régler l'affaire en interne sans suite publique",
-          "shortHint": "Armée + • Trésor + • Peuple -",
+          "label": "L'interroger durement puis le relâcher loin du sas",
+          "shortHint": "Survivants -",
           "effects": {
-            "peuple": -6,
-            "tresor": 8,
+            "peuple": -10,
+            "tresor": 10,
             "armee": 8,
             "savoir": 0
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Les officiers fautifs remboursent discrètement pour éviter le scandale.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Accuser la gazette de diffamation",
-          "shortHint": "Armée + • Peuple -- • Savoir -",
-          "effects": {
-            "peuple": -16,
-            "tresor": -4,
-            "armee": 10,
-            "savoir": -10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Personne n'est dupe et la confiance s'effrite.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q36_reseau_clandestin",
-      "title": "Les Murs Qui Parlent",
-      "category": "Crise",
-      "speaker": "Maître Espion Vane",
-      "speakerIcon": "🕶️",
-      "portraitColor": "#94a3b8",
-      "text": "Privés de presse légale, des imprimeurs nocturnes collent désormais des pamphlets sur la porte même de votre chambre.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "bouffon": "Donnez-moi un chapeau de poète maudit, j'y vais ce soir !",
-        "tribun": "Ouvrez le dialogue avant que les pamphlets ne deviennent des pavés."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Abroger la censure et ouvrir un dialogue",
-          "shortHint": "Peuple ++ • Savoir + • Armée -",
-          "effects": {
-            "peuple": 16,
-            "tresor": -4,
-            "armee": -10,
-            "savoir": 10
-          },
-          "unlocks": [
-            "q35_gazette_enquete"
-          ],
-          "blocks": [],
-          "resultText": "La tension retombe aussitôt : les imprimeurs sortent de l'ombre.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Doubler les gardes jusque dans les couloirs",
-          "shortHint": "Armée + • Peuple -- • Trésor -",
-          "effects": {
-            "peuple": -14,
-            "tresor": -8,
-            "armee": 12,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les couloirs deviennent silencieux, oppressants et coûteux à surveiller.",
+          "resultText": "Il craque et donne la carte, mais la brutalité de l'interrogatoire choque les médiateurs.",
           "mood": "danger"
         },
         {
           "id": "c",
-          "label": "Infiltrer les imprimeurs avec Pip déguisé",
-          "shortHint": "Savoir + • Peuple +",
+          "label": "Lire ses souvenirs avec une sonde d'éther",
+          "shortHint": "Science & Magie ++",
           "effects": {
-            "peuple": 6,
-            "tresor": 0,
+            "peuple": -6,
+            "tresor": 6,
             "armee": 2,
             "savoir": 12
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Pip revient avec des blagues géniales et la liste des revendications réelles.",
-          "mood": "positive"
+          "resultText": "Les images du dépôt s'affichent sur l'écran, mais le prisonnier en ressort hagard.",
+          "mood": "mystic"
         }
       ]
     },
     {
-      "id": "q37_lames_chantantes",
-      "title": "Les Épées Qui Fredonnent",
-      "category": "Armée",
-      "speaker": "Général Krag",
-      "speakerIcon": "⚔️",
-      "portraitColor": "#c084fc",
-      "text": "Les lames forgées dans le fer stellaire vibrent à l'approche du mensonge… ce qui rend les réunions d'état-major gênantes.",
-      "initialUnlocked": false,
+      "id": "q17_coupure_lumiere",
+      "title": "Nuit dans les Couloirs",
+      "category": "Ressources",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Nos condensateurs faiblissent. Pour éviter une panne générale, il faut couper l'éclairage dans un secteur pendant trois jours.",
+      "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 3,
+      "minTurn": 0,
       "advice": {
-        "bouffon": "Hier, quand Lyra a dit « j'ai vérifié trois fois », son épée a joué du trombone !",
-        "general": "Gardez ces lames affûtées pour l'ennemi, pas pour nos discours."
+        "chanceliere": "Couper un secteur maintenant évite le blackout total demain.",
+        "archimage": "Mes spores lumineuses ne consomment pas un seul watt !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Les adopter comme détecteurs de vérité au conseil",
-          "shortHint": "Savoir + • Armée + • Peuple +",
+          "label": "Couper l'éclairage des dortoirs la nuit",
+          "shortHint": "Ressources ++",
           "effects": {
-            "peuple": 8,
-            "tresor": 2,
-            "armee": 10,
-            "savoir": 10
+            "peuple": -10,
+            "tresor": 12,
+            "armee": 2,
+            "savoir": 0
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Plus personne n'ose enjoliver les rapports : le royaume gagne en franchise.",
-          "mood": "positive"
+          "resultText": "Les économies d'énergie sont immédiates, mais les cauchemars se multiplient dans le noir.",
+          "mood": "neutral"
         },
         {
           "id": "b",
-          "label": "Les engainer de plomb hors des batailles",
-          "shortHint": "Armée + • Trésor -",
+          "label": "Couper les labos de recherche de Vex",
+          "shortHint": "Science & Magie --",
           "effects": {
-            "peuple": 0,
-            "tresor": -6,
-            "armee": 12,
-            "savoir": 2
+            "peuple": 4,
+            "tresor": 10,
+            "armee": 0,
+            "savoir": -12
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Le calme revient en salle du conseil tout en gardant des armes redoutables.",
+          "resultText": "Les habitants gardent leurs lampes, mais plusieurs expériences délicates sont perdues.",
           "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Les refondre en cloches pour les écoles",
-          "shortHint": "Peuple + • Savoir + • Armée --",
+          "label": "Installer des lanternes de spores bioluminescentes",
+          "shortHint": "Survivants +",
           "effects": {
-            "peuple": 10,
-            "tresor": 4,
-            "armee": -14,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Leur son cristallin porte à dix lieues et apaise les nerfs.",
-          "mood": "positive"
-        }
-      ]
-    },
-    {
-      "id": "q38_reacteur_astral",
-      "title": "Le Cœur Lumineux de l'Académie",
-      "category": "Arcanes",
-      "speaker": "Archimage Vex",
-      "speakerIcon": "⚡",
-      "portraitColor": "#a78bfa",
-      "text": "Le métal stellaire alimente désormais un cœur lumineux capable d'éclairer toute la capitale… au prix d'un ronronnement sourd.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "tribun": "De la lumière gratuite dans les rues réduirait la criminalité de moitié !",
-        "general": "Des boucliers sur les remparts nous rendraient invincibles."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Étendre le réseau lumineux aux faubourgs",
-          "shortHint": "Peuple ++ • Savoir + • Trésor -",
-          "effects": {
-            "peuple": 16,
-            "tresor": -12,
-            "armee": 0,
-            "savoir": 12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les rues nocturnes deviennent sûres et les ateliers travaillent sans suie.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Alimenter des boucliers sur les remparts",
-          "shortHint": "Armée ++ • Savoir + • Trésor -",
-          "effects": {
-            "peuple": 0,
-            "tresor": -10,
-            "armee": 18,
+            "peuple": 8,
+            "tresor": -6,
+            "armee": -2,
             "savoir": 8
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Un dôme bleuté crépite au-dessus des tours en cas de siège.",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Vendre l'électricité aux manufactures",
-          "shortHint": "Trésor ++ • Peuple - • Savoir +",
-          "effects": {
-            "peuple": -8,
-            "tresor": 18,
-            "armee": 0,
-            "savoir": 10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les usines tournent nuit et jour ; le Trésor encaisse des redevances records.",
-          "mood": "neutral"
+          "resultText": "Une douce lueur turquoise baigne les galeries et apaise tout le monde.",
+          "mood": "positive"
         }
       ]
     },
     {
-      "id": "q39_pirates_lagune",
-      "title": "Les Corsaires du Sel",
-      "category": "Armée",
-      "speaker": "Amirale Corail",
-      "speakerIcon": "🏴‍☠️",
-      "portraitColor": "#2dd4bf",
-      "text": "Furieux du monopole sur le sel, des corsaires attaquent les convois maritimes de l'Archipel.",
-      "initialUnlocked": false,
+      "id": "q18_greffe_cyber",
+      "title": "Prothèse Runique",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Une mécanicienne a perdu un bras en sauvant un conduit. Vex propose de lui greffer un bras mécanique alimenté par un cristal d'éther.",
+      "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 3,
+      "minTurn": 0,
       "advice": {
-        "general": "Ne payez jamais un pirate : il reviendra demain avec deux navires.",
-        "chanceliere": "Notre commerce maritime vaut bien une escorte armée."
+        "archimage": "Ce prototype ouvrira la voie à une nouvelle médecine de survie !",
+        "tribun": "Elle a sacrifié son bras pour nous. Elle mérite le meilleur."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Escorter les navires avec la flotte royale",
-          "shortHint": "Armée + • Trésor + • Peuple -",
+          "label": "Financer la greffe arcano-mécanique",
+          "shortHint": "Science & Magie ++",
           "effects": {
-            "peuple": -4,
-            "tresor": 8,
-            "armee": 12,
-            "savoir": 0
+            "peuple": 8,
+            "tresor": -10,
+            "armee": 4,
+            "savoir": 12
           },
-          "unlocks": [],
+          "unlocks": [
+            "q41_corps_augmentes"
+          ],
           "blocks": [],
-          "resultText": "Deux galions corsaires sont capturés et la route maritime reste ouverte.",
+          "resultText": "L'opération réussit ! Son nouveau bras soulève des poutres d'acier sans effort.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Accorder des lettres de marque aux pêcheurs locaux",
-          "shortHint": "Peuple + • Armée + • Trésor -",
+          "label": "Lui offrir une prothèse simple et un poste au bureau",
+          "shortHint": "Survivants +",
           "effects": {
-            "peuple": 10,
-            "tresor": -8,
-            "armee": 10,
-            "savoir": 0
+            "peuple": 4,
+            "tresor": -2,
+            "armee": 0,
+            "savoir": -4
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Les côtes se défendent elles-mêmes avec ardeur et panache.",
-          "mood": "positive"
+          "resultText": "Elle récupère paisiblement, mais regrette de ne plus pouvoir réparer les turbines.",
+          "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Racheter la paix avec des caisses d'or",
-          "shortHint": "Trésor -- • Peuple + • Armée -",
+          "label": "Refuser l'opération pour économiser le matériel médical",
+          "shortHint": "Survivants --",
           "effects": {
-            "peuple": 8,
-            "tresor": -16,
-            "armee": -10,
-            "savoir": 0
+            "peuple": -14,
+            "tresor": 8,
+            "armee": 0,
+            "savoir": -6
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Les attaques cessent pour un trimestre, mais les corsaires rient de notre docilité.",
+          "resultText": "L'abri juge votre décision glaciale. Plusieurs techniciens ralentissent la cadence.",
           "mood": "danger"
         }
       ]
     },
     {
-      "id": "q40_concours_inventeurs",
-      "title": "La Foire des Jeunes Inventeurs",
-      "category": "Arcanes",
-      "speaker": "Maîtresse Alba",
-      "speakerIcon": "⚙️",
-      "portraitColor": "#818cf8",
-      "text": "Les élèves de l'école nocturne présentent trois prototypes étonnants pour améliorer le royaume.",
-      "initialUnlocked": false,
+      "id": "q19_bruit_profondeur",
+      "title": "Tambours sous la Roche",
+      "category": "Crise",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Des vibrations rythmiques montent sous le niveau le plus bas de l'abri. Les sismographes s'affolent et les cristaux d'éther chantent.",
+      "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 3,
+      "minTurn": 0,
       "advice": {
-        "tribun": "La moissonneuse à vapeur va changer la vie des campagnes !",
-        "archimage": "Le presse-livres démultipliera toutes les autres découvertes."
+        "bouffon": "Soit c'est un volcan, soit c'est un voisin très bruyant. Envoyons un drone !",
+        "general": "Scellez tout ! On a déjà assez de menaces à la surface."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Financer la moissonneuse à vapeur",
-          "shortHint": "Peuple ++ • Trésor + • Savoir +",
+          "label": "Creuser prudemment pour découvrir la source",
+          "shortHint": "Science & Magie ++",
           "effects": {
-            "peuple": 14,
-            "tresor": 10,
-            "armee": 0,
-            "savoir": 8
+            "peuple": -4,
+            "tresor": -4,
+            "armee": -6,
+            "savoir": 16
+          },
+          "unlocks": [
+            "q42_caverne_geothermique"
+          ],
+          "blocks": [],
+          "resultText": "Une caverne géothermique oubliée s'ouvre, baignée d'énergie pure et de fresques antiques !",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Couler du béton armé pour sceller le fond",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -8,
+            "armee": 12,
+            "savoir": -6
+          },
+          "unlocks": [],
+          "blocks": [
+            "q42_caverne_geothermique"
+          ],
+          "resultText": "Le silence revient sous nos pieds. Personne ne saura jamais ce qui frappait là-dessous.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Envoyer un drone éclaireur par une fissure",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 2,
+            "tresor": -6,
+            "armee": 4,
+            "savoir": 10
+          },
+          "unlocks": [
+            "q42_caverne_geothermique"
+          ],
+          "blocks": [],
+          "resultText": "La caméra capte des geysers de vapeur chaude avant de griller : une mine d'énergie !",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "q20_vote_conseil",
+      "title": "Demande d'Élections",
+      "category": "Survivants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Les survivants réclament d'élire un représentant permanent au Conseil de l'Abri pour contrôler les décisions d'urgence.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "tribun": "Un abri sans voix citoyenne devient vite une prison.",
+        "general": "On ne vote pas la trajectoire d'un extincteur quand la maison brûle."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Organiser un vote libre dans tous les dortoirs",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 16,
+            "tresor": -4,
+            "armee": -8,
+            "savoir": 2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Les récoltes doublent avec moitié moins de fatigue pour les fermiers.",
+          "resultText": "L'élection redonne fierté et cohésion à la communauté, même si les débats ralentissent les ordres.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Financer le canon à filet non létal",
-          "shortHint": "Armée + • Savoir + • Peuple +",
+          "label": "Créer une assemblée consultative sans droit de veto",
+          "shortHint": "Survivants +",
           "effects": {
-            "peuple": 4,
-            "tresor": -6,
-            "armee": 14,
-            "savoir": 8
+            "peuple": 6,
+            "tresor": -2,
+            "armee": 2,
+            "savoir": 4
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "La garde capture les bandits vivants et sans dégâts collatéraux.",
-          "mood": "positive"
+          "resultText": "Les doléances remontent mieux tout en gardant la réactivité en cas d'alerte.",
+          "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Financer le presse-livres rapide",
-          "shortHint": "Savoir ++ • Trésor -",
+          "label": "Refuser : l'état d'urgence exige une chaîne de commandement unique",
+          "shortHint": "Survivants --",
           "effects": {
-            "peuple": 6,
-            "tresor": -8,
-            "armee": 0,
-            "savoir": 18
+            "peuple": -14,
+            "tresor": 4,
+            "armee": 14,
+            "savoir": 0
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Les manuels se multiplient dans chaque village du royaume.",
+          "resultText": "Les décisions restent rapides, mais on vous appelle désormais « le Tyran du Bunker ».",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q21_pluie_acide",
+      "title": "Tempête d'Acide",
+      "category": "Crise",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Une pluie corrosive ronge nos antennes et nos panneaux extérieurs. Sortir réparer expose les volontaires aux brûlures.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "chanceliere": "Perdre nos panneaux solaires nous coûterait cher sur la durée.",
+        "tribun": "Des antennes se reconstruisent, pas des poumons brûlés."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Envoyer une équipe en combinaisons renforcées",
+          "shortHint": "Ressources +",
+          "effects": {
+            "peuple": -6,
+            "tresor": 10,
+            "armee": 6,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les antennes sont sauvées ! Deux volontaires reviennent brûlés aux gants mais acclamés.",
+          "mood": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "Déployer un dôme runique temporaire",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 6,
+            "tresor": -6,
+            "armee": 4,
+            "savoir": 12
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Un bouclier mauve dévie les gouttes acides en étincelles spectaculaires.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Laisser la tempête passer et sacrifier les antennes",
+          "shortHint": "Ressources --",
+          "effects": {
+            "peuple": 6,
+            "tresor": -12,
+            "armee": -6,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Personne n'est blessé, mais l'abri reste sourd à la surface pendant des semaines.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q22_marche_noir",
+      "title": "Trafic dans les Conduits",
+      "category": "Ressources",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Un marché noir de piles, d'alcool fongique et de talismans fleurit dans les conduits de ventilation.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "bouffon": "Un peu d'alcool de champignon évite bien des bagarres, vous savez !",
+        "chanceliere": "Si les gens troquent nos piles d'urgence, on va droit à la panne."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Légaliser et taxer ces échanges dans une bourse officielle",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": 6,
+            "tresor": 12,
+            "armee": -4,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'économie souterraine s'apaise et l'abri récupère une part des pièces rares.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Envoyer la milice saisir toute la contrebande",
+          "shortHint": "Survivants --",
+          "effects": {
+            "peuple": -12,
+            "tresor": 8,
+            "armee": 12,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les caisses saisies remplissent l'entrepôt, mais la colère gronde dans les dortoirs.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Fermer les yeux tant qu'aucune arme ne circule",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 8,
+            "tresor": -6,
+            "armee": -6,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les échanges détendent l'atmosphère, mais quelques pièces disparaissent des ateliers.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "q23_animal_surface",
+      "title": "La Bête des Cendres",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Un grand loup à fourrure bioluminescente s'est réfugié dans le sas d'entrée, blessé par un piège. Il n'attaque pas.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "archimage": "Sa biologie a survécu aux radiations ! Il faut l'analyser !",
+        "tribun": "Les enfants l'ont déjà surnommé Comète... ne le tuez pas."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Le soigner et l'adopter comme gardien du sas",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": -6,
+            "armee": 8,
+            "savoir": 4
+          },
+          "unlocks": [
+            "q43_meute_lumineuse"
+          ],
+          "blocks": [],
+          "resultText": "L'animal s'attache aux enfants et grogne dès qu'un danger approche des conduits !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "L'étudier en laboratoire avant de le relâcher",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -2,
+            "armee": 2,
+            "savoir": 14
+          },
+          "unlocks": [
+            "q43_meute_lumineuse"
+          ],
+          "blocks": [],
+          "resultText": "Ses cellules résistent aux radiations : une découverte majeure pour nos remèdes.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "L'abattre par précaution et récupérer sa viande",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": -10,
+            "tresor": 12,
+            "armee": 6,
+            "savoir": -6
+          },
+          "unlocks": [],
+          "blocks": [
+            "q43_meute_lumineuse"
+          ],
+          "resultText": "Le réfectoire mange à sa faim ce soir, mais un malaise lourd plane sur la table.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q24_medicaments_expires",
+      "title": "Le Choix de l'Infirmerie",
+      "category": "Dilemme Moral",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Il ne reste qu'une seule dose d'antidote pur. Deux patients en ont besoin : notre meilleur ingénieur du réacteur ou une enfant de sept ans.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "chanceliere": "Sans cet ingénieur, tout l'abri risque la panne. C'est cruel, mais rationnel.",
+        "tribun": "Si nous sacrifions nos enfants pour des machines, nous ne méritons pas de survivre.",
+        "archimage": "Un catalyseur d'éther pourrait doubler l'efficacité de la dose... avec un risque."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Donner l'antidote à l'enfant",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 16,
+            "tresor": -4,
+            "armee": 0,
+            "savoir": -12
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'enfant sourit à nouveau le lendemain. L'ingénieur s'éteint en laissant ses carnets incomplets.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Sauver l'ingénieur du réacteur",
+          "shortHint": "Survivants --",
+          "effects": {
+            "peuple": -16,
+            "tresor": 6,
+            "armee": 4,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le réacteur tourne sans faille, mais le silence devant le dortoir des familles vous glace le sang.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Diluer la dose avec un catalyseur d'éther pour tenter de sauver les deux",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 4,
+            "tresor": -8,
+            "armee": -4,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Une nuit d'angoisse terrible... mais au matin, leurs deux fièvres tombent enfin !",
           "mood": "mystic"
         }
       ]
     },
     {
-      "id": "q41_pacte_dragon",
-      "title": "Le Dragon Facteur",
-      "category": "Mystère",
-      "speaker": "Éclaireur Tarek",
-      "speakerIcon": "🐉",
-      "portraitColor": "#84cc16",
-      "text": "Bien nourrie et étudiée, la bête des marais s'approche de la cour en portant un sac postal entre ses crocs.",
-      "initialUnlocked": false,
+      "id": "q25_fete_solstice",
+      "title": "La Fête des Lanternes",
+      "category": "Survivants",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Cela fait un an que le ciel s'est assombri. Les habitants demandent un jour de repos et un peu d'énergie pour célébrer la vie.",
+      "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 4,
+      "minTurn": 0,
       "advice": {
-        "bouffon": "Un facteur ailé qui crache du feu si le destinataire refuse la facture ! Génial !",
-        "chanceliere": "Nos délais postaux passeraient de dix jours à deux heures."
+        "bouffon": "Un peuple qui n'a plus le droit de rire finit par casser les portes !",
+        "chanceliere": "Nos réserves sont tendues, une veillée sobre suffirait amplement."
       },
       "choices": [
         {
           "id": "a",
-          "label": "L'engager comme courrier express royal",
-          "shortHint": "Trésor + • Savoir + • Peuple +",
+          "label": "Autoriser une grande fête lumineuse dans l'abri",
+          "shortHint": "Survivants ++",
           "effects": {
-            "peuple": 8,
-            "tresor": 12,
-            "armee": 4,
-            "savoir": 8
+            "peuple": 16,
+            "tresor": -12,
+            "armee": -4,
+            "savoir": 2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Le courrier traverse les montagnes en deux heures et personne n'ose détrousser le facteur.",
+          "resultText": "Musique, rires et lanternes suspendues : pour une soirée, l'apocalypse semble loin.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Lui confier la garde du marais Sud",
-          "shortHint": "Armée + • Peuple + • Trésor -",
+          "label": "Organiser une veillée sobre et gratuite",
+          "shortHint": "Survivants +",
           "effects": {
             "peuple": 6,
+            "tresor": -2,
+            "armee": 2,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Chacun partage un souvenir d'avant la chute autour d'une tisane chaude.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Annuler : les survivants doivent doubler les quarts",
+          "shortHint": "Survivants --",
+          "effects": {
+            "peuple": -14,
+            "tresor": 12,
+            "armee": 6,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les entrepôts se remplissent, mais les regards se vident peu à peu.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q26_secret_refugies",
+      "title": "Le Don des Réfugiés",
+      "category": "Survivants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "La famille que vous avez accueillie autrefois révèle qu'elle était composée d'anciens architectes de bunkers et propose de renforcer nos murs.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "tribun": "Vous voyez ? La compassion finit toujours par payer !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Leur confier la modernisation des cloisons",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": 8,
+            "tresor": -6,
+            "armee": 14,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les galeries deviennent deux fois plus résistantes aux secousses et aux intrusions !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Les affecter à l'agrandissement des dortoirs",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 14,
+            "tresor": -8,
+            "armee": 0,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Chaque famille dispose enfin d'un vrai espace de repos.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Leur demander de cartographier d'anciens abris voisins",
+          "shortHint": "Ressources +",
+          "effects": {
+            "peuple": 2,
+            "tresor": 10,
+            "armee": 2,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Leurs cartes révèlent trois caches de vivres intactes sous les ruines.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "q27_rumeur_sas",
+      "title": "Graffitis sur le Sas",
+      "category": "Dilemme Moral",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Depuis le refus d'ouvrir le sas, quelqu'un peint chaque nuit des mains rouges sur la porte blindée. La tension monte.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "tribun": "Nier la douleur des gens ne fera qu'attiser la révolte."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Reconnaître publiquement la dureté du choix et ouvrir un débat",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": 0,
+            "armee": -6,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Votre sincérité désamorce la rancœur. Les mains rouges sont effacées le lendemain.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Multiplier les rondes de surveillance dans les couloirs",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": -10,
+            "tresor": -4,
+            "armee": 12,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les graffitis cessent, mais la méfiance s'installe partout.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Transformer le mur en mémorial officiel des disparus",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": -4,
+            "armee": 2,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La colère se mue en recueillement partagé.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "q28_greve_dortoirs",
+      "title": "Grève des Dortoirs",
+      "category": "Crise",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Indignés par le rationnement inégal, les ouvriers des dortoirs refusent de descendre dans les galeries.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "chanceliere": "Chaque heure de grève nous coûte de l'énergie et des filtres."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Rétablir immédiatement l'égalité des rations",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 14,
+            "tresor": -12,
+            "armee": -4,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le travail reprend dans le soulagement, mais les réserves accusent le coup.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Négocier une prime de rations liée aux corvées pénibles",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 6,
+            "tresor": -4,
+            "armee": 2,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Un compromis jugé juste par la majorité met fin à la grève.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Envoyer la milice forcer la reprise du travail",
+          "shortHint": "Survivants --",
+          "effects": {
+            "peuple": -16,
+            "tresor": 8,
+            "armee": 14,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les pioches résonnent à nouveau, mais la haine couve sous la surface.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q29_spores_brillantes",
+      "title": "Rêves Partagés",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Les champignons infusés à l'éther provoquent un phénomène inouï : tous ceux qui en mangent partagent le même rêve apaisant la nuit.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "archimage": "Un réseau neuronal mycélien ! C'est du jamais vu !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Étudier ce lien télépathique pour coordonner l'abri",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 6,
+            "tresor": 4,
+            "armee": 4,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les équipes travaillent avec une synchronicité troublante, presque magique !",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Purifier la culture pour supprimer l'effet psychique",
+          "shortHint": "Ressources -",
+          "effects": {
+            "peuple": 4,
+            "tresor": -8,
+            "armee": 4,
+            "savoir": -6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les nuits redeviennent ordinaires et chacun retrouve son intimité mentale.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Utiliser ces spores comme remède contre les traumatismes",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 14,
+            "tresor": -6,
+            "armee": 0,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les crises de panique chutent drastiquement dans tout l'abri.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "q30_eau_lumineuse",
+      "title": "L'Eau d'Éther",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "L'eau purifiée par magie électrique guérit les petites plaies en quelques heures, mais personne ne connaît ses effets à long terme.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "archimage": "L'éther dilué régénère les tissus ! Quel miracle !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "La distribuer à tout l'abri",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": 6,
+            "armee": 4,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La santé générale s'améliore spectaculairement, et les cheveux de certains brillent légèrement.",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "La réserver uniquement aux soins intensifs",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 6,
+            "tresor": 2,
+            "armee": 4,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Un usage mesuré qui sauve des vies sans exposer toute la population.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Filtrer l'éther pour alimenter les batteries à la place",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 14,
+            "armee": 2,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Nos accumulateurs débordent d'énergie propre !",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "q31_retour_pillards",
+      "title": "L'Ultimatum des Pillards",
+      "category": "Protection",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Enhardis par votre premier tribut, les pillards reviennent en force et exigent désormais qu'on leur livre deux techniciens.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "general": "Je vous l'avais dit ! On ne cède jamais au chantage !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Refuser et défendre le sas avec tout ce qu'on a",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": 10,
+            "tresor": -8,
+            "armee": 14,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La bataille est rude mais l'abri tient ! Les pillards reculent en flammes.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Négocier un échange de ferraille contre leur départ définitif",
+          "shortHint": "Ressources --",
+          "effects": {
+            "peuple": -2,
+            "tresor": -14,
+            "armee": 4,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Ils repartent chargés de métal, mais jusqu'à quand ?",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Surcharger une balise runique pour griller leurs moteurs",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -6,
+            "armee": 8,
+            "savoir": 12
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Une impulsion électro-magique immobilise tout leur convoi dans les cendres !",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "q32_vaccin_ether",
+      "title": "Le Sérum des Cendres",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Grâce au patient survivant, le labo a mis au point un vaccin contre la fièvre des cendres. Des nomades à l'extérieur en supplient.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "tribun": "Partager ce remède, c'est préparer un monde où l'on pourra ressortir."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Partager le vaccin gratuitement avec les nomades",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 14,
+            "tresor": -10,
+            "armee": 4,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les tribus de la surface vous considèrent désormais comme des protecteurs.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "L'échanger contre des matériaux rares",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": 2,
+            "tresor": 14,
+            "armee": 2,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Des caisses de cuivre et de filtres s'empilent dans nos réserves.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Garder le vaccin strictement pour notre abri",
+          "shortHint": "Survivants -",
+          "effects": {
+            "peuple": -8,
+            "tresor": 6,
+            "armee": 8,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Nos réserves médicales sont pleines, mais les nomades maudissent nos portes.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q33_alliance_abris",
+      "title": "Le Tunnel entre Abris",
+      "category": "Surface",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "L'abri voisin propose de creuser un tunnel sécurisé entre nos deux refuges pour échanger vivres et savoirs.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "chanceliere": "Un tunnel partagé, c'est le double de ressources en cas de coup dur."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Financer le forage commun du tunnel",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -10,
+            "armee": 4,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Deux communautés isolées s'unissent enfin sous la terre !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Construire un sas douanier ultra-blindé au milieu",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": 2,
             "tresor": -6,
             "armee": 14,
             "savoir": 4
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Aucun pillard n'ose plus s'approcher par le Sud.",
-          "mood": "positive"
+          "resultText": "Les échanges commencent sous haute sécurité, rassurant les plus prudents.",
+          "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Rompre le contact par prudence",
-          "shortHint": "Armée + • Savoir --",
+          "label": "Refuser le tunnel et limiter les contacts à la radio",
+          "shortHint": "Protection +",
           "effects": {
-            "peuple": -4,
-            "tresor": 0,
+            "peuple": -6,
+            "tresor": 6,
             "armee": 8,
-            "savoir": -12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "La créature repart vexée dans la vase.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q42_saisie_citadelle",
-      "title": "Les Huissiers de Pierre",
-      "category": "Crise",
-      "speaker": "Banquier Durn",
-      "speakerIcon": "🔐",
-      "portraitColor": "#eab308",
-      "text": "L'échéance du prêt souterrain arrive à terme et les banquiers présentent la clé de la citadelle à la porte.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 4,
-      "advice": {
-        "chanceliere": "Remboursez si vous le pouvez, sinon la réputation du Trésor s'effondre.",
-        "general": "On récupère toujours ses clés, d'une manière ou d'une autre."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Payer rubis sur l'ongle pour récupérer la clé",
-          "shortHint": "Trésor -- • Armée +",
-          "effects": {
-            "peuple": 2,
-            "tresor": -20,
-            "armee": 12,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Votre honneur financier reste intact et les huissiers saluent avant de partir.",
-          "mood": "neutral"
-        },
-        {
-          "id": "b",
-          "label": "Renégocier contre des privilèges scientifiques",
-          "shortHint": "Savoir + • Trésor - • Armée -",
-          "effects": {
-            "peuple": 0,
-            "tresor": -8,
-            "armee": -8,
-            "savoir": 12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Ils acceptent de devenir mécènes de l'Académie en échange d'un délai.",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Expulser les huissiers avec la garde",
-          "shortHint": "Armée + • Peuple + • Trésor -",
-          "effects": {
-            "peuple": 10,
-            "tresor": -10,
-            "armee": 10,
             "savoir": -4
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "La foule applaudit votre audace, mais les banques étrangères ferment leurs crédits.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q43_echo_futur",
-      "title": "La Voix dans le Beffroi",
-      "category": "Mystère",
-      "speaker": "Horloger Zénon",
-      "speakerIcon": "⏳",
-      "portraitColor": "#a855f7",
-      "text": "Le cristal temporel réparé projette l'image floue de votre propre conseil… dans dix ans.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 4,
-      "advice": {
-        "archimage": "Un aperçu du futur est une boussole inestimable.",
-        "bouffon": "Est-ce que j'ai toujours mes grelots dans dix ans ?"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Noter les menaces pour préparer le royaume",
-          "shortHint": "Savoir ++ • Armée + • Peuple -",
-          "effects": {
-            "peuple": -4,
-            "tresor": -4,
-            "armee": 10,
-            "savoir": 16
-          },
-          "unlocks": [
-            "q50_conseil_etoiles"
-          ],
-          "blocks": [],
-          "resultText": "Vos réserves stratégiques sont prêtes des années à l'avance.",
-          "mood": "mystic"
-        },
-        {
-          "id": "b",
-          "label": "Briser la vision : nul ne doit lire son destin",
-          "shortHint": "Peuple + • Savoir --",
-          "effects": {
-            "peuple": 10,
-            "tresor": 2,
-            "armee": 4,
-            "savoir": -14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les cloches sonnent juste et chacun retrouve la paix du présent.",
+          "resultText": "L'indépendance est préservée, mais l'isolement pèse sur le moral.",
           "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Partager la vision comme feuille de route publique",
-          "shortHint": "Peuple + • Trésor + • Savoir +",
-          "effects": {
-            "peuple": 8,
-            "tresor": 8,
-            "armee": 0,
-            "savoir": 10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Fermiers et artisans planifient leurs grands travaux sur une décennie.",
-          "mood": "positive"
         }
       ]
     },
     {
-      "id": "q44_mutation_vergers",
-      "title": "Les Pommes Qui Marchent",
+      "id": "q34_surcharge_runes",
+      "title": "Résonance des Cristaux",
       "category": "Crise",
-      "speaker": "Fermière Rosalie",
-      "speakerIcon": "🍏",
-      "portraitColor": "#84cc16",
-      "text": "L'enzyme extraite du verger a coulé dans la rivière : des pommiers déplacent désormais leurs racines la nuit.",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Les batteries runiques surchargées font léviter les outils métalliques dans l'atelier ! Les ouvriers sont fascinés... et terrifiés.",
       "initialUnlocked": false,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 3,
       "advice": {
-        "archimage": "Une erreur fascinante ! Laissez-moi synthétiser le neutralisant.",
-        "general": "Des remparts qui poussent tout seuls ? Je signe où ?"
+        "archimage": "Nous venons de redécouvrir la lévitation par accident !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Contenir la zone et distiller un neutralisant",
-          "shortHint": "Savoir + • Peuple + • Trésor -",
+          "label": "Exploiter l'anti-gravité pour transporter les lourdes pierres",
+          "shortHint": "Ressources ++",
           "effects": {
-            "peuple": 10,
-            "tresor": -10,
+            "peuple": 4,
+            "tresor": 12,
             "armee": 0,
             "savoir": 12
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Les arbres se posent sagement au soleil et produisent des fruits délicieux.",
-          "mood": "positive"
+          "resultText": "Les chariots flottent sans effort dans les galeries : un bond technologique !",
+          "mood": "mystic"
         },
         {
           "id": "b",
-          "label": "Dresser les arbres mobiles en haies défensives",
-          "shortHint": "Armée ++ • Savoir + • Peuple -",
+          "label": "Décharger immédiatement les batteries dans la roche",
+          "shortHint": "Ressources -",
           "effects": {
-            "peuple": -6,
+            "peuple": 6,
+            "tresor": -8,
+            "armee": 6,
+            "savoir": -8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Tout retombe au sol dans un fracas métallique. L'abri retrouve ses repères.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Canaliser le champ en bouclier cinétique au sas",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": 0,
             "tresor": -4,
             "armee": 16,
             "savoir": 8
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Des haies vivantes ferment automatiquement les brèches la nuit tombée !",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Abattre le verger avant contagion",
-          "shortHint": "Peuple -- • Savoir - • Trésor -",
-          "effects": {
-            "peuple": -14,
-            "tresor": -6,
-            "armee": 6,
-            "savoir": -10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le feu purifie la colline, laissant les paysans en larmes devant les cendres.",
-          "mood": "danger"
+          "resultText": "Aucun projectile ne peut désormais franchir la porte extérieure !",
+          "mood": "positive"
         }
       ]
     },
     {
-      "id": "q45_reseau_espions",
-      "title": "Le Nid d'Espions Démasqué",
-      "category": "Armée",
-      "speaker": "Maître Espion Vane",
-      "speakerIcon": "🦉",
-      "portraitColor": "#ec4899",
-      "text": "Vos éclaireurs ont localisé trois agents étrangers cachés dans l'auberge du Crabe Doré.",
+      "id": "q35_depot_enfoui",
+      "title": "Le Bunker d'Avant-Chute",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Vos drones ont localisé un ancien entrepôt intact, mais il sert de refuge à une bande d'orphelins de la surface.",
       "initialUnlocked": false,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 3,
       "advice": {
-        "general": "Capturez-les avant qu'ils ne brûlent leurs carnets codés.",
-        "tribun": "Si on peut ramener nos captifs par un échange, pensez aux familles."
+        "bouffon": "C'est fou comme un choix de ferrailleur devient vite un choix de conscience..."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Les retourner avec de fausses cartes",
-          "shortHint": "Savoir ++ • Armée +",
+          "label": "Inviter les orphelins dans notre abri avec les stocks",
+          "shortHint": "Survivants ++",
           "effects": {
-            "peuple": 0,
-            "tresor": -4,
-            "armee": 10,
-            "savoir": 14
+            "peuple": 16,
+            "tresor": 6,
+            "armee": -6,
+            "savoir": 0
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Leur commanditaire envoie ses troupes droit dans un marécage inoffensif.",
+          "resultText": "Les dortoirs accueillent des rires neufs et les stocks suffisent à couvrir leur arrivée.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Capture spectaculaire à l'aube",
-          "shortHint": "Armée ++ • Peuple +",
+          "label": "Partager le dépôt moitié-moitié avec eux",
+          "shortHint": "Ressources +",
           "effects": {
             "peuple": 8,
-            "tresor": 2,
-            "armee": 16,
-            "savoir": -2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "L'opération éclair rassure les villages frontaliers.",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Négocier un échange contre nos prisonniers",
-          "shortHint": "Peuple + • Trésor + • Armée -",
-          "effects": {
-            "peuple": 10,
-            "tresor": 8,
-            "armee": -8,
+            "tresor": 10,
+            "armee": 0,
             "savoir": 2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Cinq de nos citoyens reviennent sains et saufs au pays.",
+          "resultText": "Un pacte honnête qui assure leur survie tout en renflouant nos caisses.",
           "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Prendre tout le contenu pendant qu'ils dorment",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": -14,
+            "tresor": 18,
+            "armee": 4,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'entrepôt déborde, mais vos éclaireurs refusent de recommencer une telle mission.",
+          "mood": "danger"
         }
       ]
     },
     {
-      "id": "q46_foire_continentale",
-      "title": "La Grande Foire Continentale",
-      "category": "Économie",
-      "speaker": "Chancelière Lyra",
-      "speakerIcon": "🎪",
-      "portraitColor": "#fbbf24",
-      "text": "Votre route pavée attire désormais des délégations de cinq contrées voisines.",
+      "id": "q36_verdict_ia",
+      "title": "La Proposition de l'IA",
+      "category": "Dilemme Moral",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "L'IA aux runes a calculé qu'en mettant 15% de la population en stase cryomagique, l'abri tiendrait cinquante ans de plus.",
       "initialUnlocked": false,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 4,
       "advice": {
-        "chanceliere": "Misez sur la durée : des pavillons ouverts fidéliseront le commerce.",
-        "general": "Rappelons poliment à nos voisins que ce royaume sait défendre son or."
+        "tribun": "Des humains ne sont pas des variables d'ajustement !",
+        "archimage": "Pour nos grands malades, la stase est pourtant une vraie chance de survie."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Ouvrir des pavillons pour artisans et savants",
-          "shortHint": "Trésor + • Peuple + • Savoir +",
+          "label": "Ouvrir la stase uniquement aux volontaires et grands malades",
+          "shortHint": "Science & Magie ++",
           "effects": {
-            "peuple": 10,
-            "tresor": 12,
+            "peuple": 6,
+            "tresor": 8,
             "armee": 0,
             "savoir": 12
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Contrats, brevets et amitiés pleuvent sous les chapiteaux.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Doubler les taxes douanières pour l'occasion",
-          "shortHint": "Trésor ++ • Peuple --",
-          "effects": {
-            "peuple": -14,
-            "tresor": 24,
-            "armee": 0,
-            "savoir": -2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les coffres débordent, mais plusieurs caravanes jurent de ne pas revenir l'an prochain.",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Organiser une parade militaire d'accueil",
-          "shortHint": "Armée + • Trésor + • Peuple +",
-          "effects": {
-            "peuple": 6,
-            "tresor": 8,
-            "armee": 12,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Vos voisins repartent impressionnés par votre prospérité autant que par votre discipline.",
-          "mood": "positive"
-        }
-      ]
-    },
-    {
-      "id": "q47_alliance_ducale",
-      "title": "Le Serment du Duc",
-      "category": "Cour",
-      "speaker": "Duc Valérien",
-      "speakerIcon": "🤝",
-      "portraitColor": "#38bdf8",
-      "text": "Désarmé par votre finesse politique, le duc propose de fondre ses troupes et ses terres avec la couronne.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 4,
-      "advice": {
-        "chanceliere": "Ses domaines agricoles doubleront nos recettes d'automne.",
-        "general": "Gardez un œil sur ses garnisons pendant la fusion."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Accepter l'union et nommer le duc au Trésor",
-          "shortHint": "Trésor + • Armée + • Peuple +",
-          "effects": {
-            "peuple": 8,
-            "tresor": 12,
-            "armee": 10,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le royaume s'agrandit sans un coup d'épée.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Exiger d'abord le démantèlement de son donjon",
-          "shortHint": "Armée + • Savoir + • Peuple -",
-          "effects": {
-            "peuple": -4,
-            "tresor": 4,
-            "armee": 12,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le duc s'incline : votre autorité centrale sort renforcée.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Transformer son domaine en cité universitaire",
-          "shortHint": "Savoir ++ • Peuple + • Armée -",
-          "effects": {
-            "peuple": 10,
-            "tresor": -4,
-            "armee": -8,
-            "savoir": 18
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Ses terres deviennent un phare intellectuel unique.",
+          "resultText": "Quelques malades choisissent d'attendre de futurs remèdes dans un sommeil paisible.",
           "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q48_proces_cour",
-      "title": "Le Procès de la Salle d'Obsidienne",
-      "category": "Cour",
-      "speaker": "Juge Soren",
-      "speakerIcon": "⚖️",
-      "portraitColor": "#ec4899",
-      "text": "Les notables arrêtés lors de la purge attendent leur verdict devant une cour tendue.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 4,
-      "advice": {
-        "tribun": "La transparence calme toujours la rumeur.",
-        "general": "Aux avant-postes, ils serviront enfin à quelque chose."
-      },
-      "choices": [
+        },
         {
-          "id": "a",
-          "label": "Procès public équitable et clémence ciblée",
-          "shortHint": "Peuple + • Savoir + • Armée -",
+          "id": "b",
+          "label": "Rejeter catégoriquement le plan et brider l'IA",
+          "shortHint": "Survivants ++",
           "effects": {
             "peuple": 12,
-            "tresor": 4,
-            "armee": -6,
+            "tresor": -6,
+            "armee": 4,
+            "savoir": -10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les survivants poussent un soupir de soulagement : personne ne sera mis en boîte.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Imposer la stase par tirage au sort",
+          "shortHint": "Survivants --",
+          "effects": {
+            "peuple": -18,
+            "tresor": 16,
+            "armee": 6,
             "savoir": 10
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "La justice royale retrouve sa légitimité aux yeux de tous.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Confiscation totale des biens des condamnés",
-          "shortHint": "Trésor ++ • Peuple - • Armée +",
-          "effects": {
-            "peuple": -10,
-            "tresor": 20,
-            "armee": 8,
-            "savoir": -4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le Trésor gonfle mais la noblesse cache désormais ses fortunes.",
+          "resultText": "Les réserves d'oxygène doublent, mais des familles sont déchirées en pleurs.",
           "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Envoi aux avant-postes frontaliers",
-          "shortHint": "Armée ++ • Peuple + • Trésor -",
-          "effects": {
-            "peuple": 6,
-            "tresor": -6,
-            "armee": 16,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les conspirateurs rachètent leur faute sous les ordres du Général Krag.",
-          "mood": "neutral"
         }
       ]
     },
     {
-      "id": "q49_grimoire_ancien",
-      "title": "Le Grimoire des Anciens Rois",
-      "category": "Arcanes",
-      "speaker": "Archimage Vex",
-      "speakerIcon": "📖",
-      "portraitColor": "#a78bfa",
-      "text": "Dans l'aile secrète, les mages trouvent un traité décrivant l'équilibre parfait des quatre piliers du royaume.",
+      "id": "q37_rituel_cendre",
+      "title": "Le Chant de l'Éther",
+      "category": "Science & Magie",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Les Veilleurs de la Cendre affirment que leurs chants harmonisent les cristaux du réacteur. Vex confirme une hausse réelle de rendement !",
       "initialUnlocked": false,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 4,
+      "minTurn": 3,
       "advice": {
-        "archimage": "Ce grimoire unit science, peuple, or et épée. Publiez-le !",
-        "bouffon": "Enfin un livre où même moi je comprends les images."
+        "archimage": "Leurs harmoniques vocales stabilisent vraiment les cristaux !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Publier les principes dans la charte royale",
-          "shortHint": "Peuple + • Savoir + • Trésor + • Armée +",
+          "label": "Associer les Veilleurs aux ingénieurs du réacteur",
+          "shortHint": "Science & Magie ++",
           "effects": {
-            "peuple": 8,
-            "tresor": 8,
-            "armee": 8,
-            "savoir": 8
-          },
-          "unlocks": [
-            "q50_conseil_etoiles"
-          ],
-          "blocks": [],
-          "resultText": "Chaque corps d'État applaudit cette sagesse fondatrice équilibrée !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Utiliser ses rituels pour sécuriser les réserves",
-          "shortHint": "Trésor + • Savoir + • Peuple -",
-          "effects": {
-            "peuple": -6,
-            "tresor": 14,
+            "peuple": 10,
+            "tresor": 6,
             "armee": 0,
             "savoir": 12
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Des sceaux d'abondance protègent les greniers contre le gaspillage.",
+          "resultText": "Foi, science et magie résonnent à l'unisson : le cœur brille d'une lumière sereine.",
           "mood": "mystic"
         },
         {
-          "id": "c",
-          "label": "Le garder réservé au cercle intérieur",
-          "shortHint": "Savoir ++ • Peuple --",
+          "id": "b",
+          "label": "Enregistrer leurs chants sur bande pour les diffuser sans rituel",
+          "shortHint": "Ressources +",
           "effects": {
-            "peuple": -12,
-            "tresor": 0,
-            "armee": 4,
-            "savoir": 18
+            "peuple": -4,
+            "tresor": 8,
+            "armee": 2,
+            "savoir": 8
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Le peuple se méfie de ces secrets jalousement gardés au sommet.",
+          "resultText": "L'effet acoustique fonctionne aussi en boucle, même si les Veilleurs se sentent floués.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Interdire toute approche du réacteur par sécurité",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": -8,
+            "tresor": 0,
+            "armee": 12,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le protocole de sécurité reste inviolable.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "q38_marche_surface",
+      "title": "Carrefour des Cendres",
+      "category": "Ressources",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Grâce au colporteur, d'autres survivants viennent troquer devant notre sas. Cela attire des richesses... mais aussi des regards indiscrets.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "chanceliere": "Ce comptoir peut garantir nos stocks pour des années !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Établir un comptoir fortifié devant le sas",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": 8,
+            "tresor": 14,
+            "armee": -6,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'abri devient le phare commercial de toute la région désolée.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Limiter le troc à un seul jour par mois sous escorte",
+          "shortHint": "Ressources +",
+          "effects": {
+            "peuple": 4,
+            "tresor": 8,
+            "armee": 8,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Un équilibre malin entre prospérité et discrétion.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Fermer le comptoir pour redevenir invisibles",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": -8,
+            "tresor": -10,
+            "armee": 14,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le silence retombe sur la colline. Nous sommes seuls, mais introuvables.",
           "mood": "danger"
         }
       ]
     },
     {
-      "id": "q50_conseil_etoiles",
-      "title": "Le Grand Conseil des Étoiles",
-      "category": "Mystère",
-      "speaker": "Les Cinq Conseillers",
-      "speakerIcon": "👑",
-      "portraitColor": "#f59e0b",
-      "text": "Tous les signes convergent : un conclave astral offre au royaume une décision historique pour l'ère à venir.",
+      "id": "q39_recolte_pure",
+      "title": "Première Moisson",
+      "category": "Survivants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Les vraies semences d'avant la chute ont donné une récolte abondante de fruits frais ! Comment la répartir ?",
       "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "tribun": "Un seul repas frais vaut dix discours sur l'espoir."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Offrir un vrai repas frais à chaque habitant",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 16,
+            "tresor": -4,
+            "armee": 2,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Certains enfants goûtent une vraie pomme pour la première fois de leur vie.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Replanter 80% pour tripler la production future",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 16,
+            "armee": 0,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La patience paie : nos serres deviennent autosuffisantes !",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Croiser les graines avec des spores d'éther pour résister dehors",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": 4,
+            "armee": 0,
+            "savoir": 16
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Vex obtient des pousses capables de germer même dans la cendre grise !",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "q40_loyaute_pillard",
+      "title": "Alerte d'un Ancien Compagnon",
+      "category": "Protection",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "L'ancien pillard que vous avez accueilli prévient qu'un chef de guerre prépare un assaut au bélier thermique dans deux nuits.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "general": "C'est peut-être un piège... mais ses détails techniques sonnent juste."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Préparer un piège défensif selon ses indications",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -6,
+            "armee": 16,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Son renseignement était exact ! Le bélier est neutralisé avant même de toucher la porte.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "L'enfermer par méfiance et doubler simplement la garde",
+          "shortHint": "Survivants -",
+          "effects": {
+            "peuple": -8,
+            "tresor": -4,
+            "armee": 8,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'assaut est repoussé de justesse, mais vous avez brisé sa confiance.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Tenter une négociation de paix par son intermédiaire",
+          "shortHint": "Ressources -",
+          "effects": {
+            "peuple": 8,
+            "tresor": -10,
+            "armee": 4,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Un pacte de non-agression est conclu contre quelques vivres et soins.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "q41_corps_augmentes",
+      "title": "Volontaires pour la Greffe",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Inspirés par la mécanicienne, plusieurs gardes demandent des implants runiques pour mieux résister aux radiations de la surface.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 4,
+      "advice": {
+        "archimage": "Pour reconquérir la surface, nos corps doivent évoluer !",
+        "tribun": "Où s'arrête la médecine et où commence la déshumanisation ?"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Autoriser des implants légers et réversibles",
+          "shortHint": "Protection +",
+          "effects": {
+            "peuple": 4,
+            "tresor": -8,
+            "armee": 10,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Nos éclaireurs tiennent deux fois plus longtemps dehors sans séquelles.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Lancer un programme complet de gardiens augmentés",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": -10,
+            "tresor": -10,
+            "armee": 18,
+            "savoir": 12
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Une escouade quasi invincible veille sur le sas, mais leur regard métallique effraie.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Interdire toute augmentation non médicale",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 8,
+            "tresor": 4,
+            "armee": -6,
+            "savoir": -8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'abri choisit de rester humain avant tout.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "q42_caverne_geothermique",
+      "title": "La Source Chaude",
+      "category": "Ressources",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "La caverne découverte sous l'abri abrite une source géothermique pure et des cristaux géants. Comment l'aménager ?",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "bouffon": "De l'eau chaude gratuite en pleine apocalypse ! C'est le jackpot !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Installer des turbines géothermiques pour tout l'abri",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": 8,
+            "tresor": 16,
+            "armee": 2,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Chauffage et électricité abondants ! L'hiver nucléaire ne fait plus peur.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "En faire un sanctuaire de repos et de soins",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 16,
+            "tresor": -4,
+            "armee": 0,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les vapeurs minérales guérissent les toux chroniques et rendent le sourire à tous.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Récolter les cristaux géants pour la recherche arcano-scientifique",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -2,
+            "tresor": 6,
+            "armee": 4,
+            "savoir": 16
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Nos laboratoires font un bond de géant dans la maîtrise de l'éther.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "q43_meute_lumineuse",
+      "title": "La Meute du Sas",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Le loup bioluminescent que vous avez épargné revient avec trois petits devant l'entrée : ils chassent les rats mutants autour des conduits !",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 4,
+      "advice": {
+        "bouffon": "Qui a besoin de barbelés quand on a des loups fluo qui nous aiment bien ?"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Construire un chenil chauffé près du sas",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -6,
+            "armee": 12,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La meute lumineuse devient le symbole vivant de l'abri et protège nos abords.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Les laisser libres tout en déposant des restes",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 6,
+            "tresor": -2,
+            "armee": 6,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Ils rôdent comme des fantômes bienveillants dans le brouillard.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Recueillir des échantillons de leur sang lumineux",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 2,
+            "armee": 2,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Un nouvel onguent antiradiation naît de cette découverte.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "q44_desertion_eclaireurs",
+      "title": "Envie d'Ailleurs",
+      "category": "Dilemme Moral",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Six jeunes adultes ont préparé des sacs pour quitter l'abri : ils veulent chercher un ciel bleu au sud, mais ils comptent emporter des vivres.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 4,
+      "advice": {
+        "tribun": "Si on enferme ceux qui rêvent, on tue l'espoir de tous les autres.",
+        "chanceliere": "Chaque sac de vivres qu'ils emportent manque à ceux qui restent."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Les laisser partir avec des vivres et une radio",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": -10,
+            "armee": -4,
+            "savoir": 6
+          },
+          "unlocks": [
+            "q49_terre_verte"
+          ],
+          "blocks": [],
+          "resultText": "Ils partent libres en promettant d'appeler s'ils trouvent une terre fertile.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Les autoriser à partir mais sans équipement de l'abri",
+          "shortHint": "Survivants -",
+          "effects": {
+            "peuple": -6,
+            "tresor": 4,
+            "armee": 4,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La moitié renonce finalement ; les autres s'enfoncent dans la brume.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Interdire tout départ : l'abri a besoin de chaque paire de bras",
+          "shortHint": "Survivants --",
+          "effects": {
+            "peuple": -14,
+            "tresor": 6,
+            "armee": 10,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [
+            "q49_terre_verte"
+          ],
+          "resultText": "Personne ne franchit le sas, mais l'abri ressemble désormais à une cage.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q45_eclipse_ether",
+      "title": "Tempête d'Éther",
+      "category": "Crise",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Des éclairs violets fendent le ciel noir : une tempête d'éther frappe la surface. Nos circuits risquent de griller.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 4,
+      "advice": {
+        "archimage": "Une telle quantité d'énergie pure ne repassera peut-être jamais !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Couper tous les appareils et attendre dans le noir",
+          "shortHint": "Protection +",
+          "effects": {
+            "peuple": -6,
+            "tresor": -6,
+            "armee": 8,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les ordinateurs survivent intacts, mais les heures dans le noir sont angoissantes.",
+          "mood": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "Ouvrir les paratonnerres runiques pour absorber la foudre",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 14,
+            "armee": -6,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'abri tremble comme une cloche, mais nos accumulateurs montent à 100% !",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Dériver l'énergie vers les boucliers du sas",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": 2,
+            "tresor": -4,
+            "armee": 14,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le sas absorbe le choc sans une rayure.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "q46_verite_cataclysme",
+      "title": "Les Archives Interdites",
+      "category": "Dilemme Moral",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "En décryptant la boîte noire du bunker, vous découvrez que les fondateurs de cet abri ont contribué à déclencher la catastrophe.",
+      "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 5,
       "advice": {
-        "chanceliere": "L'harmonie assure la prospérité durable de tous nos comptes.",
-        "general": "L'harmonie est belle, mais une citadelle reste debout dans la tempête.",
-        "archimage": "L'expédition stellaire est la destinée même de notre savoir !",
-        "tribun": "Choisissez l'Âge d'Or : c'est tout le peuple qui en récoltera les fruits.",
-        "bouffon": "Prenez l'option où personne ne me jette aux oubliettes, Majesté !"
+        "tribun": "La vérité guérit même quand elle brûle.",
+        "general": "Révéler ça maintenant déclencherait une émeute inutile."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Proclamer l'Âge d'Or Astral (Harmonie)",
-          "shortHint": "Peuple + • Trésor + • Armée + • Savoir +",
+          "label": "Révéler toute la vérité aux survivants",
+          "shortHint": "Science & Magie ++",
           "effects": {
             "peuple": 10,
-            "tresor": 10,
-            "armee": 10,
-            "savoir": 10
+            "tresor": 0,
+            "armee": -8,
+            "savoir": 12
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Les cloches sonnent à l'unisson. Votre règne entre dans la légende !",
+          "resultText": "Le choc est immense, mais l'abri jure de ne jamais répéter les erreurs du passé.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Lancer la Grande Expédition Stellaire",
-          "shortHint": "Savoir ++ • Trésor -- • Peuple +",
+          "label": "Garder le dossier secret pour éviter la panique",
+          "shortHint": "Protection +",
           "effects": {
-            "peuple": 10,
-            "tresor": -14,
-            "armee": 6,
-            "savoir": 18
+            "peuple": -4,
+            "tresor": 4,
+            "armee": 8,
+            "savoir": -6
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Des nefs illuminées s'élancent vers l'horizon inconnu sous les acclamations.",
+          "resultText": "Le calme est préservé, mais ce lourd secret pèse sur le Conseil.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Détruire les preuves et utiliser leurs codes secrets pour l'abri",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": -8,
+            "tresor": 12,
+            "armee": 6,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les codes déverrouillent des réserves cachées, au prix d'un mensonge fondateur.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q47_sabotage_interne",
+      "title": "Le Filtre Saboté",
+      "category": "Protection",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Quelqu'un a volontairement desserré une valve d'oxygène dans le secteur nord. Deux suspects : un technicien épuisé ou un nouveau venu silencieux.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 5,
+      "advice": {
+        "general": "On ne prend aucun risque avec l'oxygène !",
+        "bouffon": "Avant d'accuser le voisin, vérifiez toujours si le boulon n'était pas juste rouillé !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Mener une enquête transparente avec des témoins",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": -4,
+            "armee": 4,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'enquête prouve qu'il s'agissait d'une pièce usée et non d'un sabotage : deux innocents sauvés !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Arrêter immédiatement les deux suspects par précaution",
+          "shortHint": "Survivants --",
+          "effects": {
+            "peuple": -14,
+            "tresor": 0,
+            "armee": 14,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le secteur est bouclé, mais la paranoïa empoisonne les dortoirs.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Utiliser un détecteur d'aura runique pour trouver le coupable",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -4,
+            "armee": 6,
+            "savoir": 12
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'appareil détecte une trace de corrosion acide, innocentant les deux suspects.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "q48_radio_espoir",
+      "title": "La Voix des Ondes",
+      "category": "Survivants",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Nos antennes peuvent émettre un programme quotidien de musique et de nouvelles vers les terres désolées, mais cela consomme de l'énergie et signale notre présence.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 5,
+      "advice": {
+        "bouffon": "Un peu de guitare dans les cendres, ça vaut toutes les armures du monde !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Émettre chaque soir pour donner espoir aux survivants dehors",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 14,
+            "tresor": -8,
+            "armee": -8,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Des dizaines de réponses émues crépitent sur la bande : nous ne sommes plus seuls !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Diffuser uniquement des conseils médicaux anonymes",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 8,
+            "tresor": -4,
+            "armee": 2,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Utile et discret : la position de l'abri reste introuvable.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Rester en écoute passive totale",
+          "shortHint": "Protection +",
+          "effects": {
+            "peuple": -6,
+            "tresor": 6,
+            "armee": 10,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Sécurité maximale, mais le silence radio pèse lourd.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "q49_terre_verte",
+      "title": "Appel du Sud",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "La radio crépite ! Les jeunes partis vers le sud ont trouvé une vallée où la pluie est claire et où l'herbe repousse !",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 6,
+      "advice": {
+        "tribun": "De l'herbe verte... Nous avons tenu assez longtemps pour revoir la vie !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Préparer une grande expédition pour fonder un avant-poste",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 16,
+            "tresor": -12,
+            "armee": -4,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Des larmes de joie inondent l'abri : pour la première fois, l'avenir est à ciel ouvert !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Envoyer d'abord des scientifiques analyser le sol et l'éther",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 6,
+            "tresor": -6,
+            "armee": 4,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Prudence payante : la vallée est saine grâce à un filon naturel d'éther purificateur.",
           "mood": "mystic"
         },
         {
           "id": "c",
-          "label": "Ériger la Citadelle Imprenable",
-          "shortHint": "Armée ++ • Trésor + • Peuple -",
+          "label": "Rester à l'abri et utiliser la vallée comme ferme extérieure",
+          "shortHint": "Ressources ++",
           "effects": {
-            "peuple": -8,
-            "tresor": 12,
-            "armee": 18,
+            "peuple": 4,
+            "tresor": 14,
+            "armee": 6,
             "savoir": 4
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Aucun empire n'osera plus défier vos frontières pendant un siècle.",
+          "resultText": "Les convois de vivres frais assurent la survie de l'abri pour des générations.",
           "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "q50_seuil_renaissance",
+      "title": "Le Grand Sas Ouvert",
+      "category": "Dilemme Moral",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Les nuages de cendres commencent enfin à se déchirer. Le Conseil doit choisir le destin de l'abri pour les décennies à venir.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 8,
+      "advice": {
+        "tribun": "Il est temps de sortir de l'ombre.",
+        "archimage": "Avec nos runes et nos machines, nous pouvons guérir la planète elle-même !",
+        "general": "Prudence : la surface reste dangereuse tant que les pillards rôdent."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Ouvrir l'abri et aider à rebâtir une cité libre à la surface",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 16,
+            "tresor": -8,
+            "armee": -4,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les portes blindées s'ouvrent sur un rayon de soleil timide. Une nouvelle ère commence.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Bâtir une citadelle techno-magique purifiant les cendres",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -6,
+            "armee": 10,
+            "savoir": 16
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Des tours de cristal et d'acier nettoient le ciel autour de l'abri !",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Garder l'abri scellé et autosuffisant tant que la surface reste incertaine",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": -6,
+            "tresor": 12,
+            "armee": 14,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La sécurité absolue prime : l'abri demeure un bastion imprenable sous la terre.",
+          "mood": "neutral"
         }
       ]
     }

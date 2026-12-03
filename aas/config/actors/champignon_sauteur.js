@@ -98,10 +98,212 @@
 
   const sporeBursts = [];
   const groundRings = [];
+  const capSpriteCache = new Map();
+  const CAP_CACHE_DPR = 2;
+  const CAP_REF_RX = 23;
+  const CAP_REF_RY = 13.5;
 
   function reset() {
     sporeBursts.length = 0;
     groundRings.length = 0;
+  }
+
+  function getPaletteCss(pal) {
+    if (pal._css) return pal._css;
+    pal._css = {
+      stemBase: rgbStr(pal.stemBase),
+      stemLight: rgbStr(pal.stemLight, 0.85),
+      stemLightCollar: rgbStr(pal.stemLight, 0.92),
+      stemShadow: rgbStr(pal.stemShadow, 0.72),
+      stemShadowLine: rgbStr(pal.stemShadow, 0.58),
+      stemShadowCollar: rgbStr(pal.stemShadow, 0.85),
+      stemTopShadow: rgbStr(shadeRGB(pal.stemShadow, -0.22), 0.45),
+      capBase: rgbStr(pal.capBase),
+      moss: rgbStr(pal.moss, 0.92),
+      mossSolid: rgbStr(pal.moss, 0.95),
+      eyeGlow: rgbStr(pal.eyeGlow, 0.96),
+    };
+    return pal._css;
+  }
+
+  function getCapSpriteKey(pal, flashBucket) {
+    return (
+      pal.capBase[0] + "," + pal.capBase[1] + "," + pal.capBase[2] + "|" +
+      pal.spot[0] + "," + pal.spot[1] + "," + pal.spot[2] + "|" +
+      flashBucket
+    );
+  }
+
+  // Pré-rend le chapeau sculpté complet (lamelles, dôme, modelé 3 tons, nervures, taches)
+  // dans un petit canvas mis en cache par palette : élimine 2 ctx.clip() + ~45 draw calls / frame / mob.
+  function getCapSprite(pal, flashAmount) {
+    if (typeof document === "undefined") return null;
+    const flashBucket = flashAmount > 0.08 ? Math.min(3, Math.ceil(flashAmount * 3)) : 0;
+    const key = getCapSpriteKey(pal, flashBucket);
+    const hit = capSpriteCache.get(key);
+    if (hit) return hit;
+
+    const flash = flashBucket / 3 * 0.78;
+    const mixW = (col) => (flash > 0 ? mixRGB(col, [255, 255, 255], flash) : col);
+    const capBaseCol = mixW(pal.capBase);
+    const capLightCol = mixW(pal.capLight);
+    const capDarkCol = mixW(pal.capDark);
+    const gillCol = mixW(pal.gill);
+    const gillGlowCol = mixW(pal.gillGlow);
+    const spotCol = mixW(pal.spot);
+
+    const capRx = CAP_REF_RX;
+    const capRy = CAP_REF_RY;
+    const padX = 6;
+    const padTop = 6;
+    const padBot = 12;
+    const logicalW = Math.ceil((capRx + padX) * 2);
+    const logicalH = Math.ceil(capRy * 1.55 + padTop + padBot);
+    const pivotX = logicalW * 0.5;
+    const pivotY = Math.ceil(capRy * 1.48 + padTop);
+
+    const cv = document.createElement("canvas");
+    cv.width = Math.ceil(logicalW * CAP_CACHE_DPR);
+    cv.height = Math.ceil(logicalH * CAP_CACHE_DPR);
+    const g = cv.getContext("2d");
+    if (!g) return null;
+
+    g.scale(CAP_CACHE_DPR, CAP_CACHE_DPR);
+    g.translate(pivotX, pivotY);
+
+    const ink = "#181126";
+    const neckHalfW = 4.8;
+
+    // 1. Dessous du chapeau + lamelles radiales bioluminescentes
+    const underY = 2.0;
+    const underRy = capRy * 0.42;
+    g.fillStyle = rgbStr(gillCol);
+    g.beginPath();
+    g.ellipse(0, underY, capRx * 0.96, underRy, 0, 0, Math.PI * 2);
+    g.fill();
+
+    g.save();
+    g.clip();
+    g.fillStyle = rgbStr(gillGlowCol, 0.28);
+    g.beginPath();
+    g.ellipse(0, underY, capRx * 0.68, underRy * 0.72, 0, 0, Math.PI * 2);
+    g.fill();
+
+    g.strokeStyle = rgbStr(gillGlowCol, 0.46);
+    g.lineWidth = 1.0;
+    g.beginPath();
+    const gillCount = 12;
+    for (let i = 0; i <= gillCount; i++) {
+      const ang = (Math.PI * i) / gillCount;
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      g.moveTo(ca * neckHalfW * 0.65, underY + sa * 1.2);
+      g.lineTo(ca * capRx * 0.95, underY + sa * underRy * 0.96);
+    }
+    g.stroke();
+    g.restore();
+
+    g.strokeStyle = ink;
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.ellipse(0, underY, capRx * 0.96, underRy, 0, 0, Math.PI);
+    g.stroke();
+
+    // 2. Dôme du chapeau (silhouette festonnée + modelé 3 tons)
+    const domeTopY = -capRy * 1.42;
+    g.beginPath();
+    g.moveTo(-capRx, 1.2);
+    g.bezierCurveTo(-capRx * 1.04, -capRy * 0.62, -capRx * 0.56, domeTopY, 0, domeTopY);
+    g.bezierCurveTo(capRx * 0.56, domeTopY, capRx * 1.04, -capRy * 0.62, capRx, 1.2);
+    g.quadraticCurveTo(capRx * 0.62, 4.4, capRx * 0.28, 3.0);
+    g.quadraticCurveTo(0, 4.8, -capRx * 0.28, 3.0);
+    g.quadraticCurveTo(-capRx * 0.62, 4.4, -capRx, 1.2);
+    g.closePath();
+    g.fillStyle = rgbStr(capBaseCol);
+    g.fill();
+
+    g.save();
+    g.clip();
+
+    g.fillStyle = rgbStr(capDarkCol, 0.72);
+    g.beginPath();
+    g.ellipse(capRx * 0.24, capRy * 0.16, capRx * 0.96, capRy * 0.92, -0.15, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = rgbStr(capBaseCol, 0.94);
+    g.beginPath();
+    g.ellipse(-capRx * 0.14, -capRy * 0.42, capRx * 0.88, capRy * 0.86, -0.1, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = rgbStr(capLightCol, 0.68);
+    g.beginPath();
+    g.ellipse(-capRx * 0.26, -capRy * 0.68, capRx * 0.56, capRy * 0.48, -0.25, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = "rgba(255, 255, 255, 0.34)";
+    g.beginPath();
+    g.ellipse(-capRx * 0.34, -capRy * 0.88, capRx * 0.24, capRy * 0.16, -0.35, 0, Math.PI * 2);
+    g.fill();
+
+    g.strokeStyle = rgbStr(capDarkCol, 0.28);
+    g.lineWidth = 1.0;
+    g.beginPath();
+    for (const rFrac of [-0.58, -0.24, 0.24, 0.58]) {
+      g.moveTo(0, domeTopY * 0.85);
+      g.quadraticCurveTo(capRx * rFrac * 0.72, -capRy * 0.52, capRx * rFrac, 3.2);
+    }
+    g.stroke();
+
+    g.strokeStyle = rgbStr(gillGlowCol, 0.42);
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(-capRx * 0.92, 1.5);
+    g.quadraticCurveTo(0, 4.2, capRx * 0.92, 1.5);
+    g.stroke();
+
+    // Taches bioluminescentes en relief
+    const spots = [
+      { u: -0.46, v: -0.26, rx: 0.17, ry: 0.11, rot: -0.35 },
+      { u: 0.42, v: -0.22, rx: 0.16, ry: 0.10, rot: 0.32 },
+      { u: -0.14, v: -0.58, rx: 0.14, ry: 0.09, rot: -0.1 },
+      { u: 0.22, v: -0.52, rx: 0.11, ry: 0.075, rot: 0.22 },
+      { u: -0.66, v: 0.04, rx: 0.11, ry: 0.07, rot: -0.5 },
+      { u: 0.64, v: 0.06, rx: 0.10, ry: 0.065, rot: 0.48 },
+    ];
+    for (const sp of spots) {
+      const sx = sp.u * capRx;
+      const sy = (sp.v * 0.9 - 0.28) * capRy;
+      const srx = sp.rx * capRx;
+      const sry = sp.ry * capRy;
+      g.fillStyle = rgbStr(capDarkCol, 0.55);
+      g.beginPath();
+      g.ellipse(sx + 0.7, sy + 0.9, srx * 1.12, sry * 1.12, sp.rot, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = rgbStr(spotCol, 0.90);
+      g.beginPath();
+      g.ellipse(sx, sy, srx, sry, sp.rot, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = "rgba(255, 255, 255, 0.65)";
+      g.beginPath();
+      g.ellipse(sx - srx * 0.25, sy - sry * 0.25, srx * 0.42, sry * 0.38, sp.rot, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+
+    g.strokeStyle = ink;
+    g.lineWidth = 2.0;
+    g.lineJoin = "round";
+    g.stroke();
+
+    const entry = { canvas: cv, logicalW, logicalH, pivotX, pivotY, refRx: capRx, refRy: capRy };
+    if (capSpriteCache.size >= 48) {
+      const oldest = capSpriteCache.keys().next().value;
+      if (oldest !== undefined) capSpriteCache.delete(oldest);
+    }
+    capSpriteCache.set(key, entry);
+    return entry;
   }
 
   function buildPaletteFromTint(tintHex) {
@@ -579,53 +781,55 @@
 
   // Dessine le champignon avec sa semelle de pied ancrée exactement à (footScreenX, footScreenY)
   // et le sommet du pied à (topScreenX, topScreenY).
+  // Optimisé mobile : 0 ctx.clip(), chapeau pré-rendu en cache sprite, couleurs pré-calculées.
   function renderMushroomBody(ctx, m, footScreenX, footScreenY, topScreenX, topScreenY, sc, timeSec, env) {
     const pal = m.palette;
     const flash = m.hitFlash > 0.06 ? m.hitFlash * 0.78 : 0;
+    const css = flash > 0 ? null : getPaletteCss(pal);
     const mixWhite = (col) => (flash > 0 ? mixRGB(col, [255, 255, 255], flash) : col);
 
-    const stemBaseCol = mixWhite(pal.stemBase);
-    const stemLightCol = mixWhite(pal.stemLight);
-    const stemShadowCol = mixWhite(pal.stemShadow);
-    const capBaseCol = mixWhite(pal.capBase);
-    const capLightCol = mixWhite(pal.capLight);
-    const capDarkCol = mixWhite(pal.capDark);
-    const gillCol = mixWhite(pal.gill);
-    const gillGlowCol = mixWhite(pal.gillGlow);
-    const spotCol = mixWhite(pal.spot);
-    const mossCol = mixWhite(pal.moss);
+    const stemBaseCss = css ? css.stemBase : rgbStr(mixWhite(pal.stemBase));
+    const stemLightCss = css ? css.stemLight : rgbStr(mixWhite(pal.stemLight), 0.85);
+    const stemLightCollarCss = css ? css.stemLightCollar : rgbStr(mixWhite(pal.stemLight), 0.92);
+    const stemShadowCss = css ? css.stemShadow : rgbStr(mixWhite(pal.stemShadow), 0.72);
+    const stemShadowLineCss = css ? css.stemShadowLine : rgbStr(mixWhite(pal.stemShadow), 0.58);
+    const stemShadowCollarCss = css ? css.stemShadowCollar : rgbStr(mixWhite(pal.stemShadow), 0.85);
+    const stemTopShadowCss = css ? css.stemTopShadow : rgbStr(shadeRGB(mixWhite(pal.stemShadow), -0.22), 0.45);
+    const capBaseCss = css ? css.capBase : rgbStr(mixWhite(pal.capBase));
+    const mossCss = css ? css.moss : rgbStr(mixWhite(pal.moss), 0.92);
+    const mossSolidCss = css ? css.mossSolid : rgbStr(mixWhite(pal.moss), 0.95);
+    const eyeGlowCss = css ? css.eyeGlow : rgbStr(pal.eyeGlow, 0.96);
 
     const ink = "#181126";
-    const stemHalfW = Math.max(3, m.stemW * 0.5 * m.stemScaleX * (sc / (m.scale || 1)));
+    const invBaseScale = 1 / (m.scale || 1);
+    const stemHalfW = Math.max(3, m.stemW * 0.5 * m.stemScaleX * (sc * invBaseScale));
     const baseBulgeW = stemHalfW * 1.48;
     const neckHalfW = stemHalfW * 0.78;
-    const midX = (footScreenX + topScreenX) * 0.5 - m.leanX * 0.25 * (sc / (m.scale || 1));
+    const midX = (footScreenX + topScreenX) * 0.5 - m.leanX * 0.25 * (sc * invBaseScale);
     const midY = (footScreenY + topScreenY) * 0.5;
 
     // 1. Base moussue / volva au contact du sol (ancrage ferme à footScreenX, footScreenY)
     ctx.save();
+    ctx.strokeStyle = ink;
     for (const cl of m.baseClumps) {
       const cx = footScreenX + cl.side * baseBulgeW * 0.85;
       const cy = footScreenY + 0.5 * sc;
       if (cl.isMiniCap) {
-        // Minuscule champignon compagnon au ras du sol
-        ctx.fillStyle = rgbStr(stemBaseCol);
-        ctx.strokeStyle = ink;
+        ctx.fillStyle = stemBaseCss;
         ctx.lineWidth = Math.max(0.8, 1.1 * sc);
         ctx.beginPath();
-        ctx.roundRect(cx - 1.6 * sc, cy - 4.2 * sc, 3.2 * sc, 4.4 * sc, 1.2 * sc);
+        ctx.rect(cx - 1.6 * sc, cy - 4.2 * sc, 3.2 * sc, 4.4 * sc);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = rgbStr(capBaseCol);
+        ctx.fillStyle = capBaseCss;
         ctx.beginPath();
         ctx.ellipse(cx, cy - 4.5 * sc, 4.0 * sc, 2.5 * sc, 0, Math.PI, Math.PI * 2);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
       } else {
-        ctx.fillStyle = rgbStr(mossCol, 0.92);
-        ctx.strokeStyle = ink;
+        ctx.fillStyle = mossCss;
         ctx.lineWidth = Math.max(0.8, 1.0 * sc);
         ctx.beginPath();
         ctx.ellipse(cx, cy - cl.h * 0.25 * sc, cl.w * sc, cl.h * 0.55 * sc, 0, Math.PI, Math.PI * 2);
@@ -635,47 +839,44 @@
       }
     }
 
-    // 2. Pied modelé en Bézier (base évasée posée à plat sur footScreenY -> collerette sous chapeau)
+    // 2. Pied modelé en Bézier (sans ctx.clip() : ombres et reflets inscrits dans le volume du pied)
     const soleY = footScreenY + 0.8 * sc;
+    const ctrlLowY = footScreenY - (footScreenY - topScreenY) * 0.22;
     ctx.beginPath();
     ctx.moveTo(footScreenX - baseBulgeW, soleY);
     ctx.quadraticCurveTo(footScreenX, soleY + 3.2 * sc, footScreenX + baseBulgeW, soleY);
     ctx.bezierCurveTo(
-      footScreenX + baseBulgeW * 1.05, footScreenY - (footScreenY - topScreenY) * 0.22,
+      footScreenX + baseBulgeW * 1.05, ctrlLowY,
       midX + stemHalfW * 0.95, midY,
       topScreenX + neckHalfW, topScreenY
     );
     ctx.lineTo(topScreenX - neckHalfW, topScreenY);
     ctx.bezierCurveTo(
       midX - stemHalfW * 0.95, midY,
-      footScreenX - baseBulgeW * 1.05, footScreenY - (footScreenY - topScreenY) * 0.22,
+      footScreenX - baseBulgeW * 1.05, ctrlLowY,
       footScreenX - baseBulgeW, soleY
     );
     ctx.closePath();
-    ctx.fillStyle = rgbStr(stemBaseCol);
+    ctx.fillStyle = stemBaseCss;
     ctx.fill();
 
-    // Ombre volumique côté droit du pied + reflet chaud côté gauche
-    ctx.save();
-    ctx.clip();
-    ctx.fillStyle = rgbStr(stemShadowCol, 0.72);
+    // Ombre volumique côté droit du pied (épouse le bord droit du pied, 0 clip)
+    ctx.fillStyle = stemShadowCss;
     ctx.beginPath();
-    ctx.moveTo(footScreenX + baseBulgeW * 0.12, soleY + 4 * sc);
-    ctx.lineTo(footScreenX + baseBulgeW * 1.3, soleY + 4 * sc);
-    ctx.lineTo(topScreenX + neckHalfW * 1.4, topScreenY - 2 * sc);
-    ctx.lineTo(topScreenX + neckHalfW * 0.08, topScreenY - 2 * sc);
-    ctx.quadraticCurveTo(midX + stemHalfW * 0.25, midY, footScreenX + baseBulgeW * 0.12, soleY + 4 * sc);
+    ctx.moveTo(footScreenX + baseBulgeW * 0.14, soleY + 1.2 * sc);
+    ctx.quadraticCurveTo(footScreenX + baseBulgeW * 0.62, soleY + 1.6 * sc, footScreenX + baseBulgeW * 0.98, soleY);
+    ctx.bezierCurveTo(
+      footScreenX + baseBulgeW * 1.02, ctrlLowY,
+      midX + stemHalfW * 0.92, midY,
+      topScreenX + neckHalfW * 0.96, topScreenY
+    );
+    ctx.lineTo(topScreenX + neckHalfW * 0.08, topScreenY);
+    ctx.quadraticCurveTo(midX + stemHalfW * 0.24, midY, footScreenX + baseBulgeW * 0.14, soleY + 1.2 * sc);
     ctx.closePath();
     ctx.fill();
 
-    // Ombre portée du chapeau sur le haut du pied
-    ctx.fillStyle = rgbStr(shadeRGB(stemShadowCol, -0.22), 0.45);
-    ctx.beginPath();
-    ctx.ellipse(topScreenX, topScreenY + 2.5 * sc, neckHalfW * 1.45, 5.2 * sc, 0, 0, Math.PI * 2);
-    ctx.fill();
-
     // Reflet clair côté gauche
-    ctx.fillStyle = rgbStr(stemLightCol, 0.85);
+    ctx.fillStyle = stemLightCss;
     ctx.beginPath();
     ctx.moveTo(footScreenX - baseBulgeW * 0.72, soleY);
     ctx.quadraticCurveTo(midX - stemHalfW * 0.62, midY, topScreenX - neckHalfW * 0.58, topScreenY);
@@ -684,175 +885,81 @@
     ctx.closePath();
     ctx.fill();
 
-    // Stries fibreuses longitudinales & petites taches à la base
-    ctx.strokeStyle = rgbStr(stemShadowCol, 0.58);
+    // Ombre portée du chapeau sur le haut du pied
+    ctx.fillStyle = stemTopShadowCss;
+    ctx.beginPath();
+    ctx.ellipse(topScreenX, topScreenY + 2.5 * sc, neckHalfW * 1.05, 4.2 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stries fibreuses longitudinales groupées en 1 seul stroke
+    ctx.strokeStyle = stemShadowLineCss;
     ctx.lineWidth = Math.max(0.7, 1.0 * sc);
+    ctx.beginPath();
     for (const frac of [-0.36, 0.02, 0.38]) {
-      ctx.beginPath();
       ctx.moveTo(footScreenX + baseBulgeW * frac, soleY - 1.5 * sc);
       ctx.quadraticCurveTo(
         midX + stemHalfW * frac * 0.9, midY,
         topScreenX + neckHalfW * frac * 0.85, topScreenY + 2 * sc
       );
-      ctx.stroke();
     }
+    ctx.stroke();
 
     // Collerette / anneau texturé sous les lamelles
-    ctx.fillStyle = rgbStr(stemLightCol, 0.92);
-    ctx.strokeStyle = rgbStr(stemShadowCol, 0.85);
+    ctx.fillStyle = stemLightCollarCss;
+    ctx.strokeStyle = stemShadowCollarCss;
     ctx.lineWidth = Math.max(0.8, 1.1 * sc);
     ctx.beginPath();
-    ctx.ellipse(topScreenX, topScreenY + 4.5 * sc, neckHalfW * 1.24, 2.8 * sc, m.capTilt * 0.6, 0, Math.PI * 2);
+    ctx.ellipse(topScreenX, topScreenY + 4.5 * sc, neckHalfW * 1.12, 2.6 * sc, m.capTilt * 0.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.restore();
 
     // Contour encre du pied
+    ctx.beginPath();
+    ctx.moveTo(footScreenX - baseBulgeW, soleY);
+    ctx.quadraticCurveTo(footScreenX, soleY + 3.2 * sc, footScreenX + baseBulgeW, soleY);
+    ctx.bezierCurveTo(
+      footScreenX + baseBulgeW * 1.05, ctrlLowY,
+      midX + stemHalfW * 0.95, midY,
+      topScreenX + neckHalfW, topScreenY
+    );
+    ctx.lineTo(topScreenX - neckHalfW, topScreenY);
+    ctx.bezierCurveTo(
+      midX - stemHalfW * 0.95, midY,
+      footScreenX - baseBulgeW * 1.05, ctrlLowY,
+      footScreenX - baseBulgeW, soleY
+    );
+    ctx.closePath();
     ctx.strokeStyle = ink;
     ctx.lineWidth = Math.max(1.2, 1.8 * sc);
     ctx.lineJoin = "round";
     ctx.stroke();
 
-    // Petits crampons/racines devant la semelle pour souligner l'ancrage au sol
-    ctx.fillStyle = rgbStr(mossCol, 0.95);
+    // Petits crampons/racines devant la semelle
+    ctx.fillStyle = mossSolidCss;
     ctx.beginPath();
     ctx.ellipse(footScreenX - baseBulgeW * 0.55, soleY - 0.3 * sc, 2.6 * sc, 1.4 * sc, -0.2, 0, Math.PI * 2);
     ctx.ellipse(footScreenX + baseBulgeW * 0.58, soleY - 0.2 * sc, 2.3 * sc, 1.3 * sc, 0.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3. Chapeau sculpté, lamelles, taches en relief et visage expressif
-    const capRx = m.capRx * m.capScaleX * (sc / (m.scale || 1));
-    const capRy = m.capRy * m.capScaleY * (sc / (m.scale || 1));
+    // 3. Chapeau pré-rendu en sprite mis en cache (1 drawImage au lieu de 2 ctx.clip() + ~45 appels)
+    const capRx = m.capRx * m.capScaleX * (sc * invBaseScale);
+    const capRy = m.capRy * m.capScaleY * (sc * invBaseScale);
 
     ctx.translate(topScreenX, topScreenY);
-    ctx.rotate(m.capTilt);
+    if (m.capTilt) ctx.rotate(m.capTilt);
 
-    // 3a. Dessous du chapeau + lamelles radiales bioluminescentes
-    const underY = 2.0 * sc;
-    const underRy = capRy * 0.42;
-    ctx.fillStyle = rgbStr(gillCol);
-    ctx.beginPath();
-    ctx.ellipse(0, underY, capRx * 0.96, underRy, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.save();
-    ctx.clip();
-    // Lueur interne des lamelles autour du pied
-    ctx.fillStyle = rgbStr(gillGlowCol, 0.28);
-    ctx.beginPath();
-    ctx.ellipse(0, underY, capRx * 0.68, underRy * 0.72, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Rayons de lamelles
-    ctx.strokeStyle = rgbStr(gillGlowCol, 0.46);
-    ctx.lineWidth = Math.max(0.7, 1.0 * sc);
-    const gillCount = 12;
-    for (let i = 0; i <= gillCount; i++) {
-      const ang = (Math.PI * i) / gillCount;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(ang) * neckHalfW * 0.65, underY + Math.sin(ang) * 1.2 * sc);
-      ctx.lineTo(Math.cos(ang) * capRx * 0.95, underY + Math.sin(ang) * underRy * 0.96);
-      ctx.stroke();
+    const capSprite = getCapSprite(pal, m.hitFlash || 0);
+    if (capSprite) {
+      const sx = capRx / capSprite.refRx;
+      const sy = capRy / capSprite.refRy;
+      ctx.drawImage(
+        capSprite.canvas,
+        -capSprite.pivotX * sx,
+        -capSprite.pivotY * sy,
+        capSprite.logicalW * sx,
+        capSprite.logicalH * sy
+      );
     }
-    ctx.restore();
-
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = Math.max(1.1, 1.6 * sc);
-    ctx.beginPath();
-    ctx.ellipse(0, underY, capRx * 0.96, underRy, 0, 0, Math.PI);
-    ctx.stroke();
-
-    // 3b. Dôme du chapeau (silhouette légèrement festonnée + modelé 3 tons)
-    const domeTopY = -capRy * 1.42;
-    ctx.beginPath();
-    ctx.moveTo(-capRx, 1.2 * sc);
-    ctx.bezierCurveTo(-capRx * 1.04, -capRy * 0.62, -capRx * 0.56, domeTopY, 0, domeTopY);
-    ctx.bezierCurveTo(capRx * 0.56, domeTopY, capRx * 1.04, -capRy * 0.62, capRx, 1.2 * sc);
-    // Bord inférieur festonné en 3 vagues douces
-    ctx.quadraticCurveTo(capRx * 0.62, 4.4 * sc, capRx * 0.28, 3.0 * sc);
-    ctx.quadraticCurveTo(0, 4.8 * sc, -capRx * 0.28, 3.0 * sc);
-    ctx.quadraticCurveTo(-capRx * 0.62, 4.4 * sc, -capRx, 1.2 * sc);
-    ctx.closePath();
-    ctx.fillStyle = rgbStr(capBaseCol);
-    ctx.fill();
-
-    ctx.save();
-    ctx.clip();
-
-    // Ombre profonde en bas à droite du dôme
-    ctx.fillStyle = rgbStr(capDarkCol, 0.72);
-    ctx.beginPath();
-    ctx.ellipse(capRx * 0.24, capRy * 0.16, capRx * 0.96, capRy * 0.92, -0.15, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Zone médiane lumineuse décalée haut-gauche
-    ctx.fillStyle = rgbStr(capBaseCol, 0.94);
-    ctx.beginPath();
-    ctx.ellipse(-capRx * 0.14, -capRy * 0.42, capRx * 0.88, capRy * 0.86, -0.1, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Modelé chaud / croissant spéculaire haut-gauche
-    ctx.fillStyle = rgbStr(capLightCol, 0.68);
-    ctx.beginPath();
-    ctx.ellipse(-capRx * 0.26, -capRy * 0.68, capRx * 0.56, capRy * 0.48, -0.25, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
-    ctx.beginPath();
-    ctx.ellipse(-capRx * 0.34, -capRy * 0.88, capRx * 0.24, capRy * 0.16, -0.35, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Subtiles nervures radiales sur le dôme
-    ctx.strokeStyle = rgbStr(capDarkCol, 0.28);
-    ctx.lineWidth = Math.max(0.7, 1.0 * sc);
-    for (const rFrac of [-0.58, -0.24, 0.24, 0.58]) {
-      ctx.beginPath();
-      ctx.moveTo(0, domeTopY * 0.85);
-      ctx.quadraticCurveTo(capRx * rFrac * 0.72, -capRy * 0.52, capRx * rFrac, 3.2 * sc);
-      ctx.stroke();
-    }
-
-    // Liseré lumineux réfléchi par les lamelles tout en bas du rebord
-    ctx.strokeStyle = rgbStr(gillGlowCol, 0.42);
-    ctx.lineWidth = Math.max(0.9, 1.5 * sc);
-    ctx.beginPath();
-    ctx.moveTo(-capRx * 0.92, 1.5 * sc);
-    ctx.quadraticCurveTo(0, 4.2 * sc, capRx * 0.92, 1.5 * sc);
-    ctx.stroke();
-
-    // 3c. Taches bioluminescentes en relief
-    const pulse = 0.82 + 0.18 * Math.sin((timeSec || 0) * 4.2 + m.phase);
-    for (const sp of m.spots) {
-      const sx = sp.u * capRx;
-      const sy = (sp.v * 0.9 - 0.28) * capRy;
-      const srx = sp.rx * capRx;
-      const sry = sp.ry * capRy;
-
-      // Petit creux sombre périphérique
-      ctx.fillStyle = rgbStr(capDarkCol, 0.55);
-      ctx.beginPath();
-      ctx.ellipse(sx + 0.7 * sc, sy + 0.9 * sc, srx * 1.12, sry * 1.12, sp.rot, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Pastille lumineuse
-      ctx.fillStyle = rgbStr(spotCol, 0.92 * pulse);
-      ctx.beginPath();
-      ctx.ellipse(sx, sy, srx, sry, sp.rot, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Reflet blanc interne
-      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
-      ctx.beginPath();
-      ctx.ellipse(sx - srx * 0.25, sy - sry * 0.25, srx * 0.42, sry * 0.38, sp.rot, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // Contour net encre du chapeau
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = Math.max(1.3, 2.0 * sc);
-    ctx.lineJoin = "round";
-    ctx.stroke();
 
     // 4. Yeux expressifs sous l'ombre du rebord (orientés vers la cible / le saut)
     const alien = env && env.alien;
@@ -868,39 +975,43 @@
     const faceCenterY = 6.2 * sc;
     const eyeSep = 4.6 * sc;
     const eyeR = 2.8 * sc;
+    const eyeRy = eyeR * squintScale;
 
-    for (const side of [-1, 1]) {
-      const ex = faceCenterX + side * eyeSep;
-      const ey = faceCenterY;
-      ctx.save();
-      ctx.translate(ex, ey);
-      ctx.scale(1, squintScale);
+    // Orbites ombrées (batchées en 1 fill)
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.ellipse(faceCenterX - eyeSep, faceCenterY, eyeR * 1.25, eyeRy * 1.25, 0, 0, Math.PI * 2);
+    ctx.moveTo(faceCenterX + eyeSep + eyeR * 1.25, faceCenterY);
+    ctx.ellipse(faceCenterX + eyeSep, faceCenterY, eyeR * 1.25, eyeRy * 1.25, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-      // Orbite ombrée
-      ctx.fillStyle = ink;
-      ctx.beginPath();
-      ctx.arc(0, 0, eyeR * 1.25, 0, Math.PI * 2);
-      ctx.fill();
+    // Sclères lumineuses (batchées en 1 fill)
+    ctx.fillStyle = m.mode === "chase" ? eyeGlowCss : "#f6fffc";
+    ctx.beginPath();
+    ctx.ellipse(faceCenterX - eyeSep, faceCenterY, eyeR, eyeRy, 0, 0, Math.PI * 2);
+    ctx.moveTo(faceCenterX + eyeSep + eyeR, faceCenterY);
+    ctx.ellipse(faceCenterX + eyeSep, faceCenterY, eyeR, eyeRy, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-      // Sclère lumineuse
-      ctx.fillStyle = m.mode === "chase" ? rgbStr(pal.eyeGlow, 0.96) : "#f6fffc";
-      ctx.beginPath();
-      ctx.arc(0, 0, eyeR, 0, Math.PI * 2);
-      ctx.fill();
+    // Pupilles (batchées en 1 fill)
+    const pupOx = lookDx * eyeR * 0.28;
+    const pupOy = lookDy * eyeRy * 0.22;
+    ctx.fillStyle = "#170d24";
+    ctx.beginPath();
+    ctx.ellipse(faceCenterX - eyeSep + pupOx, faceCenterY + pupOy, eyeR * 0.54, eyeRy * 0.54, 0, 0, Math.PI * 2);
+    ctx.moveTo(faceCenterX + eyeSep + pupOx + eyeR * 0.54, faceCenterY + pupOy);
+    ctx.ellipse(faceCenterX + eyeSep + pupOx, faceCenterY + pupOy, eyeR * 0.54, eyeRy * 0.54, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-      // Pupille
-      ctx.fillStyle = "#170d24";
-      ctx.beginPath();
-      ctx.arc(lookDx * eyeR * 0.28, lookDy * eyeR * 0.22, eyeR * 0.54, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Reflet
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(-eyeR * 0.24, -eyeR * 0.26, eyeR * 0.26, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
+    // Reflets (batchés en 1 fill)
+    const refOx = -eyeR * 0.24;
+    const refOy = -eyeRy * 0.26;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.ellipse(faceCenterX - eyeSep + refOx, faceCenterY + refOy, eyeR * 0.26, eyeRy * 0.26, 0, 0, Math.PI * 2);
+    ctx.moveTo(faceCenterX + eyeSep + refOx + eyeR * 0.26, faceCenterY + refOy);
+    ctx.ellipse(faceCenterX + eyeSep + refOx, faceCenterY + refOy, eyeR * 0.26, eyeRy * 0.26, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.restore();
   }

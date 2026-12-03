@@ -4575,6 +4575,17 @@
       const st = getExtensionStateRecord(extKey);
       if (st.permanently_disabled || evaluateDeactivateCondition(extDef)) return;
       if (filename === "parallaxe_25d.html") {
+        const silentSt = extensionStates.get("__biome_default_parallax25d__");
+        const silentOverrides = silentSt && silentSt.state && typeof silentSt.state.biomeOverrides === "object"
+          ? silentSt.state.biomeOverrides
+          : null;
+        if (silentOverrides) {
+          st.state = st.state && typeof st.state === "object" ? st.state : {};
+          const curOverrides = (st.state.biomeOverrides && typeof st.state.biomeOverrides === "object")
+            ? st.state.biomeOverrides
+            : {};
+          st.state.biomeOverrides = Object.assign({}, silentOverrides, curOverrides);
+        }
         disposeSilentParallax25D();
       }
       injectCachedStyles();

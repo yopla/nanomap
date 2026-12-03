@@ -1,0 +1,1748 @@
+{
+	"version": 1,
+	"id": "atelier_bricbroc_dinos",
+	"name": "🔧 L'Atelier Bric-Broc des Dinos (5 Plans)",
+	"description": "Cinématique en 5 plans dans une ambiance Bric-Broc : dinos qui craftent au marteau, à la clé et à la soudure, dinos qui réfléchissent en marchant les mains dans le dos ou en se grattant le menton, et apparition du Savant Dino avec son télescope en arrière-plan.",
+	"category": "story",
+	"chapter": "Acte III — Atelier Bric-Broc",
+	"tags": [
+		"dino",
+		"bricbroc",
+		"craft",
+		"telescope",
+		"savant"
+	],
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0.055,
+	"noFade": true,
+	"music": {
+		"preset": "bricbroc_workshop",
+		"bpm": 116,
+		"durationSec": 15.0
+	},
+	"shots": [
+		{
+			"id": "bb_1_etablissement",
+			"title": "Plan 1 — L'Atelier Bric-Broc (Plan Large)",
+			"note": "Plan large d'établissement : établis, écrans CRT, bobine Tesla, guirlandes néon ; un dino martèle, un autre marche les mains dans le dos et un troisième avance en se grattant le menton.",
+			"duration": 85,
+			"bgTop": "#0e0c1d",
+			"bgMid": "#241932",
+			"bgBottom": "#352624",
+			"vignette": 0.2,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -22,
+					"y": -6,
+					"zoom": 0.86,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 85,
+					"x": 18,
+					"y": 0,
+					"zoom": 0.94,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s1_stars",
+					"name": "Ciel Nocturne",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 0.2,
+					"params": {
+						"count": 75,
+						"seed": 3101,
+						"twinkle": 1.2,
+						"speedX": -0.6
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -95,
+							"alpha": 0.88,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_ground",
+					"name": "Décor & Sol Bric-Broc",
+					"kind": "preset_vector",
+					"preset": "bricbroc_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 0.92,
+					"params": {
+						"groundY": 112,
+						"neonColor": "#38bdf8",
+						"gearSpeed": 1.0,
+						"showCrane": true
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_neon",
+					"name": "Guirlande Néon",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 0.85,
+					"params": {
+						"variant": "neon_sign"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -142,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_crt",
+					"name": "Pile CRT & Bidon",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 0.96,
+					"params": {
+						"variant": "crt_stack",
+						"neon": "#38bdf8"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -330,
+							"y": 82,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_tesla",
+					"name": "Bobine Tesla Bric-Broc",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 0.96,
+					"params": {
+						"variant": "tesla_gizmo"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 345,
+							"y": 98,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_bench",
+					"name": "Établi Principal",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 1.0,
+					"params": {
+						"variant": "workbench",
+						"accent": "#f59e0b",
+						"neon": "#38bdf8"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -115,
+							"y": 78,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_dino_craft",
+					"name": "Dino Marteleur",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "bricolo_vert",
+					"clip": "craft_marteau",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.0,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -178,
+							"y": 60,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1.0,
+							"lookX": -110,
+							"lookY": 48,
+							"clipSpeed": 1.05,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_sparks",
+					"name": "Étincelles Établi",
+					"kind": "preset_vector",
+					"preset": "craft_sparks",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 1.0,
+					"params": {
+						"count": 14,
+						"color": "#ffd32a",
+						"accent": "#fb923c",
+						"rate": 1.1,
+						"spread": 56
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -118,
+							"y": 54,
+							"alpha": 0.92,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_dino_mains_dos",
+					"name": "Dino Penseur (Mains dans le dos)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "penseur_turquoise",
+					"clip": "marche_mains_dos",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.0,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -15,
+							"y": 64,
+							"sx": 1.04,
+							"sy": 1.04,
+							"alpha": 1.0,
+							"lookX": 140,
+							"lookY": 20,
+							"clipSpeed": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 85,
+							"x": 92,
+							"y": 64,
+							"sx": 1.04,
+							"sy": 1.04,
+							"alpha": 1.0,
+							"lookX": 230,
+							"lookY": 20,
+							"clipSpeed": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_dino_menton",
+					"name": "Dino Penseur (Gratte menton)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "mecano_corail",
+					"clip": "marche_gratte_menton",
+					"mood": "curieux",
+					"flipX": true,
+					"springStrength": 1.0,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 275,
+							"y": 66,
+							"sx": 1.02,
+							"sy": 1.02,
+							"alpha": 1.0,
+							"lookX": 120,
+							"lookY": 10,
+							"clipSpeed": 0.95,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 85,
+							"x": 182,
+							"y": 66,
+							"sx": 1.02,
+							"sy": 1.02,
+							"alpha": 1.0,
+							"lookX": 40,
+							"lookY": 10,
+							"clipSpeed": 0.95,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bb_2_craft_etincelles",
+			"title": "Plan 2 — Craft & Étincelles à l'Établi",
+			"note": "Plan moyen rapproché sur l'établi : marteau et soudure en duo sous une gerbe d'étincelles, tandis qu'un dino passe derrière en se grattant le menton.",
+			"duration": 85,
+			"bgTop": "#100c1f",
+			"bgMid": "#281b35",
+			"bgBottom": "#3b2824",
+			"vignette": 0.24,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 14,
+					"zoom": 1.24,
+					"rot": -0.8,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 17,
+					"x": 0,
+					"y": 12,
+					"zoom": 1.26,
+					"rot": 0.0,
+					"shake": 1.8,
+					"ease": "easeOut"
+				},
+				{
+					"f": 47,
+					"x": 0,
+					"y": 10,
+					"zoom": 1.3,
+					"rot": 0.4,
+					"shake": 1.8,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 85,
+					"x": 0,
+					"y": 8,
+					"zoom": 1.34,
+					"rot": 0.8,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s2_stars",
+					"name": "Ciel Atelier",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 0.2,
+					"params": {
+						"count": 60,
+						"seed": 3102,
+						"twinkle": 1.0,
+						"speedX": -0.3
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -90,
+							"alpha": 0.8,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_ground",
+					"name": "Sol Bric-Broc",
+					"kind": "preset_vector",
+					"preset": "bricbroc_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 0.9,
+					"params": {
+						"groundY": 112,
+						"neonColor": "#f59e0b",
+						"gearSpeed": 1.2,
+						"showCrane": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_scrap",
+					"name": "Tas de Ferraille",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 0.84,
+					"params": {
+						"variant": "scrap_pile"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -225,
+							"y": 88,
+							"alpha": 0.92,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_dino_bg_menton",
+					"name": "Dino Arrière-Plan (Gratte menton)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "mecano_corail",
+					"clip": "marche_gratte_menton",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.0,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 0.85,
+					"keys": [
+						{
+							"f": 0,
+							"x": -210,
+							"y": 62,
+							"sx": 0.86,
+							"sy": 0.86,
+							"alpha": 0.92,
+							"lookX": 0,
+							"lookY": 15,
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						},
+						{
+							"f": 85,
+							"x": 155,
+							"y": 62,
+							"sx": 0.86,
+							"sy": 0.86,
+							"alpha": 0.92,
+							"lookX": 240,
+							"lookY": 15,
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_bench",
+					"name": "Établi Central",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 1.0,
+					"params": {
+						"variant": "workbench",
+						"accent": "#f59e0b",
+						"neon": "#4ade80"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 82,
+							"sx": 1.15,
+							"sy": 1.15,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_dino_hammer",
+					"name": "Dino Bricolo (Marteau)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "bricolo_vert",
+					"clip": "craft_marteau",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 1.1,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -78,
+							"y": 54,
+							"sx": 1.2,
+							"sy": 1.2,
+							"alpha": 1.0,
+							"lookX": 0,
+							"lookY": 50,
+							"clipSpeed": 1.05,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_dino_welder",
+					"name": "Dino Inventeur (Soudure)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "inventeur_violet",
+					"clip": "craft_soudure",
+					"mood": "curieux",
+					"flipX": true,
+					"springStrength": 1.0,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 82,
+							"y": 54,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1.0,
+							"lookX": 0,
+							"lookY": 48,
+							"clipSpeed": 1.05,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_sparks_a",
+					"name": "Gerbe Étincelles Gauche",
+					"kind": "preset_vector",
+					"preset": "craft_sparks",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 1.0,
+					"params": {
+						"count": 16,
+						"color": "#ffd32a",
+						"accent": "#fb923c",
+						"rate": 1.3,
+						"spread": 68
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -12,
+							"y": 52,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_sparks_b",
+					"name": "Gerbe Étincelles Soudure",
+					"kind": "preset_vector",
+					"preset": "craft_sparks",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 1.0,
+					"params": {
+						"count": 12,
+						"color": "#38bdf8",
+						"accent": "#fde047",
+						"rate": 1.6,
+						"spread": 50
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 18,
+							"y": 48,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bb_3_reflexion_marche",
+			"title": "Plan 3 — Déambulation & Cogitation",
+			"note": "Travelling latéral dans l'allée Bric-Broc : deux dinos se croisent en réfléchissant (l'un les mains dans le dos, l'autre en se grattant le menton) pendant qu'un artisan serre à la clé.",
+			"duration": 90,
+			"bgTop": "#0b1024",
+			"bgMid": "#1e1a36",
+			"bgBottom": "#2d2229",
+			"vignette": 0.22,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -55,
+					"y": 10,
+					"zoom": 1.15,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 90,
+					"x": 65,
+					"y": 8,
+					"zoom": 1.15,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s3_stars",
+					"name": "Ciel Étoilé",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.2,
+					"params": {
+						"count": 70,
+						"seed": 3103,
+						"twinkle": 1.1,
+						"speedX": -0.4
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -90,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_ground",
+					"name": "Allée Bric-Broc",
+					"kind": "preset_vector",
+					"preset": "bricbroc_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.92,
+					"params": {
+						"groundY": 112,
+						"neonColor": "#c084fc",
+						"gearSpeed": 0.85,
+						"showCrane": true
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_neon",
+					"name": "Guirlande Lumineuse",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.86,
+					"params": {
+						"variant": "neon_sign"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 20,
+							"y": -134,
+							"alpha": 0.92,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_crt",
+					"name": "Écrans CRT & Bidon",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.9,
+					"params": {
+						"variant": "crt_stack",
+						"neon": "#4ade80"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -215,
+							"y": 82,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_tesla",
+					"name": "Bobine Tesla",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.9,
+					"params": {
+						"variant": "tesla_gizmo"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 255,
+							"y": 96,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_scrap",
+					"name": "Tas de Ferraille",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.96,
+					"params": {
+						"variant": "scrap_pile"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 165,
+							"y": 90,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_dino_wrench",
+					"name": "Dino Artisan (Clé à molette)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "bricolo_vert",
+					"clip": "craft_cle",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.0,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.96,
+					"keys": [
+						{
+							"f": 0,
+							"x": 182,
+							"y": 60,
+							"sx": 0.98,
+							"sy": 0.98,
+							"alpha": 1.0,
+							"lookX": 235,
+							"lookY": 48,
+							"clipSpeed": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_dino_mains_dos",
+					"name": "Dino Penseur (Mains dans le dos)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "penseur_turquoise",
+					"clip": "marche_mains_dos",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.05,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -125,
+							"y": 58,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1.0,
+							"lookX": 20,
+							"lookY": 10,
+							"clipSpeed": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 90,
+							"x": 58,
+							"y": 58,
+							"sx": 1.14,
+							"sy": 1.14,
+							"alpha": 1.0,
+							"lookX": 180,
+							"lookY": 10,
+							"clipSpeed": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_dino_menton",
+					"name": "Dino Mécano (Gratte menton)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "mecano_corail",
+					"clip": "marche_gratte_menton",
+					"mood": "curieux",
+					"flipX": true,
+					"springStrength": 1.05,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 115,
+							"y": 62,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1.0,
+							"lookX": -40,
+							"lookY": 8,
+							"clipSpeed": 0.95,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 90,
+							"x": -65,
+							"y": 62,
+							"sx": 1.12,
+							"sy": 1.12,
+							"alpha": 1.0,
+							"lookX": -180,
+							"lookY": 8,
+							"clipSpeed": 0.95,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bb_4_savant_arriere_plan",
+			"title": "Plan 4 — Le Savant & Son Télescope en Arrière-Plan",
+			"note": "Plan en profondeur : tandis que les dinos bricolent et cogitent au premier plan, le Savant Dino observe les constellations avec son télescope sur la butte d'observatoire en arrière-plan.",
+			"duration": 100,
+			"bgTop": "#080d22",
+			"bgMid": "#1a1c3f",
+			"bgBottom": "#2e2428",
+			"vignette": 0.2,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -8,
+					"y": -6,
+					"zoom": 0.96,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 100,
+					"x": 22,
+					"y": -10,
+					"zoom": 1.06,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s4_stars",
+					"name": "Ciel Étoilé Profond",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.22,
+					"params": {
+						"count": 95,
+						"seed": 3104,
+						"twinkle": 1.5,
+						"speedX": -0.35
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -90,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_constellation",
+					"name": "Constellation Céleste",
+					"kind": "preset_vector",
+					"preset": "constellation_web",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.32,
+					"params": {
+						"pattern": "crown",
+						"color": "#38bdf8",
+						"accent": "#ffd32a",
+						"scale": 0.85,
+						"speed": 1.1
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 215,
+							"y": -105,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_savant_rays",
+					"name": "Halo Discret Savant",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.55,
+					"params": {
+						"rays": 6,
+						"color": "#38bdf8",
+						"length": 220,
+						"speed": 0.35,
+						"spread": 0.14
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 240,
+							"y": -20,
+							"alpha": 0.22,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_ridge",
+					"name": "Butte Observatoire (Arrière-plan)",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.64,
+					"params": {
+						"variant": "observatory_ridge"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 245,
+							"y": 12,
+							"alpha": 0.96,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_savant_dino",
+					"name": "Savant Dino & Télescope (Arrière-plan)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "savant_telescope",
+					"clip": "observer_telescope",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 0.85,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.64,
+					"keys": [
+						{
+							"f": 0,
+							"x": 225,
+							"y": -26,
+							"sx": 0.68,
+							"sy": 0.68,
+							"alpha": 0.96,
+							"lookX": 320,
+							"lookY": -130,
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_telescope_prop",
+					"name": "Télescope sur Trépied (Arrière-plan)",
+					"kind": "symbol",
+					"symbolId": "telescope_dino_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.64,
+					"keys": [
+						{
+							"f": 0,
+							"x": 278,
+							"y": -16,
+							"sx": 0.85,
+							"sy": 0.85,
+							"alpha": 0.96,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_ground",
+					"name": "Sol Bric-Broc Premier Plan",
+					"kind": "preset_vector",
+					"preset": "bricbroc_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.94,
+					"params": {
+						"groundY": 112,
+						"neonColor": "#38bdf8",
+						"gearSpeed": 1.0,
+						"showCrane": false
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_bench",
+					"name": "Établi Premier Plan",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"params": {
+						"variant": "workbench",
+						"accent": "#f59e0b",
+						"neon": "#38bdf8"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -35,
+							"y": 82,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_dino_inventeur",
+					"name": "Dino Inventeur (Gratte menton -> Eurêka)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "inventeur_violet",
+					"clip": "reflechir_pause",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.0,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -250,
+							"y": 64,
+							"sx": 1.06,
+							"sy": 1.06,
+							"alpha": 1.0,
+							"lookX": -100,
+							"lookY": -10,
+							"clipSpeed": 1.0,
+							"ease": "linear"
+						},
+						{
+							"f": 56,
+							"x": -250,
+							"y": 64,
+							"sx": 1.06,
+							"sy": 1.06,
+							"alpha": 1.0,
+							"mood": "heureux",
+							"lookX": -40,
+							"lookY": -35,
+							"clipSpeed": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_dino_craft_fg",
+					"name": "Dino Bricolo (Clé à molette)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "bricolo_vert",
+					"clip": "craft_cle",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.0,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -98,
+							"y": 60,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1.0,
+							"lookX": -35,
+							"lookY": 55,
+							"clipSpeed": 1.05,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_sparks_fg",
+					"name": "Étincelles Établi",
+					"kind": "preset_vector",
+					"preset": "craft_sparks",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"params": {
+						"count": 12,
+						"color": "#ffd32a",
+						"accent": "#38bdf8",
+						"rate": 1.15,
+						"spread": 52
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -38,
+							"y": 56,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_dino_mains_dos_fg",
+					"name": "Dino Penseur (Mains dans le dos)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "penseur_turquoise",
+					"clip": "marche_mains_dos",
+					"mood": "curieux",
+					"flipX": true,
+					"springStrength": 1.0,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 205,
+							"y": 64,
+							"sx": 1.05,
+							"sy": 1.05,
+							"alpha": 1.0,
+							"lookX": 60,
+							"lookY": 20,
+							"clipSpeed": 0.95,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 100,
+							"x": 85,
+							"y": 64,
+							"sx": 1.05,
+							"sy": 1.05,
+							"alpha": 1.0,
+							"lookX": -40,
+							"lookY": 20,
+							"clipSpeed": 0.95,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bb_5_effervescence_bricbroc",
+			"title": "Plan 5 — Effervescence Bric-Broc (Ensemble)",
+			"note": "Grand plan d'ensemble en recul : tout l'atelier Bric-Broc bourdonne d'activité (craft, marche mains dans le dos, réflexion au menton) sous l'œil du Savant Dino et de son télescope en arrière-plan.",
+			"duration": 90,
+			"bgTop": "#0a0e22",
+			"bgMid": "#201738",
+			"bgBottom": "#332425",
+			"vignette": 0.18,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 4,
+					"zoom": 1.08,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 90,
+					"x": 0,
+					"y": -6,
+					"zoom": 0.84,
+					"rot": 0.0,
+					"shake": 0.0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s5_stars",
+					"name": "Ciel Étoilé",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.2,
+					"params": {
+						"count": 105,
+						"seed": 3105,
+						"twinkle": 1.4,
+						"speedX": -0.5
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -95,
+							"alpha": 0.92,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_particles",
+					"name": "Lueurs d'Atelier",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.45,
+					"params": {
+						"mode": "embers",
+						"count": 32,
+						"seed": 505,
+						"speed": 1.1,
+						"colors": [
+							"#ffd32a",
+							"#fb923c",
+							"#38bdf8",
+							"#4ade80"
+						]
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.72,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_ridge",
+					"name": "Butte Savant (Arrière-plan)",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.64,
+					"params": {
+						"variant": "observatory_ridge"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 270,
+							"y": 14,
+							"alpha": 0.94,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_savant",
+					"name": "Savant Dino & Télescope (Arrière-plan)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "savant_telescope",
+					"clip": "observer_telescope",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 0.85,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.64,
+					"keys": [
+						{
+							"f": 0,
+							"x": 252,
+							"y": -24,
+							"sx": 0.66,
+							"sy": 0.66,
+							"alpha": 0.95,
+							"lookX": 330,
+							"lookY": -135,
+							"clipSpeed": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_telescope",
+					"name": "Télescope (Arrière-plan)",
+					"kind": "symbol",
+					"symbolId": "telescope_dino_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.64,
+					"keys": [
+						{
+							"f": 0,
+							"x": 302,
+							"y": -14,
+							"sx": 0.82,
+							"sy": 0.82,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_ground",
+					"name": "Sol & Grue Bric-Broc",
+					"kind": "preset_vector",
+					"preset": "bricbroc_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.92,
+					"params": {
+						"groundY": 112,
+						"neonColor": "#38bdf8",
+						"gearSpeed": 1.15,
+						"showCrane": true
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_neon",
+					"name": "Guirlande Néon",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.88,
+					"params": {
+						"variant": "neon_sign"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -145,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_crt",
+					"name": "Pile CRT",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.96,
+					"params": {
+						"variant": "crt_stack",
+						"neon": "#38bdf8"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -340,
+							"y": 82,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_tesla",
+					"name": "Bobine Tesla",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.96,
+					"params": {
+						"variant": "tesla_gizmo"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 350,
+							"y": 98,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_bench",
+					"name": "Établi Principal",
+					"kind": "preset_vector",
+					"preset": "bricbroc_props",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"params": {
+						"variant": "workbench",
+						"accent": "#f59e0b",
+						"neon": "#f472b6"
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -120,
+							"y": 80,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_dino_marteau",
+					"name": "Dino Marteleur",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "bricolo_vert",
+					"clip": "craft_marteau",
+					"mood": "heureux",
+					"flipX": false,
+					"springStrength": 1.05,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -192,
+							"y": 60,
+							"sx": 1.08,
+							"sy": 1.08,
+							"alpha": 1.0,
+							"lookX": -120,
+							"lookY": 48,
+							"clipSpeed": 1.1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_dino_soudure",
+					"name": "Dino Soudeur",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "inventeur_violet",
+					"clip": "craft_soudure",
+					"mood": "curieux",
+					"flipX": true,
+					"springStrength": 1.0,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -52,
+							"y": 60,
+							"sx": 1.06,
+							"sy": 1.06,
+							"alpha": 1.0,
+							"lookX": -120,
+							"lookY": 46,
+							"clipSpeed": 1.1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_sparks",
+					"name": "Étincelles Établi",
+					"kind": "preset_vector",
+					"preset": "craft_sparks",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"params": {
+						"count": 16,
+						"color": "#ffd32a",
+						"accent": "#38bdf8",
+						"rate": 1.35,
+						"spread": 60
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": -120,
+							"y": 54,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_dino_mains_dos",
+					"name": "Dino Penseur (Mains dans le dos)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "penseur_turquoise",
+					"clip": "marche_mains_dos",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.05,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 58,
+							"y": 64,
+							"sx": 1.04,
+							"sy": 1.04,
+							"alpha": 1.0,
+							"lookX": 180,
+							"lookY": 16,
+							"clipSpeed": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 90,
+							"x": 168,
+							"y": 64,
+							"sx": 1.04,
+							"sy": 1.04,
+							"alpha": 1.0,
+							"lookX": 270,
+							"lookY": 16,
+							"clipSpeed": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_dino_menton",
+					"name": "Dino Mécano (Gratte menton)",
+					"kind": "rig",
+					"rigId": "dino_bricoleur",
+					"variant": "mecano_corail",
+					"clip": "marche_gratte_menton",
+					"mood": "curieux",
+					"flipX": true,
+					"springStrength": 1.05,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 272,
+							"y": 66,
+							"sx": 1.04,
+							"sy": 1.04,
+							"alpha": 1.0,
+							"lookX": 140,
+							"lookY": 12,
+							"clipSpeed": 0.95,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 90,
+							"x": 152,
+							"y": 66,
+							"sx": 1.04,
+							"sy": 1.04,
+							"alpha": 1.0,
+							"lookX": 40,
+							"lookY": 12,
+							"clipSpeed": 0.95,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		}
+	]
+}
