@@ -181,10 +181,9 @@
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
-      @keyframes bbis-pop-in {
-        0% { transform: scale(0.86) rotate(-1.5deg); opacity: 0; }
-        65% { transform: scale(1.03) rotate(0.6deg); opacity: 1; }
-        100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      @keyframes bbis-fade-in {
+        from { opacity: 0; transform: scale(0.97); }
+        to { opacity: 1; transform: scale(1); }
       }
       @keyframes bbis-radar-spin {
         from { transform: rotate(0deg); }
@@ -192,107 +191,73 @@
       }
       @keyframes bbis-pulse {
         0%, 100% { opacity: 0.45; transform: scale(1); }
-        50% { opacity: 1; transform: scale(1.18); }
-      }
-      @keyframes bbis-twinkle {
-        0%, 100% { opacity: 0.35; transform: scale(0.85); }
-        50% { opacity: 1; transform: scale(1.18); }
-      }
-      @keyframes bbis-beacon {
-        0%, 100% { opacity: 0.72; transform: scale(0.94); }
         50% { opacity: 1; transform: scale(1.12); }
       }
-      @keyframes bbis-float {
-        0%, 100% { transform: translateY(0) rotate(-2.5deg); }
-        50% { transform: translateY(-3px) rotate(1deg); }
-      }
       #ext-modal-card:has(.bbis-wrap) {
-        font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, Segoe UI, sans-serif;
-        border: 3.5px solid #161326;
-        border-radius: 28px;
-        background:
-          radial-gradient(circle at 14% 10%, rgba(168, 85, 247, 0.28), transparent 42%),
-          radial-gradient(circle at 88% 18%, rgba(56, 224, 255, 0.24), transparent 44%),
-          radial-gradient(circle at 50% 92%, rgba(255, 107, 214, 0.16), transparent 48%),
-          radial-gradient(rgba(255, 255, 255, 0.09) 1.3px, transparent 1.3px) 0 0 / 12px 12px,
-          linear-gradient(155deg, rgba(20, 22, 58, 0.98), rgba(10, 12, 34, 0.99));
-        box-shadow:
-          0 0 0 3px #38e0ff,
-          0 0 26px rgba(56, 224, 255, 0.34),
-          8px 10px 0 #161326,
-          0 24px 56px rgba(4, 6, 20, 0.8);
-        animation: bbis-pop-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        border-radius: 18px;
+        background: rgba(15, 23, 42, 0.96);
+        box-shadow: 0 20px 50px rgba(2, 6, 23, 0.72);
+        clip-path: none;
+        animation: bbis-fade-in 0.16s ease-out;
       }
       #ext-modal-card:has(.bbis-wrap) .ext-modal-header {
         padding-bottom: 10px;
-        border-bottom: 2.5px dashed rgba(56, 224, 255, 0.35);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       }
       #ext-modal-card:has(.bbis-wrap) #ext-modal-title {
-        font-size: 24px;
-        font-weight: 900;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        color: #7ef9ff;
-        text-shadow:
-          -1.5px -1.5px 0 #161326,
-           1.5px -1.5px 0 #161326,
-          -1.5px  1.5px 0 #161326,
-           1.5px  1.5px 0 #161326,
-           0 3px 0 #161326,
-           0 0 14px rgba(56, 224, 255, 0.55);
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        text-transform: none;
+        color: #f1f5f9;
+        text-shadow: none;
       }
       #ext-modal-card:has(.bbis-wrap) #ext-modal-close {
-        position: relative;
-        overflow: hidden;
-        width: 42px;
-        height: 42px;
-        border-radius: 14px;
-        border: 3px solid #161326;
-        background: linear-gradient(180deg, #ff7096, #ff3d6e);
-        box-shadow: 0 4px 0 #161326, 0 0 12px rgba(255, 79, 121, 0.35);
-        text-shadow: 0 1.5px 0 #161326;
-        transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.09s ease, filter 0.12s ease;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        background: rgba(30, 41, 59, 0.85);
+        color: #cbd5e1;
+        box-shadow: none;
+        text-shadow: none;
+        transition: background 0.14s ease, color 0.14s ease;
       }
       #ext-modal-card:has(.bbis-wrap) #ext-modal-close::before {
-        content: "";
-        position: absolute;
-        top: 2px;
-        left: 5px;
-        right: 5px;
-        height: 34%;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.34);
-        pointer-events: none;
+        display: none;
       }
       #ext-modal-card:has(.bbis-wrap) #ext-modal-close:hover {
-        transform: translateY(-2px) rotate(4deg);
-        box-shadow: 0 6px 0 #161326, 0 0 16px rgba(255, 79, 121, 0.55);
-        filter: brightness(1.07);
+        background: rgba(51, 65, 85, 0.95);
+        color: #ffffff;
+        transform: none;
+        box-shadow: none;
+        filter: none;
       }
       #ext-modal-card:has(.bbis-wrap) #ext-modal-close:active {
-        transform: translateY(3px);
-        box-shadow: 0 1px 0 #161326;
+        transform: scale(0.95);
+        box-shadow: none;
       }
       .bbis-wrap {
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 12px;
         align-items: stretch;
-        padding: 4px 3px 6px;
-        font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, -apple-system, Segoe UI, sans-serif;
+        padding: 2px 0 4px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       }
       .bbis-main {
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 12px;
         align-items: center;
       }
       .bbis-radar-stage {
         position: relative;
-        width: min(292px, 76vw);
+        width: min(216px, 64vw);
         aspect-ratio: 1;
         flex: 0 0 auto;
-        filter: drop-shadow(0 8px 18px rgba(10, 12, 34, 0.55));
       }
       .bbis-radar-svg {
         width: 100%;
@@ -307,32 +272,19 @@
         animation: bbis-radar-spin 7.5s linear infinite;
         pointer-events: none;
       }
-      .bbis-star {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: bbis-twinkle 3.2s ease-in-out infinite;
-        pointer-events: none;
-      }
-      .bbis-beacon {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: bbis-beacon 2.1s ease-in-out infinite;
-        pointer-events: none;
-      }
       .bbis-blip {
         cursor: pointer;
         outline: none;
-        transition: filter 0.14s ease;
       }
       .bbis-blip-inner {
         transform-box: fill-box;
         transform-origin: center;
-        transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+        transition: transform 0.14s ease;
       }
       .bbis-blip:hover .bbis-blip-inner,
       .bbis-blip:focus-visible .bbis-blip-inner,
       .bbis-blip.is-hovered .bbis-blip-inner {
-        transform: scale(1.2) rotate(-5deg);
+        transform: scale(1.14);
       }
       .bbis-blip-signal {
         transform-box: fill-box;
@@ -342,27 +294,25 @@
       }
       .bbis-lock-chip {
         position: absolute;
-        right: 0;
-        bottom: 2px;
-        font-size: 12px;
-        font-weight: 900;
-        padding: 5px 11px;
+        right: -4px;
+        bottom: 0;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 9px;
         border-radius: 999px;
-        background: linear-gradient(180deg, #ffe066, #ffb703);
-        border: 3px solid #161326;
-        color: #161326;
+        background: rgba(30, 41, 59, 0.92);
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        color: #94a3b8;
         pointer-events: auto;
-        box-shadow: 0 3.5px 0 #161326, 0 0 12px rgba(255, 210, 63, 0.42);
-        animation: bbis-float 3.2s ease-in-out infinite;
       }
       .bbis-grid {
         width: 100%;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-        gap: 11px;
-        max-height: 268px;
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+        gap: 8px;
+        max-height: 248px;
         overflow-y: auto;
-        padding: 4px 4px 8px;
+        padding: 2px 1px 4px;
       }
       .bbis-tile {
         position: relative;
@@ -370,107 +320,70 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 6px;
-        padding: 12px 8px 10px;
-        border-radius: 18px;
-        border: 3px solid #161326;
-        background:
-          radial-gradient(circle at 80% 18%, rgba(168, 85, 247, 0.2), transparent 55%),
-          radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, transparent 1.2px) 0 0 / 10px 10px,
-          linear-gradient(165deg, rgba(28, 34, 76, 0.96), var(--bbis-biome-bg-1, rgba(16, 22, 52, 0.96)));
-        box-shadow: inset 0 0 0 1.5px rgba(126, 249, 255, 0.16), 0 4.5px 0 #161326;
-        color: #fffdf5;
+        gap: 5px;
+        padding: 10px 8px 9px;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        background: rgba(30, 41, 59, 0.45);
+        color: #f1f5f9;
         font-family: inherit;
         cursor: pointer;
-        transition: transform 0.11s cubic-bezier(0.2, 0.9, 0.3, 1.35), border-color 0.14s ease, background 0.14s ease, box-shadow 0.11s ease;
-      }
-      .bbis-tile::before {
-        content: "";
-        position: absolute;
-        top: 3px;
-        left: 10px;
-        right: 10px;
-        height: 11px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.14);
-        pointer-events: none;
+        transition: border-color 0.14s ease, background 0.14s ease;
       }
       .bbis-tile:hover,
       .bbis-tile.is-hovered {
-        transform: translateY(-3px) rotate(-1deg);
-        box-shadow: inset 0 0 0 1.5px rgba(126, 249, 255, 0.42), 0 7px 0 #161326, 0 0 14px rgba(56, 224, 255, 0.24);
+        border-color: rgba(148, 163, 184, 0.42);
+        background: rgba(30, 41, 59, 0.78);
       }
       .bbis-tile:active {
-        transform: translateY(2.5px) scale(0.98);
-        box-shadow: 0 1.5px 0 #161326;
+        transform: scale(0.98);
       }
       .bbis-tile.selected {
-        background:
-          radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.16), transparent 50%),
-          radial-gradient(rgba(255, 255, 255, 0.1) 1.3px, transparent 1.3px) 0 0 / 9px 9px,
-          linear-gradient(160deg, var(--bbis-tint, rgba(56, 224, 255, 0.36)), rgba(18, 22, 54, 0.98));
-        border-color: #161326;
-        box-shadow:
-          inset 0 0 0 2.5px var(--bbis-accent, var(--bbis-biome-accent, #38e0ff)),
-          0 5px 0 #161326,
-          0 0 18px var(--bbis-glow, rgba(56, 224, 255, 0.44));
+        background: var(--bbis-tint, rgba(56, 224, 255, 0.12));
+        border-color: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
       }
       .bbis-tile.selected:hover,
       .bbis-tile.selected.is-hovered {
-        transform: translateY(-3px) rotate(1deg);
-        box-shadow:
-          inset 0 0 0 2.5px var(--bbis-accent, var(--bbis-biome-accent, #38e0ff)),
-          0 7.5px 0 #161326,
-          0 0 22px var(--bbis-glow, rgba(56, 224, 255, 0.56));
+        border-color: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
       }
       .bbis-tile-dot {
         position: absolute;
-        top: 7px;
-        right: 7px;
-        width: 11px;
-        height: 11px;
+        top: 6px;
+        right: 6px;
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
-        border: 2px solid #161326;
         background: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
-        box-shadow: 0 1.5px 0 #161326, 0 0 8px var(--bbis-accent, #38e0ff);
       }
       .bbis-tile-dot.signal {
-        background: #ffd23f;
-        box-shadow: 0 1.5px 0 #161326, 0 0 8px rgba(255, 210, 63, 0.7);
+        background: #ffd166;
         animation: bbis-pulse 1.8s ease-in-out infinite;
       }
       .bbis-tile-ico {
         position: relative;
-        width: 50px;
-        height: 50px;
+        width: 34px;
+        height: 34px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 25px;
+        font-size: 20px;
         line-height: 1;
-        background: radial-gradient(circle at 35% 30%, rgba(74, 98, 172, 0.55), rgba(13, 16, 40, 0.96));
-        border: 3px solid #161326;
-        box-shadow: 0 3px 0 #161326, inset 0 2px 0 rgba(126, 249, 255, 0.34);
-        transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.4), background 0.14s ease;
-      }
-      .bbis-tile:hover .bbis-tile-ico,
-      .bbis-tile.is-hovered .bbis-tile-ico {
-        transform: scale(1.08) rotate(4deg);
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(148, 163, 184, 0.16);
       }
       .bbis-tile.selected .bbis-tile-ico {
-        background: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
-        box-shadow: 0 3px 0 #161326, inset 0 4px 0 rgba(255, 255, 255, 0.44), 0 0 12px var(--bbis-glow, rgba(56, 224, 255, 0.4));
+        background: rgba(15, 23, 42, 0.85);
+        border-color: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
       }
       .bbis-tile-name {
         width: 100%;
-        font-size: 12.5px;
-        font-weight: 900;
-        line-height: 1.2;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.25;
         text-align: center;
         overflow-wrap: break-word;
-        color: #f4f9ff;
-        text-shadow: 0 1.5px 0 #161326;
+        color: #f1f5f9;
       }
       .bbis-tile-meta {
         margin-top: auto;
@@ -478,111 +391,84 @@
         align-items: center;
         gap: 4px;
         font-size: 11px;
-        font-weight: 900;
-        padding: 2px 9px;
-        border-radius: 999px;
-        border: 2px solid #161326;
-        background: rgba(12, 16, 42, 0.88);
-        color: #8ceeff;
-        box-shadow: 0 1.5px 0 #161326;
+        font-weight: 500;
+        color: #94a3b8;
       }
       .bbis-tile.selected .bbis-tile-meta {
-        background: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
-        color: #161326;
+        color: var(--bbis-accent, var(--bbis-biome-accent, #38e0ff));
       }
       .bbis-tile-arrow {
         display: inline-block;
         flex: 0 0 auto;
       }
       .bbis-empty-hint {
-        font-size: 13px;
-        font-weight: 800;
-        color: #8ceeff;
-        background:
-          radial-gradient(circle at 50% 0%, rgba(56, 224, 255, 0.16), transparent 70%),
-          rgba(16, 20, 48, 0.9);
-        border: 2.5px dashed rgba(56, 224, 255, 0.6);
-        border-radius: 18px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #94a3b8;
+        background: rgba(30, 41, 59, 0.45);
+        border: 1px dashed rgba(148, 163, 184, 0.3);
+        border-radius: 12px;
         text-align: center;
-        padding: 11px 16px;
-        box-shadow: 0 3px 0 #161326;
+        padding: 10px 14px;
       }
       .bbis-channels {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 6px;
       }
       .bbis-channels-list {
         display: flex;
         flex-direction: column;
-        gap: 9px;
+        gap: 6px;
       }
       .bbis-ch-card {
-        position: relative;
-        overflow: hidden;
         display: flex;
         flex-direction: column;
         gap: 6px;
-        padding: 10px 13px;
-        border-radius: 18px;
-        border: 3px solid #161326;
-        background:
-          radial-gradient(circle at 92% 20%, rgba(168, 85, 247, 0.18), transparent 45%),
-          radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px) 0 0 / 10px 10px,
-          linear-gradient(155deg, rgba(24, 28, 66, 0.96), rgba(14, 18, 44, 0.98));
-        box-shadow: inset 0 0 0 1.5px rgba(126, 249, 255, 0.14), 0 4px 0 #161326;
-        transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.3), background 0.14s ease, box-shadow 0.14s ease;
+        padding: 8px 11px;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        background: rgba(30, 41, 59, 0.52);
+        transition: border-color 0.14s ease, background 0.14s ease;
       }
       .bbis-ch-card.on {
-        background:
-          radial-gradient(circle at 12% 20%, rgba(56, 224, 255, 0.16), transparent 50%),
-          radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.2px) 0 0 / 10px 10px,
-          linear-gradient(155deg, rgba(30, 38, 84, 0.98), rgba(16, 20, 48, 0.98));
-        box-shadow:
-          inset 0 0 0 2px var(--bbis-ch-accent, var(--bbis-biome-accent, #38e0ff)),
-          0 4.5px 0 #161326,
-          0 0 14px rgba(56, 224, 255, 0.16);
+        border-color: rgba(148, 163, 184, 0.32);
+        background: rgba(30, 41, 59, 0.72);
       }
       .bbis-ch-row {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 9px;
       }
       .bbis-ch-ico {
-        width: 36px;
-        height: 36px;
-        border-radius: 12px;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 19px;
-        background: rgba(12, 16, 40, 0.92);
-        border: 2.5px solid #161326;
-        box-shadow: 0 2.5px 0 #161326, inset 0 2px 0 rgba(126, 249, 255, 0.22);
+        font-size: 16px;
+        background: rgba(15, 23, 42, 0.65);
         flex: 0 0 auto;
-      }
-      .bbis-ch-card.on .bbis-ch-ico {
-        background: var(--bbis-ch-accent, #ffd23f);
       }
       .bbis-ch-info {
         flex: 1 1 auto;
         min-width: 0;
       }
       .bbis-ch-title {
-        font-size: 14.5px;
-        font-weight: 900;
-        color: #f4f9ff;
-        text-shadow: 0 1.5px 0 #161326;
-        line-height: 1.2;
+        font-size: 13px;
+        font-weight: 600;
+        color: #f1f5f9;
+        line-height: 1.25;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .bbis-ch-sub {
-        font-size: 11.5px;
-        font-weight: 700;
-        color: #9be8ff;
-        margin-top: 2px;
+        font-size: 11px;
+        font-weight: 400;
+        color: #94a3b8;
+        margin-top: 1px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -590,46 +476,30 @@
       .bbis-ch-btn {
         appearance: none;
         -webkit-appearance: none;
-        position: relative;
-        overflow: hidden;
         font-family: inherit;
-        font-size: 12px;
-        font-weight: 900;
-        padding: 6px 12px;
-        border-radius: 12px;
-        border: 2.5px solid #161326;
-        background: linear-gradient(180deg, #ffe066, #ffb703);
-        color: #161326;
-        box-shadow: 0 3px 0 #161326;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        background: rgba(51, 65, 85, 0.75);
+        color: #e2e8f0;
         cursor: pointer;
         flex: 0 0 auto;
-        transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.09s ease, filter 0.12s ease;
-      }
-      .bbis-ch-btn::before {
-        content: "";
-        position: absolute;
-        top: 2px;
-        left: 5px;
-        right: 5px;
-        height: 36%;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.42);
-        pointer-events: none;
+        transition: background 0.14s ease, color 0.14s ease;
       }
       .bbis-ch-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 0 #161326;
-        filter: brightness(1.06);
+        background: rgba(71, 85, 105, 0.9);
+        color: #ffffff;
       }
       .bbis-ch-btn:active {
-        transform: translateY(2px);
-        box-shadow: 0 1px 0 #161326;
+        transform: scale(0.97);
       }
       .bbis-switch {
         position: relative;
         display: inline-block;
-        width: 48px;
-        height: 26px;
+        width: 38px;
+        height: 20px;
         flex: 0 0 auto;
         cursor: pointer;
       }
@@ -642,58 +512,56 @@
         position: absolute;
         inset: 0;
         border-radius: 999px;
-        background: #2b335c;
-        border: 2.5px solid #161326;
-        box-shadow: inset 0 2.5px 0 rgba(0, 0, 0, 0.36), 0 2.5px 0 #161326;
-        transition: background 0.16s ease;
+        background: rgba(148, 163, 184, 0.25);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        transition: background 0.16s ease, border-color 0.16s ease;
       }
       .bbis-slider::before {
         content: "";
         position: absolute;
         left: 2px;
-        top: 1.5px;
-        width: 18px;
-        height: 18px;
+        top: 2px;
+        width: 14px;
+        height: 14px;
         border-radius: 50%;
-        background: #fff8e7;
-        border: 2px solid #161326;
-        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7);
-        transition: transform 0.18s cubic-bezier(0.25, 1.35, 0.5, 1), background 0.16s ease;
+        background: #e2e8f0;
+        transition: transform 0.16s ease, background 0.16s ease;
       }
       .bbis-switch input:checked + .bbis-slider {
         background: var(--bbis-ch-accent, #38e59d);
+        border-color: var(--bbis-ch-accent, #38e59d);
       }
       .bbis-switch input:checked + .bbis-slider::before {
-        transform: translateX(21px);
-        background: #ffffff;
+        transform: translateX(18px);
+        background: #0f172a;
       }
       .bbis-subchips {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
-        padding-left: 38px;
+        padding-left: 36px;
       }
       .bbis-subchip {
         appearance: none;
         -webkit-appearance: none;
         font-family: inherit;
-        font-size: 11.5px;
-        font-weight: 900;
-        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 9px;
         border-radius: 999px;
-        border: 2px solid #161326;
-        background: rgba(20, 26, 62, 0.94);
-        color: #d6ecff;
-        box-shadow: 0 2.5px 0 #161326;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: rgba(15, 23, 42, 0.65);
+        color: #cbd5e1;
         cursor: pointer;
-        transition: transform 0.1s cubic-bezier(0.2, 0.9, 0.3, 1.3), background 0.12s ease;
+        transition: background 0.12s ease, border-color 0.12s ease;
       }
       .bbis-subchip:hover:not(:disabled) {
-        transform: translateY(-1.5px);
+        border-color: rgba(148, 163, 184, 0.45);
       }
       .bbis-subchip.on {
         background: #ff6bd6;
-        color: #161326;
+        border-color: #ff6bd6;
+        color: #0f172a;
       }
       .bbis-subchip:disabled {
         opacity: 0.5;
@@ -701,7 +569,7 @@
       }
       .bbis-main.is-channel-off .bbis-tile.selected,
       .bbis-main.is-channel-off .bbis-blip.selected {
-        opacity: 0.62;
+        opacity: 0.55;
       }
       @media (max-height: 520px) and (min-width: 520px) {
         .bbis-main {
@@ -709,12 +577,12 @@
           align-items: stretch;
         }
         .bbis-radar-stage {
-          width: 214px;
+          width: 192px;
           align-self: center;
         }
         .bbis-grid {
           flex: 1 1 auto;
-          max-height: 260px;
+          max-height: 240px;
           align-content: start;
         }
       }
@@ -1399,84 +1267,16 @@
       function buildRadarSvg({ items, al, camAngle, sweepDelay, showShipOnRadar, poiChannelOn, questArrows, failleArrows, biomePalette }) {
         const cx = 120;
         const cy = 120;
-        const rings = [34, 62];
+        const dialR = 92;
+        const rings = [32, 62];
         const bAccent = (biomePalette && biomePalette.accent) || primaryColor;
-        const bGroundA = (biomePalette && biomePalette.groundA) || "#1a355b";
-        const bGroundB = (biomePalette && biomePalette.groundB) || "#112340";
-        const bGroundC = (biomePalette && biomePalette.groundC) || "#0b162c";
-        const ink = "#161326";
-
-        function makeCartoonArrowSvg(ux, uy, shaftLen, tipLen, shaftHalfW, headHalfW, fillColor, opacity = 1) {
-          const px = -uy;
-          const py = ux;
-          const pts = [
-            [cx - ux * 6 - px * shaftHalfW, cy - uy * 6 - py * shaftHalfW],
-            [cx + ux * shaftLen - px * shaftHalfW, cy + uy * shaftLen - py * shaftHalfW],
-            [cx + ux * shaftLen - px * headHalfW, cy + uy * shaftLen - py * headHalfW],
-            [cx + ux * tipLen, cy + uy * tipLen],
-            [cx + ux * shaftLen + px * headHalfW, cy + uy * shaftLen + py * headHalfW],
-            [cx + ux * shaftLen + px * shaftHalfW, cy + uy * shaftLen + py * shaftHalfW],
-            [cx - ux * 6 + px * shaftHalfW, cy - uy * 6 + py * shaftHalfW],
-          ];
-          const ptStr = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-          const shadowStr = pts.map(([x, y]) => `${(x + 2).toFixed(1)},${(y + 2.5).toFixed(1)}`).join(" ");
-          return `
-            <g opacity="${opacity}" pointer-events="none">
-              <polygon points="${shadowStr}" fill="${ink}" fill-opacity="0.72"/>
-              <polygon points="${ptStr}" fill="${escapeHtml(fillColor)}" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>
-            </g>
-          `;
-        }
-
-        const ticksSvg = Array.from({ length: 24 }, (_, i) => {
-          const a = (i / 24) * Math.PI * 2 + camAngle;
-          const isMajor = i % 6 === 0;
-          const r1 = isMajor ? 82 : 86;
-          const r2 = 91;
-          const x1 = (cx + Math.cos(a) * r1).toFixed(1);
-          const y1 = (cy + Math.sin(a) * r1).toFixed(1);
-          const x2 = (cx + Math.cos(a) * r2).toFixed(1);
-          const y2 = (cy + Math.sin(a) * r2).toFixed(1);
-          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isMajor ? "#fff8e7" : escapeHtml(hexToRgba(bAccent, 0.52))}" stroke-width="${isMajor ? "3" : "1.8"}" stroke-linecap="round"/>`;
-        }).join("");
-
-        const rivetsSvg = [45, 135, 225, 315].map((deg, idx) => {
-          const a = (deg * Math.PI) / 180;
-          const rx = (cx + Math.cos(a) * 100.5).toFixed(1);
-          const ry = (cy + Math.sin(a) * 100.5).toFixed(1);
-          const podCol = idx % 2 === 0 ? "#7ef9ff" : "#ff6bd6";
-          return `
-            <circle cx="${rx}" cy="${ry}" r="4.1" fill="#232d5c" stroke="${ink}" stroke-width="1.8"/>
-            <circle cx="${rx}" cy="${ry}" r="2.2" fill="${podCol}"/>
-            <circle cx="${(Number(rx) - 0.8).toFixed(1)}" cy="${(Number(ry) - 0.8).toFixed(1)}" r="0.8" fill="#ffffff"/>
-          `;
-        }).join("");
-
-        const cardinals = ["N", "E", "S", "O"].map((lbl, i) => {
-          const a = -Math.PI * 0.5 + i * (Math.PI * 0.5) + camAngle;
-          const x = cx + Math.cos(a) * 100.5;
-          const y = cy + Math.sin(a) * 100.5;
-          const isNorth = i === 0;
-          const badgeR = isNorth ? 11.5 : 9.5;
-          const badgeFill = isNorth ? "#ff4f79" : "#dff7ff";
-          const ringStroke = isNorth ? "#ffd23f" : "#38e0ff";
-          const textFill = isNorth ? "#ffffff" : ink;
-          return `
-            <g pointer-events="none">
-              <circle cx="${(x + 1.2).toFixed(1)}" cy="${(y + 1.8).toFixed(1)}" r="${badgeR}" fill="${ink}"/>
-              <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${badgeR}" fill="${badgeFill}" stroke="${ink}" stroke-width="2.4"/>
-              <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(badgeR - 2.3).toFixed(1)}" fill="none" stroke="${ringStroke}" stroke-width="1.1" opacity="0.7"/>
-              <text x="${x.toFixed(1)}" y="${(y + 0.5).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${isNorth ? "12" : "10.5"}" font-weight="900" fill="${textFill}">${lbl}</text>
-            </g>
-          `;
-        }).join("");
 
         // Positionnement des blips avec légère passe anti-collision
         const maxDistM = Math.max(30, ...items.map((it) => it.distM));
         const nodes = items.map((it) => {
           const br = it.distM <= arrivalRadiusM
-            ? 28
-            : 34 + Math.sqrt(clamp(it.distM / maxDistM, 0, 1)) * 46;
+            ? 26
+            : 32 + Math.sqrt(clamp(it.distM / maxDistM, 0, 1)) * 46;
           return {
             item: it,
             x: cx + Math.cos(it.ang) * br,
@@ -1490,7 +1290,7 @@
               const dx = nodes[j].x - nodes[i].x;
               const dy = nodes[j].y - nodes[i].y;
               const d = Math.hypot(dx, dy);
-              const minSep = 30;
+              const minSep = 28;
               if (d < minSep) {
                 const angPush = d > 0.01 ? Math.atan2(dy, dx) : (i * 1.1 + j * 0.7);
                 const push = (minSep - d) * 0.5;
@@ -1505,7 +1305,7 @@
             const vx = n.x - cx;
             const vy = n.y - cy;
             const d = Math.hypot(vx, vy) || 1;
-            const clampedD = clamp(d, 26, 80);
+            const clampedD = clamp(d, 24, 78);
             n.x = cx + (vx / d) * clampedD;
             n.y = cy + (vy / d) * clampedD;
           }
@@ -1520,48 +1320,46 @@
           const distShipPx = Math.hypot(dxShip, dyShip);
           const nearShip = distShipPx < (mainShipInfo.isCustom ? 95 : 150);
           if (nearShip) {
-            shipSvg = `<circle cx="${cx}" cy="${cy}" r="14" fill="rgba(56, 229, 157, 0.25)" stroke="#38e59d" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+            shipSvg = `<circle cx="${cx}" cy="${cy}" r="13" fill="rgba(56, 229, 157, 0.16)" stroke="#38e59d" stroke-width="1.6" stroke-dasharray="3 3"/>`;
           } else {
             const shipAng = Math.atan2(dyShip, dxShip) + camAngle;
             const sdx = Math.cos(shipAng);
             const sdy = Math.sin(shipAng);
-            const iconX = cx + sdx * 82;
-            const iconY = cy + sdy * 82;
+            const iconX = cx + sdx * 78;
+            const iconY = cy + sdy * 78;
             const shipCol = mainShipInfo.color || "#ff943d";
             const shipIconSvg = renderSvgPoiIcon(
               buildPoiIconSpec(mainShipInfo, mainShipInfo.icon || "🛸"),
               iconX,
               iconY,
-              14,
+              13,
               mainShipInfo.icon || "🛸",
-              11
+              10.5
             );
             shipSvg = `
               <g pointer-events="none">
-                ${makeCartoonArrowSvg(sdx, sdy, 56, 68, 3.2, 7.2, shipCol, 0.95)}
-                <circle cx="${(iconX + 1.2).toFixed(1)}" cy="${(iconY + 1.6).toFixed(1)}" r="10" fill="${ink}"/>
-                <circle cx="${iconX.toFixed(1)}" cy="${iconY.toFixed(1)}" r="10" fill="${escapeHtml(shipCol)}" stroke="${ink}" stroke-width="2.2"/>
+                <line x1="${cx}" y1="${cy}" x2="${(cx + sdx * 67).toFixed(1)}" y2="${(cy + sdy * 67).toFixed(1)}" stroke="${escapeHtml(shipCol)}" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round" opacity="0.85"/>
+                <circle cx="${iconX.toFixed(1)}" cy="${iconY.toFixed(1)}" r="9.5" fill="#0f172a" stroke="${escapeHtml(shipCol)}" stroke-width="1.6"/>
                 ${shipIconSvg}
               </g>
             `;
           }
         }
 
-        // Flèches cartoon vers les blips sélectionnés (si canal POI actif)
+        // Lignes directionnelles fines vers les blips sélectionnés
         const arrowsSvg = poiChannelOn ? nodes.map(({ item, x, y }) => {
           if (!item.isSel) return "";
           const vx = x - cx;
           const vy = y - cy;
           const len = Math.hypot(vx, vy);
-          if (len <= 18) return "";
+          if (len <= 16) return "";
           const ux = vx / len;
           const uy = vy / len;
-          const tipLen = Math.max(14, len - 17);
-          const shaftLen = Math.max(6, tipLen - 10);
-          return makeCartoonArrowSvg(ux, uy, shaftLen, tipLen, 3.3, 7.6, item.color, 1);
+          const endLen = Math.max(10, len - 14);
+          return `<line x1="${cx}" y1="${cy}" x2="${(cx + ux * endLen).toFixed(1)}" y2="${(cy + uy * endLen).toFixed(1)}" stroke="${escapeHtml(item.color)}" stroke-width="2" stroke-linecap="round" opacity="0.88" pointer-events="none"/>`;
         }).join("") : "";
 
-        // Aiguilles overlay sur le radar pour la quête suivie et les orientations de faille
+        // Repères overlay sur le radar pour la quête suivie et les orientations de faille
         const extraOverlayArrows = [...(questArrows || []), ...(failleArrows || [])];
         const extraArrowsSvg = al ? extraOverlayArrows.map((ea) => {
           const dxW = ea.x - al.x;
@@ -1571,183 +1369,87 @@
           const ux = Math.cos(ang);
           const uy = Math.sin(ang);
           const col = ea.color || questArrowColor;
-          const badgeX = cx + ux * 81;
-          const badgeY = cy + uy * 81;
+          const badgeX = cx + ux * 78;
+          const badgeY = cy + uy * 78;
           const badgeIconSvg = renderSvgPoiIcon(
             buildPoiIconSpec(ea, ea.emoji || "📜"),
             badgeX,
             badgeY,
-            13,
+            12.5,
             ea.emoji || "📜",
-            10.5
+            10
           );
           return `
             <g pointer-events="none">
-              ${makeCartoonArrowSvg(ux, uy, 58, 70, 3.3, 7.6, col, 1)}
-              <circle cx="${(badgeX + 1.2).toFixed(1)}" cy="${(badgeY + 1.6).toFixed(1)}" r="10" fill="${ink}"/>
-              <circle cx="${badgeX.toFixed(1)}" cy="${badgeY.toFixed(1)}" r="10" fill="${escapeHtml(col)}" stroke="${ink}" stroke-width="2.2"/>
+              <line x1="${cx}" y1="${cy}" x2="${(cx + ux * 67).toFixed(1)}" y2="${(cy + uy * 67).toFixed(1)}" stroke="${escapeHtml(col)}" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+              <circle cx="${badgeX.toFixed(1)}" cy="${badgeY.toFixed(1)}" r="9.5" fill="#0f172a" stroke="${escapeHtml(col)}" stroke-width="1.6"/>
               ${badgeIconSvg}
             </g>
           `;
         }).join("") : "";
 
-        // Blips cliquables sur le cadran (pastilles holo-BD avec ombre franche et reflet)
+        // Blips cliquables épurés sur le cadran
         const blipsSvg = nodes.map(({ item, x, y }) => {
           const bx = x.toFixed(1);
           const by = y.toFixed(1);
           const col = escapeHtml(item.color);
           const idEsc = escapeHtml(item.poi.id);
-          const r = item.isSel ? 16 : 13.5;
-          const fill = item.isSel ? col : "#171c44";
-          const innerRing = item.isSel
-            ? `<circle cx="${bx}" cy="${by}" r="${(r - 3.2).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.6"/>`
-            : `<circle cx="${bx}" cy="${by}" r="${(r - 2.6).toFixed(1)}" fill="none" stroke="${escapeHtml(hexToRgba(bAccent, 0.65))}" stroke-width="1.5"/>`;
-          const haloRing = item.isSel
-            ? `<circle cx="${bx}" cy="${by}" r="${(r + 3.2).toFixed(1)}" fill="none" stroke="${col}" stroke-width="2" opacity="0.55"/>`
-            : "";
+          const r = item.isSel ? 14 : 11.5;
+          const fill = item.isSel ? col : "#162033";
+          const stroke = item.isSel ? "#0f172a" : "rgba(148, 163, 184, 0.45)";
           const signalRing = item.isSignaledOnly
-            ? `<circle class="bbis-blip-signal" cx="${bx}" cy="${by}" r="${(r + 4.4).toFixed(1)}" fill="none" stroke="#ffd23f" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round"/>`
+            ? `<circle class="bbis-blip-signal" cx="${bx}" cy="${by}" r="${(r + 3.8).toFixed(1)}" fill="none" stroke="#ffd166" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round"/>`
             : "";
           const blipIconSvg = renderSvgPoiIcon(
             buildPoiIconSpec(item.poi, item.poi.emoji),
             x,
             y,
-            item.isSel ? 21 : 18,
+            item.isSel ? 18 : 15.5,
             item.poi.emoji,
-            item.isSel ? 15 : 13.5
+            item.isSel ? 13 : 11.5
           );
           return `
             <g class="bbis-blip${item.isSel ? " selected" : ""}" data-bbis-id="${idEsc}" data-bbis-blip="${idEsc}" role="button" tabindex="0" aria-label="${escapeHtml(item.poi.title)}">
               <title>${escapeHtml(item.poi.title)} (${escapeHtml(item.distLabel)})</title>
               <g class="bbis-blip-inner">
                 ${signalRing}
-                ${haloRing}
-                <circle cx="${(x + 2).toFixed(1)}" cy="${(y + 2.6).toFixed(1)}" r="${r}" fill="${ink}"/>
-                <circle cx="${bx}" cy="${by}" r="${r}" fill="${fill}" stroke="${ink}" stroke-width="2.8"/>
-                ${innerRing}
-                <ellipse cx="${(x - r * 0.28).toFixed(1)}" cy="${(y - r * 0.36).toFixed(1)}" rx="${(r * 0.28).toFixed(1)}" ry="${(r * 0.14).toFixed(1)}" fill="rgba(255,255,255,0.36)" transform="rotate(-24 ${(x - r * 0.28).toFixed(1)} ${(y - r * 0.36).toFixed(1)})"/>
+                <circle cx="${bx}" cy="${by}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
                 ${blipIconSvg}
               </g>
             </g>
           `;
         }).join("");
 
-        // Secteur radar animé (45 deg)
+        // Secteur radar animé (ligne qui tourne + traînée 45 deg)
         const sweepRad = Math.PI * 0.25;
-        const sx2 = (cx + Math.cos(-Math.PI * 0.5 + sweepRad) * 91).toFixed(1);
-        const sy2 = (cy + Math.sin(-Math.PI * 0.5 + sweepRad) * 91).toFixed(1);
-
-        // Étoile / réticule astrolabe SF cartoon au centre
-        const roseOuter = 48;
-        const roseInner = 9.5;
-        const rosePts = [
-          [cx, cy - roseOuter],
-          [cx + roseInner, cy - roseInner],
-          [cx + roseOuter, cy],
-          [cx + roseInner, cy + roseInner],
-          [cx, cy + roseOuter],
-          [cx - roseInner, cy + roseInner],
-          [cx - roseOuter, cy],
-          [cx - roseInner, cy - roseInner],
-        ].map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(" ");
-
-        // Petites étoiles cartoon scintillantes dans le cadran spatial
-        const starsSvg = [
-          { x: 64, y: 66, r: 3.4, c: "#fff8e7", d: "0s" },
-          { x: 176, y: 74, r: 2.8, c: "#7ef9ff", d: "-1.1s" },
-          { x: 60, y: 158, r: 2.6, c: "#ff8ce3", d: "-2.2s" },
-          { x: 174, y: 168, r: 3.2, c: "#ffd23f", d: "-0.7s" },
-          { x: 148, y: 52, r: 2.2, c: "#ffffff", d: "-1.7s" },
-          { x: 86, y: 186, r: 2.3, c: "#7ef9ff", d: "-2.7s" },
-        ].map((st) => `
-          <g class="bbis-star" style="animation-delay:${st.d};">
-            <path d="M ${st.x} ${st.y - st.r * 1.5} Q ${st.x} ${st.y} ${st.x + st.r * 1.5} ${st.y} Q ${st.x} ${st.y} ${st.x} ${st.y + st.r * 1.5} Q ${st.x} ${st.y} ${st.x - st.r * 1.5} ${st.y} Q ${st.x} ${st.y} ${st.x} ${st.y - st.r * 1.5} Z" fill="${st.c}" opacity="0.82"/>
-          </g>
-        `).join("");
+        const sx2 = (cx + Math.cos(-Math.PI * 0.5 + sweepRad) * (dialR - 1)).toFixed(1);
+        const sy2 = (cy + Math.sin(-Math.PI * 0.5 + sweepRad) * (dialR - 1)).toFixed(1);
 
         return `
-          <svg class="bbis-radar-svg" viewBox="-16 -22 272 272" aria-hidden="false">
+          <svg class="bbis-radar-svg" viewBox="20 20 200 200" aria-hidden="false">
             <defs>
-              <radialGradient id="bbis-dial-bg" cx="44%" cy="38%" r="64%">
-                <stop offset="0%" stop-color="${escapeHtml(bGroundA)}" stop-opacity="0.96"/>
-                <stop offset="56%" stop-color="#171642" stop-opacity="0.98"/>
-                <stop offset="100%" stop-color="#090a22" stop-opacity="1"/>
-              </radialGradient>
-              <radialGradient id="bbis-nebula-glow" cx="72%" cy="28%" r="52%">
-                <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28"/>
-                <stop offset="55%" stop-color="#38e0ff" stop-opacity="0.14"/>
-                <stop offset="100%" stop-color="#090a22" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="bbis-bezel-grad" x1="15%" y1="10%" x2="85%" y2="90%">
-                <stop offset="0%" stop-color="#5d72c4"/>
-                <stop offset="45%" stop-color="#2e3975"/>
-                <stop offset="100%" stop-color="#181e47"/>
-              </linearGradient>
-              <linearGradient id="bbis-sweep-grad" gradientUnits="userSpaceOnUse" x1="${sx2}" y1="${sy2}" x2="${cx}" y2="${cy - 91}">
-                <stop offset="0%" stop-color="${escapeHtml(bAccent)}" stop-opacity="0.42"/>
+              <linearGradient id="bbis-sweep-grad" gradientUnits="userSpaceOnUse" x1="${sx2}" y1="${sy2}" x2="${cx}" y2="${cy - (dialR - 1)}">
+                <stop offset="0%" stop-color="${escapeHtml(bAccent)}" stop-opacity="0.34"/>
                 <stop offset="100%" stop-color="${escapeHtml(bAccent)}" stop-opacity="0"/>
               </linearGradient>
-              <pattern id="bbis-halftone" width="10" height="10" patternUnits="userSpaceOnUse">
-                <circle cx="5" cy="5" r="1.2" fill="rgba(180,225,255,0.08)"/>
-              </pattern>
               <clipPath id="bbis-dial-clip">
-                <circle cx="${cx}" cy="${cy}" r="91"/>
+                <circle cx="${cx}" cy="${cy}" r="${dialR - 1}"/>
               </clipPath>
             </defs>
-            <!-- Anneau orbital planétaire SF cartoon en arrière-plan -->
-            <g pointer-events="none" transform="rotate(-18 ${cx} ${cy})">
-              <ellipse cx="${cx}" cy="${cy}" rx="127" ry="38" fill="none" stroke="${ink}" stroke-width="7.5" stroke-dasharray="14 8" stroke-linecap="round" opacity="0.88"/>
-              <ellipse cx="${cx}" cy="${cy}" rx="127" ry="38" fill="none" stroke="#38e0ff" stroke-width="3.2" stroke-dasharray="14 8" stroke-linecap="round" opacity="0.82"/>
-              <circle cx="${cx + 123}" cy="${cy - 7}" r="6.2" fill="#ff6bd6" stroke="${ink}" stroke-width="2.4"/>
-              <circle cx="${cx + 121.5}" cy="${cy - 8.5}" r="1.8" fill="#ffffff"/>
-            </g>
-            <!-- Antenne / balise plasma supérieure SF cartoon -->
-            <g pointer-events="none">
-              <path d="M ${cx - 12} 4 Q ${cx} -5 ${cx + 12} 4" fill="none" stroke="#7ef9ff" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>
-              <path d="M ${cx - 19} -1 Q ${cx} -12 ${cx + 19} -1" fill="none" stroke="#ff6bd6" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
-              <rect x="${cx - 11}" y="9" width="22" height="11" rx="4.5" fill="#2e3975" stroke="${ink}" stroke-width="3"/>
-              <line x1="${cx}" y1="10" x2="${cx}" y2="1" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/>
-              <line x1="${cx}" y1="10" x2="${cx}" y2="1" stroke="#7ef9ff" stroke-width="2" stroke-linecap="round"/>
-              <g class="bbis-beacon">
-                <circle cx="${cx}" cy="-1" r="6.5" fill="#38e0ff" stroke="${ink}" stroke-width="2.6"/>
-                <circle cx="${cx - 1.8}" cy="-2.8" r="2" fill="#ffffff"/>
-              </g>
-            </g>
-            <!-- Ombre portée BD du boîtier -->
-            <circle cx="${cx + 5}" cy="${cy + 6}" r="106" fill="${ink}"/>
-            <!-- Boîtier alliage spatial SF cartoon -->
-            <circle cx="${cx}" cy="${cy}" r="106" fill="url(#bbis-bezel-grad)" stroke="${ink}" stroke-width="4.5"/>
-            <circle cx="${cx}" cy="${cy}" r="102.5" fill="none" stroke="rgba(126,249,255,0.38)" stroke-width="2"/>
-            <!-- Reflet brillant sur le boîtier -->
-            <path d="M 48 52 A 98 98 0 0 1 116 21" fill="none" stroke="rgba(186,248,255,0.55)" stroke-width="4.5" stroke-linecap="round" pointer-events="none"/>
-            ${rivetsSvg}
-            <!-- Cadran interne cosmique -->
-            <circle cx="${cx}" cy="${cy}" r="92" fill="url(#bbis-dial-bg)" stroke="${ink}" stroke-width="4"/>
+            <circle cx="${cx}" cy="${cy}" r="${dialR}" fill="rgba(15, 23, 42, 0.78)" stroke="rgba(148, 163, 184, 0.28)" stroke-width="1.4"/>
             <g clip-path="url(#bbis-dial-clip)">
-              <circle cx="${cx}" cy="${cy}" r="92" fill="url(#bbis-nebula-glow)"/>
-              <rect x="28" y="28" width="184" height="184" fill="url(#bbis-halftone)"/>
-              ${starsSvg}
               <g class="bbis-sweep" style="animation-delay:${sweepDelay};">
-                <path d="M ${cx} ${cy} L ${cx} ${cy - 91} A 91 91 0 0 1 ${sx2} ${sy2} Z" fill="url(#bbis-sweep-grad)"/>
-                <line x1="${cx}" y1="${cy}" x2="${sx2}" y2="${sy2}" stroke="${escapeHtml(bAccent)}" stroke-width="2.2" stroke-opacity="0.72" stroke-linecap="round"/>
+                <path d="M ${cx} ${cy} L ${cx} ${cy - (dialR - 1)} A ${dialR - 1} ${dialR - 1} 0 0 1 ${sx2} ${sy2} Z" fill="url(#bbis-sweep-grad)"/>
+                <line x1="${cx}" y1="${cy}" x2="${sx2}" y2="${sy2}" stroke="${escapeHtml(bAccent)}" stroke-width="1.6" stroke-opacity="0.72" stroke-linecap="round"/>
               </g>
-              <polygon points="${rosePts}" fill="rgba(126,249,255,0.08)" stroke="${escapeHtml(hexToRgba(bAccent, 0.34))}" stroke-width="1.8" stroke-linejoin="round"/>
-              ${rings.map((rr) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${escapeHtml(hexToRgba(bAccent, 0.34))}" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>`).join("")}
-              <line x1="${cx - 90}" y1="${cy}" x2="${cx + 90}" y2="${cy}" stroke="${escapeHtml(hexToRgba(bAccent, 0.2))}" stroke-width="1.6" stroke-dasharray="4 5"/>
-              <line x1="${cx}" y1="${cy - 90}" x2="${cx}" y2="${cy + 90}" stroke="${escapeHtml(hexToRgba(bAccent, 0.2))}" stroke-width="1.6" stroke-dasharray="4 5"/>
-              <!-- Reflet de hublot spatial cartoon -->
-              <path d="M 50 72 Q 74 42 114 39" fill="none" stroke="rgba(195,246,255,0.22)" stroke-width="8" stroke-linecap="round" pointer-events="none"/>
+              ${rings.map((rr) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${escapeHtml(hexToRgba(bAccent, 0.28))}" stroke-width="1.2" stroke-dasharray="4 5" stroke-linecap="round"/>`).join("")}
+              <line x1="${cx - (dialR - 2)}" y1="${cy}" x2="${cx + (dialR - 2)}" y2="${cy}" stroke="${escapeHtml(hexToRgba(bAccent, 0.16))}" stroke-width="1.1" stroke-dasharray="3 5"/>
+              <line x1="${cx}" y1="${cy - (dialR - 2)}" x2="${cx}" y2="${cy + (dialR - 2)}" stroke="${escapeHtml(hexToRgba(bAccent, 0.16))}" stroke-width="1.1" stroke-dasharray="3 5"/>
             </g>
-            ${ticksSvg}
             ${shipSvg}
             ${arrowsSvg}
             ${extraArrowsSvg}
-            <!-- Cœur plasma central cartoon -->
-            <circle cx="${cx + 1.4}" cy="${cy + 1.8}" r="9" fill="${ink}"/>
-            <circle cx="${cx}" cy="${cy}" r="9" fill="#38e0ff" stroke="${ink}" stroke-width="2.8"/>
-            <circle cx="${cx}" cy="${cy}" r="4" fill="#ffd23f" stroke="${ink}" stroke-width="1.8"/>
-            <circle cx="${cx - 2.8}" cy="${cy - 2.8}" r="1.7" fill="#ffffff"/>
-            ${cardinals}
+            <circle cx="${cx}" cy="${cy}" r="4.2" fill="#e2e8f0"/>
             ${blipsSvg}
           </svg>
         `;
