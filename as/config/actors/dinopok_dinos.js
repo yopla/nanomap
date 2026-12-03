@@ -498,11 +498,32 @@
     return `rgb(${r},${g},${bl})`;
   }
 
+  function tracePoly(c, pts) {
+    if (!pts || pts.length < 2) return;
+    c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) {
+      c.lineTo(pts[i][0], pts[i][1]);
+    }
+    c.closePath();
+  }
+
+  function traceRegularPoly(c, cx, cy, rx, ry, sides, rot = 0) {
+    const n = Math.max(3, sides | 0);
+    for (let i = 0; i < n; i++) {
+      const a = rot + (i / n) * Math.PI * 2;
+      const px = cx + Math.cos(a) * rx;
+      const py = cy + Math.sin(a) * ry;
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+  }
+
   function drawPaperPiece(ctx, pathFn, opts) {
     const o = opts || {};
-    const sdx = o.shadowDx !== undefined ? o.shadowDx : 1.5;
-    const sdy = o.shadowDy !== undefined ? o.shadowDy : 2.1;
-    const shadowAlpha = o.shadowAlpha !== undefined ? o.shadowAlpha : 0.25;
+    const sdx = o.shadowDx !== undefined ? o.shadowDx : 1.7;
+    const sdy = o.shadowDy !== undefined ? o.shadowDy : 2.3;
+    const shadowAlpha = o.shadowAlpha !== undefined ? o.shadowAlpha : 0.28;
     const inkWidth = o.inkWidth !== undefined ? o.inkWidth : 1.15;
     const inkColor = o.inkColor || "#1b1424";
 
@@ -523,6 +544,16 @@
       ctx.fill();
     }
 
+    // Facette pliée (pliure papier découpé / origami)
+    if (typeof o.facetFn === "function") {
+      ctx.save();
+      ctx.clip();
+      o.facetFn(ctx);
+      ctx.restore();
+      ctx.beginPath();
+      pathFn(ctx);
+    }
+
     if (o.grain) {
       const pat = getPaperGrainPattern(ctx);
       if (pat) {
@@ -540,11 +571,13 @@
     if (o.cutEdge !== false) {
       ctx.save();
       ctx.clip();
-      ctx.translate(-0.7, -0.8);
+      ctx.translate(-0.75, -0.85);
       ctx.beginPath();
       pathFn(ctx);
-      ctx.strokeStyle = o.cutEdgeColor || "rgba(255, 250, 240, 0.34)";
-      ctx.lineWidth = o.cutEdgeWidth || 1.3;
+      ctx.strokeStyle = o.cutEdgeColor || "rgba(255, 250, 236, 0.48)";
+      ctx.lineWidth = o.cutEdgeWidth || 1.45;
+      ctx.lineJoin = "miter";
+      ctx.miterLimit = 3;
       ctx.stroke();
       ctx.restore();
       ctx.beginPath();
@@ -563,8 +596,9 @@
     if (inkWidth > 0) {
       ctx.strokeStyle = inkColor;
       ctx.lineWidth = inkWidth;
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
+      ctx.lineJoin = "miter";
+      ctx.miterLimit = 3.5;
+      ctx.lineCap = "butt";
       ctx.stroke();
     }
   }
@@ -576,29 +610,33 @@
     ctx.translate(x, y);
     ctx.fillStyle = `rgba(14, 10, 22, ${(0.16 * alphaMul).toFixed(3)})`;
     ctx.beginPath();
-    ctx.ellipse(2.6, 2.2, rx * 1.12 * scale, ry * 1.12 * pitchY * scale, 0.08, 0, Math.PI * 2);
+    traceRegularPoly(ctx, 2.6, 2.2, rx * 1.14 * scale, ry * 1.12 * pitchY * scale, 8, 0.22);
     ctx.fill();
-    ctx.fillStyle = `rgba(14, 10, 22, ${(0.28 * alphaMul).toFixed(3)})`;
+    ctx.fillStyle = `rgba(14, 10, 22, ${(0.29 * alphaMul).toFixed(3)})`;
     ctx.beginPath();
-    ctx.ellipse(1.2, 1.0, rx * 0.86 * scale, ry * 0.84 * pitchY * scale, 0.08, 0, Math.PI * 2);
+    traceRegularPoly(ctx, 1.2, 1.0, rx * 0.88 * scale, ry * 0.84 * pitchY * scale, 7, 0.14);
     ctx.fill();
     ctx.restore();
   }
 
-  // --- Dessin Papier Découpé des 20 Dinosaures (3/4 profil lisible + couches empilées) ---
+  // --- Dessin Papier Découpé Polygonal des 20 Dinosaures (3/4 profil + facettes pliées) ---
   function drawBodyCutout(ctx, sp, r, walkPhase, timeSec, atkAmt, parallaxShift) {
     const bt = sp.bodyType;
     const main = sp.colorMain;
-    const mainDark = mixHex(main, "#120c1c", 0.24);
+    const mainDark = mixHex(main, "#120c1c", 0.26);
+    const mainShade = mixHex(main, "#120c1c", 0.14);
     const mainLight = mixHex(main, "#fff8eb", 0.22);
     const belly = sp.colorBelly;
+    const bellyShade = mixHex(belly, "#120c1c", 0.12);
     const acc = sp.colorAccent;
+    const accLight = mixHex(acc, "#fff8eb", 0.24);
     const pxBack = -parallaxShift * 1.8;
     const pxFront = parallaxShift * 1.4;
     const ink = clamp(r * 0.052, 0.95, 1.35);
 
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
+    ctx.lineJoin = "miter";
+    ctx.miterLimit = 3.5;
+    ctx.lineCap = "butt";
 
     const stride = Math.sin(walkPhase) * r * 0.22;
     const liftBack = Math.max(0, -Math.cos(walkPhase)) * r * 0.1;
@@ -607,72 +645,144 @@
     const lunge = atkAmt * r * 0.24;
     const jawOpen = atkAmt * 0.36;
 
-    // 1. QUEUE (plan arrière papier découpé)
+    // 1. QUEUE POLYGONALE (plan arrière papier découpé)
     if (bt !== "ptero") {
       ctx.save();
       ctx.translate(pxBack, 0);
       ctx.rotate(tailWag - atkAmt * 0.12);
       drawPaperPiece(ctx, (c) => {
         if (bt === "sauropod" || bt === "plesio") {
-          c.moveTo(-r * 0.36, -r * 0.12);
-          c.quadraticCurveTo(-r * 1.18, -r * 0.22, -r * 1.56, r * 0.04);
-          c.quadraticCurveTo(-r * 1.15, r * 0.28, -r * 0.36, r * 0.22);
+          tracePoly(c, [
+            [-r * 0.34, -r * 0.14],
+            [-r * 0.86, -r * 0.2],
+            [-r * 1.28, -r * 0.1],
+            [-r * 1.62, r * 0.04],
+            [-r * 1.22, r * 0.2],
+            [-r * 0.78, r * 0.24],
+            [-r * 0.34, r * 0.22],
+          ]);
         } else if (bt === "mosa") {
-          c.moveTo(-r * 0.42, -r * 0.1);
-          c.lineTo(-r * 1.15, -r * 0.04);
-          c.lineTo(-r * 1.48, -r * 0.36);
-          c.lineTo(-r * 1.24, 0.02);
-          c.lineTo(-r * 1.48, r * 0.34);
-          c.lineTo(-r * 1.15, r * 0.1);
-          c.lineTo(-r * 0.42, r * 0.18);
+          tracePoly(c, [
+            [-r * 0.4, -r * 0.12],
+            [-r * 1.12, -r * 0.05],
+            [-r * 1.52, -r * 0.4],
+            [-r * 1.24, 0.02],
+            [-r * 1.52, r * 0.38],
+            [-r * 1.12, r * 0.12],
+            [-r * 0.4, r * 0.2],
+          ]);
         } else if (bt === "ankylo") {
-          c.moveTo(-r * 0.45, -r * 0.12);
-          c.quadraticCurveTo(-r * 1.0, -r * 0.14, -r * 1.32, r * 0.02);
-          c.quadraticCurveTo(-r * 0.98, r * 0.2, -r * 0.45, r * 0.18);
+          tracePoly(c, [
+            [-r * 0.44, -r * 0.14],
+            [-r * 0.92, -r * 0.14],
+            [-r * 1.34, -r * 0.02],
+            [-r * 1.32, r * 0.08],
+            [-r * 0.9, r * 0.18],
+            [-r * 0.44, r * 0.18],
+          ]);
         } else {
-          c.moveTo(-r * 0.34, -r * 0.16);
-          c.quadraticCurveTo(-r * 0.96, -r * 0.34, -r * 1.38, -r * 0.14);
-          c.quadraticCurveTo(-r * 0.96, r * 0.2, -r * 0.34, r * 0.22);
+          tracePoly(c, [
+            [-r * 0.34, -r * 0.18],
+            [-r * 0.84, -r * 0.3],
+            [-r * 1.44, -r * 0.16],
+            [-r * 0.98, r * 0.14],
+            [-r * 0.34, r * 0.24],
+          ]);
         }
-        c.closePath();
-      }, { fill: mainDark, inkWidth: ink, shadowDx: 1.2, shadowDy: 1.8 });
+      }, {
+        fill: mainDark,
+        inkWidth: ink,
+        grain: true,
+        shadowDx: 1.4,
+        shadowDy: 2.0,
+        creaseFn: (c) => {
+          c.strokeStyle = "rgba(255, 248, 232, 0.24)";
+          c.lineWidth = 0.95;
+          c.beginPath();
+          c.moveTo(-r * 0.38, 0);
+          c.lineTo(-r * 1.36, -r * 0.06);
+          c.stroke();
+        },
+      });
       ctx.restore();
     }
 
-    // 2. MEMBRES ARRIÈRE (plan arrière ombré)
+    // 2. MEMBRES ARRIÈRE POLYGONAUX (plan arrière ombré)
     if (bt === "ptero") {
       const flap = Math.sin(timeSec * 11 + walkPhase * 0.5) * 0.42 - atkAmt * 0.35;
       ctx.save();
       ctx.translate(-r * 0.08 + pxBack, -r * 0.16);
       ctx.rotate(-0.35 + flap);
       drawPaperPiece(ctx, (c) => {
-        c.moveTo(0, 0);
-        c.quadraticCurveTo(-r * 0.48, -r * 1.15, -r * 1.05, -r * 0.72);
-        c.quadraticCurveTo(-r * 0.55, -r * 0.36, -r * 0.2, r * 0.12);
-        c.closePath();
-      }, { fill: mainDark, inkWidth: ink, shadowDx: 1.2, shadowDy: 1.7 });
+        tracePoly(c, [
+          [0, 0],
+          [-r * 0.34, -r * 0.72],
+          [-r * 0.68, -r * 1.06],
+          [-r * 1.08, -r * 0.68],
+          [-r * 0.62, -r * 0.42],
+          [-r * 0.42, -r * 0.16],
+          [-r * 0.18, r * 0.12],
+        ]);
+      }, {
+        fill: mainDark,
+        inkWidth: ink,
+        grain: true,
+        shadowDx: 1.3,
+        shadowDy: 1.8,
+        creaseFn: (c) => {
+          c.strokeStyle = "rgba(255,248,232,0.2)";
+          c.lineWidth = 0.9;
+          c.beginPath();
+          c.moveTo(-r * 0.04, -r * 0.02);
+          c.lineTo(-r * 0.66, -r * 0.96);
+          c.stroke();
+        },
+      });
       ctx.restore();
     } else if (bt === "plesio" || bt === "mosa") {
-      // Nageoires arrière
       ctx.save();
       ctx.translate(pxBack * 0.6, 0);
       drawPaperPiece(ctx, (c) => {
-        c.ellipse(-r * 0.32 + stride * 0.4, r * 0.46, r * 0.28, r * 0.13, 0.35, 0, Math.PI * 2);
-      }, { fill: mainDark, inkWidth: ink, shadowDx: 1.0, shadowDy: 1.6 });
+        const fx = -r * 0.32 + stride * 0.4;
+        tracePoly(c, [
+          [fx - r * 0.16, r * 0.32],
+          [fx + r * 0.16, r * 0.34],
+          [fx + r * 0.28, r * 0.52],
+          [fx - r * 0.08, r * 0.62],
+          [fx - r * 0.32, r * 0.46],
+        ]);
+      }, { fill: mainDark, inkWidth: ink, shadowDx: 1.1, shadowDy: 1.7 });
       ctx.restore();
     } else {
-      // Patte arrière lointaine
+      // Patte arrière lointaine anguleuse
       drawPaperPiece(ctx, (c) => {
-        c.ellipse(-r * 0.2 - stride * 0.7, r * 0.56 - liftBack, r * 0.22, r * 0.26, 0.15, 0, Math.PI * 2);
-      }, { fill: mainDark, inkWidth: ink, shadowDx: 1.0, shadowDy: 1.6 });
+        const lx = -r * 0.22 - stride * 0.7;
+        const ly = r * 0.56 - liftBack;
+        tracePoly(c, [
+          [lx - r * 0.18, ly - r * 0.26],
+          [lx + r * 0.16, ly - r * 0.22],
+          [lx + r * 0.24, ly + r * 0.16],
+          [lx + r * 0.3, ly + r * 0.26],
+          [lx - r * 0.16, ly + r * 0.26],
+          [lx - r * 0.22, ly + r * 0.08],
+        ]);
+      }, { fill: mainDark, inkWidth: ink, shadowDx: 1.1, shadowDy: 1.7 });
       if (bt === "ankylo" || bt === "trike" || bt === "stego" || bt === "sauropod" || bt === "dimetro") {
         drawPaperPiece(ctx, (c) => {
-          c.ellipse(r * 0.26 + stride * 0.6, r * 0.54 - liftFront, r * 0.19, r * 0.24, -0.1, 0, Math.PI * 2);
-        }, { fill: mainDark, inkWidth: ink, shadowDx: 1.0, shadowDy: 1.6 });
+          const lx = r * 0.26 + stride * 0.6;
+          const ly = r * 0.54 - liftFront;
+          tracePoly(c, [
+            [lx - r * 0.15, ly - r * 0.24],
+            [lx + r * 0.14, ly - r * 0.22],
+            [lx + r * 0.22, ly + r * 0.24],
+            [lx - r * 0.14, ly + r * 0.24],
+            [lx - r * 0.18, ly + r * 0.04],
+          ]);
+        }, { fill: mainDark, inkWidth: ink, shadowDx: 1.1, shadowDy: 1.7 });
       }
     }
 
-    // 3. CORPS PRINCIPAL + PLIURE PAPIER + VENTRE DÉCOUPÉ
+    // 3. CORPS PRINCIPAL POLYGONAL + FACETTE PLIÉE + VENTRE DÉCOUPÉ
     ctx.save();
     ctx.translate(lunge * 0.35, 0);
 
@@ -680,145 +790,395 @@
     if (bt === "stego" || bt === "dimetro" || bt === "spino") {
       drawPaperPiece(ctx, (c) => {
         if (bt === "dimetro") {
-          c.moveTo(-r * 0.52, -r * 0.22);
-          c.quadraticCurveTo(-r * 0.08, -r * 1.15, r * 0.48, -r * 0.2);
-          c.closePath();
+          tracePoly(c, [
+            [-r * 0.54, -r * 0.2],
+            [-r * 0.44, -r * 0.78],
+            [-r * 0.12, -r * 1.12],
+            [r * 0.24, -r * 0.88],
+            [r * 0.48, -r * 0.2],
+          ]);
         } else if (bt === "spino") {
-          c.moveTo(-r * 0.52, -r * 0.18);
-          c.quadraticCurveTo(0, -r * 1.02, r * 0.46, -r * 0.16);
-          c.closePath();
+          tracePoly(c, [
+            [-r * 0.54, -r * 0.18],
+            [-r * 0.38, -r * 0.76],
+            [-r * 0.04, -r * 1.02],
+            [r * 0.3, -r * 0.78],
+            [r * 0.46, -r * 0.16],
+          ]);
         } else {
           for (let i = 0; i < 4; i++) {
-            const px = lerp(-r * 0.46, r * 0.32, i / 3);
-            const ph = r * (0.44 + (i % 2) * 0.14);
-            c.moveTo(px - r * 0.15, -r * 0.24);
-            c.lineTo(px, -r * 0.24 - ph);
-            c.lineTo(px + r * 0.15, -r * 0.24);
+            const px = lerp(-r * 0.48, r * 0.34, i / 3);
+            const ph = r * (0.48 + (i % 2) * 0.16);
+            tracePoly(c, [
+              [px - r * 0.14, -r * 0.24],
+              [px - r * 0.19, -r * 0.24 - ph * 0.52],
+              [px, -r * 0.24 - ph],
+              [px + r * 0.19, -r * 0.24 - ph * 0.52],
+              [px + r * 0.14, -r * 0.24],
+            ]);
           }
         }
-      }, { fill: acc, inkWidth: ink, grain: true, shadowDx: 1.3, shadowDy: 1.9 });
+      }, {
+        fill: acc,
+        inkWidth: ink,
+        grain: true,
+        shadowDx: 1.4,
+        shadowDy: 2.0,
+        facetFn: (c) => {
+          c.fillStyle = accLight;
+          c.beginPath();
+          tracePoly(c, [[-r * 0.6, -r * 1.2], [0, -r * 1.2], [-r * 0.08, 0], [-r * 0.6, 0]]);
+          c.fill();
+        },
+        creaseFn: (c) => {
+          if (bt === "dimetro" || bt === "spino") {
+            c.strokeStyle = "rgba(255,248,232,0.34)";
+            c.lineWidth = 1.0;
+            for (const rx0 of [-0.26, -0.04, 0.2]) {
+              c.beginPath();
+              c.moveTo(rx0 * r, -r * 0.22);
+              c.lineTo(rx0 * r * 1.15, -r * 0.96);
+              c.stroke();
+            }
+          }
+        },
+      });
     }
 
+    // Silhouette polygonale du corps selon le gabarit
     drawPaperPiece(ctx, (c) => {
       if (bt === "ankylo") {
-        c.ellipse(0, r * 0.04, r * 0.94, r * 0.62, 0, 0, Math.PI * 2);
+        tracePoly(c, [
+          [-r * 0.94, r * 0.1],
+          [-r * 0.72, -r * 0.4],
+          [-r * 0.18, -r * 0.58],
+          [r * 0.42, -r * 0.52],
+          [r * 0.88, -r * 0.18],
+          [r * 0.94, r * 0.22],
+          [r * 0.52, r * 0.56],
+          [-r * 0.52, r * 0.58],
+        ]);
       } else if (bt === "sauropod" || bt === "plesio") {
-        c.ellipse(-r * 0.08, r * 0.06, r * 0.84, r * 0.54, -0.08, 0, Math.PI * 2);
+        tracePoly(c, [
+          [-r * 0.9, r * 0.14],
+          [-r * 0.66, -r * 0.36],
+          [-r * 0.06, -r * 0.48],
+          [r * 0.52, -r * 0.38],
+          [r * 0.76, r * 0.04],
+          [r * 0.46, r * 0.52],
+          [-r * 0.46, r * 0.54],
+        ]);
       } else if (bt === "compy") {
-        c.ellipse(0, r * 0.06, r * 0.68, r * 0.48, -0.14, 0, Math.PI * 2);
+        tracePoly(c, [
+          [-r * 0.68, r * 0.16],
+          [-r * 0.42, -r * 0.3],
+          [r * 0.14, -r * 0.42],
+          [r * 0.66, -r * 0.14],
+          [r * 0.5, r * 0.38],
+          [-r * 0.26, r * 0.48],
+        ]);
       } else if (bt === "ptero") {
-        c.ellipse(-r * 0.04, r * 0.05, r * 0.64, r * 0.44, -0.25, 0, Math.PI * 2);
+        tracePoly(c, [
+          [-r * 0.64, r * 0.2],
+          [-r * 0.32, -r * 0.28],
+          [r * 0.24, -r * 0.38],
+          [r * 0.6, -r * 0.04],
+          [r * 0.34, r * 0.4],
+          [-r * 0.28, r * 0.44],
+        ]);
       } else {
-        c.ellipse(-r * 0.04, r * 0.05, r * 0.8, r * 0.56, -0.12, 0, Math.PI * 2);
+        tracePoly(c, [
+          [-r * 0.82, r * 0.16],
+          [-r * 0.58, -r * 0.36],
+          [r * 0.02, -r * 0.52],
+          [r * 0.62, -r * 0.36],
+          [r * 0.76, r * 0.1],
+          [r * 0.46, r * 0.54],
+          [-r * 0.36, r * 0.56],
+        ]);
       }
     }, {
       fill: main,
       inkWidth: ink,
       grain: true,
-      shadowDx: 1.8,
-      shadowDy: 2.5,
-      creaseFn: (c) => {
-        c.strokeStyle = "rgba(255,248,235,0.22)";
-        c.lineWidth = 1.1;
+      shadowDx: 2.0,
+      shadowDy: 2.8,
+      facetFn: (c) => {
+        // Facette supérieure éclairée + pli diagonal papier découpé
+        c.fillStyle = mainLight;
         c.beginPath();
-        c.moveTo(-r * 0.65, -r * 0.08);
-        c.quadraticCurveTo(0, -r * 0.25, r * 0.55, -r * 0.04);
+        tracePoly(c, [
+          [-r * 1.0, -r * 0.7],
+          [r * 1.0, -r * 0.7],
+          [r * 0.9, -r * 0.04],
+          [0, -r * 0.18],
+          [-r * 0.95, 0.02],
+        ]);
+        c.fill();
+        // Facette basse ombrée
+        c.fillStyle = mainShade;
+        c.beginPath();
+        tracePoly(c, [
+          [-r * 1.0, r * 0.22],
+          [0, r * 0.14],
+          [r * 1.0, r * 0.2],
+          [r * 1.0, r * 0.75],
+          [-r * 1.0, r * 0.75],
+        ]);
+        c.fill();
+      },
+      creaseFn: (c) => {
+        c.strokeStyle = "rgba(255,248,235,0.34)";
+        c.lineWidth = 1.05;
+        c.beginPath();
+        c.moveTo(-r * 0.74, -r * 0.02);
+        c.lineTo(0, -r * 0.18);
+        c.lineTo(r * 0.66, -r * 0.06);
         c.stroke();
       },
     });
 
-    // Ventre découpé collé par-dessus le corps
+    // Ventre polygonal découpé collé par-dessus le corps
     drawPaperPiece(ctx, (c) => {
-      c.ellipse(r * 0.08, r * 0.24, r * 0.56, r * 0.3, -0.08, 0, Math.PI * 2);
-    }, { fill: belly, inkWidth: ink * 0.8, shadowDx: 1.0, shadowDy: 1.4, cutEdge: true });
+      tracePoly(c, [
+        [-r * 0.42, r * 0.16],
+        [r * 0.12, r * 0.02],
+        [r * 0.6, r * 0.12],
+        [r * 0.5, r * 0.46],
+        [r * 0.04, r * 0.54],
+        [-r * 0.36, r * 0.42],
+      ]);
+    }, {
+      fill: belly,
+      inkWidth: ink * 0.85,
+      grain: true,
+      shadowDx: 1.1,
+      shadowDy: 1.5,
+      cutEdge: true,
+      creaseFn: (c) => {
+        c.strokeStyle = bellyShade;
+        c.lineWidth = 0.9;
+        for (const ry0 of [0.22, 0.36]) {
+          c.beginPath();
+          c.moveTo(-r * 0.34, r * ry0);
+          c.lineTo(r * 0.52, r * (ry0 - 0.04));
+          c.stroke();
+        }
+      },
+    });
 
-    // 4. COU & TÊTE SCULPTÉE (plan avant)
+    // 4. COU & TÊTE POLYGONALE SCULPTÉE (plan avant)
     ctx.save();
     ctx.translate(pxFront * 0.7 + lunge * 0.55, 0);
 
     if (bt === "sauropod" || bt === "plesio") {
       drawPaperPiece(ctx, (c) => {
-        c.moveTo(r * 0.36, -r * 0.22);
-        c.quadraticCurveTo(r * 0.85, -r * 0.68, r * 1.08, -r * 0.92);
-        c.lineTo(r * 1.28, -r * 0.8);
-        c.quadraticCurveTo(r * 0.96, -r * 0.34, r * 0.64, r * 0.16);
-        c.closePath();
-      }, { fill: main, inkWidth: ink, grain: true, shadowDx: 1.4, shadowDy: 2.0 });
+        tracePoly(c, [
+          [r * 0.34, -r * 0.22],
+          [r * 0.74, -r * 0.64],
+          [r * 1.08, -r * 0.94],
+          [r * 1.3, -r * 0.8],
+          [r * 0.98, -r * 0.36],
+          [r * 0.64, r * 0.16],
+        ]);
+      }, {
+        fill: main,
+        inkWidth: ink,
+        grain: true,
+        shadowDx: 1.5,
+        shadowDy: 2.1,
+        creaseFn: (c) => {
+          c.strokeStyle = "rgba(255,248,232,0.28)";
+          c.lineWidth = 0.95;
+          c.beginPath();
+          c.moveTo(r * 0.5, -r * 0.05);
+          c.lineTo(r * 1.16, -r * 0.84);
+          c.stroke();
+        },
+      });
 
       drawPaperPiece(ctx, (c) => {
-        c.ellipse(r * 1.24, -r * 0.84, r * 0.32, r * 0.23, 0.12, 0, Math.PI * 2);
-      }, { fill: mainLight, inkWidth: ink, shadowDx: 1.4, shadowDy: 1.9 });
+        tracePoly(c, [
+          [r * 0.94, -r * 0.92],
+          [r * 1.24, -r * 1.08],
+          [r * 1.58, -r * 0.94],
+          [r * 1.56, -r * 0.7],
+          [r * 1.22, -r * 0.62],
+          [r * 0.96, -r * 0.74],
+        ]);
+      }, { fill: mainLight, inkWidth: ink, grain: true, shadowDx: 1.5, shadowDy: 2.0 });
     } else if (bt === "trike") {
-      // Collerette découpée
+      // Collerette polygonale découpée en éventail
       drawPaperPiece(ctx, (c) => {
-        c.ellipse(r * 0.56, -r * 0.18, r * 0.3, r * 0.52, -0.25, 0, Math.PI * 2);
-      }, { fill: acc, inkWidth: ink, grain: true, shadowDx: 1.5, shadowDy: 2.1 });
-      // Tête + bec
+        tracePoly(c, [
+          [r * 0.42, -r * 0.7],
+          [r * 0.66, -r * 0.66],
+          [r * 0.84, -r * 0.38],
+          [r * 0.82, r * 0.12],
+          [r * 0.58, r * 0.34],
+          [r * 0.34, r * 0.14],
+          [r * 0.28, -r * 0.34],
+        ]);
+      }, {
+        fill: acc,
+        inkWidth: ink,
+        grain: true,
+        shadowDx: 1.6,
+        shadowDy: 2.2,
+        facetFn: (c) => {
+          c.fillStyle = accLight;
+          c.beginPath();
+          tracePoly(c, [[r * 0.2, -r * 0.8], [r * 0.9, -r * 0.8], [r * 0.85, -r * 0.16], [r * 0.25, -r * 0.24]]);
+          c.fill();
+        },
+      });
+      // Tête + bec anguleux
       drawPaperPiece(ctx, (c) => {
-        c.ellipse(r * 0.84, -r * 0.06, r * 0.38, r * 0.28, 0.08, 0, Math.PI * 2);
-      }, { fill: main, inkWidth: ink, shadowDx: 1.4, shadowDy: 1.9 });
-      // Corne nasale papier crème
+        tracePoly(c, [
+          [r * 0.5, -r * 0.28],
+          [r * 0.88, -r * 0.34],
+          [r * 1.24, -r * 0.12],
+          [r * 1.18, r * 0.18],
+          [r * 0.76, r * 0.24],
+          [r * 0.48, r * 0.08],
+        ]);
+      }, { fill: main, inkWidth: ink, grain: true, shadowDx: 1.5, shadowDy: 2.0 });
+      // Cornes papier crème (frontale + nasale)
       drawPaperPiece(ctx, (c) => {
-        c.moveTo(r * 1.06, -r * 0.14);
-        c.lineTo(r * 1.32, -r * 0.32);
-        c.lineTo(r * 1.14, -r * 0.02);
-        c.closePath();
+        tracePoly(c, [
+          [r * 0.74, -r * 0.3],
+          [r * 1.06, -r * 0.58],
+          [r * 0.88, -r * 0.24],
+        ]);
+      }, { fill: "#fff7e6", inkWidth: ink * 0.85, shadowDx: 0.9, shadowDy: 1.2 });
+      drawPaperPiece(ctx, (c) => {
+        tracePoly(c, [
+          [r * 1.04, -r * 0.16],
+          [r * 1.34, -r * 0.36],
+          [r * 1.16, -r * 0.02],
+        ]);
       }, { fill: "#fff7e6", inkWidth: ink * 0.85, shadowDx: 0.9, shadowDy: 1.2 });
     } else if (bt === "ptero") {
-      // Crête + long bec
+      // Crête origami + long bec triangulaire
       drawPaperPiece(ctx, (c) => {
-        c.moveTo(r * 0.18, -r * 0.26);
-        c.lineTo(-r * 0.18, -r * 0.54);
-        c.lineTo(r * 0.44, -r * 0.28);
-        c.lineTo(r * 1.38, -r * 0.06);
-        c.lineTo(r * 0.45, r * 0.16);
-        c.closePath();
-      }, { fill: mainLight, inkWidth: ink, grain: true, shadowDx: 1.4, shadowDy: 2.0 });
+        tracePoly(c, [
+          [r * 0.16, -r * 0.26],
+          [-r * 0.24, -r * 0.58],
+          [r * 0.44, -r * 0.3],
+          [r * 1.44, -r * 0.06],
+          [r * 0.46, r * 0.18],
+        ]);
+      }, {
+        fill: mainLight,
+        inkWidth: ink,
+        grain: true,
+        shadowDx: 1.5,
+        shadowDy: 2.1,
+        creaseFn: (c) => {
+          c.strokeStyle = "rgba(27,20,36,0.26)";
+          c.lineWidth = 0.9;
+          c.beginPath();
+          c.moveTo(r * 0.44, -r * 0.06);
+          c.lineTo(r * 1.4, -r * 0.06);
+          c.stroke();
+        },
+      });
     } else if (bt === "para") {
-      // Tête + longue crête arrière
+      // Longue crête arrière en ruban polygonal
       drawPaperPiece(ctx, (c) => {
-        c.moveTo(r * 0.54, -r * 0.28);
-        c.quadraticCurveTo(r * 0.12, -r * 0.62, -r * 0.06, -r * 0.46);
-        c.quadraticCurveTo(r * 0.22, -r * 0.24, r * 0.46, -r * 0.1);
-        c.closePath();
-      }, { fill: acc, inkWidth: ink, shadowDx: 1.1, shadowDy: 1.6 });
+        tracePoly(c, [
+          [r * 0.54, -r * 0.3],
+          [r * 0.14, -r * 0.62],
+          [-r * 0.12, -r * 0.46],
+          [r * 0.06, -r * 0.3],
+          [r * 0.46, -r * 0.1],
+        ]);
+      }, { fill: acc, inkWidth: ink, grain: true, shadowDx: 1.2, shadowDy: 1.7 });
       drawPaperPiece(ctx, (c) => {
-        c.ellipse(r * 0.72, -r * 0.12, r * 0.42, r * 0.28, 0.08, 0, Math.PI * 2);
-      }, { fill: main, inkWidth: ink, grain: true, shadowDx: 1.5, shadowDy: 2.0 });
+        tracePoly(c, [
+          [r * 0.36, -r * 0.3],
+          [r * 0.78, -r * 0.38],
+          [r * 1.16, -r * 0.14],
+          [r * 1.12, r * 0.14],
+          [r * 0.66, r * 0.18],
+          [r * 0.32, r * 0.02],
+        ]);
+      }, { fill: main, inkWidth: ink, grain: true, shadowDx: 1.5, shadowDy: 2.1 });
     } else {
-      // Théropode, raptor, compy, pachy, stego, ankylo, dimetro, mosa
+      // Théropode, raptor, compy, pachy, stego, ankylo, dimetro, mosa, spino
       const hs = bt === "theropod" ? 1.18 : (bt === "compy" ? 0.88 : 1.0);
       const hx = r * 0.74;
       const hy = -r * 0.14;
-      // Mâchoire inférieure (animée à l'attaque)
+      // Mâchoire inférieure polygonale (animée à l'attaque)
       if (bt === "theropod" || bt === "raptor" || bt === "mosa" || bt === "spino") {
         ctx.save();
         ctx.translate(hx + r * 0.04, hy + r * 0.1);
         ctx.rotate(jawOpen);
         drawPaperPiece(ctx, (c) => {
-          c.ellipse(r * 0.16 * hs, r * 0.08 * hs, r * 0.34 * hs, r * 0.14 * hs, 0.06, 0, Math.PI * 2);
-        }, { fill: mainDark, inkWidth: ink * 0.9, shadowDx: 1.0, shadowDy: 1.4 });
-        // Crocs papier blanc
+          tracePoly(c, [
+            [-r * 0.16 * hs, -r * 0.04 * hs],
+            [r * 0.48 * hs, -r * 0.02 * hs],
+            [r * 0.42 * hs, r * 0.18 * hs],
+            [-r * 0.1 * hs, r * 0.2 * hs],
+          ]);
+        }, { fill: mainDark, inkWidth: ink * 0.9, shadowDx: 1.0, shadowDy: 1.5 });
+        // Crocs papier blanc triangulaires
         if (atkAmt > 0.15) {
           ctx.fillStyle = "#fffdf7";
           for (let t = 0; t < 3; t++) {
-            const tx = (0.1 + t * 0.11) * r * hs;
+            const tx = (0.08 + t * 0.12) * r * hs;
             ctx.beginPath();
-            ctx.moveTo(tx - 2, 0);
-            ctx.lineTo(tx, -3.5);
-            ctx.lineTo(tx + 2, 0);
-            ctx.closePath();
+            tracePoly(ctx, [[tx - 2.1, 0], [tx, -4.0], [tx + 2.1, 0]]);
             ctx.fill();
           }
         }
         ctx.restore();
       }
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(-0.06 - jawOpen * 0.35);
       drawPaperPiece(ctx, (c) => {
-        c.ellipse(hx, hy, r * 0.44 * hs, r * 0.32 * hs, -0.06 - jawOpen * 0.35, 0, Math.PI * 2);
-      }, { fill: main, inkWidth: ink, grain: true, shadowDx: 1.6, shadowDy: 2.2 });
+        if (bt === "theropod" || bt === "raptor" || bt === "mosa" || bt === "spino") {
+          tracePoly(c, [
+            [-r * 0.42 * hs, -r * 0.24 * hs],
+            [r * 0.06 * hs, -r * 0.34 * hs],
+            [r * 0.46 * hs, -r * 0.2 * hs],
+            [r * 0.48 * hs, r * 0.12 * hs],
+            [r * 0.04 * hs, r * 0.24 * hs],
+            [-r * 0.4 * hs, r * 0.18 * hs],
+          ]);
+        } else {
+          tracePoly(c, [
+            [-r * 0.42 * hs, -r * 0.22 * hs],
+            [r * 0.04 * hs, -r * 0.34 * hs],
+            [r * 0.44 * hs, -r * 0.12 * hs],
+            [r * 0.4 * hs, r * 0.18 * hs],
+            [-r * 0.04 * hs, r * 0.28 * hs],
+            [-r * 0.4 * hs, r * 0.14 * hs],
+          ]);
+        }
+      }, {
+        fill: main,
+        inkWidth: ink,
+        grain: true,
+        shadowDx: 1.7,
+        shadowDy: 2.3,
+        facetFn: (c) => {
+          c.fillStyle = mainLight;
+          c.beginPath();
+          tracePoly(c, [
+            [-r * 0.5 * hs, -r * 0.4 * hs],
+            [r * 0.55 * hs, -r * 0.4 * hs],
+            [r * 0.52 * hs, -r * 0.02 * hs],
+            [-r * 0.5 * hs, -r * 0.08 * hs],
+          ]);
+          c.fill();
+        },
+      });
+      ctx.restore();
     }
 
-    // Œil expressif papier découpé + éclat
+    // Œil expressif polygonal papier découpé + éclat losange
     const eyePos = (bt === "sauropod" || bt === "plesio")
       ? [r * 1.3, -r * 0.88]
       : (bt === "trike"
@@ -826,65 +1186,108 @@
         : (bt === "ptero"
           ? [r * 0.64, -r * 0.16]
           : [r * 0.86, -r * 0.2]));
-    const eyeR = (bt === "compy" ? 0.12 : 0.13) * r;
+    const eyeR = (bt === "compy" ? 0.125 : 0.135) * r;
     drawPaperPiece(ctx, (c) => {
-      c.arc(eyePos[0], eyePos[1], eyeR, 0, Math.PI * 2);
-    }, { fill: "#fffdf7", inkWidth: ink * 0.75, shadowDx: 0.7, shadowDy: 1.0, cutEdge: false });
+      traceRegularPoly(c, eyePos[0], eyePos[1], eyeR, eyeR * 0.94, 6, 0.2);
+    }, { fill: "#fffdf7", inkWidth: ink * 0.78, shadowDx: 0.7, shadowDy: 1.0, cutEdge: false });
     ctx.fillStyle = "#161020";
     ctx.beginPath();
-    ctx.arc(eyePos[0] + eyeR * 0.25, eyePos[1], eyeR * 0.56, 0, Math.PI * 2);
+    traceRegularPoly(ctx, eyePos[0] + eyeR * 0.24, eyePos[1], eyeR * 0.56, eyeR * 0.56, 6, 0.2);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.arc(eyePos[0] + eyeR * 0.05, eyePos[1] - eyeR * 0.24, eyeR * 0.24, 0, Math.PI * 2);
+    traceRegularPoly(ctx, eyePos[0] + eyeR * 0.04, eyePos[1] - eyeR * 0.22, eyeR * 0.25, eyeR * 0.25, 4, 0);
     ctx.fill();
 
-    // Fin sourcil expressif d'encre
+    // Sourcil anguleux découpé
     ctx.strokeStyle = "#1b1424";
-    ctx.lineWidth = Math.max(0.9, ink * 0.9);
+    ctx.lineWidth = Math.max(1.0, ink * 0.95);
     ctx.beginPath();
-    ctx.moveTo(eyePos[0] - eyeR * 0.8, eyePos[1] - eyeR * 1.1);
-    ctx.lineTo(eyePos[0] + eyeR * 0.85, eyePos[1] - eyeR * (atkAmt > 0.1 ? 0.75 : 1.0));
+    ctx.moveTo(eyePos[0] - eyeR * 0.88, eyePos[1] - eyeR * 1.15);
+    ctx.lineTo(eyePos[0] + eyeR * 0.9, eyePos[1] - eyeR * (atkAmt > 0.1 ? 0.72 : 1.0));
     ctx.stroke();
 
     ctx.restore(); // fin cou/tête
 
-    // 5. MEMBRES AVANT (plan premier avec ombre portée sur le corps)
+    // 5. MEMBRES AVANT POLYGONAUX (plan premier avec ombre portée sur le corps)
     if (bt === "ptero") {
       const flap = Math.sin(timeSec * 11 + walkPhase * 0.5) * 0.48 + atkAmt * 0.38;
       ctx.save();
       ctx.translate(r * 0.02 + pxFront * 0.4, r * 0.04);
       ctx.rotate(0.2 + flap);
       drawPaperPiece(ctx, (c) => {
-        c.moveTo(0, 0);
-        c.quadraticCurveTo(-r * 0.42, r * 1.08, -r * 1.02, r * 0.64);
-        c.quadraticCurveTo(-r * 0.5, r * 0.28, -r * 0.12, -r * 0.06);
-        c.closePath();
-      }, { fill: main, inkWidth: ink, grain: true, shadowDx: 1.5, shadowDy: 2.2 });
+        tracePoly(c, [
+          [0, 0],
+          [-r * 0.28, r * 0.64],
+          [-r * 0.62, r * 1.04],
+          [-r * 1.06, r * 0.62],
+          [-r * 0.56, r * 0.34],
+          [-r * 0.32, r * 0.14],
+          [-r * 0.12, -r * 0.06],
+        ]);
+      }, { fill: main, inkWidth: ink, grain: true, shadowDx: 1.6, shadowDy: 2.3 });
       drawPaperPiece(ctx, (c) => {
-        c.moveTo(-r * 0.08, r * 0.12);
-        c.quadraticCurveTo(-r * 0.42, r * 0.78, -r * 0.78, r * 0.52);
-        c.closePath();
-      }, { fill: belly, inkWidth: ink * 0.7, shadowDx: 0.7, shadowDy: 1.0 });
+        tracePoly(c, [
+          [-r * 0.08, r * 0.12],
+          [-r * 0.42, r * 0.78],
+          [-r * 0.8, r * 0.5],
+          [-r * 0.42, r * 0.26],
+        ]);
+      }, { fill: belly, inkWidth: ink * 0.72, shadowDx: 0.7, shadowDy: 1.0 });
       ctx.restore();
     } else if (bt === "plesio" || bt === "mosa") {
       drawPaperPiece(ctx, (c) => {
-        c.ellipse(r * 0.22 - stride * 0.5, r * 0.48, r * 0.3, r * 0.14, 0.25, 0, Math.PI * 2);
-      }, { fill: main, inkWidth: ink, shadowDx: 1.3, shadowDy: 1.9 });
+        const fx = r * 0.22 - stride * 0.5;
+        tracePoly(c, [
+          [fx - r * 0.18, r * 0.34],
+          [fx + r * 0.18, r * 0.36],
+          [fx + r * 0.32, r * 0.56],
+          [fx - r * 0.06, r * 0.64],
+          [fx - r * 0.3, r * 0.48],
+        ]);
+      }, { fill: main, inkWidth: ink, grain: true, shadowDx: 1.4, shadowDy: 2.0 });
     } else {
-      // Patte proche (devant le ventre)
+      // Patte proche anguleuse (devant le ventre)
       drawPaperPiece(ctx, (c) => {
-        c.ellipse(-r * 0.08 + stride * 0.8, r * 0.56 - liftFront, r * 0.24, r * 0.27, -0.1, 0, Math.PI * 2);
-      }, { fill: mainLight, inkWidth: ink, shadowDx: 1.4, shadowDy: 2.0 });
+        const lx = -r * 0.08 + stride * 0.8;
+        const ly = r * 0.56 - liftFront;
+        tracePoly(c, [
+          [lx - r * 0.2, ly - r * 0.27],
+          [lx + r * 0.18, ly - r * 0.24],
+          [lx + r * 0.24, ly + r * 0.14],
+          [lx + r * 0.32, ly + r * 0.27],
+          [lx - r * 0.18, ly + r * 0.27],
+          [lx - r * 0.24, ly + r * 0.06],
+        ]);
+      }, { fill: mainLight, inkWidth: ink, grain: true, shadowDx: 1.5, shadowDy: 2.1 });
       if (bt === "theropod" || bt === "raptor" || bt === "spino" || bt === "para" || bt === "pachy" || bt === "compy") {
-        // Petit bras avant avec griffes fines
+        // Petit bras avant anguleux avec 2 griffes découpées
+        ctx.save();
+        ctx.translate(r * 0.42, r * 0.18 - atkAmt * r * 0.08);
+        ctx.rotate(0.35 - atkAmt * 0.4);
         drawPaperPiece(ctx, (c) => {
-          c.ellipse(r * 0.44, r * 0.18 - atkAmt * r * 0.08, r * 0.17, r * 0.11, 0.45 - atkAmt * 0.4, 0, Math.PI * 2);
+          tracePoly(c, [
+            [-r * 0.16, -r * 0.09],
+            [r * 0.14, -r * 0.07],
+            [r * 0.24, r * 0.02],
+            [r * 0.12, r * 0.04],
+            [r * 0.18, r * 0.12],
+            [-r * 0.14, r * 0.1],
+          ]);
         }, { fill: mainLight, inkWidth: ink * 0.85, shadowDx: 1.0, shadowDy: 1.4 });
+        ctx.restore();
       } else {
         drawPaperPiece(ctx, (c) => {
-          c.ellipse(r * 0.42 - stride * 0.7, r * 0.54 - liftBack, r * 0.21, r * 0.25, 0.1, 0, Math.PI * 2);
-        }, { fill: mainLight, inkWidth: ink, shadowDx: 1.3, shadowDy: 1.9 });
+          const lx = r * 0.42 - stride * 0.7;
+          const ly = r * 0.54 - liftBack;
+          tracePoly(c, [
+            [lx - r * 0.17, ly - r * 0.25],
+            [lx + r * 0.16, ly - r * 0.22],
+            [lx + r * 0.24, ly + r * 0.25],
+            [lx - r * 0.16, ly + r * 0.25],
+            [lx - r * 0.2, ly + r * 0.04],
+          ]);
+        }, { fill: mainLight, inkWidth: ink, grain: true, shadowDx: 1.4, shadowDy: 2.0 });
       }
     }
 
@@ -900,10 +1303,15 @@
 
     switch (acc) {
       case "bbq": {
-        // Mini-barbecue dorsal + grille + toque de chef papier blanc
+        // Mini-barbecue dorsal polygonal + grille + toque de chef papier blanc
         drawPaperPiece(ctx, (c) => {
-          c.roundRect(-r * 0.42, -r * 0.52, r * 0.62, r * 0.36, 4);
-        }, { fill: "#2b2d42", inkWidth: ink, shadowDx: 1.3, shadowDy: 1.9 });
+          tracePoly(c, [
+            [-r * 0.44, -r * 0.52],
+            [r * 0.22, -r * 0.54],
+            [r * 0.26, -r * 0.18],
+            [-r * 0.38, -r * 0.14],
+          ]);
+        }, { fill: "#2b2d42", inkWidth: ink, grain: true, shadowDx: 1.4, shadowDy: 2.0 });
         ctx.strokeStyle = "#ff5400";
         ctx.lineWidth = 1.6;
         for (let g = -1; g <= 1; g++) {
@@ -912,66 +1320,79 @@
           ctx.lineTo(-r * 0.32 + g * r * 0.14 + r * 0.38, -r * 0.22);
           ctx.stroke();
         }
-        // Toque de chef
+        // Toque de chef pliée en facettes
         drawPaperPiece(ctx, (c) => {
-          c.arc(r * 0.66, -r * 0.56, r * 0.23, 0, Math.PI * 2);
-          c.roundRect(r * 0.48, -r * 0.48, r * 0.36, r * 0.18, 3);
-        }, { fill: "#ffffff", inkWidth: ink * 0.9, shadowDx: 1.1, shadowDy: 1.6 });
+          tracePoly(c, [
+            [r * 0.46, -r * 0.3],
+            [r * 0.42, -r * 0.56],
+            [r * 0.56, -r * 0.78],
+            [r * 0.78, -r * 0.78],
+            [r * 0.9, -r * 0.56],
+            [r * 0.84, -r * 0.3],
+          ]);
+        }, { fill: "#ffffff", inkWidth: ink * 0.9, grain: true, shadowDx: 1.2, shadowDy: 1.7 });
         break;
       }
       case "duck_ring": {
-        // Bouée canard jaune découpée autour du buste
+        // Bouée canard jaune polygonale découpée autour du buste
         drawPaperPiece(ctx, (c) => {
-          c.ellipse(-r * 0.02, r * 0.12, r * 0.72, r * 0.28, -0.08, 0, Math.PI * 2);
-        }, { fill: "#ffd166", inkWidth: ink, shadowDx: 1.4, shadowDy: 2.0 });
+          traceRegularPoly(c, -r * 0.02, r * 0.12, r * 0.74, r * 0.3, 8, 0.12);
+        }, { fill: "#ffd166", inkWidth: ink, grain: true, shadowDx: 1.5, shadowDy: 2.1 });
         drawPaperPiece(ctx, (c) => {
-          c.arc(r * 0.56, -r * 0.02, r * 0.17, 0, Math.PI * 2);
+          traceRegularPoly(c, r * 0.56, -r * 0.02, r * 0.18, r * 0.18, 6, 0.2);
         }, { fill: "#ffe08a", inkWidth: ink * 0.85, shadowDx: 1.0, shadowDy: 1.5 });
         drawPaperPiece(ctx, (c) => {
-          c.moveTo(r * 0.68, -r * 0.06);
-          c.lineTo(r * 0.92, -r * 0.01);
-          c.lineTo(r * 0.68, r * 0.06);
-          c.closePath();
+          tracePoly(c, [
+            [r * 0.68, -r * 0.07],
+            [r * 0.94, -r * 0.01],
+            [r * 0.68, r * 0.07],
+          ]);
         }, { fill: "#ff7b00", inkWidth: ink * 0.8, shadowDx: 0.8, shadowDy: 1.1 });
         break;
       }
       case "broccoli_sneakers": {
-        // Crête brocoli multicouche + baskets rouges rétro
-        for (const [bx, by, br, col] of [
-          [0.54, -0.44, 0.22, "#40916c"],
-          [0.24, -0.48, 0.24, "#52b788"],
-          [0.4, -0.58, 0.2, "#70e000"],
-          [-0.08, -0.42, 0.2, "#52b788"],
+        // Crête brocoli polygonale multicouche + baskets rouges rétro anguleuses
+        for (const [bx, by, br, col, rot] of [
+          [0.54, -0.44, 0.23, "#40916c", 0.2],
+          [0.24, -0.48, 0.25, "#52b788", 0.55],
+          [0.4, -0.58, 0.21, "#70e000", 0.1],
+          [-0.08, -0.42, 0.21, "#52b788", 0.4],
         ]) {
           drawPaperPiece(ctx, (c) => {
-            c.arc(bx * r, by * r, br * r, 0, Math.PI * 2);
-          }, { fill: col, inkWidth: ink * 0.85, shadowDx: 1.0, shadowDy: 1.4 });
+            traceRegularPoly(c, bx * r, by * r, br * r, br * r * 0.92, 6, rot);
+          }, { fill: col, inkWidth: ink * 0.85, grain: true, shadowDx: 1.1, shadowDy: 1.5 });
         }
         drawPaperPiece(ctx, (c) => {
-          c.roundRect(-r * 0.24, r * 0.62, r * 0.34, r * 0.18, 4);
+          tracePoly(c, [
+            [-r * 0.24, r * 0.62],
+            [r * 0.06, r * 0.62],
+            [r * 0.14, r * 0.74],
+            [r * 0.12, r * 0.82],
+            [-r * 0.24, r * 0.82],
+          ]);
         }, { fill: "#ff4d6d", inkWidth: ink * 0.85, shadowDx: 1.0, shadowDy: 1.4 });
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(-r * 0.2, r * 0.74, r * 0.26, r * 0.05);
+        ctx.fillRect(-r * 0.22, r * 0.76, r * 0.32, r * 0.05);
         break;
       }
       case "disco_plates": {
-        // Plaques à facettes scintillantes
+        // Plaques à facettes octogonales scintillantes
         for (let i = 0; i < 4; i++) {
           const px0 = lerp(-r * 0.45, r * 0.32, i / 3);
           const py0 = -r * 0.56 - (i % 2) * r * 0.12;
           const glint = 0.55 + 0.45 * Math.sin(timeSec * 8 + i * 1.7);
           drawPaperPiece(ctx, (c) => {
-            c.arc(px0, py0, r * 0.2, 0, Math.PI * 2);
+            traceRegularPoly(c, px0, py0, r * 0.21, r * 0.21, 6, 0.3 + i * 0.2);
           }, { fill: i % 2 === 0 ? "#e0e7ff" : "#facc15", inkWidth: ink * 0.85, shadowDx: 1.1, shadowDy: 1.6 });
           ctx.fillStyle = `rgba(255,255,255,${glint.toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(px0 - r * 0.05, py0 - r * 0.05, r * 0.07, 0, Math.PI * 2);
+          traceRegularPoly(ctx, px0 - r * 0.04, py0 - r * 0.04, r * 0.08, r * 0.08, 4, 0);
           ctx.fill();
         }
         break;
       }
       case "wifi_visor": {
-        // Antennes Wi-Fi sur collerette + visière cyan
+        // Antennes Wi-Fi sur collerette + visière cyan biseautée
         ctx.strokeStyle = "#00f5d4";
         ctx.lineWidth = 1.8;
         for (let i = -1; i <= 1; i++) {
@@ -981,17 +1402,22 @@
           ctx.stroke();
           ctx.fillStyle = "#ffbe0b";
           ctx.beginPath();
-          ctx.arc(r * 0.42 + i * r * 0.18, -r * 0.87, r * 0.07, 0, Math.PI * 2);
+          traceRegularPoly(ctx, r * 0.42 + i * r * 0.18, -r * 0.87, r * 0.08, r * 0.08, 4, 0);
           ctx.fill();
         }
         drawPaperPiece(ctx, (c) => {
-          c.roundRect(r * 0.72, -r * 0.22, r * 0.4, r * 0.16, 3);
+          tracePoly(c, [
+            [r * 0.72, -r * 0.24],
+            [r * 1.14, -r * 0.2],
+            [r * 1.1, -r * 0.06],
+            [r * 0.72, -r * 0.08],
+          ]);
         }, { fill: "rgba(0, 245, 212, 0.88)", inkWidth: ink * 0.8, shadowDx: 0.9, shadowDy: 1.2 });
         break;
       }
       case "cushion_club": {
-        // Dos matelassé + massue pouf en velours doré au bout de la queue
-        ctx.strokeStyle = "rgba(254, 250, 224, 0.75)";
+        // Dos matelassé en losanges + massue pouf polygonale au bout de la queue
+        ctx.strokeStyle = "rgba(254, 250, 224, 0.78)";
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(-r * 0.4, -r * 0.1);
@@ -1000,36 +1426,47 @@
         ctx.lineTo(0, r * 0.15);
         ctx.stroke();
         drawPaperPiece(ctx, (c) => {
-          c.arc(-r * 1.32, 0, r * 0.3, 0, Math.PI * 2);
+          traceRegularPoly(c, -r * 1.32, 0, r * 0.32, r * 0.3, 7, 0.2);
         }, { fill: "#ffd166", inkWidth: ink, grain: true, shadowDx: 1.4, shadowDy: 2.0 });
         break;
       }
       case "coffee_cup": {
-        // Tasse d'expresso + volute de vapeur papier
+        // Tasse d'expresso trapézoïdale + vapeur zig-zag papier
         drawPaperPiece(ctx, (c) => {
-          c.roundRect(r * 0.56, r * 0.12, r * 0.34, r * 0.32, 4);
+          tracePoly(c, [
+            [r * 0.54, r * 0.12],
+            [r * 0.92, r * 0.12],
+            [r * 0.86, r * 0.44],
+            [r * 0.6, r * 0.44],
+          ]);
         }, { fill: "#ffffff", inkWidth: ink * 0.85, shadowDx: 1.1, shadowDy: 1.6 });
         ctx.fillStyle = "#6f4e37";
-        ctx.fillRect(r * 0.6, r * 0.14, r * 0.26, r * 0.09);
+        ctx.fillRect(r * 0.58, r * 0.14, r * 0.3, r * 0.09);
         const steam = Math.sin(timeSec * 6) * r * 0.06;
-        ctx.strokeStyle = "rgba(255,255,255,0.72)";
+        ctx.strokeStyle = "rgba(255,255,255,0.78)";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(r * 0.73, r * 0.08);
-        ctx.quadraticCurveTo(r * 0.73 + steam, -r * 0.1, r * 0.73 - steam, -r * 0.22);
+        ctx.lineTo(r * 0.73 + steam, -r * 0.06);
+        ctx.lineTo(r * 0.73 - steam, -r * 0.22);
         ctx.stroke();
         break;
       }
       case "surfboard": {
-        // Planche de surf dorsale découpée néon
+        // Planche de surf dorsale découpée en losange effilé
         drawPaperPiece(ctx, (c) => {
-          c.ellipse(-r * 0.04, -r * 0.64, r * 0.74, r * 0.2, -0.22, 0, Math.PI * 2);
-        }, { fill: "#ff4d6d", inkWidth: ink, shadowDx: 1.3, shadowDy: 1.9 });
+          tracePoly(c, [
+            [-r * 0.78, -r * 0.48],
+            [-r * 0.18, -r * 0.78],
+            [r * 0.72, -r * 0.8],
+            [r * 0.12, -r * 0.48],
+          ]);
+        }, { fill: "#ff4d6d", inkWidth: ink, grain: true, shadowDx: 1.4, shadowDy: 2.0 });
         ctx.strokeStyle = "#ffd166";
         ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.moveTo(-r * 0.56, -r * 0.52);
-        ctx.lineTo(r * 0.48, -r * 0.76);
+        ctx.moveTo(-r * 0.56, -r * 0.54);
+        ctx.lineTo(r * 0.48, -r * 0.74);
         ctx.stroke();
         break;
       }
@@ -1045,57 +1482,81 @@
           const x0 = lerp(-r * 0.56, r * 0.76, i / 4);
           const x1 = lerp(-r * 0.56, r * 0.76, (i + 1) / 4);
           drawPaperPiece(ctx, (c) => {
-            c.moveTo(r * 0.1, -r * 1.02);
-            c.lineTo(x1, -r * 0.68);
-            c.lineTo(x0, -r * 0.68);
-            c.closePath();
+            tracePoly(c, [
+              [r * 0.1, -r * 1.02],
+              [x1, -r * 0.68],
+              [x0, -r * 0.68],
+            ]);
           }, { fill: i % 2 === 0 ? "#ff595e" : "#ffca3a", inkWidth: ink * 0.8, shadowDx: 1.0, shadowDy: 1.5 });
         }
         break;
       }
       case "hardhat": {
-        // Casque de chantier jaune + gyrophare
+        // Casque de chantier polygonal jaune + gyrophare losange
         drawPaperPiece(ctx, (c) => {
-          c.arc(r * 0.74, -r * 0.24, r * 0.34, Math.PI, 0);
-          c.lineTo(r * 1.16, -r * 0.22);
-          c.lineTo(r * 0.38, -r * 0.22);
-          c.closePath();
-        }, { fill: "#ffd100", inkWidth: ink, shadowDx: 1.2, shadowDy: 1.8 });
+          tracePoly(c, [
+            [r * 0.36, -r * 0.22],
+            [r * 0.44, -r * 0.5],
+            [r * 0.74, -r * 0.6],
+            [r * 1.04, -r * 0.48],
+            [r * 1.18, -r * 0.22],
+          ]);
+        }, { fill: "#ffd100", inkWidth: ink, grain: true, shadowDx: 1.2, shadowDy: 1.8 });
         const blink = Math.sin(timeSec * 10) > 0;
         drawPaperPiece(ctx, (c) => {
-          c.arc(r * 0.74, -r * 0.6, r * 0.13, 0, Math.PI * 2);
+          traceRegularPoly(c, r * 0.74, -r * 0.64, r * 0.14, r * 0.14, 4, 0);
         }, { fill: blink ? "#ff5400" : "#ff9e00", inkWidth: ink * 0.75, shadowDx: 0.7, shadowDy: 1.0 });
         break;
       }
       case "teapot": {
-        // Couvercle porcelaine + motifs fleuris + anse
+        // Couvercle porcelaine trapézoïdal + bouton losange
         drawPaperPiece(ctx, (c) => {
-          c.ellipse(-r * 0.05, -r * 0.42, r * 0.42, r * 0.15, -0.08, 0, Math.PI * 2);
+          tracePoly(c, [
+            [-r * 0.48, -r * 0.36],
+            [-r * 0.34, -r * 0.54],
+            [r * 0.24, -r * 0.56],
+            [r * 0.38, -r * 0.4],
+          ]);
         }, { fill: "#ffffff", inkWidth: ink * 0.9, shadowDx: 1.1, shadowDy: 1.6 });
         drawPaperPiece(ctx, (c) => {
-          c.arc(-r * 0.05, -r * 0.6, r * 0.12, 0, Math.PI * 2);
+          traceRegularPoly(c, -r * 0.05, -r * 0.64, r * 0.13, r * 0.13, 4, 0);
         }, { fill: "#e07a5f", inkWidth: ink * 0.8, shadowDx: 0.8, shadowDy: 1.2 });
         break;
       }
       case "ninja": {
-        // Bandeau ninja flottant découpé
+        // Bandeau ninja flottant en ruban polygonal cranté
         const wave = Math.sin(timeSec * 9) * r * 0.16;
         drawPaperPiece(ctx, (c) => {
-          c.moveTo(r * 0.44, -r * 0.22);
-          c.quadraticCurveTo(0, -r * 0.48 + wave, -r * 0.34, -r * 0.34 + wave * 1.2);
-          c.lineTo(-r * 0.26, -r * 0.18 + wave);
-          c.closePath();
+          tracePoly(c, [
+            [r * 0.44, -r * 0.24],
+            [r * 0.04, -r * 0.44 + wave * 0.7],
+            [-r * 0.38, -r * 0.34 + wave * 1.2],
+            [-r * 0.22, -r * 0.24 + wave],
+            [-r * 0.32, -r * 0.16 + wave],
+          ]);
         }, { fill: "#ff006e", inkWidth: ink * 0.85, shadowDx: 1.0, shadowDy: 1.4 });
         drawPaperPiece(ctx, (c) => {
-          c.roundRect(r * 0.42, -r * 0.3, r * 0.44, r * 0.14, 3);
+          tracePoly(c, [
+            [r * 0.4, -r * 0.32],
+            [r * 0.88, -r * 0.28],
+            [r * 0.86, -r * 0.16],
+            [r * 0.4, -r * 0.18],
+          ]);
         }, { fill: "#ff006e", inkWidth: ink * 0.8, shadowDx: 0.9, shadowDy: 1.3 });
         break;
       }
       case "jukebox": {
-        // Caisson jukebox néon sur le dos
+        // Caisson jukebox polygonal néon sur le dos
         drawPaperPiece(ctx, (c) => {
-          c.roundRect(-r * 0.44, -r * 0.56, r * 0.68, r * 0.48, 6);
-        }, { fill: "#2b2d42", inkWidth: ink, shadowDx: 1.4, shadowDy: 2.0 });
+          tracePoly(c, [
+            [-r * 0.44, -r * 0.42],
+            [-r * 0.32, -r * 0.58],
+            [r * 0.12, -r * 0.58],
+            [r * 0.24, -r * 0.42],
+            [r * 0.24, -r * 0.08],
+            [-r * 0.44, -r * 0.08],
+          ]);
+        }, { fill: "#2b2d42", inkWidth: ink, grain: true, shadowDx: 1.4, shadowDy: 2.0 });
         ctx.fillStyle = "#ffd166";
         ctx.fillRect(-r * 0.36, -r * 0.48, r * 0.52, r * 0.1);
         ctx.fillStyle = "#ef476f";
@@ -1105,13 +1566,16 @@
         break;
       }
       case "chili_horns": {
-        // Cornes piments Habanero incandescentes
+        // Cornes piments Habanero anguleuses incandescentes
         for (const off of [-0.12, 0.1]) {
           drawPaperPiece(ctx, (c) => {
-            c.moveTo(r * 0.66, -r * 0.36 + off * r);
-            c.quadraticCurveTo(r * 0.96, -r * 0.78 + off * r, r * 1.24, -r * 0.46 + off * r);
-            c.quadraticCurveTo(r * 0.92, -r * 0.42 + off * r, r * 0.74, -r * 0.24 + off * r);
-            c.closePath();
+            tracePoly(c, [
+              [r * 0.64, -r * 0.34 + off * r],
+              [r * 0.92, -r * 0.68 + off * r],
+              [r * 1.28, -r * 0.46 + off * r],
+              [r * 0.94, -r * 0.4 + off * r],
+              [r * 0.74, -r * 0.22 + off * r],
+            ]);
           }, { fill: "#ff0054", inkWidth: ink * 0.9, shadowDx: 1.0, shadowDy: 1.5 });
         }
         break;
@@ -1124,72 +1588,81 @@
           ctx.translate(r * 0.54, r * 0.14);
           ctx.rotate(dir * (0.22 - snip * 0.6));
           drawPaperPiece(ctx, (c) => {
-            c.moveTo(0, -r * 0.06);
-            c.lineTo(r * 0.74, 0);
-            c.lineTo(0, r * 0.08);
-            c.closePath();
+            tracePoly(c, [
+              [0, -r * 0.07],
+              [r * 0.76, 0],
+              [0, r * 0.08],
+            ]);
           }, { fill: "#e2e8f0", inkWidth: ink * 0.85, shadowDx: 1.0, shadowDy: 1.5 });
           ctx.restore();
         }
         break;
       }
       case "solar_sail": {
-        // Panneau photovoltaïque quadrillé sur la voile
+        // Panneau photovoltaïque biseauté quadrillé sur la voile
         drawPaperPiece(ctx, (c) => {
-          c.roundRect(-r * 0.46, -r * 0.74, r * 0.84, r * 0.48, 4);
-        }, { fill: "#1d4ed8", inkWidth: ink, shadowDx: 1.3, shadowDy: 1.9 });
+          tracePoly(c, [
+            [-r * 0.48, -r * 0.72],
+            [r * 0.36, -r * 0.78],
+            [r * 0.42, -r * 0.28],
+            [-r * 0.42, -r * 0.26],
+          ]);
+        }, { fill: "#1d4ed8", inkWidth: ink, grain: true, shadowDx: 1.3, shadowDy: 1.9 });
         ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 1.2;
         for (let i = -1; i <= 1; i++) {
           ctx.beginPath();
-          ctx.moveTo(-r * 0.04 + i * r * 0.22, -r * 0.72);
+          ctx.moveTo(-r * 0.04 + i * r * 0.22, -r * 0.74);
           ctx.lineTo(-r * 0.04 + i * r * 0.22, -r * 0.28);
           ctx.stroke();
         }
         break;
       }
       case "pizza": {
-        // Calzone/pizza qui tourne sur le pouce
+        // Pizza octogonale papier découpé qui tourne
         ctx.save();
         ctx.translate(r * 0.62, r * 0.36 - atkAmt * r * 0.18);
         ctx.rotate(timeSec * 4.5);
         drawPaperPiece(ctx, (c) => {
-          c.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+          traceRegularPoly(c, 0, 0, r * 0.36, r * 0.36, 8, 0.2);
         }, { fill: "#f4a261", inkWidth: ink * 0.9, shadowDx: 1.1, shadowDy: 1.6 });
         ctx.fillStyle = "#fde047";
         ctx.beginPath();
-        ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+        traceRegularPoly(ctx, 0, 0, r * 0.25, r * 0.25, 8, 0.2);
         ctx.fill();
         ctx.fillStyle = "#e63946";
         for (const [px0, py0] of [[0.1, 0.08], [-0.12, 0.04], [0.02, -0.13]]) {
           ctx.beginPath();
-          ctx.arc(px0 * r, py0 * r, r * 0.065, 0, Math.PI * 2);
+          traceRegularPoly(ctx, px0 * r, py0 * r, r * 0.075, r * 0.075, 4, 0.3);
           ctx.fill();
         }
         ctx.restore();
         break;
       }
       case "soap_bubbles": {
-        // Bulles irisées en orbite papier translucide
+        // Bulles hexagonales irisées en orbite papier translucide
         for (let i = 0; i < 4; i++) {
           const a = timeSec * 2.3 + (i * Math.PI) / 2;
           const bx = Math.cos(a) * r * 0.88;
           const by = Math.sin(a) * r * 0.56 - r * 0.1;
           drawPaperPiece(ctx, (c) => {
-            c.arc(bx, by, r * 0.16, 0, Math.PI * 2);
-          }, { fill: "rgba(224, 247, 255, 0.55)", inkColor: "#7dd3fc", inkWidth: ink * 0.8, shadowDx: 0.7, shadowDy: 1.0 });
+            traceRegularPoly(c, bx, by, r * 0.17, r * 0.17, 6, a * 0.5);
+          }, { fill: "rgba(224, 247, 255, 0.58)", inkColor: "#7dd3fc", inkWidth: ink * 0.8, shadowDx: 0.7, shadowDy: 1.0 });
         }
         break;
       }
       case "dj_headphones": {
-        // Casque audio néon sur la tête
+        // Casque audio néon anguleux sur la tête
         ctx.strokeStyle = "#ff006e";
         ctx.lineWidth = Math.max(2, ink * 2.1);
         ctx.beginPath();
-        ctx.arc(r * 0.42, -r * 0.14, r * 0.36, -Math.PI * 0.85, -Math.PI * 0.12);
+        ctx.moveTo(r * 0.16, -r * 0.24);
+        ctx.lineTo(r * 0.26, -r * 0.5);
+        ctx.lineTo(r * 0.58, -r * 0.5);
+        ctx.lineTo(r * 0.72, -r * 0.26);
         ctx.stroke();
         drawPaperPiece(ctx, (c) => {
-          c.arc(r * 0.42, -r * 0.12, r * 0.16, 0, Math.PI * 2);
+          traceRegularPoly(c, r * 0.42, -r * 0.12, r * 0.17, r * 0.17, 6, 0.15);
         }, { fill: "#80ffdb", inkWidth: ink * 0.85, shadowDx: 1.0, shadowDy: 1.4 });
         break;
       }
@@ -1202,10 +1675,13 @@
           ctx.translate(sx * r, sy * r);
           ctx.rotate(tilt);
           drawPaperPiece(ctx, (c) => {
-            c.moveTo(-r * 0.12, r * 0.22);
-            c.lineTo(0, -r * 0.28);
-            c.lineTo(r * 0.12, r * 0.22);
-            c.closePath();
+            tracePoly(c, [
+              [-r * 0.13, r * 0.22],
+              [-r * 0.1, -r * 0.06],
+              [0, -r * 0.3],
+              [r * 0.1, -r * 0.06],
+              [r * 0.13, r * 0.22],
+            ]);
           }, { fill: i % 2 === 0 ? "#c77dff" : "#ffd166", inkWidth: ink * 0.85, shadowDx: 1.0, shadowDy: 1.5 });
           ctx.restore();
         }
@@ -1323,7 +1799,7 @@
     if ((ent.hitFlash || 0) > 0.02) {
       ctx.fillStyle = `rgba(255,250,240,${clamp(ent.hitFlash * 0.65, 0, 0.7).toFixed(2)})`;
       ctx.beginPath();
-      ctx.ellipse(r * 0.1, 0, r * 0.95, r * 0.72, 0, 0, Math.PI * 2);
+      traceRegularPoly(ctx, r * 0.1, 0, r * 0.96, r * 0.72, 7, 0.15);
       ctx.fill();
     }
     ctx.restore();
@@ -1385,18 +1861,19 @@
     const sp = DINO_BY_ID[speciesId] || DINO_SPECIES[0];
     const tInfo = TYPES[sp.type] || TYPES.feu;
 
-    // Médaillon papier découpé
+    // Médaillon papier découpé polygonal
     ctx.save();
     ctx.translate(w * 0.5, h * 0.5);
     drawPaperPiece(ctx, (c) => {
-      c.arc(0, 0, Math.min(w, h) * 0.44, 0, Math.PI * 2);
+      traceRegularPoly(c, 0, 0, Math.min(w, h) * 0.45, Math.min(w, h) * 0.45, 8, Math.PI / 8);
     }, {
       fill: tInfo.bg,
       inkColor: tInfo.color,
-      inkWidth: 1.6,
-      shadowDx: 2,
-      shadowDy: 3,
-      shadowAlpha: 0.35,
+      inkWidth: 1.7,
+      grain: true,
+      shadowDx: 2.2,
+      shadowDy: 3.2,
+      shadowAlpha: 0.36,
     });
     ctx.restore();
 
