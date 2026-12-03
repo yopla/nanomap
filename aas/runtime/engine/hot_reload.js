@@ -111,6 +111,28 @@
       }
     }
 
+    async function hotReloadVersionBadge() {
+      if (typeof document === "undefined") return false;
+      const badgeEl = document.getElementById("version-badge");
+      if (!badgeEl) return false;
+      try {
+        const path = window.location.pathname || "index.html";
+        const pageUrl = path.endsWith("/") ? `${path}index.html` : path;
+        const sep = pageUrl.includes("?") ? "&" : "?";
+        const resp = await fetch(`${pageUrl}${sep}_ts=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) return false;
+        const htmlText = await resp.text();
+        const m = htmlText.match(/<div\s+id="version-badge"[^>]*>([\s\S]*?)<\/div>/i);
+        if (!m) return false;
+        const nextVer = String(m[1] || "").trim();
+        if (!nextVer || badgeEl.textContent.trim() === nextVer) return false;
+        badgeEl.textContent = nextVer;
+        return true;
+      } catch (_e) {
+        return false;
+      }
+    }
+
     if (isLocalDevEnvironment()) {
       hotReloadMainStylesheet().catch(() => {});
     }
@@ -174,6 +196,7 @@
           remoteScenarioMiniGD,
           remoteGlobalMiniGD,
           cssReloaded,
+          badgeReloaded,
         ] = await Promise.all([
           api.fetchJsonNoCache("game_config.json"),
           api.fetchJsonNoCache("config/elements/elements_data.json"),
@@ -188,6 +211,7 @@
           api.fetchJsonNoCache("config/minigd_manifest.json"),
           api.fetchJsonNoCache(`${ASSET_BASE}extensions/minigd/manifest.json`),
           hotReloadMainStylesheet(),
+          hotReloadVersionBadge(),
         ]);
 
         // Fallback si les JSON séparés ne sont pas publiés (ex: seul index.html + extensions/ sur GitHub Pages)
