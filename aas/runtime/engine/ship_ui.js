@@ -830,6 +830,21 @@
       }
     }
 
+    function isTouchDirectedTowardSlots(startX, startY, dx, dy) {
+      if (dy >= -1 || !slotAEl || !slotBEl) return false;
+      const ra = slotAEl.getBoundingClientRect();
+      const rb = slotBEl.getBoundingClientRect();
+      if (ra.width <= 0 && rb.width <= 0) return false;
+      const minLeft = Math.min(ra.left, rb.left) - 48;
+      const maxRight = Math.max(ra.right, rb.right) + 48;
+      const targetY = ((ra.top + ra.bottom) + (rb.top + rb.bottom)) * 0.25;
+      if (targetY >= startY) return false;
+      const t = (targetY - startY) / dy;
+      if (t <= 0) return false;
+      const projectedX = startX + dx * t;
+      return projectedX >= minLeft && projectedX <= maxRight;
+    }
+
     window.addEventListener("touchmove", (e) => {
       if (pendingGridTouch) {
         const pt = findDragTouch(e.touches, pendingGridTouch.touchId);
@@ -842,21 +857,28 @@
           const absY = Math.abs(dy);
           if (pendingGridTouch.horizontalMode) {
             if (pendingGridTouch.mode === "undecided") {
-              const isUpwardPull = dy <= -7 && absY >= absX * 0.8;
-              const isDownwardPull = dy >= 10 && absY > absX * 1.25;
-              if (isUpwardPull || isDownwardPull) {
-                if (!e.cancelable) {
-                  pendingGridTouch.mode = "scroll";
+              const dist = Math.hypot(dx, dy);
+              const scrolledX = gridWrapEl
+                ? Math.abs(gridWrapEl.scrollLeft - (pendingGridTouch.startScrollLeft || 0))
+                : 0;
+              if (scrolledX >= 4 || !e.cancelable) {
+                pendingGridTouch.mode = "scroll";
+              } else if (dist >= 6) {
+                const isUpwardDiagonal = dy <= -2.5 && absY >= absX * 0.35;
+                const isSlotDirectedDiagonal = dy <= -2.5
+                  && absY >= absX * 0.25
+                  && isTouchDirectedTowardSlots(pendingGridTouch.startX, pendingGridTouch.startY, dx, dy);
+                const isDownwardPull = dy >= 10 && absY > absX * 1.25;
+                if (!pendingGridTouch.canScrollX || isUpwardDiagonal || isSlotDirectedDiagonal || isDownwardPull) {
+                  e.preventDefault();
+                  const p = pendingGridTouch;
+                  clearPendingGridTouch();
+                  startImmediateTouchDrag(p, pt.clientX, pt.clientY);
                   return;
                 }
-                e.preventDefault();
-                const p = pendingGridTouch;
-                clearPendingGridTouch();
-                startImmediateTouchDrag(p, pt.clientX, pt.clientY);
-                return;
-              }
-              if (absX >= 8 && absX > absY * 1.15) {
-                pendingGridTouch.mode = "scroll";
+                if (absX >= 10 && (dy >= 0 ? absX > absY * 1.25 : absX > absY * 2.85)) {
+                  pendingGridTouch.mode = "scroll";
+                }
               }
             }
           } else if (Math.hypot(dx, dy) >= 14) {
@@ -1000,6 +1022,7 @@
           const horizontalMode = isHorizontalGridMode();
           if (horizontalMode) {
             clearPendingGridTouch();
+            const canScrollX = Boolean(gridWrapEl && (gridWrapEl.scrollWidth > gridWrapEl.clientWidth + 4));
             pendingGridTouch = {
               id: el.id,
               card,
@@ -1008,6 +1031,8 @@
               startY: t.clientY,
               lastX: t.clientX,
               lastY: t.clientY,
+              startScrollLeft: gridWrapEl ? gridWrapEl.scrollLeft : 0,
+              canScrollX,
               horizontalMode: true,
               mode: "undecided",
               timer: null,
