@@ -1376,13 +1376,17 @@
   .desc-col-left {
     flex: 1 1 auto;
     min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 6px;
     overflow-y: auto;
+    overflow-x: hidden;
     overscroll-behavior: contain;
     touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ship-accent-mid, rgba(102, 217, 255, 0.45)) transparent;
   }
   .desc-head {
     display: flex;
@@ -1394,6 +1398,7 @@
     width: auto;
     min-width: 136px;
     max-width: 360px;
+    min-height: 0;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -1401,9 +1406,12 @@
     border-left: 2.5px dashed rgba(255, 255, 255, 0.16);
     padding-left: 14px;
     overflow-y: auto;
+    overflow-x: hidden;
     overscroll-behavior: contain;
     touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ship-accent-mid, rgba(102, 217, 255, 0.45)) transparent;
   }
   .desc-col-right.details-open { width: 320px; }
   .desc-actions-row {
@@ -3663,6 +3671,30 @@
       var(--paper-bg-deep);
     z-index: -1;
     pointer-events: none;
+  }
+  @media (max-width: 720px), (max-height: 540px) {
+    #desc-panel {
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--ship-accent-mid, rgba(102, 217, 255, 0.45)) transparent;
+      border-top: 3px solid rgba(107, 232, 255, 0.48);
+      border-right: 5px solid var(--paper-shadow);
+      border-bottom: 6px solid var(--paper-shadow);
+      clip-path: var(--cut-panel-alt);
+      background:
+        var(--paper-grain),
+        var(--paper-bg-deep);
+    }
+    #desc-panel::before,
+    #desc-panel::after {
+      content: none;
+      display: none;
+    }
   }
 
   /* --- Cartes & boutons d'action en papier découpé (ombres dures + enfoncement GPU) --- */
