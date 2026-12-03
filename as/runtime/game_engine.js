@@ -4656,11 +4656,16 @@
     const bid = String(app.state.activeBiomeId || "").trim();
     const genId = String(app.state.activeBiomeGeneratorId || "").trim();
     const activeGen = typeof getActiveBiomeGenerator === "function" ? getActiveBiomeGenerator() : null;
+    const activeBiome = app.state.activeBiome || null;
+    const theme = String((activeBiome && activeBiome.theme) || "").trim();
     return Boolean(
       (activeGen && activeGen.defaultParallax25D === true) ||
+      (activeBiome && activeBiome.defaultParallax25D === true) ||
       genId === "dinopok/biome_dinopok" ||
       genId === "biome_dinopok" ||
-      bid === "jurassik_decale"
+      bid === "jurassik_decale" ||
+      bid === "jungle_fongique" ||
+      theme === "fungal"
     );
   }
 

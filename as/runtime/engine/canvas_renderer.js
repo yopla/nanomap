@@ -664,37 +664,52 @@
       const depth2dSources = depth2dSvc && typeof depth2dSvc.getSources === "function"
         ? depth2dSvc.getSources()
         : (typeof window !== "undefined" ? window.Assemblage2DDepthSources : null);
+      const cosA = cam.angle ? Math.cos(cam.angle) : 1;
+      const sinA = cam.angle ? Math.sin(cam.angle) : 0;
+      const depthOf2D = (wx, wy) => (wx - cam.x) * sinA + (wy - cam.y) * cosA;
+      const depthItems = [];
+      let seq = 0;
+      if (!api.isActiveSpaceshipHidden()) {
+        const shipFlight = state.shipFlightAnim || null;
+        const shipAirBoost = (shipFlight && Number(shipFlight.altitude || 0) > 0.05) ? 10000 : 0;
+        depthItems.push({
+          depth: depthOf2D(Number(world.ship?.x || 0), Number(world.ship?.y || 0)) + shipAirBoost,
+          order: seq++,
+          draw: () => api.runHook("drawSpaceship", drawSpaceship, timeSec),
+        });
+      }
+      depthItems.push({
+        depth: depthOf2D(alien.x, alien.y),
+        order: seq++,
+        draw: () => api.runHook("drawAlien", drawAlien, timeSec),
+      });
+      const push2D = (yPos, drawFn, xPos) => {
+        if (typeof drawFn !== "function") return;
+        const wy = Number(yPos) || 0;
+        const wx = (xPos !== undefined && xPos !== null) ? (Number(xPos) || 0) : cam.x;
+        depthItems.push({ depth: depthOf2D(wx, wy), order: seq++, draw: () => drawFn(ctx, timeSec) });
+      };
+      const hasCollect2D = Boolean(world.worldEntities && typeof world.worldEntities.collect2D === "function");
+      if (hasCollect2D) {
+        world.worldEntities.collect2D(push2D);
+      }
       if (depth2dSources && depth2dSources.size > 0) {
-        const cosA = cam.angle ? Math.cos(cam.angle) : 1;
-        const sinA = cam.angle ? Math.sin(cam.angle) : 0;
-        const depthOf2D = (wx, wy) => (wx - cam.x) * sinA + (wy - cam.y) * cosA;
-        const depthItems = [];
-        if (!api.isActiveSpaceshipHidden()) {
-          depthItems.push({ depth: depthOf2D(Number(world.ship?.x || 0), Number(world.ship?.y || 0)), order: 0, draw: () => api.runHook("drawSpaceship", drawSpaceship, timeSec) });
-        }
-        depthItems.push({ depth: depthOf2D(alien.x, alien.y), order: 1, draw: () => api.runHook("drawAlien", drawAlien, timeSec) });
-        let seq = 2;
-        const push2D = (yPos, drawFn, xPos) => {
-          if (typeof drawFn !== "function") return;
-          const wy = Number(yPos) || 0;
-          const wx = (xPos !== undefined && xPos !== null) ? (Number(xPos) || 0) : cam.x;
-          depthItems.push({ depth: depthOf2D(wx, wy), order: seq++, draw: () => drawFn(ctx, timeSec) });
-        };
         for (const collectFn of depth2dSources.values()) {
           try { collectFn(push2D); } catch (_) {}
         }
-        depthItems.sort((a, b) => (a.depth - b.depth) || (a.order - b.order));
-        for (let i = 0; i < depthItems.length; i++) {
-          depthItems[i].draw();
-        }
-      } else {
-        if (!api.isActiveSpaceshipHidden()) api.runHook("drawSpaceship", drawSpaceship, timeSec);
-        api.runHook("drawAlien", drawAlien, timeSec);
+      }
+      depthItems.sort((a, b) => (a.depth - b.depth) || (a.order - b.order));
+      for (let i = 0; i < depthItems.length; i++) {
+        depthItems[i].draw();
       }
       if (worldGen && typeof worldGen.drawWorldAfter === "function") {
         worldGen.drawWorldAfter(ctx, timeSec, worldEnv);
       }
-      world.worldEntities.drawAll(ctx, timeSec);
+      if (hasCollect2D && typeof world.worldEntities.drawEffects2D === "function") {
+        world.worldEntities.drawEffects2D(ctx, timeSec);
+      } else {
+        world.worldEntities.drawAll(ctx, timeSec);
+      }
       api.runHook("drawWorldAfter", () => {}, timeSec);
       ctx.restore();
     }

@@ -312,11 +312,42 @@
           }
         }
       },
+      collect2D(push2D) {
+        if (typeof push2D !== "function" || worldEntitiesMap.size === 0) return;
+        for (const ent of worldEntitiesMap.values()) {
+          if (ent.dead) continue;
+          if (typeof ent.draw === "function") {
+            push2D(ent.y, (ctxRef, timeSec) => {
+              try { ent.draw(ctxRef, timeSec, ent); } catch (e) { console.error(e); }
+            }, ent.x);
+          } else if (ent.visualId && window.AssemblageVisuals) {
+            push2D(ent.y, (ctxRef) => {
+              window.AssemblageVisuals.drawVisual(ctxRef, ent.visualId, ent.x, ent.y, { scale: ent.scale || 1, tint: ent.tint || "" });
+            }, ent.x);
+          }
+        }
+      },
+      drawEffects2D(ctxRef, timeSec) {
+        if (usedActorMods.size === 0 || parallax25dService.isActive()) return;
+        const env = getBiomeGeneratorEnv(timeSec);
+        for (const mod of usedActorMods) {
+          if (typeof mod.drawEffects === "function" && mod._lastEffectsDraw !== timeSec) {
+            mod._lastEffectsDraw = timeSec;
+            try { mod.drawEffects(ctxRef, env); } catch (e) { console.error("[ActorEffects draw]", e); }
+          }
+        }
+      },
       drawAll(ctxRef, timeSec) {
         if (worldEntitiesMap.size === 0 && usedActorMods.size === 0) return;
         const is25d = parallax25dService.isActive();
+        const sorted = [];
         for (const ent of worldEntitiesMap.values()) {
           if (ent.dead || (is25d && ent.billboard25d)) continue;
+          sorted.push(ent);
+        }
+        sorted.sort((a, b) => (Number(a.y) || 0) - (Number(b.y) || 0));
+        for (let i = 0; i < sorted.length; i++) {
+          const ent = sorted[i];
           if (typeof ent.draw === "function") {
             try { ent.draw(ctxRef, timeSec, ent); } catch (e) { console.error(e); }
           } else if (ent.visualId && window.AssemblageVisuals) {

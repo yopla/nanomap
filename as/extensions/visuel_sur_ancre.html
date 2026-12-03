@@ -194,7 +194,9 @@
       }
 
       const p25dSvc = host.services.get("parallax25d");
-      // Enregistrement pour le tri en profondeur Y (mode vertical face caméra en 2.5D)
+      const depth2dSvc = host.services.get("depth2d") || (window.AssemblageRuntime && window.AssemblageRuntime.depth2d);
+      let depth2dRegistered = false;
+      // Enregistrement pour le tri en profondeur Y (mode vertical face caméra en 2.5D et 2D)
       if (projectionMode === "billboard") {
         const sourceKey = `${host.instanceId || FILENAME}:${anchorId}:${sheetId ? `${sheetId}:${frameId}` : (visualId || animationId)}`;
         const billboardCollector = (pushBillboard) => {
@@ -220,11 +222,41 @@
           window.Assemblage25DBillboardSources = window.Assemblage25DBillboardSources || new Map();
           window.Assemblage25DBillboardSources.set(sourceKey, billboardCollector);
         }
+
+        const depth2dCollector = (push2D) => {
+          if (!window.AssemblageVisuals) return;
+          const anchor = host.game.getAnchor(anchorId);
+          if (!anchor) return;
+          push2D(anchor.y, (ctx, timeSec) => {
+            const eased = getEasedAlpha();
+            if (eased <= 0.001) return;
+            const popScale = baseScale * (0.65 + 0.35 * eased);
+            const bobY = Math.sin((timeSec || 0) * 2.4) * 3.5;
+            if (showGroundHalo) {
+              drawGroundHalo(ctx, anchor.x, anchor.y, popScale, eased, timeSec);
+            }
+            drawAnchoredVisual(ctx, anchor.x, anchor.y + bobY, popScale, eased, timeSec);
+          }, anchor.x);
+        };
+        if (depth2dSvc && typeof depth2dSvc.registerSource === "function") {
+          depth2dSvc.registerSource(sourceKey, depth2dCollector);
+          depth2dRegistered = true;
+        } else {
+          window.Assemblage2DDepthSources = window.Assemblage2DDepthSources || new Map();
+          window.Assemblage2DDepthSources.set(sourceKey, depth2dCollector);
+          depth2dRegistered = true;
+        }
+
         host.registerCleanup(() => {
           if (p25dSvc) {
             p25dSvc.unregisterSource(sourceKey);
           } else if (window.Assemblage25DBillboardSources) {
             window.Assemblage25DBillboardSources.delete(sourceKey);
+          }
+          if (depth2dSvc && typeof depth2dSvc.unregisterSource === "function") {
+            depth2dSvc.unregisterSource(sourceKey);
+          } else if (window.Assemblage2DDepthSources) {
+            window.Assemblage2DDepthSources.delete(sourceKey);
           }
         });
       }
@@ -238,7 +270,8 @@
       }
 
       host.hooks.after("drawWorldAfter", (_, timeSec) => {
-        if (projectionMode === "billboard" && ((p25dSvc && p25dSvc.isActive()) || window.Assemblage25DActive)) return;
+        const is25d = Boolean((p25dSvc && p25dSvc.isActive()) || window.Assemblage25DActive);
+        if (projectionMode === "billboard" && (is25d || depth2dRegistered)) return;
         const ctx = host.game.ctx;
         if (!ctx || !window.AssemblageVisuals) return;
         const anchor = host.game.getAnchor(anchorId);

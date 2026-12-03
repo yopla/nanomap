@@ -272,6 +272,7 @@
       resetSettingsRestartConfirm();
       resetSettingsScenarioConfirm();
       state.settingsOpen = true;
+      if (typeof api.setGamePaused === "function") api.setGamePaused("settings", true);
       api.cancelActivePointer();
       alien.vx = 0;
       alien.vy = 0;
@@ -360,6 +361,7 @@
       }
       const wasOpen = Boolean(state.settingsOpen);
       state.settingsOpen = false;
+      if (typeof api.setGamePaused === "function") api.setGamePaused("settings", false);
       settingsOverlayEl.classList.remove("open");
       if (wasOpen) {
         const haClose = getHostAudio();

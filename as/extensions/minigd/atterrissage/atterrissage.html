@@ -160,6 +160,7 @@
   <span>🛸 <b>Atterrissage</b></span>
   <span id="stat">Balises: 0/4 • 45s</span>
   <div class="bar-btns">
+    <button id="audio-btn" onclick="toggleAudio()" title="Audio">🔊</button>
     <button onclick="toggleHelp()" title="Aide">?</button>
     <button class="reset-btn" onclick="restartGame()" title="Recommencer">🔄</button>
     <button class="skip-btn" onclick="skipGame()" title="Passer">⏭ Passer</button>
@@ -789,6 +790,326 @@
     }
   }
 
+  // --- Moteur Audio procédural WebAudio (gros noise d'entrée + propulseur + SFX) ---
+  let audioCtx = null;
+  let ownsAudioCtx = false;
+  let audioDestroyed = false;
+  let audioEnabled = true;
+  let noiseBuf = null;
+  let softClipCurve = null;
+  let thrustSrc = null;
+  let thrustFilter = null;
+  let thrustGain = null;
+  let introNoisePlayedForRun = false;
+  let pendingIntroNoise = false;
+
+  function getParentHostAudio() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.AssemblageRuntime && window.parent.AssemblageRuntime.hostAudio) {
+        return window.parent.AssemblageRuntime.hostAudio;
+      }
+    } catch (_e) {}
+    return null;
+  }
+
+  function isAudioAllowed() {
+    if (audioDestroyed || !audioEnabled) return false;
+    try {
+      if (sdk && typeof sdk.isAudioEnabled === "function" && !sdk.isAudioEnabled()) return false;
+    } catch (_e) {}
+    const ha = getParentHostAudio();
+    if (ha && typeof ha.isSfxMuted === "function" && ha.isSfxMuted()) return false;
+    return true;
+  }
+
+  function updateAudioButtonUi() {
+    const btn = document.getElementById("audio-btn");
+    if (btn) btn.textContent = audioEnabled ? "🔊" : "🔇";
+  }
+
+  function buildSoftClipCurve(amount = 28) {
+    const samples = 1024;
+    const curve = new Float32Array(samples);
+    const k = Math.max(1, amount);
+    for (let i = 0; i < samples; i++) {
+      const x = (i * 2) / samples - 1;
+      curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+    }
+    return curve;
+  }
+
+  function ensureAudio() {
+    if (!isAudioAllowed()) return null;
+    if (!audioCtx) {
+      const ha = getParentHostAudio();
+      if (ha && typeof ha.getContext === "function") {
+        try {
+          const shared = ha.getContext({ channel: "sfx" });
+          if (shared) {
+            audioCtx = shared;
+            ownsAudioCtx = false;
+          }
+        } catch (_e) {}
+      }
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try {
+          audioCtx = new AC();
+          ownsAudioCtx = true;
+        } catch (_e) {
+          return null;
+        }
+      }
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      try { audioCtx.resume().catch(() => {}); } catch (_e) {}
+    }
+    if (audioCtx && !noiseBuf) {
+      try {
+        const sr = audioCtx.sampleRate || 44100;
+        const len = Math.max(4096, Math.floor(sr * 2.5));
+        noiseBuf = audioCtx.createBuffer(1, len, sr);
+        const data = noiseBuf.getChannelData(0);
+        let pink = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          pink = pink * 0.86 + white * 0.14;
+          data[i] = Math.max(-1, Math.min(1, white * 0.65 + pink * 1.15));
+        }
+      } catch (_e) {}
+    }
+    if (!softClipCurve) softClipCurve = buildSoftClipCurve(26);
+    return audioCtx;
+  }
+
+  function ensureThrustNodes(ac) {
+    if (!ac || !noiseBuf || thrustSrc) return;
+    try {
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+
+      const flt = ac.createBiquadFilter();
+      flt.type = "bandpass";
+      flt.frequency.setValueAtTime(340, ac.currentTime);
+      flt.Q.setValueAtTime(1.1, ac.currentTime);
+
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, ac.currentTime);
+
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(ac.destination);
+      src.start();
+
+      thrustSrc = src;
+      thrustFilter = flt;
+      thrustGain = g;
+    } catch (_e) {}
+  }
+
+  function updateThrustAudio(active) {
+    if (!audioCtx || !thrustGain || !thrustFilter) {
+      if (active && isAudioAllowed()) {
+        const ac = ensureAudio();
+        if (ac && ac.state === "running") ensureThrustNodes(ac);
+      }
+      return;
+    }
+    try {
+      const now = audioCtx.currentTime;
+      const on = Boolean(active && isAudioAllowed() && !over && !sdk.isPaused());
+      thrustGain.gain.cancelScheduledValues(now);
+      thrustGain.gain.setTargetAtTime(on ? 0.11 : 0.0001, now, on ? 0.04 : 0.06);
+      if (on) {
+        const freq = 290 + Math.min(260, Math.abs(p.vy) * 1.1) + Math.random() * 40;
+        thrustFilter.frequency.setTargetAtTime(freq, now, 0.06);
+      }
+    } catch (_e) {}
+  }
+
+  // Gros noise audio de transition / entrée atmosphérique astéroïde au début du mini-jeu
+  function playIntroNoise(force = false) {
+    if (!force && introNoisePlayedForRun) return;
+    if (!isAudioAllowed()) return;
+    const ac = ensureAudio();
+    if (!ac || !noiseBuf) {
+      pendingIntroNoise = true;
+      return;
+    }
+    if (ac.state === "suspended") {
+      pendingIntroNoise = true;
+      ac.resume().then(() => {
+        if (pendingIntroNoise && !audioDestroyed && !over && !sdk.isPaused()) {
+          pendingIntroNoise = false;
+          playIntroNoise(false);
+        }
+      }).catch(() => {});
+      return;
+    }
+
+    introNoisePlayedForRun = true;
+    pendingIntroNoise = false;
+    shakeTime = Math.max(shakeTime, 0.48);
+    shakeMag = Math.max(shakeMag, 4.8);
+
+    try {
+      const now = ac.currentTime + 0.01;
+      const totalDur = 1.75;
+
+      const master = ac.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(0.42, now + 0.035);
+      master.gain.exponentialRampToValueAtTime(0.24, now + 0.55);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + totalDur);
+
+      const shaper = ac.createWaveShaper();
+      shaper.curve = softClipCurve;
+      shaper.oversample = "2x";
+
+      shaper.connect(master);
+      master.connect(ac.destination);
+
+      // Couche 1 : gros souffle noise large bande filtré avec balayage dramatique
+      const n1 = ac.createBufferSource();
+      n1.buffer = noiseBuf;
+      n1.loop = true;
+      const flt1 = ac.createBiquadFilter();
+      flt1.type = "lowpass";
+      flt1.Q.setValueAtTime(2.8, now);
+      flt1.frequency.setValueAtTime(4200, now);
+      flt1.frequency.exponentialRampToValueAtTime(980, now + 0.55);
+      flt1.frequency.exponentialRampToValueAtTime(220, now + totalDur);
+      const g1 = ac.createGain();
+      g1.gain.setValueAtTime(0.95, now);
+      n1.connect(flt1);
+      flt1.connect(g1);
+      g1.connect(shaper);
+      n1.start(now, Math.random() * 0.4, totalDur + 0.08);
+
+      // Couche 2 : grésillement / turbulence haute fréquence type rentrée atmosphérique
+      const n2 = ac.createBufferSource();
+      n2.buffer = noiseBuf;
+      n2.loop = true;
+      const flt2 = ac.createBiquadFilter();
+      flt2.type = "bandpass";
+      flt2.Q.setValueAtTime(1.6, now);
+      flt2.frequency.setValueAtTime(2600, now);
+      flt2.frequency.exponentialRampToValueAtTime(5800, now + 0.22);
+      flt2.frequency.exponentialRampToValueAtTime(1100, now + 1.25);
+      const g2 = ac.createGain();
+      g2.gain.setValueAtTime(0.0001, now);
+      g2.gain.linearRampToValueAtTime(0.48, now + 0.04);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + 1.3);
+      n2.connect(flt2);
+      flt2.connect(g2);
+      g2.connect(shaper);
+      n2.start(now, 0.7 + Math.random() * 0.5, 1.35);
+
+      // Couche 3 : grondement sub-basse (impact / allumage propulseurs)
+      const subOsc = ac.createOscillator();
+      subOsc.type = "sawtooth";
+      subOsc.frequency.setValueAtTime(118, now);
+      subOsc.frequency.exponentialRampToValueAtTime(36, now + 1.15);
+      const subFlt = ac.createBiquadFilter();
+      subFlt.type = "lowpass";
+      subFlt.frequency.setValueAtTime(260, now);
+      subFlt.frequency.exponentialRampToValueAtTime(90, now + 1.15);
+      const subG = ac.createGain();
+      subG.gain.setValueAtTime(0.0001, now);
+      subG.gain.linearRampToValueAtTime(0.65, now + 0.03);
+      subG.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+      subOsc.connect(subFlt);
+      subFlt.connect(subG);
+      subG.connect(shaper);
+      subOsc.start(now);
+      subOsc.stop(now + 1.25);
+    } catch (_e) {}
+  }
+
+  function playPadChime(isGoal) {
+    if (!isAudioAllowed()) return;
+    const ac = ensureAudio();
+    if (!ac || ac.state !== "running") return;
+    try {
+      const now = ac.currentTime;
+      const notes = isGoal ? [523.25, 659.25, 783.99, 1046.5] : [440, 659.25];
+      notes.forEach((freq, idx) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "triangle";
+        const t0 = now + idx * 0.07;
+        osc.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(0.11, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + (isGoal ? 0.42 : 0.24));
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(t0);
+        osc.stop(t0 + (isGoal ? 0.45 : 0.26));
+      });
+    } catch (_e) {}
+  }
+
+  function playCrashBoom() {
+    if (!isAudioAllowed()) return;
+    const ac = ensureAudio();
+    if (!ac || !noiseBuf || ac.state !== "running") return;
+    try {
+      const now = ac.currentTime;
+      const n = ac.createBufferSource();
+      n.buffer = noiseBuf;
+      const flt = ac.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(1400, now);
+      flt.frequency.exponentialRampToValueAtTime(120, now + 0.65);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.28, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+      n.connect(flt);
+      flt.connect(g);
+      g.connect(ac.destination);
+      n.start(now, 0, 0.75);
+    } catch (_e) {}
+  }
+
+  function unlockAudioFromGesture() {
+    if (!isAudioAllowed()) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    if (ac.state === "suspended") {
+      ac.resume().then(() => {
+        if (pendingIntroNoise && !over && !sdk.isPaused()) {
+          playIntroNoise(false);
+        }
+      }).catch(() => {});
+    } else if (pendingIntroNoise && !over && !sdk.isPaused()) {
+      playIntroNoise(false);
+    }
+  }
+
+  function destroyAudio() {
+    audioDestroyed = true;
+    try {
+      if (thrustGain && audioCtx) thrustGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      if (thrustSrc) {
+        try { thrustSrc.stop(); } catch (_e) {}
+        try { thrustSrc.disconnect(); } catch (_e) {}
+      }
+      if (thrustFilter) { try { thrustFilter.disconnect(); } catch (_e) {} }
+      if (thrustGain) { try { thrustGain.disconnect(); } catch (_e) {} }
+    } catch (_e) {}
+    thrustSrc = null;
+    thrustFilter = null;
+    thrustGain = null;
+    if (audioCtx && ownsAudioCtx) {
+      try { audioCtx.close(); } catch (_e) {}
+    }
+    audioCtx = null;
+    noiseBuf = null;
+  }
+
   function initAtmoParticles() {
     atmoParticles = [];
     for (let i = 0; i < 28; i++) {
@@ -939,7 +1260,7 @@
     return { spawnX: sx, spawnY: sy, ledges: candLedges, pads: candPads };
   }
 
-  function resetGameState() {
+  function resetGameState(opts = {}) {
     timeLeft = Math.max(10, Number(cfg.durationSec) || 45);
     const map = generateRandomMap();
     p = { x: map.spawnX, y: map.spawnY, vx: 0, vy: 0, thrust: false, tilt: 0, gearOpen: 1, onGround: true, energy: 1 };
@@ -956,6 +1277,9 @@
     particles = [];
     shakeTime = 0;
     shakeMag = 0;
+    introNoisePlayedForRun = false;
+    pendingIntroNoise = false;
+    updateThrustAudio(false);
     ledges = map.ledges;
     pads = map.pads;
     ambientBodies = [
@@ -966,6 +1290,9 @@
       { x: randRange(1050, WORLD_WIDTH - 80), y: randRange(95, 185), vx: randRange(3, 8), vy: randRange(-1.2, 1.2), scale: 0.34 },
     ];
     syncStats(true);
+    if (opts && opts.playIntro && !sdk.isPaused()) {
+      playIntroNoise(true);
+    }
     renderScene();
   }
 
@@ -1006,11 +1333,35 @@
     },
     onStart() {
       syncStats(true);
+      playIntroNoise(false);
+    },
+    onPause(paused) {
+      if (paused) updateThrustAudio(false);
+      else if (pendingIntroNoise && !over) playIntroNoise(false);
     },
     onReset() {
-      resetGameState();
+      resetGameState({ playIntro: true });
+    },
+    onAudioToggle(enabled) {
+      audioEnabled = Boolean(enabled);
+      updateAudioButtonUi();
+      if (!audioEnabled) updateThrustAudio(false);
+    },
+    onDestroy() {
+      destroyAudio();
     },
   });
+
+  window.toggleAudio = function toggleAudio() {
+    audioEnabled = !audioEnabled;
+    updateAudioButtonUi();
+    sdk.sendAudioState(audioEnabled);
+    if (!audioEnabled) {
+      updateThrustAudio(false);
+    } else {
+      unlockAudioFromGesture();
+    }
+  };
 
   window.toggleHelp = function toggleHelp(force) {
     const hm = document.getElementById("help-modal");
@@ -1020,7 +1371,7 @@
   };
 
   window.restartGame = function restartGame() {
-    resetGameState();
+    resetGameState({ playIntro: true });
   };
 
   window.skipGame = function skipGame() {
@@ -1058,15 +1409,16 @@
   }
 
   window.addEventListener("keydown", (e) => {
+    unlockAudioFromGesture();
     keys[e.code] = true;
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
       e.preventDefault();
     }
     if (e.code === "KeyR" && !sdk.isPaused()) {
-      resetGameState();
+      resetGameState({ playIntro: true });
     } else if (over && (e.code === "Enter" || e.code === "Space")) {
       if (won) finishAndContinue();
-      else resetGameState();
+      else resetGameState({ playIntro: true });
     }
   });
   window.addEventListener("keyup", (e) => {
@@ -1074,6 +1426,7 @@
   });
 
   function handleInputStart(clientX, clientY) {
+    unlockAudioFromGesture();
     if (sdk.isPaused()) return false;
     const pos = toCanvasCoords(clientX, clientY);
     pointerX = pos.x;
@@ -1086,7 +1439,7 @@
         }
       }
       if (won) finishAndContinue();
-      else resetGameState();
+      else resetGameState({ playIntro: true });
       return false;
     }
     pointerDown = true;
@@ -1189,6 +1542,7 @@
   window.addEventListener("blur", () => {
     releaseAllInputs();
     keys = {};
+    updateThrustAudio(false);
   });
 
   function fitCanvasDpr() {
@@ -2000,9 +2354,9 @@
 
     if (won) {
       drawBtn(btnX, btn1Y, btnW, btnH, "#38e59d", "#161326", txtCfg.continueButtonLabel || "🚀 Continuer", finishAndContinue);
-      drawBtn(btnX, btn2Y, btnW, btnH, "#ffd23f", "#161326", txtCfg.retryButtonLabel || "🔄 Recommencer", resetGameState);
+      drawBtn(btnX, btn2Y, btnW, btnH, "#ffd23f", "#161326", txtCfg.retryButtonLabel || "🔄 Recommencer", () => resetGameState({ playIntro: true }));
     } else {
-      drawBtn(btnX, btn1Y, btnW, btnH, "#ffd23f", "#161326", txtCfg.retryButtonLabel || "🔄 Recommencer", resetGameState);
+      drawBtn(btnX, btn1Y, btnW, btnH, "#ffd23f", "#161326", txtCfg.retryButtonLabel || "🔄 Recommencer", () => resetGameState({ playIntro: true }));
       drawBtn(btnX, btn2Y, btnW, btnH, "#ff5e6c", "#ffffff", txtCfg.skipButtonLabel || "⏭ Passer", () => window.skipGame());
     }
     ctx.restore();
@@ -2061,6 +2415,7 @@
       over = true;
       won = false;
       endReason = "timeout";
+      updateThrustAudio(false);
       syncStats(true);
       return;
     }
@@ -2068,6 +2423,7 @@
     const wantsThrust = Boolean(keys.ArrowUp || keys.KeyW || keys.KeyZ || keys.Space || pointerDown);
     const canThrust = p.energy > 0.01;
     p.thrust = wantsThrust && canThrust;
+    updateThrustAudio(p.thrust);
 
     if (p.onGround) {
       p.energy = Math.min(1, p.energy + dt * 2.4);
@@ -2121,6 +2477,8 @@
       endReason = "crash";
       shakeTime = 0.3;
       shakeMag = 7;
+      updateThrustAudio(false);
+      playCrashBoom();
       spawnParticles(cx, cy, "#ff5e6c", 20, 130, 0.55);
       syncStats(true);
     };
@@ -2130,6 +2488,8 @@
       over = true;
       endReason = "win";
       score += Math.round(timeLeft * 5) + 100;
+      updateThrustAudio(false);
+      playPadChime(true);
       spawnParticles(p.x, p.y, "#ffd23f", 26, 145, 0.65);
       syncStats(true);
     };
@@ -2216,6 +2576,7 @@
             score += pd.isGoal ? 80 : 60;
             const doneCount = pads.filter((x) => x.done).length;
             spawnParticles(pd.x + pd.w * 0.5, pd.y, "#38e59d", 16, 100, 0.48);
+            if (!pd.isGoal) playPadChime(false);
             sdk.reportActivity(25, { pad: doneCount });
           }
           if (pd.isGoal) {
@@ -2288,9 +2649,13 @@
   initEnvironment();
   preloadThemeVisualPacks();
   resetGameState();
+  updateAudioButtonUi();
   sdk.ready({
-    capabilities: { audio: false },
+    capabilities: { audio: true },
   });
+  if (!isEmbedded) {
+    playIntroNoise(false);
+  }
   requestAnimationFrame(loop);
 })();
 </script>

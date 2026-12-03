@@ -172,16 +172,20 @@
           ? host.game.getBiomeGeneratorEnv()
           : null;
         const genId = String((env && env.generator) || "").trim();
+        const theme = String((env && env.theme) || "").trim();
         const activeGen = (host.game && typeof host.game.getActiveBiomeGenerator === "function")
           ? host.game.getActiveBiomeGenerator()
           : null;
         if (
           (activeGen && activeGen.defaultParallax25D === true) ||
+          (env && env.biome && env.biome.defaultParallax25D === true) ||
           genId === "dinopok/biome_dinopok" ||
           genId === "biome_dinopok" ||
-          bid === "jurassik_decale"
+          bid === "jurassik_decale" ||
+          bid === "jungle_fongique" ||
+          theme === "fungal"
         ) {
-          return bid || genId || "jurassik_decale";
+          return bid || genId || theme || "jurassik_decale";
         }
         return "";
       }
@@ -636,36 +640,28 @@
         }
 
         if (theme === "fungal") {
-          const stemTop = projectPoint(f.x + swayX * 0.5, f.y + swayY * 0.5, 14 + f.r * 0.8);
-          const capTop = projectPoint(f.x + swayX * 0.7, f.y + swayY * 0.7, 18 + f.r * 1.1);
-
-          ctx.fillStyle = rgbStr(f.rgb || [214, 107, 255], 0.14);
-          ctx.beginPath();
-          ctx.ellipse(base.x, base.y, f.r * 1.6 * sc, f.r * 0.9 * sc, 0, 0, Math.PI * 2);
-          ctx.fill();
+          const capTop = projectPoint(f.x + swayX * 0.6, f.y + swayY * 0.6, 16 + f.r * 0.95);
+          const csc = capTop.scale;
 
           ctx.strokeStyle = "#d9d0e8";
-          ctx.lineWidth = Math.max(1.5, f.r * 0.45 * sc);
+          ctx.lineWidth = Math.max(1.5, f.r * 0.42 * sc);
           ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(base.x, base.y);
-          ctx.lineTo(stemTop.x, stemTop.y);
+          ctx.lineTo(capTop.x, capTop.y);
           ctx.stroke();
 
-          // Chapeau vertical
-          const csc = capTop.scale;
           ctx.fillStyle = f.dark;
           ctx.beginPath();
-          ctx.ellipse(capTop.x, capTop.y, f.r * 1.25 * csc, f.r * 0.85 * csc, 0, Math.PI, Math.PI * 2);
-          ctx.lineTo(capTop.x + f.r * 1.25 * csc, capTop.y + 2 * csc);
-          ctx.ellipse(capTop.x, capTop.y + 2 * csc, f.r * 1.25 * csc, f.r * 0.35 * csc, 0, 0, Math.PI);
+          ctx.ellipse(capTop.x, capTop.y, f.r * 1.18 * csc, f.r * 0.78 * csc, 0, Math.PI, Math.PI * 2);
+          ctx.lineTo(capTop.x + f.r * 1.18 * csc, capTop.y + 1.5 * csc);
+          ctx.ellipse(capTop.x, capTop.y + 1.5 * csc, f.r * 1.18 * csc, f.r * 0.30 * csc, 0, 0, Math.PI);
           ctx.closePath();
           ctx.fill();
 
           ctx.fillStyle = f.light;
           ctx.beginPath();
-          ctx.arc(capTop.x - f.r * 0.4 * csc, capTop.y - f.r * 0.3 * csc, f.r * 0.25 * csc, 0, Math.PI * 2);
-          ctx.arc(capTop.x + f.r * 0.45 * csc, capTop.y - f.r * 0.15 * csc, f.r * 0.18 * csc, 0, Math.PI * 2);
+          ctx.arc(capTop.x - f.r * 0.35 * csc, capTop.y - f.r * 0.25 * csc, f.r * 0.24 * csc, 0, Math.PI * 2);
           ctx.fill();
           return;
         }
@@ -1624,7 +1620,9 @@
         const hideShip25D = Boolean(activeGen25D && typeof activeGen25D.isSpaceshipHidden === "function" && activeGen25D.isSpaceshipHidden(env));
         const sp = (typeof host.game.getShipPosition === "function") ? host.game.getShipPosition() : { x: 0, y: 0 };
         if (!hideShip25D && Math.abs(sp.x - cam.x) < halfW + 140 && Math.abs(sp.y - cam.y) < halfH + 140) {
-          billboards.push({ y: depthOf(sp.x, sp.y), kind: 5 });
+          const shipFlight25D = host.game.shipFlightAnim || null;
+          const shipAirBoost25D = (shipFlight25D && Number(shipFlight25D.altitude || 0) > 0.05) ? 10000 : 0;
+          billboards.push({ y: depthOf(sp.x, sp.y) + shipAirBoost25D, kind: 5 });
         }
 
         if (alien) {
@@ -1645,7 +1643,10 @@
           }
         }
 
-        billboards.sort((a, b) => a.y - b.y);
+        for (let i = 0; i < billboards.length; i++) {
+          billboards[i]._ord = i;
+        }
+        billboards.sort((a, b) => (a.y - b.y) || (a._ord - b._ord));
 
         for (let i = 0; i < billboards.length; i++) {
           const item = billboards[i];
@@ -1739,7 +1740,8 @@
           const gwScreenX = gw ? (gw.dirX * proj.cosA - gw.dirY * proj.sinA) * 140 * gw.effectiveWind : 0;
           const gwScreenY = gw ? (gw.dirX * proj.sinA + gw.dirY * proj.cosA) * 140 * gw.effectiveWind : 0;
           ctx.save();
-          for (let i = 0; i < fgMotes.length; i++) {
+          const moteStep = env.theme === "fungal" ? 2 : 1;
+          for (let i = 0; i < fgMotes.length; i += moteStep) {
             const m = fgMotes[i];
             const wx = m.x + timeSec * (m.vx + gwScreenX * m.parallax) + moteOffsetX * m.parallax;
             const wy = m.y + timeSec * (m.vy + gwScreenY * m.parallax) + moteOffsetY * m.parallax;
