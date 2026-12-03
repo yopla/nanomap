@@ -2934,8 +2934,8 @@
                 longPressTriggered = true;
                 suppressClickUntil = Date.now() + 450;
                 btn.classList.remove("is-holding");
-                if (typeof votesApi.clearVote === "function") {
-                  votesApi.clearVote(voteGameKey, dir);
+                if (typeof votesApi.removeVote === "function") {
+                  votesApi.removeVote(voteGameKey, dir);
                 }
                 triggerPop();
                 try { btn.blur(); } catch (_e) {}
@@ -2965,8 +2965,8 @@
             return { btn, countSpan };
           };
 
-          const upVote = makeVoteBtn(1, "👍", "Pouce en haut (+1, clic long : retirer)");
-          const downVote = makeVoteBtn(-1, "👎", "Pouce en bas (+1, clic long : retirer)");
+          const upVote = makeVoteBtn(1, "👍", "Pouce en haut (+1, clic long : -1)");
+          const downVote = makeVoteBtn(-1, "👎", "Pouce en bas (+1, clic long : -1)");
           voteGroup.appendChild(upVote.btn);
           voteGroup.appendChild(downVote.btn);
           if (infoBtn && infoBtn.parentNode === topBar) {

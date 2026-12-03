@@ -548,7 +548,7 @@
     return getVotes(key);
   }
 
-  async function syncClearedFieldToServer(key, field) {
+  async function syncDecrementFieldToServer(key, field) {
     if (!key || !isConfigured()) return;
     const prevFlush = activeFlushes.get(key);
     if (prevFlush) {
@@ -557,7 +557,7 @@
     const patchBody = {
       updatedAt: { ".sv": "timestamp" },
     };
-    patchBody[field] = 0;
+    patchBody[field] = { ".sv": { increment: -1 } };
     try {
       const res = await rtdbFetchJson(
         `minigd_votes/${encodeURIComponent(key)}`,
@@ -571,50 +571,55 @@
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
-      const srv = serverCounts.get(key) || { up: 0, down: 0 };
-      const nextSrv = { up: srv.up, down: srv.down };
-      nextSrv[field] = 0;
-      serverCounts.set(key, nextSrv);
-      saveCache();
-      notify(key);
+      const data = res.data;
+      if (data && typeof data === "object" && typeof data[field] === "number" && Number.isFinite(data[field])) {
+        const srv = serverCounts.get(key) || { up: 0, down: 0 };
+        const nextSrv = { up: srv.up, down: srv.down };
+        nextSrv[field] = sanitizeCount(data[field]);
+        serverCounts.set(key, nextSrv);
+        saveCache();
+        notify(key);
+      }
     } catch (err) {
-      logWarnOnce(`Réinitialisation du vote ${key} (${field}) impossible côté serveur (appliquée localement).`, err && err.message ? err.message : err);
+      logWarnOnce(`Retrait du vote ${key} (${field}) impossible côté serveur (appliqué localement).`, err && err.message ? err.message : err);
     }
   }
 
-  function clearVote(rawGameKey, direction) {
+  function removeVote(rawGameKey, direction) {
     const key = normalizeGameKey(rawGameKey);
     if (!key) return { up: 0, down: 0, score: 0, total: 0 };
     const dir = Number(direction);
     if (!Number.isFinite(dir) || dir === 0) return getVotes(key);
     const field = dir > 0 ? "up" : "down";
 
-    const srv = serverCounts.get(key) || { up: 0, down: 0 };
-    serverCounts.set(key, {
-      up: field === "up" ? 0 : srv.up,
-      down: field === "down" ? 0 : srv.down,
-    });
+    const current = getVotes(key);
+    if (current[field] <= 0) return current;
 
     const pnd = pendingDeltas.get(key);
-    if (pnd) {
-      const nextUp = field === "up" ? 0 : pnd.up;
-      const nextDown = field === "down" ? 0 : pnd.down;
-      if (nextUp <= 0 && nextDown <= 0) pendingDeltas.delete(key);
-      else pendingDeltas.set(key, { up: nextUp, down: nextDown });
+    if (pnd && pnd[field] > 0) {
+      addToMap(pendingDeltas, key, field === "up" ? -1 : 0, field === "down" ? -1 : 0);
+      saveCache();
+      notify(key);
+      return getVotes(key);
     }
 
-    const flt = inFlightDeltas.get(key);
-    if (flt) {
-      const nextUp = field === "up" ? 0 : flt.up;
-      const nextDown = field === "down" ? 0 : flt.down;
-      if (nextUp <= 0 && nextDown <= 0) inFlightDeltas.delete(key);
-      else inFlightDeltas.set(key, { up: nextUp, down: nextDown });
+    const srv = serverCounts.get(key) || { up: 0, down: 0 };
+    if (srv[field] > 0) {
+      serverCounts.set(key, {
+        up: field === "up" ? Math.max(0, srv.up - 1) : srv.up,
+        down: field === "down" ? Math.max(0, srv.down - 1) : srv.down,
+      });
+    } else {
+      const flt = inFlightDeltas.get(key);
+      if (flt && flt[field] > 0) {
+        addToMap(inFlightDeltas, key, field === "up" ? -1 : 0, field === "down" ? -1 : 0);
+      }
     }
 
     saveCache();
     notify(key);
 
-    syncClearedFieldToServer(key, field).catch(() => {});
+    syncDecrementFieldToServer(key, field).catch(() => {});
     return getVotes(key);
   }
 
@@ -642,7 +647,7 @@
     refreshVotes,
     fetchGameVotes,
     addVote,
-    clearVote,
+    removeVote,
     flushPending,
     subscribe,
   };

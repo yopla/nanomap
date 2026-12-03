@@ -68,6 +68,25 @@
     return null;
   }
 
+  function getMiniGameSpriteFrame(structDef) {
+    const skin = structDef && structDef.skin && typeof structDef.skin === "object" ? structDef.skin : null;
+    if (!skin || !skin.sheetId) return null;
+    const av = typeof window !== "undefined" ? window.AssemblageVisuals : null;
+    if (!av || typeof av.getSpriteSheet !== "function") return null;
+    const entry = av.getSpriteSheet(skin.sheetId);
+    if (entry && entry.img && entry.meta && Array.isArray(entry.meta.frames) && entry.meta.frames.length > 0) {
+      let idx = 0;
+      if (skin.frameId && entry.frameIndexById && entry.frameIndexById.has(String(skin.frameId))) {
+        idx = entry.frameIndexById.get(String(skin.frameId));
+      }
+      const fr = entry.meta.frames[idx] || entry.meta.frames[0];
+      if (fr) return { img: entry.img, frame: fr };
+    } else if (typeof av.ensureSpriteSheet === "function") {
+      av.ensureSpriteSheet(skin.sheetId);
+    }
+    return null;
+  }
+
   function clamp(v, lo, hi) {
     return Math.max(lo, Math.min(hi, v));
   }
@@ -1017,7 +1036,9 @@
       ctx.restore();
     }
 
-    const sprite = id ? getSpriteFrame(id) : null;
+    const sprite = (structDef && structDef.isMiniGame)
+      ? getMiniGameSpriteFrame(structDef)
+      : (id ? getSpriteFrame(id) : null);
     let labelTopY = -r * 0.92 - 6;
     let labelBottomY = r * 0.95;
 
@@ -1114,7 +1135,37 @@
       ctx.fill();
 
       // Dessin spécifique selon l'ID de structure (fallback procédural)
-      if (id === "parc_stand_frites") {
+      if (structDef && structDef.isMiniGame) {
+        const skin = structDef.skin && typeof structDef.skin === "object" ? structDef.skin : null;
+        const av = typeof window !== "undefined" ? window.AssemblageVisuals : null;
+        let drawnSkin = false;
+        if (skin && av) {
+          if (skin.animationId && typeof av.drawAnimation === "function") {
+            if (typeof av.ensureAnimation === "function") av.ensureAnimation(skin.animationId);
+            av.drawAnimation(ctx, skin.animationId, 0, -r * 0.08, t, {
+              scale: (r / 48) * 0.95,
+              tint: skin.tint || color,
+              alpha: 1,
+            });
+            drawnSkin = true;
+          } else if (skin.visualId && typeof av.drawVisual === "function") {
+            if (typeof av.ensureVisual === "function") av.ensureVisual(skin.visualId);
+            av.drawVisual(ctx, skin.visualId, 0, -r * 0.08, {
+              scale: (r / 48) * 0.95,
+              tint: skin.tint || color,
+              alpha: 1,
+            });
+            drawnSkin = true;
+          }
+        }
+        if (!drawnSkin) {
+          ctx.font = `${Math.round(r * 0.85)}px system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(String(structDef.icon || "🕹️"), 0, 2);
+        }
+      } else if (id === "parc_stand_frites") {
       ctx.fillStyle = "#e63946";
       ctx.beginPath();
       ctx.roundRect(-r * 0.48, -r * 0.34, r * 0.96, r * 0.68, 8);

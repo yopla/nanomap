@@ -47,8 +47,50 @@
 
   let structures = [];
   let byId = new Map();
+  const customById = new Map();
   let tableLoaded = false;
   let loadPromise = null;
+
+  function makeMiniGameStructId(gameKey) {
+    const k = String(gameKey || "").trim();
+    return k ? `minigd:${k}` : "";
+  }
+
+  function registerMiniGameStructure(game) {
+    if (!game || typeof game !== "object") return null;
+    const gameKey = String(game.gameKey || game.minigamePath || "").trim();
+    if (!gameKey) return null;
+    const id = makeMiniGameStructId(gameKey);
+    const skin = game.skin && typeof game.skin === "object" ? Object.assign({}, game.skin) : null;
+    const def = {
+      id,
+      isMiniGame: true,
+      gameKey,
+      minigamePath: String(game.minigamePath || "").trim(),
+      showSummaryOnStart: Boolean(game.showSummaryOnStart),
+      displayMode: String(game.displayMode || ""),
+      skin,
+      name: String(game.name || game.minigamePath || "Mini-jeu"),
+      level: 2,
+      icon: String(game.icon || "🕹️"),
+      color: (skin && skin.tint) ? String(skin.tint) : "#38f2d4",
+      description: "Attraction MiniGD importée depuis l'Esplanade.",
+      recipe: [],
+      tags: ["astropark", "minigd"],
+      category: "attraction",
+      size: "M",
+      cost: 60,
+      radius: 56,
+      income: 22,
+      capacity: 5,
+      need: "fun",
+      appeal: 1.8,
+      passiveIncome: 0,
+      auraBonus: 0,
+    };
+    customById.set(id, def);
+    return def;
+  }
 
   function normalizeElement(raw) {
     const level = Math.max(1, Math.min(4, Math.floor(Number(raw.level) || 1)));
@@ -147,8 +189,12 @@
   function recordStructureBuilt(techState, structId) {
     const id = String(structId || "").trim();
     if (!id) return { newlyUnlocked: [] };
-    techState.builtIds.add(id);
+    const isCustom = customById.has(id) && !byId.has(id);
     techState.builtCounts[id] = (techState.builtCounts[id] || 0) + 1;
+    if (isCustom) {
+      return { newlyUnlocked: [] };
+    }
+    techState.builtIds.add(id);
     techState.newlyUnlockedIds.delete(id);
     const newlyUnlocked = recomputeUnlocks(techState, true);
     return { newlyUnlocked };
@@ -243,7 +289,9 @@
     NEED_LABELS,
     loadTechTable,
     getStructures: () => structures,
-    getStructureById: (id) => byId.get(id) || null,
+    getStructureById: (id) => byId.get(id) || customById.get(id) || null,
+    makeMiniGameStructId,
+    registerMiniGameStructure,
     getRecipesUsing,
     createInitialTechState,
     recomputeUnlocks,

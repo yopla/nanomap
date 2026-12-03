@@ -994,9 +994,17 @@
         } else {
           const gameCardsHtml = savedGames.map((g) => {
             const gKey = String(g.gameKey || g.minigamePath || "");
+            const structId = (A.tech && typeof A.tech.makeMiniGameStructId === "function")
+              ? A.tech.makeMiniGameStructId(gKey)
+              : `minigd:${gKey}`;
+            const def = A.tech ? A.tech.getStructureById(structId) : null;
+            const cost = def ? def.cost : 60;
+            const income = def ? def.income : 22;
+            const sizeBadge = (def && def.size) || "M";
+            const count = state.tech.builtCounts[structId] || 0;
+            const canAfford = state.credits >= cost;
             const gIcon = String(g.icon || "🕹️");
             const gName = String(g.name || g.minigamePath || "Mini-jeu");
-            const hasSkin = Boolean(g.skin && (g.skin.sheetId || g.skin.visualId || g.skin.animationId));
             return `
               <div class="ap-card unlocked">
                 <div class="ap-card-top">
@@ -1004,15 +1012,21 @@
                   <div class="ap-card-meta">
                     <div class="ap-card-title">
                       <span>${escapeHtml(gIcon)} ${escapeHtml(gName)}</span>
+                      <span class="ap-badge size">${escapeHtml(sizeBadge)}</span>
+                      ${count > 0 ? `<span class="ap-badge built">×${count}</span>` : ""}
                     </div>
                     <div class="ap-card-stats">
+                      <span>🪙 ${cost}</span>
+                      <span>💵 +${income}</span>
                       <span>🎡 Esplanade</span>
-                      ${hasSkin ? `<span>🎨 Skin</span>` : ""}
                     </div>
                   </div>
                 </div>
                 <div class="ap-game-actions">
-                  <button type="button" class="ap-btn gold ap-btn-play" data-ap-game-play="${escapeHtml(gKey)}">🕹️ Jouer</button>
+                  <button type="button" class="ap-btn ap-btn-play ${canAfford ? "gold" : ""}" data-ap-pick="${escapeHtml(structId)}" ${canAfford ? "" : "disabled"}>
+                    ${canAfford ? `Placer (-${cost} 🪙)` : `🪙 ${cost}`}
+                  </button>
+                  <button type="button" class="ap-btn secondary ap-btn-icon" data-ap-game-play="${escapeHtml(gKey)}" title="Jouer à ${escapeHtml(gName)}" aria-label="Jouer à ${escapeHtml(gName)}">🕹️</button>
                   <button type="button" class="ap-btn danger ap-btn-icon" data-ap-game-remove="${escapeHtml(gKey)}" title="Retirer de la liste" aria-label="Retirer ${escapeHtml(gName)}">✕</button>
                 </div>
               </div>
@@ -1139,6 +1153,9 @@
           const gKey = cv.getAttribute("data-ap-game-preview");
           const g = gamesByKey.get(gKey);
           if (g) drawGameSkinPreview(cv, g, timeSec || 0);
+        });
+        modalOverlay.querySelectorAll("[data-ap-pick]").forEach((btn) => {
+          btn.addEventListener("click", () => actions.selectStructureForPlacement(btn.getAttribute("data-ap-pick")));
         });
         modalOverlay.querySelectorAll("[data-ap-game-play]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -1388,8 +1405,9 @@
             btnOther.className = "ap-btn secondary";
             btnOther.textContent = "← Autre";
             btnOther.addEventListener("click", () => {
+              const targetTab = ghost && ghost.structDef && ghost.structDef.isMiniGame ? "games" : "build";
               actions.closeMinimap();
-              actions.openModal("build");
+              actions.openModal(targetTab);
             });
             actionsEl.appendChild(btnOther);
           }
@@ -2020,6 +2038,7 @@
           return;
         }
         const def = A.tech.getStructureById(p.structId);
+        const isMiniGame = Boolean(def && def.isMiniGame);
         const refund = Math.round((def ? def.cost : 40) * 0.6);
         inspectEl.innerHTML = `
           <div class="ap-insp-head">
@@ -2032,6 +2051,7 @@
             ${p.synergyBonus > 0 ? `<span class="ap-pill">✨ +${Math.round(p.synergyBonus * 100)}%</span>` : ""}
           </div>
           <div class="ap-insp-actions">
+            ${isMiniGame ? `<button type="button" class="ap-btn gold" data-ap-insp="play">🕹️ Jouer</button>` : ""}
             <button type="button" class="ap-btn secondary" data-ap-insp="move">✋ Déplacer</button>
             <button type="button" class="ap-btn danger" data-ap-insp="demolish">🗑️ Démolir (+${refund} 🪙)</button>
           </div>
@@ -2040,6 +2060,14 @@
           state.inspectedTarget = null;
           renderInspect(state);
         });
+        const playBtn = inspectEl.querySelector('[data-ap-insp="play"]');
+        if (playBtn) {
+          playBtn.addEventListener("click", () => {
+            if (typeof actions.launchSavedGame === "function") {
+              actions.launchSavedGame(p.structId);
+            }
+          });
+        }
         inspectEl.querySelector('[data-ap-insp="move"]').addEventListener("click", () => actions.startMoveStructure(p.id));
         inspectEl.querySelector('[data-ap-insp="demolish"]').addEventListener("click", () => {
           actions.demolishStructure(p.id);

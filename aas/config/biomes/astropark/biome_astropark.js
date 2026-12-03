@@ -104,6 +104,11 @@
       } catch (_e) {}
     }
     state.savedGames = Array.isArray(list) ? list : [];
+    if (A.tech && typeof A.tech.registerMiniGameStructure === "function") {
+      for (const g of state.savedGames) {
+        A.tech.registerMiniGameStructure(g);
+      }
+    }
     return state.savedGames;
   }
 
@@ -120,10 +125,15 @@
     } catch (_e) {}
   }
 
-  function launchSavedGame(gameKey) {
-    const key = String(gameKey || "").trim();
+  function launchSavedGame(gameKeyOrStructId) {
+    const rawKey = String(gameKeyOrStructId || "").trim();
+    const key = rawKey.startsWith("minigd:") ? rawKey.slice("minigd:".length) : rawKey;
     const list = loadSavedGames(latestEnv);
-    const entry = list.find((g) => g && (g.gameKey === key || g.minigamePath === key));
+    let entry = list.find((g) => g && (g.gameKey === key || g.minigamePath === key));
+    if (!entry && A.tech && typeof A.tech.getStructureById === "function") {
+      const def = A.tech.getStructureById(rawKey.startsWith("minigd:") ? rawKey : `minigd:${key}`);
+      if (def && def.isMiniGame) entry = def;
+    }
     if (!entry || !entry.minigamePath) return;
     const minigdSvc = (latestEnv && typeof latestEnv.getService === "function" && latestEnv.getService("minigd"))
       || (typeof window !== "undefined" ? window.AssemblageMiniGD : null);
@@ -132,6 +142,8 @@
       return;
     }
     A.tech.playSound("click");
+    state.inspectedTarget = null;
+    if (ui) ui.renderInspect(state);
     closeModal();
     minigdSvc.launch(entry.minigamePath, {
       showSummaryOnStart: Boolean(entry.showSummaryOnStart),
@@ -164,14 +176,29 @@
       credits: Math.floor(state.credits),
       totalEarned: Math.floor(state.totalEarned),
       happiness: Math.round(state.happiness),
-      placements: state.placements.map((p) => ({
-        id: p.id,
-        structId: p.structId,
-        x: Math.round(Number(p.x) || 0),
-        y: Math.round(Number(p.y) || 0),
-        visits: p.visits || 0,
-        totalEarned: p.totalEarned || 0,
-      })),
+      placements: state.placements.map((p) => {
+        const out = {
+          id: p.id,
+          structId: p.structId,
+          x: Math.round(Number(p.x) || 0),
+          y: Math.round(Number(p.y) || 0),
+          visits: p.visits || 0,
+          totalEarned: p.totalEarned || 0,
+        };
+        const def = A.tech ? A.tech.getStructureById(p.structId) : null;
+        if (def && def.isMiniGame) {
+          out.customGame = {
+            gameKey: def.gameKey,
+            minigamePath: def.minigamePath,
+            name: def.name,
+            icon: def.icon,
+            showSummaryOnStart: Boolean(def.showSummaryOnStart),
+            displayMode: def.displayMode || "",
+            skin: def.skin || null,
+          };
+        }
+        return out;
+      }),
       builtIds: Array.from(state.tech.builtIds),
       builtCounts: Object.assign({}, state.tech.builtCounts),
       nextPlacementSeq: state.nextPlacementSeq,
@@ -234,6 +261,9 @@
       const loadedPlacements = [];
       if (Array.isArray(data.placements)) {
         for (const it of data.placements) {
+          if (it && it.customGame && A.tech && typeof A.tech.registerMiniGameStructure === "function") {
+            A.tech.registerMiniGameStructure(it.customGame);
+          }
           const def = A.tech.getStructureById(it.structId);
           if (!def) continue;
           loadedPlacements.push({
@@ -356,7 +386,7 @@
   function selectStructureForPlacement(structId) {
     const def = A.tech.getStructureById(structId);
     if (!def) return;
-    if (!state.tech.unlockedIds.has(def.id)) {
+    if (!def.isMiniGame && !state.tech.unlockedIds.has(def.id)) {
       notify("🔒 Structure verrouillée dans l'arbre technologique.", "error");
       return;
     }
