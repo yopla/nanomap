@@ -55,12 +55,22 @@
 </script>
 <style>
   #ext-setting-god_param_mode {
+    display: none !important;
     order: 9999;
     border-color: rgba(255, 209, 102, 0.58);
     background: linear-gradient(135deg, rgba(44, 34, 18, 0.92), rgba(24, 32, 54, 0.94));
   }
+  #settings-card.god-param-mode-revealed #ext-setting-god_param_mode {
+    display: flex !important;
+  }
   #ext-setting-god_param_mode .setting-label {
     color: #ffe394;
+  }
+  #settings-card .setting-row.action-row .setting-info,
+  #settings-card #settings-scenario-row .setting-label {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
   }
   #settings-card #ext-setting-guide_scenario_jump_mode {
     display: none !important;
@@ -94,6 +104,16 @@
   const FILENAME = "god_param_mode.html";
   const STYLE_ID = "assemblage-god-param-mode-style";
   const ACTIVE_CLASS = "god-param-mode-active";
+  const REVEALED_CLASS = "god-param-mode-revealed";
+  const UNLOCK_SEQUENCE = [
+    "revenir",
+    "scenario",
+    "recommencer",
+    "revenir",
+    "scenario",
+    "recommencer",
+  ];
+  const SEQUENCE_TIMEOUT_MS = 6000;
 
   const KNOWN_SETTINGS_EXTENSIONS = [
     "avatar_reskin.html",
@@ -125,12 +145,22 @@
     style.id = STYLE_ID;
     style.textContent = `
       #ext-setting-god_param_mode {
+        display: none !important;
         order: 9999;
         border-color: rgba(255, 209, 102, 0.58);
         background: linear-gradient(135deg, rgba(44, 34, 18, 0.92), rgba(24, 32, 54, 0.94));
       }
+      #settings-card.${REVEALED_CLASS} #ext-setting-god_param_mode {
+        display: flex !important;
+      }
       #ext-setting-god_param_mode .setting-label {
         color: #ffe394;
+      }
+      #settings-card .setting-row.action-row .setting-info,
+      #settings-card #settings-scenario-row .setting-label {
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
       }
       #settings-card #ext-setting-guide_scenario_jump_mode {
         display: none !important;
@@ -377,6 +407,86 @@
         });
       }
 
+      let revealed = false;
+      let seqIndex = 0;
+      let seqResetTimer = null;
+
+      function clearSeqResetTimer() {
+        if (seqResetTimer) {
+          clearTimeout(seqResetTimer);
+          seqResetTimer = null;
+        }
+      }
+
+      function resetUnlockSequence() {
+        seqIndex = 0;
+        clearSeqResetTimer();
+      }
+
+      function revealGodParamRow() {
+        if (revealed) return;
+        revealed = true;
+        resetUnlockSequence();
+        const cardEl = document.getElementById("settings-card");
+        if (cardEl) cardEl.classList.add(REVEALED_CLASS);
+        const rowEl = document.getElementById("ext-setting-god_param_mode");
+        if (rowEl && typeof rowEl.scrollIntoView === "function") {
+          try { rowEl.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (_) {}
+        }
+      }
+
+      function resolveSecretStepFromTarget(target) {
+        if (!target || typeof target.closest !== "function") return null;
+        if (target.closest("button, select, input, a, label.setting-row, #settings-scenario-confirm, #settings-restart-confirm")) {
+          return null;
+        }
+        const returnBtn = document.getElementById("settings-return-ship-btn");
+        const returnRow = returnBtn ? returnBtn.closest(".setting-row") : null;
+        if (returnRow && returnRow.contains(target)) return "revenir";
+
+        const scenarioRow = document.getElementById("settings-scenario-row");
+        if (scenarioRow && scenarioRow.contains(target)) return "scenario";
+
+        const restartBtn = document.getElementById("settings-restart-btn");
+        const restartRow = restartBtn ? restartBtn.closest(".setting-row") : null;
+        if (restartRow && restartRow.contains(target)) return "recommencer";
+
+        return null;
+      }
+
+      const settingsCardEl = document.getElementById("settings-card");
+      if (settingsCardEl) {
+        settingsCardEl.classList.remove(REVEALED_CLASS);
+        const onSettingsCardClick = (ev) => {
+          if (revealed) return;
+          const step = resolveSecretStepFromTarget(ev.target);
+          if (!step) {
+            resetUnlockSequence();
+            return;
+          }
+          if (step === UNLOCK_SEQUENCE[seqIndex]) {
+            seqIndex += 1;
+          } else if (step === UNLOCK_SEQUENCE[0]) {
+            seqIndex = 1;
+          } else {
+            resetUnlockSequence();
+            return;
+          }
+          clearSeqResetTimer();
+          if (seqIndex >= UNLOCK_SEQUENCE.length) {
+            revealGodParamRow();
+          } else {
+            seqResetTimer = setTimeout(resetUnlockSequence, SEQUENCE_TIMEOUT_MS);
+          }
+        };
+        settingsCardEl.addEventListener("click", onSettingsCardClick);
+        host.registerCleanup(() => {
+          settingsCardEl.removeEventListener("click", onSettingsCardClick);
+          settingsCardEl.classList.remove(REVEALED_CLASS);
+          resetUnlockSequence();
+        });
+      }
+
       const slotEl = document.getElementById("settings-extensions-slot");
       if (slotEl && typeof MutationObserver === "function") {
         const observer = new MutationObserver(() => {
@@ -390,9 +500,14 @@
 
       host.registerCleanup(() => {
         active = false;
+        revealed = false;
+        resetUnlockSequence();
         syncArchipelBoatMode();
         const cardEl = document.getElementById("settings-card");
-        if (cardEl) cardEl.classList.remove(ACTIVE_CLASS);
+        if (cardEl) {
+          cardEl.classList.remove(ACTIVE_CLASS);
+          cardEl.classList.remove(REVEALED_CLASS);
+        }
         if (host.events && typeof host.events.emit === "function") {
           host.events.emit("god_param_mode:changed", { active: false });
         }
