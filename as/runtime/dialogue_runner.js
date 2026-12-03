@@ -111,26 +111,6 @@
         gap: 8px;
         flex-shrink: 0;
       }
-      .dlg-back-btn {
-        height: 38px;
-        padding: 0 12px;
-        border-radius: 12px;
-        border: 2.5px solid #161326;
-        background: rgba(42, 68, 108, 0.94);
-        color: #eaf6ff;
-        font-family: inherit;
-        font-weight: 900;
-        font-size: 14px;
-        cursor: pointer;
-        box-shadow: 0 3px 0 #161326;
-        flex-shrink: 0;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-      }
-      .dlg-back-btn:hover { background: rgba(56, 92, 146, 0.98); border-color: var(--dlg-accent, #7de2ff); transform: translateY(-1px); }
-      .dlg-back-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #161326; }
       .dlg-close-btn {
         width: 38px;
         height: 38px;
@@ -257,7 +237,6 @@
         }
         .dlg-portrait-icon { font-size: 40px; }
         .dlg-speaker-pill { font-size: 15px; padding: 4px 11px; }
-        .dlg-back-btn { height: 34px; padding: 0 10px; font-size: 13px; }
         .dlg-close-btn { width: 34px; height: 34px; font-size: 15px; }
         .dlg-text { font-size: 16.5px; line-height: 1.48; }
         .dlg-choice-btn { font-size: 15px; padding: 11px 13px; }
@@ -332,7 +311,6 @@
     let portraitCanvasEl = null;
     let portraitIconEl = null;
     let speakerEl = null;
-    let backBtnEl = null;
     let textEl = null;
     let choicesEl = null;
     let portraitRafId = 0;
@@ -458,13 +436,6 @@
       const topActions = document.createElement("div");
       topActions.className = "dlg-top-actions";
 
-      backBtnEl = document.createElement("button");
-      backBtnEl.type = "button";
-      backBtnEl.className = "dlg-back-btn";
-      backBtnEl.textContent = "← Retour";
-      backBtnEl.title = "Revenir à la branche précédente (Retour arrière)";
-      backBtnEl.addEventListener("click", () => goBack());
-
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
       closeBtn.className = "dlg-close-btn";
@@ -472,7 +443,6 @@
       closeBtn.title = "Fermer";
       closeBtn.addEventListener("click", () => close());
 
-      topActions.appendChild(backBtnEl);
       topActions.appendChild(closeBtn);
 
       topRow.appendChild(speakerEl);
@@ -506,14 +476,6 @@
           ev.preventDefault();
           close();
           return;
-        }
-        if (ev.key === "Backspace") {
-          const tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toUpperCase() : "";
-          if (tag !== "INPUT" && tag !== "TEXTAREA" && activeState.history && activeState.history.length > 0) {
-            ev.preventDefault();
-            goBack();
-            return;
-          }
         }
         if (ev.key === " " || ev.key === "Enter") {
           const nextBtn = choicesEl ? choicesEl.querySelector(".dlg-next-btn") : null;
@@ -777,23 +739,6 @@
       });
     }
 
-    function updateBackButton() {
-      if (!backBtnEl) return;
-      const canGoBack = Boolean(activeState && Array.isArray(activeState.history) && activeState.history.length > 0);
-      backBtnEl.style.display = canGoBack ? "inline-flex" : "none";
-    }
-
-    function goBack() {
-      if (!activeState || !Array.isArray(activeState.history) || activeState.history.length === 0) return false;
-      const prevNodeId = activeState.history.pop();
-      if (!prevNodeId || !activeState.nodesById.has(prevNodeId)) {
-        updateBackButton();
-        return false;
-      }
-      renderNode(prevNodeId, { fromBack: true });
-      return true;
-    }
-
     function renderNode(nodeId, navOpts = null) {
       if (!activeState) return;
       const dlg = activeState.dialogue;
@@ -803,9 +748,8 @@
         return;
       }
 
-      const fromBack = Boolean(navOpts && navOpts.fromBack);
       const isInitial = Boolean(navOpts && navOpts.isInitial);
-      if (!isInitial && !fromBack) {
+      if (!isInitial) {
         const prevId = activeState.currentNode ? activeState.currentNode.id : "";
         const histIdx = activeState.history.lastIndexOf(node.id);
         if (histIdx >= 0) {
@@ -833,7 +777,6 @@
       ensureOverlay();
       const speakerInfo = resolveSpeakerInfo(dlg, node, activeState.opts);
       speakerEl.textContent = speakerInfo.label;
-      updateBackButton();
       renderPortrait(speakerInfo);
       renderNodePage();
 
