@@ -9,24 +9,6 @@
 			"includeInExport": true,
 			"isBase": false,
 			"name": "La totale une"
-		},
-		{
-			"description": "Aventure solo SF cartoon et poétique en 7 biomes originaux : après un crash sur Solféris, la Planète Carillon, explorez des paysages musicaux interactifs, liez amitié avec 5 habitants hauts en couleur, débloquez l'Atelier de Skins et choisissez entre la quête annexe express (Fin 1) ou l'éveil du Grand Carillon (Fins 2 & 3).",
-			"exported": true,
-			"icon": "🎐",
-			"id": "planete_carillon",
-			"includeInExport": true,
-			"isBase": false,
-			"name": "La Planète Carillon"
-		},
-		{
-			"description": "Aventure solo SF en monde ouvert : après un crash magnétique sur l'Arche Nébula-Zero, explorez librement 6 secteurs SF interactifs + la planète sphérique unifiée, boussole et journal actifs dès le départ, et débloquez la Fin Rapide (Catapulte), la Fin Principale (Éveil) ou la Fin Parfaite (Symbiose).",
-			"exported": true,
-			"icon": "🪐",
-			"id": "nebula_zero",
-			"includeInExport": true,
-			"isBase": false,
-			"name": "Éclipse sur Nébula-Zero"
 		}
 	],
 	"version": 1
