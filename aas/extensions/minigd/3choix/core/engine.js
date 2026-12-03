@@ -353,6 +353,9 @@
   }
 
   function buildCardIllustrationSvg(q) {
+    if (window.TroisChoixIllustrations && typeof window.TroisChoixIllustrations.buildCardIllustrationSvg === "function") {
+      return window.TroisChoixIllustrations.buildCardIllustrationSvg(q);
+    }
     const accent = String((q && q.portraitColor) || "#f59e0b");
     const cat = String((q && q.category) || "Cour").toLowerCase();
     let motif = "";

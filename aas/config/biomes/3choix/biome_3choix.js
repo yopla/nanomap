@@ -230,7 +230,7 @@
   const generatorObj = {
     id: GENERATOR_ID,
     name: "3 Choix — Le Conseil de l'Abri",
-    description: "Survie post-apocalyptique et dilemmes moraux : 4 jauges (Survivants, Ressources, Protection, Science & Magie), 50 dilemmes à 3 choix et 5 conseillers.",
+    description: "Survie post-apocalyptique et dilemmes moraux : 4 jauges (Survivants, Ressources, Protection, Science & Magie), 64 dilemmes à 3 choix et 5 conseillers.",
     nativeActorIds: [],
     getCompassTarget,
     sampleElev: (wx, wy) => T.map.sampleElev(wx, wy, state),

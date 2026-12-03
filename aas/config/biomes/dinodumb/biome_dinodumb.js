@@ -6,6 +6,9 @@
   const D = window.DinoDumbBiome;
 
   const state = D.map.createInitialState();
+  const apocalypseFx = (D.apocalypse && typeof D.apocalypse.create === "function")
+    ? D.apocalypse.create()
+    : null;
   let latestEnv = null;
   let fallbackOverlay = null;
   let fallbackMsgHandler = null;
@@ -318,20 +321,39 @@
     }
   }
 
-  function update(_dt, _timeSec, env) {
+  function update(dt, timeSec, env) {
     latestEnv = env;
     ensureBigRocksRenderSources();
+    if (apocalypseFx && !state.launchPending && !fallbackOverlay && typeof apocalypseFx.update === "function") {
+      apocalypseFx.update(dt, timeSec, env);
+    }
   }
 
-  function drawWorldAfter(ctx, _timeSec, env) {
+  function drawWorldBefore(ctx, timeSec, env) {
     latestEnv = env || latestEnv;
-    if (!latestEnv || !latestEnv.chunks || !ctx) return;
-    const p25d = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
-    if ((p25d && typeof p25d.isActive === "function" && p25d.isActive()) || (typeof window !== "undefined" && window.Assemblage25DActive)) {
-      return;
+    if (apocalypseFx && typeof apocalypseFx.drawWorldBefore === "function") {
+      apocalypseFx.drawWorldBefore(ctx, timeSec, latestEnv);
     }
-    if (depth2dRegistered) return;
-    D.map.drawWorldBigRocksFallback(ctx, latestEnv);
+  }
+
+  function drawWorldAfter(ctx, timeSec, env) {
+    latestEnv = env || latestEnv;
+    if (!latestEnv || !ctx) return;
+    const p25d = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+    const is25d = Boolean((p25d && typeof p25d.isActive === "function" && p25d.isActive()) || (typeof window !== "undefined" && window.Assemblage25DActive));
+    if (latestEnv.chunks && !is25d && !depth2dRegistered) {
+      D.map.drawWorldBigRocksFallback(ctx, latestEnv);
+    }
+    if (apocalypseFx && typeof apocalypseFx.drawWorldAfter === "function") {
+      apocalypseFx.drawWorldAfter(ctx, timeSec, latestEnv);
+    }
+  }
+
+  function drawOverlay(ctx, viewW, viewH, timeSec, env) {
+    latestEnv = env || latestEnv;
+    if (apocalypseFx && typeof apocalypseFx.drawOverlay === "function") {
+      apocalypseFx.drawOverlay(ctx, viewW, viewH, timeSec, latestEnv);
+    }
   }
 
   function reset() {
@@ -339,6 +361,7 @@
     Object.assign(state, fresh);
     state.unloaded = false;
     if (D.map && typeof D.map.clearCache === "function") D.map.clearCache();
+    if (apocalypseFx && typeof apocalypseFx.reset === "function") apocalypseFx.reset();
   }
 
   function onUnload() {
@@ -379,11 +402,11 @@
       ensureBigRocksRenderSources();
       D.map.drawChunk(ctx, ch, env);
     },
-    drawWorldBefore: () => {},
+    drawWorldBefore,
     drawWorldAfter,
     onBeforeCollectPickup,
     update,
-    drawOverlay: () => {},
+    drawOverlay,
     onPointerDown: () => false,
     onPointerMove: () => false,
     onPointerUp: () => false,

@@ -16,10 +16,10 @@
 		},
 		{
 			"count": 26,
-			"description": "Table d'éléments-recettes dédiée au biome La mine (Robots mineurs & 3 Choix) : 6 ressources extraites sous terre, 8 raffinements, 8 fabrications avancées et 4 reliques.",
+			"description": "Table d'éléments-recettes dédiée au biome L'Abri Souterrain (Robots mineurs & 3 Choix) : 6 ressources extraites sous terre, 8 raffinements, 8 fabrications avancées et 4 reliques d'Abri.",
 			"filename": "donjon_folklore.json",
 			"id": "donjon_folklore",
-			"name": "La mine — Chaînes de Ressources (26 éléments)"
+			"name": "L'Abri Souterrain — Chaînes de Ressources (26 éléments)"
 		},
 		{
 			"count": 62,

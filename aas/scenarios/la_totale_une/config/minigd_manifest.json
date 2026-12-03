@@ -3,7 +3,7 @@
 		{
 			"accentColor": "#f59e0b",
 			"controls": "Souris / Tactile (choisir 1, 2 ou 3, consulter un conseiller ou l'Éditeur) • Clavier (1/2/3 ou Flèches + C pour Conseil).",
-			"description": "Jeu de survie et de choix moraux post-apocalyptiques : maintenez l'équilibre entre Survivants, Ressources, Protection et Science & Magie à travers 50 dilemmes à 3 choix et 5 conseillers de l'Abri.",
+			"description": "Jeu de survie et de choix moraux post-apocalyptiques : maintenez l'équilibre entre Survivants, Ressources, Protection et Science & Magie à travers 64 dilemmes à 3 choix et 5 conseillers de l'Abri.",
 			"family": "3choix",
 			"folder": "3choix",
 			"goal": "Faites survivre l'Abri le plus longtemps possible sans laisser aucune des 4 jauges tomber à 0 ni monter à 100.",

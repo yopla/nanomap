@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "title": "3 Choix — Le Conseil de l'Abri",
   "resources": [
     {
@@ -3346,6 +3346,918 @@
           "unlocks": [],
           "blocks": [],
           "resultText": "La sécurité absolue prime : l'abri demeure un bastion imprenable sous la terre.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "q51_filon_ether",
+      "title": "Filon d'Éther Instable",
+      "category": "Crise",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "💎",
+      "portraitColor": "#a78bfa",
+      "text": "Un Foreuse-Bot MK-I vient de percer un filon d'éther pur dans la galerie est. Les cristaux pulsent si fort que la paroi menace de céder.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "archimage": "Ce filon peut alimenter le Cœur Réacteur Arcanique pendant des mois !",
+        "general": "Si la poche éclate, toute l'aile est sera soufflée. Bétonnez-la !",
+        "chanceliere": "Un forage prudent nous rapporterait une fortune en cristaux."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Extraire le filon à la main avec des cages runiques",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 8,
+            "armee": -4,
+            "savoir": 14
+          },
+          "unlocks": [
+            "q62_archive_reacteur"
+          ],
+          "blocks": [],
+          "resultText": "Les cristaux sont récoltés un à un sans explosion. Le Labo récupère des données précieuses.",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Sceller la galerie avec des dalles de renfort",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -6,
+            "armee": 12,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le mur blindé contient la pression. L'abri reste sûr, même si le filon est perdu.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Envoyer les Foreuse-Bots extraire à plein régime",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": -8,
+            "tresor": 14,
+            "armee": -6,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Une secousse secoue les dortoirs, mais les bennes reviennent pleines d'éclats d'éther !",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q52_bogue_robots",
+      "title": "Runes des Robots Mineurs",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "🤖",
+      "portraitColor": "#38bdf8",
+      "text": "Plusieurs Cargo-Bots et Soudeur-Bots se sont arrêtés de transporter le minerai pour graver d'étranges runes sur les murs au laser.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "archimage": "Fascinant ! L'éther ambiant éveille peut-être une logique géométrique cachée.",
+        "chanceliere": "Pendant qu'ils dessinent, les entrepôts se vident.",
+        "bouffon": "Tant qu'ils n'écrivent pas « sortie par ici » pour les pillards..."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Réinitialiser leurs noyaux vers les protocoles d'usine",
+          "shortHint": "Ressources +",
+          "effects": {
+            "peuple": 2,
+            "tresor": 10,
+            "armee": 4,
+            "savoir": -10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les robots reprennent le travail à la chaîne, mais leurs gravures restent inexpliquées.",
+          "mood": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "Laisser Vex copier et décoder les gravures runiques",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -2,
+            "tresor": -8,
+            "armee": 0,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Ces schémas forment un réseau de stabilisation thermique pour nos galeries profondes !",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Reprogrammer les lasers pour renforcer le blindage des sas",
+          "shortHint": "Protection +",
+          "effects": {
+            "peuple": 0,
+            "tresor": -4,
+            "armee": 10,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les Soudeur-Bots gravent des sceaux protecteurs directement sur nos portes blindées.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "q53_faille_sismique",
+      "title": "Faille sous l'Atelier d'Étayage",
+      "category": "Crise",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "🪨",
+      "portraitColor": "#f97316",
+      "text": "Un séisme de surface vient de fissurer l'Atelier d'Étayage. Des poutres craquent et deux niveaux de l'abri menacent de s'effondrer.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 1,
+      "advice": {
+        "chanceliere": "Il faut réquisitionner nos réserves de pierre et de bois racinaire tout de suite.",
+        "tribun": "Évacuons d'abord les dortoirs adjacents avant de penser aux stocks !",
+        "general": "Les Soudeur-Bots peuvent poser des étais d'acier en urgence."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Mobiliser tout le stock de poutres et dalles pour étayer",
+          "shortHint": "Protection +",
+          "effects": {
+            "peuple": 6,
+            "tresor": -12,
+            "armee": 8,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Des heures de sueur paient : les galeries tiennent bon sans aucune victime.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Évacuer l'aile et condamner le niveau fissuré",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 8,
+            "tresor": -4,
+            "armee": -8,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Tout le monde est sain et sauf, mais l'abri perd de précieux mètres carrés.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Injecter un liant d'éther solidifiant dans la faille",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": -2,
+            "tresor": -6,
+            "armee": 6,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La roche se vitrifie en une voûte cristalline plus dure que le granit !",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "q54_spores_serre",
+      "title": "Champignon Géant de la Serre",
+      "category": "Ressources",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "🍄",
+      "portraitColor": "#f472b6",
+      "text": "La Serre Hydro-Fongique a donné naissance à un spécimen colossal bioluminescent. Il nourrirait l'abri un mois, mais émet de légères radiations.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "chanceliere": "Un mois de réserves gratuites ne se refuse pas à la légère.",
+        "tribun": "Si nos enfants tombent malades à cause de ça, ce sera un désastre !",
+        "archimage": "La Distillerie d'Éther peut peut-être neutraliser sa toxicité."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Le purifier à la Distillerie d'Éther avant distribution",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 6,
+            "tresor": 6,
+            "armee": 0,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La récolte est réduite de moitié, mais les rations fongiques sont pures et délicieuses.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Le servir tel quel en rations mélangées",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": -10,
+            "tresor": 14,
+            "armee": 0,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les entrepôts débordent, mais plusieurs mineurs se plaignent de vertiges nocturnes.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Incinérer le spécimen et stériliser la serre",
+          "shortHint": "Protection +",
+          "effects": {
+            "peuple": 4,
+            "tresor": -10,
+            "armee": 6,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Aucune contamination dans l'abri, mais les ceintures se resserrent au réfectoire.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "q55_decontam_saturee",
+      "title": "Vapeur Comptée à la Station",
+      "category": "Dilemme Moral",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "♨️",
+      "portraitColor": "#2dd4bf",
+      "text": "Six éclaireurs et quatre civils rentrent couverts de poussière acide. La Station Décontamination n'a assez de vapeur purifiée que pour cinq personnes.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "tribun": "Il faut diluer la vapeur et tenter de sauver tout le monde !",
+        "general": "Mes éclaireurs doivent retourner patrouiller sur le sas dès demain.",
+        "chanceliere": "On peut raccorder une chaudière de secours en sacrifiant du carburant."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Diluer les cycles pour décontaminer les dix personnes",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -4,
+            "armee": -6,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Tous survivent sans rancœur, mais deux gardes gardent des brûlures légères.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Brûler des cellules d'énergie pour produire plus de vapeur",
+          "shortHint": "Ressources --",
+          "effects": {
+            "peuple": 8,
+            "tresor": -12,
+            "armee": 6,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les dix rescapés sortent indemnes des douches, au prix d'un gros pic d'énergie.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Prioriser les éclaireurs et isoler les civils en quarantaine",
+          "shortHint": "Protection +",
+          "effects": {
+            "peuple": -12,
+            "tresor": 4,
+            "armee": 10,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La garde reste opérationnelle, mais les familles des dortoirs hurlent à l'injustice.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q56_impact_meteorite",
+      "title": "Cratère du Météore",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "☄️",
+      "portraitColor": "#fb923c",
+      "text": "Un bolide incandescent s'est écrasé à 400 mètres du sas ! Le cratère brille d'un alliage inconnu qui affole les capteurs — et attire déjà des pillards.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "bouffon": "Si on y va avant eux avec un Cargo-Bot, à nous le métal stellaire !",
+        "general": "Sortir en terrain découvert, c'est offrir une cible aux snipers des cendres.",
+        "archimage": "Un fragment céleste chargé d'éther pourrait révolutionner nos alliages."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Sortie éclair armée pour extraire le noyau du météore",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 12,
+            "armee": -6,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Sous les tirs lointains, les robots hissent un bloc d'alliage stellaire dans le sas !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Observer à distance et tendre une embuscade aux pillards",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": 2,
+            "tresor": 4,
+            "armee": 14,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les pillards tombent dans le piège autour du cratère et battent en retraite.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Verrouiller le sas et attendre que la poussière retombe",
+          "shortHint": "Protection +",
+          "effects": {
+            "peuple": 4,
+            "tresor": -4,
+            "armee": 8,
+            "savoir": -6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Zéro prise de risque. Le lendemain, le cratère a été vidé par d'autres.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "q57_silo_cryo",
+      "title": "Le Silo Cryogénique Enfoui",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🧊",
+      "portraitColor": "#38bdf8",
+      "text": "En creusant vers les couches profondes, nos Sonde-Bots Laser ont dégagé la porte givrée d'un ancien silo cryogénique. Trois voyants verts clignotent encore.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 4,
+      "advice": {
+        "archimage": "Ces capsules contiennent peut-être des spécialistes d'avant la Chute !",
+        "tribun": "On ne peut pas laisser des gens gelés derrière une porte sans savoir !",
+        "chanceliere": "Trois bouches ou trois cerveaux ? Dans les deux cas, réveiller le silo coûte de l'énergie."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Décongeler prudemment les capsules au Labo",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 8,
+            "tresor": -10,
+            "armee": 0,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Deux ingénieures d'avant la Chute s'éveillent et rejoignent nos ateliers !",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Récupérer les générateurs cryogéniques sans ouvrir les cuves",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": -10,
+            "tresor": 14,
+            "armee": 4,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les condensateurs récupérés remplissent nos batteries, mais un malaise glace les couloirs.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Maintenir le silo sous alimentation et en faire un poste médical",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 6,
+            "tresor": -6,
+            "armee": 6,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le silo devient une annexe médicale froide précieuse pour les cas graves.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "q58_surchauffe_fonderie",
+      "title": "Surchauffe de la Fonderie",
+      "category": "Protection",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🔥",
+      "portraitColor": "#f87171",
+      "text": "La Fonderie de Blindage tourne jour et nuit pour forger nos plaques d'acier. La chaleur déborde dans les Dortoirs voisins et la suie encrasse les poumons.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "general": "Sans ces plaques, le prochain assaut sur le sas passera comme dans du beurre.",
+        "tribun": "Les familles des dortoirs suffoquent ! Ralentissez les fours.",
+        "archimage": "Un conduit d'éther froid peut récupérer cette chaleur perdue."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Réduire la cadence des fours et aérer les dortoirs",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -4,
+            "armee": -10,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'air redevient respirable dans les couchettes, mais les sas attendent leurs renforts.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Dériver la chaleur vers la Station Décontamination et le Réfectoire",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 4,
+            "tresor": -6,
+            "armee": 8,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'ingénierie thermique transforme la surchauffe en eau chaude et vapeur gratuite !",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Maintenir la pleine cadence et distribuer des masques",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": -10,
+            "tresor": 4,
+            "armee": 14,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les plaques de blindage s'empilent devant le sas, sous les quintes de toux.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q59_nappe_acide",
+      "title": "Infiltration d'Eau Acide",
+      "category": "Crise",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "🧪",
+      "portraitColor": "#84cc16",
+      "text": "Des pluies acides infiltrées par une faille souterraine rongent le mur de l'Entrepôt de Ressources. Une marée verte menace nos caisses de vivres.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 4,
+      "advice": {
+        "chanceliere": "Si les caisses fondent, c'est la famine garantie avant dix jours !",
+        "archimage": "Nos cristaux d'éther neutralisent l'acidité si on en sacrifie quelques-uns.",
+        "general": "Les robots peuvent creuser un puisard de drainage vers les profondeurs."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Dissoudre des cristaux d'éther pour neutraliser la nappe",
+          "shortHint": "Ressources +",
+          "effects": {
+            "peuple": 4,
+            "tresor": 8,
+            "armee": 2,
+            "savoir": -10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'acide tourne en eau claire inoffensive : l'Entrepôt est sauvé sans perte.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Faire creuser un canal de dérivation par les robots",
+          "shortHint": "Protection +",
+          "effects": {
+            "peuple": -2,
+            "tresor": -6,
+            "armee": 8,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le flot acide est détourné dans une fosse sous le Poste de Protection.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Former une chaîne humaine pour sauver les caisses vitales",
+          "shortHint": "Survivants -",
+          "effects": {
+            "peuple": -10,
+            "tresor": 10,
+            "armee": 0,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Presque tous les vivres sont saufs, mais plusieurs mains portent des brûlures chimiques.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q60_rumeurs_refectoire",
+      "title": "Humains contre Robots",
+      "category": "Survivants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🍲",
+      "portraitColor": "#4ade80",
+      "text": "Au Réfectoire de l'Abri, la tension monte : des ouvriers accusent les Robots Mineurs de consommer plus d'énergie que les chauffages des dortoirs.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 4,
+      "advice": {
+        "tribun": "Il faut montrer que les robots travaillent pour les humains, pas l'inverse.",
+        "chanceliere": "Sans nos Cargo-Bots et Foreuse-Bots, la production tombe de moitié.",
+        "bouffon": "Organisez une démonstration de cuisine par un robot : rien ne calme mieux qu'un bon bol chaud !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Éteindre la moitié des bornes robotiques la nuit pour chauffer les dortoirs",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -10,
+            "armee": 0,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les nuits redeviennent douces au dortoir, même si les galeries avancent plus lentement.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Former des équipes mixtes humain-robot avec primes de rations",
+          "shortHint": "Ressources +",
+          "effects": {
+            "peuple": 6,
+            "tresor": -4,
+            "armee": 4,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Une fois associés aux mineurs, les robots deviennent de véritables mascottes d'équipe.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Rappeler sèchement que l'automatisation est prioritaire",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": -12,
+            "tresor": 10,
+            "armee": 6,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les machines tournent à plein régime, mais le silence glacial s'installe au Réfectoire.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "q61_maree_spores",
+      "title": "Marée de Spores Mutantes",
+      "category": "Surface",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🌫️",
+      "portraitColor": "#a3e635",
+      "text": "Un nuage épais de spores vertes dérive sur la surface et recouvre les capteurs du Poste de Protection. Nos radars deviennent aveugles.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 5,
+      "advice": {
+        "general": "Aveugles, nous sommes une proie facile. Il faut nettoyer ces antennes !",
+        "archimage": "Ces spores pourraient enrichir nos serres si on les capture.",
+        "bouffon": "Au moins, les pillards non plus ne nous voient plus..."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Envoyer des drones lance-flammes dégager les radars",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": 2,
+            "tresor": -8,
+            "armee": 14,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les radars retrouvent toute leur portée dans un panache de fumée dorée.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Aspirer les spores dans les filtres du Labo pour les étudier",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 4,
+            "armee": -4,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le Labo isole un bio-polymère incroyable pour réparer nos combinaisons !",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Fermer toutes les prises d'air et passer en veille silencieuse",
+          "shortHint": "Ressources +",
+          "effects": {
+            "peuple": -4,
+            "tresor": 8,
+            "armee": 4,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le nuage passe au bout de deux jours sans pénétrer dans les conduits.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "q62_archive_reacteur",
+      "title": "Schémas du Cœur Réacteur",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚛️",
+      "portraitColor": "#e879f9",
+      "text": "Le Labo Science & Magie a décrypté un ancien schéma permettant de doubler le rendement du Cœur Réacteur Arcanique grâce à un anneau de résonance.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 7,
+      "advice": {
+        "archimage": "C'est l'aboutissement de la fusion entre physique nucléaire et runes d'éther !",
+        "general": "Toute modification du cœur pendant qu'il tourne comporte un risque d'explosion.",
+        "chanceliere": "Doubler l'énergie réglerait la moitié de nos pénuries !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Construire l'anneau complet et pousser le réacteur à 200%",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 12,
+            "armee": -4,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Un halo violet illumine la salle du cœur : tout l'abri baigne dans une énergie abondante !",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Appliquer seulement les stabilisateurs de sécurité",
+          "shortHint": "Protection +",
+          "effects": {
+            "peuple": 6,
+            "tresor": -4,
+            "armee": 10,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le réacteur devient pratiquement immunisé aux secousses et aux tempêtes d'éther.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Archiver le plan sans toucher au réacteur en marche",
+          "shortHint": "Survivants +",
+          "effects": {
+            "peuple": 4,
+            "tresor": 2,
+            "armee": 6,
+            "savoir": -8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La prudence l'emporte : personne ne dort à côté d'une expérience expérimentale.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "q63_sapeurs_pillards",
+      "title": "Sapeurs sous le Sas",
+      "category": "Protection",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "⛏️",
+      "portraitColor": "#ef4444",
+      "text": "Nos capteurs sismiques détectent des pioches et des foreuses clandestines : une bande de pillards creuse un tunnel latéral pour contourner notre Poste de Protection !",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 5,
+      "advice": {
+        "general": "Creusons à leur rencontre et faisons-leur regretter d'avoir touché une pelle !",
+        "archimage": "Un gaz soporifique injecté dans leur galerie les neutraliserait sans sang.",
+        "chanceliere": "Si on effondre leur tunnel, on récupère peut-être leur matériel."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Contre-forer avec nos Foreuse-Bots et repousser l'assaut",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 6,
+            "armee": 14,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Pris à revers dans la roche, les sapeurs abandonnent leurs outils et fuient !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Injecter une vapeur soporifique de la Distillerie dans leur conduit",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 4,
+            "tresor": -6,
+            "armee": 8,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les sapeurs s'endorment sans un coup de feu ; leurs foreuses sont confisquées.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Effondrer la galerie latérale avec des charges contrôlées",
+          "shortHint": "Ressources -",
+          "effects": {
+            "peuple": 2,
+            "tresor": -8,
+            "armee": 12,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Des tonnes de granit bloquent le passage. Le Poste de Protection reste inviolé.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "q64_assemblee_batisseurs",
+      "title": "L'Assemblée des Bâtisseurs",
+      "category": "Survivants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🏗️",
+      "portraitColor": "#fbbf24",
+      "text": "Mineurs, ingénieurs et survivants se réunissent dans le grand hall avec un plan ambitieux : transformer l'Abri en véritable cité souterraine durable.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 9,
+      "advice": {
+        "tribun": "Donnons aux gens la fierté de bâtir un foyer, pas seulement un bunker !",
+        "chanceliere": "Un tel chantier demande une planification rigoureuse de nos stocks.",
+        "general": "Faisons-en surtout une forteresse capable de résister à cent ans de tempêtes."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Lancer les grands travaux de places, jardins fongiques et écoles",
+          "shortHint": "Survivants ++",
+          "effects": {
+            "peuple": 16,
+            "tresor": -12,
+            "armee": -4,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Des fresques éclairent les galeries : l'Abri devient une cité souterraine pleine de vie !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Financer un réseau automatisé de robots et galeries marchandes",
+          "shortHint": "Ressources ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": 14,
+            "armee": 4,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les rails de Cargo-Bots desservent chaque module sans fatigue ni pénurie.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Prioriser des bastions souterrains et sas multi-niveaux",
+          "shortHint": "Protection ++",
+          "effects": {
+            "peuple": -2,
+            "tresor": -8,
+            "armee": 16,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Chaque secteur devient un compartiment blindé autonome, prêt à tout cataclysme.",
           "mood": "neutral"
         }
       ]

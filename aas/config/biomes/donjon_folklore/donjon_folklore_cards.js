@@ -3,7 +3,7 @@
 // 5 boutons conseillers en bas ouvrant directement la fiche du conseiller cliqué.
 (function () {
   const DF = (window.DonjonFolkloreBiome = window.DonjonFolkloreBiome || {});
-  const CUSTOM_STORAGE_KEY = "assemblage_3choix_custom_data_v2";
+  const CUSTOM_STORAGE_KEY = "assemblage_3choix_custom_data_v3";
   const STYLE_ID = "df-cards-style";
 
   const FALLBACK_RESOURCES = [
@@ -47,7 +47,7 @@
 
   const FALLBACK_QUESTIONS = [
     {
-      id: "q_fallback_1",
+      id: "q01_famille_sas",
       title: "Famille devant le Sas",
       category: "Dilemme Moral",
       speaker: "Médiateur Milo",
@@ -63,7 +63,7 @@
       ],
     },
     {
-      id: "q_fallback_2",
+      id: "q04_pillards_surface",
       title: "Caravane de Pillards",
       category: "Protection",
       speaker: "Capitaine Krag",
@@ -79,7 +79,7 @@
       ],
     },
     {
-      id: "q_fallback_3",
+      id: "q03_filtre_eau",
       title: "Le Filtre Défaillant",
       category: "Science & Magie",
       speaker: "Techno-Mage Vex",
@@ -723,6 +723,9 @@
   }
 
   function buildIllustrationSvg(q) {
+    if (window.TroisChoixIllustrations && typeof window.TroisChoixIllustrations.buildCardIllustrationSvg === "function") {
+      return window.TroisChoixIllustrations.buildCardIllustrationSvg(q);
+    }
     const accent = String((q && q.portraitColor) || "#f59e0b");
     return `
       <svg viewBox="0 0 520 76" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
