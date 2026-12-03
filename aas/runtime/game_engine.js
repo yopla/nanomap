@@ -437,6 +437,7 @@
   const saveNowBtnEl = document.getElementById("save-now-btn");
   const saveExportBtnEl = document.getElementById("save-export-btn");
   const saveImportBtnEl = document.getElementById("save-import-btn");
+  const saveTextBtnEl = document.getElementById("save-text-btn");
   const saveImportInputEl = document.getElementById("save-import-input");
   const slotAEl = document.getElementById("slot-a");
   const slotBEl = document.getElementById("slot-b");
@@ -539,6 +540,7 @@
   const campaignFlags = new Map();
   const campaignStats = new Map();
   const minigdResults = new Map();
+  const biomeStates = new Map();
 
   Object.assign(app.dom, {
     canvas, ctx, hintEl, toastEl, overlayEl, shipTitleEl, shipStatsEl, shipBackBtnEl, exitBtnEl,
@@ -546,7 +548,7 @@
     hubBiomeBadgeEl, hubCraftBtnEl, hubBiomesBtnEl, hubSavesBtnEl, hubIntegratorMapBtnEl, hubIntegratorPilotBtnEl,
     integratorMapCanvasEl,
     biomesListEl, savesInfoEl, savesFeedbackEl, savesListEl,
-    saveNowBtnEl, saveExportBtnEl, saveImportBtnEl, saveImportInputEl,
+    saveNowBtnEl, saveExportBtnEl, saveImportBtnEl, saveTextBtnEl, saveImportInputEl,
     slotAEl, slotBEl, assembleBtnEl, benchFeedbackEl,
     filterDiscoveredBtnEl, craftHintsBtnEl,
     lvlBarEl, gridWrapEl, elementsGridEl, emptyMsgEl,
@@ -564,7 +566,7 @@
     ship, alien, cam, lastMoveDir, chunks, pinnedChunks, collectedChunks, collectedChunkOrder,
     inventory, discovered, crafted, unlockedRecipes, failedRecipes, elementsById, recipeMap, tagRecipes, level1Elements,
     extensionElementsByFile, knownExtensionElementIdsByExt, resolvedAnchorsById, discoveredAnchorsByBiome,
-    extensionStates, unlockedBiomes, lockedBiomes, campaignFlags, campaignStats, minigdResults,
+    extensionStates, unlockedBiomes, lockedBiomes, campaignFlags, campaignStats, minigdResults, biomeStates,
     activeExtensions, loadingExtensions, loadedExtensionHtmlHash, loadedExtensionDeps, loadedExtensionStyles,
     extElementActions, extClaimedTouchIds, titleCardQueue, titleCardCloseListeners, keys,
   });
@@ -1713,6 +1715,27 @@
           const k = String(key || "").trim();
           if (k) campaignFlags.set(k, val);
           return val;
+        },
+        getBiomeState: (key) => {
+          const k = String(key || "").trim();
+          return (k && biomeStates.has(k)) ? biomeStates.get(k) : null;
+        },
+        setBiomeState: (key, val) => {
+          const k = String(key || "").trim();
+          if (!k) return;
+          if (val && typeof val === "object") {
+            biomeStates.set(k, val);
+          } else {
+            biomeStates.delete(k);
+          }
+          app.state.autosaveDirty = true;
+        },
+        clearBiomeState: (key) => {
+          const k = String(key || "").trim();
+          if (k && biomeStates.has(k)) {
+            biomeStates.delete(k);
+            app.state.autosaveDirty = true;
+          }
         },
         onHostEvent: (eventName, fn) => onHostEvent(eventName, fn),
         emitHostEvent: (eventName, payload, opts) => emitHostEvent(eventName, payload, opts),

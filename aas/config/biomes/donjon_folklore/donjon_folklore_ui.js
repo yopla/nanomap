@@ -31,7 +31,7 @@
         flex-direction: column;
         align-items: center;
         gap: 8px;
-        max-width: calc(100vw - 2 * var(--settings-safe-left, 68px));
+        max-width: calc(100vw - 24px);
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         color: #f8fafc;
         pointer-events: none;
@@ -40,35 +40,31 @@
 
       .df-res-bar {
         display: flex;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 5px;
-        padding: 5px 8px;
-        border-radius: 999px;
+        justify-content: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 22px;
         background: rgba(16, 20, 30, 0.92);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
         border: 1.5px solid rgba(245, 158, 11, 0.55);
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.48);
         pointer-events: auto;
-        overflow-x: auto;
-        overflow-y: hidden;
         max-width: 100%;
-        touch-action: pan-x;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
       }
-      .df-res-bar::-webkit-scrollbar { display: none; }
 
       .df-pill {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 4px 10px;
+        justify-content: center;
+        gap: 6px;
+        padding: 5px 12px;
         border-radius: 999px;
         background: rgba(28, 34, 50, 0.94);
         border: 1px solid rgba(148, 163, 184, 0.28);
-        font-size: 13.5px;
+        font-size: 14.5px;
         font-weight: 800;
         white-space: nowrap;
         flex: 0 0 auto;
@@ -381,13 +377,25 @@
 
       @media (max-width: 767px) {
         #df-hud-top {
-          left: max(64px, calc(env(safe-area-inset-left, 0px) + 64px));
-          right: max(10px, env(safe-area-inset-right, 10px));
+          top: max(6px, env(safe-area-inset-top, 6px));
+          left: max(6px, env(safe-area-inset-left, 6px));
+          right: max(6px, env(safe-area-inset-right, 6px));
           transform: none;
           max-width: none;
         }
-        .df-res-bar { padding: 4px 7px; gap: 4px; }
-        .df-pill { font-size: 11.5px; padding: 3px 7px; }
+        .df-res-bar-wrap { width: 100%; }
+        .df-res-bar {
+          width: 100%;
+          padding: 6px;
+          gap: 5px;
+          border-radius: 16px;
+        }
+        .df-pill {
+          flex: 1 1 auto;
+          font-size: 14.5px;
+          padding: 6px 9px;
+          min-height: 34px;
+        }
         .df-card-notif { min-height: 52px; padding: 10px 20px 10px 14px; gap: 12px; }
         .df-card-notif-count { min-width: 30px; height: 30px; font-size: 15px; }
         .df-card-notif-cta { padding: 5px 15px; font-size: 16px; }

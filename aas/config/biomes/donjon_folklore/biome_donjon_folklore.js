@@ -91,61 +91,112 @@
     syncActivitySnapshots();
   }
 
+  const BIOME_STATE_KEY = "donjon_folklore";
+  let saveDebounceTimer = null;
+  let baselineGridCacheSeed = null;
+  let baselineGridCache = null;
+
   function storageKey(seed) {
     return `assemblage_donjon_folklore_v1_${seed || 202641}`;
   }
 
-  function saveState() {
-    if (typeof localStorage === "undefined") return;
+  function getBaselineGrid(seed) {
+    const s = seed || 202641;
+    if (baselineGridCacheSeed !== s || !baselineGridCache) {
+      baselineGridCacheSeed = s;
+      baselineGridCache = DF.grid.createInitialState(s).grid;
+    }
+    return baselineGridCache;
+  }
+
+  function buildStatePayload() {
+    const baseGrid = getBaselineGrid(state.seed);
+    const tileDelta = [];
+    for (let i = 0; i < state.grid.length; i++) {
+      const t = state.grid[i];
+      const b = baseGrid[i];
+      if (!t) continue;
+      const m = t.markedDig ? 1 : 0;
+      const r = t.room || "";
+      if (!b || t.type !== b.type || t.hp !== b.hp || m !== (b.markedDig ? 1 : 0) || r !== (b.room || "")) {
+        tileDelta.push([i, t.type, t.hp, m, r]);
+      }
+    }
+    return {
+      gold: Math.floor(state.gold),
+      totalGoldEarned: Math.floor(state.totalGoldEarned),
+      stock: Object.assign({}, state.stock),
+      discovered: Array.from(state.discoveredIds),
+      autoRecipes: Object.assign({}, state.autoRecipes),
+      unlockedBeings: Array.from(state.unlockedBeings),
+      digCount: state.digCount,
+      conversionCount: state.conversionCount,
+      kingdom: Object.assign({}, state.kingdom),
+      cardTurn: state.cardTurn,
+      cardsAnswered: state.cardsAnswered,
+      digsSinceLastCard: state.digsSinceLastCard,
+      nextCardDigThreshold: state.nextCardDigThreshold,
+      pendingCardCount: state.pendingCardCount || 0,
+      cardAskedIds: Array.isArray(state.cardAskedIds) ? state.cardAskedIds.slice() : [],
+      cardUnlockedIds: Array.isArray(state.cardUnlockedIds) ? state.cardUnlockedIds.slice() : [],
+      cardBlockedIds: Array.isArray(state.cardBlockedIds) ? state.cardBlockedIds.slice() : [],
+      cardPriorityQueue: Array.isArray(state.cardPriorityQueue) ? state.cardPriorityQueue.slice() : [],
+      creatures: state.creatures.map((c) => ({
+        uid: c.uid,
+        kind: c.kind || "folklore_robot",
+        beingId: c.beingId,
+        actorId: c.actorId || c.beingId,
+        x: Math.round(c.x),
+        y: Math.round(c.y),
+        level: c.level,
+        xp: c.xp,
+      })),
+      tileDelta,
+    };
+  }
+
+  function commitSaveState() {
+    if (saveDebounceTimer) {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = null;
+    }
     try {
-      const tilesCompact = state.grid.map((t) => ({
-        t: t.type,
-        hp: t.hp,
-        m: t.markedDig ? 1 : 0,
-        r: t.room || "",
-      }));
-      const payload = {
-        gold: Math.floor(state.gold),
-        totalGoldEarned: Math.floor(state.totalGoldEarned),
-        stock: state.stock,
-        discovered: Array.from(state.discoveredIds),
-        autoRecipes: state.autoRecipes,
-        unlockedBeings: Array.from(state.unlockedBeings),
-        digCount: state.digCount,
-        conversionCount: state.conversionCount,
-        kingdom: state.kingdom,
-        cardTurn: state.cardTurn,
-        cardsAnswered: state.cardsAnswered,
-        digsSinceLastCard: state.digsSinceLastCard,
-        nextCardDigThreshold: state.nextCardDigThreshold,
-        pendingCardCount: state.pendingCardCount || 0,
-        cardAskedIds: state.cardAskedIds,
-        cardUnlockedIds: state.cardUnlockedIds,
-        cardBlockedIds: state.cardBlockedIds,
-        cardPriorityQueue: state.cardPriorityQueue,
-        creatures: state.creatures.map((c) => ({
-          uid: c.uid,
-          kind: c.kind || "folklore_robot",
-          beingId: c.beingId,
-          actorId: c.actorId || c.beingId,
-          x: Math.round(c.x),
-          y: Math.round(c.y),
-          level: c.level,
-          xp: c.xp,
-        })),
-        tiles: tilesCompact,
-      };
-      localStorage.setItem(storageKey(state.seed), JSON.stringify(payload));
+      const payload = buildStatePayload();
+      if (latestEnv && typeof latestEnv.setBiomeState === "function") {
+        latestEnv.setBiomeState(BIOME_STATE_KEY, payload);
+      } else if (typeof localStorage !== "undefined") {
+        localStorage.setItem(storageKey(state.seed), JSON.stringify(payload));
+      }
     } catch (_e) {}
   }
 
+  function saveState(forceImmediate = false) {
+    if (forceImmediate) {
+      commitSaveState();
+      return;
+    }
+    if (saveDebounceTimer) return;
+    saveDebounceTimer = setTimeout(() => {
+      saveDebounceTimer = null;
+      commitSaveState();
+    }, 1200);
+  }
+
   function hydrateState(seed) {
-    if (hydratedSeed === seed || typeof localStorage === "undefined") return;
+    if (hydratedSeed === seed) return;
     hydratedSeed = seed;
     try {
-      const raw = localStorage.getItem(storageKey(seed));
-      if (!raw) return;
-      const data = JSON.parse(raw);
+      let data = (latestEnv && typeof latestEnv.getBiomeState === "function")
+        ? latestEnv.getBiomeState(BIOME_STATE_KEY)
+        : null;
+      let migratedFromLegacy = false;
+      if (!data && typeof localStorage !== "undefined") {
+        const raw = localStorage.getItem(storageKey(seed));
+        if (raw) {
+          data = JSON.parse(raw);
+          migratedFromLegacy = true;
+        }
+      }
       if (!data || typeof data !== "object") return;
       if (Number.isFinite(Number(data.gold))) state.gold = Math.max(0, Number(data.gold));
       if (Number.isFinite(Number(data.totalGoldEarned))) state.totalGoldEarned = Math.max(0, Number(data.totalGoldEarned));
@@ -173,7 +224,23 @@
       if (Array.isArray(data.cardBlockedIds)) state.cardBlockedIds = data.cardBlockedIds.slice();
       if (Array.isArray(data.cardPriorityQueue)) state.cardPriorityQueue = data.cardPriorityQueue.slice();
 
-      if (Array.isArray(data.tiles) && data.tiles.length === state.grid.length) {
+      if (Array.isArray(data.tileDelta)) {
+        state.digQueue = [];
+        for (const entry of data.tileDelta) {
+          if (!Array.isArray(entry) || entry.length < 5) continue;
+          const idx = Number(entry[0]) | 0;
+          const tile = state.grid[idx];
+          if (!tile) continue;
+          if (entry[1]) tile.type = String(entry[1]);
+          if (Number.isFinite(Number(entry[2]))) tile.hp = Number(entry[2]);
+          tile.markedDig = Boolean(entry[3]);
+          tile.room = String(entry[4] || "");
+          if (tile.markedDig && DF.grid.isDiggableTile(tile)) {
+            state.digQueue.push(DF.grid.tileKey(tile.gx, tile.gy));
+          }
+        }
+        DF.grid.recomputeRoomCounts(state);
+      } else if (Array.isArray(data.tiles) && data.tiles.length === state.grid.length) {
         state.digQueue = [];
         for (let i = 0; i < state.grid.length; i++) {
           const saved = data.tiles[i];
@@ -232,6 +299,10 @@
         }
       }
       syncActivitySnapshots();
+      if (migratedFromLegacy && latestEnv && typeof latestEnv.setBiomeState === "function") {
+        commitSaveState();
+        try { localStorage.removeItem(storageKey(seed)); } catch (_e) {}
+      }
     } catch (_e) {}
   }
 
@@ -777,8 +848,19 @@
     return { x: portalCenter.x, y: portalCenter.y, label: "⚙️ Puits de Surface", color: "#f59e0b" };
   }
 
-  function reset() {
-    saveState();
+  function reset(opts) {
+    if (saveDebounceTimer) {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = null;
+    }
+    if (!opts || !opts.fromSaveLoad) {
+      if (latestEnv && typeof latestEnv.clearBiomeState === "function") {
+        latestEnv.clearBiomeState(BIOME_STATE_KEY);
+      }
+      if (typeof localStorage !== "undefined") {
+        try { localStorage.removeItem(storageKey(state.seed)); } catch (_e) {}
+      }
+    }
     state = DF.grid.createInitialState(state.seed || 202641);
     hydratedSeed = null;
     unloaded = false;
@@ -789,7 +871,7 @@
   function onUnload() {
     unloaded = true;
     if (DF.cards) DF.cards.closeCardModal(state);
-    saveState();
+    saveState(true);
     resetLootSnapshots();
     if (DF.loading && typeof DF.loading.hide === "function") DF.loading.hide();
     detachListeners();
@@ -859,6 +941,7 @@
     deflectProjectilesAt: () => 0,
     reset,
     onUnload,
+    flushState: () => saveState(true),
     showLoading: (biomeObj, statusText) => (DF.loading ? DF.loading.show(biomeObj, statusText) : Promise.resolve()),
     updateLoading: (statusText) => { if (DF.loading) DF.loading.update(statusText); },
     hideLoading: () => { if (DF.loading) DF.loading.hide(); },

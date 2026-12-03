@@ -77,40 +77,74 @@
   const BUBBLE_BUILD_ID = "astropark_build";
   const BUBBLE_MAP_ID = "astropark_map";
 
+  const BIOME_STATE_KEY = "astropark";
+  let saveDebounceTimer = null;
+
   function storageKey(seed) {
     return `assemblage_astropark_v1_${seed || 202629}`;
   }
 
-  function saveState() {
-    if (typeof localStorage === "undefined") return;
+  function buildStatePayload() {
+    return {
+      credits: Math.floor(state.credits),
+      totalEarned: Math.floor(state.totalEarned),
+      happiness: Math.round(state.happiness),
+      placements: state.placements.map((p) => ({
+        id: p.id,
+        structId: p.structId,
+        x: Math.round(Number(p.x) || 0),
+        y: Math.round(Number(p.y) || 0),
+        visits: p.visits || 0,
+        totalEarned: p.totalEarned || 0,
+      })),
+      builtIds: Array.from(state.tech.builtIds),
+      builtCounts: Object.assign({}, state.tech.builtCounts),
+      nextPlacementSeq: state.nextPlacementSeq,
+    };
+  }
+
+  function commitSaveState() {
+    if (saveDebounceTimer) {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = null;
+    }
     try {
-      const payload = {
-        credits: Math.floor(state.credits),
-        totalEarned: Math.floor(state.totalEarned),
-        happiness: Math.round(state.happiness),
-        placements: state.placements.map((p) => ({
-          id: p.id,
-          structId: p.structId,
-          x: p.x,
-          y: p.y,
-          visits: p.visits || 0,
-          totalEarned: p.totalEarned || 0,
-        })),
-        builtIds: Array.from(state.tech.builtIds),
-        builtCounts: state.tech.builtCounts,
-        nextPlacementSeq: state.nextPlacementSeq,
-      };
-      localStorage.setItem(storageKey(state.seed), JSON.stringify(payload));
+      const payload = buildStatePayload();
+      if (latestEnv && typeof latestEnv.setBiomeState === "function") {
+        latestEnv.setBiomeState(BIOME_STATE_KEY, payload);
+      } else if (typeof localStorage !== "undefined") {
+        localStorage.setItem(storageKey(state.seed), JSON.stringify(payload));
+      }
     } catch (_e) {}
   }
 
+  function saveState(forceImmediate = false) {
+    if (forceImmediate) {
+      commitSaveState();
+      return;
+    }
+    if (saveDebounceTimer) return;
+    saveDebounceTimer = setTimeout(() => {
+      saveDebounceTimer = null;
+      commitSaveState();
+    }, 1000);
+  }
+
   function hydrateState(seed) {
-    if (hydratedSeed === seed || typeof localStorage === "undefined") return;
+    if (hydratedSeed === seed) return;
     hydratedSeed = seed;
     try {
-      const raw = localStorage.getItem(storageKey(seed));
-      if (!raw) return;
-      const data = JSON.parse(raw);
+      let data = (latestEnv && typeof latestEnv.getBiomeState === "function")
+        ? latestEnv.getBiomeState(BIOME_STATE_KEY)
+        : null;
+      let migratedFromLegacy = false;
+      if (!data && typeof localStorage !== "undefined") {
+        const raw = localStorage.getItem(storageKey(seed));
+        if (raw) {
+          data = JSON.parse(raw);
+          migratedFromLegacy = true;
+        }
+      }
       if (!data || typeof data !== "object") return;
       if (Number.isFinite(Number(data.credits))) state.credits = Math.max(0, Number(data.credits));
       if (Number.isFinite(Number(data.totalEarned))) state.totalEarned = Math.max(0, Number(data.totalEarned));
@@ -144,6 +178,10 @@
       state.placements = loadedPlacements;
       recomputeAllSynergies();
       lastTotalVisits = computeTotalVisits();
+      if (migratedFromLegacy && latestEnv && typeof latestEnv.setBiomeState === "function") {
+        commitSaveState();
+        try { localStorage.removeItem(storageKey(seed)); } catch (_e) {}
+      }
     } catch (_e) {}
   }
 
@@ -755,8 +793,19 @@
     return { x: 0, y: 212, label: "🎡 Entrée AstroPark", color: "#38e0d1" };
   }
 
-  function reset() {
-    saveState();
+  function reset(opts) {
+    if (saveDebounceTimer) {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = null;
+    }
+    if (!opts || !opts.fromSaveLoad) {
+      if (latestEnv && typeof latestEnv.clearBiomeState === "function") {
+        latestEnv.clearBiomeState(BIOME_STATE_KEY);
+      }
+      if (typeof localStorage !== "undefined") {
+        try { localStorage.removeItem(storageKey(state.seed)); } catch (_e) {}
+      }
+    }
     const fresh = A.map.createInitialState();
     Object.assign(state, fresh);
     hydratedSeed = null;
@@ -768,7 +817,7 @@
 
   function onUnload() {
     unloaded = true;
-    saveState();
+    saveState(true);
     resetLootSnapshots();
     if (A.loading && typeof A.loading.hide === "function") A.loading.hide();
     detachListeners();
@@ -837,6 +886,7 @@
     deflectProjectilesAt: () => 0,
     reset,
     onUnload,
+    flushState: () => saveState(true),
     showLoading: (biomeObj, statusText) => (A.loading ? A.loading.show(biomeObj, statusText) : Promise.resolve()),
     updateLoading: (statusText) => { if (A.loading) A.loading.update(statusText); },
     hideLoading: () => { if (A.loading) A.loading.hide(); },

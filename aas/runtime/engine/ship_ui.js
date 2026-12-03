@@ -46,6 +46,7 @@
       saveNowBtnEl,
       saveExportBtnEl,
       saveImportBtnEl,
+      saveTextBtnEl,
       saveImportInputEl,
       slotAEl,
       slotBEl,
@@ -70,6 +71,46 @@
       descCloseBtnEl,
       dragGhostEl,
     } = dom;
+
+    const descColLeftEl = descPanelEl ? descPanelEl.querySelector(".desc-col-left") : null;
+    const descSessionStateById = new Map();
+    let restoringDescScroll = false;
+
+    function saveDescSessionState(elId) {
+      if (!elId || !elementsById.has(elId)) return;
+      const prev = descSessionStateById.get(elId) || {};
+      descSessionStateById.set(elId, {
+        showDetails: Boolean(state.inspectedId === elId ? state.showDescDetails : prev.showDetails),
+        panelScrollTop: descPanelEl ? descPanelEl.scrollTop : (prev.panelScrollTop || 0),
+        leftScrollTop: descColLeftEl ? descColLeftEl.scrollTop : (prev.leftScrollTop || 0),
+        rightScrollTop: descColRightEl ? descColRightEl.scrollTop : (prev.rightScrollTop || 0),
+      });
+    }
+
+    function applyDescSessionScroll(elId) {
+      const saved = (elId && descSessionStateById.has(elId)) ? descSessionStateById.get(elId) : null;
+      const applyNow = () => {
+        if (elId && state.inspectedId !== elId) return;
+        restoringDescScroll = true;
+        if (descPanelEl) descPanelEl.scrollTop = saved ? (saved.panelScrollTop || 0) : 0;
+        if (descColLeftEl) descColLeftEl.scrollTop = saved ? (saved.leftScrollTop || 0) : 0;
+        if (descColRightEl) descColRightEl.scrollTop = saved ? (saved.rightScrollTop || 0) : 0;
+        restoringDescScroll = false;
+      };
+      applyNow();
+      requestAnimationFrame(applyNow);
+    }
+
+    function bindDescScrollMemory(scrollerEl) {
+      if (!scrollerEl) return;
+      scrollerEl.addEventListener("scroll", () => {
+        if (restoringDescScroll || !state.inspectedId) return;
+        saveDescSessionState(state.inspectedId);
+      }, { passive: true });
+    }
+    bindDescScrollMemory(descPanelEl);
+    bindDescScrollMemory(descColLeftEl);
+    bindDescScrollMemory(descColRightEl);
 
     let dragState = null;
     let suppressClickUntil = 0;
@@ -1036,12 +1077,18 @@
       lastCardTapId = id;
       lastCardTapAt = now;
       const prevId = state.inspectedId;
+      if (prevId) saveDescSessionState(prevId);
       state.inspectedId = state.inspectedId === id ? "" : id;
-      state.showDescDetails = Boolean(state.inspectedId && isElementRecipeOnly(state.inspectedId));
+      if (state.inspectedId && descSessionStateById.has(state.inspectedId)) {
+        state.showDescDetails = Boolean(descSessionStateById.get(state.inspectedId).showDetails);
+      } else {
+        state.showDescDetails = Boolean(state.inspectedId && isElementRecipeOnly(state.inspectedId));
+      }
       state.showUses = false;
       renderWorkbench();
       updateGridSelection(prevId, state.inspectedId);
       renderDescriptionPanel();
+      applyDescSessionScroll(state.inspectedId);
       if (state.inspectedId && typeof api.syncHistoryGuard === "function") {
         api.syncHistoryGuard();
       }
@@ -2214,6 +2261,9 @@
     });
     saveExportBtnEl.addEventListener("click", () => api.exportSaveToFile());
     saveImportBtnEl.addEventListener("click", () => saveImportInputEl.click());
+    if (saveTextBtnEl) {
+      saveTextBtnEl.addEventListener("click", () => api.openTextTransferModal("export"));
+    }
     saveImportInputEl.addEventListener("change", () => {
       const file = saveImportInputEl.files && saveImportInputEl.files[0];
       saveImportInputEl.value = "";
@@ -2319,6 +2369,7 @@
     if (descDetailsBtnEl) {
       descDetailsBtnEl.addEventListener("click", () => {
         state.showDescDetails = !state.showDescDetails;
+        if (state.inspectedId) saveDescSessionState(state.inspectedId);
         renderDescriptionPanel();
       });
     }
@@ -2349,8 +2400,11 @@
       if (crafted) crafted.add(resId);
       if (unlockedRecipes) unlockedRecipes.delete(resId);
       const el = elementsById.get(resId);
+      if (state.inspectedId) saveDescSessionState(state.inspectedId);
       state.inspectedId = resId;
-      state.showDescDetails = false;
+      state.showDescDetails = descSessionStateById.has(resId)
+        ? Boolean(descSessionStateById.get(resId).showDetails)
+        : false;
       state.showUses = false;
       benchFeedbackEl.innerHTML = (!wasCrafted && hadRecipeOnly)
         ? `✨ PREMIER ASSEMBLAGE : ${api.formatElementInlineHtml(el, 18)} — désormais lootable directement !`
@@ -2370,6 +2424,7 @@
         state.levelFilter = 0;
       }
       renderShipUI();
+      applyDescSessionScroll(resId);
       requestAnimationFrame(() => animateAndFocusNewElement(resId, isNew));
     });
 

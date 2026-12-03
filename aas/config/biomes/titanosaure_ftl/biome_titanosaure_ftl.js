@@ -18,46 +18,80 @@
   let hiddenHintEl = null;
   let prevHintDisplay = "";
 
+  const BIOME_STATE_KEY = "titanosaure_ftl";
+  let saveDebounceTimer = null;
+
   function storageKey(seed) {
     return `assemblage_titanosaure_ftl_v1_${seed || 202653}`;
   }
 
-  function saveState() {
-    if (typeof localStorage === "undefined") return;
+  function buildStatePayload() {
+    return {
+      hull: state.hull,
+      maxHull: state.maxHull,
+      reactorMax: state.reactorMax,
+      scrap: state.scrap,
+      fuel: state.fuel,
+      missiles: state.missiles,
+      drones: state.drones,
+      sectorIndex: state.sectorIndex,
+      stormX: state.stormX,
+      beaconsVisited: state.beaconsVisited,
+      kills: state.kills,
+      systems: JSON.parse(JSON.stringify(state.systems)),
+      weapons: JSON.parse(JSON.stringify(state.weapons)),
+      droneSchematics: JSON.parse(JSON.stringify(state.droneSchematics)),
+      sectorMap: JSON.parse(JSON.stringify(state.sectorMap)),
+      crew: state.crew.map((c) => ({
+        speciesId: c.speciesId,
+        roomId: c.roomId,
+        hp: c.hp,
+      })),
+    };
+  }
+
+  function commitSaveState() {
+    if (saveDebounceTimer) {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = null;
+    }
     try {
-      const payload = {
-        hull: state.hull,
-        maxHull: state.maxHull,
-        reactorMax: state.reactorMax,
-        scrap: state.scrap,
-        fuel: state.fuel,
-        missiles: state.missiles,
-        drones: state.drones,
-        sectorIndex: state.sectorIndex,
-        stormX: state.stormX,
-        beaconsVisited: state.beaconsVisited,
-        kills: state.kills,
-        systems: state.systems,
-        weapons: state.weapons,
-        droneSchematics: state.droneSchematics,
-        sectorMap: state.sectorMap,
-        crew: state.crew.map((c) => ({
-          speciesId: c.speciesId,
-          roomId: c.roomId,
-          hp: c.hp,
-        })),
-      };
-      localStorage.setItem(storageKey(state.seed), JSON.stringify(payload));
+      const payload = buildStatePayload();
+      if (latestEnv && typeof latestEnv.setBiomeState === "function") {
+        latestEnv.setBiomeState(BIOME_STATE_KEY, payload);
+      } else if (typeof localStorage !== "undefined") {
+        localStorage.setItem(storageKey(state.seed), JSON.stringify(payload));
+      }
     } catch (_e) {}
   }
 
+  function saveState(forceImmediate = false) {
+    if (forceImmediate) {
+      commitSaveState();
+      return;
+    }
+    if (saveDebounceTimer) return;
+    saveDebounceTimer = setTimeout(() => {
+      saveDebounceTimer = null;
+      commitSaveState();
+    }, 800);
+  }
+
   function hydrateState(seed) {
-    if (hydratedSeed === seed || typeof localStorage === "undefined") return;
+    if (hydratedSeed === seed) return;
     hydratedSeed = seed;
     try {
-      const raw = localStorage.getItem(storageKey(seed));
-      if (!raw) return;
-      const data = JSON.parse(raw);
+      let data = (latestEnv && typeof latestEnv.getBiomeState === "function")
+        ? latestEnv.getBiomeState(BIOME_STATE_KEY)
+        : null;
+      let migratedFromLegacy = false;
+      if (!data && typeof localStorage !== "undefined") {
+        const raw = localStorage.getItem(storageKey(seed));
+        if (raw) {
+          data = JSON.parse(raw);
+          migratedFromLegacy = true;
+        }
+      }
       if (!data || typeof data !== "object") return;
       if (Number.isFinite(Number(data.hull)) && Number(data.hull) > 0) state.hull = Number(data.hull);
       if (Number.isFinite(Number(data.maxHull))) state.maxHull = Number(data.maxHull);
@@ -75,9 +109,9 @@
           if (data.systems[sid]) Object.assign(state.systems[sid], data.systems[sid]);
         }
       }
-      if (Array.isArray(data.weapons) && data.weapons.length > 0) state.weapons = data.weapons;
-      if (Array.isArray(data.droneSchematics)) state.droneSchematics = data.droneSchematics;
-      if (data.sectorMap && Array.isArray(data.sectorMap.nodes)) state.sectorMap = data.sectorMap;
+      if (Array.isArray(data.weapons) && data.weapons.length > 0) state.weapons = JSON.parse(JSON.stringify(data.weapons));
+      if (Array.isArray(data.droneSchematics)) state.droneSchematics = JSON.parse(JSON.stringify(data.droneSchematics));
+      if (data.sectorMap && Array.isArray(data.sectorMap.nodes)) state.sectorMap = JSON.parse(JSON.stringify(data.sectorMap));
       if (Array.isArray(data.crew) && data.crew.length > 0) {
         state.crew = data.crew.map((sc) => {
           const inst = S.createCrewInstance(state, sc.speciesId, sc.roomId || "reactor");
@@ -86,6 +120,10 @@
         });
       }
       S.enforcePowerBudget(state);
+      if (migratedFromLegacy && latestEnv && typeof latestEnv.setBiomeState === "function") {
+        commitSaveState();
+        try { localStorage.removeItem(storageKey(seed)); } catch (_e) {}
+      }
     } catch (_e) {}
   }
 
@@ -440,23 +478,33 @@
     return { x: 210, y: 0, label: "🧠 Pilotage (Carte FTL)", color: "#38bdf8" };
   }
 
-  function reset() {
+  function reset(opts) {
+    if (saveDebounceTimer) {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = null;
+    }
     const seed = (latestEnv && latestEnv.worldSeed) || 202653;
-    if (typeof localStorage !== "undefined") {
-      try { localStorage.removeItem(storageKey(seed)); } catch (_e) {}
+    const fromSaveLoad = Boolean(opts && opts.fromSaveLoad);
+    if (!fromSaveLoad) {
+      if (latestEnv && typeof latestEnv.clearBiomeState === "function") {
+        latestEnv.clearBiomeState(BIOME_STATE_KEY);
+      }
+      if (typeof localStorage !== "undefined") {
+        try { localStorage.removeItem(storageKey(seed)); } catch (_e) {}
+      }
     }
     state = S.createInitialState(seed);
-    hydratedSeed = seed;
+    hydratedSeed = fromSaveLoad ? null : seed;
     unloaded = false;
     syncPauseState();
-    if (latestEnv && typeof latestEnv.teleportAlien === "function") {
+    if (!fromSaveLoad && latestEnv && typeof latestEnv.teleportAlien === "function") {
       latestEnv.teleportAlien(0, 0);
     }
   }
 
   function onUnload() {
     unloaded = true;
-    saveState();
+    saveState(true);
     restoreEngineHint();
     if (TF.loading && typeof TF.loading.hide === "function") TF.loading.hide();
     detachListeners();
@@ -519,6 +567,7 @@
     deflectProjectilesAt: () => 0,
     reset,
     onUnload,
+    flushState: () => saveState(true),
     showLoading: (biomeObj, statusText) => (TF.loading ? TF.loading.show(biomeObj, statusText) : Promise.resolve()),
     updateLoading: (statusText) => { if (TF.loading) TF.loading.update(statusText); },
     hideLoading: () => { if (TF.loading) TF.loading.hide(); },

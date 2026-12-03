@@ -89,42 +89,80 @@
     }
   }
 
+  const BIOME_STATE_KEY = "jurassik_tactics";
+  let saveDebounceTimer = null;
+
   function storageKey(seed) {
     return `assemblage_jurassik_tactics_v1_${seed || 202667}`;
   }
 
-  function saveState() {
-    if (typeof localStorage === "undefined") return;
+  function buildStatePayload() {
+    return {
+      battleIndex: state.battleIndex,
+      battlesWon: state.battlesWon,
+      gold: state.gold,
+      crystals: state.crystals,
+      hero: JSON.parse(JSON.stringify(state.hero)),
+      roster: JSON.parse(JSON.stringify(state.roster)),
+      nextRosterSeq: state.nextRosterSeq,
+    };
+  }
+
+  function commitSaveState() {
+    if (saveDebounceTimer) {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = null;
+    }
     try {
-      const payload = {
-        battleIndex: state.battleIndex,
-        battlesWon: state.battlesWon,
-        gold: state.gold,
-        crystals: state.crystals,
-        hero: state.hero,
-        roster: state.roster,
-        nextRosterSeq: state.nextRosterSeq,
-      };
-      localStorage.setItem(storageKey(state.seed), JSON.stringify(payload));
+      const payload = buildStatePayload();
+      if (latestEnv && typeof latestEnv.setBiomeState === "function") {
+        latestEnv.setBiomeState(BIOME_STATE_KEY, payload);
+      } else if (typeof localStorage !== "undefined") {
+        localStorage.setItem(storageKey(state.seed), JSON.stringify(payload));
+      }
     } catch (_e) {}
   }
 
+  function saveState(forceImmediate = false) {
+    if (forceImmediate) {
+      commitSaveState();
+      return;
+    }
+    if (saveDebounceTimer) return;
+    saveDebounceTimer = setTimeout(() => {
+      saveDebounceTimer = null;
+      commitSaveState();
+    }, 800);
+  }
+
   function hydrateState(seed) {
-    if (hydratedSeed === seed || typeof localStorage === "undefined") return;
+    if (hydratedSeed === seed) return;
     hydratedSeed = seed;
     try {
-      const raw = localStorage.getItem(storageKey(seed));
-      if (!raw) return;
-      const data = JSON.parse(raw);
+      let data = (latestEnv && typeof latestEnv.getBiomeState === "function")
+        ? latestEnv.getBiomeState(BIOME_STATE_KEY)
+        : null;
+      let migratedFromLegacy = false;
+      if (!data && typeof localStorage !== "undefined") {
+        const raw = localStorage.getItem(storageKey(seed));
+        if (raw) {
+          data = JSON.parse(raw);
+          migratedFromLegacy = true;
+        }
+      }
       if (!data || typeof data !== "object") return;
       if (Number.isFinite(Number(data.gold))) state.gold = Math.max(0, Number(data.gold));
       if (Number.isFinite(Number(data.crystals))) state.crystals = Math.max(0, Number(data.crystals));
       if (Number.isFinite(Number(data.battlesWon))) state.battlesWon = Math.max(0, Number(data.battlesWon));
       if (Number.isFinite(Number(data.nextRosterSeq))) state.nextRosterSeq = Math.max(5, Number(data.nextRosterSeq));
-      if (data.hero && typeof data.hero === "object") Object.assign(state.hero, data.hero);
-      if (Array.isArray(data.roster) && data.roster.length > 0) state.roster = data.roster;
+      if (data.hero && typeof data.hero === "object") Object.assign(state.hero, JSON.parse(JSON.stringify(data.hero)));
+      if (Array.isArray(data.roster) && data.roster.length > 0) state.roster = JSON.parse(JSON.stringify(data.roster));
       const bIdx = Number.isFinite(Number(data.battleIndex)) ? Math.max(0, Number(data.battleIndex)) : 0;
       M.startBattle(state, bIdx);
+      if (migratedFromLegacy && latestEnv && typeof latestEnv.setBiomeState === "function") {
+        commitSaveState();
+        try { localStorage.removeItem(storageKey(seed)); } catch (_e) {}
+      }
     } catch (_e) {}
   }
 
@@ -763,14 +801,24 @@
     R.drawBattlefield(ctx, viewW, viewH, timeSec, state);
   }
 
-  function reset() {
+  function reset(opts) {
+    if (saveDebounceTimer) {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = null;
+    }
     const seed = (latestEnv && latestEnv.worldSeed) || 202667;
-    if (typeof localStorage !== "undefined") {
-      try { localStorage.removeItem(storageKey(seed)); } catch (_e) {}
+    const fromSaveLoad = Boolean(opts && opts.fromSaveLoad);
+    if (!fromSaveLoad) {
+      if (latestEnv && typeof latestEnv.clearBiomeState === "function") {
+        latestEnv.clearBiomeState(BIOME_STATE_KEY);
+      }
+      if (typeof localStorage !== "undefined") {
+        try { localStorage.removeItem(storageKey(seed)); } catch (_e) {}
+      }
     }
     state = M.createInitialCampaignState(seed);
     lootTracker = null;
-    hydratedSeed = seed;
+    hydratedSeed = fromSaveLoad ? null : seed;
     unloaded = false;
     syncPauseState();
   }
@@ -778,7 +826,7 @@
   function onUnload() {
     unloaded = true;
     lootTracker = null;
-    saveState();
+    saveState(true);
     if (JT.loading && typeof JT.loading.hide === "function") JT.loading.hide();
     detachListeners();
     restoreEngineHint();
@@ -844,6 +892,7 @@
     deflectProjectilesAt: () => 0,
     reset,
     onUnload,
+    flushState: () => saveState(true),
     showLoading: (biomeObj, statusText) => (JT.loading ? JT.loading.show(biomeObj, statusText) : Promise.resolve()),
     updateLoading: (statusText) => { if (JT.loading) JT.loading.update(statusText); },
     hideLoading: () => { if (JT.loading) JT.loading.hide(); },

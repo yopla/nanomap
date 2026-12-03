@@ -1367,10 +1367,10 @@
   #desc-panel {
     position: relative;
     width: 100%;
-    height: 156px;
-    min-height: 156px;
-    max-height: 156px;
-    flex: 0 0 156px;
+    height: 192px;
+    min-height: 192px;
+    max-height: 192px;
+    flex: 0 0 192px;
     display: flex;
     flex-direction: row;
     align-items: stretch;
@@ -1790,12 +1790,12 @@
       position: relative;
       flex-direction: column;
       width: 100%;
-      height: 136px;
-      min-height: 136px;
-      max-height: 136px;
-      flex: 0 0 136px;
-      padding: 10px 12px;
-      gap: 7px;
+      height: 172px;
+      min-height: 172px;
+      max-height: 172px;
+      flex: 0 0 172px;
+      padding: 11px 13px;
+      gap: 8px;
       overflow-y: auto;
       overscroll-behavior: contain;
       touch-action: pan-y;
@@ -1825,6 +1825,7 @@
     #saves-info { text-align: center; font-size: 13px; }
     .saves-top-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     #save-now-btn { grid-column: 1 / -1; min-height: 44px; font-size: 14px; }
+    #save-text-btn { grid-column: 1 / -1; }
     .saves-top-actions .save-btn { min-height: 40px; font-size: 13px; padding: 8px 10px; }
     .save-card { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
     .save-meta { min-width: 0; }
@@ -1862,7 +1863,7 @@
     .grid-wrap { padding: 6px 8px 8px; }
     #elements-grid { gap: 6px; }
     .el-qty-watermark { font-size: 12px; right: 3px; bottom: 2px; }
-    #desc-panel { height: 116px; min-height: 116px; max-height: 116px; flex: 0 0 116px; padding: 8px 10px; gap: 6px; }
+    #desc-panel { height: 142px; min-height: 142px; max-height: 142px; flex: 0 0 142px; padding: 8px 10px; gap: 6px; }
     #desc-title { font-size: 16px; }
     #desc-body, #desc-recipe { font-size: 13.5px; }
   }
@@ -2000,10 +2001,10 @@
 
     #desc-panel {
       position: relative;
-      width: clamp(200px, 36%, 280px);
-      min-width: 200px;
-      max-width: 280px;
-      flex: 0 0 clamp(200px, 36%, 280px);
+      width: clamp(235px, 42%, 330px);
+      min-width: 235px;
+      max-width: 330px;
+      flex: 0 0 clamp(235px, 42%, 330px);
       height: 100%;
       min-height: 0;
       max-height: 100%;
@@ -2037,6 +2038,7 @@
     #saves-info { text-align: left; font-size: 12px; }
     .saves-top-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     #save-now-btn { grid-column: auto; min-height: 34px; font-size: 12px; }
+    #save-text-btn { grid-column: auto; }
     .saves-top-actions .save-btn { min-height: 34px; font-size: 12px; padding: 5px 10px; }
     .save-card { flex-direction: row; align-items: center; padding: 9px 12px; gap: 8px; }
     .save-actions { width: auto; }
@@ -3904,6 +3906,18 @@
   }
 
   .el-card { --card-accent: rgba(107, 232, 255, 0.82); --card-fill: #242344; }
+  .el-card.in-slot,
+  .el-card.zero,
+  .el-card.recipe-only,
+  .el-card.hint-known-recipe,
+  .el-card.hint-dead-end,
+  .el-card.hint-failed-pair,
+  .el-card.selected {
+    background: transparent;
+    border: none;
+    border-width: 0;
+    box-shadow: none;
+  }
   .el-card:hover {
     filter: none;
     box-shadow: none;
@@ -3916,13 +3930,26 @@
     transform: translate(3px, 4.5px) scale(0.97);
   }
   .el-card:active::before { transform: translate(1px, 1px); }
-  .el-card.selected { --card-accent: #ffd859; --card-fill: #342c4c; }
-  .el-card.in-slot { --card-accent: #38e59d; --card-fill: #1c363e; }
   .el-card.zero { --card-accent: rgba(148, 163, 184, 0.32); --card-fill: #18172c; }
   .el-card.recipe-only { --card-accent: rgba(167, 139, 250, 0.68); --card-fill: #231e3e; }
   .el-card.hint-known-recipe { --card-accent: #38e59d; --card-fill: #1c393c; }
   .el-card.hint-dead-end { --card-accent: rgba(148, 163, 184, 0.4); opacity: 0.72; }
   .el-card.hint-failed-pair { --card-accent: #ff5e6c; --card-fill: #361e30; }
+  .el-card.in-slot { --card-accent: #38e59d; --card-fill: #1c363e; }
+  .el-card.in-slot::after { box-shadow: inset 0 0 0 2.5px rgba(56, 229, 157, 0.9); }
+  .el-card.selected {
+    --card-accent: #ffd859;
+    --card-fill: #3a3154;
+    opacity: 1;
+    filter: none;
+  }
+  .el-card.selected::after {
+    box-shadow: inset 0 0 0 3px #ffd859;
+  }
+  .el-card.selected:hover::after {
+    --card-fill: #443a62;
+    box-shadow: inset 0 0 0 3px #ffe27a;
+  }
 
   .slot-btn { --card-accent: rgba(107, 232, 255, 0.68); --card-fill: #21203d; }
   .slot-btn.filled { --card-accent: #ffd859; --card-fill: #2a284e; }
