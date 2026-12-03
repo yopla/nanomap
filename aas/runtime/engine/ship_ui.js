@@ -349,13 +349,33 @@
 
     function renderDescriptionPanel() {
       const inspectedId = state.inspectedId;
+      descPanelEl.classList.add("open");
       if (!inspectedId || !elementsById.has(inspectedId)) {
-        descPanelEl.classList.remove("open");
+        descPanelEl.classList.add("empty");
+        descTitleEl.innerHTML = "<span>🔍 Détails de l'élément</span>";
+        descBodyEl.textContent = "Sélectionnez un élément pour afficher ses détails, ou glissez-le vers un emplacement pour l'assembler.";
+        descRecipeEl.textContent = "";
+        if (descDetailsBtnEl) {
+          descDetailsBtnEl.classList.remove("active");
+          descDetailsBtnEl.setAttribute("aria-expanded", "false");
+        }
+        if (descDetailsEl) descDetailsEl.classList.remove("open");
+        if (descUsesBtnEl) descUsesBtnEl.style.display = "none";
+        if (descUsesEl) {
+          descUsesEl.style.display = "none";
+          descUsesEl.classList.remove("open");
+          descUsesEl.textContent = "";
+        }
+        if (descExtActionsEl) {
+          descExtActionsEl.innerHTML = "";
+          descExtActionsEl.classList.remove("open");
+        }
+        if (descColRightEl) descColRightEl.classList.remove("details-open");
         return;
       }
+      descPanelEl.classList.remove("empty");
       const showDescDetails = state.showDescDetails;
       const showUses = state.showUses;
-      descPanelEl.classList.add("open");
       const el = elementsById.get(inspectedId);
       descTitleEl.innerHTML = `${api.renderElementIconHtml(el, 28)}<span>${el.name}</span>`;
       descBodyEl.innerHTML = api.formatRichElementTextHtml(el.description || "", 18);
@@ -2205,14 +2225,11 @@
 
     function getShipViewDepth() {
       if (!state.uiOpen) return 0;
-      return Math.max(1, shipViewStack.length) + (state.shipViewMode === "craft" && state.inspectedId ? 1 : 0);
+      return Math.max(1, shipViewStack.length);
     }
 
     function stepBackShipUI() {
       if (!state.uiOpen) return false;
-      if (state.shipViewMode === "craft" && closeShipDescPanel()) {
-        return true;
-      }
       if (shipViewStack.length > 1) {
         shipViewStack.pop();
         const prev = shipViewStack[shipViewStack.length - 1] || "hub";
@@ -2223,7 +2240,9 @@
       return true;
     }
 
-    descCloseBtnEl.addEventListener("click", closeShipDescPanel);
+    if (descCloseBtnEl) {
+      descCloseBtnEl.addEventListener("click", closeShipDescPanel);
+    }
     if (descDetailsBtnEl) {
       descDetailsBtnEl.addEventListener("click", () => {
         state.showDescDetails = !state.showDescDetails;

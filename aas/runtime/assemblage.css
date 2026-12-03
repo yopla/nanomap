@@ -1357,9 +1357,11 @@
   #desc-panel {
     position: relative;
     width: 100%;
-    max-height: 215px;
-    flex-shrink: 0;
-    display: none;
+    height: 156px;
+    min-height: 156px;
+    max-height: 156px;
+    flex: 0 0 156px;
+    display: flex;
     flex-direction: row;
     align-items: stretch;
     gap: 16px;
@@ -1371,10 +1373,13 @@
     box-shadow:
       0 0 0 2px var(--ship-accent-border, rgba(255, 210, 63, 0.88)),
       0 5px 0 #0d0a1a;
-    padding: 16px 52px 16px 18px;
+    padding: 14px 18px;
     overflow: hidden;
   }
   #desc-panel.open { display: flex; }
+  #desc-panel.empty .desc-col-right { display: none; }
+  #desc-panel.empty #desc-title { font-size: 16px; color: rgba(215, 234, 255, 0.82); }
+  #desc-panel.empty #desc-body { color: rgba(186, 212, 238, 0.76); font-style: italic; }
   .desc-col-left {
     flex: 1 1 auto;
     min-width: 0;
@@ -1459,27 +1464,8 @@
   }
   #desc-details.open { display: flex; }
   #desc-close-btn {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    z-index: 2;
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    background: #ff5e6c;
-    border: 2.5px solid #161326;
-    box-shadow: 0 3px 0 #161326;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 900;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.12s ease;
+    display: none !important;
   }
-  #desc-close-btn:hover { transform: translateY(-1.5px); box-shadow: 0 4.5px 0 #161326; filter: brightness(1.06); }
-  #desc-close-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #161326; }
   #desc-title {
     font-size: 21px;
     font-weight: 900;
@@ -1782,14 +1768,17 @@
       position: relative;
       flex-direction: column;
       width: 100%;
-      max-height: 44%;
-      padding: 13px 14px;
-      gap: 10px;
+      height: 150px;
+      min-height: 150px;
+      max-height: 150px;
+      flex: 0 0 150px;
+      padding: 11px 13px;
+      gap: 8px;
       overflow-y: auto;
       overscroll-behavior: contain;
       touch-action: pan-y;
     }
-    .desc-col-left { overflow: visible; padding-right: 40px; flex: 0 0 auto; }
+    .desc-col-left { overflow: visible; padding-right: 0; flex: 0 0 auto; }
     .desc-col-right,
     .desc-col-right.details-open {
       width: 100%;
@@ -1965,16 +1954,19 @@
 
     #desc-panel {
       position: relative;
-      width: 44%;
-      max-width: 340px;
-      max-height: 100%;
+      width: clamp(200px, 36%, 280px);
+      min-width: 200px;
+      max-width: 280px;
+      flex: 0 0 clamp(200px, 36%, 280px);
       height: 100%;
+      min-height: 0;
+      max-height: 100%;
       flex-direction: column;
       overflow-y: auto;
       padding: 8px 10px;
       gap: 6px;
     }
-    .desc-col-left { overflow: visible; padding-right: 34px; flex: 0 0 auto; }
+    .desc-col-left { overflow: visible; padding-right: 0; flex: 0 0 auto; }
     .desc-col-right,
     .desc-col-right.details-open {
       width: 100%;
@@ -3749,7 +3741,6 @@
   }
   @media (max-width: 720px), (max-height: 540px) {
     #desc-panel {
-      min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       overscroll-behavior: contain;
