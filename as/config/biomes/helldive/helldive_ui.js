@@ -577,38 +577,63 @@
           z-index: 5;
           display: none;
           flex-direction: column;
-          gap: 6px;
-          padding: 8px 10px;
-          border-radius: 12px;
-          background: rgba(14, 14, 22, 0.94);
-          border: 1.5px solid #00f5d4;
-          max-width: min(280px, 100%);
+          gap: clamp(10px, 1.8vh, 16px);
+          width: min(420px, calc(100vw - 24px));
+          max-width: min(440px, calc(100vw - 24px));
+          padding: clamp(14px, 2.4vw, 22px);
+          border-radius: 18px;
+          background: rgba(12, 14, 24, 0.96);
+          border: 2.5px solid #00f5d4;
+          box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(0, 245, 212, 0.22);
           box-sizing: border-box;
         }
         #hd-code-pad.open { display: flex; }
-        .hd-dpad-row { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+        .hd-code-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 10px;
+        }
+        #hd-code-title {
+          font-size: clamp(17px, 2.6vw, 22px);
+          font-weight: 900;
+          color: #00f5d4;
+          letter-spacing: 0.3px;
+        }
+        #hd-code-cancel {
+          min-width: clamp(38px, 6vw, 46px);
+          min-height: clamp(36px, 5.5vh, 44px);
+          padding: 6px 12px;
+          font-size: clamp(16px, 2.2vw, 20px);
+          border-radius: 10px;
+          line-height: 1;
+        }
+        .hd-dpad-row { display: flex; gap: clamp(8px, 1.6vw, 12px); align-items: center; justify-content: center; flex-wrap: wrap; }
         .hd-arrow-chip {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 28px;
-          height: 28px;
-          border-radius: 7px;
-          font-size: 15px;
+          width: clamp(44px, 9vw, 56px);
+          height: clamp(44px, 9vw, 56px);
+          border-radius: 12px;
+          font-size: clamp(22px, 3.8vw, 28px);
           font-weight: 900;
           font-variant-numeric: tabular-nums;
-          background: rgba(255,255,255,0.1);
-          border: 1px solid rgba(255,255,255,0.22);
+          background: rgba(255,255,255,0.12);
+          border: 2px solid rgba(255,255,255,0.28);
         }
         .hd-arrow-chip.done { background: #38e0d1; color: #0b1818; border-color: #fff; }
         .hd-digit-grid {
           display: grid;
-          grid-template-columns: repeat(3, minmax(48px, 1fr));
-          gap: 6px;
+          grid-template-columns: repeat(3, minmax(76px, 1fr));
+          gap: clamp(8px, 1.6vw, 12px);
         }
         .hd-digit-key {
-          padding: 9px 0;
-          font-size: 16px;
+          min-height: clamp(58px, 9.5vh, 78px);
+          padding: clamp(12px, 2vh, 18px) 0;
+          border-radius: 14px;
+          border-width: 2px;
+          font-size: clamp(24px, 4vw, 32px);
           font-weight: 900;
           text-align: center;
           font-variant-numeric: tabular-nums;
@@ -617,30 +642,51 @@
 
         #hd-hud-right {
           flex: 0 1 auto;
+          align-self: stretch;
           display: flex;
           flex-direction: column;
           align-items: flex-end;
+          justify-content: flex-end;
           gap: clamp(6px, 1.2vh, 9px);
           pointer-events: none;
         }
-        #hd-reload-btn {
+        #hd-pause-btn {
           pointer-events: auto;
-          min-width: clamp(98px, 15vw, 142px);
-          min-height: clamp(44px, 7vh, 56px);
-          padding: clamp(8px, 1.4vw, 12px) clamp(11px, 1.8vw, 18px);
-          border-radius: clamp(11px, 1.5vw, 14px);
+          flex: 1 1 auto;
+          min-width: clamp(86px, 13vw, 126px);
+          min-height: clamp(58px, 9.5vh, 78px);
+          padding: clamp(8px, 1.4vw, 12px) clamp(12px, 1.8vw, 18px);
+          border-radius: clamp(12px, 1.6vw, 16px);
           border: 2px solid #ffb703;
           background: linear-gradient(135deg, rgba(48, 36, 24, 0.94), rgba(22, 18, 28, 0.94));
           color: #fff8eb;
+          display: inline-flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 3px;
+          text-align: center;
           font-weight: 900;
-          font-size: clamp(13px, 1.8vw, 15.5px);
+          font-size: clamp(15px, 2.3vw, 19px);
+          line-height: 1.15;
           white-space: nowrap;
           cursor: pointer;
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
           touch-action: none;
-          transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+          transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
         }
-        #hd-reload-btn:active { transform: scale(0.95); }
+        #hd-pause-btn .hd-pause-label {
+          font-size: clamp(10.5px, 1.45vw, 13px);
+          opacity: 0.92;
+          font-weight: 800;
+          line-height: 1.1;
+        }
+        #hd-pause-btn.is-paused {
+          border-color: #38e0d1;
+          background: linear-gradient(135deg, rgba(16, 62, 68, 0.96), rgba(14, 28, 42, 0.96));
+          box-shadow: 0 0 18px rgba(56, 224, 209, 0.42), 0 8px 24px rgba(0, 0, 0, 0.55);
+        }
+        #hd-pause-btn:active { transform: scale(0.95); }
 
         /* Octopus Pause & Weapon Bubbles */
         @keyframes hdOctBubblePop {
@@ -660,18 +706,6 @@
         #hd-octopus-bubbles.open {
           display: flex;
           animation: hdOctBubblePop 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .hd-oct-pause-pill {
-          pointer-events: none;
-          padding: 3px 10px;
-          border-radius: 999px;
-          background: rgba(18, 14, 24, 0.94);
-          border: 1.5px solid rgba(255, 183, 3, 0.85);
-          color: #ffd166;
-          font-size: 11px;
-          font-weight: 900;
-          letter-spacing: 0.7px;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
         }
         .hd-oct-bubbles-row {
           display: flex;
@@ -751,6 +785,28 @@
         .hd-oct-bubble.active .hd-oct-bubble-ammo {
           color: #ffd166;
         }
+        .hd-oct-bubble-reload {
+          border-color: rgba(128, 237, 153, 0.85);
+          background: rgba(14, 42, 34, 0.96);
+        }
+        .hd-oct-bubble-reload::after {
+          border-right-color: rgba(128, 237, 153, 0.85);
+          border-bottom-color: rgba(128, 237, 153, 0.85);
+        }
+        .hd-oct-bubble-reload:hover:not(:disabled) {
+          background: rgba(20, 58, 46, 0.98);
+          border-color: #80ed99;
+        }
+        .hd-oct-bubble-reload .hd-oct-bubble-ammo {
+          color: #a7f3be;
+        }
+        .hd-oct-bubble:disabled {
+          opacity: 0.45;
+          cursor: not-allowed;
+        }
+        .hd-oct-bubble:disabled:hover {
+          transform: none;
+        }
 
         @media (max-width: 680px) {
           #hd-hud-bottom {
@@ -774,11 +830,11 @@
           #hd-hud-right {
             max-width: 50%;
           }
-          #hd-reload-btn {
-            min-width: 0;
-            min-height: 42px;
-            padding: 8px 10px;
-            font-size: clamp(12px, 3vw, 13.5px);
+          #hd-pause-btn {
+            min-width: clamp(72px, 19vw, 96px);
+            min-height: clamp(54px, 8.5vh, 66px);
+            padding: 7px 10px;
+            font-size: clamp(14px, 3.6vw, 16.5px);
           }
         }
         @media (max-width: 400px) {
@@ -796,15 +852,38 @@
             padding: 6px 7px;
             font-size: 13.5px;
           }
-          #hd-reload-btn {
-            min-height: 38px;
+          #hd-pause-btn {
+            min-width: 66px;
+            min-height: 52px;
             padding: 6px 8px;
-            font-size: 11.5px;
+            font-size: 13.5px;
+          }
+          .hd-oct-bubbles-row {
+            gap: 7px;
+          }
+          .hd-oct-bubble {
+            min-width: 72px;
+            padding: 7px 8px 8px;
           }
         }
         @media (max-height: 500px) {
           #hd-hud-bottom {
             bottom: max(8px, env(safe-area-inset-bottom, 8px));
+          }
+          #hd-code-pad {
+            width: min(360px, calc(100vw - 24px));
+            padding: 10px 14px;
+            gap: 8px;
+          }
+          .hd-arrow-chip {
+            width: 38px;
+            height: 38px;
+            font-size: 20px;
+          }
+          .hd-digit-key {
+            min-height: 46px;
+            padding: 8px 0;
+            font-size: 22px;
           }
           .hd-strat-slot {
             min-width: clamp(68px, 11vw, 92px);
@@ -812,11 +891,11 @@
             padding: 6px 10px;
             font-size: 14px;
           }
-          #hd-reload-btn {
-            min-width: 0;
-            min-height: 40px;
-            padding: 7px 11px;
-            font-size: 13px;
+          #hd-pause-btn {
+            min-width: clamp(72px, 12vw, 96px);
+            min-height: clamp(48px, 12vh, 60px);
+            padding: 6px 11px;
+            font-size: 14px;
           }
         }
 
@@ -1047,9 +1126,9 @@
             <div id="hd-hud-strats">
               <div id="hd-hud-popups">
                 <div id="hd-code-pad">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                    <strong id="hd-code-title" style="font-size:13px;color:#00f5d4;">STRATAGÈME</strong>
-                    <button id="hd-code-cancel" class="hd-btn" style="padding:2px 7px;font-size:11px;" type="button">✕</button>
+                  <div class="hd-code-header">
+                    <strong id="hd-code-title">STRATAGÈME</strong>
+                    <button id="hd-code-cancel" class="hd-btn" type="button">✕</button>
                   </div>
                   <div id="hd-code-seq" class="hd-dpad-row"></div>
                   <div id="hd-code-digits" class="hd-digit-grid"></div>
@@ -1063,12 +1142,14 @@
             </div>
 
             <div id="hd-hud-right">
-              <button id="hd-reload-btn" class="hd-btn" type="button">🔄 Recharger</button>
+              <button id="hd-pause-btn" class="hd-btn" type="button" aria-label="Pause">
+                <span id="hd-pause-icon">⏸</span>
+                <span id="hd-pause-label" class="hd-pause-label">Pause</span>
+              </button>
             </div>
           </div>
 
-          <div id="hd-octopus-bubbles" aria-label="Pause et changement d'arme">
-            <div class="hd-oct-pause-pill">⏸ PAUSE</div>
+          <div id="hd-octopus-bubbles" aria-label="Options d'arme et rechargement">
             <div id="hd-oct-bubbles-row" class="hd-oct-bubbles-row"></div>
           </div>
         </div>
@@ -1201,7 +1282,9 @@
         codeSeq: document.getElementById("hd-code-seq"),
         codeDigits: document.getElementById("hd-code-digits"),
         codeCancel: document.getElementById("hd-code-cancel"),
-        reloadBtn: document.getElementById("hd-reload-btn"),
+        pauseBtn: document.getElementById("hd-pause-btn"),
+        pauseIcon: document.getElementById("hd-pause-icon"),
+        pauseLabel: document.getElementById("hd-pause-label"),
         octopusBubbles: document.getElementById("hd-octopus-bubbles"),
         octBubblesRow: document.getElementById("hd-oct-bubbles-row"),
         teleModal: document.getElementById("hd-telescope-modal"),
@@ -1525,7 +1608,7 @@
         });
       };
 
-      bindHudTap(els.reloadBtn, () => actions.reloadWeapon());
+      bindHudTap(els.pauseBtn, () => actions.toggleManualPause && actions.toggleManualPause());
       bindHudTap(els.codeCancel, () => actions.cancelStratagemInput());
       bindHudTap(els.stratReadyBar, () => actions.cancelStratagemInput());
 
@@ -1534,6 +1617,11 @@
         const handleOctWeaponBtn = (target) => {
           const btn = target && typeof target.closest === "function" ? target.closest(".hd-oct-bubble") : null;
           if (!btn || btn.disabled) return false;
+          if (btn.dataset.octAction === "reload") {
+            if (actions.reloadPauseWeapon) actions.reloadPauseWeapon();
+            else if (actions.reloadWeapon) actions.reloadWeapon({ fromPauseBubble: true });
+            return true;
+          }
           const idx = Number(btn.dataset.weaponIdx);
           if (Number.isFinite(idx)) {
             if (actions.selectPauseWeapon) actions.selectPauseWeapon(idx);
@@ -2497,6 +2585,15 @@
 
       const allDone = Boolean(state.world && state.world.objectives.every((o) => o.completed));
 
+      // Pause button state
+      if (els.pauseBtn) {
+        const isPaused = Boolean(state.manualPaused);
+        els.pauseBtn.classList.toggle("is-paused", isPaused);
+        els.pauseBtn.setAttribute("aria-label", isPaused ? "Reprendre" : "Pause");
+        if (els.pauseIcon) els.pauseIcon.textContent = isPaused ? "▶" : "⏸";
+        if (els.pauseLabel) els.pauseLabel.textContent = isPaused ? "Reprendre" : "Pause";
+      }
+
       // Octopus pause & weapon selection bubbles
       if (els.octopusBubbles && els.octBubblesRow) {
         const showOctBubbles = Boolean(state.manualPaused);
@@ -2507,7 +2604,7 @@
             : [state.selectedWeaponId || H.data.WEAPONS[0].id];
           const activeIdx = Math.max(0, Math.min(ids.length - 1, Number(state.activeWeaponIdx) || 0));
           const weaponStates = Array.isArray(c.weaponStates) ? c.weaponStates : [];
-          els.octBubblesRow.innerHTML = ids.map((wid, idx) => {
+          const weaponHtml = ids.map((wid, idx) => {
             const wp = H.combat.getWeaponById(wid);
             const isActive = idx === activeIdx;
             const ws = isActive
@@ -2530,6 +2627,20 @@
               <span class="hd-oct-bubble-ammo">${ammoTxt}</span>
             </button>`;
           }).join("");
+
+          const canReload = !w.isLaser && !c.reloading && c.ammo < w.magSize;
+          let reloadSub = "";
+          if (w.isLaser) reloadSub = "Laser";
+          else if (c.reloading) reloadSub = "En cours…";
+          else if (c.ammo >= w.magSize) reloadSub = "Plein";
+          else reloadSub = `${Math.max(0, Math.round(c.ammo))} / ${w.magSize}`;
+          const reloadHtml = `<button class="hd-oct-bubble hd-oct-bubble-reload" data-oct-action="reload" type="button" title="Recharger l'arme active"${canReload ? "" : " disabled"}>
+            <span class="hd-oct-bubble-icon">🔄</span>
+            <span class="hd-oct-bubble-name">Recharger</span>
+            <span class="hd-oct-bubble-ammo">${reloadSub}</span>
+          </button>`;
+
+          els.octBubblesRow.innerHTML = weaponHtml + reloadHtml;
 
           let anchorX = (typeof window !== "undefined" ? window.innerWidth : 800) * 0.5;
           let anchorY = (typeof window !== "undefined" ? window.innerHeight : 600) * 0.5;
