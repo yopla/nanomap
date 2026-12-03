@@ -1,0 +1,181 @@
+{
+	"version": 1,
+	"id": "carillon_fin_rapide",
+	"name": "🎈 Fin 1 — L'Évasion en Montgolfière Stellaire (3 Plans)",
+	"description": "Fin Rapide : grâce au raccourci de Bricol'Écho, l'Alien s'envole à bord d'un bouquet géant de Ballons-Étoiles vers les nuages pastel.",
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0,
+	"music": {
+		"preset": "polypode_mystic_swing",
+		"durationSec": 10.0
+	},
+	"shots": [
+		{
+			"id": "fr1_assemblage",
+			"title": "Plan 1 — Le Bouquet de Ballons-Étoiles",
+			"duration": 95,
+			"bgTop": "#1b1844",
+			"bgMid": "#34286b",
+			"bgBottom": "#2e5466",
+			"vignette": 0.16,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 95, "x": 0, "y": -8, "zoom": 1.08, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fr1_ground",
+					"name": "Prairie",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"params": { "groundY": 115, "colorA": "#3b2d62", "colorB": "#2b525c" },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fr1_balloon",
+					"name": "Montgolfière Étoile",
+					"kind": "symbol",
+					"symbolId": "montgolfiere_etoile_anime",
+					"tint": "#f472b6",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [
+						{ "f": 0, "x": 0, "y": 36, "sx": 1.8, "sy": 1.8, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 95, "x": 0, "y": -20, "sx": 1.9, "sy": 1.9, "alpha": 1, "ease": "linear" }
+					]
+				},
+				{
+					"id": "fr1_bricol",
+					"name": "Bricol'Écho",
+					"kind": "symbol",
+					"symbolId": "bricolecho_anime",
+					"tint": "#f6ad55",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 118, "y": 78, "sx": 1.45, "sy": 1.45, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fr1_alien",
+					"name": "Alien Joyeux",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "danse_victoire",
+					"mood": "heureux",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -115, "y": 78, "sx": 1.08, "sy": 1.08, "alpha": 1, "lookX": 0, "lookY": 0, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "fr2_envolee",
+			"title": "Plan 2 — Envolée Rebondissante",
+			"duration": 105,
+			"bgTop": "#141d46",
+			"bgMid": "#3a2e6d",
+			"bgBottom": "#62467c",
+			"vignette": 0.14,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 15, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 105, "x": 0, "y": -30, "zoom": 1.12, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fr2_aurora",
+					"name": "Aurore Abricot",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 105,
+					"parallax": 0.35,
+					"params": { "colors": ["#f9a8d4", "#ffd166", "#6ee7ff"], "waves": 3, "yOffset": -85, "amplitude": 35, "speed": 1.1 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.9, "ease": "linear" }]
+				},
+				{
+					"id": "fr2_balloon",
+					"name": "Montgolfière",
+					"kind": "symbol",
+					"symbolId": "montgolfiere_etoile_anime",
+					"tint": "#f472b6",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 105,
+					"parallax": 1.0,
+					"keys": [
+						{ "f": 0, "x": -10, "y": 60, "rot": -4, "sx": 1.9, "sy": 1.9, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 105, "x": 20, "y": -95, "rot": 4, "sx": 1.7, "sy": 1.7, "alpha": 1, "ease": "linear" }
+					]
+				},
+				{
+					"id": "fr2_particles",
+					"name": "Confettis d'Étoiles",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 105,
+					"parallax": 0.75,
+					"params": { "mode": "float", "count": 40, "colors": ["#ffd166", "#f472b6", "#6ee7ff"], "seed": 88, "speed": 1.0 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.95, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "fr3_au_revoir",
+			"title": "Plan 3 — Salut aux Nuages",
+			"duration": 100,
+			"bgTop": "#080b20",
+			"bgMid": "#1b1846",
+			"bgBottom": "#35286a",
+			"vignette": 0.18,
+			"transition": { "type": "fade_black", "duration": 14 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.05, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fr3_stars",
+					"name": "Étoiles",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.2,
+					"params": { "count": 90, "seed": 95, "twinkle": 1.2, "speedX": -4 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fr3_alien",
+					"name": "Alien Coucou",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "disco_victoire",
+					"clip": "salut_coucou",
+					"mood": "heureux",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": 42, "sx": 1.35, "sy": 1.35, "alpha": 1, "lookX": 0, "lookY": -40, "ease": "linear" }]
+				}
+			]
+		}
+	]
+}

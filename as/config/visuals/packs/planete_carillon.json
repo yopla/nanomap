@@ -1,0 +1,1179 @@
+{
+	"version": 1,
+	"id": "planete_carillon",
+	"name": "🎐 La Planète Carillon",
+	"visuals": {
+		"bricolecho_visuel": {
+			"name": "Bricol'Écho (Robot-Théière)",
+			"category": "extensions",
+			"tags": ["narration", "quete", "raccourci"],
+			"layers": [
+				{
+					"name": "Ombre Sol",
+					"type": "ellipse",
+					"rx": 22,
+					"ry": 8,
+					"fill": "#120f24",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 0,
+					"y": 29,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.45
+				},
+				{
+					"name": "Ballon Étoile Dorsal",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[0, -14], [4, -5], [14, -4], [7, 3], [9, 12], [0, 7], [-9, 12], [-7, 3], [-14, -4], [-4, -5]],
+					"fill": "#f472b6",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": -22,
+					"y": -26,
+					"rot": -10,
+					"sx": 0.9,
+					"sy": 0.9,
+					"alpha": 1
+				},
+				{
+					"name": "Bec Théière",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[12, -2], [28, -12], [26, -4], [14, 6]],
+					"fill": "#f6ad55",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Corps Cuivre",
+					"type": "ellipse",
+					"rx": 19,
+					"ry": 17,
+					"fill": "$tint",
+					"stroke": "#161326",
+					"strokeW": 2.4,
+					"visible": true,
+					"x": 0,
+					"y": 4,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Hublot Ventral",
+					"type": "ellipse",
+					"rx": 8,
+					"ry": 8,
+					"fill": "#38bdf8",
+					"stroke": "#fef3c7",
+					"strokeW": 2,
+					"visible": true,
+					"x": 2,
+					"y": 6,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Couvercle Chapeau",
+					"type": "ellipse",
+					"rx": 15,
+					"ry": 6,
+					"fill": "#ffd166",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": -13,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Lunettes Laiton",
+					"type": "rect",
+					"w": 20,
+					"h": 8,
+					"rx": 4,
+					"fill": "#7dd3fc",
+					"stroke": "#161326",
+					"strokeW": 1.8,
+					"visible": true,
+					"x": 5,
+					"y": -6,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Pieds Ressorts",
+					"type": "rect",
+					"w": 18,
+					"h": 6,
+					"rx": 3,
+					"fill": "#94a3b8",
+					"stroke": "#161326",
+					"strokeW": 1.6,
+					"visible": true,
+					"x": 0,
+					"y": 23,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				}
+			]
+		},
+		"pepe_balancier_visuel": {
+			"name": "Pépé Balancier (Horloger Botaniste)",
+			"category": "extensions",
+			"tags": ["narration", "quete", "horloge"],
+			"layers": [
+				{
+					"name": "Ombre Sol",
+					"type": "ellipse",
+					"rx": 22,
+					"ry": 8,
+					"fill": "#120f24",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 0,
+					"y": 29,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.45
+				},
+				{
+					"name": "Corps Gousset",
+					"type": "ellipse",
+					"rx": 19,
+					"ry": 21,
+					"fill": "$tint",
+					"stroke": "#161326",
+					"strokeW": 2.4,
+					"visible": true,
+					"x": 0,
+					"y": 4,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Cadran Ventral",
+					"type": "ellipse",
+					"rx": 12,
+					"ry": 12,
+					"fill": "#fff8e7",
+					"stroke": "#b45309",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": 6,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Tête Feuille",
+					"type": "ellipse",
+					"rx": 14,
+					"ry": 12,
+					"fill": "#a7f3d0",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": -16,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Moustache Aiguilles",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[-16, -9], [0, -13], [16, -9], [8, -5], [0, -9], [-8, -5]],
+					"fill": "#fef3c7",
+					"stroke": "#161326",
+					"strokeW": 1.6,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Monocle Émeraude",
+					"type": "ellipse",
+					"rx": 5,
+					"ry": 5,
+					"fill": "#34d399",
+					"stroke": "#fbbf24",
+					"strokeW": 2,
+					"visible": true,
+					"x": 6,
+					"y": -18,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Chapeau Fleur",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[-13, -25], [-4, -36], [4, -32], [13, -36], [14, -24]],
+					"fill": "#fde047",
+					"stroke": "#161326",
+					"strokeW": 1.8,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				}
+			]
+		},
+		"nebula_plume_visuel": {
+			"name": "Nébula Plume (Berger des Nuages)",
+			"category": "extensions",
+			"tags": ["narration", "quete", "nuage"],
+			"layers": [
+				{
+					"name": "Ombre Sol",
+					"type": "ellipse",
+					"rx": 22,
+					"ry": 8,
+					"fill": "#120f24",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 0,
+					"y": 29,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.4
+				},
+				{
+					"name": "Écharpe Aviateur",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[-8, -4], [-30, 8], [-24, 16], [-4, 6]],
+					"fill": "#fb7185",
+					"stroke": "#161326",
+					"strokeW": 1.8,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Touffe Cumulus Gauche",
+					"type": "ellipse",
+					"rx": 13,
+					"ry": 12,
+					"fill": "#fbcfe8",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": -11,
+					"y": 4,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Touffe Cumulus Droite",
+					"type": "ellipse",
+					"rx": 13,
+					"ry": 12,
+					"fill": "#fbcfe8",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 11,
+					"y": 4,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Corps Nuage",
+					"type": "ellipse",
+					"rx": 17,
+					"ry": 19,
+					"fill": "$tint",
+					"stroke": "#161326",
+					"strokeW": 2.2,
+					"visible": true,
+					"x": 0,
+					"y": -2,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Lunettes d'Aviateur",
+					"type": "rect",
+					"w": 22,
+					"h": 8,
+					"rx": 4,
+					"fill": "#67e8f9",
+					"stroke": "#161326",
+					"strokeW": 1.8,
+					"visible": true,
+					"x": 2,
+					"y": -13,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				}
+			]
+		},
+		"pli_dencre_visuel": {
+			"name": "Pli-d'Encre (Archiviste Origami)",
+			"category": "extensions",
+			"tags": ["narration", "quete", "origami"],
+			"layers": [
+				{
+					"name": "Ombre Sol",
+					"type": "ellipse",
+					"rx": 22,
+					"ry": 8,
+					"fill": "#120f24",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 0,
+					"y": 29,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.45
+				},
+				{
+					"name": "Aile Pliée Gauche",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[-4, -4], [-30, -14], [-22, 8], [-4, 12]],
+					"fill": "#fef3c7",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Aile Pliée Droite",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[4, -4], [30, -14], [22, 8], [4, 12]],
+					"fill": "#fde68a",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Corps Origami",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[0, -24], [15, 2], [0, 24], [-15, 2]],
+					"fill": "$tint",
+					"stroke": "#161326",
+					"strokeW": 2.2,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Bec Doré",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[4, -18], [22, -20], [8, -11]],
+					"fill": "#fb923c",
+					"stroke": "#161326",
+					"strokeW": 1.8,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Lunettes Encre",
+					"type": "ellipse",
+					"rx": 5.5,
+					"ry": 5.5,
+					"fill": "#38bdf8",
+					"stroke": "#161326",
+					"strokeW": 1.8,
+					"visible": true,
+					"x": 4,
+					"y": -14,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				}
+			]
+		},
+		"luma_09_visuel": {
+			"name": "Luma-09 (Horlogère du Phare)",
+			"category": "extensions",
+			"tags": ["narration", "quete", "carillon"],
+			"layers": [
+				{
+					"name": "Ombre Sol",
+					"type": "ellipse",
+					"rx": 24,
+					"ry": 8,
+					"fill": "#120f24",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 0,
+					"y": 30,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.48
+				},
+				{
+					"name": "Anneau Orbital",
+					"type": "ellipse",
+					"rx": 28,
+					"ry": 11,
+					"fill": "",
+					"stroke": "#ffd166",
+					"strokeW": 2.2,
+					"visible": true,
+					"x": 0,
+					"y": -4,
+					"rot": -18,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.85
+				},
+				{
+					"name": "Cape Vitrail",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[0, -14], [22, 22], [0, 26], [-22, 22]],
+					"fill": "$tint",
+					"stroke": "#161326",
+					"strokeW": 2.4,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Visage Porcelaine",
+					"type": "ellipse",
+					"rx": 12,
+					"ry": 12,
+					"fill": "#fef3c7",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": -14,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Auréole Croissant",
+					"type": "ellipse",
+					"rx": 16,
+					"ry": 5,
+					"fill": "",
+					"stroke": "#38e0d1",
+					"strokeW": 2.4,
+					"visible": true,
+					"x": 0,
+					"y": -28,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.95
+				},
+				{
+					"name": "Yeux Étoilés",
+					"type": "ellipse",
+					"rx": 3.5,
+					"ry": 3.5,
+					"fill": "#7c3aed",
+					"stroke": "#ffffff",
+					"strokeW": 1.2,
+					"visible": true,
+					"x": 4,
+					"y": -14,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				}
+			]
+		},
+		"prisme_cap_brise_visuel": {
+			"name": "Prisme de Cap Brisé",
+			"category": "extensions",
+			"tags": ["vaisseau", "narration"],
+			"layers": [
+				{
+					"name": "Halo",
+					"type": "ellipse",
+					"rx": 26,
+					"ry": 26,
+					"fill": "#ff8fab",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.25
+				},
+				{
+					"name": "Fragment Gauche",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[-2, -22], [-18, 2], [-4, 18], [-2, 0]],
+					"fill": "#6ee7ff",
+					"stroke": "#161326",
+					"strokeW": 2.2,
+					"visible": true,
+					"x": -3,
+					"y": -2,
+					"rot": -10,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Fragment Droit",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[2, -18], [18, 0], [4, 22], [2, 2]],
+					"fill": "#f472b6",
+					"stroke": "#161326",
+					"strokeW": 2.2,
+					"visible": true,
+					"x": 4,
+					"y": 2,
+					"rot": 12,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				}
+			]
+		},
+		"grand_carillon_visuel": {
+			"name": "Grand Carillon de Solféris",
+			"category": "extensions",
+			"tags": ["carillon", "relique"],
+			"layers": [
+				{
+					"name": "Arche Laiton",
+					"type": "ellipse",
+					"rx": 28,
+					"ry": 34,
+					"fill": "",
+					"stroke": "#fbbf24",
+					"strokeW": 4,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Cloche Verre",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[0, -22], [14, -10], [20, 16], [-20, 16], [-14, -10]],
+					"fill": "$tint",
+					"stroke": "#161326",
+					"strokeW": 2.4,
+					"visible": true,
+					"x": 0,
+					"y": -2,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.92
+				},
+				{
+					"name": "Battant Doré",
+					"type": "ellipse",
+					"rx": 5,
+					"ry": 5,
+					"fill": "#fde047",
+					"stroke": "#161326",
+					"strokeW": 1.6,
+					"visible": true,
+					"x": 0,
+					"y": 20,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				}
+			]
+		},
+		"montgolfiere_etoile_visuel": {
+			"name": "Montgolfière d'Étoiles",
+			"category": "extensions",
+			"tags": ["raccourci", "vaisseau"],
+			"layers": [
+				{
+					"name": "Ballon Central",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[0, -34], [9, -15], [29, -12], [14, 2], [18, 22], [0, 12], [-18, 22], [-14, 2], [-29, -12], [-9, -15]],
+					"fill": "#f472b6",
+					"stroke": "#161326",
+					"strokeW": 2.4,
+					"visible": true,
+					"x": 0,
+					"y": -14,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Ballon Gauche",
+					"type": "ellipse",
+					"rx": 12,
+					"ry": 12,
+					"fill": "#ffd166",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": -22,
+					"y": -4,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Ballon Droit",
+					"type": "ellipse",
+					"rx": 12,
+					"ry": 12,
+					"fill": "#6ee7ff",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 22,
+					"y": -4,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Cordes",
+					"type": "polygon",
+					"closed": false,
+					"pts": [[-12, 8], [-6, 28], [6, 28], [12, 8]],
+					"fill": "",
+					"stroke": "#fef3c7",
+					"strokeW": 1.8,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Nacelle",
+					"type": "rect",
+					"w": 24,
+					"h": 14,
+					"rx": 5,
+					"fill": "#d97706",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": 32,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				}
+			]
+		},
+		"diapason_phare_visuel": {
+			"name": "Diapason du Phare (Niv. 5)",
+			"category": "extensions",
+			"tags": ["carillon", "relique"],
+			"layers": [
+				{
+					"name": "Halo",
+					"type": "ellipse",
+					"rx": 26,
+					"ry": 26,
+					"fill": "$tint",
+					"stroke": "#38e0d1",
+					"strokeW": 1.8,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.3
+				},
+				{
+					"name": "Branche Gauche",
+					"type": "rect",
+					"w": 7,
+					"h": 28,
+					"rx": 3,
+					"fill": "#6ee7ff",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": -8,
+					"y": -8,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Branche Droite",
+					"type": "rect",
+					"w": 7,
+					"h": 28,
+					"rx": 3,
+					"fill": "#6ee7ff",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 8,
+					"y": -8,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Socle Laiton",
+					"type": "rect",
+					"w": 22,
+					"h": 14,
+					"rx": 5,
+					"fill": "#fbbf24",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": 14,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				}
+			]
+		},
+		"coeur_symphonie_visuel": {
+			"name": "Cœur Symphonique (Niv. 5)",
+			"category": "extensions",
+			"tags": ["symphonie", "relique"],
+			"layers": [
+				{
+					"name": "Aura",
+					"type": "ellipse",
+					"rx": 30,
+					"ry": 30,
+					"fill": "#ffd166",
+					"stroke": "#f472b6",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 0.34
+				},
+				{
+					"name": "Étoile Polychrome",
+					"type": "polygon",
+					"closed": true,
+					"pts": [[0, -24], [8, -8], [24, 0], [8, 8], [0, 24], [-8, 8], [-24, 0], [-8, -8]],
+					"fill": "#ffd166",
+					"stroke": "#161326",
+					"strokeW": 2.2,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Gemme",
+					"type": "ellipse",
+					"rx": 8,
+					"ry": 8,
+					"fill": "#38e0d1",
+					"stroke": "#ffffff",
+					"strokeW": 1.6,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				}
+			]
+		},
+		"mini_satellite_carillon_visuel": {
+			"name": "Mini-Satellite Carillon",
+			"category": "extensions",
+			"tags": ["symphonie", "vaisseau"],
+			"layers": [
+				{
+					"name": "Panneau G",
+					"type": "rect",
+					"w": 16,
+					"h": 8,
+					"rx": 3,
+					"fill": "#38bdf8",
+					"stroke": "#161326",
+					"strokeW": 1.6,
+					"visible": true,
+					"x": -18,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Panneau D",
+					"type": "rect",
+					"w": 16,
+					"h": 8,
+					"rx": 3,
+					"fill": "#38bdf8",
+					"stroke": "#161326",
+					"strokeW": 1.6,
+					"visible": true,
+					"x": 18,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				},
+				{
+					"name": "Cloche Centrale",
+					"type": "ellipse",
+					"rx": 11,
+					"ry": 11,
+					"fill": "#ffd166",
+					"stroke": "#161326",
+					"strokeW": 2,
+					"visible": true,
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"alpha": 1
+				}
+			]
+		}
+	},
+	"symbols": {
+		"bricolecho_anime": {
+			"name": "Bricol'Écho Animé",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{
+					"name": "Halo Sol",
+					"type": "ellipse",
+					"rx": 24,
+					"ry": 8,
+					"fill": "$tint",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 29, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.28, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": 29, "rot": 0, "sx": 0.9, "sy": 0.9, "alpha": 0.18, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 29, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.28, "ease": "linear"}
+					]
+				},
+				{
+					"name": "Bricol'Écho",
+					"type": "instance",
+					"visualId": "bricolecho_visuel",
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 0, "rot": -2, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": -5, "rot": 2, "sx": 0.98, "sy": 1.03, "alpha": 1, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 0, "rot": -2, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
+					]
+				}
+			]
+		},
+		"pepe_balancier_anime": {
+			"name": "Pépé Balancier Animé",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{
+					"name": "Pépé Balancier",
+					"type": "instance",
+					"visualId": "pepe_balancier_visuel",
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 0, "rot": -4, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": -3, "rot": 4, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 0, "rot": -4, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
+					]
+				}
+			]
+		},
+		"nebula_plume_anime": {
+			"name": "Nébula Plume Animé",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{
+					"name": "Nébula Plume",
+					"type": "instance",
+					"visualId": "nebula_plume_visuel",
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 2, "rot": 0, "sx": 1.04, "sy": 0.96, "alpha": 1, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": -9, "rot": 0, "sx": 0.96, "sy": 1.05, "alpha": 1, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 2, "rot": 0, "sx": 1.04, "sy": 0.96, "alpha": 1, "ease": "linear"}
+					]
+				}
+			]
+		},
+		"pli_dencre_anime": {
+			"name": "Pli-d'Encre Animé",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{
+					"name": "Pli-d'Encre",
+					"type": "instance",
+					"visualId": "pli_dencre_visuel",
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": -6, "rot": 2, "sx": 1.03, "sy": 0.98, "alpha": 1, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
+					]
+				}
+			]
+		},
+		"luma_09_anime": {
+			"name": "Luma-09 Animée",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{
+					"name": "Aura",
+					"type": "ellipse",
+					"rx": 26,
+					"ry": 12,
+					"fill": "#38e0d1",
+					"stroke": "",
+					"strokeW": 0,
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 24, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.25, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": 24, "rot": 0, "sx": 1.15, "sy": 1.15, "alpha": 0.4, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 24, "rot": 0, "sx": 1, "sy": 1, "alpha": 0.25, "ease": "linear"}
+					]
+				},
+				{
+					"name": "Luma-09",
+					"type": "instance",
+					"visualId": "luma_09_visuel",
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": -7, "rot": 0, "sx": 1.02, "sy": 1.02, "alpha": 1, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 0, "rot": 0, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
+					]
+				}
+			]
+		},
+		"grand_carillon_anime": {
+			"name": "Grand Carillon Animé",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{
+					"name": "Grand Carillon",
+					"type": "instance",
+					"visualId": "grand_carillon_visuel",
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 0, "rot": -5, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": -3, "rot": 5, "sx": 1.04, "sy": 1.04, "alpha": 1, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 0, "rot": -5, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
+					]
+				}
+			]
+		},
+		"montgolfiere_etoile_anime": {
+			"name": "Montgolfière Étoile Animée",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{
+					"name": "Montgolfière",
+					"type": "instance",
+					"visualId": "montgolfiere_etoile_visuel",
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 0, "rot": -3, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": -8, "rot": 3, "sx": 1.02, "sy": 1.02, "alpha": 1, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 0, "rot": -3, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
+					]
+				}
+			]
+		},
+		"diapason_phare_pulse": {
+			"name": "Diapason Phare Pulse",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{
+					"name": "Diapason",
+					"type": "instance",
+					"visualId": "diapason_phare_visuel",
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 0, "rot": 0, "sx": 0.96, "sy": 0.96, "alpha": 0.92, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": -4, "rot": 0, "sx": 1.08, "sy": 1.08, "alpha": 1, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 0, "rot": 0, "sx": 0.96, "sy": 0.96, "alpha": 0.92, "ease": "linear"}
+					]
+				}
+			]
+		},
+		"coeur_symphonie_pulse": {
+			"name": "Cœur Symphonique Pulse",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{
+					"name": "Cœur",
+					"type": "instance",
+					"visualId": "coeur_symphonie_visuel",
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 0, "rot": 0, "sx": 0.95, "sy": 0.95, "alpha": 0.92, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": -3, "rot": 15, "sx": 1.1, "sy": 1.1, "alpha": 1, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 0, "rot": 0, "sx": 0.95, "sy": 0.95, "alpha": 0.92, "ease": "linear"}
+					]
+				}
+			]
+		},
+		"mini_satellite_carillon_anime": {
+			"name": "Mini-Satellite Carillon Animé",
+			"category": "extensions",
+			"fps": 60,
+			"duration": 60,
+			"layers": [
+				{
+					"name": "Satellite",
+					"type": "instance",
+					"visualId": "mini_satellite_carillon_visuel",
+					"visible": true,
+					"keys": [
+						{"f": 0, "x": 0, "y": 0, "rot": -6, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
+						{"f": 30, "x": 0, "y": -6, "rot": 6, "sx": 1, "sy": 1, "alpha": 1, "ease": "easeInOut"},
+						{"f": 60, "x": 0, "y": 0, "rot": -6, "sx": 1, "sy": 1, "alpha": 1, "ease": "linear"}
+					]
+				}
+			]
+		}
+	}
+}

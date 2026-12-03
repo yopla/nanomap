@@ -2727,6 +2727,42 @@
 				"timeoutTitle": "Temps écoulé !",
 				"victoryTitle": "VICTOIRE !"
 			}
+		},
+		{
+			"accentColor": "#6ee7ff",
+			"controls": "Souris / Tactile (glisser pour piloter) • Flèches / ZQSD.",
+			"description": "Traversez 6 anneaux de verre chantants dans le ciel pastel de Solféris en esquivant les comètes de papier.",
+			"family": "verrerie",
+			"folder": "verrerie",
+			"goal": "Franchissez les 6 anneaux musicaux pour accorder votre trajet.",
+			"icon": "🎐",
+			"id": "accord_carillon",
+			"layout": "framed",
+			"name": "Traversée des Anneaux-Carillons",
+			"ownExit": false,
+			"params": {
+				"targetRings": 6
+			},
+			"path": "verrerie/accord_carillon.html",
+			"presets": [],
+			"rewards": {},
+			"showSummaryMode": "never",
+			"tags": ["minijeu", "minigd"],
+			"texts": {
+				"controlsLabel": "Contrôles :",
+				"defeatTitle": "FIN DU VOL",
+				"descLabel": "Description :",
+				"endReturnHint": "Cliquez pour continuer",
+				"exitTooltip": "Passer l'interlude",
+				"goalLabel": "Objectif :",
+				"infoTooltip": "Règles & contrôles",
+				"pauseBadge": "⏸ EN PAUSE",
+				"resetTooltip": "Recommencer",
+				"resumeButtonText": "Reprendre",
+				"startButtonText": "▶ Voler",
+				"timeoutTitle": "CHRONO ÉCOULÉ",
+				"victoryTitle": "ACCORD RÉUSSI !"
+			}
 		}
 	],
 	"sharedTexts": {

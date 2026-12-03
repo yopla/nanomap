@@ -1,0 +1,423 @@
+{
+	"version": 1,
+	"dialogues": [
+		{
+			"id": "dlg_bricolecho",
+			"title": "Bricol'Écho — Accueil & Raccourci Express",
+			"actorId": "",
+			"speakerName": "Bricol'Écho",
+			"speakerIcon": "🫖",
+			"description": "Dialogue d'ouverture avec Bricol'Écho dans la Prairie de Verre : histoire du Grand Carillon, quête annexe rapide et Fin 1.",
+			"startNodeId": "start",
+			"tags": ["narration", "quete", "raccourci"],
+			"nodes": [
+				{
+					"id": "start",
+					"speaker": "",
+					"text": "Tchou-tchou ! Bienvenue sur Solféris, petit voyageur vert !\nTon Prisme de Cap s'est fendu contre une Comète-Carillon… et notre Grand Carillon orbital dort en silence tout là-haut, à l'Observatoire.\n\nPar où veux-tu commencer ?",
+					"onEnterEffects": [
+						{ "type": "set_flag", "key": "bricolecho_parle", "value": "true", "count": 1 }
+					],
+					"choices": [
+						{
+							"label": "🎈 J'ai la Nacelle de Saut Express ! On décolle vite ? (Fin 1)",
+							"nextNodeId": "fin_rapide_ok",
+							"condition": { "type": "has_item", "key": "nacelle_express", "count": 1 },
+							"effects": [
+								{ "type": "consume_item", "key": "nacelle_express", "value": "", "count": 1 },
+								{ "type": "emit_event", "key": "campaign:carillon_ending", "value": "rapide", "count": 1 }
+							]
+						},
+						{
+							"label": "🔧 Parle-moi de ton raccourci express en Montgolfière !",
+							"nextNodeId": "raccourci_hub",
+							"condition": { "type": "always", "key": "", "count": 1 },
+							"effects": [
+								{ "type": "set_flag", "key": "quete_rapide_acceptee", "value": "true", "count": 1 }
+							]
+						},
+						{
+							"label": "🎐 Comment réparer mon Prisme et réveiller le Grand Carillon ?",
+							"nextNodeId": "mission_principale",
+							"condition": { "type": "always", "key": "", "count": 1 },
+							"effects": []
+						},
+						{
+							"label": "📜 Que sais-tu sur les Cinq Voix de Solféris ?",
+							"nextNodeId": "cinq_voix_info",
+							"condition": { "type": "always", "key": "", "count": 1 },
+							"effects": [
+								{ "type": "set_flag", "key": "quete_cinq_voix_acceptee", "value": "true", "count": 1 }
+							]
+						},
+						{
+							"label": "👋 À plus tard, Bricol'Écho !",
+							"nextNodeId": "",
+							"condition": { "type": "always", "key": "", "count": 1 },
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "mission_principale",
+					"speaker": "",
+					"text": "Mes capteurs de théière viennent d'ouvrir la route vers le 🕰️ Jardin des Pendules (où vit Pépé Balancier) et l'☁️ Archipel des Nuages (où veille Nébula Plume) !\n\nForgez l'Accord de Rosée 🎵 et l'Accord d'Aurore 🎶 pour réveiller les échos suivants !",
+					"onEnterEffects": [],
+					"choices": [
+						{ "label": "↩️ Revenir", "nextNodeId": "start", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				},
+				{
+					"id": "raccourci_hub",
+					"speaker": "",
+					"text": "Héhé ! Si tu veux repartir vite sans traverser toute la planète, je peux te prêter ma 🔧 Valve de Saut Express !\n\nFais tinter 3 tiges-carillons ici dans la Prairie, accorde 2 engrenages au Jardin des Pendules, et apporte-moi 1 🎈 Ballon-Étoile (Laine de Cumulus + Souffle d'Aurore).",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🔧 J'ai déjà ta Valve — rappelle-moi la recette !",
+							"nextNodeId": "valve_donnee",
+							"condition": { "type": "flag", "key": "valve_bricolecho_remise", "count": 1 },
+							"effects": []
+						},
+						{
+							"label": "🎈 Voici le Ballon-Étoile ! (Vérifier carillons & engrenages)",
+							"nextNodeId": "check_valve_deja",
+							"condition": { "type": "has_item", "key": "ballon_etoile", "count": 1 },
+							"effects": []
+						},
+						{ "label": "↩️ Compris !", "nextNodeId": "start", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				},
+				{
+					"id": "check_valve_deja",
+					"speaker": "",
+					"text": "Voyons d'abord si je ne t'ai pas déjà confié ma Valve de Saut Express…",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🔧 Ah oui, j'ai déjà ta Valve !",
+							"nextNodeId": "valve_donnee",
+							"condition": { "type": "flag", "key": "valve_bricolecho_remise", "count": 1 },
+							"effects": []
+						},
+						{
+							"label": "🎐 Vérifier mes carillons & engrenages",
+							"nextNodeId": "check_carillons",
+							"condition": { "type": "not_flag", "key": "valve_bricolecho_remise", "count": 1 },
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "check_carillons",
+					"speaker": "",
+					"text": "Voyons si tes carillons de la Prairie et tes engrenages du Jardin sont prêts…",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🎐 Vérifier les 3 carillons de la Prairie",
+							"nextNodeId": "check_engrenages",
+							"condition": { "type": "flag", "key": "prairie_carillons_ok", "count": 1 },
+							"effects": []
+						},
+						{
+							"label": "⏳ Je retourne faire tinter 3 carillons d'abord.",
+							"nextNodeId": "",
+							"condition": { "type": "not_flag", "key": "prairie_carillons_ok", "count": 1 },
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "check_engrenages",
+					"speaker": "",
+					"text": "Les carillons de verre tintent à merveille ! Et du côté des engrenages du Jardin ?",
+					"onEnterEffects": [],
+					"choices": [
+						{
+							"label": "🔧 Prendre la Valve de Saut Express !",
+							"nextNodeId": "valve_donnee",
+							"condition": {
+								"type": "flag",
+								"key": "jardin_engrenages_ok",
+								"count": 1,
+								"logic": "and",
+								"extra": [
+									{ "type": "not_flag", "key": "valve_bricolecho_remise", "count": 1 }
+								]
+							},
+							"effects": [
+								{ "type": "add_item", "key": "valve_bricolecho", "value": "", "count": 1 },
+								{ "type": "set_flag", "key": "valve_bricolecho_remise", "value": "true", "count": 1 },
+								{ "type": "toast", "key": "🔧 Valve reçue ! Assemblez Ballon-Étoile + Valve → Nacelle Express !", "value": "", "count": 1 }
+							]
+						},
+						{
+							"label": "🔧 Rappel : j'ai déjà ta Valve",
+							"nextNodeId": "valve_donnee",
+							"condition": { "type": "flag", "key": "valve_bricolecho_remise", "count": 1 },
+							"effects": []
+						},
+						{
+							"label": "⏳ Je vais accorder 2 engrenages au Jardin des Pendules.",
+							"nextNodeId": "",
+							"condition": { "type": "not_flag", "key": "jardin_engrenages_ok", "count": 1 },
+							"effects": []
+						}
+					]
+				},
+				{
+					"id": "valve_donnee",
+					"speaker": "",
+					"text": "Tchou-tchou ! Tiens ma 🔧 Valve de Saut Express !\nRetourne au Vaisseau, assemble 🎈 Ballon-Étoile + 🔧 Valve de Saut Express = 🎈 Nacelle de Saut Express, puis reviens me voir pour décoller vite !",
+					"onEnterEffects": [],
+					"choices": [
+						{ "label": "🚀 Merci Bricol'Écho !", "nextNodeId": "", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				},
+				{
+					"id": "cinq_voix_info",
+					"speaker": "",
+					"text": "Pour atteindre la Grande Symphonie (Fin 3), parle aux 5 habitants de Solféris et réveille 3 grandes merveilles : les carillons de la Prairie, un circuit de miroirs au Lagon et les lanternes de la Grotte (ou découvre 22 éléments) !",
+					"onEnterEffects": [],
+					"choices": [
+						{ "label": "✨ C'est noté !", "nextNodeId": "start", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				},
+				{
+					"id": "fin_rapide_ok",
+					"speaker": "",
+					"text": "Hooo ! Quelle belle 🎈 Nacelle de Saut Express ! J'attache les derniers rubans d'étoiles… accroche-toi à ton chapeau, petit alien ! Bon vol !",
+					"onEnterEffects": [],
+					"choices": [
+						{ "label": "🎈 Décoller !", "nextNodeId": "", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				}
+			]
+		},
+		{
+			"id": "dlg_pepe_balancier",
+			"title": "Pépé Balancier — Le Jardin des Pendules",
+			"actorId": "",
+			"speakerName": "Pépé Balancier",
+			"speakerIcon": "🕰️",
+			"description": "Horloger-botaniste du Jardin des Pendules : présente les engrenages, l'Atelier Skins et l'Accord de Rosée.",
+			"startNodeId": "start",
+			"tags": ["narration", "quete", "horloge"],
+			"nodes": [
+				{
+					"id": "start",
+					"speaker": "",
+					"text": "Tic-tac, mon jeune ami ! Touchez ou cliquez sur nos grands rouages en cuivre pour les lancer à pleine vitesse !\n\nEt avec ⚙️ Ressort de Cuivre + 🌼 Pollen d'Horloge, forgez ma 🕰️ Montre Fleurie : elle ouvre mon Atelier de Skins Solféris !",
+					"onEnterEffects": [
+						{ "type": "set_flag", "key": "pepe_balancier_parle", "value": "true", "count": 1 }
+					],
+					"choices": [
+						{
+							"label": "🎵 Comment forger l'Accord de Rosée ?",
+							"nextNodeId": "accord",
+							"condition": { "type": "always", "key": "", "count": 1 },
+							"effects": []
+						},
+						{
+							"label": "🔭 Connais-tu Luma-09 ?",
+							"nextNodeId": "luma_souvenir",
+							"condition": { "type": "always", "key": "", "count": 1 },
+							"effects": []
+						},
+						{ "label": "👋 À bientôt Pépé !", "nextNodeId": "", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				},
+				{
+					"id": "accord",
+					"speaker": "",
+					"text": "Rien de plus harmonieux : combinez 🧭 Boussole Carillon + 🕰️ Montre Fleurie au Vaisseau pour obtenir le premier grand Accord : 🎵 Accord de Rosée !",
+					"onEnterEffects": [],
+					"choices": [
+						{ "label": "↩️ Retour", "nextNodeId": "start", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				},
+				{
+					"id": "luma_souvenir",
+					"speaker": "",
+					"text": "Luma-09… Autrefois elle riait en accordant les pendules avec moi. Puis un jour, elle s'est retirée tout en haut de l'Observatoire pour mettre la planète en sourdine… J'espère qu'elle va bien.",
+					"onEnterEffects": [],
+					"choices": [
+						{ "label": "↩️ Retour", "nextNodeId": "start", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				}
+			]
+		},
+		{
+			"id": "dlg_nebula_plume",
+			"title": "Nébula Plume — L'Archipel des Nuages",
+			"actorId": "",
+			"speakerName": "Nébula Plume",
+			"speakerIcon": "☁️",
+			"description": "Berger des nuages pastel : explique les coussins-nuages, les méduses-trampolines et l'Accord d'Aurore.",
+			"startNodeId": "start",
+			"tags": ["narration", "quete", "nuage"],
+			"nodes": [
+				{
+					"id": "start",
+					"speaker": "",
+					"text": "Houp-là ! Tu as rebondi sur nos gros coussins de cumulus ? Et les 🪼 Méduses-Nuages sont toutes douces tant qu'on ne leur tire pas dessus !\n\nAssemble 💧 Rosée + 🌬️ Souffle d'Aurore → 🔔 Clochette de Vent, puis ajoute un 🎈 Ballon-Étoile pour forger 🎶 l'Accord d'Aurore !",
+					"onEnterEffects": [
+						{ "type": "set_flag", "key": "nebula_plume_parle", "value": "true", "count": 1 }
+					],
+					"choices": [
+						{
+							"label": "✨ Et quand les 2 premiers Accords sont prêts ?",
+							"nextNodeId": "echo",
+							"condition": { "type": "always", "key": "", "count": 1 },
+							"effects": []
+						},
+						{ "label": "👋 Merci Nébula !", "nextNodeId": "", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				},
+				{
+					"id": "echo",
+					"speaker": "",
+					"text": "Dès que tu auras forgé 🎵 Accord de Rosée ET 🎶 Accord d'Aurore, le ciel s'ouvrira vers les 🦢 Dunes d'Origami et le 🪞 Lagon des Miroirs !",
+					"onEnterEffects": [],
+					"choices": [
+						{ "label": "↩️ Retour", "nextNodeId": "start", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				}
+			]
+		},
+		{
+			"id": "dlg_pli_dencre",
+			"title": "Pli-d'Encre — Le Secret du Grand Carillon",
+			"actorId": "",
+			"speakerName": "Pli-d'Encre",
+			"speakerIcon": "🦢",
+			"description": "Archiviste origami du Lagon des Miroirs : révèle la vérité sur Luma-09 et ouvre l'Acte III.",
+			"startNodeId": "start",
+			"tags": ["narration", "quete", "origami"],
+			"nodes": [
+				{
+					"id": "start",
+					"speaker": "",
+					"text": "Chut… écoute l'eau du Lagon refléter nos constellations, voyageur.\nNos piliers-miroirs pivotent d'un clic pour relier la lumière !",
+					"onEnterEffects": [
+						{ "type": "set_flag", "key": "pli_dencre_parle", "value": "true", "count": 1 }
+					],
+					"choices": [
+						{
+							"label": "🔍 Pourquoi le Grand Carillon s'est-il tu jadis ?",
+							"nextNodeId": "revelation",
+							"condition": { "type": "always", "key": "", "count": 1 },
+							"effects": [
+								{ "type": "set_flag", "key": "secret_luma_revele", "value": "true", "count": 1 }
+							]
+						},
+						{
+							"label": "📜 Peux-tu vérifier notre avancée des Cinq Voix ?",
+							"nextNodeId": "cinq_voix_stat",
+							"condition": { "type": "always", "key": "", "count": 1 },
+							"effects": [
+								{ "type": "set_flag", "key": "quete_cinq_voix_acceptee", "value": "true", "count": 1 }
+							]
+						},
+						{ "label": "👋 À tout à l'heure, Pli-d'Encre !", "nextNodeId": "", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				},
+				{
+					"id": "revelation",
+					"speaker": "",
+					"text": "Voici ce que racontent mes parchemins pliés :\nLe Grand Carillon ne s'est pas cassé ! C'est Luma-09 elle-même qui l'a mis en sourdine il y a bien longtemps, pour cacher Solféris de bruyants cargos stellaires.\n\nMais aujourd'hui, elle se sent seule dans son silence… Va allumer la 🏮 Grotte aux Lanternes et rejoins-la à l'🔭 Observatoire Doux !",
+					"onEnterEffects": [],
+					"choices": [
+						{ "label": "🏮 Cap sur la Grotte et l'Observatoire !", "nextNodeId": "", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				},
+				{
+					"id": "cinq_voix_stat",
+					"speaker": "",
+					"text": "Lorsque tu auras parlé aux 5 habitants et accompli les 3 merveilles (3 carillons Prairie, 1 circuit Lagon, 3 lanternes Grotte) — ou découvert 22 éléments — la 📜 Partition des Cinq Voix apparaîtra automatiquement dans ton sac !",
+					"onEnterEffects": [],
+					"choices": [
+						{ "label": "↩️ Retour", "nextNodeId": "start", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				}
+			]
+		},
+		{
+			"id": "dlg_luma_09",
+			"title": "Luma-09 — L'Horlogère du Phare",
+			"actorId": "",
+			"speakerName": "Luma-09",
+			"speakerIcon": "🔭",
+			"description": "Rencontre émouvante avec Luma-09 à l'Observatoire Doux : Fin 2 (Diapason du Phare) et Fin 3 (Cœur Symphonique).",
+			"startNodeId": "start",
+			"tags": ["narration", "quete", "carillon"],
+			"nodes": [
+				{
+					"id": "start",
+					"speaker": "",
+					"text": "…Tu as donc traversé la brume et rallumé nos lanternes, petit visiteur des étoiles.\nJ'avais peur que la musique de Solféris n'attire à nouveau le vacarme… mais le silence est devenu plus froid que le ciel.\n\nDis-moi, qu'apportes-tu devant le Grand Carillon ?",
+					"onEnterEffects": [
+						{ "type": "set_flag", "key": "luma_09_parle", "value": "true", "count": 1 }
+					],
+					"choices": [
+						{
+							"label": "🌟 Offrir le Cœur Symphonique (Fin 3 — Grande Symphonie !)",
+							"nextNodeId": "fin_symphonie",
+							"condition": { "type": "has_item", "key": "coeur_symphonie", "count": 1 },
+							"effects": [
+								{ "type": "consume_item", "key": "coeur_symphonie", "value": "", "count": 1 },
+								{ "type": "emit_event", "key": "campaign:carillon_ending", "value": "symphonie", "count": 1 }
+							]
+						},
+						{
+							"label": "🎐 Offrir le Diapason du Phare (Fin 2 — Envol Harmonique !)",
+							"nextNodeId": "fin_harmonie",
+							"condition": { "type": "has_item", "key": "diapason_phare", "count": 1 },
+							"effects": [
+								{ "type": "consume_item", "key": "diapason_phare", "value": "", "count": 1 },
+								{ "type": "emit_event", "key": "campaign:carillon_ending", "value": "harmonie", "count": 1 }
+							]
+						},
+						{
+							"label": "📜 Comment forger le Diapason et le Cœur Symphonique ?",
+							"nextNodeId": "recette_finale",
+							"condition": { "type": "always", "key": "", "count": 1 },
+							"effects": [
+								{ "type": "set_flag", "key": "quete_cinq_voix_acceptee", "value": "true", "count": 1 }
+							]
+						},
+						{ "label": "👋 À très vite, Luma-09.", "nextNodeId": "", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				},
+				{
+					"id": "recette_finale",
+					"speaker": "",
+					"text": "1) Assemble 🗝️ Clef d'Harmonie (🎵+🎶) + 🌙 Astre Chantant (🎼+🔦) → 🎐 Diapason du Phare (Fin 2).\n2) Si tu réunis aussi la 📜 Partition des Cinq Voix (5 habitants + 3 merveilles ou 22 découvertes), assemble 🎐+📜 → 🌟 Cœur Symphonique (Fin 3) !",
+					"onEnterEffects": [],
+					"choices": [
+						{ "label": "↩️ Retour", "nextNodeId": "start", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				},
+				{
+					"id": "fin_harmonie",
+					"speaker": "",
+					"text": "Écoute… Le Grand Carillon vibre à nouveau, et ton Prisme de Cap est réparé par sa lumière !\nMerci de nous avoir appris à ne plus craindre de chanter.",
+					"onEnterEffects": [],
+					"choices": [
+						{ "label": "🎐 Redécoller dans l'harmonie !", "nextNodeId": "", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				},
+				{
+					"id": "fin_symphonie",
+					"speaker": "",
+					"text": "Toutes les Cinq Voix de Solféris résonnent à l'unisson ! Emporte ce Mini-Satellite Carillon pour qu'il chante à tes côtés parmi les étoiles… Solféris sera toujours ta maison.",
+					"onEnterEffects": [],
+					"choices": [
+						{ "label": "🌟 Lancer la Grande Symphonie !", "nextNodeId": "", "condition": { "type": "always", "key": "", "count": 1 }, "effects": [] }
+					]
+				}
+			]
+		}
+	]
+}

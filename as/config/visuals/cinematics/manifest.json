@@ -81,6 +81,66 @@
 			"durationFrames": 315,
 			"fps": 30,
 			"durationSec": 10.5
+		},
+		{
+			"id": "carillon_crash_ouverture",
+			"name": "🎐 Crash sur la Planète Carillon (3 Plans)",
+			"description": "Ouverture de La Planète Carillon : frôlement de la Comète-Carillon, Prisme de Cap brisé, atterrissage dans la Prairie de Verre et accueil de Bricol'Écho.",
+			"category": "story",
+			"chapter": "Acte I — Solféris",
+			"tags": ["carillon", "crash", "ouverture"],
+			"shotsCount": 3,
+			"durationFrames": 340,
+			"fps": 30,
+			"durationSec": 11.3
+		},
+		{
+			"id": "carillon_reveil_echo",
+			"name": "✨ Le Réveil des Échos & la Silhouette du Phare (3 Plans)",
+			"description": "Interlude d'Acte II : les deux premiers Accords résonnent, ouvrant les Dunes d'Origami et le Lagon des Miroirs vers Luma-09.",
+			"category": "story",
+			"chapter": "Acte II — Solféris",
+			"tags": ["carillon", "echo", "revelation"],
+			"shotsCount": 3,
+			"durationFrames": 270,
+			"fps": 30,
+			"durationSec": 9.0
+		},
+		{
+			"id": "carillon_fin_rapide",
+			"name": "🎈 Fin 1 — L'Évasion en Montgolfière Stellaire (3 Plans)",
+			"description": "Fin Rapide : envolée joyeuse grâce à la Nacelle Express de Bricol'Écho.",
+			"category": "ending",
+			"chapter": "Fins — Solféris",
+			"tags": ["carillon", "fin", "raccourci"],
+			"shotsCount": 3,
+			"durationFrames": 300,
+			"fps": 30,
+			"durationSec": 10.0
+		},
+		{
+			"id": "carillon_fin_harmonie",
+			"name": "🎐 Fin 2 — L'Envol Harmonique (4 Plans)",
+			"description": "Fin Principale : le Diapason du Phare réveille le Grand Carillon avec Luma-09.",
+			"category": "ending",
+			"chapter": "Fins — Solféris",
+			"tags": ["carillon", "fin", "harmonie"],
+			"shotsCount": 4,
+			"durationFrames": 360,
+			"fps": 30,
+			"durationSec": 12.0
+		},
+		{
+			"id": "carillon_fin_symphonie",
+			"name": "🌟 Fin 3 — La Grande Symphonie de Solféris (4 Plans)",
+			"description": "Fin Parfaite : les Cinq Voix unissent leurs chants et offrent un Mini-Satellite Carillon.",
+			"category": "ending",
+			"chapter": "Fins — Solféris",
+			"tags": ["carillon", "fin", "symphonie"],
+			"shotsCount": 4,
+			"durationFrames": 390,
+			"fps": 30,
+			"durationSec": 13.0
 		}
 	]
 }

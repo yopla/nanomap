@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Orchestrateur Campagne — La Planète Carillon</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "endingCinematicsJson",
+      "label": "Cinématiques des 3 Fins (JSON)",
+      "type": "textarea",
+      "default": "{\"rapide\":\"carillon_fin_rapide\",\"harmonie\":\"carillon_fin_harmonie\",\"symphonie\":\"carillon_fin_symphonie\"}"
+    }
+  ]
+}
+</script>
+<style>
+  .car-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .car-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(18, 22, 46, 0.94);
+    border: 2px solid rgba(110, 231, 255, 0.34);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .car-card.done { border-color: rgba(115, 250, 209, 0.65); background: rgba(18, 44, 48, 0.92); }
+  .car-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 800; color: #f8fafc; font-size: 16px; }
+  .car-pill { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(255, 209, 102, 0.16); border: 1px solid rgba(255, 209, 102, 0.45); color: #ffe082; }
+  .car-pill.done { background: rgba(115, 250, 209, 0.16); border-color: rgba(115, 250, 209, 0.55); color: #73fad1; }
+  .car-desc { font-size: 14px; line-height: 1.45; color: rgba(226, 238, 252, 0.9); }
+  .car-btn {
+    margin-top: 4px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(255, 209, 102, 0.65);
+    background: linear-gradient(135deg, rgba(251, 146, 60, 0.92), rgba(110, 231, 255, 0.88));
+    color: #161326;
+    font-weight: 900;
+    font-size: 14px;
+    cursor: pointer;
+  }
+</style>
+<script>
+// Extension solo : campagne_carillon.html
+// Suit les interactions des 7 biomes, la quête annexe express, les Cinq Voix et les 3 fins.
+(() => {
+  const FILENAME = "campagne_carillon.html";
+  const STYLE_ID = "assemblage-carillon-style";
+
+  const ENDINGS = [
+    { id: "rapide", flag: "fin_rapide_carillon", icon: "🎈", title: "Fin 1 — L'Évasion en Montgolfière", desc: "Quête annexe de Bricol'Écho : décollage express grâce à la Nacelle de Saut Express.", defaultCin: "carillon_fin_rapide" },
+    { id: "harmonie", flag: "fin_harmonie_carillon", icon: "🎐", title: "Fin 2 — L'Envol Harmonique", desc: "Fin principale : rallumez le Grand Carillon avec le Diapason du Phare (Luma-09).", defaultCin: "carillon_fin_harmonie" },
+    { id: "symphonie", flag: "fin_symphonie_carillon", icon: "🌟", title: "Fin 3 — La Grande Symphonie", desc: "Fin parfaite : unissez les Cinq Voix pour forger le Cœur Symphonique.", defaultCin: "carillon_fin_symphonie" },
+  ];
+
+  function escapeHtml(s) {
+    return String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  }
+
+  function injectStyle() {
+    const old = document.getElementById(STYLE_ID);
+    if (old) old.remove();
+    const src = Array.from(document.querySelectorAll("style")).find((el) => el.textContent && el.textContent.includes(".car-wrap"));
+    if (!src) return () => {};
+    const st = document.createElement("style");
+    st.id = STYLE_ID;
+    st.textContent = src.textContent;
+    document.head.appendChild(st);
+    return () => { if (st.parentNode) st.remove(); };
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host) {
+      const removeStyle = injectStyle();
+      host.registerCleanup(removeStyle);
+
+      let cinMap = {
+        rapide: "carillon_fin_rapide",
+        harmonie: "carillon_fin_harmonie",
+        symphonie: "carillon_fin_symphonie",
+      };
+      try {
+        const raw = JSON.parse(String(host.ui.getConfig("endingCinematicsJson", "{}") || "{}"));
+        if (raw && typeof raw === "object") cinMap = Object.assign(cinMap, raw);
+      } catch (_e) {}
+
+      const saved = host.state.get() || {};
+      const state = {
+        chimes: Number(saved.chimes || 0),
+        gears: Number(saved.gears || 0),
+        clouds: Number(saved.clouds || 0),
+        origami: Number(saved.origami || 0),
+        mirrors: Number(saved.mirrors || 0),
+        lanterns: Number(saved.lanterns || 0),
+        carillonRings: Number(saved.carillonRings || 0),
+        mobsDefeated: Number(saved.mobsDefeated || 0),
+        npcsVisited: Array.isArray(saved.npcsVisited) ? saved.npcsVisited.slice() : [],
+        partitionGranted: Boolean(saved.partitionGranted),
+        endings: Object.assign({ rapide: false, harmonie: false, symphonie: false }, saved.endings || {}),
+      };
+
+      function persist() {
+        host.state.set(state, true);
+      }
+
+      function setFlagOnce(flagKey, toastText = "") {
+        if (!host.progress || typeof host.progress.setFlag !== "function") return false;
+        if (host.progress.getFlag(flagKey, false)) return false;
+        host.progress.setFlag(flagKey, true, true);
+        if (toastText) host.ui.showToast(toastText);
+        return true;
+      }
+
+      function syncStat(statKey, val) {
+        if (!host.progress || typeof host.progress.setStat !== "function") return;
+        const clean = Math.max(0, Math.floor(Number(val || 0)));
+        if (Number(host.progress.getStat(statKey) || 0) !== clean) {
+          host.progress.setStat(statKey, clean, true);
+        }
+      }
+
+      function checkCinqVoixReward() {
+        if (state.partitionGranted) return;
+        const wondersDone = (state.chimes >= 3 ? 1 : 0) + (state.mirrors >= 1 ? 1 : 0) + (state.lanterns >= 3 ? 1 : 0);
+        const discCount = host.game && host.game.discovered ? host.game.discovered.size : 0;
+        const fiveVoicesOk = (state.npcsVisited.length >= 5 && wondersDone >= 3) || discCount >= 22;
+        if (fiveVoicesOk) {
+          state.partitionGranted = true;
+          persist();
+          setFlagOnce("cinq_voix_pretes", "📜 Partition des Cinq Voix révélée !");
+          if (host.game && typeof host.game.addItem === "function") {
+            const hasIt = typeof host.game.getQty === "function" && host.game.getQty("partition_etoiles") > 0;
+            if (!hasIt) host.game.addItem("partition_etoiles", 1, true);
+          }
+        }
+      }
+
+      function syncProgressFlags() {
+        syncStat("carillon_chimes", state.chimes);
+        syncStat("carillon_gears", state.gears);
+        syncStat("carillon_clouds", state.clouds);
+        syncStat("carillon_origami", state.origami);
+        syncStat("carillon_mirrors", state.mirrors);
+        syncStat("carillon_lanterns", state.lanterns);
+        syncStat("carillon_mobs", state.mobsDefeated);
+        syncStat("carillon_npcs_count", state.npcsVisited.length);
+
+        if (state.chimes >= 3) setFlagOnce("prairie_carillons_ok", "🎐 3 carillons accordés dans la Prairie !");
+        if (state.gears >= 2) setFlagOnce("jardin_engrenages_ok", "⚙️ 2 engrenages accordés au Jardin !");
+        if (state.clouds >= 3) setFlagOnce("nuages_rebonds_ok", "☁️ 3 nuages-trampolines activés !");
+        if (state.origami >= 3) setFlagOnce("origami_plis_ok", "🦢 3 plaques d'origami dépliées !");
+        if (state.mirrors >= 1) setFlagOnce("lagon_miroir_ok", "🪞 Circuit de miroirs du Lagon aligné !");
+        if (state.lanterns >= 3) setFlagOnce("grotte_lanternes_ok", "🏮 3 lanternes allumées dans la Grotte !");
+        if (state.mobsDefeated >= 2) setFlagOnce("carillon_chasse_ok", "✨ 2 gardiens pacifiés !");
+        if (state.npcsVisited.length >= 5) setFlagOnce("cinq_habitants_rencontres");
+        checkCinqVoixReward();
+      }
+
+      syncProgressFlags();
+
+      function handleBiomeEvent(detail) {
+        if (!detail || !detail.type) return;
+        const t = String(detail.type);
+        if (t === "chime_rung") state.chimes += 1;
+        else if (t === "gear_tuned") state.gears += 1;
+        else if (t === "cloud_bounced") state.clouds += 1;
+        else if (t === "origami_unfolded") state.origami += 1;
+        else if (t === "mirror_circuit") state.mirrors += 1;
+        else if (t === "lantern_lit") state.lanterns += 1;
+        else if (t === "carillon_ring") state.carillonRings += 1;
+        else return;
+        persist();
+        syncProgressFlags();
+      }
+
+      const bus = { emit: (type, payload) => handleBiomeEvent(Object.assign({ type }, payload || {})) };
+      window.AssemblageCarillonBus = bus;
+      const onDomEvent = (ev) => handleBiomeEvent(ev && ev.detail);
+      window.addEventListener("assemblage:carillon", onDomEvent);
+      host.registerCleanup(() => {
+        window.removeEventListener("assemblage:carillon", onDomEvent);
+        if (window.AssemblageCarillonBus === bus) delete window.AssemblageCarillonBus;
+      });
+
+      host.events.on("actor:killed", (ev) => {
+        if (!ev || !ev.actorId) return;
+        if (ev.actorId === "automate_carillon" || ev.actorId === "scarabee_miroir") {
+          state.mobsDefeated += 1;
+          persist();
+          syncProgressFlags();
+        }
+      });
+
+      host.events.on("dialogue:started", (ev) => {
+        const dlgId = String((ev && ev.dialogue && ev.dialogue.id) || (ev && ev.dialogueId) || "").trim();
+        if (!dlgId) return;
+        if (!state.npcsVisited.includes(dlgId)) {
+          state.npcsVisited.push(dlgId);
+          persist();
+          syncProgressFlags();
+        }
+      });
+
+      host.events.on("element:crafted", () => {
+        checkCinqVoixReward();
+      });
+
+      function playCinematic(cinId, onDone) {
+        if (window.AssemblageCinematics && typeof window.AssemblageCinematics.playOverlay === "function") {
+          window.AssemblageCinematics.playOverlay(cinId, { onComplete: onDone });
+        } else if (typeof onDone === "function") {
+          onDone();
+        }
+      }
+
+      function openEndingsModal(justUnlockedId = "") {
+        const countDone = ENDINGS.filter((e) => state.endings[e.id]).length;
+        const cardsHtml = ENDINGS.map((e) => {
+          const unlocked = Boolean(state.endings[e.id]);
+          const isNew = e.id === justUnlockedId;
+          return `
+            <div class="car-card ${unlocked ? "done" : ""}">
+              <div class="car-head">
+                <span>${e.icon} ${escapeHtml(e.title)}</span>
+                <span class="car-pill ${unlocked ? "done" : ""}">${unlocked ? (isNew ? "✨ Débloquée !" : "✅ Obtenue") : "🔒 À découvrir"}</span>
+              </div>
+              <div class="car-desc">${escapeHtml(e.desc)}</div>
+              ${unlocked ? `<button type="button" class="car-btn" data-replay-end="${e.id}">🎬 Rejouer la cinématique</button>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        host.ui.showModal({
+          icon: "🎐",
+          title: `Fins de La Planète Carillon (${countDone}/3)`,
+          html: `<div class="car-wrap"><div class="car-desc">Vous pouvez continuer votre exploration à Solféris pour débloquer les 3 fins différentes.</div>${cardsHtml}</div>`,
+          onMount(bodyEl) {
+            bodyEl.querySelectorAll("[data-replay-end]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const eid = String(btn.dataset.replayEnd || "");
+                const cinId = cinMap[eid] || "carillon_fin_harmonie";
+                if (typeof host.ui.closeModal === "function") host.ui.closeModal();
+                playCinematic(cinId, () => openEndingsModal(""));
+              });
+            });
+          },
+        });
+      }
+
+      host.events.on("campaign:carillon_ending", (payload) => {
+        const rawKind = String((payload && payload.value) || "harmonie").trim().toLowerCase();
+        const kind = (rawKind === "rapide" || rawKind === "symphonie") ? rawKind : "harmonie";
+        state.endings[kind] = true;
+        persist();
+        const def = ENDINGS.find((e) => e.id === kind) || ENDINGS[1];
+        setFlagOnce(def.flag);
+        setFlagOnce("premiere_fin_carillon");
+        const cinId = cinMap[kind] || def.defaultCin;
+        playCinematic(cinId, () => openEndingsModal(kind));
+      });
+
+      if (typeof host.ui.addSettingButton === "function") {
+        host.ui.addSettingButton({
+          id: "carillon_endings_gallery",
+          label: "🎐 Galerie des 3 Fins (Solféris)",
+          desc: "Consultez votre progression vers les 3 fins et rejouez leurs cinématiques.",
+          buttonText: "🎐 Voir",
+          onClick: () => {
+            try { host.game.closeSettingsUI(); } catch (_e) {}
+            openEndingsModal("");
+          },
+        });
+      }
+    },
+  };
+})();
+</script>
+</body>
+</html>

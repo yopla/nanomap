@@ -1,0 +1,259 @@
+{
+	"version": 1,
+	"id": "carillon_crash_ouverture",
+	"name": "🎐 Crash sur la Planète Carillon (3 Plans)",
+	"description": "Ouverture poétique : le vaisseau de l'Alien frôle une Comète-Carillon, son Prisme de Cap éclate, et il atterrit dans la Prairie de Verre sous les yeux de Bricol'Écho.",
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0,
+	"music": {
+		"preset": "scifi_crash",
+		"durationSec": 11.5
+	},
+	"shots": [
+		{
+			"id": "plan_1_comete_carillon",
+			"title": "Plan 1 — La Comète-Carillon",
+			"duration": 110,
+			"bgTop": "#0d0b24",
+			"bgMid": "#221a4a",
+			"bgBottom": "#3c235c",
+			"vignette": 0.25,
+			"transition": { "type": "flash_white", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 0.98, "rot": 0, "shake": 0.2, "ease": "easeInOut" },
+				{ "f": 65, "x": 16, "y": 8, "zoom": 1.1, "rot": -2, "shake": 4.2, "ease": "easeInOut" },
+				{ "f": 110, "x": 30, "y": 24, "zoom": 1.2, "rot": 4.5, "shake": 7.5, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "c1_stars",
+					"name": "Étoiles",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 110,
+					"parallax": 0.25,
+					"params": { "count": 90, "seed": 77, "twinkle": 1.2, "speedX": -6 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "c1_aurora",
+					"name": "Aurores Pastel",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 110,
+					"parallax": 0.4,
+					"params": { "colors": ["#6ee7ff", "#f9a8d4", "#ffd166"], "waves": 3, "yOffset": -110, "amplitude": 34, "speed": 1.1 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.8, "ease": "linear" }]
+				},
+				{
+					"id": "c1_meteors",
+					"name": "Pluie d'Éclats",
+					"kind": "preset_vector",
+					"preset": "meteor_storm",
+					"visible": true,
+					"startFrame": 18,
+					"endFrame": 110,
+					"parallax": 0.65,
+					"params": { "count": 10, "color": "#ffd166", "accent": "#f472b6", "angle": 24, "speed": 1.1, "seed": 19 },
+					"keys": [
+						{ "f": 18, "x": 0, "y": 0, "alpha": 0, "ease": "easeOut" },
+						{ "f": 45, "x": 0, "y": 0, "alpha": 0.95, "ease": "linear" }
+					]
+				},
+				{
+					"id": "c1_ship",
+					"name": "Vaisseau de l'Alien",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 110,
+					"parallax": 1.0,
+					"params": { "thruster": 0.9, "smoke": 0.2, "cockpitAlien": true, "cockpitPanic": true },
+					"keys": [
+						{ "f": 0, "x": -150, "y": -35, "rot": 0, "sx": 1.02, "sy": 1.02, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 55, "x": -10, "y": -5, "rot": 8, "sx": 1.1, "sy": 1.1, "alpha": 1, "ease": "easeIn" },
+						{ "f": 110, "x": 120, "y": 80, "rot": 24, "sx": 1.15, "sy": 1.15, "alpha": 1, "ease": "linear" }
+					]
+				}
+			]
+		},
+		{
+			"id": "plan_2_atterrissage_prairie",
+			"title": "Plan 2 — Atterrissage dans la Prairie de Verre",
+			"duration": 120,
+			"bgTop": "#1b163a",
+			"bgMid": "#34275c",
+			"bgBottom": "#254856",
+			"vignette": 0.2,
+			"transition": { "type": "cut", "duration": 0 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.0, "rot": 0, "shake": 4.5, "ease": "easeOut" },
+				{ "f": 45, "x": 0, "y": 4, "zoom": 1.06, "rot": 0, "shake": 1.0, "ease": "easeInOut" },
+				{ "f": 120, "x": 10, "y": 0, "zoom": 1.08, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "c2_ground",
+					"name": "Sol de Verre",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 120,
+					"parallax": 1.0,
+					"params": { "groundY": 110, "colorA": "#3b2d62", "colorB": "#2b525c" },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "c2_dust",
+					"name": "Nuage d'Atterrissage",
+					"kind": "preset_vector",
+					"preset": "dust_burst",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 60,
+					"parallax": 1.0,
+					"params": { "color": "#a5f3fc", "progress": 0.5 },
+					"keys": [
+						{ "f": 0, "x": -10, "y": 102, "alpha": 0.9, "ease": "easeOut" },
+						{ "f": 60, "x": -10, "y": 95, "alpha": 0, "ease": "linear" }
+					]
+				},
+				{
+					"id": "c2_ship",
+					"name": "Vaisseau Posé",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 120,
+					"parallax": 1.0,
+					"params": { "thruster": 0.0, "smoke": 0.65, "rampOpen": 1.0, "cockpitAlien": false },
+					"keys": [
+						{ "f": 0, "x": -105, "y": 35, "rot": 12, "sx": 1.05, "sy": 1.05, "alpha": 1, "ease": "bounce" },
+						{ "f": 38, "x": -95, "y": 78, "rot": -4, "sx": 1.05, "sy": 1.05, "alpha": 1, "ease": "linear" }
+					]
+				},
+				{
+					"id": "c2_prisme",
+					"name": "Prisme Brisé",
+					"kind": "visual",
+					"visualId": "prisme_cap_brise_visuel",
+					"visible": true,
+					"startFrame": 18,
+					"endFrame": 120,
+					"parallax": 1.0,
+					"keys": [
+						{ "f": 18, "x": -40, "y": 55, "rot": 0, "sx": 0.9, "sy": 0.9, "alpha": 1, "ease": "easeOut" },
+						{ "f": 60, "x": 110, "y": 96, "rot": 220, "sx": 1.0, "sy": 1.0, "alpha": 1, "ease": "linear" }
+					]
+				},
+				{
+					"id": "c2_alien",
+					"name": "Alien Curieux",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "saut_boing",
+					"mood": "etourdi",
+					"visible": true,
+					"startFrame": 45,
+					"endFrame": 120,
+					"parallax": 1.0,
+					"keys": [
+						{ "f": 45, "x": -45, "y": 84, "sx": 0.9, "sy": 0.9, "alpha": 0, "lookX": 110, "lookY": 80, "clip": "saut_boing", "ease": "easeOut" },
+						{ "f": 75, "x": 20, "y": 86, "sx": 1.05, "sy": 1.05, "alpha": 1, "lookX": 110, "lookY": 80, "clip": "idle_curieux", "ease": "linear" }
+					]
+				}
+			]
+		},
+		{
+			"id": "plan_3_bricolecho_rencontre",
+			"title": "Plan 3 — Bricol'Écho & la Prairie Chantante",
+			"duration": 110,
+			"bgTop": "#1b163a",
+			"bgMid": "#2f2459",
+			"bgBottom": "#254856",
+			"vignette": 0.18,
+			"transition": { "type": "fade_black", "duration": 12 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.05, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 110, "x": 18, "y": -6, "zoom": 1.12, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "c3_particles",
+					"name": "Lucioles Musicales",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 110,
+					"parallax": 0.7,
+					"params": { "mode": "float", "count": 32, "colors": ["#6ee7ff", "#f9a8d4", "#ffd166"], "seed": 51, "speed": 0.8 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.9, "ease": "linear" }]
+				},
+				{
+					"id": "c3_ground",
+					"name": "Prairie",
+					"kind": "preset_vector",
+					"preset": "astral_ground",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 110,
+					"parallax": 1.0,
+					"params": { "groundY": 110, "colorA": "#3b2d62", "colorB": "#2b525c" },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "c3_alien",
+					"name": "Alien Salue",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "salut_coucou",
+					"mood": "curieux",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 110,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -70, "y": 82, "sx": 1.1, "sy": 1.1, "alpha": 1, "lookX": 85, "lookY": 60, "ease": "linear" }]
+				},
+				{
+					"id": "c3_bricolecho",
+					"name": "Bricol'Écho",
+					"kind": "symbol",
+					"symbolId": "bricolecho_anime",
+					"tint": "#f6ad55",
+					"visible": true,
+					"startFrame": 10,
+					"endFrame": 110,
+					"parallax": 1.0,
+					"keys": [
+						{ "f": 10, "x": 200, "y": 72, "sx": 1.45, "sy": 1.45, "alpha": 0, "ease": "easeOut" },
+						{ "f": 45, "x": 92, "y": 74, "sx": 1.55, "sy": 1.55, "alpha": 1, "ease": "linear" }
+					]
+				},
+				{
+					"id": "c3_waves",
+					"name": "Ondes de Carillon",
+					"kind": "preset_vector",
+					"preset": "radio_waves",
+					"visible": true,
+					"startFrame": 35,
+					"endFrame": 110,
+					"parallax": 1.0,
+					"params": { "color": "#6ee7ff", "accent": "#ffd166", "arcs": 4, "radius": 110, "speed": 0.04, "fullCircle": true },
+					"keys": [{ "f": 35, "x": 92, "y": 55, "alpha": 0.8, "ease": "linear" }]
+				}
+			]
+		}
+	]
+}

@@ -138,7 +138,7 @@
 
     chunkStates.set(`${cx},${cy}`, { cx, cy, pads });
 
-    return {
+    const ch = {
       cx,
       cy,
       ox,
@@ -157,6 +157,8 @@
       pickups,
       colliders: [],
     };
+    C.precache25DGround(ch, env, drawStaticDecor);
+    return ch;
   }
 
   function drawStaticDecor(g, ch) {
@@ -217,6 +219,7 @@
   }
 
   function drawWorldAfter(ctx) {
+    if (C.is25DActive()) return;
     for (const b of bubbles) {
       const a = C.clamp(b.life / b.maxLife, 0, 1);
       ctx.save();
@@ -241,19 +244,58 @@
       for (const st of chunkStates.values()) {
         if (!C.isChunkVisible(st, bounds, 512)) continue;
         for (const pad of st.pads) {
-          push(pad.y, (ctx, projectPoint, eased) => {
-            const pt = projectPoint(pad.x + pad.ox, pad.y + pad.oy, 10 * eased);
+          push(pad.y, (ctx, projectPoint, eased, timeSec) => {
+            const xw = pad.x + pad.ox;
+            const yw = pad.y + pad.oy;
+            const base = projectPoint(xw, yw, 0);
+            const pt = projectPoint(xw, yw, (10 + pad.squash * 6) * eased);
+            const sx = (1 + pad.squash * 0.16) * pt.scale;
+            const sy = (1 - pad.squash * 0.1) * pt.scale;
+            const bob = Math.sin(timeSec * 2 + pad.noteIdx) * 1.8 * pt.scale;
+
             ctx.save();
+            // Ombre au sol
+            ctx.fillStyle = "rgba(18, 12, 42, 0.28)";
+            ctx.beginPath();
+            ctx.ellipse(base.x, base.y + 4 * base.scale, pad.r * 1.02 * base.scale, pad.r * 0.56 * base.scale, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Coussin nuageux 3 lobes soulevé en 2.5D
+            ctx.translate(pt.x, pt.y + bob);
+            ctx.scale(sx, sy);
             ctx.fillStyle = pad.tint;
             ctx.strokeStyle = "#161326";
-            ctx.lineWidth = 2 * pt.scale;
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
-            ctx.ellipse(pt.x, pt.y, pad.r * pt.scale, pad.r * 0.68 * pt.scale, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, pad.r, pad.r * 0.68, 0, 0, Math.PI * 2);
+            ctx.ellipse(-pad.r * 0.55, 2, pad.r * 0.52, pad.r * 0.42, 0, 0, Math.PI * 2);
+            ctx.ellipse(pad.r * 0.55, 2, pad.r * 0.52, pad.r * 0.42, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+            ctx.beginPath();
+            ctx.ellipse(-pad.r * 0.24, -pad.r * 0.24, pad.r * 0.44, pad.r * 0.2, -0.2, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
           }, pad.x);
         }
+      }
+      for (const b of bubbles) {
+        push(b.y, (ctx, projectPoint, eased) => {
+          const pt = projectPoint(b.x, b.y, 24 * eased);
+          const a = C.clamp(b.life / b.maxLife, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = a * 0.8;
+          ctx.fillStyle = b.col;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = Math.max(1, 1.4 * pt.scale);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, b.r * pt.scale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }, b.x);
       }
     });
   }
@@ -345,6 +387,7 @@
     id: GENERATOR_ID,
     name: "Archipel des Nuages",
     description: "Mer de nuages pastel aux coussins-trampolines élastiques et bulles d'aurore.",
+    defaultParallax25D: true,
     sampleBiome,
     sampleElev,
     sampleDetail,

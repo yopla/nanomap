@@ -81,8 +81,7 @@
 
     const { subCount, subSize, tiles } = C.makeTiles(cx, cy, env, sampleGroundColor);
     const spots = [];
-    const rocks = [];
-    const flora = [];
+    const mossRocks = [];
     const gears = [];
     const flowers = [];
     const colliders = [];
@@ -94,7 +93,7 @@
       const wy = oy + 40 + rng() * (CHUNK_SIZE - 80);
       if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS) continue;
       const rad = 14 + rng() * 12;
-      rocks.push({ x: wx, y: wy, r: rad, rot: rng() * Math.PI });
+      mossRocks.push({ x: wx, y: wy, r: rad, rot: rng() * Math.PI });
       C.registerSpot(spots, wx, wy, rad);
       if (rad > 20) colliders.push({ x: wx, y: wy, r: rad * 0.72 });
     }
@@ -145,7 +144,7 @@
 
     chunkStates.set(`${cx},${cy}`, { cx, cy, gears, flowers });
 
-    return {
+    const ch = {
       cx,
       cy,
       ox,
@@ -157,16 +156,19 @@
       subSize,
       tiles,
       craters: [],
-      rocks,
+      rocks: [],
       crystals: [],
-      flora,
+      flora: [],
+      mossRocks,
       pickups,
       colliders,
     };
+    C.precache25DGround(ch, env, drawStaticDecor);
+    return ch;
   }
 
   function drawStaticDecor(g, ch) {
-    for (const r of ch.rocks || []) {
+    for (const r of ch.mossRocks || []) {
       g.save();
       g.translate(r.x, r.y);
       g.rotate(r.rot);
@@ -298,19 +300,36 @@
             const sway = Math.sin(timeSec * 3.14 + fl.phase) * 0.42;
             const b = projectPoint(fl.x, fl.y, 0);
             const t = projectPoint(fl.x + Math.sin(sway) * fl.h, fl.y, Math.cos(sway) * fl.h * eased);
-            ctx.strokeStyle = "#68d391";
-            ctx.lineWidth = 2.2 * b.scale;
+            ctx.save();
+            // Ombre au sol
+            ctx.fillStyle = "rgba(18, 22, 14, 0.34)";
+            ctx.beginPath();
+            ctx.ellipse(b.x, b.y + 1.5 * b.scale, 7 * b.scale, 3.2 * b.scale, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Tige avec contour encre
+            ctx.strokeStyle = "#161326";
+            ctx.lineWidth = Math.max(2, 4.2 * b.scale);
+            ctx.lineCap = "round";
             ctx.beginPath();
             ctx.moveTo(b.x, b.y);
             ctx.lineTo(t.x, t.y);
             ctx.stroke();
+            ctx.strokeStyle = "#68d391";
+            ctx.lineWidth = Math.max(1.2, 2.2 * b.scale);
+            ctx.stroke();
+            // Tête florale + cœur pâle
             ctx.fillStyle = fl.col;
             ctx.strokeStyle = "#161326";
-            ctx.lineWidth = 1.6 * t.scale;
+            ctx.lineWidth = 1.8 * t.scale;
             ctx.beginPath();
-            ctx.arc(t.x, t.y, 6.5 * t.scale, 0, Math.PI * 2);
+            ctx.arc(t.x, t.y, 6.8 * t.scale, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
+            ctx.fillStyle = "#fef9c3";
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, 2.5 * t.scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           }, fl.x);
         }
       }
@@ -390,6 +409,7 @@
     id: GENERATOR_ID,
     name: "Jardin des Pendules",
     description: "Jardin botanique d'horlogerie aux rouages tactiles en cuivre et fleurs-métronomes.",
+    defaultParallax25D: true,
     sampleBiome,
     sampleElev,
     sampleDetail,

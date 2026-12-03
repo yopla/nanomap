@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Atelier de Skins Solféris</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "targetElementId",
+      "label": "Élément déclencheur",
+      "type": "element",
+      "default": "montre_fleurie"
+    },
+    {
+      "key": "buttonText",
+      "label": "Texte du bouton",
+      "type": "text",
+      "default": "🕰️ Ouvrir l'Atelier Skins Solféris"
+    }
+  ]
+}
+</script>
+<style>
+  .cskin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 520px) { .cskin-grid { grid-template-columns: 1fr; } }
+  .cskin-card {
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(20, 24, 48, 0.95);
+    border: 2px solid rgba(110, 231, 255, 0.4);
+    color: #f8fafc;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cskin-card.active { border-color: #ffd166; box-shadow: 0 0 0 1px #ffd166; }
+  .cskin-title { font-weight: 800; font-size: 14px; }
+  .cskin-desc { font-size: 12.5px; color: rgba(210, 228, 248, 0.86); }
+  .cskin-reset {
+    margin-top: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(148, 163, 184, 0.5);
+    background: rgba(30, 41, 59, 0.85);
+    color: #e2e8f0;
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+<script>
+// Atelier de Skins exclusif à La Planète Carillon : palette + compagnon orbital cartoon.
+(() => {
+  const FILENAME = "atelier_skins_carillon.html";
+  const STYLE_ID = "assemblage-cskin-style";
+
+  const SKINS = [
+    {
+      id: "verrier",
+      name: "Verrier d'Opale",
+      icon: "🔷",
+      desc: "Combinaison turquoise soufflée et mini-clochette de verre orbitale.",
+      orbColor: "#6ee7ff",
+      map: {
+        "#527aa8": "#246a7d",
+        "#3d5c85": "#1b4d5c",
+        "#293d5c": "#123440",
+        "#5cd661": "#7bf1a8",
+        "#6bdb6b": "#a7f3d0",
+        "#47b852": "#34d399",
+        "#d1ff6b": "#6ee7ff",
+      },
+    },
+    {
+      id: "horloger",
+      name: "Horloger de Cuivre",
+      icon: "🕰️",
+      desc: "Tenue cuivre patiné de Pépé Balancier et pendule doré.",
+      orbColor: "#fbbf24",
+      map: {
+        "#527aa8": "#7c4a26",
+        "#3d5c85": "#5c3418",
+        "#293d5c": "#3e220e",
+        "#5cd661": "#fde68a",
+        "#6bdb6b": "#fef3c7",
+        "#47b852": "#f59e0b",
+        "#d1ff6b": "#ffd166",
+      },
+    },
+    {
+      id: "origami",
+      name: "Origami de Lune",
+      icon: "🦢",
+      desc: "Papier parchemin nacré et micro-grue céleste.",
+      orbColor: "#f9a8d4",
+      map: {
+        "#527aa8": "#4c3f7a",
+        "#3d5c85": "#382c5c",
+        "#293d5c": "#241b40",
+        "#5cd661": "#fef3c7",
+        "#6bdb6b": "#fffbeb",
+        "#47b852": "#f472b6",
+        "#d1ff6b": "#f9a8d4",
+      },
+    },
+    {
+      id: "veilleur",
+      name: "Veilleur des Lanternes",
+      icon: "🏮",
+      desc: "Manteau indigo étoilé et petite flamme-compagnon ambre.",
+      orbColor: "#ffb36b",
+      map: {
+        "#527aa8": "#2b255a",
+        "#3d5c85": "#1f1a44",
+        "#293d5c": "#14102e",
+        "#5cd661": "#ff8fab",
+        "#6bdb6b": "#ffb3c6",
+        "#47b852": "#fb7185",
+        "#d1ff6b": "#ffb36b",
+      },
+    },
+  ];
+
+  function injectStyle() {
+    const old = document.getElementById(STYLE_ID);
+    if (old) old.remove();
+    const src = Array.from(document.querySelectorAll("style")).find((el) => el.textContent && el.textContent.includes(".cskin-grid"));
+    if (!src) return () => {};
+    const st = document.createElement("style");
+    st.id = STYLE_ID;
+    st.textContent = src.textContent;
+    document.head.appendChild(st);
+    return () => { if (st.parentNode) st.remove(); };
+  }
+
+  function ensureColorHook(ctx) {
+    if (!ctx || ctx.__carillonColorHooked) return;
+    const proto = Object.getPrototypeOf(ctx);
+    const fillDesc = Object.getOwnPropertyDescriptor(proto, "fillStyle");
+    const strokeDesc = Object.getOwnPropertyDescriptor(proto, "strokeStyle");
+    if (!fillDesc || !fillDesc.set || !strokeDesc || !strokeDesc.set) return;
+    ctx.__carillonColorMapper = null;
+    ctx.__carillonColorHooked = true;
+    Object.defineProperty(ctx, "fillStyle", {
+      configurable: true,
+      get() { return fillDesc.get.call(this); },
+      set(val) {
+        const m = this.__carillonColorMapper;
+        fillDesc.set.call(this, m ? m(val) : val);
+      },
+    });
+    Object.defineProperty(ctx, "strokeStyle", {
+      configurable: true,
+      get() { return strokeDesc.get.call(this); },
+      set(val) {
+        const m = this.__carillonColorMapper;
+        strokeDesc.set.call(this, m ? m(val) : val);
+      },
+    });
+  }
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host, ext) {
+      const removeStyle = injectStyle();
+      host.registerCleanup(removeStyle);
+
+      const saved = host.state.get() || {};
+      let activeSkinId = String(saved.skinId || "");
+      const targetElementId = String(host.ui.getConfig("targetElementId", "montre_fleurie") || "montre_fleurie").trim();
+      const buttonText = String(host.ui.getConfig("buttonText", "🕰️ Ouvrir l'Atelier Skins Solféris") || "🕰️ Atelier Skins").trim();
+
+      host.hooks.wrap("drawAlien", (origDraw, timeSec) => {
+        const skin = SKINS.find((s) => s.id === activeSkinId) || null;
+        if (!skin) return origDraw(timeSec);
+        const ctx = host.game.ctx;
+        ensureColorHook(ctx);
+        const prev = ctx.__carillonColorMapper;
+        ctx.__carillonColorMapper = (val) => {
+          const mapped = (typeof val === "string" && Object.prototype.hasOwnProperty.call(skin.map, val)) ? skin.map[val] : val;
+          return prev ? prev(mapped) : mapped;
+        };
+        let out;
+        try {
+          out = origDraw(timeSec);
+        } finally {
+          ctx.__carillonColorMapper = prev;
+        }
+        // Compagnon orbital cartoon autour de l'Alien
+        const alien = host.game.alien;
+        if (alien && ctx) {
+          const t = Number(timeSec || 0) * 2.5;
+          const ox = alien.x + Math.cos(t) * 28;
+          const oy = alien.y - 14 + Math.sin(t * 1.4) * 8;
+          ctx.save();
+          ctx.fillStyle = skin.orbColor;
+          ctx.strokeStyle = "#161326";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        return out;
+      });
+
+      function openModal() {
+        const cards = SKINS.map((s) => `
+          <button type="button" class="cskin-card ${s.id === activeSkinId ? "active" : ""}" data-cskin="${s.id}">
+            <div class="cskin-title">${s.icon} ${s.name}</div>
+            <div class="cskin-desc">${s.desc}</div>
+          </button>
+        `).join("");
+        host.ui.showModal({
+          icon: "🕰️",
+          title: "Atelier de Skins — Solféris",
+          html: `<div class="cskin-grid">${cards}</div><button type="button" class="cskin-reset" data-cskin-reset="1">↺ Apparence d'origine</button>`,
+          onMount(bodyEl) {
+            bodyEl.querySelectorAll("[data-cskin]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                activeSkinId = String(btn.dataset.cskin || "");
+                host.state.set({ skinId: activeSkinId }, true);
+                if (host.progress && typeof host.progress.setFlag === "function") {
+                  host.progress.setFlag("skin_carillon_essaye", true, true);
+                }
+                const sk = SKINS.find((x) => x.id === activeSkinId);
+                if (sk) host.ui.showToast(`${sk.icon} Skin équipé : ${sk.name}`);
+                openModal();
+              });
+            });
+            const rst = bodyEl.querySelector("[data-cskin-reset]");
+            if (rst) {
+              rst.addEventListener("click", () => {
+                activeSkinId = "";
+                host.state.set({ skinId: "" }, true);
+                host.ui.showToast("👽 Apparence d'origine restaurée");
+                openModal();
+              });
+            }
+          },
+        });
+      }
+
+      if (targetElementId) {
+        host.ui.addElementAction({
+          id: "carillon_skin_open",
+          elementId: targetElementId,
+          icon: "🕰️",
+          buttonText,
+          accentColor: ext.accentColor || "#fbbf24",
+          onClick: openModal,
+        });
+      }
+
+      if (typeof host.ui.addSettingButton === "function") {
+        host.ui.addSettingButton({
+          id: "carillon_skin_settings",
+          label: "🕰️ Atelier Skins Solféris",
+          desc: "Personnalisez votre Alien avec un skin et compagnon orbital de Solféris.",
+          buttonText: "🕰️ Choisir",
+          onClick: () => {
+            try { host.game.closeSettingsUI(); } catch (_e) {}
+            openModal();
+          },
+        });
+      }
+    },
+  };
+})();
+</script>
+</body>
+</html>

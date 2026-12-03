@@ -1,0 +1,204 @@
+{
+	"version": 1,
+	"id": "carillon_fin_harmonie",
+	"name": "🎐 Fin 2 — L'Envol Harmonique (4 Plans)",
+	"description": "Fin Principale : le Diapason du Phare rallume le Grand Carillon ; Solféris chante à nouveau sous les aurores tandis que le vaisseau décolle.",
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0,
+	"music": {
+		"preset": "scifi_victory",
+		"durationSec": 12.0
+	},
+	"shots": [
+		{
+			"id": "fh1_diapason",
+			"title": "Plan 1 — Le Diapason du Phare",
+			"duration": 90,
+			"bgTop": "#120d2e",
+			"bgMid": "#281d58",
+			"bgBottom": "#3f2e7a",
+			"vignette": 0.2,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 0.98, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 90, "x": 0, "y": -10, "zoom": 1.12, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fh1_rays",
+					"name": "Rayons",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.4,
+					"params": { "rays": 8, "color": "#38e0d1" },
+					"keys": [{ "f": 0, "x": 0, "y": -20, "alpha": 0.65, "ease": "linear" }]
+				},
+				{
+					"id": "fh1_diapason",
+					"name": "Diapason",
+					"kind": "symbol",
+					"symbolId": "diapason_phare_pulse",
+					"tint": "#38e0d1",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": -8, "sx": 1.85, "sy": 1.85, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fh1_luma",
+					"name": "Luma-09",
+					"kind": "symbol",
+					"symbolId": "luma_09_anime",
+					"tint": "#c084fc",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 115, "y": 48, "sx": 1.45, "sy": 1.45, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fh1_alien",
+					"name": "Alien",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "idle_curieux",
+					"mood": "heureux",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -115, "y": 72, "sx": 1.08, "sy": 1.08, "alpha": 1, "lookX": 0, "lookY": -20, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "fh2_eveil_carillon",
+			"title": "Plan 2 — Le Grand Carillon S'Éveille",
+			"duration": 95,
+			"bgTop": "#0e1a3a",
+			"bgMid": "#1e3766",
+			"bgBottom": "#2e5478",
+			"vignette": 0.16,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 95, "x": 0, "y": 0, "zoom": 1.1, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fh2_waves",
+					"name": "Ondes Planétaires",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.8,
+					"params": { "count": 5, "maxRadius": 280, "color": "#ffd166" },
+					"keys": [{ "f": 0, "x": 0, "y": -10, "alpha": 0.95, "ease": "linear" }]
+				},
+				{
+					"id": "fh2_carillon",
+					"name": "Grand Carillon",
+					"kind": "symbol",
+					"symbolId": "grand_carillon_anime",
+					"tint": "#6ee7ff",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": -10, "sx": 2.1, "sy": 2.1, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "fh3_decollage",
+			"title": "Plan 3 — Décollage sur les Aurores",
+			"duration": 90,
+			"bgTop": "#0b1433",
+			"bgMid": "#1d3062",
+			"bgBottom": "#304a78",
+			"vignette": 0.14,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 15, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 90, "x": 0, "y": -25, "zoom": 1.12, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fh3_aurora",
+					"name": "Aurore",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.4,
+					"params": { "colors": ["#38e0d1", "#ffd166", "#f472b6"], "waves": 3, "yOffset": -75, "amplitude": 35, "speed": 1.1 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.9, "ease": "linear" }]
+				},
+				{
+					"id": "fh3_ship",
+					"name": "Vaisseau Réparé",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"params": { "thruster": 1.0, "smoke": 0.0, "cockpitAlien": true, "cockpitPanic": false },
+					"keys": [
+						{ "f": 0, "x": -140, "y": 55, "rot": -10, "sx": 1.05, "sy": 1.05, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 90, "x": 140, "y": -65, "rot": -18, "sx": 1.15, "sy": 1.15, "alpha": 1, "ease": "linear" }
+					]
+				}
+			]
+		},
+		{
+			"id": "fh4_etoiles",
+			"title": "Plan 4 — Cap vers l'Horizon",
+			"duration": 85,
+			"bgTop": "#060818",
+			"bgMid": "#141a3e",
+			"bgBottom": "#25265e",
+			"vignette": 0.18,
+			"transition": { "type": "fade_black", "duration": 14 },
+			"cameraKeys": [{ "f": 0, "x": 0, "y": 0, "zoom": 1.05, "rot": 0, "shake": 0, "ease": "linear" }],
+			"tracks": [
+				{
+					"id": "fh4_warp",
+					"name": "Filets Stellaires",
+					"kind": "preset_vector",
+					"preset": "warp_streaks",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 0.4,
+					"params": { "count": 32, "color": "#38e0d1" },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.85, "ease": "linear" }]
+				},
+				{
+					"id": "fh4_alien",
+					"name": "Alien Triomphant",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "disco_victoire",
+					"clip": "danse_victoire",
+					"mood": "heureux",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 85,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": 46, "sx": 1.3, "sy": 1.3, "alpha": 1, "lookX": 0, "lookY": -20, "ease": "linear" }]
+				}
+			]
+		}
+	]
+}

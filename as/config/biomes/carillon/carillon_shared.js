@@ -224,6 +224,49 @@
     return cv;
   }
 
+  function drawLandingRings(g, ch, env) {
+    const CHUNK_SIZE = (env && env.CHUNK_SIZE) || 512;
+    const LANDING_CLEAR_RADIUS = (env && env.LANDING_CLEAR_RADIUS) || 230;
+    if (ch.ox <= LANDING_CLEAR_RADIUS && ch.ox + CHUNK_SIZE >= -LANDING_CLEAR_RADIUS &&
+        ch.oy <= LANDING_CLEAR_RADIUS && ch.oy + CHUNK_SIZE >= -LANDING_CLEAR_RADIUS) {
+      const acc = ch.accent || (env && env.accentRgb) || [110, 231, 255];
+      g.save();
+      g.translate(-ch.ox, -ch.oy);
+      g.strokeStyle = rgbStr(acc, 0.25);
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.arc(0, 0, 152, 0, Math.PI * 2);
+      g.stroke();
+      g.strokeStyle = rgbStr(acc, 0.14);
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.arc(0, 0, 120, 0, Math.PI * 2);
+      g.stroke();
+      g.restore();
+    }
+  }
+
+  function precache25DGround(ch, env, drawDecorFn) {
+    if (typeof document === "undefined" || !ch) return null;
+    const CHUNK_SIZE = (env && env.CHUNK_SIZE) || 512;
+    const cacheTag = (ch.theme || "") + "|" + CHUNK_SIZE;
+    if (ch._ground25DCanvas && ch._ground25DTag === cacheTag) return ch._ground25DCanvas;
+    const cv = renderCachedGround(ch, env, drawDecorFn);
+    if (!cv) return null;
+    const g = cv.getContext("2d");
+    if (g) drawLandingRings(g, ch, env);
+    ch._ground25DCanvas = cv;
+    ch._ground25DTag = cacheTag;
+    ch._borderCraters25D = [];
+    return cv;
+  }
+
+  function project25D(wx, wy, z = 0) {
+    const p25d = typeof window !== "undefined" && window.AssemblageRuntime && window.AssemblageRuntime.parallax25d;
+    if (!p25d || typeof p25d.projectWorldToScreen !== "function") return null;
+    return p25d.projectWorldToScreen(wx, wy, z);
+  }
+
   function drawChunkWithCache(ctx, ch, env, drawDecorFn) {
     if (!ch._groundCanvas && typeof document !== "undefined") {
       ch._groundCanvas = renderCachedGround(ch, env, drawDecorFn);
@@ -388,6 +431,8 @@
     spawnPickups,
     makeTiles,
     renderCachedGround,
+    precache25DGround,
+    project25D,
     drawChunkWithCache,
     playChime,
     emitCarillonEvent,

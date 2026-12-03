@@ -1,0 +1,174 @@
+{
+	"version": 1,
+	"id": "carillon_reveil_echo",
+	"name": "✨ Le Réveil des Échos & la Silhouette du Phare (3 Plans)",
+	"description": "Interlude cinématique d'Acte II : les deux premiers Accords résonnent, ouvrant les Dunes d'Origami et le Lagon des Miroirs vers Luma-09.",
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0,
+	"music": {
+		"preset": "scifi_wonder",
+		"durationSec": 9.0
+	},
+	"shots": [
+		{
+			"id": "r1_nuages",
+			"title": "Plan 1 — L'Onde des Nuages",
+			"duration": 90,
+			"bgTop": "#1b143b",
+			"bgMid": "#342466",
+			"bgBottom": "#4e347a",
+			"vignette": 0.2,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 90, "x": 0, "y": -14, "zoom": 1.1, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "r1_aurora",
+					"name": "Aurores",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.4,
+					"params": { "colors": ["#f9a8d4", "#6ee7ff", "#fde047"], "waves": 3, "yOffset": -75, "amplitude": 32, "speed": 1.0 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.9, "ease": "linear" }]
+				},
+				{
+					"id": "r1_waves",
+					"name": "Onde d'Accord",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 12,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"params": { "count": 4, "maxRadius": 220, "color": "#6ee7ff" },
+					"keys": [{ "f": 12, "x": 0, "y": 10, "alpha": 0.9, "ease": "linear" }]
+				},
+				{
+					"id": "r1_alien",
+					"name": "Alien Émerveillé",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "idle_curieux",
+					"mood": "heureux",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -95, "y": 65, "sx": 1.1, "sy": 1.1, "alpha": 1, "lookX": 120, "lookY": -40, "ease": "linear" }]
+				},
+				{
+					"id": "r1_nebula",
+					"name": "Nébula Plume",
+					"kind": "symbol",
+					"symbolId": "nebula_plume_anime",
+					"tint": "#f9a8d4",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 95, "y": 42, "sx": 1.55, "sy": 1.55, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "r2_constellation",
+			"title": "Plan 2 — Horizons d'Origami et Miroirs",
+			"duration": 90,
+			"bgTop": "#0f203c",
+			"bgMid": "#1a3b5c",
+			"bgBottom": "#2c4c70",
+			"vignette": 0.22,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": -20, "y": 0, "zoom": 0.98, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 90, "x": 20, "y": 0, "zoom": 1.08, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "r2_const",
+					"name": "Constellation",
+					"kind": "preset_vector",
+					"preset": "constellation_web",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.5,
+					"params": { "pattern": "crown", "color": "#6ee7ff" },
+					"keys": [{ "f": 0, "x": 0, "y": -20, "alpha": 0.9, "ease": "linear" }]
+				},
+				{
+					"id": "r2_pli",
+					"name": "Pli-d'Encre",
+					"kind": "symbol",
+					"symbolId": "pli_dencre_anime",
+					"tint": "#fef3c7",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": 30, "sx": 1.65, "sy": 1.65, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "r3_phare_luma",
+			"title": "Plan 3 — L'Observatoire Endormi",
+			"duration": 90,
+			"bgTop": "#120d2a",
+			"bgMid": "#281c4c",
+			"bgBottom": "#382462",
+			"vignette": 0.25,
+			"transition": { "type": "fade_black", "duration": 12 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 10, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 90, "x": 0, "y": -10, "zoom": 1.15, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "r3_orbit",
+					"name": "Astrolabe",
+					"kind": "preset_vector",
+					"preset": "sacred_orbit",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.6,
+					"params": { "radius": 170, "rings": 3, "color": "#ffd166", "accent": "#38e0d1", "speed": 0.8 },
+					"keys": [{ "f": 0, "x": 0, "y": -10, "alpha": 0.75, "ease": "linear" }]
+				},
+				{
+					"id": "r3_carillon",
+					"name": "Grand Carillon",
+					"kind": "symbol",
+					"symbolId": "grand_carillon_anime",
+					"tint": "#6ee7ff",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 0.9,
+					"keys": [{ "f": 0, "x": -65, "y": -18, "sx": 1.45, "sy": 1.45, "alpha": 0.95, "ease": "linear" }]
+				},
+				{
+					"id": "r3_luma",
+					"name": "Luma-09",
+					"kind": "symbol",
+					"symbolId": "luma_09_anime",
+					"tint": "#c084fc",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 90,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 65, "y": 18, "sx": 1.55, "sy": 1.55, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		}
+	]
+}

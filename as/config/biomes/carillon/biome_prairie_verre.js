@@ -128,9 +128,8 @@
 
     const { subCount, subSize, tiles } = C.makeTiles(cx, cy, env, sampleGroundColor);
     const spots = [];
-    const flora = [];
-    const rocks = [];
-    const crystals = [];
+    const tufts = [];
+    const pebbles = [];
     const colliders = [];
 
     // Galets de verre translucides
@@ -140,7 +139,7 @@
       const wy = oy + 36 + rng() * (CHUNK_SIZE - 72);
       if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS) continue;
       const rad = 11 + rng() * 11;
-      rocks.push({
+      pebbles.push({
         x: wx,
         y: wy,
         r: rad,
@@ -157,7 +156,7 @@
       const wx = ox + 24 + rng() * (CHUNK_SIZE - 48);
       const wy = oy + 24 + rng() * (CHUNK_SIZE - 48);
       if (Math.hypot(wx, wy) < LANDING_CLEAR_RADIUS - 30) continue;
-      flora.push({
+      tufts.push({
         x: wx,
         y: wy,
         r: 7 + rng() * 6,
@@ -187,7 +186,7 @@
 
     chunkStates.set(`${cx},${cy}`, { cx, cy, chimes });
 
-    return {
+    const ch = {
       cx,
       cy,
       ox,
@@ -199,16 +198,20 @@
       subSize,
       tiles,
       craters: [],
-      rocks,
-      crystals,
-      flora,
+      rocks: [],
+      crystals: [],
+      flora: [],
+      pebbles,
+      tufts,
       pickups,
       colliders,
     };
+    C.precache25DGround(ch, env, drawStaticDecor);
+    return ch;
   }
 
   function drawStaticDecor(g, ch) {
-    for (const f of ch.flora || []) {
+    for (const f of ch.tufts || []) {
       g.strokeStyle = "#161326";
       g.lineWidth = 3.2;
       g.lineCap = "round";
@@ -225,7 +228,7 @@
         g.lineWidth = 3.2;
       }
     }
-    for (const r of ch.rocks || []) {
+    for (const r of ch.pebbles || []) {
       g.fillStyle = "rgba(18, 12, 34, 0.28)";
       g.beginPath();
       g.ellipse(r.x + 3, r.y + 4, r.r, r.r * 0.72, 0, 0, Math.PI * 2);
@@ -351,24 +354,73 @@
         for (const chm of st.chimes) {
           push(chm.y, (ctx, projectPoint, eased, timeSec) => {
             const base = projectPoint(chm.x, chm.y, 0);
+            const ctrl = projectPoint(chm.x + Math.sin(chm.angle) * chm.h * 0.45, chm.y, chm.h * 0.62 * eased);
             const tip = projectPoint(chm.x + Math.sin(chm.angle) * chm.h, chm.y, Math.cos(chm.angle) * chm.h * eased);
+            const bellSway = Math.sin(chm.angle * 1.6 + timeSec * 2.2) * 0.16;
+            const bsc = base.scale;
+            const tsc = tip.scale;
+
             ctx.save();
+            // Ombre au sol
+            ctx.fillStyle = "rgba(14, 10, 28, 0.36)";
+            ctx.beginPath();
+            ctx.ellipse(base.x, base.y + 2 * bsc, 14 * bsc, 5.5 * bsc, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Tige courbe en verre
             ctx.strokeStyle = "#161326";
-            ctx.lineWidth = Math.max(1.5, 4 * base.scale);
+            ctx.lineWidth = Math.max(2, 4.8 * bsc);
+            ctx.lineCap = "round";
             ctx.beginPath();
             ctx.moveTo(base.x, base.y);
-            ctx.lineTo(tip.x, tip.y);
+            ctx.quadraticCurveTo(ctrl.x, ctrl.y, tip.x, tip.y);
             ctx.stroke();
             ctx.strokeStyle = "#a5f3fc";
-            ctx.lineWidth = Math.max(1, 2 * base.scale);
+            ctx.lineWidth = Math.max(1.2, 2.3 * bsc);
             ctx.stroke();
-            ctx.fillStyle = chm.pal.bell;
+
+            // Cloche de verre suspendue au bout
+            ctx.translate(tip.x, tip.y);
+            ctx.rotate(chm.angle * 0.55 + bellSway);
+            ctx.scale(tsc, tsc);
+
+            if (chm.glow > 0.05) {
+              ctx.fillStyle = chm.pal.bell;
+              ctx.globalAlpha = chm.glow * 0.38;
+              ctx.beginPath();
+              ctx.arc(0, 6, 18 + chm.glow * 8, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.globalAlpha = 1;
+            }
+
+            // Ruban flottant sous la cloche
+            ctx.fillStyle = chm.pal.strip;
             ctx.strokeStyle = "#161326";
-            ctx.lineWidth = 1.8 * tip.scale;
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
-            ctx.arc(tip.x, tip.y, 10 * tip.scale, 0, Math.PI * 2);
+            ctx.roundRect(-2.5, 11, 5, 11, 2);
             ctx.fill();
             ctx.stroke();
+
+            // Dôme de cloche
+            ctx.fillStyle = chm.pal.bell;
+            ctx.strokeStyle = "#161326";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -6);
+            ctx.quadraticCurveTo(10, -4, 11, 10);
+            ctx.lineTo(-11, 10);
+            ctx.quadraticCurveTo(-10, -4, 0, -6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Reflet
+            ctx.fillStyle = chm.pal.rim;
+            ctx.globalAlpha = 0.65;
+            ctx.beginPath();
+            ctx.ellipse(-3.5, 2, 2.2, 4.8, 0.2, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
           }, chm.x);
         }
@@ -491,6 +543,7 @@
     id: GENERATOR_ID,
     name: "Prairie de Verre",
     description: "Prairie crépusculaire aux tiges-carillons chantantes et galets de verre translucides.",
+    defaultParallax25D: true,
     sampleBiome,
     sampleElev,
     sampleDetail,

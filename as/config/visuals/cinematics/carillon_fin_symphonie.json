@@ -1,0 +1,265 @@
+{
+	"version": 1,
+	"id": "carillon_fin_symphonie",
+	"name": "🌟 Fin 3 — La Grande Symphonie de Solféris (4 Plans)",
+	"description": "Fin Parfaite : les Cinq Voix unissent leurs chants, forgent le Cœur Symphonique et offrent à l'Alien un Mini-Satellite Carillon compagnon.",
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0,
+	"music": {
+		"preset": "scifi_victory",
+		"durationSec": 13.0
+	},
+	"shots": [
+		{
+			"id": "fs1_cinq_voix",
+			"title": "Plan 1 — La Ronde des Cinq Voix",
+			"duration": 100,
+			"bgTop": "#161038",
+			"bgMid": "#2e2064",
+			"bgBottom": "#46317c",
+			"vignette": 0.16,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 0.96, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 100, "x": 0, "y": -6, "zoom": 1.06, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fs1_eq",
+					"name": "Égaliseur Symphonique",
+					"kind": "preset_vector",
+					"preset": "dance_equalizer",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.7,
+					"params": { "bars": 28, "radius": 195 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.72, "ease": "linear" }]
+				},
+				{
+					"id": "fs1_bricol",
+					"name": "Bricol'Écho",
+					"kind": "symbol",
+					"symbolId": "bricolecho_anime",
+					"tint": "#f6ad55",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -220, "y": 55, "sx": 1.35, "sy": 1.35, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs1_pepe",
+					"name": "Pépé Balancier",
+					"kind": "symbol",
+					"symbolId": "pepe_balancier_anime",
+					"tint": "#fbbf24",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -115, "y": 65, "sx": 1.35, "sy": 1.35, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs1_luma",
+					"name": "Luma-09",
+					"kind": "symbol",
+					"symbolId": "luma_09_anime",
+					"tint": "#c084fc",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": 28, "sx": 1.55, "sy": 1.55, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs1_nebula",
+					"name": "Nébula Plume",
+					"kind": "symbol",
+					"symbolId": "nebula_plume_anime",
+					"tint": "#f9a8d4",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 115, "y": 58, "sx": 1.35, "sy": 1.35, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs1_pli",
+					"name": "Pli-d'Encre",
+					"kind": "symbol",
+					"symbolId": "pli_dencre_anime",
+					"tint": "#fef3c7",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 220, "y": 52, "sx": 1.35, "sy": 1.35, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "fs2_coeur",
+			"title": "Plan 2 — Éclosion du Cœur Symphonique",
+			"duration": 95,
+			"bgTop": "#101638",
+			"bgMid": "#282868",
+			"bgBottom": "#3c4084",
+			"vignette": 0.14,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 0, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 95, "x": 0, "y": 0, "zoom": 1.15, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fs2_const",
+					"name": "Constellation",
+					"kind": "preset_vector",
+					"preset": "constellation_web",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.5,
+					"params": { "pattern": "crown", "color": "#ffd166" },
+					"keys": [{ "f": 0, "x": 0, "y": -10, "alpha": 0.9, "ease": "linear" }]
+				},
+				{
+					"id": "fs2_coeur",
+					"name": "Cœur Symphonique",
+					"kind": "symbol",
+					"symbolId": "coeur_symphonie_pulse",
+					"tint": "#ffd166",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 0, "y": -6, "sx": 2.15, "sy": 2.15, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs2_rays",
+					"name": "Rayons Dorés",
+					"kind": "preset_vector",
+					"preset": "light_rays",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.4,
+					"params": { "rays": 10, "color": "#ffd166" },
+					"keys": [{ "f": 0, "x": 0, "y": -6, "alpha": 0.7, "ease": "linear" }]
+				}
+			]
+		},
+		{
+			"id": "fs3_escorte",
+			"title": "Plan 3 — Escorte du Mini-Satellite Carillon",
+			"duration": 100,
+			"bgTop": "#081230",
+			"bgMid": "#1a2858",
+			"bgBottom": "#2e3c7a",
+			"vignette": 0.14,
+			"transition": { "type": "crossfade", "duration": 10 },
+			"cameraKeys": [
+				{ "f": 0, "x": 0, "y": 10, "zoom": 1.0, "rot": 0, "shake": 0, "ease": "easeInOut" },
+				{ "f": 100, "x": 20, "y": -20, "zoom": 1.12, "rot": 0, "shake": 0, "ease": "linear" }
+			],
+			"tracks": [
+				{
+					"id": "fs3_aurora",
+					"name": "Aurore",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.4,
+					"params": { "colors": ["#ffd166", "#f472b6", "#38e0d1"], "waves": 3, "yOffset": -75, "amplitude": 36, "speed": 1.2 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 0.92, "ease": "linear" }]
+				},
+				{
+					"id": "fs3_ship",
+					"name": "Vaisseau",
+					"kind": "preset_vector",
+					"preset": "spaceship_hero",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"params": { "thruster": 1.0, "smoke": 0.0, "cockpitAlien": true, "cockpitPanic": false },
+					"keys": [
+						{ "f": 0, "x": -125, "y": 40, "rot": -12, "sx": 1.05, "sy": 1.05, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 100, "x": 115, "y": -55, "rot": -16, "sx": 1.12, "sy": 1.12, "alpha": 1, "ease": "linear" }
+					]
+				},
+				{
+					"id": "fs3_sat",
+					"name": "Mini-Satellite Carillon",
+					"kind": "symbol",
+					"symbolId": "mini_satellite_carillon_anime",
+					"tint": "#ffd166",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [
+						{ "f": 0, "x": -190, "y": -10, "sx": 1.35, "sy": 1.35, "alpha": 1, "ease": "easeInOut" },
+						{ "f": 100, "x": 40, "y": -100, "sx": 1.45, "sy": 1.45, "alpha": 1, "ease": "linear" }
+					]
+				}
+			]
+		},
+		{
+			"id": "fs4_apotheose",
+			"title": "Plan 4 — Symphonie Éternelle",
+			"duration": 95,
+			"bgTop": "#06081a",
+			"bgMid": "#161a44",
+			"bgBottom": "#2d286c",
+			"vignette": 0.16,
+			"transition": { "type": "fade_black", "duration": 14 },
+			"cameraKeys": [{ "f": 0, "x": 0, "y": 0, "zoom": 1.05, "rot": 0, "shake": 0, "ease": "linear" }],
+			"tracks": [
+				{
+					"id": "fs4_particles",
+					"name": "Étoiles Dansantes",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.65,
+					"params": { "mode": "float", "count": 48, "colors": ["#ffd166", "#38e0d1", "#f472b6"], "seed": 120, "speed": 1.1 },
+					"keys": [{ "f": 0, "x": 0, "y": 0, "alpha": 1, "ease": "linear" }]
+				},
+				{
+					"id": "fs4_alien",
+					"name": "Alien Symphonique",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "disco_victoire",
+					"clip": "danse_victoire",
+					"mood": "heureux",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": -35, "y": 46, "sx": 1.28, "sy": 1.28, "alpha": 1, "lookX": 70, "lookY": -25, "ease": "linear" }]
+				},
+				{
+					"id": "fs4_sat",
+					"name": "Satellite Compagnon",
+					"kind": "symbol",
+					"symbolId": "mini_satellite_carillon_anime",
+					"tint": "#ffd166",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [{ "f": 0, "x": 92, "y": -28, "sx": 1.5, "sy": 1.5, "alpha": 1, "ease": "linear" }]
+				}
+			]
+		}
+	]
+}
