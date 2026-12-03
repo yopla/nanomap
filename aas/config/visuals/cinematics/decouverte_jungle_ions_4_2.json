@@ -1,0 +1,3642 @@
+{
+	"version": 1,
+	"id": "decouverte_jungle_ions_4_2",
+	"name": "🍄⚡ Découverte : La Jungle & les Ions (9 Plans)",
+	"description": "Cinématique de fin de quête 4.2 en 9 plans sans fondu : 2 plans fixes de dos face au Volcan puis à la Glace sur musique SF weird, apparition d'une boule sautillante suivie de 3 plans rapides où elle s'échappe, course de l'Alien, puis 2 plans fixes de dos face à la Jungle Fongique et au Désert Ionique.",
+	"category": "story",
+	"chapter": "Acte II — Fin 4.2 → Quête 5.1",
+	"tags": [
+		"4.2",
+		"5.1",
+		"jungle",
+		"jungle_fongique",
+		"ions",
+		"desert_ionique",
+		"decouverte",
+		"sf_weird"
+	],
+	"fps": 30,
+	"width": 960,
+	"height": 540,
+	"letterbox": 0.06,
+	"noFade": true,
+	"music": {
+		"preset": "scifi_weird",
+		"durationSec": 19.3
+	},
+	"shots": [
+		{
+			"id": "p42_1_fixe_volcan",
+			"title": "Plan 1 — Contemplation du Volcan (Plan fixe de dos)",
+			"note": "Plan fixe de plusieurs secondes : l'Alien, vu de dos, contemple l'immensité volcanique.",
+			"duration": 95,
+			"bgTop": "#12060c",
+			"bgMid": "#2b1018",
+			"bgBottom": "#471a14",
+			"vignette": 0.28,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.0,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				},
+				{
+					"f": 95,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.0,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s1_stars",
+					"name": "Ciel de Braise",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.2,
+					"params": {
+						"count": 55,
+						"seed": 4201,
+						"twinkle": 1.2,
+						"speedX": -0.25
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -70,
+							"alpha": 0.8,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_crater_glow",
+					"name": "Lueur du Cratère",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 185,
+						"ry": 75,
+						"fill": "#ff5a1f",
+						"stroke": "#ffd24c",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.45,
+					"keys": [
+						{
+							"f": 0,
+							"x": 20,
+							"y": -28,
+							"alpha": 0.42,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 48,
+							"x": 20,
+							"y": -34,
+							"alpha": 0.68,
+							"ease": "easeInOut",
+							"sx": 1.12,
+							"sy": 1.12
+						},
+						{
+							"f": 95,
+							"x": 20,
+							"y": -28,
+							"alpha": 0.42,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_back_ridge",
+					"name": "Chaîne Volcanique Lointaine",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-560,
+								170
+							],
+							[
+								-420,
+								-10
+							],
+							[
+								-280,
+								48
+							],
+							[
+								-150,
+								-35
+							],
+							[
+								20,
+								-82
+							],
+							[
+								95,
+								-78
+							],
+							[
+								210,
+								32
+							],
+							[
+								350,
+								-45
+							],
+							[
+								560,
+								170
+							]
+						],
+						"fill": "#220c0e",
+						"stroke": "#c2410c",
+						"strokeW": 2.2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.55,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 12,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_lava_river",
+					"name": "Coulée de Lave",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								24,
+								-66
+							],
+							[
+								62,
+								-64
+							],
+							[
+								115,
+								36
+							],
+							[
+								195,
+								130
+							],
+							[
+								72,
+								130
+							],
+							[
+								38,
+								35
+							]
+						],
+						"fill": "#ff6a2b",
+						"stroke": "#fde047",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.62,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 14,
+							"alpha": 0.72,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 46,
+							"x": 0,
+							"y": 14,
+							"alpha": 0.95,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 95,
+							"x": 0,
+							"y": 14,
+							"alpha": 0.72,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_lava_pool",
+					"name": "Lac de Magma",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 240,
+						"ry": 26,
+						"fill": "#ea580c",
+						"stroke": "#fbbf24",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.78,
+					"keys": [
+						{
+							"f": 0,
+							"x": 120,
+							"y": 128,
+							"alpha": 0.75,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_cliff",
+					"name": "Promontoire Basalte",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-560,
+								290
+							],
+							[
+								-560,
+								155
+							],
+							[
+								-190,
+								138
+							],
+							[
+								160,
+								144
+							],
+							[
+								560,
+								168
+							],
+							[
+								560,
+								290
+							]
+						],
+						"fill": "#1b0d0e",
+						"stroke": "#9a3412",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.95,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 12,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_alien_back",
+					"name": "Alien (Vu de Dos)",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "vue_de_dos",
+					"clip": "idle_curieux",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 0.65,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -18,
+							"y": 126,
+							"rot": 0,
+							"sx": 1.44,
+							"sy": 1.44,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -30,
+							"clipSpeed": 0.52,
+							"ease": "linear"
+						},
+						{
+							"f": 95,
+							"x": -18,
+							"y": 126,
+							"rot": 0,
+							"sx": 1.44,
+							"sy": 1.44,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -30,
+							"clipSpeed": 0.52,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s1_embers",
+					"name": "Braises Volantes",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.08,
+					"params": {
+						"count": 44,
+						"seed": 4211,
+						"colors": [
+							"#ff6a2b",
+							"#fbbf24",
+							"#fb7185"
+						],
+						"driftY": -0.55,
+						"size": 3.0
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "p42_2_fixe_glace",
+			"title": "Plan 2 — Contemplation de la Glace (Plan fixe de dos)",
+			"note": "Second plan fixe de plusieurs secondes : l'Alien, toujours de dos, contemple la toundra glaciaire.",
+			"duration": 95,
+			"bgTop": "#050d1c",
+			"bgMid": "#0f243d",
+			"bgBottom": "#1e4260",
+			"vignette": 0.26,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.0,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				},
+				{
+					"f": 95,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.0,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s2_stars",
+					"name": "Ciel Arctique",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.2,
+					"params": {
+						"count": 70,
+						"seed": 4202,
+						"twinkle": 1.3,
+						"speedX": -0.18
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -75,
+							"alpha": 0.88,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_aurora",
+					"name": "Aurores Glaciaires",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.32,
+					"params": {
+						"colors": [
+							"#38bdf8",
+							"#7dd3fc",
+							"#a5f3fc"
+						],
+						"waves": 3,
+						"yOffset": -95,
+						"amplitude": 26,
+						"speed": 0.55
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.7,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_glaciers_far",
+					"name": "Pics Glaciaires",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-560,
+								170
+							],
+							[
+								-410,
+								-42
+							],
+							[
+								-270,
+								35
+							],
+							[
+								-120,
+								-68
+							],
+							[
+								25,
+								22
+							],
+							[
+								175,
+								-84
+							],
+							[
+								320,
+								10
+							],
+							[
+								450,
+								-52
+							],
+							[
+								560,
+								170
+							]
+						],
+						"fill": "#132c47",
+						"stroke": "#7dd3fc",
+						"strokeW": 2.4
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.55,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 14,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_crystal_l",
+					"name": "Cristal de Glace Gauche",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-285,
+								138
+							],
+							[
+								-255,
+								22
+							],
+							[
+								-228,
+								38
+							],
+							[
+								-212,
+								138
+							]
+						],
+						"fill": "#38bdf8",
+						"stroke": "#e0f2fe",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.78,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 10,
+							"alpha": 0.68,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_crystal_r",
+					"name": "Cristal de Glace Droite",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								245,
+								138
+							],
+							[
+								272,
+								12
+							],
+							[
+								308,
+								35
+							],
+							[
+								325,
+								138
+							]
+						],
+						"fill": "#0ea5e9",
+						"stroke": "#bae6fd",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.78,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 10,
+							"alpha": 0.72,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_ice_cliff",
+					"name": "Banquise Premier Plan",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-560,
+								290
+							],
+							[
+								-560,
+								162
+							],
+							[
+								-180,
+								144
+							],
+							[
+								180,
+								138
+							],
+							[
+								560,
+								158
+							],
+							[
+								560,
+								290
+							]
+						],
+						"fill": "#122940",
+						"stroke": "#7dd3fc",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.95,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 12,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_alien_back",
+					"name": "Alien (Vu de Dos)",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "vue_de_dos",
+					"clip": "idle_curieux",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 0.65,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 18,
+							"y": 126,
+							"rot": 0,
+							"sx": 1.44,
+							"sy": 1.44,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -30,
+							"clipSpeed": 0.52,
+							"ease": "linear"
+						},
+						{
+							"f": 95,
+							"x": 18,
+							"y": 126,
+							"rot": 0,
+							"sx": 1.44,
+							"sy": 1.44,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -30,
+							"clipSpeed": 0.52,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s2_snow",
+					"name": "Poussière de Givre",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.08,
+					"params": {
+						"count": 48,
+						"seed": 4212,
+						"colors": [
+							"#e0f2fe",
+							"#7dd3fc",
+							"#ffffff"
+						],
+						"driftY": 0.35,
+						"size": 2.8
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.82,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "p42_3_boule_saute",
+			"title": "Plan 3 — Une Boule Étrange Saute !",
+			"note": "L'Alien repère une mystérieuse boule lumineuse qui rebondit devant lui.",
+			"duration": 50,
+			"bgTop": "#0b1426",
+			"bgMid": "#1a2442",
+			"bgBottom": "#25203b",
+			"vignette": 0.22,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -35,
+					"y": 8,
+					"zoom": 1.06,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 50,
+					"x": 45,
+					"y": 4,
+					"zoom": 1.12,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s3_stars",
+					"name": "Ciel Crépusculaire",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 50,
+					"parallax": 0.2,
+					"params": {
+						"count": 65,
+						"seed": 4203,
+						"twinkle": 1.2,
+						"speedX": -0.5
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -65,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_horizon",
+					"name": "Crêtes Lointaines",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-580,
+								175
+							],
+							[
+								-380,
+								28
+							],
+							[
+								-150,
+								72
+							],
+							[
+								80,
+								14
+							],
+							[
+								320,
+								62
+							],
+							[
+								580,
+								175
+							]
+						],
+						"fill": "#191c33",
+						"stroke": "#6366f1",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 50,
+					"parallax": 0.55,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 12,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_ground",
+					"name": "Sol Frontière",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 1340,
+						"h": 260,
+						"fill": "#182438",
+						"stroke": "#7dd3fc",
+						"strokeW": 2.6
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 50,
+					"parallax": 0.94,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 265,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_bounce_ring",
+					"name": "Onde de Rebond",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 23,
+					"endFrame": 42,
+					"parallax": 0.96,
+					"params": {
+						"count": 2,
+						"color": "#e879f9",
+						"maxRadius": 95
+					},
+					"keys": [
+						{
+							"f": 23,
+							"x": 150,
+							"y": 126,
+							"alpha": 0.75,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_ball_aura",
+					"name": "Halo Boule Étrange",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 24,
+						"ry": 24,
+						"fill": "#e879f9",
+						"stroke": "#38e0d1",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 50,
+					"parallax": 0.98,
+					"keys": [
+						{
+							"f": 0,
+							"x": -40,
+							"y": 115,
+							"sx": 1.798,
+							"sy": 1.073,
+							"alpha": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 4,
+							"x": -20,
+							"y": 115,
+							"sx": 1.798,
+							"sy": 1.073,
+							"alpha": 0.34,
+							"ease": "easeOut"
+						},
+						{
+							"f": 14,
+							"x": 65,
+							"y": -25,
+							"sx": 1.189,
+							"sy": 1.798,
+							"alpha": 0.34,
+							"ease": "easeIn"
+						},
+						{
+							"f": 24,
+							"x": 150,
+							"y": 116,
+							"sx": 1.914,
+							"sy": 0.986,
+							"alpha": 0.34,
+							"ease": "easeOut"
+						},
+						{
+							"f": 36,
+							"x": 265,
+							"y": -42,
+							"sx": 1.16,
+							"sy": 1.827,
+							"alpha": 0.34,
+							"ease": "easeIn"
+						},
+						{
+							"f": 46,
+							"x": 370,
+							"y": 114,
+							"sx": 1.856,
+							"sy": 1.044,
+							"alpha": 0.34,
+							"ease": "easeOut"
+						},
+						{
+							"f": 50,
+							"x": 430,
+							"y": 42,
+							"sx": 1.218,
+							"sy": 1.711,
+							"alpha": 0.34,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_ball_body",
+					"name": "Boule Sautillante",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 22,
+						"ry": 22,
+						"fill": "#c026d3",
+						"stroke": "#f5d0fe",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 50,
+					"parallax": 0.98,
+					"keys": [
+						{
+							"f": 0,
+							"x": -40,
+							"y": 115,
+							"sx": 1.24,
+							"sy": 0.74,
+							"alpha": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 4,
+							"x": -20,
+							"y": 115,
+							"sx": 1.24,
+							"sy": 0.74,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 14,
+							"x": 65,
+							"y": -25,
+							"sx": 0.82,
+							"sy": 1.24,
+							"alpha": 1.0,
+							"ease": "easeIn"
+						},
+						{
+							"f": 24,
+							"x": 150,
+							"y": 116,
+							"sx": 1.32,
+							"sy": 0.68,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 36,
+							"x": 265,
+							"y": -42,
+							"sx": 0.8,
+							"sy": 1.26,
+							"alpha": 1.0,
+							"ease": "easeIn"
+						},
+						{
+							"f": 46,
+							"x": 370,
+							"y": 114,
+							"sx": 1.28,
+							"sy": 0.72,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 50,
+							"x": 430,
+							"y": 42,
+							"sx": 0.84,
+							"sy": 1.18,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_ball_core",
+					"name": "Reflet Boule",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 14,
+						"ry": 12,
+						"fill": "#67e8f9",
+						"stroke": "",
+						"strokeW": 0
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 50,
+					"parallax": 0.98,
+					"keys": [
+						{
+							"f": 0,
+							"x": -48.68,
+							"y": 109.82,
+							"sx": 0.521,
+							"sy": 0.311,
+							"alpha": 0.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 4,
+							"x": -28.68,
+							"y": 109.82,
+							"sx": 0.521,
+							"sy": 0.311,
+							"alpha": 0.92,
+							"ease": "easeOut"
+						},
+						{
+							"f": 14,
+							"x": 59.26,
+							"y": -33.68,
+							"sx": 0.344,
+							"sy": 0.521,
+							"alpha": 0.92,
+							"ease": "easeIn"
+						},
+						{
+							"f": 24,
+							"x": 140.76,
+							"y": 111.24,
+							"sx": 0.554,
+							"sy": 0.286,
+							"alpha": 0.92,
+							"ease": "easeOut"
+						},
+						{
+							"f": 36,
+							"x": 259.4,
+							"y": -50.82,
+							"sx": 0.336,
+							"sy": 0.529,
+							"alpha": 0.92,
+							"ease": "easeIn"
+						},
+						{
+							"f": 46,
+							"x": 361.04,
+							"y": 108.96,
+							"sx": 0.538,
+							"sy": 0.302,
+							"alpha": 0.92,
+							"ease": "easeOut"
+						},
+						{
+							"f": 50,
+							"x": 424.12,
+							"y": 33.74,
+							"sx": 0.353,
+							"sy": 0.496,
+							"alpha": 0.92,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s3_alien",
+					"name": "Alien Surpris",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "idle_curieux",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.3,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 50,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -255,
+							"y": 102,
+							"rot": -3,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1,
+							"lookX": 120,
+							"lookY": -10,
+							"clipSpeed": 0.9,
+							"ease": "easeOut"
+						},
+						{
+							"f": 14,
+							"x": -245,
+							"y": 94,
+							"rot": 5,
+							"sx": 1.2,
+							"sy": 1.22,
+							"alpha": 1,
+							"lookX": 240,
+							"lookY": -75,
+							"clipSpeed": 1.1,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 26,
+							"x": -240,
+							"y": 104,
+							"rot": 3,
+							"sx": 1.2,
+							"sy": 1.16,
+							"alpha": 1,
+							"lookX": 300,
+							"lookY": 20,
+							"clipSpeed": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 50,
+							"x": -232,
+							"y": 98,
+							"rot": 7,
+							"sx": 1.2,
+							"sy": 1.2,
+							"alpha": 1,
+							"lookX": 360,
+							"lookY": -45,
+							"clipSpeed": 1.15,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "p42_4_rapide_ras_sol",
+			"title": "Plan 4 — Rebond Ras du Sol (Plan rapide 1/3)",
+			"note": "Changement de point de vue en contre-plongée ras du sol : la boule s'écrase et jaillit par-dessus la caméra.",
+			"duration": 28,
+			"bgTop": "#100c24",
+			"bgMid": "#281548",
+			"bgBottom": "#1b2847",
+			"vignette": 0.3,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -20,
+					"y": 32,
+					"zoom": 1.24,
+					"rot": -5,
+					"shake": 0,
+					"ease": "easeIn"
+				},
+				{
+					"f": 10,
+					"x": 0,
+					"y": 38,
+					"zoom": 1.32,
+					"rot": -2,
+					"shake": 4.5,
+					"ease": "easeOut"
+				},
+				{
+					"f": 28,
+					"x": 55,
+					"y": -8,
+					"zoom": 1.28,
+					"rot": 4,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s4_stars",
+					"name": "Ciel Contre-Plongée",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 28,
+					"parallax": 0.25,
+					"params": {
+						"count": 60,
+						"seed": 4204,
+						"twinkle": 1.6,
+						"speedX": -1.8
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -90,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_ground",
+					"name": "Sol Ras de Caméra",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 1400,
+						"h": 220,
+						"fill": "#141d30",
+						"stroke": "#e879f9",
+						"strokeW": 3.5
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 28,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 260,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_impact",
+					"name": "Impact Rebond Gros Plan",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 9,
+					"endFrame": 28,
+					"parallax": 1.0,
+					"params": {
+						"count": 3,
+						"color": "#67e8f9",
+						"maxRadius": 180
+					},
+					"keys": [
+						{
+							"f": 9,
+							"x": -25,
+							"y": 138,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_ball_aura",
+					"name": "Halo Boule Étrange",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 24,
+						"ry": 24,
+						"fill": "#e879f9",
+						"stroke": "#38e0d1",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 28,
+					"parallax": 1.05,
+					"keys": [
+						{
+							"f": 0,
+							"x": -340,
+							"y": -55,
+							"sx": 1.667,
+							"sy": 2.103,
+							"alpha": 0.34,
+							"ease": "easeIn"
+						},
+						{
+							"f": 10,
+							"x": -25,
+							"y": 112,
+							"sx": 3.117,
+							"sy": 1.522,
+							"alpha": 0.34,
+							"ease": "easeOut"
+						},
+						{
+							"f": 20,
+							"x": 240,
+							"y": -95,
+							"sx": 1.958,
+							"sy": 2.972,
+							"alpha": 0.34,
+							"ease": "easeIn"
+						},
+						{
+							"f": 28,
+							"x": 470,
+							"y": -190,
+							"sx": 1.667,
+							"sy": 2.392,
+							"alpha": 0.306,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_ball_body",
+					"name": "Boule Sautillante",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 22,
+						"ry": 22,
+						"fill": "#c026d3",
+						"stroke": "#f5d0fe",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 28,
+					"parallax": 1.05,
+					"keys": [
+						{
+							"f": 0,
+							"x": -340,
+							"y": -55,
+							"sx": 1.15,
+							"sy": 1.45,
+							"alpha": 1.0,
+							"ease": "easeIn"
+						},
+						{
+							"f": 10,
+							"x": -25,
+							"y": 112,
+							"sx": 2.15,
+							"sy": 1.05,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 20,
+							"x": 240,
+							"y": -95,
+							"sx": 1.35,
+							"sy": 2.05,
+							"alpha": 1.0,
+							"ease": "easeIn"
+						},
+						{
+							"f": 28,
+							"x": 470,
+							"y": -190,
+							"sx": 1.15,
+							"sy": 1.65,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_ball_core",
+					"name": "Reflet Boule",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 14,
+						"ry": 12,
+						"fill": "#67e8f9",
+						"stroke": "",
+						"strokeW": 0
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 28,
+					"parallax": 1.05,
+					"keys": [
+						{
+							"f": 0,
+							"x": -348.05,
+							"y": -65.15,
+							"sx": 0.483,
+							"sy": 0.609,
+							"alpha": 0.92,
+							"ease": "easeIn"
+						},
+						{
+							"f": 10,
+							"x": -40.05,
+							"y": 104.65,
+							"sx": 0.903,
+							"sy": 0.441,
+							"alpha": 0.92,
+							"ease": "easeOut"
+						},
+						{
+							"f": 20,
+							"x": 230.55,
+							"y": -109.35,
+							"sx": 0.567,
+							"sy": 0.861,
+							"alpha": 0.92,
+							"ease": "easeIn"
+						},
+						{
+							"f": 28,
+							"x": 461.95,
+							"y": -201.55,
+							"sx": 0.483,
+							"sy": 0.693,
+							"alpha": 0.828,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s4_sparks",
+					"name": "Étincelles de Rebond",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 9,
+					"endFrame": 28,
+					"parallax": 1.12,
+					"params": {
+						"count": 38,
+						"seed": 4214,
+						"colors": [
+							"#f5d0fe",
+							"#e879f9",
+							"#67e8f9"
+						],
+						"driftY": -2.2,
+						"size": 4.2
+					},
+					"keys": [
+						{
+							"f": 9,
+							"x": 0,
+							"y": 40,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "p42_5_rapide_reaction",
+			"title": "Plan 5 — Réaction & Fuite (Plan rapide 2/3)",
+			"note": "Gros plan sur l'Alien interloqué pendant que la boule file derrière lui.",
+			"duration": 26,
+			"bgTop": "#0e1529",
+			"bgMid": "#221a42",
+			"bgBottom": "#1b2c44",
+			"vignette": 0.28,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -85,
+					"y": 14,
+					"zoom": 1.44,
+					"rot": 3,
+					"shake": 0,
+					"ease": "easeOut"
+				},
+				{
+					"f": 26,
+					"x": -60,
+					"y": 10,
+					"zoom": 1.52,
+					"rot": 5,
+					"shake": 1.0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s5_stars",
+					"name": "Ciel Profond",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 26,
+					"parallax": 0.2,
+					"params": {
+						"count": 55,
+						"seed": 4205,
+						"twinkle": 1.5,
+						"speedX": -1.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -50,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_ground",
+					"name": "Sol Arrière-Plan",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 1400,
+						"h": 260,
+						"fill": "#192238",
+						"stroke": "#38e0d1",
+						"strokeW": 2.4
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 26,
+					"parallax": 0.85,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 225,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_ball_aura",
+					"name": "Halo Boule Étrange",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 24,
+						"ry": 24,
+						"fill": "#e879f9",
+						"stroke": "#38e0d1",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 26,
+					"parallax": 0.88,
+					"keys": [
+						{
+							"f": 0,
+							"x": -120,
+							"y": 25,
+							"sx": 0.943,
+							"sy": 1.189,
+							"alpha": 0.34,
+							"ease": "easeOut"
+						},
+						{
+							"f": 9,
+							"x": 65,
+							"y": -65,
+							"sx": 0.812,
+							"sy": 1.131,
+							"alpha": 0.34,
+							"ease": "easeIn"
+						},
+						{
+							"f": 17,
+							"x": 220,
+							"y": 55,
+							"sx": 1.232,
+							"sy": 0.696,
+							"alpha": 0.34,
+							"ease": "easeOut"
+						},
+						{
+							"f": 26,
+							"x": 410,
+							"y": -55,
+							"sx": 0.783,
+							"sy": 1.073,
+							"alpha": 0.34,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_ball_body",
+					"name": "Boule Sautillante",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 22,
+						"ry": 22,
+						"fill": "#c026d3",
+						"stroke": "#f5d0fe",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 26,
+					"parallax": 0.88,
+					"keys": [
+						{
+							"f": 0,
+							"x": -120,
+							"y": 25,
+							"sx": 0.65,
+							"sy": 0.82,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 9,
+							"x": 65,
+							"y": -65,
+							"sx": 0.56,
+							"sy": 0.78,
+							"alpha": 1.0,
+							"ease": "easeIn"
+						},
+						{
+							"f": 17,
+							"x": 220,
+							"y": 55,
+							"sx": 0.85,
+							"sy": 0.48,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 26,
+							"x": 410,
+							"y": -55,
+							"sx": 0.54,
+							"sy": 0.74,
+							"alpha": 1.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_ball_core",
+					"name": "Reflet Boule",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 14,
+						"ry": 12,
+						"fill": "#67e8f9",
+						"stroke": "",
+						"strokeW": 0
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 26,
+					"parallax": 0.88,
+					"keys": [
+						{
+							"f": 0,
+							"x": -124.55,
+							"y": 19.26,
+							"sx": 0.273,
+							"sy": 0.344,
+							"alpha": 0.92,
+							"ease": "easeOut"
+						},
+						{
+							"f": 9,
+							"x": 61.08,
+							"y": -70.46,
+							"sx": 0.235,
+							"sy": 0.328,
+							"alpha": 0.92,
+							"ease": "easeIn"
+						},
+						{
+							"f": 17,
+							"x": 214.05,
+							"y": 51.64,
+							"sx": 0.357,
+							"sy": 0.202,
+							"alpha": 0.92,
+							"ease": "easeOut"
+						},
+						{
+							"f": 26,
+							"x": 406.22,
+							"y": -60.18,
+							"sx": 0.227,
+							"sy": 0.311,
+							"alpha": 0.92,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s5_alien_cu",
+					"name": "Alien Gros Plan",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "idle_curieux",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.4,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 26,
+					"parallax": 1.06,
+					"keys": [
+						{
+							"f": 0,
+							"x": -155,
+							"y": 132,
+							"rot": 2,
+							"sx": 1.55,
+							"sy": 1.55,
+							"alpha": 1,
+							"lookX": 180,
+							"lookY": -30,
+							"clipSpeed": 1.2,
+							"ease": "easeOut"
+						},
+						{
+							"f": 13,
+							"x": -148,
+							"y": 126,
+							"rot": 8,
+							"sx": 1.58,
+							"sy": 1.58,
+							"alpha": 1,
+							"lookX": 320,
+							"lookY": -15,
+							"clipSpeed": 1.35,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 26,
+							"x": -138,
+							"y": 122,
+							"rot": 12,
+							"sx": 1.6,
+							"sy": 1.6,
+							"alpha": 1,
+							"lookX": 380,
+							"lookY": -40,
+							"clipSpeed": 1.4,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "p42_6_rapide_fuite_horizon",
+			"title": "Plan 6 — Elle S'Échappe au Loin ! (Plan rapide 3/3)",
+			"note": "Plan large fuyant : la boule bondit de plus en plus vite vers la brume des nouveaux biomes et disparaît.",
+			"duration": 30,
+			"bgTop": "#0b1724",
+			"bgMid": "#23173b",
+			"bgBottom": "#18332f",
+			"vignette": 0.24,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -15,
+					"y": 6,
+					"zoom": 1.04,
+					"rot": 0,
+					"shake": 0,
+					"ease": "easeIn"
+				},
+				{
+					"f": 30,
+					"x": 95,
+					"y": -2,
+					"zoom": 1.22,
+					"rot": -2,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s6_aurora",
+					"name": "Lueur des Nouveaux Biomes",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 30,
+					"parallax": 0.3,
+					"params": {
+						"colors": [
+							"#c084fc",
+							"#38e0d1",
+							"#fde047"
+						],
+						"waves": 3,
+						"yOffset": -75,
+						"amplitude": 28,
+						"speed": 1.3
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.72,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s6_hills",
+					"name": "Crête de l'Horizon",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-560,
+								175
+							],
+							[
+								-260,
+								48
+							],
+							[
+								60,
+								62
+							],
+							[
+								320,
+								34
+							],
+							[
+								560,
+								175
+							]
+						],
+						"fill": "#192634",
+						"stroke": "#a855f7",
+						"strokeW": 2.2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 30,
+					"parallax": 0.65,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 14,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s6_ground",
+					"name": "Plaine Fuyante",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 1400,
+						"h": 240,
+						"fill": "#142230",
+						"stroke": "#67e8f9",
+						"strokeW": 2.4
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 30,
+					"parallax": 0.92,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 212,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s6_ball_aura",
+					"name": "Halo Boule Étrange",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 24,
+						"ry": 24,
+						"fill": "#e879f9",
+						"stroke": "#38e0d1",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 30,
+					"parallax": 0.95,
+					"keys": [
+						{
+							"f": 0,
+							"x": -220,
+							"y": 88,
+							"sx": 1.522,
+							"sy": 1.044,
+							"alpha": 0.34,
+							"ease": "easeOut"
+						},
+						{
+							"f": 7,
+							"x": -75,
+							"y": -10,
+							"sx": 0.986,
+							"sy": 1.392,
+							"alpha": 0.34,
+							"ease": "easeIn"
+						},
+						{
+							"f": 13,
+							"x": 55,
+							"y": 78,
+							"sx": 1.102,
+							"sy": 0.667,
+							"alpha": 0.34,
+							"ease": "easeOut"
+						},
+						{
+							"f": 19,
+							"x": 175,
+							"y": 14,
+							"sx": 0.609,
+							"sy": 0.87,
+							"alpha": 0.34,
+							"ease": "easeIn"
+						},
+						{
+							"f": 24,
+							"x": 270,
+							"y": 64,
+							"sx": 0.609,
+							"sy": 0.406,
+							"alpha": 0.306,
+							"ease": "easeOut"
+						},
+						{
+							"f": 30,
+							"x": 355,
+							"y": 36,
+							"sx": 0.232,
+							"sy": 0.319,
+							"alpha": 0.0,
+							"ease": "easeIn"
+						}
+					]
+				},
+				{
+					"id": "s6_ball_body",
+					"name": "Boule Sautillante",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 22,
+						"ry": 22,
+						"fill": "#c026d3",
+						"stroke": "#f5d0fe",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 30,
+					"parallax": 0.95,
+					"keys": [
+						{
+							"f": 0,
+							"x": -220,
+							"y": 88,
+							"sx": 1.05,
+							"sy": 0.72,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 7,
+							"x": -75,
+							"y": -10,
+							"sx": 0.68,
+							"sy": 0.96,
+							"alpha": 1.0,
+							"ease": "easeIn"
+						},
+						{
+							"f": 13,
+							"x": 55,
+							"y": 78,
+							"sx": 0.76,
+							"sy": 0.46,
+							"alpha": 1.0,
+							"ease": "easeOut"
+						},
+						{
+							"f": 19,
+							"x": 175,
+							"y": 14,
+							"sx": 0.42,
+							"sy": 0.6,
+							"alpha": 1.0,
+							"ease": "easeIn"
+						},
+						{
+							"f": 24,
+							"x": 270,
+							"y": 64,
+							"sx": 0.42,
+							"sy": 0.28,
+							"alpha": 0.9,
+							"ease": "easeOut"
+						},
+						{
+							"f": 30,
+							"x": 355,
+							"y": 36,
+							"sx": 0.16,
+							"sy": 0.22,
+							"alpha": 0.0,
+							"ease": "easeIn"
+						}
+					]
+				},
+				{
+					"id": "s6_ball_core",
+					"name": "Reflet Boule",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 14,
+						"ry": 12,
+						"fill": "#67e8f9",
+						"stroke": "",
+						"strokeW": 0
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 30,
+					"parallax": 0.95,
+					"keys": [
+						{
+							"f": 0,
+							"x": -227.35,
+							"y": 82.96,
+							"sx": 0.441,
+							"sy": 0.302,
+							"alpha": 0.92,
+							"ease": "easeOut"
+						},
+						{
+							"f": 7,
+							"x": -79.76,
+							"y": -16.72,
+							"sx": 0.286,
+							"sy": 0.403,
+							"alpha": 0.92,
+							"ease": "easeIn"
+						},
+						{
+							"f": 13,
+							"x": 49.68,
+							"y": 74.78,
+							"sx": 0.319,
+							"sy": 0.193,
+							"alpha": 0.92,
+							"ease": "easeOut"
+						},
+						{
+							"f": 19,
+							"x": 172.06,
+							"y": 9.8,
+							"sx": 0.176,
+							"sy": 0.252,
+							"alpha": 0.92,
+							"ease": "easeIn"
+						},
+						{
+							"f": 24,
+							"x": 267.06,
+							"y": 62.04,
+							"sx": 0.176,
+							"sy": 0.118,
+							"alpha": 0.828,
+							"ease": "easeOut"
+						},
+						{
+							"f": 30,
+							"x": 353.88,
+							"y": 34.46,
+							"sx": 0.067,
+							"sy": 0.092,
+							"alpha": 0.0,
+							"ease": "easeIn"
+						}
+					]
+				},
+				{
+					"id": "s6_vanish_ring",
+					"name": "Flash de Disparition",
+					"kind": "preset_vector",
+					"preset": "shockwave_rings",
+					"visible": true,
+					"startFrame": 22,
+					"endFrame": 30,
+					"parallax": 0.92,
+					"params": {
+						"count": 2,
+						"color": "#f5d0fe",
+						"maxRadius": 85
+					},
+					"keys": [
+						{
+							"f": 22,
+							"x": 330,
+							"y": 40,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "p42_7_alien_court",
+			"title": "Plan 7 — L'Alien Court à sa Poursuite",
+			"note": "L'Alien sprinte vers l'horizon mystérieux pour rattraper la boule.",
+			"duration": 60,
+			"bgTop": "#0a1624",
+			"bgMid": "#1e1a3a",
+			"bgBottom": "#17302d",
+			"vignette": 0.22,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": -115,
+					"y": 14,
+					"zoom": 1.14,
+					"rot": -2,
+					"shake": 1.4,
+					"ease": "easeInOut"
+				},
+				{
+					"f": 45,
+					"x": 115,
+					"y": 10,
+					"zoom": 1.18,
+					"rot": 2,
+					"shake": 1.2,
+					"ease": "easeOut"
+				},
+				{
+					"f": 60,
+					"x": 140,
+					"y": 6,
+					"zoom": 1.12,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s7_stars",
+					"name": "Ciel Défilant",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 60,
+					"parallax": 0.22,
+					"params": {
+						"count": 75,
+						"seed": 4207,
+						"twinkle": 1.1,
+						"speedX": -4.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -60,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_aurora",
+					"name": "Brume d'Horizon",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 60,
+					"parallax": 0.35,
+					"params": {
+						"colors": [
+							"#a855f7",
+							"#38e0d1",
+							"#4ade80"
+						],
+						"waves": 3,
+						"yOffset": -85,
+						"amplitude": 30,
+						"speed": 1.4
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.65,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_silhouettes",
+					"name": "Silhouettes qui Défilent",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-680,
+								175
+							],
+							[
+								-520,
+								35
+							],
+							[
+								-360,
+								82
+							],
+							[
+								-180,
+								12
+							],
+							[
+								20,
+								74
+							],
+							[
+								220,
+								18
+							],
+							[
+								420,
+								68
+							],
+							[
+								620,
+								22
+							],
+							[
+								760,
+								175
+							]
+						],
+						"fill": "#152132",
+						"stroke": "#38e0d1",
+						"strokeW": 2
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 60,
+					"parallax": 0.6,
+					"keys": [
+						{
+							"f": 0,
+							"x": 120,
+							"y": 18,
+							"alpha": 1,
+							"ease": "linear"
+						},
+						{
+							"f": 60,
+							"x": -180,
+							"y": 18,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_ground",
+					"name": "Piste de Course",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 1600,
+						"h": 250,
+						"fill": "#14242b",
+						"stroke": "#4ade80",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 60,
+					"parallax": 0.94,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 255,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_speed_1",
+					"name": "Trait Vitesse 1",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 165,
+						"h": 4,
+						"rx": 2,
+						"fill": "#67e8f9",
+						"stroke": "",
+						"strokeW": 0
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 48,
+					"parallax": 1.05,
+					"keys": [
+						{
+							"f": 0,
+							"x": 420,
+							"y": -35,
+							"alpha": 0.65,
+							"ease": "linear"
+						},
+						{
+							"f": 18,
+							"x": -520,
+							"y": -35,
+							"alpha": 0.0,
+							"ease": "linear"
+						},
+						{
+							"f": 20,
+							"x": 440,
+							"y": 28,
+							"alpha": 0.65,
+							"ease": "linear"
+						},
+						{
+							"f": 40,
+							"x": -520,
+							"y": 28,
+							"alpha": 0.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_speed_2",
+					"name": "Trait Vitesse 2",
+					"kind": "shape",
+					"shape": {
+						"type": "rect",
+						"w": 130,
+						"h": 3.5,
+						"rx": 2,
+						"fill": "#e879f9",
+						"stroke": "",
+						"strokeW": 0
+					},
+					"visible": true,
+					"startFrame": 6,
+					"endFrame": 50,
+					"parallax": 1.08,
+					"keys": [
+						{
+							"f": 6,
+							"x": 450,
+							"y": 62,
+							"alpha": 0.6,
+							"ease": "linear"
+						},
+						{
+							"f": 26,
+							"x": -500,
+							"y": 62,
+							"alpha": 0.0,
+							"ease": "linear"
+						},
+						{
+							"f": 28,
+							"x": 450,
+							"y": -10,
+							"alpha": 0.6,
+							"ease": "linear"
+						},
+						{
+							"f": 48,
+							"x": -500,
+							"y": -10,
+							"alpha": 0.0,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_alien_run",
+					"name": "Alien en Pleine Course",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "explorateur_classique",
+					"clip": "course_rigolote",
+					"mood": "curieux",
+					"flipX": false,
+					"springStrength": 1.5,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 60,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -360,
+							"y": 96,
+							"rot": 12,
+							"sx": 1.18,
+							"sy": 1.18,
+							"alpha": 1,
+							"lookX": 280,
+							"lookY": -10,
+							"clipSpeed": 1.65,
+							"ease": "easeIn"
+						},
+						{
+							"f": 22,
+							"x": -70,
+							"y": 92,
+							"rot": 14,
+							"sx": 1.2,
+							"sy": 1.2,
+							"alpha": 1,
+							"lookX": 300,
+							"lookY": -15,
+							"clipSpeed": 1.75,
+							"ease": "linear"
+						},
+						{
+							"f": 46,
+							"x": 190,
+							"y": 94,
+							"rot": 10,
+							"sx": 1.2,
+							"sy": 1.2,
+							"alpha": 1,
+							"lookX": 280,
+							"lookY": -20,
+							"clipSpeed": 1.45,
+							"ease": "easeOut"
+						},
+						{
+							"f": 60,
+							"x": 265,
+							"y": 98,
+							"rot": -2,
+							"sx": 1.2,
+							"sy": 1.2,
+							"alpha": 1,
+							"lookX": 240,
+							"lookY": -25,
+							"clipSpeed": 0.75,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s7_dust",
+					"name": "Poussière de Course",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 60,
+					"parallax": 1.06,
+					"params": {
+						"count": 40,
+						"seed": 4217,
+						"colors": [
+							"#a7f3d0",
+							"#67e8f9",
+							"#f5d0fe"
+						],
+						"driftY": -0.7,
+						"size": 3.4
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 55,
+							"alpha": 0.8,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "p42_8_fixe_jungle",
+			"title": "Plan 8 — Découverte de la Jungle Fongique (Plan fixe de dos)",
+			"note": "De nouveau en plan fixe vu de dos, l'Alien contemple la Jungle Fongique bioluminescente.",
+			"duration": 95,
+			"bgTop": "#081712",
+			"bgMid": "#1d1230",
+			"bgBottom": "#132e26",
+			"vignette": 0.25,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.0,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				},
+				{
+					"f": 95,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.0,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s8_stars",
+					"name": "Ciel de Spores",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.2,
+					"params": {
+						"count": 72,
+						"seed": 4208,
+						"twinkle": 1.35,
+						"speedX": -0.22
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -68,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s8_aurora",
+					"name": "Brume Bioluminescente",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.34,
+					"params": {
+						"colors": [
+							"#b66dff",
+							"#38e0d1",
+							"#4ade80"
+						],
+						"waves": 3,
+						"yOffset": -85,
+						"amplitude": 30,
+						"speed": 0.65
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.78,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s8_mush_stem_r",
+					"name": "Pied Champignon Géant Droite",
+					"kind": "shape",
+					"shape": {
+						"type": "capsule",
+						"w": 42,
+						"h": 195,
+						"fill": "#d8c8f0",
+						"stroke": "#7c3aed",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.72,
+					"keys": [
+						{
+							"f": 0,
+							"x": 235,
+							"y": 36,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s8_mush_cap_r",
+					"name": "Chapeau Champignon Géant Droite",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 135,
+						"ry": 60,
+						"fill": "#9333ea",
+						"stroke": "#e9d5ff",
+						"strokeW": 3.5
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.72,
+					"keys": [
+						{
+							"f": 0,
+							"x": 235,
+							"y": -62,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s8_mush_spot_r1",
+					"name": "Tache Lumineuse 1",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 20,
+						"ry": 13,
+						"fill": "#5eead4",
+						"stroke": "",
+						"strokeW": 0
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.72,
+					"keys": [
+						{
+							"f": 0,
+							"x": 185,
+							"y": -74,
+							"alpha": 0.65,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 48,
+							"x": 185,
+							"y": -74,
+							"alpha": 1.0,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 95,
+							"x": 185,
+							"y": -74,
+							"alpha": 0.65,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s8_mush_spot_r2",
+					"name": "Tache Lumineuse 2",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 15,
+						"ry": 11,
+						"fill": "#fde047",
+						"stroke": "",
+						"strokeW": 0
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.72,
+					"keys": [
+						{
+							"f": 0,
+							"x": 282,
+							"y": -64,
+							"alpha": 0.95,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 48,
+							"x": 282,
+							"y": -64,
+							"alpha": 0.55,
+							"ease": "easeInOut"
+						},
+						{
+							"f": 95,
+							"x": 282,
+							"y": -64,
+							"alpha": 0.95,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s8_mush_stem_l",
+					"name": "Pied Champignon Géant Gauche",
+					"kind": "shape",
+					"shape": {
+						"type": "capsule",
+						"w": 32,
+						"h": 155,
+						"fill": "#c4f1e0",
+						"stroke": "#0d9488",
+						"strokeW": 2.8
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.78,
+					"keys": [
+						{
+							"f": 0,
+							"x": -255,
+							"y": 58,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s8_mush_cap_l",
+					"name": "Chapeau Champignon Géant Gauche",
+					"kind": "shape",
+					"shape": {
+						"type": "ellipse",
+						"rx": 102,
+						"ry": 46,
+						"fill": "#10b981",
+						"stroke": "#a7f3d0",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.78,
+					"keys": [
+						{
+							"f": 0,
+							"x": -255,
+							"y": -22,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s8_bosquet",
+					"name": "Bosquet Bioluminescent",
+					"kind": "visual",
+					"visualId": "habillage_bosquet_biolum",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.84,
+					"keys": [
+						{
+							"f": 0,
+							"x": 12,
+							"y": 92,
+							"alpha": 0.95,
+							"ease": "linear",
+							"sx": 1.18,
+							"sy": 1.18
+						}
+					]
+				},
+				{
+					"id": "s8_plante_l",
+					"name": "Plante Biolum Gauche",
+					"kind": "symbol",
+					"symbolId": "plante_ondule",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.88,
+					"keys": [
+						{
+							"f": 0,
+							"x": -145,
+							"y": 98,
+							"alpha": 0.95,
+							"ease": "linear",
+							"sx": 1.08,
+							"sy": 1.08
+						}
+					]
+				},
+				{
+					"id": "s8_plante_r",
+					"name": "Plante Biolum Droite",
+					"kind": "symbol",
+					"symbolId": "plante_ondule",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.88,
+					"keys": [
+						{
+							"f": 0,
+							"x": 155,
+							"y": 100,
+							"alpha": 0.95,
+							"ease": "linear",
+							"sx": 1.12,
+							"sy": 1.12
+						}
+					]
+				},
+				{
+					"id": "s8_cliff",
+					"name": "Promontoire Jungle",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-560,
+								290
+							],
+							[
+								-560,
+								158
+							],
+							[
+								-175,
+								140
+							],
+							[
+								175,
+								144
+							],
+							[
+								560,
+								162
+							],
+							[
+								560,
+								290
+							]
+						],
+						"fill": "#12261c",
+						"stroke": "#4ade80",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 0.95,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 12,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s8_alien_back",
+					"name": "Alien (Vu de Dos)",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "vue_de_dos",
+					"clip": "idle_curieux",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 0.65,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": -18,
+							"y": 126,
+							"rot": 0,
+							"sx": 1.44,
+							"sy": 1.44,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -30,
+							"clipSpeed": 0.52,
+							"ease": "linear"
+						},
+						{
+							"f": 95,
+							"x": -18,
+							"y": 126,
+							"rot": 0,
+							"sx": 1.44,
+							"sy": 1.44,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -30,
+							"clipSpeed": 0.52,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s8_spores",
+					"name": "Spores Flottantes",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 95,
+					"parallax": 1.08,
+					"params": {
+						"count": 56,
+						"seed": 4218,
+						"colors": [
+							"#b66dff",
+							"#4ade80",
+							"#5eead4",
+							"#fde047"
+						],
+						"driftY": -0.45,
+						"size": 3.4
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.9,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "p42_9_fixe_ions",
+			"title": "Plan 9 — Découverte du Désert Ionique (Plan fixe de dos)",
+			"note": "Dernier plan fixe vu de dos : l'Alien contemple le Désert Ionique parcouru d'éclairs.",
+			"duration": 100,
+			"bgTop": "#070c1e",
+			"bgMid": "#142244",
+			"bgBottom": "#2c2314",
+			"vignette": 0.25,
+			"transition": {
+				"type": "cut",
+				"duration": 0
+			},
+			"cameraKeys": [
+				{
+					"f": 0,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.0,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				},
+				{
+					"f": 100,
+					"x": 0,
+					"y": 0,
+					"zoom": 1.0,
+					"rot": 0,
+					"shake": 0,
+					"ease": "linear"
+				}
+			],
+			"tracks": [
+				{
+					"id": "s9_stars",
+					"name": "Ciel Électrique",
+					"kind": "preset_vector",
+					"preset": "starfield",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.2,
+					"params": {
+						"count": 72,
+						"seed": 4209,
+						"twinkle": 1.5,
+						"speedX": -0.22
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": -72,
+							"alpha": 0.88,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s9_aurora",
+					"name": "Ondes Ioniques",
+					"kind": "preset_vector",
+					"preset": "aurora_ribbons",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.34,
+					"params": {
+						"colors": [
+							"#38bdf8",
+							"#ffd24c",
+							"#818cf8"
+						],
+						"waves": 3,
+						"yOffset": -92,
+						"amplitude": 26,
+						"speed": 0.75
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.72,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s9_dunes_far",
+					"name": "Dunes Ioniques",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-560,
+								175
+							],
+							[
+								-360,
+								46
+							],
+							[
+								-150,
+								74
+							],
+							[
+								85,
+								32
+							],
+							[
+								310,
+								68
+							],
+							[
+								560,
+								38
+							],
+							[
+								560,
+								175
+							]
+						],
+						"fill": "#3a2c16",
+						"stroke": "#f59e0b",
+						"strokeW": 2.4
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.62,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 14,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s9_monolith_l",
+					"name": "Monolithe Conducteur Gauche",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-265,
+								136
+							],
+							[
+								-245,
+								-48
+							],
+							[
+								-210,
+								-64
+							],
+							[
+								-192,
+								136
+							]
+						],
+						"fill": "#1e293b",
+						"stroke": "#38bdf8",
+						"strokeW": 2.6
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.76,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 10,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s9_monolith_r",
+					"name": "Monolithe Conducteur Droite",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								215,
+								136
+							],
+							[
+								232,
+								-32
+							],
+							[
+								268,
+								-46
+							],
+							[
+								285,
+								136
+							]
+						],
+						"fill": "#1e293b",
+						"stroke": "#ffd24c",
+						"strokeW": 2.6
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.76,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 10,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s9_bolt_l",
+					"name": "Éclair Ionique Gauche",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-228,
+								-195
+							],
+							[
+								-198,
+								-110
+							],
+							[
+								-224,
+								-108
+							],
+							[
+								-190,
+								-28
+							],
+							[
+								-238,
+								-98
+							],
+							[
+								-212,
+								-100
+							]
+						],
+						"fill": "#fde047",
+						"stroke": "#38bdf8",
+						"strokeW": 2.4
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.78,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.15,
+							"ease": "linear"
+						},
+						{
+							"f": 18,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.98,
+							"ease": "linear"
+						},
+						{
+							"f": 26,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.18,
+							"ease": "linear"
+						},
+						{
+							"f": 64,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.95,
+							"ease": "linear"
+						},
+						{
+							"f": 74,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.22,
+							"ease": "linear"
+						},
+						{
+							"f": 100,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.85,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s9_bolt_r",
+					"name": "Éclair Ionique Droite",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								245,
+								-185
+							],
+							[
+								276,
+								-102
+							],
+							[
+								248,
+								-100
+							],
+							[
+								284,
+								-22
+							],
+							[
+								236,
+								-90
+							],
+							[
+								262,
+								-92
+							]
+						],
+						"fill": "#38bdf8",
+						"stroke": "#fde047",
+						"strokeW": 2.4
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.78,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.85,
+							"ease": "linear"
+						},
+						{
+							"f": 12,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.18,
+							"ease": "linear"
+						},
+						{
+							"f": 44,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.98,
+							"ease": "linear"
+						},
+						{
+							"f": 54,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.2,
+							"ease": "linear"
+						},
+						{
+							"f": 86,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.95,
+							"ease": "linear"
+						},
+						{
+							"f": 100,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.3,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s9_relais",
+					"name": "Relais Ionique Lointain",
+					"kind": "symbol",
+					"symbolId": "relais_p2p_anime",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.84,
+					"keys": [
+						{
+							"f": 0,
+							"x": -10,
+							"y": 82,
+							"alpha": 0.95,
+							"ease": "linear",
+							"sx": 0.92,
+							"sy": 0.92
+						}
+					]
+				},
+				{
+					"id": "s9_cliff",
+					"name": "Promontoire Désert Ionique",
+					"kind": "shape",
+					"shape": {
+						"type": "polygon",
+						"pts": [
+							[
+								-560,
+								290
+							],
+							[
+								-560,
+								162
+							],
+							[
+								-180,
+								144
+							],
+							[
+								180,
+								138
+							],
+							[
+								560,
+								158
+							],
+							[
+								560,
+								290
+							]
+						],
+						"fill": "#231c12",
+						"stroke": "#fbbf24",
+						"strokeW": 3
+					},
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 0.95,
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 12,
+							"alpha": 1,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s9_alien_back",
+					"name": "Alien (Vu de Dos)",
+					"kind": "rig",
+					"rigId": "alien_rigolo",
+					"variant": "vue_de_dos",
+					"clip": "idle_curieux",
+					"mood": "",
+					"flipX": false,
+					"springStrength": 0.65,
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.0,
+					"keys": [
+						{
+							"f": 0,
+							"x": 18,
+							"y": 126,
+							"rot": 0,
+							"sx": 1.44,
+							"sy": 1.44,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -30,
+							"clipSpeed": 0.52,
+							"ease": "linear"
+						},
+						{
+							"f": 100,
+							"x": 18,
+							"y": 126,
+							"rot": 0,
+							"sx": 1.44,
+							"sy": 1.44,
+							"alpha": 1,
+							"lookX": 0,
+							"lookY": -30,
+							"clipSpeed": 0.52,
+							"ease": "linear"
+						}
+					]
+				},
+				{
+					"id": "s9_ions",
+					"name": "Particules Ionisées",
+					"kind": "preset_vector",
+					"preset": "cosmic_particles",
+					"visible": true,
+					"startFrame": 0,
+					"endFrame": 100,
+					"parallax": 1.08,
+					"params": {
+						"count": 56,
+						"seed": 4219,
+						"colors": [
+							"#ffd24c",
+							"#38bdf8",
+							"#c084fc"
+						],
+						"driftY": -0.5,
+						"size": 3.2
+					},
+					"keys": [
+						{
+							"f": 0,
+							"x": 0,
+							"y": 0,
+							"alpha": 0.92,
+							"ease": "linear"
+						}
+					]
+				}
+			]
+		}
+	]
+}

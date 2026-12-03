@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Extension : Visuel sur Ancre (Proximité)</title>
+</head>
+<body>
+<script type="application/json" data-assemblage-ui-schema>
+{
+  "fields": [
+    {
+      "key": "anchorId",
+      "label": "ID de l'ancre cible",
+      "type": "anchor",
+      "default": "ancre_2",
+      "hint": "L'ancre sur laquelle afficher le visuel (ex: ancre_2)."
+    },
+    {
+      "key": "visualId",
+      "label": "ID du visuel (Dessin)",
+      "type": "visual",
+      "default": "portail_extension",
+      "hint": "ID d'un dessin dans l'éditeur 🎨 Visuels (ex: portail_extension, cristal_astral)."
+    },
+    {
+      "key": "animationId",
+      "label": "ID d'animation (optionnel)",
+      "type": "animation",
+      "default": "",
+      "hint": "Si renseigné, joue cette animation (onglet 🎬 Animations) au lieu du dessin statique."
+    },
+    {
+      "key": "sheetId",
+      "label": "Feuille de sprite (optionnel)",
+      "type": "spritesheet",
+      "default": "",
+      "hint": "Si renseigné, affiche une frame de cette feuille de sprite (config/visuals/sprites/<id>.json) au lieu du dessin vectoriel."
+    },
+    {
+      "key": "frameId",
+      "label": "Frame de sprite (optionnel)",
+      "type": "text",
+      "default": "",
+      "hint": "ID de frame dans la feuille de sprite (ex: course, curl_smoke)."
+    },
+    {
+      "key": "scale",
+      "label": "Échelle",
+      "type": "number",
+      "default": 1.15,
+      "min": 0.2,
+      "max": 4.0,
+      "step": 0.05
+    },
+    {
+      "key": "tint",
+      "label": "Couleur $tint",
+      "type": "color",
+      "default": "#6be5b8"
+    },
+    {
+      "key": "tintStrength",
+      "label": "Intensité teinte sprite",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "hint": "0 = couleurs d'origine de la feuille de sprite ; > 0 applique une teinte."
+    },
+    {
+      "key": "showGroundHalo",
+      "label": "Ombre & halo au sol",
+      "type": "bool",
+      "default": false,
+      "hint": "Ajoute une ombre portée douce et un anneau lumineux teinté au pied du sprite."
+    },
+    {
+      "key": "projectionMode",
+      "label": "Orientation en mode 2.5D",
+      "type": "select",
+      "default": "billboard",
+      "options": [
+        { "id": "billboard", "label": "Vertical face caméra (billboard 2.5D)" },
+        { "id": "ground", "label": "À plat sur le sol (suit l'inclinaison)" }
+      ],
+      "hint": "Détermine si le visuel reste couché sur le sol ou se redresse face à la caméra quand la parallaxe 2.5D est activée."
+    },
+    {
+      "key": "heightZ",
+      "label": "Hauteur 2.5D (si vertical)",
+      "type": "number",
+      "default": 24,
+      "min": -40,
+      "max": 180,
+      "step": 2,
+      "hint": "Élévation au-dessus du sol en mode vertical face caméra."
+    }
+  ]
+}
+</script>
+<script>
+(() => {
+  const FILENAME = "visuel_sur_ancre.html";
+
+  window.AssemblageExtensions = window.AssemblageExtensions || {};
+  window.AssemblageExtensions[FILENAME] = {
+    onActivate(host, extDef) {
+      const fallbackAnchor = (extDef && extDef.condition && extDef.condition.anchorId) ? extDef.condition.anchorId : "ancre_2";
+      const anchorId = String(host.ui.getConfig("anchorId", fallbackAnchor) || fallbackAnchor).trim();
+      const visualId = String(host.ui.getConfig("visualId", "portail_extension") || "portail_extension").trim();
+      const animationId = String(host.ui.getConfig("animationId", "") || "").trim();
+      const sheetId = String(host.ui.getConfig("sheetId", "") || "").trim();
+      const frameId = String(host.ui.getConfig("frameId", "") || "").trim();
+      const baseScale = Math.max(0.2, Math.min(4.0, Number(host.ui.getConfig("scale", 1.15)) || 1.15));
+      const tint = String(host.ui.getConfig("tint", "#6be5b8") || "#6be5b8");
+      const rawTintStrength = Number(host.ui.getConfig("tintStrength", 0));
+      const tintStrength = Number.isFinite(rawTintStrength) ? Math.max(0, Math.min(1, rawTintStrength)) : 0;
+      const showGroundHalo = Boolean(host.ui.getConfig("showGroundHalo", false));
+      const rawMode = String(host.ui.getConfig("projectionMode", "billboard") || "billboard").trim().toLowerCase();
+      const projectionMode = rawMode === "ground" ? "ground" : "billboard";
+      const heightZ = Number(host.ui.getConfig("heightZ", 24));
+      const billboardZ = Number.isFinite(heightZ) ? heightZ : 24;
+
+      const av = window.AssemblageVisuals;
+      if (av) {
+        if (sheetId && typeof av.ensureSpriteSheet === "function") av.ensureSpriteSheet(sheetId);
+        else if (animationId) av.ensureAnimation(animationId);
+        else if (visualId) av.ensureVisual(visualId);
+      }
+
+      let appearT = 0;
+      const hasHostLifecycle = Boolean(host.lifecycle && typeof host.lifecycle.setFade === "function");
+      if (hasHostLifecycle) {
+        host.lifecycle.setFade({ inDuration: 0.32, outDuration: 0.32 });
+      }
+      function getEasedAlpha() {
+        if (hasHostLifecycle) return host.lifecycle.getEasedAlpha();
+        return 1 - Math.pow(1 - appearT, 3);
+      }
+
+      function drawGroundHalo(ctx, gx, gy, scale, alpha, timeSec) {
+        if (!showGroundHalo || alpha <= 0.001) return;
+        const pulse = 0.92 + 0.08 * Math.sin((timeSec || 0) * 3.0);
+        const rx = 34 * scale * pulse;
+        const ry = 13 * scale * pulse;
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+        // Ombre douce au sol
+        ctx.fillStyle = "rgba(8, 12, 26, 0.38)";
+        ctx.beginPath();
+        ctx.ellipse(gx, gy + 2 * scale, rx * 0.92, ry * 0.88, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Anneau lumineux teinté
+        ctx.strokeStyle = tint;
+        ctx.globalAlpha *= 0.65;
+        ctx.lineWidth = Math.max(1.5, 2.4 * scale);
+        ctx.beginPath();
+        ctx.ellipse(gx, gy + 1 * scale, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function isEsplanadeBiome() {
+        const activeBiomeId = String((host.game && host.game.activeBiomeId) || "").trim();
+        const activeBiomeGen = String((host.game && (host.game.activeBiomeGeneratorId || host.game.generator || (host.game.activeBiome && host.game.activeBiome.generator))) || "").trim();
+        return activeBiomeId === "archipel_corallien" || activeBiomeGen === "biome_plaine_jeux" || activeBiomeGen === "biome_archipel";
+      }
+
+      function getVisualTopOffsetPx(scale) {
+        if (sheetId && window.AssemblageVisuals && typeof window.AssemblageVisuals.getSpriteSheet === "function") {
+          const entry = window.AssemblageVisuals.getSpriteSheet(sheetId);
+          if (entry && entry.meta && Array.isArray(entry.meta.frames) && entry.meta.frames.length) {
+            let idx = 0;
+            if (frameId && entry.frameIndexById && entry.frameIndexById.has(String(frameId))) {
+              idx = entry.frameIndexById.get(String(frameId));
+            }
+            const fr = entry.meta.frames[idx];
+            if (fr) {
+              const fh = Math.max(1, Number(fr.h || 1));
+              const pivY = fr.pivotY !== undefined ? Number(fr.pivotY) : fh;
+              return pivY * scale;
+            }
+          }
+          return 138 * scale;
+        }
+        return 68 * scale;
+      }
+
+      function drawRoundedPill(ctx, rx, ry, rw, rh, r) {
+        const rad = Math.min(r, rw * 0.5, rh * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(rx + rad, ry);
+        ctx.lineTo(rx + rw - rad, ry);
+        ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rad);
+        ctx.lineTo(rx + rw, ry + rh - rad);
+        ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rad, ry + rh);
+        ctx.lineTo(rx + rad, ry + rh);
+        ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rad);
+        ctx.lineTo(rx, ry + rad);
+        ctx.quadraticCurveTo(rx, ry, rx + rad, ry);
+        ctx.closePath();
+      }
+
+      function drawMiniGameVotesBadge(ctx, x, y, scale, alpha) {
+        if (alpha <= 0.01 || !isEsplanadeBiome()) return;
+        const minigdSvc = (host.services && typeof host.services.get === "function" && host.services.get("minigd"))
+          || (typeof window !== "undefined" ? window.AssemblageMiniGD : null);
+        if (!minigdSvc || typeof minigdSvc.getVotesForAnchor !== "function") return;
+        const votes = minigdSvc.getVotesForAnchor(anchorId);
+        if (!votes) return;
+
+        const badgeScale = baseScale > 0 ? (scale / baseScale) : scale;
+        if (!Number.isFinite(badgeScale) || badgeScale < 0.32) return;
+
+        const upVal = Math.max(0, Math.floor(Number(votes.up) || 0));
+        const downVal = Math.max(0, Math.floor(Number(votes.down) || 0));
+        const upText = `👍 ${upVal}`;
+        const downText = `👎 ${downVal}`;
+        const topOffset = getVisualTopOffsetPx(scale);
+        const cy = y - topOffset - 12 * badgeScale;
+
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+        ctx.translate(x, cy);
+        ctx.scale(badgeScale, badgeScale);
+        ctx.font = '800 11px "Fredoka", "Nunito", system-ui, -apple-system, sans-serif';
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+
+        const upW = ctx.measureText(upText).width;
+        const downW = ctx.measureText(downText).width;
+        const padX = 8;
+        const gap = 11;
+        const pillW = padX + upW + gap + downW + padX;
+        const pillH = 21;
+        const left = -pillW * 0.5;
+        const top = -pillH * 0.5;
+
+        // Ombre portée
+        drawRoundedPill(ctx, left, top + 2, pillW, pillH, pillH * 0.5);
+        ctx.fillStyle = "rgba(6, 10, 22, 0.58)";
+        ctx.fill();
+
+        // Capsule sombre lisible
+        drawRoundedPill(ctx, left, top, pillW, pillH, pillH * 0.5);
+        ctx.fillStyle = "rgba(15, 21, 36, 0.90)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(94, 242, 214, 0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Compteur pouce haut
+        ctx.fillStyle = upVal > 0 ? "#6ee7b7" : "rgba(110, 231, 183, 0.72)";
+        ctx.fillText(upText, left + padX, 0.5);
+
+        // Séparateur central
+        const divX = left + padX + upW + gap * 0.5;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(divX, -5);
+        ctx.lineTo(divX, 5);
+        ctx.stroke();
+
+        // Compteur pouce bas
+        ctx.fillStyle = downVal > 0 ? "#fda4af" : "rgba(253, 164, 175, 0.72)";
+        ctx.fillText(downText, left + padX + upW + gap, 0.5);
+
+        ctx.restore();
+      }
+
+      function drawAnchoredVisual(ctx, x, y, scale, alpha, timeSec) {
+        if (alpha <= 0.001) return;
+        let drawn = false;
+        if (sheetId && typeof window.AssemblageVisuals.drawSpriteSheet === "function") {
+          const opts = {
+            scale,
+            alpha,
+            timeSec: timeSec || 0,
+          };
+          if (frameId) opts.frameId = frameId;
+          if (tintStrength > 0.001) {
+            opts.tint = tint;
+            opts.tintStrength = tintStrength;
+          }
+          if (window.AssemblageVisuals.drawSpriteSheet(ctx, sheetId, x, y, opts)) {
+            drawn = true;
+          }
+        }
+        if (!drawn && animationId) {
+          window.AssemblageVisuals.drawAnimation(ctx, animationId, x, y, timeSec || 0, {
+            scale,
+            tint,
+            alpha,
+          });
+          drawn = true;
+        } else if (!drawn && visualId) {
+          window.AssemblageVisuals.drawVisual(ctx, visualId, x, y, {
+            scale,
+            tint,
+            alpha,
+          });
+          drawn = true;
+        }
+        if (drawn) {
+          drawMiniGameVotesBadge(ctx, x, y, scale, alpha);
+        }
+      }
+
+      const p25dSvc = host.services.get("parallax25d");
+      const depth2dSvc = host.services.get("depth2d") || (window.AssemblageRuntime && window.AssemblageRuntime.depth2d);
+      let depth2dRegistered = false;
+      // Enregistrement pour le tri en profondeur Y (mode vertical face caméra en 2.5D et 2D)
+      if (projectionMode === "billboard") {
+        const sourceKey = `${host.instanceId || FILENAME}:${anchorId}:${sheetId ? `${sheetId}:${frameId}` : (visualId || animationId)}`;
+        const billboardCollector = (pushBillboard) => {
+          if (!window.AssemblageVisuals) return;
+          const anchor = host.game.getAnchor(anchorId);
+          if (!anchor) return;
+          pushBillboard(anchor.y, (ctx, projectPoint, _blend, timeSec) => {
+            const eased = getEasedAlpha();
+            if (eased <= 0.001) return;
+            const popScale = baseScale * (0.65 + 0.35 * eased);
+            const bob = Math.sin((timeSec || 0) * 2.4) * 3.5;
+            if (showGroundHalo) {
+              const gp = projectPoint(anchor.x, anchor.y, 0);
+              drawGroundHalo(ctx, gp.x, gp.y, popScale * gp.scale, eased, timeSec);
+            }
+            const pt = projectPoint(anchor.x, anchor.y, billboardZ - bob);
+            drawAnchoredVisual(ctx, pt.x, pt.y, popScale * pt.scale, eased, timeSec);
+          }, anchor.x);
+        };
+        if (p25dSvc) {
+          p25dSvc.registerSource(sourceKey, billboardCollector);
+        } else {
+          window.Assemblage25DBillboardSources = window.Assemblage25DBillboardSources || new Map();
+          window.Assemblage25DBillboardSources.set(sourceKey, billboardCollector);
+        }
+
+        const depth2dCollector = (push2D) => {
+          if (!window.AssemblageVisuals) return;
+          const anchor = host.game.getAnchor(anchorId);
+          if (!anchor) return;
+          push2D(anchor.y, (ctx, timeSec) => {
+            const eased = getEasedAlpha();
+            if (eased <= 0.001) return;
+            const popScale = baseScale * (0.65 + 0.35 * eased);
+            const bobY = Math.sin((timeSec || 0) * 2.4) * 3.5;
+            if (showGroundHalo) {
+              drawGroundHalo(ctx, anchor.x, anchor.y, popScale, eased, timeSec);
+            }
+            drawAnchoredVisual(ctx, anchor.x, anchor.y + bobY, popScale, eased, timeSec);
+          }, anchor.x);
+        };
+        if (depth2dSvc && typeof depth2dSvc.registerSource === "function") {
+          depth2dSvc.registerSource(sourceKey, depth2dCollector);
+          depth2dRegistered = true;
+        } else {
+          window.Assemblage2DDepthSources = window.Assemblage2DDepthSources || new Map();
+          window.Assemblage2DDepthSources.set(sourceKey, depth2dCollector);
+          depth2dRegistered = true;
+        }
+
+        host.registerCleanup(() => {
+          if (p25dSvc) {
+            p25dSvc.unregisterSource(sourceKey);
+          } else if (window.Assemblage25DBillboardSources) {
+            window.Assemblage25DBillboardSources.delete(sourceKey);
+          }
+          if (depth2dSvc && typeof depth2dSvc.unregisterSource === "function") {
+            depth2dSvc.unregisterSource(sourceKey);
+          } else if (window.Assemblage2DDepthSources) {
+            window.Assemblage2DDepthSources.delete(sourceKey);
+          }
+        });
+      }
+
+      if (!hasHostLifecycle) {
+        host.hooks.after("update", (_, dt) => {
+          if (appearT < 1) {
+            appearT = Math.min(1, appearT + Math.max(0, dt || 0) * 3.2);
+          }
+        });
+      }
+
+      host.hooks.after("drawWorldAfter", (_, timeSec) => {
+        const is25d = Boolean((p25dSvc && p25dSvc.isActive()) || window.Assemblage25DActive);
+        if (projectionMode === "billboard" && (is25d || depth2dRegistered)) return;
+        const ctx = host.game.ctx;
+        if (!ctx || !window.AssemblageVisuals) return;
+        const anchor = host.game.getAnchor(anchorId);
+        if (!anchor) return;
+
+        // Apparition / disparition douce pilotée par le cycle de vie hôte
+        const eased = getEasedAlpha();
+        if (eased <= 0.001) return;
+        const popScale = baseScale * (0.65 + 0.35 * eased);
+        const bobY = Math.sin((timeSec || 0) * 2.4) * 3.5;
+        if (showGroundHalo) {
+          drawGroundHalo(ctx, anchor.x, anchor.y, popScale, eased, timeSec);
+        }
+        drawAnchoredVisual(ctx, anchor.x, anchor.y + bobY, popScale, eased, timeSec);
+      });
+    },
+
+    onDeactivate() {
+      // Appelé par l'hôte une fois le fondu de sortie terminé (host.lifecycle.setFade).
+    },
+  };
+})();
+</script>
+</body>
+</html>

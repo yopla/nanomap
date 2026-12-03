@@ -1,0 +1,69 @@
+{
+	"version": 1,
+	"id": "champignons_jungle",
+	"name": "Champignons de la Jungle",
+	"category": "biomes",
+	"tags": [
+		"champignon",
+		"jungle",
+		"fongique",
+		"spritesheet"
+	],
+	"image": "champignons_jungle.webp",
+	"frames": [
+		{
+			"id": "champi_geante_violet",
+			"x": 16,
+			"y": 36,
+			"w": 340,
+			"h": 355,
+			"pivotX": 170,
+			"pivotY": 348
+		},
+		{
+			"id": "champi_touffe_magenta",
+			"x": 372,
+			"y": 16,
+			"w": 333,
+			"h": 375,
+			"pivotX": 179,
+			"pivotY": 368
+		},
+		{
+			"id": "champi_ombrelle_cyan",
+			"x": 721,
+			"y": 26,
+			"w": 311,
+			"h": 365,
+			"pivotX": 150,
+			"pivotY": 358
+		},
+		{
+			"id": "champi_lanterne_bleu",
+			"x": 23,
+			"y": 407,
+			"w": 325,
+			"h": 340,
+			"pivotX": 151,
+			"pivotY": 333
+		},
+		{
+			"id": "champi_corail_dore",
+			"x": 381,
+			"y": 415,
+			"w": 315,
+			"h": 332,
+			"pivotX": 155,
+			"pivotY": 325
+		},
+		{
+			"id": "champi_petit_duo",
+			"x": 744,
+			"y": 497,
+			"w": 265,
+			"h": 250,
+			"pivotX": 140,
+			"pivotY": 243
+		}
+	]
+}
