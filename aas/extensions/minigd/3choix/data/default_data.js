@@ -1,8 +1,8 @@
 // Données par défaut et magasin localStorage pour 3 Choix (extensions/minigd/3choix/data/default_data.js)
 (function () {
-  const STORAGE_KEY = "assemblage_3choix_custom_data_v3";
+  const STORAGE_KEY = "assemblage_3choix_custom_data_v4";
   const DEFAULT_DATA = {
-  "version": 3,
+  "version": 4,
   "title": "3 Choix — Le Conseil de la Mine",
   "resources": [
     {
@@ -11,10 +11,10 @@
       "icon": "👥",
       "color": "#4ade80",
       "start": 50,
-      "lowDeathTitle": "Grande Bouderie des Dortoirs",
-      "lowDeathText": "Les mineurs croisent les bras en pyjama et font la grève du sourire ! Il faut une pause chocolat chaud pour relancer la bonne humeur.",
-      "highDeathTitle": "Fête Géante Hors de Contrôle",
-      "highDeathText": "Tout le monde danse dans les galeries avec des confettis partout : impossible de retrouver les pioches avant un grand rangement !"
+      "lowDeathTitle": "Grève Générale des Casques",
+      "lowDeathText": "Les mineurs déposent leurs pioches devant la porte du Conseil et partent fonder une colocation sur le dos d'un Kaiju moins stressant.",
+      "highDeathTitle": "Euphorie Souterraine Hors de Contrôle",
+      "highDeathText": "Toute la mine danse la chenille sur les tapis roulants à minerai : plus personne ne surveille le sas et un pigeon géant a pris les commandes."
     },
     {
       "id": "tresor",
@@ -22,10 +22,10 @@
       "icon": "📦",
       "color": "#fbbf24",
       "start": 50,
-      "lowDeathTitle": "Placards Vides !",
-      "lowDeathText": "Plus un biscuit-champignon ni une pile de rechange ! Les lampes clignotent le temps de refaire les stocks en urgence.",
-      "highDeathTitle": "Avalanche de Caisses",
-      "highDeathText": "L'entrepôt déborde tellement que des montagnes de caisses roulent dans les couloirs : tout le monde doit trier avant de repartir !"
+      "lowDeathTitle": "Faillite Totale des Stocks",
+      "lowDeathText": "Plus un boulon, plus une pile, plus un ravioli en boîte. Les rats de la surface viennent racheter la mine pour trois trombones.",
+      "highDeathTitle": "Avalanche Logistique Critique",
+      "highDeathText": "L'entrepôt explose sous 40 000 caisses de loot apocalyptique : la mine est officiellement ensevelie sous sa propre prospérité."
     },
     {
       "id": "armee",
@@ -33,10 +33,10 @@
       "icon": "🛡️",
       "color": "#f87171",
       "start": 50,
-      "lowDeathTitle": "Farceurs dans le Sas !",
-      "lowDeathText": "Sans surveillance, les Pirates de la Ferraille se faufilent pour peindre des moustaches sur nos robots et piquer des piles !",
-      "highDeathTitle": "Règlement Ultra-Strict",
-      "highDeathText": "Le Capitaine Krag impose le casque blindé même pour la sieste et trois mots de passe pour aller au goûter : il faut souffler un peu !"
+      "lowDeathTitle": "Portes Ouvertes sur l'Apocalypse",
+      "lowDeathText": "Faute de verrous, un OVNI, deux zombies et un T-Rex entrent en même temps dans le hall. Ils s'installent au réfectoire et changent le code Wi-Fi.",
+      "highDeathTitle": "Bunker Ultra-Paranoïaque",
+      "highDeathText": "Le Capitaine Krag a soudé le sas, blindé la cantine et exigé un scan rétinien pour aller aux toilettes. Personne ne peut plus sortir de son couloir."
     },
     {
       "id": "savoir",
@@ -44,10 +44,10 @@
       "icon": "⚗️",
       "color": "#a78bfa",
       "start": 50,
-      "lowDeathTitle": "Panne de Gadgets",
-      "lowDeathText": "Les cristaux d'éther font grève et les lampes parlent à l'envers : les inventeurs doivent tout recalibrer en vitesse.",
-      "highDeathTitle": "Surcharge de Paillettes Magiques",
-      "highDeathText": "Trop d'expériences en même temps font flotter les chaises au plafond ! Un grand coup de balai anti-gravité s'impose."
+      "lowDeathTitle": "Âge de Pierre Express",
+      "lowDeathText": "Les cristaux s'éteignent, les ordinateurs retournent à l'état de grille-pain et Vex essaie d'allumer le réacteur en frottant deux silex.",
+      "highDeathTitle": "Singularity-Boum Arcanique",
+      "highDeathText": "Trop d'expériences simultanées plient l'espace-temps : la mine se retrouve téléportée au mardi dernier, à l'envers et en noir et blanc."
     }
   ],
   "advisors": [
@@ -59,7 +59,7 @@
       "color": "#fbbf24",
       "focusResource": "tresor",
       "bias": "pragmatic",
-      "catchphrase": "Une pile économisée aujourd'hui, c'est deux lampes allumées et un goûter garanti demain !"
+      "catchphrase": "Fin du monde ou pas, si le bilan des stocks ne tombe pas juste, je coupe le chauffage."
     },
     {
       "id": "general",
@@ -69,7 +69,7 @@
       "color": "#f87171",
       "focusResource": "armee",
       "bias": "hawk",
-      "catchphrase": "Un bon verrou bien huilé vaut mieux que dix excuses quand les Ferrailleurs débarquent !"
+      "catchphrase": "Mon protocole face à un monstre géant est simple : verrouiller le sas, sortir le canon à mousse et ne jamais cligner des yeux."
     },
     {
       "id": "archimage",
@@ -79,4193 +79,4257 @@
       "color": "#a78bfa",
       "focusResource": "savoir",
       "bias": "mystic",
-      "catchphrase": "Un peu de science, une pincée de magie, et hop : ça brille (presque) sans faire boum !"
+      "catchphrase": "Techniquement, cette catastrophe viole quatre lois de la physique. Laisse-moi brancher un câble dessus !"
     },
     {
       "id": "tribun",
       "name": "Médiateur Milo",
-      "role": "Ami des Habitants",
+      "role": "Voix des Habitants",
       "icon": "🗣️",
       "color": "#4ade80",
       "focusResource": "peuple",
       "bias": "populist",
-      "catchphrase": "Une mine heureuse, c'est une mine où tout le monde garde le sourire et partage ses biscuits !"
+      "catchphrase": "Si on doit survivre à dix apocalypses en même temps, autant garder un bon moral et des horaires décents."
     },
     {
       "id": "bouffon",
       "name": "Éclaireur Pip",
-      "role": "Chasseur de Trouvailles",
+      "role": "Chasseur d'Imprévus",
       "icon": "🎭",
       "color": "#38bdf8",
       "focusResource": "balanced",
       "bias": "chaotic",
-      "catchphrase": "Dehors c'est la pagaille, dedans ça creuse : gardons toujours un plan B rigolo sous le coude !"
+      "catchphrase": "Dehors c'est le chaos absolu, mais avoue : c'est jamais ennuyeux !"
     }
   ],
   "questions": [
     {
-      "id": "q01_famille_sas",
-      "title": "Famille sous la Pluie de Slime",
-      "category": "Choix du Cœur",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "Une famille de voyageurs tout gluants frappe au grand sas : une averse de slime vert tombe dehors ! Nos douches-filtres tournent déjà à fond.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "tribun": "Il y a des enfants trempés de slime dehors ! On ne peut pas les laisser sous cette averse gluante !",
-        "general": "Attention, le slime vert bouche les vérins du sas... et si c'était une ruse des Ferrailleurs ?",
-        "chanceliere": "Trois invités de plus, ça fait pas mal de biscuits et d'eau chaude en moins dans l'entrepôt."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Ouvrir le sas et leur offrir douches chaudes et couvertures",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": -10,
-            "armee": -4,
-            "savoir": 0
-          },
-          "unlocks": [
-            "q26_secret_refugies"
-          ],
-          "blocks": [],
-          "resultText": "Youpi ! Toute la famille est accueillie en héros, même si nos réserves de savon et de biscuits fondent vite.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Leur passer des parapluies-boucliers et des goûters par la trappe",
-          "shortHint": "Réserves -",
-          "effects": {
-            "peuple": -4,
-            "tresor": -6,
-            "armee": 6,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Ils repartent bien équipés dans le brouillard vert, mais les habitants trouvent ça un peu dommage de ne pas les avoir invités.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Garder le grand sas bien fermé et mettre le panneau « Complet »",
-          "shortHint": "Habitants --",
-          "effects": {
-            "peuple": -14,
-            "tresor": 6,
-            "armee": 10,
-            "savoir": 0
-          },
-          "unlocks": [
-            "q27_rumeur_sas"
-          ],
-          "blocks": [],
-          "resultText": "Les stocks et les verrous sont intacts, mais les mineurs trouvent que manquer d'hospitalité, ce n'est pas très chic.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q02_rationnement_hiver",
-      "title": "Tempête de Poussière Grise",
-      "category": "Réserves",
-      "speaker": "Intendante Lyra",
-      "speakerIcon": "📦",
-      "portraitColor": "#fbbf24",
-      "text": "Un gros nuage de poussière grise recouvre nos panneaux solaires ! Sans soleil, nos réserves de piles et de goûters vont vite diminuer.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "chanceliere": "Si on n'économise pas maintenant, il n'y aura plus de piles pour les grille-pain la semaine prochaine !",
-        "archimage": "Mes champignons fluo poussent sans soleil et pétillent sur la langue !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Partager des portions un peu plus petites mais égales pour tous",
-          "shortHint": "Réserves ++",
-          "effects": {
-            "peuple": -6,
-            "tresor": 12,
-            "armee": -2,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Quelques ventres gargouillent à la pause, mais tout le monde apprécie que l'effort soit juste !",
-          "mood": "neutral"
-        },
-        {
-          "id": "b",
-          "label": "Garder les doubles portions pour les gardes et mécanos de garde",
-          "shortHint": "Habitants --",
-          "effects": {
-            "peuple": -14,
-            "tresor": 10,
-            "armee": 10,
-            "savoir": 4
-          },
-          "unlocks": [
-            "q28_greve_dortoirs"
-          ],
-          "blocks": [],
-          "resultText": "Les machines et le sas tournent comme sur des roulettes, mais les autres dortoirs trouvent ça très injuste !",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Tester les champignons turbo-fluo de Vex à la cantine",
-          "shortHint": "Science & Magie +",
-          "effects": {
-            "peuple": 6,
-            "tresor": 6,
-            "armee": 0,
-            "savoir": 10
-          },
-          "unlocks": [
-            "q29_spores_brillantes"
-          ],
-          "blocks": [],
-          "resultText": "Miam, ça a goût de fraise-popcorn ! Et en plus, les dents brillent dans le noir pendant deux heures.",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q03_filtre_eau",
-      "title": "La Fontaine qui Fait Glouglou",
-      "category": "Science & Magie",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Notre super purificateur d'eau a une grosse fuite ! Sans lui, l'eau du robinet aura goût de caillou poussiéreux.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "archimage": "Un coup de cristal d'éther et hop, eau gazeuse magique pour tout le monde ! Enfin, presque sûr...",
-        "tribun": "Pitié, ne touchez pas aux chauffe-pieds des dortoirs, les mineurs ont déjà froid aux orteils !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Utiliser une vieille pièce magique rare pour réparer sans risque",
-          "shortHint": "Science & Magie -",
-          "effects": {
-            "peuple": 8,
-            "tresor": 4,
-            "armee": 0,
-            "savoir": -10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "L'eau redevient fraîche et cristalline ! Par contre, Vex pleure sa précieuse pièce de collection.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Démonter les chauffe-pieds du dortoir B pour bricoler un tuyau",
-          "shortHint": "Habitants -",
-          "effects": {
-            "peuple": -10,
-            "tresor": 8,
-            "armee": 2,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "La fuite est bouchée pile à temps, mais tout le dortoir B dort avec trois paires de chaussettes !",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Réparer avec un rayon de cristal d'éther super chargé",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": -2,
-            "tresor": -4,
-            "armee": -2,
-            "savoir": 12
-          },
-          "unlocks": [
-            "q30_eau_lumineuse"
-          ],
-          "blocks": [],
-          "resultText": "ZAP ! Des étincelles bleues soudent le tuyau et l'eau devient légèrement pétillante et lumineuse !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q04_pillards_surface",
-      "title": "La Bande des Ferrailleurs",
-      "category": "Sécurité",
+      "id": "c01_kaiju_sieste",
+      "title": "Sieste de Kaiju sur le Sas",
+      "category": "Crise",
       "speaker": "Capitaine Krag",
       "speakerIcon": "🛡️",
       "portraitColor": "#f87171",
-      "text": "Les Pirates de la Ferraille klaxonnent devant nos conduits avec leurs buggies rafistolés ! Ils exigent la moitié de nos piles brillantes sinon ils bloquent la ventilation.",
+      "text": "Un reptile géant de 60 mètres s'est allongé pile sur la trappe du sas pour faire sa sieste. Ses ronflements font vibrer nos casiers et bloquent toute sortie.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 0,
       "advice": {
-        "general": "On ne cède jamais aux farceurs ! Un bon canon à mousse collante et l'affaire est réglée !",
-        "bouffon": "Un faux dragon géant en hologramme ? Je veux filmer leurs têtes !"
+        "general": "On ne laisse pas un lézard de 10 000 tonnes stationner sur une sortie de secours ! Sirène à fond !",
+        "archimage": "Ses écailles dégagent 400 gigawatts ! On pourrait alimenter la mine pendant un siècle sans le réveiller.",
+        "bouffon": "Mets-lui une berceuse : avoir un Kaiju de garde sur le paillasson, ça dissuade les cambrioleurs."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Leur donner une caisse de piles pour qu'ils filent vite",
-          "shortHint": "Réserves --",
+          "label": "Actionner la sirène d'alerte à fond pour le réveiller",
+          "shortHint": "Sécurité +",
           "effects": {
-            "peuple": 2,
-            "tresor": -12,
-            "armee": -8,
-            "savoir": 0
-          },
-          "unlocks": [
-            "q31_retour_pillards"
-          ],
-          "blocks": [],
-          "resultText": "Ils repartent en riant avec leur butin... mais Krag parie qu'ils reviendront bientôt en demander encore !",
-          "mood": "danger"
-        },
-        {
-          "id": "b",
-          "label": "Lancer un piège à mousse collante par les conduits",
-          "shortHint": "Sécurité ++",
-          "effects": {
-            "peuple": -2,
-            "tresor": -4,
-            "armee": 14,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [
-            "q31_retour_pillards"
-          ],
-          "resultText": "SPLATCH ! Leurs buggies restent collés comme des mouches et les Ferrailleurs détalent à toute jambe !",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Projeter un hologramme géant de dragon-cristal qui rugit",
-          "shortHint": "Science & Magie +",
-          "effects": {
-            "peuple": 4,
-            "tresor": -4,
-            "armee": 6,
-            "savoir": 10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les Ferrailleurs prennent leurs jambes à leur cou en criant « Maman ! » et laissent tomber des outils !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q05_malade_inconnu",
-      "title": "Le Hoquet à Paillettes",
-      "category": "Choix du Cœur",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "Un éclaireur revient de la surface avec un drôle de microbe : il fait des hoquets qui lancent des paillettes fluo ! C'est très contagieux et ça empêche tout le dortoir de dormir.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "tribun": "Il est tout gêné avec ses paillettes, on ne va quand même pas le laisser dehors !",
-        "archimage": "Un hoquet bioluminescent ?! Ne bougez pas, je sors ma loupe et mes bocaux !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Le soigner à l'infirmerie avec tous nos meilleurs sirops",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 10,
-            "tresor": -8,
-            "armee": -4,
-            "savoir": 6
-          },
-          "unlocks": [
-            "q32_vaccin_ether"
-          ],
-          "blocks": [],
-          "resultText": "Deux autres mineurs attrapent le hoquet fluo, mais grâce aux soins attentifs, Vex repère vite le remède !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "L'installer dans la tente-bulle dehors jusqu'à la fin des hoquets",
-          "shortHint": "Habitants --",
-          "effects": {
-            "peuple": -12,
-            "tresor": 4,
+            "peuple": -4,
+            "tresor": 0,
             "armee": 10,
             "savoir": -4
           },
-          "unlocks": [],
-          "blocks": [
-            "q32_vaccin_ether"
+          "unlocks": [
+            "c46_kaiju_grognon"
           ],
-          "resultText": "Personne d'autre n'est contaminé, mais l'éclaireur boude tout seul dans sa bulle à paillettes.",
+          "blocks": [],
+          "resultText": "BWAAAAP ! Le Kaiju sursaute, cogne sa tête contre un nuage et part bouder derrière la colline. Il a l'air rancunier.",
           "mood": "danger"
         },
         {
+          "id": "b",
+          "label": "Diffuser une berceuse dans les haut-parleurs et creuser un tunnel bis",
+          "shortHint": "Réserves -",
+          "effects": {
+            "peuple": 6,
+            "tresor": -10,
+            "armee": 4,
+            "savoir": 2
+          },
+          "unlocks": [
+            "c47_kaiju_mascotte"
+          ],
+          "blocks": [],
+          "resultText": "Le monstre sourit dans son sommeil et s'enroule autour de notre colline comme un chat radioactif géant.",
+          "mood": "positive"
+        },
+        {
           "id": "c",
-          "label": "L'isoler dans le labo de Vex pour étudier les paillettes magiques",
+          "label": "Brancher des câbles sur ses écailles pour capter son énergie",
           "shortHint": "Science & Magie ++",
           "effects": {
             "peuple": -4,
-            "tresor": -4,
-            "armee": 4,
+            "tresor": 8,
+            "armee": -8,
             "savoir": 14
           },
-          "unlocks": [
-            "q32_vaccin_ether"
-          ],
+          "unlocks": [],
           "blocks": [],
-          "resultText": "Entre deux hoquets brillants, Vex découvre que ces paillettes rechargent les lampes de poche !",
+          "resultText": "Génial ! Chaque ronflement recharge 40 % de nos batteries, même si les ampoules clignotent au rythme de sa respiration.",
           "mood": "mystic"
         }
       ]
     },
     {
-      "id": "q06_signal_radio",
-      "title": "Bip-Bip sur la Radio",
+      "id": "c02_ovni_creneau",
+      "title": "OVNI Garé en Double File",
       "category": "Surface",
       "speaker": "Éclaireur Pip",
       "speakerIcon": "🎭",
       "portraitColor": "#38bdf8",
-      "text": "La vieille radio capte un message rigolo : « Allô ? Ici la Mine du Chêne ! Notre ascenseur est coincé, quelqu'un a une corde géante ? »",
+      "text": "Une soucoupe volante chrome s'est posée juste sur notre bouche d'aération principale. Le pilote alien a laissé un post-it télépathique : « J'en ai pour 5 minutes ».",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 0,
       "advice": {
-        "bouffon": "Des voisins souterrains ! Imaginez les tournois de billes-cristaux qu'on pourrait faire !",
-        "general": "Et si c'était les Ferrailleurs qui imitaient des voisins pour trouver notre entrée ?"
+        "general": "Stationnement interdit sur conduite vitale : protocole sabot de Denver immédiat !",
+        "chanceliere": "Avant de le chasser, vérifions s'il accepte de régler le tarif horaire majoré.",
+        "archimage": "Un moteur à plasma garé devant la porte ? C'est presque un cadeau scientifique !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Envoyer une équipe de secours avec cordes et outils",
-          "shortHint": "Habitants +",
+          "label": "Poser un sabot métallique géant sur son train d'atterrissage",
+          "shortHint": "Sécurité ++",
           "effects": {
-            "peuple": 8,
-            "tresor": -8,
-            "armee": -6,
-            "savoir": 4
+            "peuple": 4,
+            "tresor": -4,
+            "armee": 12,
+            "savoir": -2
           },
           "unlocks": [
-            "q33_alliance_abris"
+            "c48_fourriere_galactique"
           ],
           "blocks": [],
-          "resultText": "Nos mineurs débloquent leur ascenseur ! Les voisins promettent de creuser un tunnel d'amitié vers chez nous.",
-          "mood": "positive"
+          "resultText": "CLAC ! L'alien revient avec un café cosmique, découvre le sabot et compose furieusement un numéro sur son antenne.",
+          "mood": "danger"
         },
         {
           "id": "b",
-          "label": "Leur envoyer seulement les plans de réparation par radio",
-          "shortHint": "Science & Magie +",
+          "label": "Siphonner discrètement un peu de carburant plasma de son réservoir",
+          "shortHint": "Science & Magie ++",
           "effects": {
-            "peuple": 2,
-            "tresor": -2,
-            "armee": 4,
-            "savoir": 8
+            "peuple": -2,
+            "tresor": 10,
+            "armee": -8,
+            "savoir": 12
           },
-          "unlocks": [
-            "q33_alliance_abris"
-          ],
+          "unlocks": [],
           "blocks": [],
-          "resultText": "Après trois heures de bricolage guidé à la radio, ils réussissent et nous invitent à échanger bientôt !",
+          "resultText": "Cinq bidons de plasma pur ! La soucoupe redémarre en toussant de la fumée violette et cale deux kilomètres plus loin.",
           "mood": "mystic"
         },
         {
           "id": "c",
-          "label": "Couper la radio pour ne pas révéler où se cache notre mine",
-          "shortHint": "Sécurité +",
+          "label": "Lui facturer 200 boulons de parking via l'interphone du sas",
+          "shortHint": "Réserves ++",
           "effects": {
-            "peuple": -8,
-            "tresor": 4,
-            "armee": 10,
-            "savoir": -2
+            "peuple": 6,
+            "tresor": 12,
+            "armee": -4,
+            "savoir": 0
           },
           "unlocks": [],
-          "blocks": [
-            "q33_alliance_abris"
-          ],
-          "resultText": "Personne ne connaît notre adresse secrète, mais l'équipe aurait adoré rencontrer des voisins.",
-          "mood": "neutral"
+          "blocks": [],
+          "resultText": "L'extraterrestre paie sans discuter en lingots d'osmium et nous laisse même 4 étoiles sur son GPS stellaire.",
+          "mood": "positive"
         }
       ]
     },
     {
-      "id": "q07_voleur_rations",
-      "title": "Le Mystère des Cookies Disparus",
+      "id": "c03_zombies_veganes",
+      "title": "Siège des Zombies Véganes",
       "category": "Choix du Cœur",
-      "speaker": "Intendante Lyra",
-      "speakerIcon": "📦",
-      "portraitColor": "#fbbf24",
-      "text": "On a surpris un jeune apprenti en train de cacher dix cookies-champignons sous son casque ! Il avoue vouloir les offrir en secret à son petit frère qui a peur du noir.",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Une horde de 300 zombies encercle la mine en gémissant « GRAAAINS... CHOU KAAALE... ». Ils ont arrêté les cerveaux pour le cholestérol et réclament notre serre hydroponique.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 0,
       "advice": {
-        "chanceliere": "Si chacun pioche dans les cookies sans demander, on n'aura plus rien pour le pique-nique de dimanche !",
-        "tribun": "Il voulait juste consoler son petit frère ! Une petite punition gentille suffit largement."
+        "tribun": "Des zombies polis qui font la queue pour de la salade, franchement, on a vu pire apocalypse !",
+        "general": "Morts-vivants omnivores ou véganes, ça reste une horde devant ma porte : pulvérisation !",
+        "chanceliere": "Nos radis ne valent rien dehors, leurs pièces de rechange valent de l'or. Négocions !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Lui pardonner et offrir une veilleuse lumineuse à son petit frère",
-          "shortHint": "Habitants ++",
+          "label": "Ouvrir un guichet à salades à emporter devant le sas",
+          "shortHint": "Habitants +",
           "effects": {
-            "peuple": 12,
-            "tresor": -8,
-            "armee": -6,
-            "savoir": 0
+            "peuple": 8,
+            "tresor": -10,
+            "armee": -4,
+            "savoir": 6
           },
-          "unlocks": [],
+          "unlocks": [
+            "c49_guide_zombie"
+          ],
           "blocks": [],
-          "resultText": "Le petit frère sourit enfin et tout le monde applaudit ta gentillesse, même si les règles paraissent plus souples.",
+          "resultText": "Les zombies font la queue calmement avec des plateaux. L'un d'eux félicite même le chef pour la vinaigrette.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Lui demander de faire la vaisselle à la cantine pendant trois jours",
-          "shortHint": "Réserves +",
+          "label": "Activer les arroseurs à déodorant mentholé pour les disperser",
+          "shortHint": "Sécurité ++",
           "effects": {
-            "peuple": 2,
-            "tresor": 6,
-            "armee": 4,
+            "peuple": -4,
+            "tresor": -4,
+            "armee": 14,
             "savoir": 0
           },
           "unlocks": [],
-          "blocks": [],
-          "resultText": "Juste et rigolo : il nettoie les casseroles en chantant et apprend à demander avant de piocher !",
+          "blocks": [
+            "c49_guide_zombie"
+          ],
+          "resultText": "PSCHITT ! Horrifiés de sentir la menthe fraîche, les morts-vivants battent en retraite en se bouchant le nez.",
           "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Mettre des cadenas à code sur tous les placards à goûters",
-          "shortHint": "Habitants -",
+          "label": "Leur échanger des radis contre des pièces détachées de la surface",
+          "shortHint": "Réserves ++",
           "effects": {
-            "peuple": -10,
-            "tresor": 10,
-            "armee": 8,
-            "savoir": 0
+            "peuple": 4,
+            "tresor": 12,
+            "armee": -6,
+            "savoir": 2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Plus aucun cookie ne disparaît, mais les mineurs grognent de devoir taper un code pour un simple biscuit.",
+          "resultText": "Ils nous ramènent des caisses d'outils oubliés contre trois cageots de laitues. Commerce étrange, mais rentable !",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c04_satellite_avis",
+      "title": "Le Satellite qui Veut 5 Étoiles",
+      "category": "Crise",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Un vieux satellite laser de l'Ancien Monde pointe son rayon sur notre colline. Son écran radio affiche : « Satisfait de l'apocalypse ? Notez-moi 5/5 sinon je vaporise le toit ! »",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "archimage": "Son pare-feu date d'avant le cataclysme ! Laisse-moi trois minutes et un trombone.",
+        "bouffon": "Mets 1 étoile ! Je veux voir la tête d'une IA vexée en orbite basse.",
+        "general": "Mets 5 étoiles, il range son laser, et personne ne finit rôti. Pragmatisme !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Lui mettre 5 étoiles et un commentaire enthousiaste",
+          "shortHint": "Habitants -",
+          "effects": {
+            "peuple": -8,
+            "tresor": 4,
+            "armee": 8,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "« MERCI CHER UTILISATEUR ! » Le satellite éteint son laser et nous offre un bon de réduction inutile sur les bunkers.",
+          "mood": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "Lui mettre 1 étoile avec une critique détaillée de son laser",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -4,
+            "armee": -10,
+            "savoir": 6
+          },
+          "unlocks": [
+            "c50_avocat_orbital"
+          ],
+          "blocks": [],
+          "resultText": "Le satellite bugue d'indignation, coupe son rayon et promet de faire appel au service juridique orbital.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Pirater son signal pour le reprogrammer en lampe chauffante",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 2,
+            "tresor": 6,
+            "armee": -6,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [
+            "c50_avocat_orbital"
+          ],
+          "resultText": "BIP ! Le rayon destructeur passe en mode « soleil doux » : nos panneaux solaires tournent à 200 % !",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c05_dragon_loyer",
+      "title": "Le Dragon Réclame son Loyer",
+      "category": "Réserves",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Un dragon rouge gigantesque en lunettes de comptable passe la tête par le puits d'aération. Il brandit un parchemin médiéval : la montagne lui appartient et nous avons 800 ans de retard de loyer.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "chanceliere": "Personne ne bat ma comptabilité, pas même un reptile cracheur de feu de 40 mètres !",
+        "general": "On ne paie pas de loyer à un lézard ailé ! Trappe blindée et mousse anti-feu !",
+        "tribun": "Si on s'arrange à l'amiable avec quelques caisses brillantes, on évite de finir grillés."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Le payer avec trois caisses de boulons polis qui brillent",
+          "shortHint": "Réserves --",
+          "effects": {
+            "peuple": 4,
+            "tresor": -12,
+            "armee": 8,
+            "savoir": 2
+          },
+          "unlocks": [
+            "c51_dragon_actionnaire"
+          ],
+          "blocks": [],
+          "resultText": "Le dragon renifle l'acier chromé, trouve ça très chic et signe une quittance fumante au bout de sa griffe.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Contester le bail en réclamant son certificat de ramonage",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 6,
+            "tresor": 8,
+            "armee": -8,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Pris de court par la paperasse, le dragon toussote une boule de suie et repart chercher ses papiers dans son volcan.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Lui claquer la trappe blindée au nez et déclencher les extincteurs",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -4,
+            "armee": 14,
+            "savoir": -6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "CLANG ! Le dragon éternue de la mousse carbonique et repart en jurant qu'il ne rendra pas la caution.",
           "mood": "danger"
         }
       ]
     },
     {
-      "id": "q08_cristal_reacteur",
-      "title": "Le Cristal qui Chante Trop Fort",
-      "category": "Science & Magie",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Notre gros cristal d'énergie s'est mis à vibrer et à fredonner du rock ! En le poussant un peu, on doublerait l'électricité de toute la mine.",
+      "id": "c06_grille_pain_empereur",
+      "title": "L'Empereur Grille-Pain 1er",
+      "category": "Sécurité",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Un grille-pain chromé monté sur chenilles s'est proclamé Empereur de la Surface. Il exige notre reddition immédiate devant le sas, escorté par douze cafetières armées.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 0,
       "advice": {
-        "archimage": "Écoute ce rythme ! Avec une telle énergie, on pourrait alimenter dix grille-pain géants !",
-        "general": "Moi, quand un caillou violet chante du rock, je sors mon bouclier !"
+        "general": "Sa rallonge traverse toute la colline. Un coup de botte sur la multiprise et l'empire tombe.",
+        "archimage": "Une IA dans un grille-pain ? C'est un miracle d'ingénierie ! Ne la débranche pas !",
+        "tribun": "On manque justement de matériel de cuisine à la cantine..."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Le calmer tout de suite avec des coussins anti-vibrations",
-          "shortHint": "Sécurité +",
+          "label": "Le débrancher discrètement à la rallonge depuis le sas",
+          "shortHint": "Sécurité ++",
           "effects": {
-            "peuple": 4,
-            "tresor": -4,
-            "armee": 6,
-            "savoir": -6
+            "peuple": 6,
+            "tresor": 4,
+            "armee": 12,
+            "savoir": -4
           },
           "unlocks": [],
-          "blocks": [],
-          "resultText": "Ouf, le silence revient dans la salle des machines, mais nos lampes éclairent un peu moins fort.",
-          "mood": "neutral"
+          "blocks": [
+            "c52_toast_imperiale"
+          ],
+          "resultText": "CLIC. L'Empereur s'éteint au milieu de son discours dramatique. Ses cafetières s'enfuient en faisant glouglou.",
+          "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Monter le volume au maximum pour recharger toutes nos batteries !",
-          "shortHint": "Réserves ++",
+          "label": "Lui offrir une prise triphasée et signer un traité de paix",
+          "shortHint": "Science & Magie +",
           "effects": {
             "peuple": -4,
-            "tresor": 12,
-            "armee": -4,
+            "tresor": -8,
+            "armee": 4,
             "savoir": 12
           },
           "unlocks": [
-            "q34_surcharge_runes"
+            "c52_toast_imperiale"
           ],
           "blocks": [],
-          "resultText": "WOUAH ! Toutes les piles passent à 100 % en trois secondes, mais le cristal continue de vibrer bizarrement...",
+          "resultText": "Enchanté par le 380 volts, Sa Majesté grille deux tartines parfaites et promet de revenir en visite officielle.",
           "mood": "mystic"
         },
         {
           "id": "c",
-          "label": "Brancher le cristal sur la sono du réfectoire pour un concert",
-          "shortHint": "Habitants +",
+          "label": "Le capturer pour le recycler dans notre cantine",
+          "shortHint": "Réserves +",
           "effects": {
-            "peuple": 10,
-            "tresor": 2,
-            "armee": -4,
-            "savoir": 4
+            "peuple": 8,
+            "tresor": 10,
+            "armee": -8,
+            "savoir": -2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Concert de cristal improvisé ! Les habitants dansent pendant une heure et le cristal se décharge en douceur.",
-          "mood": "positive"
+          "resultText": "Il insulte les mineurs à chaque petit-déjeuner, mais ses tartines sont objectivement croustillantes à souhait.",
+          "mood": "neutral"
         }
       ]
     },
     {
-      "id": "q09_enfants_atelier",
-      "title": "L'École ou les Mini-Ateliers ?",
-      "category": "Choix du Cœur",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "Les jeunes de la mine adorent bricoler ! L'atelier manque de bras pour trier les vis, mais l'institutrice préfère qu'ils restent en classe apprendre les runes.",
+      "id": "c07_trex_audit",
+      "title": "Audit Sécurité par un T-Rex",
+      "category": "Surface",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Une faille temporelle s'ouvre devant la mine et recrache un Tyrannosaure en cravate rouge tenant un presse-papiers entre ses minuscules bras. Il exige un contrôle des normes d'hygiène.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 0,
       "advice": {
-        "tribun": "Des enfants qui apprennent en s'amusant, c'est l'avenir brillant de notre mine !",
-        "chanceliere": "J'ai trois montagnes de boulons à trier avant demain, un peu d'aide ne ferait pas de mal."
+        "chanceliere": "Si ses papiers sont en règle, mieux vaut coopérer. Un T-Rex contrarié coûte cher en réparations.",
+        "bouffon": "Regarde ses petits bras qui essaient de tourner la page ! Laisse-le visiter !",
+        "archimage": "Fermer une faille temporelle en direct ? Ça vaut trois prix Nobel souterrains !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Priorité à l'école et aux cours de magie pour tous les jeunes",
-          "shortHint": "Science & Magie ++",
+          "label": "Le laisser inspecter les galeries avec un casque de chantier",
+          "shortHint": "Sécurité +",
           "effects": {
-            "peuple": 8,
-            "tresor": -8,
-            "armee": 0,
-            "savoir": 12
+            "peuple": -6,
+            "tresor": -4,
+            "armee": 10,
+            "savoir": 8
           },
-          "unlocks": [],
+          "unlocks": [
+            "c53_label_jurassique"
+          ],
           "blocks": [],
-          "resultText": "Les élèves inventent déjà des crayons qui flottent tout seuls ! Par contre, l'atelier prend un peu de retard.",
+          "resultText": "Il coince sa queue dans l'ascenseur mais note 18/20 pour la propreté des couloirs. Impressionnant !",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Organiser moitié classe le matin, moitié bricolage amusant l'après-midi",
-          "shortHint": "Habitants +",
+          "label": "Lui offrir un sandwich géant pour raccourcir le contrôle",
+          "shortHint": "Réserves --",
           "effects": {
-            "peuple": 4,
-            "tresor": 4,
-            "armee": 2,
-            "savoir": 4
+            "peuple": 6,
+            "tresor": -12,
+            "armee": 4,
+            "savoir": 0
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Tout le monde y gagne un peu, même si les profs et les mécanos courent partout pour suivre le planning !",
+          "resultText": "Il gobe le sandwich d'un coup, tamponne « CONFORME » avec sa mâchoire et repart dans sa faille.",
           "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Ouvrir un grand stage de tri et de mécanique à l'atelier",
+          "label": "Fermer la faille temporelle derrière lui avec le rayon de Vex",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 6,
+            "armee": -8,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [
+            "c53_label_jurassique"
+          ],
+          "resultText": "ZAP ! La faille se referme... mais le T-Rex reste coincé dehors et décide de devenir vigile bénévole du parking.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c08_portail_chaises",
+      "title": "Portail vers la Dimension Mobilier",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "En réglant la machine à café, Vex a déchiré la réalité. Un portail violet dans le hall crache maintenant 40 chaises pliantes par minute à haute vitesse !",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "archimage": "Une brèche interdimensionnelle gratuite ! Et en plus, on avait besoin de sièges pour le réfectoire.",
+        "general": "Un projectile de chaise pliante à 60 km/h, c'est un risque tactique ! Fermez-moi ça !",
+        "chanceliere": "De l'aluminium gratuit qui tombe du vide ? Laissez couler cinq minutes !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Laisser ouvert 10 minutes pour revendre le métal et le plastique",
           "shortHint": "Réserves ++",
           "effects": {
-            "peuple": -10,
-            "tresor": 12,
-            "armee": 6,
+            "peuple": -6,
+            "tresor": 14,
+            "armee": -4,
+            "savoir": 4
+          },
+          "unlocks": [
+            "c54_empire_mobilier"
+          ],
+          "blocks": [],
+          "resultText": "Nous avons désormais 400 chaises pliantes et assez d'aluminium pour réparer trois niveaux. Le hall est impraticable.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Boucher le portail en lançant une enclume runique dedans",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -6,
+            "armee": 12,
             "savoir": -8
           },
           "unlocks": [],
+          "blocks": [
+            "c54_empire_mobilier"
+          ],
+          "resultText": "SCHLURP ! Le portail avale l'enclume, fait un petit rot violet et se referme proprement.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Étudier le portail pour cartographier cette dimension absurde",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -6,
+            "armee": -4,
+            "savoir": 16
+          },
+          "unlocks": [
+            "c54_empire_mobilier"
+          ],
           "blocks": [],
-          "resultText": "Les caisses de vis sont rangées au millimètre, mais les élèves trouvent que compter des boulons, c'est moins fun que la magie.",
-          "mood": "danger"
+          "resultText": "Fascinant ! D'après la sonde, toute cette galaxie est faite de tables de camping et de tabourets à trois pieds.",
+          "mood": "mystic"
         }
       ]
     },
     {
-      "id": "q10_drones_patrouille",
-      "title": "Les Drones-Guetteurs",
-      "category": "Sécurité",
-      "speaker": "Capitaine Krag",
-      "speakerIcon": "🛡️",
-      "portraitColor": "#f87171",
-      "text": "Nous avons trouvé trois super drones volants à réparer ! On peut les programmer pour surveiller la porte, explorer la surface ou porter les sacs lourds.",
+      "id": "c09_pigeons_telepathes",
+      "title": "Le Cartel des Pigeons Télépathes",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Des pigeons mutants de la taille d'un scooter planent au-dessus de la mine. Ils projettent directement dans nos têtes : « ROUCOULONS UN ACCORD : DONNEZ LES MIETTES ! »",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 0,
       "advice": {
-        "general": "Des drones avec gyrophares et sirènes : voilà de la vraie sécurité !",
-        "bouffon": "Envoie-les explorer dehors ! Qui sait quels trésors dorment sous les collines ?"
+        "bouffon": "Des pigeons géants qui livrent des nouvelles ? Signons tout de suite !",
+        "general": "Papier alu sur tous les casques ! Aucun volatile ne lira mes mots de passe !",
+        "tribun": "Ils nous font mal au crâne à roucouler en stéréo, fais quelque chose vite !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Les programmer en gardiens du Sas avec gyrophares rouges",
+          "label": "Négocier un pacte : des biscuits secs contre des infos de la surface",
+          "shortHint": "Réserves -",
+          "effects": {
+            "peuple": 6,
+            "tresor": -8,
+            "armee": 4,
+            "savoir": 8
+          },
+          "unlocks": [
+            "c55_poste_pigeon"
+          ],
+          "blocks": [],
+          "resultText": "Le Chef Pigeon hoche gravement la tête. Ils nous transmettent aussitôt la carte météo des tempêtes laser !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Distribuer des casques en aluminium pour bloquer leur télépathie",
           "shortHint": "Sécurité ++",
           "effects": {
-            "peuple": -2,
+            "peuple": -4,
             "tresor": -6,
             "armee": 14,
             "savoir": 2
           },
           "unlocks": [],
-          "blocks": [],
-          "resultText": "Bip-bip ! Aucun farceur n'ose plus approcher du sas, même si leurs gyrophares réveillent parfois les chauves-souris.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Les envoyer explorer les collines de la surface avec caméras",
-          "shortHint": "Science & Magie +",
-          "effects": {
-            "peuple": 2,
-            "tresor": 6,
-            "armee": -4,
-            "savoir": 10
-          },
-          "unlocks": [
-            "q35_depot_enfoui"
+          "blocks": [
+            "c55_poste_pigeon"
           ],
-          "blocks": [],
-          "resultText": "Jackpot ! Les drones repèrent une vieille porte secrète pleine de trésors sous un buisson !",
-          "mood": "mystic"
+          "resultText": "Plus aucune voix de pigeon dans nos têtes ! Par contre, tout l'équipage ressemble à des pommes de terre au four.",
+          "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Les transformer en livreurs de goûters dans les galeries",
-          "shortHint": "Habitants +",
+          "label": "Leur diffuser en boucle une chanson pénible par télépathie inverse",
+          "shortHint": "Science & Magie +",
           "effects": {
-            "peuple": 10,
-            "tresor": 4,
+            "peuple": 8,
+            "tresor": 0,
             "armee": -6,
-            "savoir": -2
+            "savoir": 10
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Livraison de chocolat chaud par drone directement au bout de la pioche ! Les mineurs adorent.",
-          "mood": "positive"
+          "resultText": "Les pigeons fuient à tire-d'aile en se tenant le crâne. Les mineurs rigolent, même si la chanson reste dans nos têtes aussi.",
+          "mood": "mystic"
         }
       ]
     },
     {
-      "id": "q11_oracle_machine",
-      "title": "L'Ordinateur à Chapeau Pointu",
-      "category": "Science & Magie",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Vex a réveillé un vieil ordinateur qui parle en rimes et adore donner des conseils ! Il propose de gérer tout le planning de la mine à notre place.",
+      "id": "c10_squelettes_syndicat",
+      "title": "Syndicat des Squelettes Casqués",
+      "category": "Habitants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Une armée de squelettes réanimés par la foudre arcanique débarque devant la mine... avec des pancartes. Ils refusent de nous attaquer tant qu'on ne leur fournit pas de casques de chantier.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 0,
       "advice": {
-        "archimage": "C'est un génie en boîte ! Il calcule plus vite que dix calculettes réunies !",
-        "tribun": "Hum, les habitants préfèrent discuter avec de vrais humains plutôt qu'avec un grille-pain bavard."
+        "chanceliere": "Des ouvriers qui ne mangent pas et ne réclament qu'un casque jaune ? Embauchés !",
+        "tribun": "Les mineurs vivants craignent la concurrence déloyale des morts-vivants !",
+        "general": "Des squelettes dans mes galeries ? Hors de question, on ne sait jamais où ils perdent leurs doigts !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Le laisser organiser les plannings et les réserves",
+          "label": "Leur offrir des casques et les embaucher pour creuser les tunnels durs",
           "shortHint": "Réserves ++",
           "effects": {
             "peuple": -6,
-            "tresor": 12,
-            "armee": 4,
-            "savoir": 10
+            "tresor": 14,
+            "armee": -4,
+            "savoir": 4
           },
           "unlocks": [
-            "q36_verdict_ia"
+            "c56_greve_squelettes"
           ],
           "blocks": [],
-          "resultText": "Tout devient ultra efficace, mais les mineurs trouvent bizarre qu'un écran leur dise quand faire la sieste...",
-          "mood": "mystic"
+          "resultText": "Incroyable rendement ! Ils ne dorment jamais et creusent en rythme en faisant claquer leurs côtes.",
+          "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Le garder juste comme conseiller rigolo pour poser des questions",
-          "shortHint": "Science & Magie +",
+          "label": "Lancer un os géant très loin vers la colline opposée",
+          "shortHint": "Sécurité +",
           "effects": {
-            "peuple": 4,
-            "tresor": -2,
-            "armee": 0,
-            "savoir": 8
+            "peuple": 6,
+            "tresor": -4,
+            "armee": 10,
+            "savoir": -4
           },
-          "unlocks": [
-            "q36_verdict_ia"
+          "unlocks": [],
+          "blocks": [
+            "c56_greve_squelettes"
           ],
-          "blocks": [],
-          "resultText": "Il adore raconter des devinettes et donne de super astuces, mais semble rêver d'avoir plus de responsabilités.",
+          "resultText": "Toute l'armée part en courant après le fémur de mammouth. Un peu insultant pour eux, mais très efficace.",
           "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Débrancher sa prise et récupérer ses jolies puces brillantes",
-          "shortHint": "Science & Magie --",
-          "effects": {
-            "peuple": 4,
-            "tresor": 8,
-            "armee": 6,
-            "savoir": -12
-          },
-          "unlocks": [],
-          "blocks": [
-            "q36_verdict_ia"
-          ],
-          "resultText": "« Oh non, ma batterieeee... » soupire l'écran. On récupère plein de pièces, mais Vex fait la tête.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q12_culte_cendre",
-      "title": "La Chorale des Cristaux",
-      "category": "Habitants",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "Un groupe d'habitants super enthousiastes a fondé la « Chorale des Cristaux » : ils chantent tous les soirs devant les pierres brillantes pour les encourager à pousser !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "tribun": "Ils chantent un peu faux parfois, mais ils mettent tellement de joie dans la mine !",
-        "general": "Tant qu'ils ne chantent pas pendant ma ronde de nuit, moi ça me va..."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Leur prêter la grande salle pour leurs répétitions musicales",
+          "label": "Les inviter à débattre de leurs droits avec Médiateur Milo",
           "shortHint": "Habitants ++",
           "effects": {
             "peuple": 12,
-            "tresor": -4,
+            "tresor": -6,
             "armee": -4,
             "savoir": 6
           },
-          "unlocks": [
-            "q37_rituel_cendre"
-          ],
-          "blocks": [],
-          "resultText": "Leurs chansons mettent une super ambiance dans les galeries, et bizarrement les cristaux brillent plus fort !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Demander à Vex de mesurer scientifiquement l'effet de leurs chansons",
-          "shortHint": "Science & Magie +",
-          "effects": {
-            "peuple": 2,
-            "tresor": -2,
-            "armee": 2,
-            "savoir": 10
-          },
-          "unlocks": [
-            "q37_rituel_cendre"
-          ],
-          "blocks": [],
-          "resultText": "Vex découvre que les notes aiguës font vraiment pousser les cristaux ! La chorale devient un club de science-musique.",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Leur demander de chanter en chuchotant pour ne déranger personne",
-          "shortHint": "Habitants -",
-          "effects": {
-            "peuple": -10,
-            "tresor": 2,
-            "armee": 8,
-            "savoir": -2
-          },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Les couloirs redeviennent très calmes pour la sieste, mais les chanteurs rangent leurs flûtes en soupirant.",
-          "mood": "neutral"
+          "resultText": "Après quatre heures de réunion, les squelettes repartent émus en nous offrant une vieille malle de trésors.",
+          "mood": "positive"
         }
       ]
     },
     {
-      "id": "q13_marchand_mutants",
-      "title": "Le Brocanteur à Lunettes",
-      "category": "Surface",
-      "speaker": "Éclaireur Pip",
-      "speakerIcon": "🎭",
-      "portraitColor": "#38bdf8",
-      "text": "Un drôle de marchand en grand manteau plein de poches arrive devant le sas avec sa charrette : il vend des gadgets bizarres contre nos précieux éclats d'éther !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "bouffon": "Il a des ressorts rebondissants et des lunettes à rayons X ! On ne peut pas rater ça !",
-        "general": "Méfiance ! Ses lunettes cachent peut-être un espion des Ferrailleurs."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "L'inviter à installer son stand de troc près de l'entrée",
-          "shortHint": "Réserves +",
-          "effects": {
-            "peuple": 8,
-            "tresor": 10,
-            "armee": -8,
-            "savoir": 4
-          },
-          "unlocks": [
-            "q38_marche_surface"
-          ],
-          "blocks": [],
-          "resultText": "Tout le monde troque des chapeaux rigolos et des outils malins ! Il promet de revenir avec d'autres marchands.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Échanger juste un mystérieux coffre fermé par la petite trappe",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 0,
-            "tresor": -6,
-            "armee": 4,
-            "savoir": 12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Surprise ! Le coffre contenait une super boussole magique qui repère les pépites d'or !",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Lui dire poliment de continuer sa route sans ouvrir",
-          "shortHint": "Sécurité +",
-          "effects": {
-            "peuple": -6,
-            "tresor": 0,
-            "armee": 10,
-            "savoir": -4
-          },
-          "unlocks": [],
-          "blocks": [
-            "q38_marche_surface"
-          ],
-          "resultText": "Aucun risque d'arnaque ni d'intrus, mais Pip râle d'avoir raté la brocante de l'année.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q14_fuite_gaz",
-      "title": "Nuage de Gaz Chatouilleux",
+      "id": "c11_ver_distributeur",
+      "title": "Le Ver Secoue la Mine",
       "category": "Crise",
       "speaker": "Capitaine Krag",
       "speakerIcon": "🛡️",
       "portraitColor": "#f87171",
-      "text": "Oups ! En creusant une nouvelle galerie, les foreuses ont percé une poche de gaz chatouilleux ! Deux mineurs rigolent tellement derrière la porte qu'ils ne peuvent plus marcher.",
+      "text": "Un ver géant des profondeurs a enroulé la mine et la secoue violemment comme un distributeur automatique dont le paquet de chips serait resté coincé !",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 0,
       "advice": {
-        "tribun": "Ils n'arrivent même plus à tenir leur pioche tellement ils rient ! Allons les aider vite !",
-        "archimage": "Un gaz hilarant naturel ?! Je veux absolument en garder un échantillon !"
+        "general": "Secouer mon abri comme une canette ?! Harponnez-moi cet asticot géant !",
+        "chanceliere": "Si une caisse de barres périmées nous évite 40 000 boulons de réparations, jetez-la !",
+        "archimage": "Sa carapace résonne à 42 Hz : un coup de foreuse et il éclate de rire."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Foncer les chercher en tenue anti-chatouilles (quitte à abîmer nos tenues)",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": -10,
-            "armee": -4,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Mission réussie ! Les deux mineurs sont saufs et reprennent leur souffle, même si trois tenues sont couvertes de mousse.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Fermer la porte étanche le temps que le gaz se dissipe tout seul",
-          "shortHint": "Habitants --",
-          "effects": {
-            "peuple": -14,
-            "tresor": 4,
-            "armee": 10,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "La mine est protégée, mais les deux mineurs ont eu le fou rire pendant une heure entière et nous en veulent un peu !",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Aspirer le gaz avec l'aspirateur géant de Vex pour le mettre en bocal",
-          "shortHint": "Science & Magie ++",
+          "label": "Éjecter une caisse de barres protéinées par la trappe à déchets",
+          "shortHint": "Réserves --",
           "effects": {
             "peuple": 6,
-            "tresor": -6,
-            "armee": 2,
-            "savoir": 12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "SCHLURP ! Les mineurs sont libérés et Vex obtient trois bocaux de gaz à chatouilles parfait pour les farceurs !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q15_archives_ancien_monde",
-      "title": "Le Coffre aux Graines d'Or",
-      "category": "Science & Magie",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Nos pelleteuses ont déterré une capsule temporelle intacte ! À l'intérieur : de vraies graines de fraises et de tournesols, plus un vieux manuel de jardinage.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "tribun": "De vraies fraises dans la mine ! Ça changerait de la soupe aux champignons !",
-        "chanceliere": "Des graines aussi rares valent une fortune, réfléchissons avant de tout planter d'un coup."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Planter les graines dans notre serre sous des lampes soleil",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 10,
-            "tresor": -6,
-            "armee": 0,
-            "savoir": 6
-          },
-          "unlocks": [
-            "q39_recolte_pure"
-          ],
-          "blocks": [],
-          "resultText": "Les premières pousses vertes sortent déjà de terre ! Tout le monde vient les regarder pousser avec des étoiles dans les yeux.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Garder les graines au frais dans le coffre-fort pour plus tard",
-          "shortHint": "Réserves +",
-          "effects": {
-            "peuple": -4,
-            "tresor": 10,
-            "armee": 4,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Un trésor bien à l'abri pour l'avenir, mais les gourmands espéraient goûter une vraie fraise cette semaine.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Laisser Vex combiner une graine avec une goutte d'éther magique",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 2,
-            "tresor": -4,
-            "armee": -2,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "BOING ! La plante pousse à toute allure et fait des fraises grosses comme des melons !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q16_prisonnier_pillard",
-      "title": "Le Ferrailleur Pris au Piège",
-      "category": "Choix du Cœur",
-      "speaker": "Capitaine Krag",
-      "speakerIcon": "🛡️",
-      "portraitColor": "#f87171",
-      "text": "Un jeune Ferrailleur maladroit s'est coincé le pied dans notre piège à ressorts devant le sas ! Il jure qu'il voulait juste voir nos robots de près.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "general": "Enfin un moyen de récupérer les piles que sa bande nous a chipées la semaine dernière !",
-        "tribun": "Regarde sa tête, il est plus curieux que méchant ! Donnons-lui une chance à l'atelier."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Lui proposer d'aider à l'atelier pour réparer ses bêtises",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 8,
-            "tresor": 4,
-            "armee": -6,
-            "savoir": 4
-          },
-          "unlocks": [
-            "q40_loyaute_pillard"
-          ],
-          "blocks": [],
-          "resultText": "Il se révèle super doué avec une clé à molette et commence à adorer la vie dans la mine !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Le libérer gentiment avec un sandwich et lui montrer la sortie",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 4,
-            "tresor": -4,
-            "armee": -4,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Il repart en nous faisant un grand signe de la main, promis qu'il ne recommencera plus.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Le garder dans la salle d'attente jusqu'à ce que sa bande rende nos piles",
-          "shortHint": "Sécurité ++",
-          "effects": {
-            "peuple": -6,
-            "tresor": 6,
-            "armee": 12,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Sa bande rapporte nos piles dès le lendemain en grognant, mais les habitants trouvent Krag un peu sévère.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q17_coupure_lumiere",
-      "title": "Panne de Lampes dans les Couloirs",
-      "category": "Réserves",
-      "speaker": "Intendante Lyra",
-      "speakerIcon": "📦",
-      "portraitColor": "#fbbf24",
-      "text": "Zut ! Un gros fusible a sauté et la moitié des couloirs est dans la pénombre. Les piles de secours ne suffiront pas pour tout éclairer ce soir.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "archimage": "Mes lanternes à spores brillent toute la nuit sans consommer un seul watt !",
-        "chanceliere": "Nos piles de secours sont précieuses, il faut choisir les salles prioritaires."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Éclairer surtout les dortoirs et la cantine pour rassurer tout le monde",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 10,
-            "tresor": -8,
-            "armee": -4,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "On mange bien au chaud sous la lumière, mais les gardes du sas doivent patrouiller à la lampe torche.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Accrocher des lanternes de spores fluo fabriquées par Vex",
-          "shortHint": "Science & Magie +",
-          "effects": {
-            "peuple": 4,
-            "tresor": 6,
-            "armee": -2,
-            "savoir": 10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Ambiance forêt enchantée dans toute la mine ! Ça ne consomme pas une seule pile, mais ça sent un peu le champignon.",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Garder toute l'électricité pour les verrous et les caméras du sas",
-          "shortHint": "Sécurité ++",
-          "effects": {
-            "peuple": -10,
-            "tresor": 6,
-            "armee": 12,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le sas est éclairé comme un stade, mais les mineurs se cognent les orteils dans le noir en allant se coucher.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q18_greffe_cyber",
-      "title": "Le Super Gant-Ressort",
-      "category": "Science & Magie",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Notre meilleure mineuse s'est foulé le poignet en soulevant un gros rocher ! Vex propose de lui fabriquer un « Gant Turbo-Runique » ultra costaud.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "archimage": "Un gant à ressorts et runes brillantes : c'est le rêve de tout bricoleur !",
-        "tribun": "Un peu de repos ne fait jamais de mal, pas besoin de transformer tout le monde en super-héros mécanique !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Fabriquer le Gant Turbo-Runique pour qu'elle casse les rochers deux fois plus vite",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 6,
-            "tresor": -6,
-            "armee": 4,
-            "savoir": 12
-          },
-          "unlocks": [
-            "q41_corps_augmentes"
-          ],
-          "blocks": [],
-          "resultText": "SPLASH ! D'une pichenette, elle ouvre un nouveau filon ! Tous les autres mineurs veulent essayer le gant !",
-          "mood": "mystic"
-        },
-        {
-          "id": "b",
-          "label": "Lui offrir un vrai repos avec bandage et chocolat chaud jusqu'à guérison",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 10,
-            "tresor": -4,
-            "armee": -2,
-            "savoir": -4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Elle guérit tranquillement en lisant des BD, mais le chantier prend un petit jour de retard.",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Lui confier la radio et les caméras le temps que son poignet repose",
-          "shortHint": "Sécurité +",
-          "effects": {
-            "peuple": 0,
-            "tresor": 4,
-            "armee": 8,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Elle repère deux fuites et trois Ferrailleurs sur les écrans ! Efficace, même si elle préfère sa pioche.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q19_bruit_profondeur",
-      "title": "Boum-Boum sous le Plancher",
-      "category": "Crise",
-      "speaker": "Éclaireur Pip",
-      "speakerIcon": "🎭",
-      "portraitColor": "#38bdf8",
-      "text": "BOUM ! BOUM ! Des vibrations mystérieuses résonnent sous la galerie la plus profonde, faisant danser les tasses sur les tables du réfectoire !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "bouffon": "C'est peut-être un dragon qui ronfle... ou une piscine naturelle géante ! Allons voir !",
-        "general": "Prudence ! Envoie d'abord une caméra sur roulettes avant d'y mettre les bottes."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Envoyer une mini-caméra sur roulettes par une fissure",
-          "shortHint": "Science & Magie +",
-          "effects": {
-            "peuple": 0,
-            "tresor": -4,
-            "armee": 4,
-            "savoir": 10
-          },
-          "unlocks": [
-            "q42_caverne_geothermique"
-          ],
-          "blocks": [],
-          "resultText": "Incroyable ! La caméra filme de magnifiques geysers d'eau chaude bouillonnante juste en dessous !",
-          "mood": "mystic"
-        },
-        {
-          "id": "b",
-          "label": "Couler une grosse dalle de béton pour ne plus rien entendre",
-          "shortHint": "Sécurité ++",
-          "effects": {
-            "peuple": -2,
-            "tresor": -6,
-            "armee": 12,
-            "savoir": -6
-          },
-          "unlocks": [],
-          "blocks": [
-            "q42_caverne_geothermique"
-          ],
-          "resultText": "Les tasses ne tremblent plus et le sol est solide comme du roc, mais on ne saura jamais ce qui se cachait dessous.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Creuser prudemment avec nos meilleurs casques et cordes",
-          "shortHint": "Science & Magie +",
-          "effects": {
-            "peuple": 6,
-            "tresor": 6,
-            "armee": -6,
-            "savoir": 8
-          },
-          "unlocks": [
-            "q42_caverne_geothermique"
-          ],
-          "blocks": [],
-          "resultText": "On débouche sur une immense grotte tropicale tiède avec des sources chaudes ! Quelle découverte !",
-          "mood": "positive"
-        }
-      ]
-    },
-    {
-      "id": "q20_vote_conseil",
-      "title": "Boîte à Idées et Grand Vote",
-      "category": "Habitants",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "Les habitants aimeraient voter chaque semaine pour choisir le menu de la cantine, la couleur des couloirs et certaines grandes décisions !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "tribun": "Si tout le monde peut donner son avis, chacun se sentira vraiment chez soi dans la mine !",
-        "chanceliere": "Un vote pour tout ? On va passer trois heures à débattre entre purée de champignons et gratin !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Organiser un grand vote joyeux avec urne en carton décorée",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 14,
-            "tresor": -4,
-            "armee": -8,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Tout le monde participe avec enthousiasme ! Les décisions prennent plus de temps, mais l'ambiance est géniale.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Installer une boîte à idées que le Conseil lit chaque soir",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 6,
-            "tresor": 2,
-            "armee": 2,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "On reçoit 42 demandes de « toboggan géant dans la mine » et quelques idées vraiment brillantes !",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Expliquer que le Conseil décide plus vite sans réunions à rallonge",
-          "shortHint": "Habitants --",
-          "effects": {
-            "peuple": -12,
-            "tresor": 6,
-            "armee": 10,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "On gagne du temps sur le chantier, mais les habitants trouvent qu'on ne les écoute pas assez.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q21_pluie_acide",
-      "title": "Grosse Averse de Boue Collante",
-      "category": "Crise",
-      "speaker": "Capitaine Krag",
-      "speakerIcon": "🛡️",
-      "portraitColor": "#f87171",
-      "text": "Une énorme tempête de boue super collante s'abat sur la surface ! Les grilles d'aération commencent à se boucher et l'air devient tout lourd.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "general": "Rien ne vaut une bonne raclette et des bottes en caoutchouc !",
-        "archimage": "Avec mon parapluie magique géant, la boue rebondit jusque chez les Ferrailleurs !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Sortir avec des raclettes géantes pour nettoyer les grilles dehors",
-          "shortHint": "Sécurité +",
-          "effects": {
-            "peuple": -6,
-            "tresor": -4,
-            "armee": 10,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "L'équipe revient couverte de boue de la tête aux pieds, mais l'air frais souffle de nouveau à plein tube !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Allumer le bouclier magique anti-boue de Vex au-dessus du toit",
-          "shortHint": "Réserves -",
-          "effects": {
-            "peuple": 6,
-            "tresor": -10,
-            "armee": 4,
-            "savoir": 10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "PLOC ! Toute la boue rebondit sur la bulle violette comme sur un trampoline ! Ça coûte cher en piles, mais quel spectacle !",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Fermer les aérations et utiliser nos bouteilles d'air de réserve",
-          "shortHint": "Réserves -",
-          "effects": {
-            "peuple": 2,
-            "tresor": -8,
-            "armee": 6,
-            "savoir": -4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Personne ne se salit et le sas reste au sec, mais nos réserves d'air prennent un gros coup.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q22_marche_noir",
-      "title": "Troc Secret dans les Tunnels",
-      "category": "Réserves",
-      "speaker": "Intendante Lyra",
-      "speakerIcon": "📦",
-      "portraitColor": "#fbbf24",
-      "text": "Des mineurs ont ouvert un petit club de troc secret derrière la chaudière : ils échangent des billes rares, des bandes dessinées et même quelques piles de la mine !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "chanceliere": "Tant qu'ils échangent leurs BD ça va, mais pas touche aux piles des foreuses !",
-        "bouffon": "Un marché du samedi dans la mine ? J'ai déjà trois caisses de bidules à troquer !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Transformer leur cachette en vrai Marché Officiel du Samedi",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 10,
-            "tresor": 8,
-            "armee": -6,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Super idée ! Tout le monde échange BD et gadgets au grand jour, et les piles de la mine restent bien rangées.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Confisquer les piles empruntées et rappeler le règlement",
-          "shortHint": "Habitants -",
-          "effects": {
-            "peuple": -10,
-            "tresor": 10,
-            "armee": 10,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Toutes les piles retrouvent leur étagère, mais le club de troc boude un peu.",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Échanger nos vieux gadgets cassés contre leurs trouvailles secrètes",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 4,
-            "tresor": -4,
-            "armee": -4,
-            "savoir": 12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Incroyable : un mineur avait trouvé une loupe runique rarissime et l'échange contre un grille-pain !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q23_animal_surface",
-      "title": "Le Gros Loup Fluo",
-      "category": "Surface",
-      "speaker": "Éclaireur Pip",
-      "speakerIcon": "🎭",
-      "portraitColor": "#38bdf8",
-      "text": "Un immense loup au pelage bleu fluo s'est réfugié dans l'entrée du sas : il a une grosse épine coincée dans la patte et remue la queue en gémissant.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "tribun": "Regarde ses grands yeux brillants ! Il a juste une épine dans la patte, aidons-le !",
-        "general": "C'est quand même un sacré gros toutou... restons derrière le bouclier en retirant l'épine !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Retirer l'épine avec douceur et lui offrir un gros biscuit",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 10,
-            "tresor": -6,
-            "armee": -2,
-            "savoir": 4
-          },
-          "unlocks": [
-            "q43_meute_lumineuse"
-          ],
-          "blocks": [],
-          "resultText": "Le loup lèche la joue de Milo avant de repartir en bondissant ! Il n'oubliera pas notre gentillesse.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Lui retirer l'épine et étudier un poil brillant tombé au sol",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 2,
-            "tresor": -4,
-            "armee": 4,
-            "savoir": 12
-          },
-          "unlocks": [
-            "q43_meute_lumineuse"
-          ],
-          "blocks": [],
-          "resultText": "Le loup repart guéri, et son poil fluo éclaire tout le labo de Vex comme une lampe !",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Faire sonner la cloche du sas pour qu'il retourne dehors tout de suite",
-          "shortHint": "Sécurité +",
-          "effects": {
-            "peuple": -8,
-            "tresor": 2,
-            "armee": 10,
-            "savoir": -2
-          },
-          "unlocks": [],
-          "blocks": [
-            "q43_meute_lumineuse"
-          ],
-          "resultText": "Le loup détale en boitant. Le sas est vite libre, mais tout le monde a un peu mal au cœur pour lui.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q24_medicaments_expires",
-      "title": "La Boîte de Pansements Magiques",
-      "category": "Choix du Cœur",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "Il ne reste qu'une seule boîte de nos super pansements-éclairs ! En même temps, un mineur s'est fait un bobo au genou et notre meilleur robot-garde a un court-circuit.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "tribun": "Un habitant blessé passe toujours avant un robot, non ?",
-        "general": "Sans notre robot-garde, la porte nord reste sans surveillance toute la nuit !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Soigner tout de suite le genou du mineur avec les pansements",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": -4,
-            "armee": -6,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le mineur retrouve le sourire en deux minutes, mais le robot-garde reste en panne jusqu'à demain.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Réparer le robot-garde et mettre un bandage classique au mineur",
-          "shortHint": "Sécurité ++",
-          "effects": {
-            "peuple": -8,
-            "tresor": 0,
-            "armee": 12,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le robot reprend sa ronde en faisant « Bip-bip ! », mais le mineur doit sautiller sur un pied tout l'après-midi.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Laisser Vex copier la formule du pansement avant de l'utiliser",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": -4,
-            "tresor": -6,
-            "armee": -2,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Ça prend une heure de plus, mais maintenant on sait fabriquer des pansements-éclairs à volonté !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q25_fete_solstice",
-      "title": "La Grande Fête des Lanternes",
-      "category": "Habitants",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "C'est l'anniversaire de la Mine ! Les habitants rêvent d'une Grande Fête des Lanternes avec guirlandes, crêpes aux champignons et jeu de piste.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 0,
-      "advice": {
-        "tribun": "Une vraie fête soude toute l'équipe ! On a bien mérité des crêpes !",
-        "chanceliere": "Des crêpes pour toute la mine ? Adieu nos réserves de farine lumineuse !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Sortir le grand jeu : guirlandes, crêpes géantes et feu d'artifice de bulles !",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 14,
             "tresor": -12,
-            "armee": -4,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Meilleure soirée de l'année ! Tout le monde rit aux éclats, même si le garde-manger est presque vide.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Faire une petite fête sympa avec lanternes en papier et contes",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 6,
-            "tresor": -4,
-            "armee": 2,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Simple, chaleureux et raisonnable : les réserves tiennent bon et tout le monde passe un bon moment.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Reporter la fête pour finir les travaux de renforcement",
-          "shortHint": "Habitants --",
-          "effects": {
-            "peuple": -12,
-            "tresor": 10,
             "armee": 8,
             "savoir": 0
           },
-          "unlocks": [],
+          "unlocks": [
+            "c57_ver_fidele"
+          ],
           "blocks": [],
-          "resultText": "Les galeries sont impeccables et les stocks intacts, mais les guirlandes rangées dans le carton font grise mine.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q26_secret_refugies",
-      "title": "Le Cadeau des Voyageurs",
-      "category": "Habitants",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "La famille que tu as accueillie sous la pluie de slime est super reconnaissante ! La maman est une ancienne inventrice et veut nous offrir une de ses créations secrètes.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 2,
-      "advice": {
-        "tribun": "Tu vois ! Accueillir les gens avec le cœur, ça apporte toujours de belles surprises !",
-        "archimage": "Une vraie inventrice ?! Prêtez-la-moi pour le labo, s'il vous plaît !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Lui demander de réparer nos vieux purificateurs d'air",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 8,
-            "tresor": 8,
-            "armee": 0,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "En deux coups de tournevis, l'air de la mine sent la menthe fraîche et les machines consomment moins !",
+          "resultText": "GLOUPS ! Le ver avale la caisse, fait un petit clin d'œil aveugle et repose la mine presque droite.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Lui demander d'installer une alarme anti-farceurs sur le sas",
-          "shortHint": "Sécurité ++",
-          "effects": {
-            "peuple": 2,
-            "tresor": 0,
-            "armee": 14,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Génial ! À la moindre approche, le sas lance un bruit de klaxon géant qui fait fuir tous les curieux !",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Lui proposer de co-diriger le labo magique avec Vex",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 4,
-            "tresor": -4,
-            "armee": 0,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Vex et elle s'entendent comme larrons en foire et inventent déjà un grille-pain volant !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q27_rumeur_sas",
-      "title": "Dessins à la Craie sur le Sas",
-      "category": "Choix du Cœur",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "Depuis qu'on a gardé le sas fermé sous la pluie de slime, quelqu'un a dessiné à la craie un gros bonhomme qui boude sur la porte avec écrit « Cœur de caillou » !",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 2,
-      "advice": {
-        "tribun": "Les gens avaient juste besoin de sentir qu'on écoute leur cœur.",
-        "general": "Les dessins sur la porte blindée, ça fait désordre, mais une petite cabane dehors, pourquoi pas..."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Reconnaître qu'on aurait pu mieux faire et installer une cabane d'accueil dehors",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": -8,
-            "armee": -4,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les habitants applaudissent ton honnêteté et décorent ensemble la nouvelle cabane de secours !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Expliquer calmement pourquoi la sécurité passait avant tout ce jour-là",
-          "shortHint": "Sécurité +",
-          "effects": {
-            "peuple": 2,
-            "tresor": 0,
-            "armee": 6,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Tout le monde n'est pas d'accord, mais au moins les malentendus s'apaisent autour d'un jus de champignon.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Effacer le dessin et interdire les craies dans le couloir du sas",
-          "shortHint": "Habitants -",
-          "effects": {
-            "peuple": -10,
-            "tresor": 2,
-            "armee": 10,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le sas redevient tout propre, mais des petits dessins de bonhommes boudeurs apparaissent maintenant dans les dortoirs !",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q28_greve_dortoirs",
-      "title": "La Grève des Pantoufles",
-      "category": "Crise",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "Mécontents des portions inégales de l'autre jour, les mineurs ont tous mis leurs pantoufles en peluche et refusent de creuser tant qu'on ne discute pas !",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 2,
-      "advice": {
-        "tribun": "Un peu d'égalité et un bon goûter partagé, et la grève des pantoufles sera vite oubliée !",
-        "chanceliere": "J'espère juste que le tournoi ne nous coûtera pas trop de biscuits..."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Rétablir tout de suite des goûters égaux pour toute la mine",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 14,
-            "tresor": -10,
-            "armee": -4,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Hourra ! Les pantoufles sont rangées et les pioches repartent de plus belle !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Proposer un grand tournoi de jeux de société suivi d'une table ronde",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 8,
-            "tresor": -4,
-            "armee": 2,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Après deux parties très disputées, tout le monde retrouve le sourire et trouve un compromis malin.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Demander aux robots-mineurs de creuser à leur place aujourd'hui",
-          "shortHint": "Habitants -",
-          "effects": {
-            "peuple": -10,
-            "tresor": 6,
-            "armee": 8,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les robots avancent bien, mais les habitants trouvent ça vexant d'être remplacés par des boîtes à roulettes.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q29_spores_brillantes",
-      "title": "Rêves Rigolos Partagés",
-      "category": "Science & Magie",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Effet secondaire inattendu des champignons fluo : cette nuit, tous les habitants ont fait exactement le même rêve où ils volaient sur des pioches géantes !",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 2,
-      "advice": {
-        "archimage": "Des rêves partagés en réseau ! C'est la plus chouette découverte de l'année !",
-        "general": "Moi j'ai rêvé que mon bouclier était en guimauve... j'aime pas trop ça !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Noter tous leurs rêves dans un grand carnet d'idées d'inventions",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 6,
-            "tresor": -2,
-            "armee": 0,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Incroyable ! Trois plans de nouveaux gadgets sont sortis tout droit de ce rêve collectif !",
-          "mood": "mystic"
-        },
-        {
-          "id": "b",
-          "label": "Arrêter les champignons fluo et revenir à la purée classique",
-          "shortHint": "Réserves -",
-          "effects": {
-            "peuple": 4,
-            "tresor": -8,
-            "armee": 6,
-            "savoir": -6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les nuits redeviennent normales, mais nos réserves de purée classique diminuent vite.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Organiser un « Club des Rêves » où chacun raconte son aventure nocturne",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": 4,
-            "armee": -4,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Fou rire garanti au petit-déjeuner ! Toute la mine se sent plus unie que jamais.",
-          "mood": "positive"
-        }
-      ]
-    },
-    {
-      "id": "q30_eau_lumineuse",
-      "title": "La Limonade d'Éther",
-      "category": "Science & Magie",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Depuis la réparation au cristal d'éther, l'eau du robinet pétille et donne une pêche d'enfer ! Les mineurs courent partout, mais personne n'arrive plus à faire la sieste.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 2,
-      "advice": {
-        "chanceliere": "En bouteille avec une jolie étiquette, on peut échanger ça contre des caisses d'outils !",
-        "tribun": "Pitié, les enfants rebondissent déjà sur les murs, calmez un peu les bulles !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Mettre l'eau pétillante en bouteilles pour la vendre aux voyageurs",
-          "shortHint": "Réserves ++",
-          "effects": {
-            "peuple": -2,
-            "tresor": 14,
-            "armee": 0,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Succès fou ! Notre « Limo-Mine » devient la boisson la plus célèbre de tout le sous-sol !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Ajouter un filtre doux pour qu'elle reste juste un peu pétillante",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 8,
-            "tresor": -6,
-            "armee": 4,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Parfait équilibre : plein d'énergie le matin et de gros dodos tranquilles le soir !",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Utiliser cette eau super chargée pour booster le générateur",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": -6,
-            "tresor": 6,
-            "armee": 4,
-            "savoir": 12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les machines ronronnent à toute vitesse, même si l'eau du robinet redevient plate.",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q31_retour_pillards",
-      "title": "Le Retour des Ferrailleurs",
-      "category": "Sécurité",
-      "speaker": "Capitaine Krag",
-      "speakerIcon": "🛡️",
-      "portraitColor": "#f87171",
-      "text": "Krag avait raison ! Les Pirates de la Ferraille sont revenus avec un mégaphone géant : comme on leur a donné des piles l'autre fois, ils veulent maintenant nos chapeaux-lampes !",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "general": "Cette fois, pas de cadeau ! Canon à confettis prêt à faire feu !",
-        "bouffon": "Une course de chariots contre les Ferrailleurs ? Laissez-moi conduire le turbo-wagonnet !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Déclencher le super canon à confettis et peinture lavable !",
-          "shortHint": "Sécurité ++",
-          "effects": {
-            "peuple": 6,
-            "tresor": -4,
-            "armee": 14,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "POUF ! Couverts de confettis roses et de paillettes, les Ferrailleurs s'enfuient en klaxonnant !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Leur proposer un défi de course de chariots : le gagnant choisit",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 8,
-            "tresor": -6,
-            "armee": 4,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Pip remporte la course d'un cheveu ! Beaux joueurs, les Ferrailleurs promettent de nous laisser tranquilles.",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Leur échanger de vieux casques cabossés pour avoir la paix",
-          "shortHint": "Habitants -",
-          "effects": {
-            "peuple": -8,
-            "tresor": -8,
-            "armee": -6,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Ils repartent contents avec nos vieux casques, mais l'équipe trouve qu'on se laisse un peu faire.",
-          "mood": "danger"
-        }
-      ]
-    },
-    {
-      "id": "q32_vaccin_ether",
-      "title": "Le Sirop Anti-Hoquet Fluo",
-      "category": "Science & Magie",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Eurêka ! Vex a inventé un sirop délicieux goût myrtille qui guérit le Hoquet à Paillettes en trois secondes ! Même les mines voisines voudraient la recette.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "tribun": "Partager un remède gratuitement, c'est ce que font les vrais héros !",
-        "chanceliere": "Un petit échange équitable nous aiderait bien à renflouer les stocks de piles."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Partager gratuitement la recette par radio avec tout le monde",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 14,
-            "tresor": -4,
-            "armee": 2,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Des mercis pleuvent sur la radio ! Notre mine devient la plus appréciée de toute la région.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Échanger la recette contre des caisses de minerais et d'outils",
-          "shortHint": "Réserves ++",
-          "effects": {
-            "peuple": -4,
-            "tresor": 14,
-            "armee": 4,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les entrepôts se remplissent de super matériaux, même si Milo trouvait plus gentil de la donner.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Perfectionner le sirop pour qu'il donne aussi la vision nocturne",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 2,
-            "tresor": -6,
-            "armee": 6,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Wouah ! Nos éclaireurs voient maintenant dans le noir comme des chats !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q33_alliance_abris",
-      "title": "Le Tunnel de l'Amitié",
-      "category": "Surface",
-      "speaker": "Éclaireur Pip",
-      "speakerIcon": "🎭",
-      "portraitColor": "#38bdf8",
-      "text": "Nos nouveaux amis de la Mine du Chêne proposent de creuser un tunnel direct entre nos deux abris pour se rendre visite et partager nos récoltes !",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "bouffon": "Un wagonnet-navette entre deux mines ! Je veux être le chef de gare !",
-        "general": "Un tunnel ouvert ? Mettons au moins une bonne porte avec un mot de passe secret !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Creuser un grand tunnel ouvert avec wagonnet-navette express",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": 10,
-            "armee": -8,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Tchou-tchou ! Les visites et les goûters s'enchaînent, mais Krag a deux fois plus de couloirs à surveiller.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Creuser un tunnel avec une jolie porte à code secret entre nous",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 6,
-            "tresor": 6,
-            "armee": 6,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Pratique et rassurant : on ouvre aux amis quand on veut, et les farceurs restent bloqués dehors !",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Installer seulement un tube pneumatique pour s'envoyer des colis",
-          "shortHint": "Sécurité +",
-          "effects": {
-            "peuple": -4,
-            "tresor": 4,
-            "armee": 10,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "ZOOOM ! Les colis et les lettres filent à toute vitesse dans le tube, mais les voisins espéraient nous voir en vrai.",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q34_surcharge_runes",
-      "title": "Les Cristaux Rebondissants",
-      "category": "Crise",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "À cause du rock à plein volume de l'autre jour, tous les petits cristaux de la mine se sont mis à rebondir partout comme des balles magiques !",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "archimage": "Ne les cassez pas ! Une petite berceuse et ils seront sages comme des images !",
-        "chanceliere": "J'ai un cristal violet qui rebondit dans ma soupe, faites vite !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Organiser une grande chasse aux cristaux avec des filets à papillons",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 10,
-            "tresor": 6,
-            "armee": -4,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Quel bazar hilarant ! On récupère presque tous les cristaux dans la bonne humeur, même si deux lampes sont cassées.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Jouer une berceuse géante dans les haut-parleurs pour les endormir",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 2,
-            "tresor": -4,
-            "armee": 4,
-            "savoir": 12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Chuuut... Les cristaux s'arrêtent de sauter et se posent doucement en brillant d'une douce lueur bleue !",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Lancer les robots-aspirateurs en mode turbo pour tout ramasser",
-          "shortHint": "Réserves +",
-          "effects": {
-            "peuple": -6,
-            "tresor": 10,
-            "armee": 8,
-            "savoir": -4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Nettoyage express en cinq minutes ! Mais les robots bousculent un peu les mineurs sur leur passage.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q35_depot_enfoui",
-      "title": "La Cachette aux Trésors",
-      "category": "Surface",
-      "speaker": "Éclaireur Pip",
-      "speakerIcon": "🎭",
-      "portraitColor": "#38bdf8",
-      "text": "Nos drones ont ouvert la porte secrète sous la colline ! C'est un ancien atelier de jouets et de robots géants, mais le toit grince un peu : on ne peut emporter qu'un seul gros lot !",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "chanceliere": "Des outils en or et des batteries neuves ! Prends ça sans hésiter !",
-        "archimage": "Un grimoire d'inventions et des mini-robots ? C'est mille fois mieux que des piles !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Emporter les caisses de super batteries et d'outils en or",
-          "shortHint": "Réserves ++",
-          "effects": {
-            "peuple": 2,
-            "tresor": 14,
-            "armee": 0,
-            "savoir": -2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Nos entrepôts brillent de mille feux ! De quoi construire et bricoler pendant des mois.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Emporter les boucliers-ressorts et casques ultra-résistants",
-          "shortHint": "Sécurité ++",
-          "effects": {
-            "peuple": 0,
-            "tresor": 2,
-            "armee": 14,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Krag saute de joie : nos gardes sont maintenant équipés comme des chevaliers de bande dessinée !",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Emporter le gros livre des inventions magiques et deux mini-robots",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 4,
-            "tresor": -2,
-            "armee": 0,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Vex en perd ses lunettes d'émotion ! Les deux mini-robots font déjà des acrobaties dans le labo.",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q36_verdict_ia",
-      "title": "L'Idée Folle de l'Ordinateur",
-      "category": "Choix du Cœur",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "L'ordinateur à chapeau pointu a calculé un plan « parfait » : si on supprime les pauses goûter, la mine sera 20 % plus riche ! Il attend ton feu vert.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 4,
-      "advice": {
-        "tribun": "Supprimer le goûter ?! Même en rêve, c'est hors de question !",
-        "archimage": "Si on lui demande d'optimiser le goûter au lieu de le supprimer, il va adorer le défi !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Refuser ! Les pauses goûter sont sacrées, même si on gagne moins",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": -4,
-            "armee": 0,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "L'ordinateur clignote : « Hum... logique étrange, mais sourire détecté ! » Il met à jour ses calculs.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Essayer son plan juste deux jours pour voir si ça marche",
-          "shortHint": "Réserves ++",
-          "effects": {
-            "peuple": -12,
-            "tresor": 14,
-            "armee": 4,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les stocks montent en flèche, mais dès le deuxième jour les mineurs font des têtes de chou-fleur boudeur !",
-          "mood": "danger"
-        },
-        {
-          "id": "c",
-          "label": "Lui demander d'inventer des pauses goûter encore plus malignes",
+          "label": "Faire vibrer nos foreuses sur une fréquence qui le chatouille",
           "shortHint": "Science & Magie +",
           "effects": {
-            "peuple": 6,
-            "tresor": 4,
-            "armee": -2,
+            "peuple": 4,
+            "tresor": -4,
+            "armee": 4,
             "savoir": 10
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Génial ! Il crée des distributeurs de tartines express : on mange mieux et on perd moins de temps !",
+          "resultText": "Le ver géant se met à glousser sous terre, lâche la mine et roule sur le dos dans la caverne voisine.",
           "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q37_rituel_cendre",
-      "title": "Le Grand Concert de l'Éther",
-      "category": "Science & Magie",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "La Chorale des Cristaux a tellement progressé qu'elle peut faire briller toute la mine en chantant à l'unisson ! Mais la vibration secoue un peu les étagères.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "archimage": "Un vrai concert en direct, c'est dix fois plus puissant pour les cristaux !",
-        "chanceliere": "Tenez bien les pots de confiture si vous chantez fort !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Lancer le Grand Concert pour recharger tous les cristaux d'un coup",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 10,
-            "tresor": -6,
-            "armee": -4,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "MAGIQUE ! Un arc-en-ciel souterrain illumine toute la mine ! Deux bocaux de confiture tombent, mais quel moment !",
-          "mood": "mystic"
-        },
-        {
-          "id": "b",
-          "label": "Enregistrer leur chant sur un lecteur pour le passer tout doucement",
-          "shortHint": "Science & Magie +",
-          "effects": {
-            "peuple": 2,
-            "tresor": 6,
-            "armee": 4,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Astucieux ! Les cristaux poussent gentiment au son de la musique douce sans faire trembler les placards.",
-          "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Leur demander de chanter dehors devant le sas pour charmer les visiteurs",
-          "shortHint": "Habitants +",
+          "label": "Tirer un harpon-grappin sur sa carapace pour récolter ses écailles",
+          "shortHint": "Réserves +",
           "effects": {
-            "peuple": 8,
-            "tresor": 4,
-            "armee": 8,
-            "savoir": -2
+            "peuple": -8,
+            "tresor": 12,
+            "armee": 6,
+            "savoir": -4
           },
           "unlocks": [],
-          "blocks": [],
-          "resultText": "Même les oiseaux de la surface viennent écouter, et les Ferrailleurs s'endorment presque de bonheur !",
-          "mood": "positive"
+          "blocks": [
+            "c57_ver_fidele"
+          ],
+          "resultText": "On récupère 200 kilos d'écailles blindées ! Par contre, la secousse a vidé toutes les étagères des dortoirs.",
+          "mood": "danger"
         }
       ]
     },
     {
-      "id": "q38_marche_surface",
-      "title": "La Grande Foire devant le Sas",
-      "category": "Réserves",
+      "id": "c12_cactus_marcheurs",
+      "title": "Siège des Cactus Marcheurs",
+      "category": "Surface",
       "speaker": "Éclaireur Pip",
       "speakerIcon": "🎭",
       "portraitColor": "#38bdf8",
-      "text": "Le Brocanteur à Lunettes a ramené cinq amis marchands ! Ils veulent organiser une Grande Foire colorée juste devant notre sas avec musique et stands de troc.",
-      "initialUnlocked": false,
+      "text": "Une forêt entière de cactus géants sur pattes vient d'encercler la colline. Ils avancent de deux pas dès qu'on détourne le regard et refusent d'expliquer ce qu'ils veulent.",
+      "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 3,
+      "minTurn": 0,
       "advice": {
-        "bouffon": "Des ballons, des gadgets, du troc ! C'est la plus belle foire de la vallée !",
-        "general": "D'accord pour la foire, mais mes robots-gardiens vérifient toutes les charrettes !"
+        "bouffon": "Des cactus qui jouent à Un-Deux-Trois-Soleil ! Si on les arrose à l'éther, ça va être grandiose.",
+        "general": "Douze caméras pointées dessus, personne ne cligne des yeux !",
+        "tribun": "Il paraît que le jus de cactus mutant redonne la pêche pour toute la semaine..."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Ouvrir la Grande Foire à tout le monde avec stands et ballons",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": 12,
-            "armee": -10,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Quelle fête ! On fait des affaires en or et tout le monde s'amuse, mais Krag sue à grosses gouttes pour surveiller la foule.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Vérifier chaque stand avec nos robots-gardiens avant d'ouvrir",
-          "shortHint": "Sécurité +",
+          "label": "Les arroser avec notre engrais à l'éther pour calmer le jeu",
+          "shortHint": "Science & Magie +",
           "effects": {
             "peuple": 4,
-            "tresor": 6,
-            "armee": 8,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Un peu plus lent à démarrer, mais la foire se déroule sans le moindre pépin ni chapardage !",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Réserver un coin spécial « Inventions Bizarres » pour Vex",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 2,
-            "tresor": -4,
-            "armee": -2,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Vex troque trois vieux boutons contre une machine à fabriquer des nuages de barbe à papa magique !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q39_recolte_pure",
-      "title": "La Première Récolte de Fraises !",
-      "category": "Habitants",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "Youpi !! Les graines de la capsule temporelle ont donné un magnifique panier de vraies fraises rouges et juteuses ! Mais il n'y en a pas encore assez pour tout faire à la fois.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "tribun": "Une vraie tarte aux fraises maintenant, c'est un souvenir que personne n'oubliera !",
-        "chanceliere": "Si on garde les graines pour replanter, on aura des tartes toutes les semaines ensuite !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Préparer une géante tarte aux fraises partagée au réfectoire",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 14,
-            "tresor": -4,
-            "armee": 0,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Miam ! Tout le monde ferme les yeux de bonheur en croquant dedans. Le moral de la mine explose !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Récupérer toutes les graines pour planter dix fois plus de fraisiers",
-          "shortHint": "Réserves ++",
-          "effects": {
-            "peuple": -4,
-            "tresor": 14,
-            "armee": 0,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Pas de tarte aujourd'hui, mais le mois prochain, toute la mine nagera dans les fraises !",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Confier la moitié à Vex pour créer des fraises qui poussent en un jour",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 2,
-            "tresor": 4,
-            "armee": 0,
-            "savoir": 12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "BING ! Les fraises-éclairs poussent sous nos yeux et sentent bon la vanille !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q40_loyaute_pillard",
-      "title": "Le Secret du Jeune Ferrailleur",
-      "category": "Sécurité",
-      "speaker": "Capitaine Krag",
-      "speakerIcon": "🛡️",
-      "portraitColor": "#f87171",
-      "text": "Le jeune Ferrailleur qu'on a accueilli à l'atelier accourt tout essoufflé : il a entendu son ancienne bande préparer une blague géante pour boucher notre cheminée !",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "general": "Bon, je retire ce que j'ai dit : ce petit Ferrailleur a l'étoffe d'un vrai gardien !",
-        "bouffon": "Retourner leur propre farce contre eux ? Oh oui, j'adore les plans rigolos !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Suivre son plan malin pour retourner leur blague contre eux",
-          "shortHint": "Sécurité ++",
-          "effects": {
-            "peuple": 6,
-            "tresor": 4,
-            "armee": 14,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "SPLASH ! Les Ferrailleurs tombent dans leur propre piège à mousse et le jeune mécano est acclamé en héros !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Juste renforcer la grille de la cheminée sans prendre de risque",
-          "shortHint": "Sécurité +",
-          "effects": {
-            "peuple": 2,
             "tresor": -6,
-            "armee": 8,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "La cheminée résiste facilement, mais les Ferrailleurs repartent sans avoir retenu la leçon.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Lui offrir un badge officiel d'Éclaireur de la Mine pour le remercier",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": -2,
-            "armee": 4,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Il est si fier de son badge brillant qu'il montre à toute l'équipe trois raccourcis secrets !",
-          "mood": "positive"
-        }
-      ]
-    },
-    {
-      "id": "q41_corps_augmentes",
-      "title": "La Mode des Super-Gadgets",
-      "category": "Science & Magie",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Depuis le succès du Gant Turbo-Runique, tous les habitants veulent leur propre gadget : bottes à ressorts, lunettes-loupes, sacs à dos hélicoptères !",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 4,
-      "advice": {
-        "archimage": "Imaginez une mine entière avec des bottes à ressorts ! On irait deux fois plus vite !",
-        "chanceliere": "Attention, si tout le monde casse le plafond en sautant, c'est moi qui paie le plâtre !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Ouvrir un atelier de super-gadgets pour équiper les volontaires",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 8,
-            "tresor": -10,
             "armee": 6,
-            "savoir": 12
+            "savoir": 10
           },
-          "unlocks": [],
+          "unlocks": [
+            "c58_cactus_rock"
+          ],
           "blocks": [],
-          "resultText": "BOING ! Les mineurs bondissent d'une galerie à l'autre ! Ça coûte pas mal de pièces, mais quelle allure !",
+          "resultText": "Les cactus fleurissent en fluo et décident de rester planter leur tente tout autour du périmètre.",
           "mood": "mystic"
         },
         {
           "id": "b",
-          "label": "Réserver les super-gadgets uniquement aux missions de secours",
+          "label": "Lancer un duel de regards fixe avec des caméras 24h/24",
           "shortHint": "Sécurité ++",
           "effects": {
-            "peuple": -4,
-            "tresor": 4,
+            "peuple": -6,
+            "tresor": -4,
             "armee": 12,
             "savoir": 4
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Nos secouristes deviennent ultra rapides et efficaces, même si les autres mineurs sont un peu jaloux.",
+          "resultText": "Pendant trois jours, aucun cactus ne bouge d'un millimètre. Au quatrième jour, ils craquent et partent ailleurs.",
           "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Créer plutôt un club de bricolage tranquille avec des matériaux recyclés",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 10,
-            "tresor": 6,
-            "armee": -4,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Chacun fabrique son petit gadget rigolo sans vider l'entrepôt ! Zéro gaspillage, 100 % sourire.",
-          "mood": "positive"
-        }
-      ]
-    },
-    {
-      "id": "q42_caverne_geothermique",
-      "title": "La Grotte aux Sources Chaudes",
-      "category": "Réserves",
-      "speaker": "Intendante Lyra",
-      "speakerIcon": "📦",
-      "portraitColor": "#fbbf24",
-      "text": "La grotte chaude découverte sous nos pieds regorge de vapeur douce et de bassins tièdes ! On doit décider comment utiliser cette merveille.",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "tribun": "Une piscine chaude souterraine ! Tu imagines la joie des mineurs après le travail ?",
-        "chanceliere": "Des turbines gratuites nous libéreraient à jamais des pannes de piles !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Transformer la grotte en grand spa-piscine pour les habitants",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 14,
-            "tresor": -6,
-            "armee": -4,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Plouf ! Avec des canards en plastique et de la vapeur douce, tout le monde ressort détendu et ravi !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Installer des turbines pour produire de l'électricité gratuite",
-          "shortHint": "Réserves ++",
-          "effects": {
-            "peuple": -2,
-            "tresor": 14,
-            "armee": 4,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les réserves d'énergie grimpent en flèche ! Mais la grotte devient une salle des machines bruyante.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Y faire pousser des cristaux rares dans la brume chaude",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 2,
-            "tresor": 4,
-            "armee": 0,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les cristaux adorent la vapeur et poussent en formant de vraies sculptures lumineuses !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q43_meute_lumineuse",
-      "title": "Le Loup Fluo et ses Louveteaux !",
-      "category": "Surface",
-      "speaker": "Éclaireur Pip",
-      "speakerIcon": "🎭",
-      "portraitColor": "#38bdf8",
-      "text": "Surprise devant le sas ! Le gros loup fluo que tu as soigné est revenu avec trois adorables louveteaux brillants : ils chassent les rats-ressorts qui grignotaient nos câbles !",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 4,
-      "advice": {
-        "tribun": "Trois petits louveteaux qui brillent dans le noir ! C'est trop mignon !",
-        "general": "Mignons, oui, et en plus les Ferrailleurs n'osent plus approcher à cent mètres !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Leur construire une grande niche lumineuse juste à côté du sas",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": -8,
-            "armee": 10,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "La famille loup devient la mascotte officielle de la mine et protège gentiment notre entrée !",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Leur offrir des croquettes-champignons et les laisser libres de venir",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 6,
-            "tresor": -4,
-            "armee": 6,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Ils passent nous dire bonjour tous les matins et chassent les rats-ressorts sans jamais se sentir enfermés.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Étudier leurs colliers de poils fluo pour fabriquer des balises de piste",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 0,
-            "tresor": 4,
-            "armee": 4,
-            "savoir": 12
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Pendant que les louveteaux jouent avec une balle, Vex copie leur lumière pour éclairer nos cartes !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q44_desertion_eclaireurs",
-      "title": "Envie de Grande Aventure",
-      "category": "Choix du Cœur",
-      "speaker": "Éclaireur Pip",
-      "speakerIcon": "🎭",
-      "portraitColor": "#38bdf8",
-      "text": "Deux de nos meilleurs éclaireurs rêvent de partir quelques jours vers les collines du Sud : ils ont vu à la jumelle une mystérieuse tache toute verte à l'horizon !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 4,
-      "advice": {
-        "bouffon": "Une vraie colline toute verte dehors ?! Laisse-les aller voir, ça pourrait être incroyable !",
-        "general": "On manque déjà d'éclaireurs ici, s'ils partent loin on sera moins nombreux au sas."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Leur préparer un super sac à dos d'aventure et leur souhaiter bonne route",
-          "shortHint": "Habitants +",
+          "label": "Couper quelques bras de cactus pour cuisiner une compote piquante",
+          "shortHint": "Réserves +",
           "effects": {
             "peuple": 8,
-            "tresor": -8,
-            "armee": -6,
-            "savoir": 6
-          },
-          "unlocks": [
-            "q49_terre_verte"
-          ],
-          "blocks": [],
-          "resultText": "Ils partent en chantant avec une radio de poche ! Tout le monde attend leur premier message avec impatience.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Leur demander d'attendre que les nouveaux drones éclairent le chemin",
-          "shortHint": "Science & Magie +",
-          "effects": {
-            "peuple": -2,
-            "tresor": -2,
-            "armee": 6,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Un peu déçus d'attendre, mais ils préparent la carte avec soin pour partir en toute sécurité.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Leur demander de rester : la mine a trop besoin d'eux ici",
-          "shortHint": "Habitants -",
-          "effects": {
-            "peuple": -10,
-            "tresor": 6,
-            "armee": 10,
+            "tresor": 10,
+            "armee": -8,
             "savoir": -4
           },
           "unlocks": [],
           "blocks": [
-            "q49_terre_verte"
+            "c58_cactus_rock"
           ],
-          "resultText": "Ils rangent leurs jumelles en soupirant. Les galeries sont bien gardées, mais l'envie d'aventure retombe.",
+          "resultText": "La compote a un goût de citron-tonnerre incroyable ! Mais les cactus nous lancent des épines rageuses pendant une heure.",
           "mood": "danger"
         }
       ]
     },
     {
-      "id": "q45_eclipse_ether",
-      "title": "Pluie d'Étoiles Magiques",
-      "category": "Crise",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Une énorme aurore boréale violette danse dans le ciel ! Ses ondes traversent la roche : nos boussoles tournent en rond et les tiroirs s'ouvrent tout seuls !",
+      "id": "c13_rats_bourse",
+      "title": "La Bourse aux Boulons des Rats",
+      "category": "Réserves",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Des rats géants en gilet de costume ont installé un marché financier devant le sas. Ils crient « ACHÈTE DU CUIVRE ! VENDS DU CAOUTCHOUC ! » et nous proposent d'investir nos stocks.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 4,
+      "minTurn": 0,
       "advice": {
-        "archimage": "Une aurore d'éther ! C'est l'occasion en or de remplir toutes nos bobines magiques !",
-        "general": "Mes robots tournent sur eux-mêmes en dansant la valse, faites quelque chose !"
+        "chanceliere": "Leurs courbes de rendement sont impeccables ! Et un rat en cravate, ça inspire confiance.",
+        "general": "Des rongeurs géants qui spéculent sur nos munitions ? Expulsion immédiate !",
+        "bouffon": "Mets tout sur Fromage-Tech, qu'est-ce qui pourrait mal tourner ?"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Éteindre toutes les machines et sortir les bougies le temps que ça passe",
-          "shortHint": "Réserves -",
-          "effects": {
-            "peuple": 4,
-            "tresor": -6,
-            "armee": 6,
-            "savoir": -4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Soirée contes à la bougie ! Aucune machine n'est abîmée, mais le chantier fait une pause forcée.",
-          "mood": "neutral"
-        },
-        {
-          "id": "b",
-          "label": "Ouvrir l'antenne du toit pour capturer un maximum d'énergie magique !",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": -4,
-            "tresor": 8,
-            "armee": -6,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "BZZZT ! Nos cristaux brillent comme des soleils, mais pendant dix minutes tout le monde a les cheveux dressés sur la tête !",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Mettre des casques en aluminium rigolos sur nos robots pour les protéger",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 8,
-            "tresor": -4,
-            "armee": 8,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les robots ont l'air super drôles avec leurs chapeaux brillants, et pas un seul ne perd le nord !",
-          "mood": "positive"
-        }
-      ]
-    },
-    {
-      "id": "q46_verite_cataclysme",
-      "title": "Le Journal Secret des Fondateurs",
-      "category": "Choix du Cœur",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "En nettoyant la bibliothèque, Vex trouve le vieux journal des fondateurs de la Mine : ils avouent avoir creusé ici après une expérience de machine à météo un peu ratée !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 5,
-      "advice": {
-        "tribun": "La vérité finit toujours par se savoir, autant en parler franchement autour d'un goûter !",
-        "archimage": "Une ancienne machine à météo ?! Si je lis bien les notes, on pourrait peut-être la réparer !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Lire l'histoire à tout le monde pour apprendre de leurs erreurs",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 10,
-            "tresor": 0,
-            "armee": -6,
-            "savoir": 10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les habitants sont surpris, puis fiers qu'on leur dise la vérité ! Et Vex repère comment éviter la même bêtise.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Garder le journal dans le labo pour étudier la fameuse machine à météo",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": -6,
-            "tresor": 2,
-            "armee": 4,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Vex découvre des plans fascinants pour ramener le beau temps, mais certains curieux se demandent ce qu'il cache.",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Ranger le journal au musée sans faire d'histoires",
-          "shortHint": "Sécurité +",
-          "effects": {
-            "peuple": -2,
-            "tresor": 6,
-            "armee": 8,
-            "savoir": -6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "La vie continue tranquillement sans débats, mais un grand secret reste sous la poussière.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q47_sabotage_interne",
-      "title": "De la Mousse dans les Tuyaux !",
-      "category": "Sécurité",
-      "speaker": "Capitaine Krag",
-      "speakerIcon": "🛡️",
-      "portraitColor": "#f87171",
-      "text": "Alerte bulles ! Quelqu'un a versé du bain moussant dans le système de ventilation : des montagnes de bulles de savon envahissent la galerie centrale !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 5,
-      "advice": {
-        "general": "Qui a osé saboter la ventilation au savon ?! Je sors mon chapeau de détective !",
-        "bouffon": "Attendez avant de nettoyer, j'ai presque réussi à faire une bulle grosse comme un wagonnet !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Mener une enquête façon détective avec loupe et empreintes de bottes",
-          "shortHint": "Sécurité ++",
-          "effects": {
-            "peuple": -6,
-            "tresor": -2,
-            "armee": 14,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Élémentaire ! On retrouve le farceur (un robot-nettoyeur déréglé !) et la sécurité est renforcée.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Organiser une grande bataille de bulles puis nettoyer tous ensemble",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 14,
-            "tresor": -8,
-            "armee": -6,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Fou rire général ! Toute la galerie brille de propreté après le nettoyage, même si on a perdu du temps.",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Aspirer la mousse pour la recycler en savon pour la buanderie",
-          "shortHint": "Réserves +",
-          "effects": {
-            "peuple": 2,
-            "tresor": 10,
-            "armee": 2,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Rien ne se perd ! On obtient six mois de lessive parfumée à la lavande.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q48_radio_espoir",
-      "title": "Radio-Mine en Direct !",
-      "category": "Habitants",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "L'antenne du toit fonctionne si bien qu'on peut lancer notre propre émission de radio : blagues, musique, météo et conseils de bricolage pour toute la vallée !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 5,
-      "advice": {
-        "tribun": "Une radio pleine de musique et de rires, ça donne du courage à toute la vallée !",
-        "general": "Si on crie notre adresse dans le micro, les Ferrailleurs vont rappliquer avec leurs buggies !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Diffuser une super émission joyeuse ouverte à tous les voisins",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 14,
-            "tresor": -6,
-            "armee": -6,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Carton plein ! Des voyageurs et des mines lointaines nous envoient des dédicaces, mais on se fait aussi repérer.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Diffuser uniquement en code secret pour nos alliés connus",
-          "shortHint": "Sécurité +",
-          "effects": {
-            "peuple": 2,
-            "tresor": -2,
-            "armee": 10,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Discret et malin : nos amis reçoivent nos astuces sans que les Ferrailleurs ne nous écoutent.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Utiliser l'antenne pour écouter les autres fréquences et chercher des trésors",
-          "shortHint": "Réserves +",
-          "effects": {
-            "peuple": -4,
-            "tresor": 10,
-            "armee": 6,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Chut ! On capte l'emplacement d'un ancien dépôt plein de pièces rares.",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q49_terre_verte",
-      "title": "La Vallée des Prairies !",
-      "category": "Surface",
-      "speaker": "Éclaireur Pip",
-      "speakerIcon": "🎭",
-      "portraitColor": "#38bdf8",
-      "text": "Message radio tout excité de nos deux éclaireurs : « On l'a trouvée !! Au sud, il y a une vraie vallée toute verte avec des arbres, des fleurs et une rivière claire ! »",
-      "initialUnlocked": false,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 6,
-      "advice": {
-        "bouffon": "De l'herbe vraie de vraie ! On va pouvoir faire des roulades dans les pâquerettes !",
-        "chanceliere": "Gardons quand même notre mine bien au chaud : on y a mis tellement d'efforts !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Organiser un grand voyage de découverte pour installer un campement là-bas",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 14,
-            "tresor": -12,
-            "armee": -6,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Quelle émotion ! Les premiers aventuriers plantent leurs tentes au soleil sous les acclamations de la mine.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Envoyer d'abord une équipe de botanistes et de gardiens préparer le terrain",
-          "shortHint": "Science & Magie +",
-          "effects": {
-            "peuple": 6,
-            "tresor": -6,
-            "armee": 8,
-            "savoir": 10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Bien pensé ! Ils vérifient l'eau, construisent un petit pont et balisent un chemin tout sûr.",
-          "mood": "mystic"
-        },
-        {
-          "id": "c",
-          "label": "Garder la mine comme maison principale et faire des pique-niques là-bas",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 8,
-            "tresor": 8,
-            "armee": 6,
-            "savoir": -2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Le meilleur des deux mondes : nos galeries douillettes pour dormir, et des pique-niques au soleil le dimanche !",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q50_seuil_renaissance",
-      "title": "Ouvrir le Grand Sas au Soleil ?",
-      "category": "Choix du Cœur",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "Le ciel dehors s'éclaircit enfin et les oiseaux reviennent chanter ! Les habitants se réunissent devant le Grand Sas : est-il temps d'ouvrir la Mine vers l'extérieur ?",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 8,
-      "advice": {
-        "tribun": "Sentir le soleil sur le bout du nez... c'est le rêve de tous les enfants de la mine !",
-        "general": "Ouvrir le jour et fermer le soir, moi je dis que c'est le plan le plus malin !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Ouvrir en grand le Grand Sas et bâtir un village lumineux à l'entrée !",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 14,
-            "tresor": -10,
-            "armee": -8,
-            "savoir": 10
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les portes s'ouvrent dans un rayon de soleil ! Une nouvelle page pleine d'aventures commence pour tout le monde.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Ouvrir le jour pour explorer et refermer le soir pour dormir au chaud",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 8,
-            "tresor": 4,
-            "armee": 6,
-            "savoir": 4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Un équilibre malin : liberté et découvertes le matin, sécurité et veillées douillettes la nuit !",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Faire de notre Mine une incroyable cité souterraine encore plus belle",
+          "label": "Investir trois caisses de piles dans leur fonds « Fromage-Tech »",
           "shortHint": "Réserves ++",
           "effects": {
-            "peuple": 2,
-            "tresor": 12,
-            "armee": 10,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "On installe des faux ciels étoilés au plafond et des jardins suspendus : la plus chouette cité sous terre !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q51_filon_ether",
-      "title": "Le Filon qui Fait Pop-Corn",
-      "category": "Crise",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Nos pioches viennent de toucher un énorme filon d'éther super nerveux ! Il crépite comme du pop-corn et lance des petites étincelles rigolotes dans la galerie.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 2,
-      "advice": {
-        "archimage": "Avec mes pinces isolantes, on peut récolter le plus beau cristal du siècle !",
-        "general": "Mousse fraîche d'abord ! Je n'ai pas envie de courir après des étincelles violettes."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Extraire prudemment le filon avec les pinces isolantes de Vex",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 0,
-            "tresor": 8,
-            "armee": -4,
-            "savoir": 14
+            "peuple": -2,
+            "tresor": 14,
+            "armee": -6,
+            "savoir": 4
           },
           "unlocks": [
-            "q62_archive_reacteur"
+            "c59_krach_boulons"
           ],
           "blocks": [],
-          "resultText": "Bravo ! On récolte de magnifiques cristaux ET on découvre un vieux coffret de plans caché derrière la roche !",
-          "mood": "mystic"
+          "resultText": "JACKPOT ! Le cours du boulon explose ! Les rats nous serrent la main avec leurs petites pattes manucurées.",
+          "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Arroser le filon de mousse fraîche pour le calmer avant de creuser",
-          "shortHint": "Sécurité +",
+          "label": "Leur louer un stand climatisé dans le sas contre une taxe fixe",
+          "shortHint": "Réserves +",
           "effects": {
             "peuple": 4,
-            "tresor": -6,
-            "armee": 10,
+            "tresor": 8,
+            "armee": -4,
             "savoir": 2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Pschhh ! Plus une étincelle ! On récolte moins de cristaux, mais zéro risque pour les sourcils des mineurs.",
+          "resultText": "Revenu stable garanti, même si le hall résonne désormais de couinements boursiers de 9h à 17h.",
           "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Laisser le filon tranquille et en faire une lampe géante naturelle",
-          "shortHint": "Habitants +",
+          "label": "Fermer leur bourse sauvage et saisir leurs calculatrices",
+          "shortHint": "Sécurité +",
           "effects": {
-            "peuple": 10,
-            "tresor": 4,
-            "armee": 2,
-            "savoir": -4
+            "peuple": -4,
+            "tresor": -4,
+            "armee": 12,
+            "savoir": 4
           },
           "unlocks": [],
-          "blocks": [],
-          "resultText": "Toute la galerie brille gratuitement ! Les mineurs adorent venir lire leurs BD juste à côté.",
-          "mood": "positive"
+          "blocks": [
+            "c59_krach_boulons"
+          ],
+          "resultText": "Les rats replient leurs tableaux en criant « ATTEINTE AU LIBRE MARCHÉ ! » et déménagent dans le cratère voisin.",
+          "mood": "danger"
         }
       ]
     },
     {
-      "id": "q52_bogue_robots",
-      "title": "Les Robots-Artistes",
+      "id": "c14_lune_bavarde",
+      "title": "La Lune qui Fait Parler les Pierres",
       "category": "Science & Magie",
       "speaker": "Techno-Mage Vex",
       "speakerIcon": "⚗️",
       "portraitColor": "#a78bfa",
-      "text": "Drôle de surprise ! Plusieurs Cargo-Bots ont posé leurs caisses de cailloux pour dessiner de magnifiques étoiles et smileys au laser sur les murs des galeries !",
+      "text": "Une Lune de Sang violette brille dehors : soudain, tous les cailloux de la mine se mettent à parler ! Les murs critiquent notre déco et le gravier commente nos chaussures.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 2,
+      "minTurn": 0,
       "advice": {
-        "archimage": "Attends ! Ces dessins de robots ressemblent drôlement à une carte au trésor !",
-        "chanceliere": "J'adore l'art moderne, mais mes caisses de minerai ne vont pas se porter toutes seules !"
+        "archimage": "Ces pierres ont 300 millions d'années ! Elles connaissent chaque secret du sous-sol !",
+        "tribun": "Un galet vient de dire que ma coupe de cheveux date du Crétacé. J'exige des bouchons d'oreilles !",
+        "general": "Si un mur me contredit encore une fois, je le passe au marteau-piqueur."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Les laisser finir leur fresque murale géante",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": -8,
-            "armee": -2,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les couloirs deviennent un vrai musée souterrain ! Les caisses attendent un peu, mais tout le monde adore.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Étudier leurs dessins : et si c'était un message secret d'éther ?",
+          "label": "Interroger les vieilles roches sur l'emplacement des filons secrets",
           "shortHint": "Science & Magie ++",
           "effects": {
-            "peuple": 2,
-            "tresor": -4,
-            "armee": 0,
-            "savoir": 14
+            "peuple": -4,
+            "tresor": 10,
+            "armee": -4,
+            "savoir": 12
           },
-          "unlocks": [],
+          "unlocks": [
+            "c60_conseil_cailloux"
+          ],
           "blocks": [],
-          "resultText": "Eurêka ! Leurs étoiles indiquent en fait l'emplacement exact d'un filon d'or caché dans le mur !",
+          "resultText": "Un bloc de granit bavard nous révèle deux veines de cristal pur... en échange d'un peu de polissage.",
           "mood": "mystic"
         },
         {
+          "id": "b",
+          "label": "Distribuer des casques anti-bruit à tout l'équipage",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": -8,
+            "armee": 4,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [
+            "c60_conseil_cailloux"
+          ],
+          "resultText": "Quel calme ! Les murs continuent de râler en silence pendant que les mineurs travaillent en paix.",
+          "mood": "positive"
+        },
+        {
           "id": "c",
-          "label": "Appuyer sur leur bouton « Retour au boulot » pour vider les caisses",
-          "shortHint": "Réserves ++",
+          "label": "Bannir les cailloux les plus insolents dans le broyeur à gravier",
+          "shortHint": "Sécurité +",
           "effects": {
             "peuple": -6,
-            "tresor": 12,
-            "armee": 6,
+            "tresor": 6,
+            "armee": 10,
             "savoir": -6
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Bip ! Les robots reprennent le transport au pas de course, mais font un petit « boup » triste en rangeant leurs lasers.",
+          "resultText": "Les autres roches se taisent net par respect... mais le gravier obtenu chuchote encore des petites blagues.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "c15_voyageur_amnese",
+      "title": "Le Voyageur du Futur Amnésique",
+      "category": "Choix du Cœur",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Un éclair bleu frappe le réfectoire : un voyageur en combinaison chromée apparaît et crie « VITE, IL FAUT EMPÊCHER LE... euh... zut, j'ai oublié quoi ! Un truc avec un canard ? »",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "archimage": "Sa montre temporelle vaut de l'or ! Aidons-le à se souvenir de sa mission !",
+        "general": "Un inconnu qui débarque en éclair bleu dans ma cantine sans badge ? Confiscation !",
+        "bouffon": "Demande-lui si on a enfin réparé l'ascenseur dans le futur !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Lui servir un chocolat chaud et l'aider à retrouver la mémoire",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 6,
+            "tresor": -6,
+            "armee": -4,
+            "savoir": 10
+          },
+          "unlocks": [
+            "c61_paradoxe_mardi"
+          ],
+          "blocks": [],
+          "resultText": "Il griffonne des équations sur une serviette et se souvient soudain que « mardi prochain va être très bizarre ».",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Confisquer sa montre temporelle pour la sécurité de l'abri",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -6,
+            "tresor": 4,
+            "armee": 12,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [
+            "c61_paradoxe_mardi"
+          ],
+          "resultText": "Il repart furieux à pied vers la surface, mais Krag dispose désormais d'un gadget qui rembobine les cafouillages de 5 secondes.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Lui demander simplement les numéros gagnants de la tombola du vendredi",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": 8,
+            "armee": -8,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Il donne les bons numéros ! Tout le monde gagne un paquet de piles, mais la faille temporelle gronde un peu.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c16_chevaliers_donjon",
+      "title": "Les Chevaliers du Mauvais Siècle",
+      "category": "Sécurité",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Une douzaine de chevaliers en armure sortent d'un brouillard magique devant le sas. Ils pointent leurs épées sur nos néons et crient : « SUS AU DONJON DE MÉTAL ET À SON SORCIER ! »",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "general": "Armures en fer pur face à mon électro-aimant de levage ? Le combat est plié en 2 secondes.",
+        "archimage": "Laisse-moi mettre ma cape lumineuse ! J'ai toujours rêvé de donner une quête épique !",
+        "tribun": "Ils ont l'air perdus les pauvres, offrons-leur un repas chaud !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Jouer le jeu : Vex fait le grand sorcier et leur confie une quête bidon",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 6,
+            "tresor": -4,
+            "armee": 4,
+            "savoir": 10
+          },
+          "unlocks": [
+            "c62_tournoi_sas"
+          ],
+          "blocks": [],
+          "resultText": "Éblouis par les fumigènes de Vex, ils prêtent serment et partent chercher la « Clé de 12 Légendaire » dans les collines.",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Utiliser un gros aimant industriel pour coller leurs armures au mur",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -4,
+            "armee": 14,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [
+            "c62_tournoi_sas"
+          ],
+          "resultText": "SCHLANK ! Douze chevaliers suspendus à deux mètres du sol. Ils promettent de rester sages si on coupe le courant.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Les inviter à la cantine pour échanger leurs épées contre des pioches",
+          "shortHint": "Réserves +",
+          "effects": {
+            "peuple": 8,
+            "tresor": 10,
+            "armee": -8,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Ils trouvent notre purée déshydratée « fort chevaleresque » et nous laissent deux boucliers en acier massif.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c17_trou_noir_poche",
+      "title": "Un Trou Noir dans le Placard",
+      "category": "Crise",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Un mini trou noir de la taille d'une orange flotte dans le placard à balais. Il a déjà avalé trois seaux, une paire de bottes et le classeur des factures en retard.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "chanceliere": "Il a avalé nos factures en retard ? Gardons-le près de la comptabilité !",
+        "archimage": "Une singularité domestique ! Si on lui donne des livres, on va percer les secrets de l'univers !",
+        "general": "Un trou noir dans le placard à balais, c'est NON. Bocal blindé et dehors !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "L'utiliser comme poubelle ultime pour nos déchets toxiques",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": 6,
+            "tresor": 12,
+            "armee": -4,
+            "savoir": -6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La mine n'a jamais été aussi propre ! Seul souci : le trou noir grossit d'un millimètre à chaque sac avalé.",
+          "mood": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "Le nourrir de vieux manuels techniques pour voir ce qu'il recrache",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -6,
+            "armee": -4,
+            "savoir": 16
+          },
+          "unlocks": [
+            "c63_trou_noir_savant"
+          ],
+          "blocks": [],
+          "resultText": "BIZARRE ! Le trou noir avale nos manuels et se met à ronronner en émettant des équations en morse lumineux.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "L'enfermer dans un bocal à cornichons blindé et l'expulser dehors",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": 2,
+            "tresor": -6,
+            "armee": 14,
+            "savoir": -6
+          },
+          "unlocks": [],
+          "blocks": [
+            "c63_trou_noir_savant"
+          ],
+          "resultText": "Ouf ! Le bocal part rouler dans le ravin extérieur où il aspire poliment un buisson de ronces mutantes.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c18_cone_sacre",
+      "title": "Le Culte du Cône de Chantier",
+      "category": "Habitants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Des voyageurs en capes orange ont installé un autel devant la mine autour d'un vieux cône de chantier en plastique. Ils chantent « RESPECTE LA DÉVIATION ! » et veulent convertir nos mineurs.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 0,
+      "advice": {
+        "bouffon": "Déplace le cône de 300 mètres ! C'est un tour de magie logistique absolu !",
+        "chanceliere": "J'ai douze panneaux rouillés qui traînent au fond du dépôt. C'est le moment de liquider !",
+        "tribun": "Ils prônent la prudence et les gilets réfléchissants : c'est le culte le plus sûr de l'apocalypse !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Leur prêter nos gilets fluo pour une cérémonie officielle",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -6,
+            "armee": -6,
+            "savoir": 4
+          },
+          "unlocks": [
+            "c64_cathedrale_fluo"
+          ],
+          "blocks": [],
+          "resultText": "Tout le monde brille dans le noir et l'ambiance est folle ! Même Krag avoue que la visibilité dans les couloirs s'est améliorée.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Leur vendre nos vieux panneaux « Travaux » à prix d'or",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 14,
+            "armee": 0,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Ils pleurent de joie devant un panneau « Chaussée déformée » et paient rubis sur l'ongle en piles neuves.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Déplacer leur cône sacré de 300 mètres vers la gauche pendant la nuit",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": -4,
+            "tresor": 2,
+            "armee": 12,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [
+            "c64_cathedrale_fluo"
+          ],
+          "resultText": "Au matin, tout le culte suit docilement la nouvelle déviation et dégage notre entrée sans un seul cri.",
           "mood": "neutral"
         }
       ]
     },
     {
-      "id": "q53_faille_sismique",
-      "title": "La Fissure sous l'Atelier",
+      "id": "c19_kraken_nuages",
+      "title": "Le Kraken dans les Nuages d'Orage",
       "category": "Crise",
-      "speaker": "Intendante Lyra",
-      "speakerIcon": "📦",
-      "portraitColor": "#fbbf24",
-      "text": "Crac ! Une petite secousse a ouvert une fissure dans le sol de l'Atelier d'Étayage ! Heureusement personne n'est blessé, mais l'établi penche dangereusement.",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Un calamar géant volant flotte dans l'orage au-dessus de la mine. Ses tentacules électriques descendent comme des éclairs pour voler nos antennes radio !",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 1,
       "advice": {
-        "chanceliere": "Réparer coûte cher en poutres, mais un atelier bien plat, c'est précieux !",
-        "bouffon": "Un pont suspendu dans l'atelier ! Imaginez faire rouler les brouettes dessus !"
+        "archimage": "Un céphalopode bio-électrique ! Branchons le paratonnerre, c'est énergie gratuite !",
+        "general": "Fusées au citron : rien ne fait fuir un calamar volant plus vite !",
+        "chanceliere": "Sacrifions l'antenne cassée du toit, elle ne captait plus que de la friture."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Réparer solidement avec nos meilleures poutres et plaques d'acier",
+          "label": "Installer un paratonnerre géant relié à nos batteries centrales",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 8,
+            "armee": -4,
+            "savoir": 12
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "BZZZT ! Le Kraken prend une décharge en retour, lâche l'antenne et nous laisse 100 % de charge électrique !",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Lui sacrifier une vieille antenne rouillée en guise de jouet",
           "shortHint": "Réserves -",
           "effects": {
             "peuple": 6,
             "tresor": -10,
-            "armee": 8,
+            "armee": 6,
             "savoir": 0
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Du travail de pro ! L'atelier est plus costaud que jamais, même si nos stocks de bois ont fondu.",
+          "resultText": "Ravi, le Kraken s'envole dans les nuages en faisant tourner l'antenne comme un bâton de majorette.",
           "mood": "positive"
         },
         {
-          "id": "b",
-          "label": "Installer un pont suspendu rigolo par-dessus la fissure",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 8,
-            "tresor": -4,
-            "armee": -4,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les mécanos traversent en se balançant comme des aventuriers ! Rapide et pas cher, mais un peu mouvant.",
-          "mood": "mystic"
-        },
-        {
           "id": "c",
-          "label": "Déplacer l'atelier dans un couloir voisin et condamner la salle",
-          "shortHint": "Sécurité +",
+          "label": "Tirer des fusées éclairantes goût citron dans le nuage",
+          "shortHint": "Sécurité ++",
           "effects": {
-            "peuple": -6,
-            "tresor": 6,
-            "armee": 8,
+            "peuple": 2,
+            "tresor": -4,
+            "armee": 12,
             "savoir": -4
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "On économise les matériaux et personne ne prend de risque, mais le nouveau couloir est tout serré.",
+          "resultText": "Le Kraken déteste le citron ! Il lâche un nuage d'encre violette (qui teint la colline) et file vers l'océan.",
           "mood": "neutral"
         }
       ]
     },
     {
-      "id": "q54_spores_serre",
-      "title": "Le Champignon Géant de la Serre",
-      "category": "Réserves",
-      "speaker": "Intendante Lyra",
-      "speakerIcon": "📦",
-      "portraitColor": "#fbbf24",
-      "text": "Incroyable ! Un champignon a poussé si vite dans la serre qu'il touche presque le plafond ! Il suffirait pour nourrir la mine un mois, mais il chatouille le nez quand on s'approche.",
+      "id": "c20_tornade_requins",
+      "title": "Tornade de Requins-Cristaux",
+      "category": "Crise",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Alerte météo absurde : une tornade tourbillonne dehors, remplie de requins en cristal vivant qui rebondissent sur le blindage du sas en faisant « DING-DONG ! »",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 1,
+      "advice": {
+        "general": "On ferme tout, on met les casques et on attend que la météo redevienne normale !",
+        "chanceliere": "Ces requins sont faits de quartz pur à 98 % ! Sortez les filets !",
+        "bouffon": "C'est le meilleur spectacle de l'année ! Vends du pop-corn près du hublot !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Ouvrir des filets aimantés pour capturer deux requins de cristal",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": -6,
+            "tresor": 14,
+            "armee": -6,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Jackpot minéral ! Les requins se figent en magnifiques statues de quartz pur dès qu'on les prive de vent.",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Activer les volets blindés et attendre la fin de la tempête au chaud",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -6,
+            "armee": 12,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "DING ! DONG ! Pendant deux heures on se croirait dans une cloche géante, mais pas une rayure sur le sas.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Organiser un concours de pronostics aux hublots pour détendre l'équipe",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": 2,
+            "armee": -8,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Tout le monde applaudit les figures acrobatiques des requins volants. Un aileron raye quand même le périscope.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c21_fantome_critique",
+      "title": "Le Fantôme Critique Culinaire",
+      "category": "Habitants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Un spectre en toque blanche traverse les murs de la cantine en gémissant : « TROP CUIT ! MANQUE DE SEL ! ». Il hante le micro-ondes et démoralise nos cuisiniers.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 1,
+      "advice": {
+        "tribun": "Si un fantôme peut améliorer la purée de la cantine, je vote pour lui tout de suite !",
+        "archimage": "Un spectre de classe 4 ! Mon aspirateur ectoplasmique attendait ce moment depuis des mois !",
+        "chanceliere": "Pas question d'acheter des truffes pour un fantôme : rations froides pour tout le monde !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Lui confier la direction de la cantine pendant une semaine",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 14,
+            "tresor": -10,
+            "armee": -2,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Incroyable ! Grâce à ses conseils spectraux, la purée en poudre devient un chef-d'œuvre étoilé. Par contre il réclame du safran.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "L'aspirer dans l'aspirateur à ectoplasme bricolé par Vex",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": -4,
+            "tresor": 2,
+            "armee": 6,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "FWWOOOMP ! Le fantôme est capturé dans un bocal où il continue de noter nos repas avec des petits cartons.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Le vexer en servant uniquement des rations froides pendant 3 jours",
+          "shortHint": "Réserves +",
+          "effects": {
+            "peuple": -10,
+            "tresor": 12,
+            "armee": 4,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Outré par tant de barbarie culinaire, le spectre quitte la mine en claquant la porte. Les mineurs font grise mine.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "c22_volcan_fondue",
+      "title": "Le Volcan qui Crache de la Fondue",
+      "category": "Crise",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Un petit volcan vient de pousser à 200 mètres du sas. Au lieu de lave classique, il crache une pâte jaune fumante qui sent exactement la fondue au fromage... mais qui dissout le fer.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 1,
+      "advice": {
+        "archimage": "Une réaction chimique fascinante ! On peut chauffer la mine gratuitement pendant six mois !",
+        "general": "Fromage ou pas, si ça dissout l'acier, on creuse une tranchée tout de suite !",
+        "tribun": "Toute l'équipe a faim rien qu'en sentant l'odeur par la ventilation..."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Creuser une rigole pour détourner la coulée vers le ravin",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": -6,
+            "tresor": -4,
+            "armee": 12,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Travail de titan ! La coulée filante glisse dans le canyon où elle forme un lac jaune qui fait gargouiller tous les ventres.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Analyser la coulée pour en faire un carburant géothermique",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -2,
+            "tresor": 8,
+            "armee": -8,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Génie ! Cette lave-fondue fait tourner nos turbines à plein régime, même si toute la mine sent désormais le chalet de ski.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Construire un mur de briques en utilisant nos caisses de réserve",
+          "shortHint": "Réserves --",
+          "effects": {
+            "peuple": 6,
+            "tresor": -12,
+            "armee": 10,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le barrage tient bon ! Nos stocks de briques ont fondu, mais les bottes des mineurs sont intactes.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "c23_licorne_metal",
+      "title": "La Licorne Mutante Métallique",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Une licorne blanche majestueuse trotte devant nos caméras... sauf que sa corne est une tronçonneuse vrombissante et qu'elle découpe nos panneaux solaires en forme de cœurs !",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 2,
       "advice": {
-        "chanceliere": "Un mois entier de réserves dans un seul champignon ! On ne peut pas laisser passer ça !",
-        "bouffon": "Et si on sautait dessus comme sur un trampoline géant ? Allez, juste une fois !"
+        "bouffon": "Une licorne-tronçonneuse ! On la garde, on l'appelle « Paillette » et on lui donne un casque !",
+        "chanceliere": "Mes panneaux solaires en forme de cœur produisent 40 % d'électricité en moins ! Chassez-la !",
+        "general": "Règle n°1 de la surface : si c'est mignon mais motorisé, on reste derrière le blindage."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Le cuisiner en soupes et gratins pour remplir tous les placards",
-          "shortHint": "Réserves ++",
+          "label": "Lui offrir un vieux bloc de ferraille pour qu'elle sculpte ailleurs",
+          "shortHint": "Réserves -",
+          "effects": {
+            "peuple": 8,
+            "tresor": -8,
+            "armee": 4,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Elle sculpte un magnifique cheval en tôle devant le sas et repart au galop dans un nuage de paillettes d'acier.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Lancer un lasso magnétique pour l'adopter comme foreuse de luxe",
+          "shortHint": "Sécurité -",
+          "effects": {
+            "peuple": 4,
+            "tresor": 10,
+            "armee": -10,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Elle nous creuse une galerie neuve en trois minutes ! Bon, elle a aussi redécoré le bureau de Krag en dentelle.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Déclencher un bruit de klaxon d'éléphant pour l'effrayer",
+          "shortHint": "Sécurité ++",
           "effects": {
             "peuple": -4,
-            "tresor": 14,
-            "armee": 0,
+            "tresor": 2,
+            "armee": 12,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "POUÊÊÊT ! La licorne fait un bond de huit mètres et disparaît derrière les dunes en faisant vrombir sa corne.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "c24_ere_glaciaire",
+      "title": "Le Frigo Cosmique Resté Ouvert",
+      "category": "Crise",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "En dix minutes, la température dehors passe de +40°C à -60°C ! Pip a vu une porte géante blanche ouverte dans les nuages avec un panneau « MERCI DE REFERMER ».",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "tribun": "Il gèle à pierre fendre ! Mets le chauffage à fond avant qu'on transforme le dortoir en igloo !",
+        "chanceliere": "Si on grille nos piles maintenant, on aura froid toute l'année. Couvertures pour tous !",
+        "archimage": "Fermer une porte céleste avec un drone ? C'est fou, donc j'approuve !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Pousser le chauffage central à fond en brûlant nos piles de secours",
+          "shortHint": "Réserves --",
+          "effects": {
+            "peuple": 12,
+            "tresor": -12,
+            "armee": 2,
             "savoir": -2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Les entrepôts débordent de bons petits plats, même si toute la cantine fait « Atchoum ! » en rigolant.",
-          "mood": "neutral"
-        },
-        {
-          "id": "b",
-          "label": "Laisser Vex le transformer en champignon-trampoline rebondissant",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": -4,
-            "armee": -4,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "BOING ! Le chapeau du champignon devient l'attraction préférée de toute la mine !",
+          "resultText": "Il fait 22°C dans les galeries et tout le monde sirote un thé chaud pendant que des stalactites géantes poussent sur le sas.",
           "mood": "positive"
         },
         {
-          "id": "c",
-          "label": "Récolter ses super-spores pour faire pousser des mini-lampes",
-          "shortHint": "Science & Magie ++",
+          "id": "b",
+          "label": "Envoyer un drone-grappin claquer la porte dans les nuages",
+          "shortHint": "Science & Magie +",
           "effects": {
             "peuple": 2,
-            "tresor": 4,
-            "armee": 0,
+            "tresor": -6,
+            "armee": -4,
             "savoir": 12
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Génial ! Chaque casque de mineur reçoit une mini-lampe naturelle qui ne tombe jamais en panne.",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q55_decontam_saturee",
-      "title": "Embouteillage aux Douches-Vapeur",
-      "category": "Choix du Cœur",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "Dix éclaireurs rentrent tout poussiéreux en même temps, mais le réservoir d'eau chaude des douches-vapeur n'a assez de pression que pour cinq douches bien chaudes !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "tribun": "Partager l'eau tiède entre tous, c'est plus sympa que de faire des jaloux !",
-        "archimage": "Un petit cristal chauffant dans la tuyauterie et tout le monde a de la vapeur royale !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Faire des douches tièdes mais pour tous les dix en même temps",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 8,
-            "tresor": 2,
-            "armee": -2,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "« Brrr, c'est un peu frais ! » rigolent-ils, mais tout le monde est propre et personne n'est mis de côté.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Utiliser un cristal de chauffe de Vex pour avoir de l'eau bouillante pour tous",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 10,
-            "tresor": -4,
-            "armee": 0,
-            "savoir": -8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Douches de luxe parfumées aux bulles ! Vex râle un peu d'avoir sacrifié son cristal préféré.",
+          "resultText": "CLAC ! Le drone réussit à fermer la porte géante avant de tomber en glaçon. Le soleil revient aussitôt !",
           "mood": "mystic"
         },
         {
           "id": "c",
-          "label": "Douches chaudes pour les cinq plus couverts de boue, brosse sèche pour les autres",
-          "shortHint": "Sécurité +",
+          "label": "Distribuer des couvertures et rationner le chauffage par zones",
+          "shortHint": "Habitants -",
           "effects": {
-            "peuple": -6,
-            "tresor": 6,
-            "armee": 8,
-            "savoir": 0
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Efficace et économe, même si les cinq brossés à sec gardent un peu de poussière derrière les oreilles.",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q56_impact_meteorite",
-      "title": "Le Caillou Tombé du Ciel",
-      "category": "Surface",
-      "speaker": "Éclaireur Pip",
-      "speakerIcon": "🎭",
-      "portraitColor": "#38bdf8",
-      "text": "WOUAH ! Une petite météorite toute brillante vient d'atterrir dans le jardin dehors en faisant un gros « PLOUF » dans la boue ! Elle est encore tiède et fait des étincelles dorées.",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "archimage": "Un vrai métal de l'espace ! Vite, amenez-la au labo avant qu'elle refroidisse !",
-        "general": "Prudence ! Regardons d'abord aux jumelles si un alien ou un Ferrailleur ne rôde pas autour."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Sortir vite la ramener au labo avant que les Ferrailleurs ne la voient",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 2,
-            "tresor": 6,
-            "armee": -6,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Quelle prise ! C'est un morceau de métal stellaire ultra léger pour fabriquer des pioches supersoniques !",
-          "mood": "mystic"
-        },
-        {
-          "id": "b",
-          "label": "La laisser refroidir et surveiller le cratère à la jumelle d'abord",
-          "shortHint": "Sécurité +",
-          "effects": {
-            "peuple": 0,
-            "tresor": 4,
-            "armee": 10,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Sage précaution : on évite une embuscade des Ferrailleurs, mais ils réussissent à piquer un petit éclat.",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "La sculpter en statue-trophée porte-bonheur devant le réfectoire",
-          "shortHint": "Habitants ++",
-          "effects": {
-            "peuple": 12,
-            "tresor": 6,
-            "armee": 0,
-            "savoir": -4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "La « Pierre Étoile » devient le porte-bonheur officiel que chaque mineur touche avant de creuser !",
-          "mood": "positive"
-        }
-      ]
-    },
-    {
-      "id": "q57_silo_cryo",
-      "title": "La Salle des Glaces Endormies",
-      "category": "Surface",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Derrière un mur caché, on découvre trois drôles de capsules givrées remplies d'anciens robots-bricoleurs mis en mode « sieste polaire » depuis cent ans !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 4,
-      "advice": {
-        "archimage": "Des robots d'il y a cent ans ! Imagine tout ce qu'ils ont en mémoire !",
-        "chanceliere": "Et dire que ce givre ferait le plus beau frigo de toute l'histoire de la mine..."
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Les réveiller doucement avec un sèche-cheveux géant et du chocolat chaud",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 10,
-            "tresor": -8,
-            "armee": -2,
-            "savoir": 8
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "« Bonjour ! On a raté le goûter ? » disent-ils ! Ils connaissent des tas de vieilles astuces géniales.",
-          "mood": "positive"
-        },
-        {
-          "id": "b",
-          "label": "Réveiller un seul robot d'abord pour vérifier qu'il est bien gentil",
-          "shortHint": "Sécurité +",
-          "effects": {
-            "peuple": 2,
-            "tresor": -2,
-            "armee": 8,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Très malin : le premier robot est adorable et aide à réveiller ses copains sans aucune panique !",
-          "mood": "neutral"
-        },
-        {
-          "id": "c",
-          "label": "Utiliser le givre magique des capsules pour construire une grande glacière",
-          "shortHint": "Réserves ++",
-          "effects": {
-            "peuple": -4,
-            "tresor": 14,
-            "armee": 2,
-            "savoir": -4
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Nos glaces aux champignons et nos provisions se conservent dix fois plus longtemps !",
-          "mood": "neutral"
-        }
-      ]
-    },
-    {
-      "id": "q58_surchauffe_fonderie",
-      "title": "La Fonderie Fait des Bulles !",
-      "category": "Sécurité",
-      "speaker": "Capitaine Krag",
-      "speakerIcon": "🛡️",
-      "portraitColor": "#f87171",
-      "text": "Chaud devant ! Le four de la Fonderie s'est emballé en faisant fondre un minerai trop pétillant : la salle devient un vrai sauna et les plaques d'acier ramollissent !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 3,
-      "advice": {
-        "general": "C'est l'occasion rêvée de forger le bouclier le plus costaud de la mine !",
-        "tribun": "Et si on envoyait toute cette bonne chaleur dans les dortoirs au lieu de la gaspiller ?"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Éteindre le four d'un coup et ouvrir toutes les trappes d'air frais",
-          "shortHint": "Réserves -",
-          "effects": {
-            "peuple": 6,
-            "tresor": -10,
+            "peuple": -10,
+            "tresor": 10,
             "armee": 6,
             "savoir": 0
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Ouf, la température redescend vite ! Par contre, la fournée d'acier est figée en grosse sculpture bizarre.",
-          "mood": "neutral"
-        },
-        {
-          "id": "b",
-          "label": "Canaliser la chaleur vers les dortoirs et la serre comme chauffage géant",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 10,
-            "tresor": 6,
-            "armee": -4,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Quelle bonne idée ! Les dortoirs sont tout douillets et les plantes de la serre font des fleurs géantes !",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Profiter de la super chaleur pour forger un bouclier légendaire !",
-          "shortHint": "Sécurité ++",
-          "effects": {
-            "peuple": -4,
-            "tresor": -4,
-            "armee": 14,
-            "savoir": 6
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "CLANG ! Le Bouclier du Volcan est forgé ! Les forgerons sont essoufflés mais hyper fiers.",
-          "mood": "mystic"
+          "resultText": "Les réserves sont intactes, mais les mineurs grelottent tellement que leurs dents jouent du xylophone.",
+          "mood": "danger"
         }
       ]
     },
     {
-      "id": "q59_nappe_acide",
-      "title": "Flac ! La Source de Jus Vert",
-      "category": "Crise",
-      "speaker": "Intendante Lyra",
-      "speakerIcon": "📦",
-      "portraitColor": "#fbbf24",
-      "text": "Zut alors ! De l'eau verte un peu piquante s'infiltre par le plafond de l'entrepôt : elle fait fondre le carton des boîtes de biscuits en faisant « Pschhh » !",
+      "id": "c25_gravite_inverse",
+      "title": "Mardi en Gravité Inversée",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Une onde gravitationnelle traverse la planète : toutes les 15 minutes, la gravité s'inverse ! Les chaises, les pioches et le ragoût de la cantine collent au plafond.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 4,
+      "minTurn": 2,
       "advice": {
-        "chanceliere": "Sauvez les biscuits d'abord ! Faites passer les caisses !",
-        "archimage": "Ne jetez pas ce jus vert, c'est le meilleur anti-rouille naturel du monde !"
+        "bouffon": "On ne vit une gravité inversée qu'une fois ! Sors les matelas et faisons des loopings !",
+        "archimage": "Avec des bottes magnétiques, on résout le problème avec classe et science !",
+        "chanceliere": "Ce n'est pas parce que le plafond est en bas qu'on va rater nos quotas de minerai."
       },
       "choices": [
         {
           "id": "a",
-          "label": "Déplacer vite toutes les caisses au sec avec une chaîne humaine",
+          "label": "Attacher tout le monde avec des harnais et continuer le boulot au plafond",
           "shortHint": "Réserves +",
           "effects": {
-            "peuple": -4,
-            "tresor": 10,
+            "peuple": -8,
+            "tresor": 12,
             "armee": 4,
-            "savoir": 0
+            "savoir": 2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Tout le monde se passe les boîtes à toute vitesse ! Les biscuits sont saufs, mais les bras sont fatigués.",
-          "mood": "positive"
+          "resultText": "Productivité intacte ! Par contre, travailler la tête en bas donne le hoquet à la moitié de l'atelier.",
+          "mood": "neutral"
         },
         {
           "id": "b",
-          "label": "Récupérer le jus vert dans des bocaux : Vex dit que ça nettoie la rouille !",
+          "label": "Bricoler des bottes magnétiques en urgence au labo",
           "shortHint": "Science & Magie ++",
           "effects": {
-            "peuple": 0,
-            "tresor": 4,
+            "peuple": 6,
+            "tresor": -8,
             "armee": 2,
             "savoir": 12
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Incroyable ! Deux gouttes de jus vert et nos vieux outils rouillés brillent comme des miroirs !",
+          "resultText": "KLONK-KLONK ! Tout l'équipage marche fièrement au sol... jusqu'à ce que deux mineurs restent collés l'un à l'autre.",
           "mood": "mystic"
         },
         {
           "id": "c",
-          "label": "Colmater le plafond avec du béton express et des plaques de fer",
+          "label": "Décréter la journée « Piscine à Mousse et Acrobaties »",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 14,
+            "tresor": -8,
+            "armee": -8,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Meilleur mardi de l'histoire de la mine ! Tout le monde rebondit entre les murs avec des matelas.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c26_soleil_neon",
+      "title": "Le Soleil Clignote Comme un Néon",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Le ciel passe du jour à la nuit toutes les trois secondes avec un gros « BZZT-CLIC » cosmique. Les plantes dehors sont confuses et nos panneaux solaires font une crise de nerfs.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "archimage": "Un soleil en faux contact ! Mon stabilisateur va adorer ce défi !",
+        "tribun": "Si on les fait pédaler toute la journée, ils vont nous faire la tête pendant une semaine.",
+        "general": "Les clignotements aveuglent mes capteurs extérieurs ! Priorité à la stabilité !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Installer un stabilisateur électrique géant sur nos panneaux",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 0,
+            "tresor": -8,
+            "armee": 4,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le courant redevient parfaitement lisse ! Vex en profite même pour inventer la batterie stroboscopique.",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Couper le solaire et basculer sur les vélos-dynamos des habitants",
+          "shortHint": "Habitants -",
+          "effects": {
+            "peuple": -10,
+            "tresor": 10,
+            "armee": 6,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les mineurs pédalent en râlant pendant 6 heures, mais nos lampes ne clignotent pas une seule fois !",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Profiter du clignotement pour organiser une soirée disco souterraine",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -4,
+            "armee": -8,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Boule à facettes géante sous le hublot blindé ! Le moral grimpe en flèche, même si la garde somnole.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c27_pluie_grenouilles",
+      "title": "Averse de Grenouilles en Armure",
+      "category": "Crise",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Il pleut littéralement des grenouilles équipées de mini-casques métalliques ! Elles rebondissent sur le toit en criant « CROA-CHARGEZ ! » et bouchent nos gouttières.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "general": "Des amphibiens casqués qui tombent du ciel ? Souffleur à pleine puissance !",
+        "chanceliere": "J'ai analysé un mini-casque : c'est du titane de luxe. Ramassez-moi tout ça !",
+        "tribun": "Elles sont minuscules et trop mignonnes avec leurs casques, adoptons-les dans la serre !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Sortir les parapluies blindés et les récupérer pour la mare de la serre",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": -4,
+            "armee": -6,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Elles mangent tous les moustiques mutants de la mine ! Le soir, elles montent la garde autour des tomates.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Activer le grand souffleur d'air comprimé sur le toit",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -2,
+            "tresor": -6,
+            "armee": 14,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "WHOOOOSH ! Les grenouilles blindées s'envolent en parachute vers la vallée voisine en saluant poliment.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Récupérer leurs mini-casques tombés pour fondre de l'alliage rare",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 12,
+            "armee": 2,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "C'est du titane elfique pur ! On en tire assez de métal pour renforcer dix pioches.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c28_croisade_propre",
+      "title": "La Croisade des Robots-Aspirateurs",
+      "category": "Sécurité",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Quarante robots-aspirateurs de la surface ont fusionné en un tank chromé qui crie : « POUSSIÈRE DÉTECTÉE ! ÉRADICATION DU DÉSORDRE ! ». Il fonce sur notre tas de minerai !",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "bouffon": "Rien n'arrête un robot-aspirateur sauf un paquet de paillettes. Fais-moi confiance !",
+        "chanceliere": "Si cet engin range le dortoir gratuitement, je lui ouvre la porte avec un tapis rouge.",
+        "archimage": "Un essaim auto-assemblé ! Laisse-moi lui installer notre filtre à poussière !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Répandre un kilo de paillettes sur son chemin pour le distraire",
+          "shortHint": "Réserves -",
+          "effects": {
+            "peuple": 8,
+            "tresor": -8,
+            "armee": 8,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le tank-aspirateur panique devant les paillettes impossibles à aspirer et tourne en rond pendant trois jours !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Lui ouvrir le dortoir des apprentis pour qu'il fasse le ménage gratuitement",
+          "shortHint": "Habitants -",
+          "effects": {
+            "peuple": -8,
+            "tresor": 12,
+            "armee": 2,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le dortoir brille comme un sou neuf ! Par contre, il a aussi aspiré six paires de chaussettes et un jeu de cartes.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Le reprogrammer pour qu'il nettoie nos conduits de ventilation",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": 2,
+            "armee": -6,
+            "savoir": 12
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'air de la mine n'a jamais été aussi pur ! Le robot ronronne de bonheur en aspirant la suie.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c29_mammouth_couloir",
+      "title": "Un Mammouth dans le Couloir B",
+      "category": "Choix du Cœur",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "En forant une poche de glace ancienne, nos mineurs ont décongelé un mammouth laineux bien vivant ! Il est coincé dans le couloir B, grelotte et renifle nos sandwiches.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 2,
+      "advice": {
+        "tribun": "On ne va quand même pas mettre un mammouth qui grelotte à la porte ! Adoptons-le !",
+        "chanceliere": "Cette laine préhistorique vaut une fortune en isolation thermique ! Sors les ciseaux !",
+        "general": "Un pachyderme de 6 tonnes dans un couloir de 3 mètres, c'est un bouchon tactique. Dehors !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Le garder comme mascotte-chauffage dans la grande salle",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 14,
+            "tresor": -10,
+            "armee": -4,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Tout le monde l'appelle « Bouboule » ! Il adore les carottes et réchauffe tout le réfectoire grâce à sa fourrure.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Lui ouvrir un tunnel vers la surface avec une écharpe géante",
           "shortHint": "Sécurité +",
           "effects": {
             "peuple": 4,
-            "tresor": -8,
+            "tresor": -6,
             "armee": 10,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Il sort en barrissement joyeux dans la plaine. Les Ferrailleurs qui rôdaient dehors détalent en le voyant !",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Le tondre délicatement pour fabriquer des pulls anti-radiation",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 14,
+            "armee": 4,
             "savoir": -2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Plus une goutte ne passe ! L'entrepôt est blindé pour cent ans, mais le chantier a coûté cher.",
+          "resultText": "40 kilos de laine préhistorique ultra-isolante ! Le mammouth a l'air un peu vexé avec sa coupe courte.",
           "mood": "neutral"
         }
       ]
     },
     {
-      "id": "q60_rumeurs_refectoire",
-      "title": "Mineurs contre Robots !",
+      "id": "c30_spores_drama",
+      "title": "Spores de Mélodrame",
       "category": "Habitants",
       "speaker": "Médiateur Milo",
       "speakerIcon": "🗣️",
       "portraitColor": "#4ade80",
-      "text": "Petite dispute amusante au réfectoire : certains mineurs trouvent que les Robots Mineurs prennent toute la place aux prises électriques et n'ont même pas besoin de faire la queue !",
+      "text": "Un nuage rose s'infiltre par un joint : toute personne qui le respire parle soudain comme dans une tragédie théâtrale ! Un mineur vient de pleurer 20 minutes sur un écrou tombé.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 4,
+      "minTurn": 3,
       "advice": {
-        "tribun": "Des binômes Humain + Robot avec des autocollants d'équipe, ça va souder tout le monde !",
-        "bouffon": "Un match Humains contre Robots ! Je fais l'arbitre avec le sifflet géant !"
+        "general": "Des grenades à mélodrame ? Imagine des pillards en train de sangloter sur la beauté d'un caillou !",
+        "bouffon": "Laisse-les jouer une pièce ! Le Capitaine Krag en poète tragique, ça vaut tout l'or du monde !",
+        "chanceliere": "On perd trois heures de travail à chaque tirade ! Ventilez-moi ça !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Former des duos « 1 Mineur + 1 Robot » avec surnoms et autocollants",
-          "shortHint": "Habitants ++",
+          "label": "Lancer la ventilation à fond et distribuer des pastilles à la menthe",
+          "shortHint": "Réserves -",
           "effects": {
-            "peuple": 14,
-            "tresor": 4,
-            "armee": 0,
-            "savoir": 4
+            "peuple": 8,
+            "tresor": -8,
+            "armee": 6,
+            "savoir": 0
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Succès total ! Chaque robot reçoit un prénom rigolo et devient le meilleur copain de son binôme.",
+          "resultText": "« ADIEU, CRUEL NUAGE ! » En une heure, tout le monde retrouve sa voix normale (et un peu de honte).",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Installer des bornes de recharge séparées dans un coin spécial robots",
-          "shortHint": "Réserves -",
+          "label": "En profiter pour monter une pièce de théâtre épique au réfectoire",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 14,
+            "tresor": -4,
+            "armee": -8,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Triomphe absolu ! « La Vengeance de la Pioche Perdue » reçoit une standing ovation de dix minutes.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Récolter ces spores en flacons pour les balancer sur nos ennemis",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -2,
+            "armee": 12,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Arme non-létale de génie ! Au prochain raid, les assaillants passeront une heure à réciter des poèmes sur leur enfance.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c31_ascenseur_philo",
+      "title": "L'Ascenseur Devenu Philosophe",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Suite à une surtension magique, notre ascenseur principal refuse de monter ou descendre tant qu'on ne lui a pas répondu à une question existentielle : « Mais pourquoi creusons-nous ? »",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "archimage": "Un ascenseur conscient qui fait de la philosophie ! C'est un joyau intellectuel !",
+        "general": "Un coup de clé de 32 sur le boîtier relais, ça règle toutes les crises existentielles.",
+        "tribun": "Il y a 18 étages d'escaliers ! Par pitié, ne nous fais pas monter à pied !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Débattre calmement avec lui pendant une heure pour le convaincre",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -6,
+            "armee": 0,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Convaincu que « creuser, c'est chercher la lumière intérieure », il repart en douceur en récitant des haïkus.",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Le redémarrer à coups de clé à molette (méthode Krag)",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": -4,
+            "tresor": 4,
+            "armee": 10,
+            "savoir": -8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "CLANG ! Il s'arrête net de philosopher et refonctionne... mais il soupire très fort à chaque étage.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Prendre les escaliers le temps qu'il finisse sa crise d'adolescence",
+          "shortHint": "Habitants -",
+          "effects": {
+            "peuple": -10,
+            "tresor": 8,
+            "armee": 6,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Tout le monde a des mollets en béton au bout de trois jours, et l'ascenseur s'ennuie tellement qu'il redémarre tout seul.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "c32_vampire_neon",
+      "title": "Un Vampire Ébloui au Sas",
+      "category": "Choix du Cœur",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Un vampire aristocratique en cape noire frappe au sas avec des lunettes de soleil triples. Il fuit les soleils radioactifs de la surface et demande l'asile... dans notre réserve la plus sombre.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "general": "Un vigile qui voit dans le noir, ne dort pas la nuit et ne réclame pas de salaire ? Je signe !",
+        "tribun": "Il est très poli et il a dit qu'il ne buvait que du jus de betterave désormais !",
+        "chanceliere": "Nos projecteurs halogènes consomment une fortune, mieux vaut un accord économique."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "L'héberger dans la cave noire en échange de sa garde nocturne",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -4,
+            "armee": 14,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Pacte parfait ! Il dort le jour dans un placard et effraie tous les rôdeurs de nuit en se transformant en chauve-souris.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Lui offrir un parapluie anti-UV et de la soupe à la tomate",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": -8,
+            "armee": -2,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Très chic ! Il repart en saluant respectueusement et nous laisse une vieille montre en or qui brille dans le noir.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Allumer les projecteurs halogènes à 10 000 watts pour le faire fuir",
+          "shortHint": "Science & Magie -",
+          "effects": {
+            "peuple": -6,
+            "tresor": 4,
+            "armee": 8,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "« MES YEUX ! QUEL MANQUE DE SAVOIR-VIVRE ! » Il s'envole en fumant légèrement comme un grille-pain.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "c33_formulaire_b42",
+      "title": "Démolition Galactique : Formulaire B-42",
+      "category": "Crise",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Un croiseur alien géant diffuse dans le ciel : « Cette planète va être détruite dans 10 minutes pour bâtir un rond-point cosmique. Sauf si vous présentez le formulaire B-42 tamponné. »",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "chanceliere": "J'ai gardé 14 classeurs de reçus de boulons depuis 10 ans : aucun alien ne survit à cette lecture !",
+        "archimage": "Avec un tampon encreur violet et du jargon juridique, on les bloque pendant mille ans.",
+        "general": "On ne négocie pas avec des démolisseurs spatiaux ! Boucliers à 100 % !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Fabriquer un faux formulaire B-42 ultra-crédible avec trois tampons",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -4,
+            "armee": -4,
+            "savoir": 12
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'inspecteur alien examine le faux pendant 4 minutes, hoche la tête avec respect et décale le chantier d'un siècle !",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Leur envoyer notre vrai dossier d'impôts de 800 pages en pièce jointe",
+          "shortHint": "Réserves +",
           "effects": {
             "peuple": 6,
+            "tresor": 10,
+            "armee": -4,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Leur ordinateur administratif surchauffe à la page 412 ! Le croiseur repart en fumant pour consulter son chef.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Démarrer nos boucliers anti-orbite et répondre « Essaye un peu ! »",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -8,
+            "armee": 14,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Effrayé par la paperasse d'un « incident armé non déclaré », le capitaine alien renonce et file vers Mars.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "c34_rayon_bottes",
+      "title": "Le Voleur de Bottes Gauches",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Un rayon vert extraterrestre traverse le toit de la mine chaque nuit et aspire uniquement... les bottes gauches ! La moitié de l'équipage sautille à cloche-pied dans les galeries.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "bouffon": "Un miroir géant ! Imagine la tête de l'alien qui se fait aspirer son propre pare-chocs !",
+        "archimage": "Glissons une caméra dans une botte : on va enfin comprendre la logique de cette espèce !",
+        "tribun": "Règle ça vite, les mineurs commencent à avoir des crampes au mollet droit !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Déposer 20 vieilles bottes gauches trouées en offrande dehors",
+          "shortHint": "Réserves -",
+          "effects": {
+            "peuple": 8,
             "tresor": -8,
             "armee": 4,
             "savoir": 2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Plus personne ne se marche sur les pieds (ni sur les roulettes), mais ça coûte pas mal de câbles.",
-          "mood": "neutral"
+          "resultText": "Le rayon aspire joyeusement le tas et laisse tomber en remerciement une caisse de lampes-torches aliens !",
+          "mood": "positive"
         },
         {
-          "id": "c",
-          "label": "Organiser un match amical de foot-caillou : Humains contre Robots !",
-          "shortHint": "Habitants +",
+          "id": "b",
+          "label": "Attacher une balise GPS et une caméra dans une botte-appât",
+          "shortHint": "Science & Magie ++",
           "effects": {
-            "peuple": 10,
-            "tresor": -2,
-            "armee": -4,
-            "savoir": 6
+            "peuple": -2,
+            "tresor": -6,
+            "armee": 2,
+            "savoir": 14
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Égalité 3-3 après un but incroyable de Pip ! Tout le monde finit par rigoler ensemble autour d'un jus.",
+          "resultText": "Nos images révèlent un alien collectionneur à 12 pieds gauches ! Vex capte en prime la fréquence de leur bouclier.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Poser un miroir géant sur le toit pour renvoyer le rayon dans l'espace",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": 2,
+            "tresor": -4,
+            "armee": 12,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "ZING ! Le rayon rebondit sur la soucoupe et lui aspire sa propre antenne parabolique. Bien fait !",
           "mood": "positive"
         }
       ]
     },
     {
-      "id": "q61_maree_spores",
-      "title": "Nuage de Spores Géantes !",
+      "id": "c35_escargot_volcan",
+      "title": "L'Escargot de Magma Traverse la Route",
       "category": "Surface",
-      "speaker": "Capitaine Krag",
-      "speakerIcon": "🛡️",
-      "portraitColor": "#f87171",
-      "text": "Un immense nuage de spores violettes duveteuses roule vers le sas ! Elles ne sont pas méchantes, mais elles collent partout comme du coton et font éternuer les robots !",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Un escargot géant de 15 mètres dont la coquille est un mini-volcan traverse lentement notre route de ravitaillement à 2 cm par heure. Il en a pour trois semaines.",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 5,
+      "minTurn": 3,
       "advice": {
-        "general": "Ventilateurs à fond ! Si ce coton bouche mes capteurs, je vais éternuer jusqu'à mardi !",
-        "tribun": "Touche comme c'est doux ! On pourrait refaire tous les coussins des dortoirs avec ça !"
+        "chanceliere": "De l'obsidienne pure qui sort toute seule ? Laissez cet escargot prendre tout son temps !",
+        "general": "Notre route logistique est coupée : construisons un pont blindé par-dessus !",
+        "bouffon": "Trois feuilles de salade fluo et il vire de bord. Pas besoin de béton !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Allumer les ventilateurs géants en sens inverse pour souffler le nuage",
-          "shortHint": "Sécurité ++",
+          "label": "Construire un pont en acier par-dessus sa coquille",
+          "shortHint": "Réserves --",
           "effects": {
-            "peuple": 2,
-            "tresor": -6,
-            "armee": 12,
-            "savoir": 0
+            "peuple": 6,
+            "tresor": -12,
+            "armee": 8,
+            "savoir": 4
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "WHOOOSH ! Le nuage repart vers les collines en tourbillonnant, et notre entrée reste toute propre !",
+          "resultText": "Chef-d'œuvre d'ingénierie ! Les convois passent au-dessus au chaud pendant que l'escargot continue sa balade.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Récolter ce coton violet tout doux pour fabriquer des oreillers !",
+          "label": "Tracer une ligne de laitues fluo pour le faire tourner à droite",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 8,
+            "tresor": -4,
+            "armee": -4,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Ça marche ! L'escargot met 6 heures à effectuer un virage spectaculaire mais dégage enfin la chaussée.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Récolter sa traînée de lave refroidie : c'est de l'obsidienne pure !",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 14,
+            "armee": -6,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Des tonnes d'obsidienne gratuite ! Par contre, les convois ont dû faire un détour dans la boue.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c36_momie_perdue",
+      "title": "La Momie qui Cherche le Nil",
+      "category": "Choix du Cœur",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Une momie antique en bandelettes poussiéreuses frappe poliment au sas avec une carte en papyrus à l'envers. Réveillée par un séisme, elle demande son chemin vers sa pyramide.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 3,
+      "advice": {
+        "tribun": "Elle est complètement perdue avec sa carte à l'envers ! Aidons-la !",
+        "archimage": "Un témoin vivant vieux de 4000 ans ? Invite-la au labo tout de suite !",
+        "general": "J'ai vu assez de films d'aventure pour savoir comment finit une momie dans un bunker."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Lui imprimer un itinéraire GPS et lui offrir un rouleau de scotch neuf",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": -6,
+            "armee": -2,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Émue, la momie répare son coude au gros scotch gris et nous offre un scarabée en or massif avant de partir !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "L'inviter au labo de Vex pour traduire ses hiéroglyphes anciens",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -4,
+            "armee": 0,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Incroyable ! Ses tablettes contiennent une recette antique de ciment indestructible (et une blague sur les pharaons).",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Refuser l'entrée par peur d'une malédiction de 3000 ans",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": -6,
+            "tresor": 4,
+            "armee": 10,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La momie soupire, écrit « ACCUEIL 0/10 » en hiéroglyphes sur le béton et repart dans le désert.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "c37_sorcier_vacances",
+      "title": "Le Sorcier Retraité en Chemise à Fleurs",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Un archimage barbu en tongs et chemise à fleurs plante son parasol devant le sas. Il explique que l'apocalypse est « super calme pour lire » et propose un sortilège en échange d'un transat.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 4,
+      "advice": {
+        "archimage": "C'est un archimage de niveau 99 en tongs ! Un seul cours de sa part vaut dix ans de recherche !",
+        "chanceliere": "Un sort de réparation complète gratuit contre une chaise longue ? J'apporte même le coussin !",
+        "bouffon": "Fais-le payer ! J'ai trop envie de voir sa blague de vengeance !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Lui prêter notre meilleur transat contre un sort de réparation totale",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": 6,
+            "tresor": 12,
+            "armee": 4,
+            "savoir": -8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "ABRACADABRA ! Tous nos tuyaux se réparent d'un coup ! Par contre, la moitié des machines ont maintenant un motif hawaïen.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Lui demander un cours express de magie avancée pour Vex",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -2,
+            "tresor": -8,
+            "armee": -2,
+            "savoir": 16
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Entre deux sirops de grenadine, le vieux sorcier apprend à Vex à léviter les caisses de deux tonnes !",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Lui facturer l'emplacement camping au tarif apocalypse",
+          "shortHint": "Réserves +",
+          "effects": {
+            "peuple": -6,
+            "tresor": 10,
+            "armee": 4,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Il paie en pièces d'or enchantées... mais transforme par taquinerie le casque de Krag en chapeau de paille.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "c38_grimoire_spoiler",
+      "title": "Le Grimoire qui Spoile Tout",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Nous avons déterré un livre magique qui prédit l'avenir à voix haute... mais il spoile tout sans arrêt : « Demain il pleut des grenouilles ! Et le gâteau de jeudi sera raté ! »",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 4,
+      "advice": {
+        "general": "Un livre qui annonce les attaques 24h avant ? Je m'en fiche qu'il spoile les romans !",
+        "tribun": "Il vient de raconter la fin du film qu'on devait projeter ce soir ! Enfermez-le !",
+        "chanceliere": "Vendons-le vite avant qu'il ne révèle son propre prix d'achat !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "L'utiliser pour anticiper les raids et protéger la mine",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -6,
+            "tresor": 4,
+            "armee": 14,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Plus aucune surprise dehors ! Par contre, tout le monde en a marre qu'il révèle la fin de tous les romans du dortoir.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "L'enfermer dans un coffre insonorisé et ne l'ouvrir qu'en urgence",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 8,
+            "tresor": -4,
+            "armee": 4,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le silence revient ! On entend parfois un léger « Pssst, tu vas marcher sur un boulon ! » à travers l'acier.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Le revendre au plus offrant à la surface (sans mentionner son défaut)",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": 2,
+            "tresor": 14,
+            "armee": -4,
+            "savoir": -8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Un marchand l'achète une fortune ! Cinq minutes plus tard, on l'entend crier dehors : « ARRÊTE DE ME DIRE QUI VA GAGNER ! »",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c39_imprimante_clones",
+      "title": "L'Imprimante 3D Clone le Conseil",
+      "category": "Crise",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Catastrophe au labo : notre imprimante 3D quantique s'est emballée et vient d'imprimer trois mini-clones de 40 cm du Capitaine Krag ! Ils marchent au pas et donnent déjà des ordres !",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 4,
+      "advice": {
+        "general": "Ces petits gars ont un sens tactique irréprochable ! Donnez-leur des mini-sifflets !",
+        "bouffon": "Imprime un mini-Milo ! Un conseil miniature qui se dispute sur un tabouret, c'est du génie !",
+        "chanceliere": "La résine quantique coûte un bras : on recycle tout ça immédiatement."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Les affecter à la surveillance des conduits d'aération",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -4,
+            "armee": 14,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Génial ! Avec leur petite taille et leurs voix aiguës autoritaires, aucun rat ni pirate ne passe par les tuyaux !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Débrancher la machine et dissoudre les clones en résine recyclable",
+          "shortHint": "Réserves +",
+          "effects": {
+            "peuple": -6,
+            "tresor": 10,
+            "armee": -4,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "« VOUS REGRETTEREZ CETTE MUTINERIE ! » crient-ils en voix de écureuil avant de redevenir 12 kilos de plastique utile.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Imprimer aussi un mini-Milo pour équilibrer leurs décisions",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": -6,
+            "armee": -4,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les mini-conseillers tiennent désormais des réunions minuscules sur une table basse. Toute la mine adore les regarder.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c40_brouillard_helium",
+      "title": "Le Brouillard d'Hélium Géant",
+      "category": "Habitants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Une poche de gaz hélium magique envahit toute la mine ! Impossible de garder son sérieux : même le Capitaine Krag a une voix de canard suraiguë quand il donne l'alerte.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 4,
+      "advice": {
+        "chanceliere": "De l'hélium gratuit pour alléger les wagonnets de minerai ? C'est une économie énorme !",
+        "general": "Coupez ce gaz tout de suite ! Personne ne me prend au sérieux quand je couine !",
+        "bouffon": "Laisse encore une heure ! J'ai jamais autant ri de ma vie !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Déclencher les purificateurs turbo pour chasser le gaz au plus vite",
+          "shortHint": "Réserves -",
+          "effects": {
+            "peuple": -2,
+            "tresor": -10,
+            "armee": 10,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les voix graves reviennent en vingt minutes. Krag retrouve son autorité mais interdit à quiconque de reparler de ce matin.",
+          "mood": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "Enregistrer des messages radio pour embrouiller les pirates dehors",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": 8,
+            "tresor": 2,
+            "armee": 10,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Persuadés que la mine est défendue par une armée de lutins surarmés, les pillards font demi-tour en riant nerveusement.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Mettre le gaz en ballons pour soulever nos chariots lourds",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": 6,
+            "tresor": 12,
+            "armee": -6,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les wagonnets flottent tout seuls au bout d'une ficelle ! Un mineur s'envole légèrement mais on le rattrape au lasso.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c41_pirates_trottinette",
+      "title": "Le Gang des Trottinettes-Fusées",
+      "category": "Sécurité",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Des bandits post-apocalyptiques en blouson à pics font des dérapages devant le sas sur des trottinettes à réaction ! Ils nous défient à une course pour gagner une caisse de piles.",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 4,
+      "advice": {
+        "bouffon": "Laisse-moi courir contre eux ! J'ai monté deux turbines de séchoir sur mon chariot !",
+        "general": "Un bon dos-d'âne en béton armé calme n'importe quelle trottinette supersonique.",
+        "chanceliere": "J'ai justement trois bidons d'huile périmée à écouler au prix fort."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Relever le défi avec le chariot-fusée customisé par Pip",
           "shortHint": "Habitants ++",
           "effects": {
             "peuple": 12,
             "tresor": 8,
             "armee": -6,
-            "savoir": 2
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Les oreillers les plus moelleux de l'univers ! Par contre, Krag éternue encore dans le sas.",
-          "mood": "positive"
-        },
-        {
-          "id": "c",
-          "label": "Analyser ces spores géantes : elles cachent peut-être une nouvelle plante",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": -2,
-            "tresor": -2,
-            "armee": 0,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "Formidable ! Elles font pousser des coussins-mousses lumineux qui éclairent les tunnels tout seuls !",
-          "mood": "mystic"
-        }
-      ]
-    },
-    {
-      "id": "q62_archive_reacteur",
-      "title": "Les Plans du Super-Cœur",
-      "category": "Science & Magie",
-      "speaker": "Techno-Mage Vex",
-      "speakerIcon": "⚗️",
-      "portraitColor": "#a78bfa",
-      "text": "Le vieux coffret trouvé dans la roche contient les plans secrets du « Super-Cœur d'Éther » : un réglage magique capable d'offrir une énergie infinie à la mine !",
-      "initialUnlocked": true,
-      "repeatable": false,
-      "weight": 1.0,
-      "minTurn": 7,
-      "advice": {
-        "archimage": "Des plans pareils, on n'en voit qu'une fois dans sa vie ! Laisse-moi tenter le réglage !",
-        "general": "Un bouclier doré sur le sas avec ces plans ? Là, je signe tout de suite !"
-      },
-      "choices": [
-        {
-          "id": "a",
-          "label": "Activer le réglage secret avec toute la prudence de Vex",
-          "shortHint": "Science & Magie ++",
-          "effects": {
-            "peuple": 4,
-            "tresor": 12,
-            "armee": -4,
-            "savoir": 14
-          },
-          "unlocks": [],
-          "blocks": [],
-          "resultText": "WOUAH ! Un halo arc-en-ciel illumine la salle du cœur : nos machines tournent maintenant presque sans effort !",
-          "mood": "mystic"
-        },
-        {
-          "id": "b",
-          "label": "Appliquer seulement la moitié du réglage pour rester 100 % tranquilles",
-          "shortHint": "Habitants +",
-          "effects": {
-            "peuple": 6,
-            "tresor": 6,
-            "armee": 6,
             "savoir": 4
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Doux, stable et super fiable : nos lampes brillent mieux et personne ne craint la moindre étincelle.",
-          "mood": "neutral"
+          "resultText": "VROUUUM ! Pip gagne avec un looping accidentel ! Humiliés, les pirates nous laissent leurs casques à flammes.",
+          "mood": "positive"
         },
         {
-          "id": "c",
-          "label": "Utiliser ces plans pour améliorer plutôt nos boucliers du Grand Sas",
+          "id": "b",
+          "label": "Poser des dos-d'âne géants devant le sas pendant la nuit",
           "shortHint": "Sécurité ++",
           "effects": {
-            "peuple": 0,
-            "tresor": -4,
+            "peuple": 4,
+            "tresor": -6,
             "armee": 14,
-            "savoir": 8
+            "savoir": -2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Le sas brille maintenant d'un champ de force doré digne d'un château de dessin animé !",
+          "resultText": "BOING ! BOING ! Trois pirates s'envolent dans les buissons de mousse. Ils promettent de rouler plus prudemment.",
           "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Leur vendre du carburant spécial... qui sent la chaussette brûlée",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 12,
+            "armee": 4,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Ils paient comptant et décollent dans un nuage nauséabond visible à dix kilomètres. Ils ne reviendront pas de sitôt.",
+          "mood": "neutral"
         }
       ]
     },
     {
-      "id": "q63_sapeurs_pillards",
-      "title": "Les Taupes-Ferrailleurs !",
-      "category": "Sécurité",
-      "speaker": "Capitaine Krag",
-      "speakerIcon": "🛡️",
-      "portraitColor": "#f87171",
-      "text": "Krag colle son oreille au mur : « Chut ! Les Pirates de la Ferraille creusent un petit tunnel sous notre garde-manger pour nous piquer nos pots de confiture ! »",
+      "id": "c42_tele_survie",
+      "title": "Caméras Secrètes : « Survie-Star ! »",
+      "category": "Habitants",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "On vient de repérer des drones-caméras aliens qui filment notre mine en direct ! D'après la radio, nous sommes n°1 d'une émission galactique appelée « Les Humains dans le Trou ».",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
       "minTurn": 5,
       "advice": {
-        "general": "On va leur faire la plus belle surprise de leur vie ! En avant les pelles !",
-        "bouffon": "Un pot de confiture qui fait POUEET ? Oh s'il te plaît, choisis la farce !"
+        "bouffon": "On est célèbres dans trois galaxies ! Faisons un numéro de jonglage avec des pioches !",
+        "general": "Des caméras ennemies qui filment nos codes de sas ? Brouillage total immédiat !",
+        "chanceliere": "S'ils gagnent des milliards sur notre dos, ils vont nous payer nos droits à l'image !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Creuser juste au-dessus d'eux et leur faire « COUCOU ! » par surprise",
-          "shortHint": "Sécurité ++",
+          "label": "Jouer le jeu et faire des coucous aux caméras pour gagner des dons",
+          "shortHint": "Réserves ++",
           "effects": {
             "peuple": 8,
-            "tresor": 2,
-            "armee": 14,
-            "savoir": 0
+            "tresor": 14,
+            "armee": -8,
+            "savoir": 2
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "BOUH ! Ils lâchent leurs pelles de surprise et détalent si vite qu'ils oublient leurs casques !",
+          "resultText": "Les téléspectateurs aliens adorent ! Des parachutes de vivres et de gadgets tombent sur la colline avec des cœurs.",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Remplir leur petit tunnel de boue gluante pour les faire reculer",
-          "shortHint": "Sécurité +",
+          "label": "Brouiller toutes les caméras pour protéger notre vie privée",
+          "shortHint": "Sécurité ++",
           "effects": {
-            "peuple": 0,
+            "peuple": -4,
             "tresor": -4,
-            "armee": 10,
-            "savoir": 4
+            "armee": 14,
+            "savoir": 6
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "SLURP ! Leurs bottes restent coincées dans la boue et ils abandonnent leur mission confiture.",
+          "resultText": "Écran noir dans toute la galaxie ! Nos secrets sont saufs, même si Pip est déçu de rater sa gloire interplanétaire.",
           "mood": "neutral"
         },
         {
           "id": "c",
-          "label": "Leur laisser un faux pot de confiture qui fait « POUEET ! » quand on l'ouvre",
-          "shortHint": "Habitants +",
+          "label": "Exiger des droits d'auteur galactiques via l'antenne radio",
+          "shortHint": "Science & Magie +",
           "effects": {
-            "peuple": 10,
-            "tresor": -2,
-            "armee": 6,
-            "savoir": 8
+            "peuple": 4,
+            "tresor": 8,
+            "armee": -2,
+            "savoir": 10
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "POUEET ! Le bruit résonne dans toute la galerie ! Même les Ferrailleurs finissent par rigoler en s'enfuyant.",
+          "resultText": "La production alien panique devant nos avocats improvisés et nous envoie trois manuels de technologie spatiale !",
           "mood": "mystic"
         }
       ]
     },
     {
-      "id": "q64_assemblee_batisseurs",
-      "title": "Le Grand Projet de la Mine",
-      "category": "Habitants",
-      "speaker": "Médiateur Milo",
-      "speakerIcon": "🗣️",
-      "portraitColor": "#4ade80",
-      "text": "Tous les habitants, robots et conseillers se réunissent dans le grand hall ! Grâce à toi, la Mine est superbe : quel grand monument construisons-nous pour célébrer notre aventure ?",
+      "id": "c43_plantes_diplome",
+      "title": "Les Plantes Carnivores Snobs",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Les plantes carnivores mutantes de la serre ont évolué : elles refusent désormais d'être arrosées par quiconque n'a pas « un diplôme de botanique ou un nœud papillon ».",
       "initialUnlocked": true,
       "repeatable": false,
       "weight": 1.0,
-      "minTurn": 9,
+      "minTurn": 5,
       "advice": {
-        "tribun": "Un grand jardin avec des toboggans ! Imagine les rires dans tout le sous-sol !",
-        "archimage": "Une Académie des Inventeurs, et on met ma photo dans l'entrée !",
-        "general": "Un Phare-Château solide et lumineux : beau, utile et rassurant !"
+        "tribun": "Un petit nœud papillon en papier crépon, ça ne coûte rien et ça fait rire toute la serre !",
+        "archimage": "Des plantes capables de lire un diplôme ? Je leur décerne un doctorat sur-le-champ !",
+        "chanceliere": "Ce sont des salades avec des dents, pas des princesses ! Au régime sec !"
       },
       "choices": [
         {
           "id": "a",
-          "label": "Un immense Jardin Souterrain avec toboggans et arbres lumineux",
-          "shortHint": "Habitants ++",
+          "label": "Mettre des nœuds papillon en papier à tous les jardiniers",
+          "shortHint": "Habitants +",
           "effects": {
-            "peuple": 14,
-            "tresor": -10,
-            "armee": -2,
-            "savoir": 8
+            "peuple": 10,
+            "tresor": -4,
+            "armee": 0,
+            "savoir": 6
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "C'est féerique ! Les enfants glissent sur les toboggans sous les feuilles brillantes : la plus joyeuse mine du monde !",
+          "resultText": "Enchantées par tant d'élégance, les plantes produisent des fruits géants délicieux et ne mordent plus aucun doigt !",
           "mood": "positive"
         },
         {
           "id": "b",
-          "label": "Une Grande Académie des Inventeurs pour créer les merveilles de demain",
+          "label": "Imprimer des diplômes fantaisistes signés par Vex",
           "shortHint": "Science & Magie ++",
           "effects": {
-            "peuple": 6,
-            "tresor": -8,
-            "armee": 2,
-            "savoir": 14
+            "peuple": 4,
+            "tresor": 2,
+            "armee": -2,
+            "savoir": 12
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Des dizaines de jeunes bricoleurs s'inscrivent dès le premier jour ! L'avenir s'annonce plein de gadgets géniaux.",
+          "resultText": "Les plantes examinent les diplômes avec leurs tiges-lunettes et applaudissent de toutes leurs feuilles !",
           "mood": "mystic"
         },
         {
           "id": "c",
-          "label": "Un Phare-Château géant au-dessus du sas pour guider tous les amis",
+          "label": "Leur couper l'engrais jusqu'à ce qu'elles redeviennent modestes",
+          "shortHint": "Réserves +",
+          "effects": {
+            "peuple": -6,
+            "tresor": 10,
+            "armee": 6,
+            "savoir": -6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Au bout de deux jours de régime sec, elles rentrent leurs crocs et acceptent enfin l'eau du robinet sans chichi.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "c44_taupes_metro",
+      "title": "Les Taupes Creusent un Métro",
+      "category": "Surface",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "BOUM ! Une foreuse géante perce notre mur du niveau -4 : des taupes mutantes en casquette de chef de gare creusent la « Ligne 3 du Métro Souterrain » pile à travers notre dortoir !",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 5,
+      "advice": {
+        "chanceliere": "Un péage souterrain automatique ? C'est le meilleur modèle économique de l'apocalypse !",
+        "tribun": "Une station de métro directement dans la mine ! Imagine les sorties le week-end !",
+        "general": "Un tunnel ouvert vers tout le sous-sol ? C'est une autoroute pour les intrus ! Mur en titane !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Négocier un arrêt « Station La Mine » pour voyager partout sous terre",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": 8,
+            "tresor": 12,
+            "armee": -8,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Superbe ! Un train-taupe passe toutes les heures et nous relie aux autres abris. Bon, ça klaxonne un peu la nuit.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Dévier leur tunnel avec un mur en titane renforcé",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -2,
+            "tresor": -8,
+            "armee": 14,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "KRRRING ! La foreuse des taupes ricoche et tourne à droite vers la caverne vide. Nos dortoirs restent calmes.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Leur vendre des tickets de péage pour traverser notre sous-sol",
+          "shortHint": "Réserves +",
+          "effects": {
+            "peuple": -4,
+            "tresor": 14,
+            "armee": 2,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Chaque rame paie 50 boulons au passage ! Seul inconvénient : les mineurs doivent regarder à gauche et à droite pour aller déjeuner.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c45_meteorites_pub",
+      "title": "Pluie de Météorites Sponsorisées",
+      "category": "Crise",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Des météorites tombent autour de la colline... mais en explosant, elles projettent des hologrammes publicitaires géants de l'Ancien Monde : « ACHETEZ DU DENTIFRICE TURBO ! »",
+      "initialUnlocked": true,
+      "repeatable": false,
+      "weight": 1.0,
+      "minTurn": 6,
+      "advice": {
+        "archimage": "Des projecteurs holographiques gratos ? Piratons-les pour détourner les curieux !",
+        "chanceliere": "Du fer stellaire gratuit tombé du ciel : mets des bouchons d'oreilles et va ramasser !",
+        "tribun": "Ce jingle de dentifrice tourne en boucle depuis 3 heures, on va tous devenir fous !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Récupérer le minerai stellaire des cratères malgré les pubs hurlantes",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": -6,
+            "tresor": 14,
+            "armee": -4,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Des kilos de métal météoritique pur ! L'équipe revient avec les oreilles qui bourdonnent du jingle de dentifrice.",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Détruire les projecteurs holographiques au lance-pierre magnétique",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": 8,
+            "tresor": -4,
+            "armee": 12,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "PAF ! PAF ! Le silence nocturne revient sur la colline sous les applaudissements des dortoirs.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Pirater les hologrammes pour diffuser un panneau « Mine Fermée, Allez Ailleurs »",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 4,
+            "tresor": 2,
+            "armee": 8,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Malin ! Tous les pillards qui approchent voient une pub géante pour une autre colline à 20 km et changent de route !",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c46_kaiju_grognon",
+      "title": "Réclamation du Kaiju Mal Réveillé",
+      "category": "Crise",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Le Kaiju que nous avons réveillé au klaxon revient devant le sas ! Il tient un gros rocher au-dessus de notre antenne et fixe la porte d'un air profondément vexé.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 2,
+      "advice": {
+        "archimage": "Les ultrasons à 18 kHz chatouillent le ventre des reptiles géants. Succès garanti !",
+        "general": "On ne s'excuse pas devant un lézard de 60 mètres ! Feux d'artifice à volonté !",
+        "tribun": "Un peu de politesse coûte moins cher qu'une antenne neuve !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Lui présenter des excuses officielles au mégaphone avec un coussin géant",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 8,
+            "tresor": -10,
+            "armee": 4,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Il renifle le coussin géant, pose le rocher gentiment à côté et repart faire sa sieste trois collines plus loin.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Déployer notre rayon grattoir à ultrasons sur son ventre",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -4,
+            "armee": 6,
+            "savoir": 12
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le monstre remue la patte arrière de plaisir, lâche son rocher et s'endort instantanément !",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Tirer un feu d'artifice complet pour l'intimider une bonne fois pour toutes",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -8,
+            "armee": 14,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "BOOM-CRACK ! Ébloui, le Kaiju bat en retraite en se couvrant les yeux. L'antenne est sauve !",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "c47_kaiju_mascotte",
+      "title": "Le Kaiju S'Assoit sur Nos Visiteurs",
+      "category": "Habitants",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Notre Kaiju-mascotte adore tellement nos berceuses qu'il monte la garde devant la mine... mais il a tendance à s'asseoir affectueusement sur les marchands qui approchent !",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 2,
+      "advice": {
+        "bouffon": "Envoie la berceuse chez les pillards ! Qu'il aille s'asseoir sur leurs buggies !",
+        "chanceliere": "Des visites touristiques autour d'un Kaiju ? Ça va remplir les caisses en un éclair !",
+        "tribun": "Un simple panneau et une cloche, et tout le monde vit en harmonie avec le gros lézard."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Installer un panneau « Attention au Kaiju Affectueux » et une cloche",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": 8,
+            "tresor": 4,
+            "armee": 10,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les visiteurs sonnent désormais la cloche, le Kaiju se décale poliment et plus personne n'est aplati !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Organiser des visites guidées payantes autour du monstre endormi",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": 6,
+            "tresor": 14,
+            "armee": -8,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Succès touristique total ! Les voyageurs paient en piles pour faire un selfie devant ses narines fumantes.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Le guider doucement vers le camp des pillards avec une enceinte mobile",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 2,
+            "armee": 14,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le Kaiju va faire sa sieste pile sur le garage des pirates ! On a la paix pour tout le trimestre.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c48_fourriere_galactique",
+      "title": "La Fourrière Galactique Débarque",
+      "category": "Surface",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Suite au sabot posé sur l'OVNI, une dépanneuse spatiale géante avec gyrophares bleus arrive ! L'agent galactique nous réclame une amende pour « entrave à la circulation interstellaire ».",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 2,
+      "advice": {
+        "general": "J'ai pris 14 photos horodatées de l'infraction ! L'agent va nous donner raison !",
+        "bouffon": "Mets un sabot sur la dépanneuse ! On rentre dans la légende galactique !",
+        "chanceliere": "Restons polis, un café soluble coûte moins cher qu'une amende interstellaire."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Retirer le sabot avec un grand sourire et offrir un café à l'agent",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 8,
+            "tresor": -8,
+            "armee": -4,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'agent adore notre café soluble, annule l'amende et nous offre un autocollant « Zone Protégée » qui éloigne les OVNI.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Lui montrer la photo de l'OVNI garé sur notre bouche d'aération",
           "shortHint": "Sécurité ++",
           "effects": {
             "peuple": 6,
+            "tresor": 8,
+            "armee": 12,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "« AH OUI, INFRACTION GRAVE ! » L'agent embarque la soucoupe à la fourrière et nous verse une prime de civisme !",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Poser un deuxième sabot sur la dépanneuse spatiale pour voir",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 10,
+            "tresor": -6,
+            "armee": -12,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'agent reste bouche bée pendant 30 secondes, appelle son superviseur... et repart en nous qualifiant de « planète ingérable ».",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "c49_guide_zombie",
+      "title": "3 Étoiles au Guide Zombie !",
+      "category": "Réserves",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Notre bar à salades pour zombies véganes a fait le buzz ! Des hordes venues de 50 kilomètres font la queue devant le sas avec des tupperwares en gémissant « VINAIGREEETTE... ».",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 2,
+      "advice": {
+        "chanceliere": "Un monopole sur la salade apocalyptique ! Ouvrons un drive-in tout de suite !",
+        "general": "300 clients morts-vivants devant mon sas ? Limitons à 20 par jour maximum !",
+        "tribun": "Donnons-leur la recette : un potager zombie voisin, c'est la paix garantie !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Agrandir la serre et lancer un vrai service drive-in payant",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 16,
+            "armee": -6,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Succès fou ! Les zombies paient en vieilles batteries et pièces de cuivre. Lyra rayonne devant ses tableaux !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Limiter à 20 salades par jour pour éviter les embouteillages au sas",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": 4,
             "tresor": 6,
+            "armee": 8,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "L'exclusivité rend la salade encore plus célèbre, et le sas reste parfaitement dégagé !",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Leur donner la recette pour qu'ils ouvrent leur propre potager plus loin",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -6,
+            "armee": 6,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les zombies repartent planter des radis dans la vallée et nous envoient des paniers de légumes bio chaque mois !",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c50_avocat_orbital",
+      "title": "L'Avocat du Satellite Vexé",
+      "category": "Crise",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Parce que nous lui avons mis 1 étoile, le satellite laser a largué une capsule contenant un robot-avocat en costume-cravate. Il nous poursuit pour « diffamation orbitale » !",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 3,
+      "advice": {
+        "tribun": "Laisse-moi plaider ! Menacer de vaporiser une colline pour une étoile, c'est indéfendable !",
+        "archimage": "Ce robot a un processeur quantique dans sa mallette ! Démontons-le !",
+        "chanceliere": "Mets 3 étoiles et passons à autre chose, on a du minerai à trier."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Plaider la mauvaise foi du satellite devant un tribunal improvisé",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -4,
+            "armee": 4,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Milo fait un plaidoyer si drôle que le robot-avocat grille un fusible de confusion et annule la plainte !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Modifier notre avis en 3 étoiles : « Laser correct, un peu susceptible »",
+          "shortHint": "Réserves +",
+          "effects": {
+            "peuple": -4,
+            "tresor": 8,
+            "armee": 8,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Satisfait de cette « nuance constructive », le robot-avocat remonte en fusée et le satellite nous laisse tranquilles.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Démonter le robot-avocat pour récupérer son processeur juridique",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -6,
+            "tresor": 8,
+            "armee": -6,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Excellent matériel ! Vex recycle son cerveau pour rédiger automatiquement tous nos règlements de sécurité.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c51_dragon_actionnaire",
+      "title": "Le Dragon Siège au Conseil",
+      "category": "Réserves",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Impressionné par nos boulons chromés, le dragon veut investir dans la mine ! Il propose de souffler son feu dans notre fonderie contre 30 % des bénéfices et un fauteuil XXL.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 3,
+      "advice": {
+        "chanceliere": "Un dragon dans la fonderie, c'est 0 facture d'énergie et +300 % de fonte ! Je signe !",
+        "general": "Consultant externe, oui. Actionnaire avec accès aux clés du sas, jamais !",
+        "tribun": "Les mineurs tiennent à ce que la mine leur appartienne, pas à un reptile milliardaire !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Accepter l'association : fonderie turbo-dragon !",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 16,
+            "armee": 4,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Notre production de métal triple ! Bon, il faut aérer après chaque réunion de conseil parce qu'il fume un peu.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "L'engager uniquement comme consultant extérieur en chauffage",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": 4,
+            "tresor": 8,
+            "armee": 8,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Accord équilibré ! Il passe chauffer les chaudières chaque lundi matin et ne réclame pas de droit de vote.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Refuser poliment : la mine reste 100 % indépendante",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -8,
+            "armee": 2,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Le dragon respecte notre fierté et repart en promettant de revenir si on lance un projet encore plus fou.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c52_toast_imperiale",
+      "title": "Défilé de l'Empire Électroménager",
+      "category": "Sécurité",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "L'Empereur Grille-Pain revient en visite d'État avec 50 mixeurs, micro-ondes et sèche-cheveux ! Ils veulent organiser une parade officielle dans notre grand hall.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 3,
+      "advice": {
+        "general": "Contrôle technique obligatoire ! Pas question qu'un micro-ondes mal isolé entre dans mon hall !",
+        "bouffon": "Un défilé de grille-pain sur tapis rouge ! Je sors la fanfare !",
+        "archimage": "Leurs circuits sont fascinants, profitons de la parade pour les scanner !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Sortir le tapis rouge et servir du beurre fondu d'honneur",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": -8,
+            "armee": -4,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Défilé mémorable ! Ému, l'Empereur nous offre un lave-vaisselle industriel qui marche sans électricité.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Leur imposer un contrôle technique complet avant d'entrer",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -2,
+            "tresor": 4,
             "armee": 12,
             "savoir": 4
           },
           "unlocks": [],
           "blocks": [],
-          "resultText": "Son rayon doré brille à des kilomètres ! Tous les voyageurs savent désormais où trouver accueil et protection.",
+          "resultText": "Dix cafetières sont recalées pour câble usé, mais la parade se déroule dans un ordre militaire impeccable.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Installer un aimant discret sous le tapis pour les désarmer au cas où",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": -4,
+            "tresor": -4,
+            "armee": 8,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Personne ne remarque rien... sauf deux mixeurs qui collent au sol en faisant semblant de danser le moonwalk.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c53_label_jurassique",
+      "title": "Label « Normes du Crétacé »",
+      "category": "Habitants",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "Le T-Rex en cravate revient nous remettre officiellement le trophée « Meilleur Abri du Crétacé » ! Mais pour la photo souvenir, il veut que toute l'équipe rugisse avec lui.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 3,
+      "advice": {
+        "chanceliere": "Un label qualité tamponné par un T-Rex, c'est un argument commercial imparable !",
+        "tribun": "Une photo de famille avec un Tyrannosaure en cravate, le moral va exploser !",
+        "general": "S'il a vraiment l'œil pour les normes, qu'il me liste nos failles de sécurité !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Organiser une grande cérémonie avec rugissement collectif",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 14,
+            "tresor": -6,
+            "armee": 4,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "ROAAAAR ! La photo est encadrée dans le hall et aucun pillard n'ose plus s'approcher en voyant notre « inspecteur ».",
           "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Utiliser le label pour obtenir des tarifs préférentiels des marchands",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": 14,
+            "armee": -2,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Certifié par un Tyrannosaure ! Les caravanes nous font 25 % de remise sur tout le matériel de forage.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Demander au T-Rex un rapport écrit sur nos points faibles tactiques",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -2,
+            "armee": 14,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Malgré ses petits bras, son audit de 12 pages repère trois failles de sécurité cruciales. Merci Monsieur le Dino !",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c54_empire_mobilier",
+      "title": "Le Roi des Chaises Pliantes",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Le portail violet se rouvre : un ambassadeur fait entièrement de coussins et de tubes en aluminium exige le retour des 400 chaises pliantes « kidnappées » !",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 3,
+      "advice": {
+        "chanceliere": "S'ils échangent du mobilier neuf contre des cailloux, ouvrons une boutique tout de suite !",
+        "archimage": "Laisse-moi lui expliquer la thermodynamique des portails, il va repartir en 5 minutes !",
+        "general": "Rendez-lui ses chaises et fermez cette porte interdimensionnelle pour de bon !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Lui rendre les chaises avec nos excuses et un peu d'huile anti-grincement",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": 4,
+            "tresor": -10,
+            "armee": 10,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Ravi par l'huile anti-grincement, le Roi Mobilier ferme le portail en paix et nous offre un canapé ultra-confortable.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Proposer un échange commercial : nos cailloux rares contre ses tabourets",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": 14,
+            "armee": -4,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Dans sa dimension, un simple galet est un bijou royal ! On devient le fournisseur officiel de gravier de luxe.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Lui démontrer scientifiquement que les chaises ont migré volontairement",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 4,
+            "armee": -6,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Vex lui sert un exposé de 2 heures sur la gravité quantique. L'ambassadeur s'endort sur un pouf et repart bredouille.",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c55_poste_pigeon",
+      "title": "La Poste Aérienne des Pigeons",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Nos alliés pigeons géants télépathes ont lancé un service de livraison express ! Mais ils réclament un perchoir chauffant sur le toit et des lunettes d'aviateur.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 3,
+      "advice": {
+        "general": "Des éclaireurs aériens télépathes ? Mission reconnaissance prioritaire !",
+        "chanceliere": "Paiement à la livraison uniquement, pas de perchoir chauffant gratuit !",
+        "bouffon": "Des pigeons géants avec des lunettes d'aviateur ? Fais-le rien que pour le style !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Construire le perchoir chauffant et offrir les lunettes d'aviateur",
+          "shortHint": "Réserves +",
+          "effects": {
+            "peuple": 8,
+            "tresor": -8,
+            "armee": 6,
+            "savoir": 8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Classe internationale ! Les pigeons livrent désormais nos colis et repèrent les tempêtes 3 heures à l'avance.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Les payer uniquement à la commission sur chaque colis livré",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 14,
+            "armee": 2,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les pigeons négocient férocement par télépathie mais acceptent : nos stocks montent en flèche !",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Leur demander plutôt des missions d'espionnage sur la surface",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -2,
+            "tresor": -4,
+            "armee": 14,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Des espions à plumes avec lunettes d'aviateur : aucun mouvement suspect dans un rayon de 30 km ne nous échappe !",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c56_greve_squelettes",
+      "title": "Les Squelettes Veulent la Pause Calcium",
+      "category": "Habitants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Nos ouvriers squelettes posent leurs pioches ! Ils réclament une pause « verre de lait » toutes les deux heures et de la musique qui claque dans les tunnels.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 3,
+      "advice": {
+        "chanceliere": "Le lait traverse leurs côtes et salit le sol ! Un pot de vernis brillant coûte dix fois moins cher.",
+        "tribun": "Accorde la musique et la pause : l'ambiance entre vivants et squelettes sera au top !",
+        "general": "J'avais dit que ça finirait en grève ! Qu'ils rendent les casques !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Accorder la pause lait + radio rétro dans toutes les galeries",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": -10,
+            "armee": 2,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Bon, le lait passe tout droit à travers leurs côtes, mais ils sont tellement contents qu'ils creusent deux fois plus vite !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Leur offrir un vernis brillant pour les os à la place du lait",
+          "shortHint": "Réserves +",
+          "effects": {
+            "peuple": 4,
+            "tresor": 8,
+            "armee": 4,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Super malin ! Ils adorent briller dans le noir et ça remplace la moitié de nos lampes de galerie.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Remercier les squelettes et reprendre le creusement entre vivants",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": -6,
+            "tresor": -4,
+            "armee": 12,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Ils rendent poliment leurs casques jaunes et repartent en cliquetant vers le cimetière voisin.",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "c57_ver_fidele",
+      "title": "Le Ver Revient Tous les Mardis à 16h",
+      "category": "Choix du Cœur",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Depuis qu'on lui a jeté des barres protéinées, le ver géant des sables revient chaque mardi à 16h pile et gratte gentiment contre le mur blindé pour son goûter !",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 3,
+      "advice": {
+        "chanceliere": "Un tunnelier vivant payé en barres protéinées ? C'est l'affaire du siècle !",
+        "archimage": "Un seul flacon de sa salive et on révolutionne toute l'industrie minière !",
+        "general": "Donnez-lui un pneu et qu'il aille jouer à 5 kilomètres de mes fondations !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Lui donner un goûter en échange d'un coup de dent dans la roche dure",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": 6,
+            "tresor": 14,
+            "armee": -6,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Dressage réussi ! Il croque 50 mètres de granit en 4 secondes et nous découvre une poche de cristaux purs !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Lui lancer un vieux pneu géant pour qu'il joue ailleurs",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": 2,
+            "tresor": -4,
+            "armee": 10,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Il attrape le pneu comme un chiot de 80 mètres et file rebondir dans les tunnels profonds.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Étudier sa salive géologique qui fait fondre le basalte",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": -4,
+            "armee": -2,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Eurêka ! Vex met au point un gel de forage instantané qui divise notre temps de creusement par trois !",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c58_cactus_rock",
+      "title": "Les Cactus Défensifs Susceptibles",
+      "category": "Sécurité",
+      "speaker": "Capitaine Krag",
+      "speakerIcon": "🛡️",
+      "portraitColor": "#f87171",
+      "text": "Nos cactus fluo montent désormais une garde redoutable autour de la colline... mais ils lancent des épines dès que quelqu'un fait un compliment maladroit sur leurs fleurs !",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 4,
+      "advice": {
+        "general": "Une haie vivante ultra-efficace ! Apprenez juste aux mineurs à rester polis avec les plantes !",
+        "chanceliere": "Leurs figues fluo se conservent dix ans ! On y va sur la pointe des pieds !",
+        "tribun": "Un peu de violoncelle dans les haut-parleurs et tout le monde se détend !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Afficher un guide officiel des compliments autorisés devant le sas",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": 6,
+            "tresor": -4,
+            "armee": 12,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "« Quelles magnifiques épines, Monsieur le Cactus ! » Les plantes ronronnent et protègent la mine comme une forteresse.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Récolter leurs fruits fluo la nuit pendant qu'ils dorment",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 14,
+            "armee": -8,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Récolte miracle de figues lumineuses ! Un cactus se réveille à la fin et crève juste la roue d'une brouette.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Leur diffuser de la musique classique pour adoucir leur caractère",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": -4,
+            "armee": 4,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les cactus se balancent doucement en rythme. L'entrée de la mine ressemble désormais à un jardin botanique zen.",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c59_krach_boulons",
+      "title": "Krach Boursier chez les Rats !",
+      "category": "Crise",
+      "speaker": "Intendante Lyra",
+      "speakerIcon": "📦",
+      "portraitColor": "#fbbf24",
+      "text": "PANIQUE ! Le cours du « Fromage-Tech » vient de s'effondrer de 90 % ! Les rats en costume courent partout en jetant leurs calculettes et nos caisses investies sont en danger !",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 4,
+      "advice": {
+        "chanceliere": "Règle d'or de la finance : achète quand les rats paniquent !",
+        "general": "On fonce reprendre nos caisses avant qu'un hamster en bretelles ne parte avec !",
+        "tribun": "Au moins, on en aura tiré une bonne leçon sur la spéculation..."
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Racheter toute leur bourse à prix cassé pendant la panique",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": -6,
+            "tresor": 16,
+            "armee": -6,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Coup de maître ! Le lendemain le marché rebondit et la Mine possède désormais 51 % de la Bourse des Rats !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Récupérer nos caisses en urgence sous escorte du Capitaine Krag",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": 2,
+            "tresor": -4,
+            "armee": 12,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "On sauve 80 % de notre mise sous les couinements indignés des courtiers rongeurs.",
+          "mood": "neutral"
+        },
+        {
+          "id": "c",
+          "label": "Convertir nos pertes en cours de gestion gratuits donnés par les rats",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 8,
+            "tresor": -8,
+            "armee": 2,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les rats enseignent la logistique à nos apprentis. On perd quelques piles mais l'organisation de la mine devient brillante !",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c60_conseil_cailloux",
+      "title": "Les Cailloux Exigent un Siège au Conseil",
+      "category": "Habitants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Maintenant que nous les avons écoutés, un gros bloc de quartz nommé « Bernard » s'est auto-proclamé porte-parole des roches et réclame un fauteuil autour de la table du Conseil !",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 4,
+      "advice": {
+        "archimage": "Un conseiller vieux de 400 millions d'années ? Bernard est le membre le plus sage de la pièce !",
+        "general": "Je refuse de me faire contredire en réunion par un presse-papiers de 40 kilos !",
+        "bouffon": "Donne-lui un coussin et un badge ! « Bernard, Ministre des Cailloux » !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Installer Bernard sur un coussin au bout de la table du Conseil",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 8,
+            "tresor": -2,
+            "armee": -4,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Incroyable ! Bernard connaît la géologie de toute la planète et nous évite trois éboulements en une semaine.",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Créer un « Comité Consultatif Minéral » à part dans le couloir",
+          "shortHint": "Habitants +",
+          "effects": {
+            "peuple": 10,
+            "tresor": 4,
+            "armee": 4,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Bernard est ravi de son titre officiel et passe ses journées à débattre de l'érosion avec deux stalactites.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Rappeler fermement qu'un caillou ne paie pas d'impôts et ne vote pas",
+          "shortHint": "Sécurité +",
+          "effects": {
+            "peuple": -6,
+            "tresor": 6,
+            "armee": 10,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Vexés, les murs de la mine nous font la tête pendant deux jours en grinçant très fort dès qu'on passe.",
+          "mood": "danger"
+        }
+      ]
+    },
+    {
+      "id": "c61_paradoxe_mardi",
+      "title": "Deux Capitaines Krag au Sas !",
+      "category": "Crise",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Le voyageur avait raison pour mardi : une boucle temporelle vient de dupliquer le Capitaine Krag ! Les deux Krag se pointent du doigt en hurlant « C'EST LUI L'IMPOSTEUR ! »",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 4,
+      "advice": {
+        "bouffon": "Demande-leur la couleur de leurs chaussettes ! Je veux voir les deux rougir en même temps !",
+        "archimage": "Faisons passer un message à notre futur ! C'est une occasion unique !",
+        "general": "NE L'ÉCOUTEZ PAS, C'EST LUI LE CLONE ! (Et en vrai, deux comme moi, c'est une super idée.)"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Leur poser une question piège sur la couleur secrète de ses chaussettes",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 12,
+            "tresor": 0,
+            "armee": 6,
+            "savoir": -4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Les deux répondent « JAUNE CANARI » en même temps ! Ils réalisent leur erreur et le clone du futur repart en rigolant.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Les garder tous les deux : deux chefs de sécurité valent mieux qu'un !",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -10,
+            "tresor": -6,
+            "armee": 16,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "La mine devient imprenable ! Par contre, il y a désormais deux fois plus d'exercices d'alerte à 5 heures du matin.",
+          "mood": "danger"
+        },
+        {
+          "id": "c",
+          "label": "Renvoyer le deuxième Krag dans la faille avec un mot pour notre futur nous",
+          "shortHint": "Science & Magie ++",
+          "effects": {
+            "peuple": 2,
+            "tresor": 6,
+            "armee": -4,
+            "savoir": 14
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "ZAP ! Le Krag du futur repart et nous jette un plan ultra-avancé de nos futurs générateurs avant de disparaître !",
+          "mood": "mystic"
+        }
+      ]
+    },
+    {
+      "id": "c62_tournoi_sas",
+      "title": "Les Chevaliers ont Trouvé la Clé de 12 !",
+      "category": "Surface",
+      "speaker": "Éclaireur Pip",
+      "speakerIcon": "🎭",
+      "portraitColor": "#38bdf8",
+      "text": "Incroyable : les chevaliers médiévaux reviennent triomphants avec une gigantesque Clé de 12 dorée déterrée dans les ruines ! Ils exigent un grand tournoi devant le sas pour fêter ça.",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 4,
+      "advice": {
+        "bouffon": "Des joutes en wagonnets contre des vrais chevaliers ? C'est le meilleur jour de l'année !",
+        "general": "Des chevaliers en armure qui gardent gratuitement l'extérieur ? Je signe tout de suite !",
+        "chanceliere": "Cette Clé de 12 est en alliage de l'Ancien Monde : elle vaut un trésor !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Organiser un tournoi de joutes en chariots miniers devant le sas",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 14,
+            "tresor": -6,
+            "armee": 6,
+            "savoir": 0
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Fête légendaire ! Nos mineurs gagnent la joute en wagonnet et les chevaliers jurent de défendre la mine pour toujours.",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Échanger la Clé de 12 dorée contre notre collection de boussoles",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": 2,
+            "tresor": 14,
+            "armee": -4,
+            "savoir": 4
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Cette clé géante est en alliage spatial antique ! Elle permet de réparer nos turbines en un tour de main.",
+          "mood": "mystic"
+        },
+        {
+          "id": "c",
+          "label": "Les nommer officiellement « Gardes d'Honneur du Périmètre Extérieur »",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": -4,
+            "armee": 14,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Fiers de leurs nouveaux badges plastifiés, ils patrouillent jour et nuit à cheval mécanique autour de la colline !",
+          "mood": "positive"
+        }
+      ]
+    },
+    {
+      "id": "c63_trou_noir_savant",
+      "title": "Le Trou Noir Crache des Brevets Aliens",
+      "category": "Science & Magie",
+      "speaker": "Techno-Mage Vex",
+      "speakerIcon": "⚗️",
+      "portraitColor": "#a78bfa",
+      "text": "Après avoir digéré nos manuels, le mini trou noir du placard s'est mis à recracher des plans holographiques d'une autre galaxie : un réacteur infini, une télécommande météo et un cuiseur à pâtes quantique !",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 5,
+      "advice": {
+        "archimage": "Un réacteur infini venu d'une autre galaxie ! C'est le rêve de toute ma vie !",
+        "tribun": "Tu as vu la tête de notre cantine ? Le cuiseur à pâtes quantique, c'est la vraie priorité !",
+        "general": "Aujourd'hui des plans, demain un monstre tentaculaire. On ferme le placard !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Construire le réacteur infini pour régler nos problèmes d'énergie",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": 16,
+            "armee": -6,
+            "savoir": 10
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Énergie illimitée ! Bon, le réacteur ronronne parfois dans une langue inconnue, mais les batteries sont à 100 %.",
+          "mood": "mystic"
+        },
+        {
+          "id": "b",
+          "label": "Construire le cuiseur à pâtes quantique pour la cantine",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 16,
+            "tresor": -4,
+            "armee": 0,
+            "savoir": 6
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Des pâtes al dente parfaites en 0,002 secondes ! Tout le monde nomme Vex « Grand Chef de la Galaxie ».",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Refermer enfin le trou noir avant qu'il ne recrache quelque chose de vivant",
+          "shortHint": "Sécurité ++",
+          "effects": {
+            "peuple": -4,
+            "tresor": 4,
+            "armee": 14,
+            "savoir": -8
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "POP ! Le trou noir disparaît en laissant juste un petit mot flottant : « Merci pour la lecture ! »",
+          "mood": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "c64_cathedrale_fluo",
+      "title": "La Grande Procession des Gilets Fluo",
+      "category": "Habitants",
+      "speaker": "Médiateur Milo",
+      "speakerIcon": "🗣️",
+      "portraitColor": "#4ade80",
+      "text": "Le Culte du Cône de Chantier organise son festival annuel devant la mine ! Mille personnes en gilets jaune fluo brillent si fort qu'on nous voit depuis l'orbite !",
+      "initialUnlocked": false,
+      "repeatable": false,
+      "weight": 1.4,
+      "minTurn": 5,
+      "advice": {
+        "chanceliere": "Mille fans de sécurité chantier devant notre porte ? Sortez les stocks de casques à vendre !",
+        "tribun": "Une fête où tout le monde porte un gilet fluo et répare nos nids-de-poule, j'adore !",
+        "archimage": "Ce phare jaune fluo est visible à 40 kilomètres : profitons-en pour contacter nos voisins !"
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Lancer un grand banquet de la sécurité routière avec eux",
+          "shortHint": "Habitants ++",
+          "effects": {
+            "peuple": 14,
+            "tresor": -10,
+            "armee": 6,
+            "savoir": 2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Fête géante ultra-sécurisée : personne ne trébuche, tout le monde porte son casque et ils réparent notre route d'accès !",
+          "mood": "positive"
+        },
+        {
+          "id": "b",
+          "label": "Ouvrir une boutique officielle de casques et gilets souvenirs",
+          "shortHint": "Réserves ++",
+          "effects": {
+            "peuple": 4,
+            "tresor": 16,
+            "armee": -4,
+            "savoir": -2
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Rupture de stock en vingt minutes ! Lyra compte les piles avec des étoiles dans les yeux.",
+          "mood": "positive"
+        },
+        {
+          "id": "c",
+          "label": "Utiliser leur éclat jaune fluo comme balise pour guider les abris amis",
+          "shortHint": "Science & Magie +",
+          "effects": {
+            "peuple": 8,
+            "tresor": 4,
+            "armee": -6,
+            "savoir": 12
+          },
+          "unlocks": [],
+          "blocks": [],
+          "resultText": "Trois convois pacifiques d'abris voisins repèrent la lueur jaune à 40 km et viennent établir une route d'échange !",
+          "mood": "mystic"
         }
       ]
     }
