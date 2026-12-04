@@ -310,14 +310,6 @@
           const godSvc = host.services && typeof host.services.get === "function" ? host.services.get("god_param_mode") : null;
           const godActive = Boolean(godSvc && typeof godSvc.isActive === "function" && godSvc.isActive());
 
-          const cinematicRowEl = document.getElementById("settings-cinematic-row");
-          const cinematicRule = rulesByFilename.get("__cinematics__");
-          if (cinematicRowEl && cinematicRule) {
-            const cinVisible = Boolean(state.visible[cinematicRule.id]);
-            cinematicRowEl.classList.toggle("ppe-cinematic-visible", cinVisible);
-            cinematicRowEl.classList.toggle("ext-setting-hidden-by-rule", !(godActive || cinVisible));
-          }
-
           const slotEl = document.getElementById("settings-extensions-slot");
           if (!slotEl) return;
           const sec = slotEl.querySelector(".settings-ext-section");

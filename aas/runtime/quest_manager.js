@@ -1675,6 +1675,22 @@
     // Note : evaluateAutoStarts() est appelé explicitement par game_engine.js après le chargement de la sauvegarde (boot / loadSlot / startNewGame),
     // pour éviter d'écrire des flags et d'écraser le slot localStorage avant la lecture de la sauvegarde.
 
+    function reset() {
+      notifQueue.length = 0;
+      activeNotif = null;
+      unreadCount = 0;
+      if (notifOverlayEl) {
+        notifOverlayEl.innerHTML = "";
+        notifOverlayEl.classList.remove("open");
+      }
+      setGamePaused("quest_notif", false);
+      journalOpen = false;
+      if (journalOverlay) {
+        journalOverlay.style.display = "none";
+      }
+      setGamePaused("quest_journal", false);
+    }
+
     return {
       all: () => getList().slice(),
       get: (qid) => getQuest(qid),
@@ -1694,6 +1710,7 @@
       reconcileAutoTriggers,
       refreshJournalUi,
       toggleJournal,
+      reset,
       isJournalOpen: () => journalOpen,
       isNotifOpen: () => Boolean(activeNotif),
       dismissNotification: () => dismissActiveNotification(false),

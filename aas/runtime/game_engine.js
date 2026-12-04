@@ -481,10 +481,6 @@
   const settingsRestartConfirmEl = document.getElementById("settings-restart-confirm");
   const settingsRestartCancelBtnEl = document.getElementById("settings-restart-cancel-btn");
   const settingsRestartConfirmBtnEl = document.getElementById("settings-restart-confirm-btn");
-  const settingsCinematicRowEl = document.getElementById("settings-cinematic-row");
-  const settingsCinematicDescEl = document.getElementById("settings-cinematic-desc");
-  const settingsCinematicSelectEl = document.getElementById("settings-cinematic-select");
-  const settingsCinematicPlayBtnEl = document.getElementById("settings-cinematic-play-btn");
 
   // Elements & Recipes index (base + couche d'éléments ajoutés par les extensions actives)
   const extensionElementsByFile = new Map(); // extKey -> Array<Element>
@@ -559,7 +555,6 @@
     settingsScenarioRowEl, settingsScenarioSelectEl, settingsScenarioConfirmEl,
     settingsScenarioCancelBtnEl, settingsScenarioResumeBtnEl, settingsScenarioRestartBtnEl,
     settingsRestartBtnEl, settingsRestartConfirmEl, settingsRestartCancelBtnEl, settingsRestartConfirmBtnEl,
-    settingsCinematicRowEl, settingsCinematicDescEl, settingsCinematicSelectEl, settingsCinematicPlayBtnEl,
   });
 
   Object.assign(app.world, {
@@ -2409,7 +2404,6 @@
     returnAlienToShipDistance,
     restartGameFromSettings,
     openSettingsUI,
-    refreshSettingsCinematics,
     closeSettingsUI,
     closeSettingsConfirmBubble,
     enableSwipeSwitch,
@@ -4576,6 +4570,7 @@
 
   function deactivateAllExtensions() {
     extSlotGeneration++;
+    loadingExtensions.clear();
     for (const k of Array.from(activeExtensions.keys())) {
       deactivateExtension(k, { immediate: true });
     }
@@ -4583,9 +4578,106 @@
       settingsExtSlotEl.querySelectorAll("[data-ext-setting]").forEach((el) => el.remove());
       cleanupSettingsExtContainerIfEmpty();
     }
-    if (settingsCinematicRowEl) {
-      settingsCinematicRowEl.classList.remove("ppe-cinematic-visible");
+  }
+
+  function resetRuntimeForNewGame() {
+    if (app.state.shipPilotActive && typeof stopShipPilot === "function") {
+      try { stopShipPilot({ land: false }); } catch (_e) {}
     }
+    if (app.state.shipFlightAnim) {
+      const f = app.state.shipFlightAnim;
+      app.state.shipFlightAnim = null;
+      if (f && typeof f.resolveFlight === "function") {
+        try { f.resolveFlight({ completed: false, cancelled: true }); } catch (_e) {}
+      }
+      setGamePaused("biome_travel", false);
+    }
+    if (typeof closeExtModal === "function") {
+      try { closeExtModal(); } catch (_e) {}
+    }
+    if (typeof closeExtFrame === "function") {
+      try { closeExtFrame(); } catch (_e) {}
+    }
+    titleCardQueue.length = 0;
+    app.state.currentTitleCardItem = null;
+    if (titleCardTimer) { clearTimeout(titleCardTimer); titleCardTimer = null; }
+    app.state.extTitleCardOpen = false;
+    if (extTitleCardOverlayEl) extTitleCardOverlayEl.classList.remove("open");
+    if (typeof updateTitleCardSkipBtn === "function") updateTitleCardSkipBtn();
+    setGamePaused("title_card", false);
+
+    const dlgSvc = hostServicesMap.get("dialogue");
+    if (dlgSvc && typeof dlgSvc.reset === "function") {
+      try { dlgSvc.reset(); } catch (_e) {}
+    } else if (dlgSvc && typeof dlgSvc.close === "function") {
+      try { dlgSvc.close(); } catch (_e) {}
+    }
+    const qSvc = hostServicesMap.get("quests");
+    if (qSvc && typeof qSvc.reset === "function") {
+      try { qSvc.reset(); } catch (_e) {}
+    }
+    const bubblesSvc = hostServicesMap.get("alien_bubbles");
+    if (bubblesSvc && typeof bubblesSvc.close === "function") {
+      try { bubblesSvc.close(); } catch (_e) {}
+    }
+    const interludeSvc = hostServicesMap.get("ingameInterludes") || (window.AssemblageRuntime && window.AssemblageRuntime.ingameInterludes);
+    if (interludeSvc && typeof interludeSvc.stop === "function") {
+      try { interludeSvc.stop(); } catch (_e) {}
+    }
+    if (window.AssemblageCinematics && typeof window.AssemblageCinematics.stopOverlay === "function") {
+      try { window.AssemblageCinematics.stopOverlay(); } catch (_e) {}
+    }
+
+    for (const reason of Array.from(gamePausedReasons)) {
+      if (reason !== "page_hidden" && reason !== "fs_pause") {
+        gamePausedReasons.delete(reason);
+      }
+    }
+    if (typeof interactionLockReasons !== "undefined" && interactionLockReasons && typeof interactionLockReasons.clear === "function") {
+      interactionLockReasons.clear();
+    }
+    if (typeof document !== "undefined" && document.body) {
+      document.body.classList.remove("assemblage-interactions-locked");
+    }
+
+    extElementActions.length = 0;
+    extClaimedTouchIds.clear();
+    keys.clear();
+
+    app.state.slotA = "";
+    app.state.slotB = "";
+    app.state.inspectedId = "";
+    app.state.shipViewMode = "hub";
+    app.state.levelFilter = 0;
+    app.state.showDescDetails = false;
+    app.state.showUses = false;
+    app.state.showShipCompassNeedle = true;
+    app.state.alienKnockbackVx = 0;
+    app.state.alienKnockbackVy = 0;
+    app.state.alienKnockbackTimer = 0;
+    app.state.alienHitFlash = 0;
+    app.state.hasTarget = false;
+    app.state.isHolding = false;
+    app.state.joyActive = false;
+    app.state.moveTouchId = null;
+    app.state.joyTouchId = null;
+    app.state.clickRippleTime = 0;
+    app.state.p2pSoloSnapshot = null;
+
+    if (ship) {
+      ship.x = 0;
+      ship.y = 0;
+      ship.vx = 0;
+      ship.vy = 0;
+      ship.angle = 0;
+      ship.isPiloting = false;
+      ship.thrusterPower = 0;
+      ship.isDrifting = false;
+      ship.isBoosting = false;
+    }
+    if (cam) cam.angle = 0;
+    window.AssemblageBoatSwimActive = false;
+    window.AssemblageBoatSwimMode = "foot";
   }
 
   async function loadAndActivateExtension(extDef, isFreshUnlock, forceReload = false, isSilentRestore = false) {
@@ -4944,6 +5036,13 @@
     deactivateExtension,
     loadAndActivateExtension,
     deactivateAllExtensions,
+    resetRuntimeForNewGame,
+    syncBiomeDefaultParallax25D,
+    syncBiomeAudioImmediate: () => {
+      if (biomeAudio && typeof biomeAudio.syncBiome === "function") {
+        biomeAudio.syncBiome(app.state.activeBiomeId, { immediate: true });
+      }
+    },
   });
 
   const {

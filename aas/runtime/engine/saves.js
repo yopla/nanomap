@@ -773,6 +773,9 @@
     }
 
     function startNewGame(slotId) {
+      if (typeof api.resetRuntimeForNewGame === "function") {
+        api.resetRuntimeForNewGame();
+      }
       state.currentSlotId = slotId;
       state.currentSlotCreatedAt = "";
       state.playTimeSec = 0;
@@ -803,43 +806,64 @@
       if (typeof api.clearAllChunkActors === "function") api.clearAllChunkActors();
       randomizeBiomeSeeds();
       purgeOrphanedLegacyBiomeKeys(false);
-      const biomes = state.biomes;
-      const startBiome = biomes.find((b) => b && !b.locked) || biomes[0];
-      api.applyActiveBiomeParams(startBiome?.id || "plaine_astrale");
-      const nextGen = api.getActiveBiomeGenerator();
-      if (nextGen && typeof nextGen.reset === "function") {
-        try { nextGen.reset(); } catch (_e) {}
-      }
-      chunks.clear();
-      state.lastCenterKey = "";
       state.shipPosByBiome = {};
       if (world.ship) {
         world.ship.x = 0;
         world.ship.y = 0;
       }
+      const biomes = state.biomes;
+      const startBiome = biomes.find((b) => b && !b.locked) || biomes[0];
+      api.applyActiveBiomeParams(startBiome?.id || "plaine_astrale");
+      const nextGen = api.getActiveBiomeGenerator();
+      if (nextGen && typeof nextGen.reset === "function") {
+        try { nextGen.reset({ fromNewGame: true }); } catch (_e) {}
+      }
+      chunks.clear();
+      state.lastCenterKey = "";
       alien.x = 115;
       alien.y = 70;
       alien.vx = 0;
       alien.vy = 0;
       alien.facing = Math.PI * 0.25;
       alien.distance = 0;
+      state.targetWorldX = alien.x;
+      state.targetWorldY = alien.y;
+      state.hasTarget = false;
       cam.x = alien.x;
       cam.y = alien.y;
+      api.resetZoomToAlien();
       api.setUseJoystick(false, true);
       if (typeof api.resetSettingsBtnPosition === "function") api.resetSettingsBtnPosition();
       state.hintDismissed = false;
       hintEl.style.opacity = "1";
       state.shipContactLocked = false;
+      state.lastSavedPosX = alien.x;
+      state.lastSavedPosY = alien.y;
+      state.autosaveDirty = false;
+      state.autosaveTimer = 0;
       api.updateChunks(alien.x, alien.y);
+      if (typeof api.syncBiomeDefaultParallax25D === "function") api.syncBiomeDefaultParallax25D();
+      if (typeof api.syncBiomeAudioImmediate === "function") api.syncBiomeAudioImmediate();
       saveCurrentSlot(true, slotId);
       purgeOrphanedLegacyBiomeKeys(false);
       api.renderShipUI();
       if (state.shipViewMode === "saves") renderSavesView();
-      api.syncUnlockedExtensions(false);
-      const questSvc = world.hostServicesMap && world.hostServicesMap.get("quests");
-      if (questSvc && typeof questSvc.evaluateAutoStarts === "function") {
-        questSvc.evaluateAutoStarts(true);
-        if (typeof questSvc.refreshJournalUi === "function") questSvc.refreshJournalUi();
+      if (typeof api.requestPausedRedraw === "function") api.requestPausedRedraw();
+
+      const finishNewGameQuests = () => {
+        const questSvc = world.hostServicesMap && world.hostServicesMap.get("quests");
+        if (questSvc && typeof questSvc.evaluateAutoStarts === "function") {
+          questSvc.evaluateAutoStarts(true);
+          if (typeof questSvc.refreshJournalUi === "function") questSvc.refreshJournalUi();
+        }
+        saveCurrentSlot(true, slotId);
+        if (typeof api.requestPausedRedraw === "function") api.requestPausedRedraw();
+      };
+      const extSyncPromise = api.syncUnlockedExtensions(false);
+      if (extSyncPromise && typeof extSyncPromise.then === "function") {
+        extSyncPromise.then(finishNewGameQuests, finishNewGameQuests);
+      } else {
+        finishNewGameQuests();
       }
       api.showToast(`✨ Nouvelle partie démarrée (${slotId}) !`);
     }

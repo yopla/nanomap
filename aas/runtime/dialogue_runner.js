@@ -894,14 +894,24 @@
       return true;
     }
 
-    function close() {
-      if (!activeState) return;
+    function close(opts = null) {
+      if (!activeState) {
+        if (overlayEl) overlayEl.style.display = "none";
+        setGamePaused("dialogue", false);
+        return;
+      }
       const closedId = activeState.dialogue.id;
       stopPortraitAnim();
       activeState = null;
       if (overlayEl) overlayEl.style.display = "none";
       setGamePaused("dialogue", false);
-      emitHostEvent("dialogue:ended", { dialogueId: closedId });
+      if (!(opts && opts.silent)) {
+        emitHostEvent("dialogue:ended", { dialogueId: closedId });
+      }
+    }
+
+    function reset() {
+      close({ silent: true });
     }
 
     function refreshActive() {
@@ -939,6 +949,7 @@
       getForActor: (actorId) => getForActor(actorId),
       start,
       close,
+      reset,
       refreshActive,
       isOpen: () => Boolean(activeState),
     };

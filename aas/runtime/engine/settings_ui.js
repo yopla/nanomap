@@ -1,4 +1,4 @@
-// Menu Paramètres : sélecteur de scénarios, retour vaisseau, restart, cinématiques & swipe-switch.
+// Menu Paramètres : sélecteur de scénarios, retour vaisseau, restart & swipe-switch.
 (function () {
   window.AssemblageRuntime = window.AssemblageRuntime || {};
 
@@ -35,16 +35,11 @@
       settingsRestartConfirmEl,
       settingsRestartCancelBtnEl,
       settingsRestartConfirmBtnEl,
-      settingsCinematicRowEl,
-      settingsCinematicDescEl,
-      settingsCinematicSelectEl,
-      settingsCinematicPlayBtnEl,
     } = dom;
 
     let availableScenariosCache = [];
     let scenariosResolvedOnce = false;
     let pendingScenarioTarget = null;
-    let availableCinematicsCache = [];
 
     function resetSettingsRestartConfirm() {
       if (settingsRestartConfirmEl) settingsRestartConfirmEl.classList.remove("open");
@@ -283,73 +278,10 @@
       } else {
         renderSettingsScenarioSelector();
       }
-      refreshSettingsCinematics();
       syncAudioMuteButtons();
       const haOpen = getHostAudio();
       if (haOpen && typeof haOpen.playSfx === "function") haOpen.playSfx("ui_open");
       if (typeof api.syncHistoryGuard === "function") api.syncHistoryGuard();
-    }
-
-    function filterScenarioCinematics(list) {
-      if (!Array.isArray(list) || !list.length) return [];
-      const enabledExtensions = (data && data.extensionsData && Array.isArray(data.extensionsData.extensions))
-        ? data.extensionsData.extensions.filter((e) => e && e.enabled !== false)
-        : [];
-      const haystacks = [
-        enabledExtensions,
-        data ? data.dialoguesData : null,
-        data ? data.questsData : null,
-        data ? data.rewardsData : null,
-        data ? data.gameConfig : null,
-      ];
-      let blob = "";
-      try {
-        blob = JSON.stringify(haystacks) || "";
-      } catch (_e) {
-        blob = "";
-      }
-      if (!blob) return list;
-      return list.filter((item) => {
-        const cid = item && item.id ? String(item.id).trim() : "";
-        if (!cid) return false;
-        const escaped = cid.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const re = new RegExp(`(?:^|[^a-zA-Z0-9_])${escaped}(?:$|[^a-zA-Z0-9_])`);
-        return re.test(blob);
-      });
-    }
-
-    async function refreshSettingsCinematics() {
-      if (!settingsCinematicRowEl || !window.AssemblageCinematics) {
-        if (settingsCinematicRowEl) settingsCinematicRowEl.style.display = "none";
-        return;
-      }
-      const list = await window.AssemblageCinematics.listCinematics();
-      availableCinematicsCache = filterScenarioCinematics(Array.isArray(list) ? list : []);
-      if (!availableCinematicsCache.length) {
-        settingsCinematicRowEl.style.display = "none";
-        return;
-      }
-      settingsCinematicRowEl.style.display = "";
-      const prevVal = settingsCinematicSelectEl ? settingsCinematicSelectEl.value : "";
-      if (settingsCinematicSelectEl) {
-        settingsCinematicSelectEl.innerHTML = "";
-        for (const item of availableCinematicsCache) {
-          const opt = document.createElement("option");
-          opt.value = item.id;
-          opt.textContent = item.name || item.id;
-          settingsCinematicSelectEl.appendChild(opt);
-        }
-        if (prevVal && availableCinematicsCache.some((c) => c.id === prevVal)) {
-          settingsCinematicSelectEl.value = prevVal;
-        }
-        settingsCinematicSelectEl.style.display = availableCinematicsCache.length > 1 ? "" : "none";
-      }
-      if (settingsCinematicDescEl) {
-        const cur = availableCinematicsCache.find((c) => settingsCinematicSelectEl && c.id === settingsCinematicSelectEl.value) || availableCinematicsCache[0];
-        settingsCinematicDescEl.textContent = availableCinematicsCache.length > 1
-          ? "Choisissez et lancez une cinématique vectorielle."
-          : (cur.name || "Lire l'animation cinématique vectorielle.");
-      }
     }
 
     function closeSettingsUI() {
@@ -798,22 +730,6 @@
     if (settingsRestartConfirmBtnEl) {
       settingsRestartConfirmBtnEl.addEventListener("click", restartGameFromSettings);
     }
-    if (settingsCinematicPlayBtnEl) {
-      settingsCinematicPlayBtnEl.addEventListener("click", () => {
-        if (!window.AssemblageCinematics) return;
-        const chosenId = (settingsCinematicSelectEl && settingsCinematicSelectEl.value)
-          || (availableCinematicsCache[0] && availableCinematicsCache[0].id)
-          || "arrivee_vaisseau_alien";
-        closeSettingsUI();
-        const interludeSvc = (world && world.hostServicesMap && world.hostServicesMap.get("ingameInterludes"))
-          || (window.AssemblageRuntime && window.AssemblageRuntime.ingameInterludes);
-        if (interludeSvc && typeof interludeSvc.has === "function" && interludeSvc.has(chosenId)) {
-          interludeSvc.play(chosenId);
-          return;
-        }
-        window.AssemblageCinematics.playOverlay(chosenId);
-      });
-    }
     joystickToggleEl.addEventListener("change", () => {
       api.setUseJoystick(joystickToggleEl.checked, true);
       const haTog = getHostAudio();
@@ -1008,7 +924,6 @@
       returnAlienToShipDistance,
       restartGameFromSettings,
       openSettingsUI,
-      refreshSettingsCinematics,
       closeSettingsUI,
       openSettingsConfirmBubble,
       closeSettingsConfirmBubble,
