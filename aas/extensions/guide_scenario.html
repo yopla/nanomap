@@ -1231,9 +1231,13 @@
           || (window.AssemblageRuntime && window.AssemblageRuntime.ingameInterludes)
           || null;
         const rawCinId = String(action.playCinematic || "").trim();
+        const rawVideoSpec = action.playVideoUrl || action.playYoutubeUrl || "";
+        const rawVideoUrl = (rawVideoSpec && typeof rawVideoSpec === "object")
+          ? ((String(rawVideoSpec.portrait || "").trim() || String(rawVideoSpec.landscape || "").trim()) ? rawVideoSpec : null)
+          : (String(rawVideoSpec).trim() || null);
         const explicitInterludeId = String(action.playIngameInterlude || "").trim();
         const interludeId = explicitInterludeId
-          || (rawCinId && interludeSvc && typeof interludeSvc.has === "function" && interludeSvc.has(rawCinId) ? rawCinId : "");
+          || (!rawVideoUrl && rawCinId && interludeSvc && typeof interludeSvc.has === "function" && interludeSvc.has(rawCinId) ? rawCinId : "");
 
         if (interludeId && interludeSvc && typeof interludeSvc.play === "function") {
           cinematicPlaying = true;
@@ -1251,7 +1255,7 @@
             cinematicPlaying = false;
             flushModalQueue();
           });
-        } else if (rawCinId && window.AssemblageCinematics && typeof window.AssemblageCinematics.playOverlay === "function") {
+        } else if ((rawVideoUrl || rawCinId) && window.AssemblageCinematics && typeof window.AssemblageCinematics.playOverlay === "function") {
           cinematicPlaying = true;
           if (host.game && typeof host.game.stopMovement === "function") host.game.stopMovement();
           const hasPause = Boolean(host.game && typeof host.game.pause === "function" && typeof host.game.resume === "function");
@@ -1276,12 +1280,22 @@
               else flushModalQueue();
             }
           };
-          Promise.resolve(window.AssemblageCinematics.playOverlay(rawCinId, {
-            muted: isMuted,
-            onComplete() {
-              finishCin(120);
-            },
-          })).then((ok) => {
+          const cinPromise = (rawVideoUrl && typeof window.AssemblageCinematics.playYoutubeOverlay === "function")
+            ? window.AssemblageCinematics.playYoutubeOverlay(rawVideoUrl, rawCinId, {
+              muted: isMuted,
+              timeoutMs: Number(action.videoTimeoutMs || 5000),
+              portraitCropScale: Number(action.portraitCropScale || 1),
+              onComplete() {
+                finishCin(120);
+              },
+            })
+            : window.AssemblageCinematics.playOverlay(rawCinId, {
+              muted: isMuted,
+              onComplete() {
+                finishCin(120);
+              },
+            });
+          Promise.resolve(cinPromise).then((ok) => {
             if (!ok) finishCin(0);
           }).catch(() => {
             finishCin(0);

@@ -3692,6 +3692,304 @@
       raf = requestAnimationFrame(tick);
       return true;
     },
+
+    async playYoutubeOverlay(videoUrlOrId, fallbackCinId, opts = {}) {
+      const extractId = (raw) => {
+        const s = String(raw || "").trim();
+        if (!s) return "";
+        if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+        const m = s.match(/(?:youtube\.com\/(?:shorts\/|watch\?(?:.*&)?v=|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+        return m ? m[1] : "";
+      };
+
+      const resolveOrientationSource = (src) => {
+        if (src && typeof src === "object") {
+          const vv = typeof window !== "undefined" ? window.visualViewport : null;
+          const vw = (vv && vv.width) || (typeof window !== "undefined" ? window.innerWidth : 0) || 0;
+          const vh = (vv && vv.height) || (typeof window !== "undefined" ? window.innerHeight : 0) || 0;
+          const isLandscape = vw > vh;
+          return isLandscape
+            ? (src.landscape || src.portrait || "")
+            : (src.portrait || src.landscape || "");
+        }
+        return src || "";
+      };
+
+      const runFallback = () => {
+        if (fallbackCinId) {
+          return AssemblageCinematics.playOverlay(fallbackCinId, opts);
+        }
+        if (typeof opts.onComplete === "function") opts.onComplete();
+        return Promise.resolve(false);
+      };
+
+      const videoId = extractId(resolveOrientationSource(videoUrlOrId));
+      if (!videoId || typeof document === "undefined") {
+        return runFallback();
+      }
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        return runFallback();
+      }
+
+      const timeoutMs = Math.max(1500, Number(opts.timeoutMs || 5000));
+      const portraitCropScale = Math.max(1, Number(opts.portraitCropScale || 1));
+      const forceMuted = opts.muted === true;
+      const hasActivation = typeof navigator !== "undefined" && navigator.userActivation && navigator.userActivation.hasBeenActive;
+      let isMutedState = forceMuted || !hasActivation;
+
+      const wrap = document.createElement("div");
+      wrap.id = "assemblage-cinematic-overlay";
+      wrap.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:99999;margin:0;padding:0;overflow:hidden;background:#050814;touch-action:none;user-select:none;-webkit-user-select:none;";
+
+      const playerMountId = `assemblage-yt-player-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+      const playerMount = document.createElement("div");
+      playerMount.id = playerMountId;
+      playerMount.style.cssText = "position:absolute;inset:0;width:100%;height:100%;background:#050814;transform-origin:center center;";
+      wrap.appendChild(playerMount);
+
+      const applyCrop = () => {
+        if (portraitCropScale <= 1) {
+          playerMount.style.transform = "";
+          return;
+        }
+        const vv = window.visualViewport;
+        const vw = (vv && vv.width) || window.innerWidth || 0;
+        const vh = (vv && vv.height) || window.innerHeight || 0;
+        playerMount.style.transform = (vw <= vh) ? `scale(${portraitCropScale})` : "";
+      };
+      applyCrop();
+
+      const loaderEl = document.createElement("div");
+      loaderEl.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#050814;z-index:2;pointer-events:none;transition:opacity 0.25s ease;";
+      loaderEl.innerHTML = "<div style=\"width:36px;height:36px;border-radius:50%;border:3px solid rgba(56,224,209,0.22);border-top-color:#38e0d1;animation:assemblageYtSpin 0.85s linear infinite;\"></div>";
+      wrap.appendChild(loaderEl);
+
+      if (!document.getElementById("assemblage-yt-spin-style")) {
+        const st = document.createElement("style");
+        st.id = "assemblage-yt-spin-style";
+        st.textContent = "@keyframes assemblageYtSpin{to{transform:rotate(360deg)}}";
+        document.head.appendChild(st);
+      }
+
+      const skipBtn = document.createElement("button");
+      skipBtn.type = "button";
+      skipBtn.setAttribute("aria-label", "Passer la vidéo");
+      skipBtn.style.cssText = "position:absolute;right:18px;bottom:18px;z-index:4;width:44px;height:44px;border-radius:50%;border:1.8px solid rgba(56,224,209,0.65);background:rgba(8,14,32,0.78);color:#e8fbff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;backdrop-filter:blur(4px);";
+      skipBtn.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M4 5l9 7-9 7V5zm9 0l9 7-9 7V5z\"/></svg>";
+      wrap.appendChild(skipBtn);
+
+      let muteBtn = null;
+      if (!forceMuted) {
+        muteBtn = document.createElement("button");
+        muteBtn.type = "button";
+        muteBtn.setAttribute("aria-label", "Activer ou couper le son");
+        muteBtn.style.cssText = "position:absolute;left:18px;bottom:18px;z-index:4;height:38px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(56,224,209,0.55);background:rgba(8,14,32,0.78);color:#e8fbff;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;backdrop-filter:blur(4px);";
+        muteBtn.textContent = isMutedState ? "🔇 Activer le son" : "🔊 Son";
+        wrap.appendChild(muteBtn);
+      }
+
+      document.body.appendChild(wrap);
+
+      const biomeAudio = window.AssemblageRuntime && window.AssemblageRuntime.biomeAudio;
+      if (biomeAudio && typeof biomeAudio.setCinematicActive === "function") {
+        try { biomeAudio.setCinematicActive(true); } catch (_e) {}
+      }
+
+      let player = null;
+      let closed = false;
+      let settled = false;
+      let fallbackTimer = 0;
+      let unregisterBack = null;
+
+      const cleanupOverlay = () => {
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = 0;
+        }
+        if (unregisterBack) {
+          try { unregisterBack(); } catch (_e) {}
+          unregisterBack = null;
+        }
+        window.removeEventListener("keydown", onKey, true);
+        window.removeEventListener("resize", applyCrop);
+        window.removeEventListener("orientationchange", applyCrop);
+        if (window.visualViewport) window.visualViewport.removeEventListener("resize", applyCrop);
+        if (player && typeof player.destroy === "function") {
+          try { player.destroy(); } catch (_e) {}
+          player = null;
+        }
+        if (biomeAudio && typeof biomeAudio.setCinematicActive === "function") {
+          try { biomeAudio.setCinematicActive(false); } catch (_e) {}
+        }
+        wrap.remove();
+      };
+
+      const close = () => {
+        if (closed) return;
+        closed = true;
+        settled = true;
+        cleanupOverlay();
+        if (typeof opts.onComplete === "function") opts.onComplete();
+      };
+
+      const fallbackToVector = () => {
+        if (closed || settled) return;
+        closed = true;
+        settled = true;
+        cleanupOverlay();
+        runFallback();
+      };
+
+      const onKey = (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+          close();
+        }
+      };
+
+      window.addEventListener("keydown", onKey, true);
+      window.addEventListener("resize", applyCrop);
+      window.addEventListener("orientationchange", applyCrop);
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", applyCrop);
+      const backNav = window.AssemblageRuntime && window.AssemblageRuntime.backNavigation;
+      if (backNav && typeof backNav.registerHandler === "function") {
+        unregisterBack = backNav.registerHandler("rig_cinematic", () => {
+          close();
+          return true;
+        }, 100);
+      }
+
+      skipBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+      });
+
+      if (muteBtn) {
+        muteBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!player) return;
+          if (isMutedState) {
+            try { if (typeof player.unMute === "function") player.unMute(); } catch (_e) {}
+            isMutedState = false;
+            muteBtn.textContent = "🔊 Son";
+          } else {
+            try { if (typeof player.mute === "function") player.mute(); } catch (_e) {}
+            isMutedState = true;
+            muteBtn.textContent = "🔇 Activer le son";
+          }
+        });
+      }
+
+      fallbackTimer = setTimeout(() => {
+        if (!settled && !closed) {
+          fallbackToVector();
+        }
+      }, timeoutMs);
+
+      const loadYtApi = () => {
+        if (window.YT && typeof window.YT.Player === "function") {
+          return Promise.resolve(window.YT);
+        }
+        if (AssemblageCinematics._ytApiPromise) {
+          return AssemblageCinematics._ytApiPromise;
+        }
+        AssemblageCinematics._ytApiPromise = new Promise((resolve, reject) => {
+          const prevReady = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof prevReady === "function") {
+              try { prevReady(); } catch (_e) {}
+            }
+            if (window.YT && typeof window.YT.Player === "function") {
+              resolve(window.YT);
+            } else {
+              AssemblageCinematics._ytApiPromise = null;
+              reject(new Error("YT API unavailable"));
+            }
+          };
+          const existing = document.querySelector("script[src*='youtube.com/iframe_api']");
+          if (!existing) {
+            const sc = document.createElement("script");
+            sc.src = "https://www.youtube.com/iframe_api";
+            sc.async = true;
+            sc.onerror = () => {
+              AssemblageCinematics._ytApiPromise = null;
+              reject(new Error("Failed to load YouTube IFrame API"));
+            };
+            document.head.appendChild(sc);
+          }
+        });
+        return AssemblageCinematics._ytApiPromise;
+      };
+
+      try {
+        const YT = await loadYtApi();
+        if (closed || settled) return true;
+        const playerVars = {
+          autoplay: 1,
+          mute: isMutedState ? 1 : 0,
+          controls: 0,
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          iv_load_policy: 3,
+          disablekb: 1,
+          fs: 0,
+        };
+        if (window.location && (window.location.protocol === "http:" || window.location.protocol === "https:")) {
+          playerVars.origin = window.location.origin;
+        }
+        player = new YT.Player(playerMountId, {
+          videoId,
+          width: "100%",
+          height: "100%",
+          playerVars,
+          events: {
+            onReady(ev) {
+              if (closed || settled) return;
+              try {
+                if (isMutedState && ev.target && typeof ev.target.mute === "function") {
+                  ev.target.mute();
+                }
+                if (ev.target && typeof ev.target.playVideo === "function") {
+                  ev.target.playVideo();
+                }
+              } catch (_e) {}
+            },
+            onStateChange(ev) {
+              if (closed) return;
+              if (ev.data === YT.PlayerState.PLAYING) {
+                settled = true;
+                if (fallbackTimer) {
+                  clearTimeout(fallbackTimer);
+                  fallbackTimer = 0;
+                }
+                loaderEl.style.opacity = "0";
+                setTimeout(() => { if (loaderEl.parentNode) loaderEl.remove(); }, 260);
+              } else if (ev.data === YT.PlayerState.ENDED) {
+                close();
+              }
+            },
+            onError() {
+              if (!settled && !closed) {
+                fallbackToVector();
+              } else if (!closed) {
+                close();
+              }
+            },
+          },
+        });
+        return true;
+      } catch (_err) {
+        if (!settled && !closed) {
+          fallbackToVector();
+        }
+        return true;
+      }
+    },
   };
 
   window.AssemblageRigs = AssemblageRigs;
@@ -3702,5 +4000,6 @@
     window.AssemblageVisuals.ensureCinematic = (id) => AssemblageCinematics.loadCinematic(id).then(Boolean);
     window.AssemblageVisuals.drawCinematic = AssemblageCinematics.draw;
     window.AssemblageVisuals.playCinematicOverlay = AssemblageCinematics.playOverlay;
+    window.AssemblageVisuals.playYoutubeOverlay = AssemblageCinematics.playYoutubeOverlay;
   }
 })();
