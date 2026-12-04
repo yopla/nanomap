@@ -11,16 +11,6 @@
 			"isBase": false,
 			"isDefault": true,
 			"name": "La totale une"
-		},
-		{
-			"description": "Variante en monde ouvert de « La totale une » : même campagne, mêmes quêtes, PNJ, éléments et 4 fins, mais tous les biomes sont ouverts et la Boussole est active dès le début.",
-			"exported": true,
-			"icon": "🌍",
-			"id": "la_totale_une_monde_ouvert",
-			"includeInExport": true,
-			"isBase": false,
-			"isDefault": false,
-			"name": "La totale une — Monde Ouvert"
 		}
 	],
 	"version": 1

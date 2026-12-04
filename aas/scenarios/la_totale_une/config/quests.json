@@ -1,1154 +1,1131 @@
 {
-	"version": 1,
 	"notifyAfterFlag": "emissaire_polypode_parle",
 	"quests": [
 		{
-			"id": "q_radio_campagne",
-			"title": "Récupérer la radio",
-			"icon": "📡",
-			"category": "main",
-			"description": "Forgez le 🌟 Cœur de Supernova (Niv. 5) pour récupérer la 📻 Radio auprès des Polypodes.",
 			"autoStart": true,
-			"startFlag": "",
-			"giverActorId": "",
-			"tags": [
-				"campagne",
-				"quete",
-				"polypode"
-			],
-			"stages": [
-				{
-					"stage": 10,
-					"text": "Récoltez 🔩 Boulon + 💧 Rosée et bâtissez une 🧿 Sonde de Faille pour activer la Boussole 🧭.",
-					"status": "active",
-					"markerAnchorId": "",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1
-				},
-				{
-					"stage": 20,
-					"text": "Parlez à l'Émissaire Polypode 🐙 (Plaines Astrales).",
-					"status": "active",
-					"markerAnchorId": "ancre_emissaire_polypode",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1
-				},
-				{
-					"stage": 30,
-					"text": "Activez le Joystick (👽) et parcourez 100 m dans 🌋 Volcan & ❄️ Glace.",
-					"status": "active",
-					"markerAnchorId": "",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "joystick",
-							"icon": "🕹️",
-							"label": "Activer le Joystick (👽 Paramètres)",
-							"flagKey": "volcan_glace_debloques"
-						},
-						{
-							"id": "volcan",
-							"icon": "🌋",
-							"label": "100 m dans Lave Volcanique",
-							"flagKey": "volcan_visite",
-							"statKey": "volcan_distance_m",
-							"target": 100,
-							"markerBiomeId": "caldeira_magma"
-						},
-						{
-							"id": "glace",
-							"icon": "❄️",
-							"label": "100 m dans Toundra Glaciaire",
-							"flagKey": "glace_visitee",
-							"statKey": "glace_distance_m",
-							"target": 100,
-							"markerBiomeId": "toundra_glaciaire"
-						}
-					]
-				},
-				{
-					"stage": 40,
-					"text": "Battez 3 mobs en 🍄 Jungle Fongique et parlez au PNJ du ⚡ Désert Ionique.",
-					"status": "active",
-					"markerAnchorId": "",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "champi_chasse",
-							"icon": "🍄",
-							"label": "3 mobs en Jungle Fongique",
-							"flagKey": "champi_chasse_ok",
-							"statKey": "champi_kills",
-							"target": 3,
-							"markerBiomeId": "jungle_fongique"
-						},
-						{
-							"id": "guide_ion",
-							"icon": "⚡",
-							"label": "Parler au PNJ du Désert Ionique",
-							"flagKey": "guide_ion_parle",
-							"markerAnchorId": "ancre_guide_ion",
-							"markerBiomeId": "desert_ionique"
-						}
-					]
-				},
-				{
-					"stage": 42,
-					"text": "Battez 3 mobs en 🍄 Jungle Fongique et forgez 📡 Relais Zéphyr (Niv. 3).",
-					"status": "active",
-					"markerAnchorId": "",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "champi_chasse",
-							"icon": "🍄",
-							"label": "3 mobs en Jungle Fongique",
-							"flagKey": "champi_chasse_ok",
-							"statKey": "champi_kills",
-							"target": 3,
-							"markerBiomeId": "jungle_fongique"
-						},
-						{
-							"id": "balise_relais",
-							"icon": "📻",
-							"label": "Forger Relais Zéphyr (Niv. 3)",
-							"flagKey": "relais_onde_pret"
-						}
-					]
-				},
-				{
-					"stage": 45,
-					"text": "Parlez à l'Émissaire Polypode 🐙 (Plaines Astrales).",
-					"status": "active",
-					"markerAnchorId": "ancre_emissaire_polypode",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1
-				},
-				{
-					"stage": 47,
-					"text": "Parlez au Savant Dino 🔭 (Plaines Astrales).",
-					"status": "active",
-					"markerAnchorId": "ancre_savant_dino",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1
-				},
-				{
-					"stage": 50,
-					"text": "Épreuves : 🪷 Marais & ☄️ Cratère.",
-					"status": "active",
-					"markerAnchorId": "",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "marais_visite",
-							"icon": "🪷",
-							"label": "Visiter le Marais",
-							"flagKey": "marais_visite",
-							"hideIfFlag": "marais_visite",
-							"markerBiomeId": "marais"
-						},
-						{
-							"id": "marais_blob",
-							"icon": "🫧",
-							"label": "Marais : toucher un blob élastique",
-							"flagKey": "marais_blob_ok",
-							"showIfFlag": "marais_visite",
-							"hideIfFlag": "marais_blob_ok",
-							"markerBiomeId": "marais"
-						},
-						{
-							"id": "marais_tentacule",
-							"icon": "🌿",
-							"label": "Marais : toucher un tentacule",
-							"flagKey": "marais_tentacule_ok",
-							"showIfFlag": "marais_blob_ok",
-							"hideIfFlag": "marais_tentacule_ok",
-							"markerBiomeId": "marais"
-						},
-						{
-							"id": "marais_liane",
-							"icon": "🪢",
-							"label": "Marais : toucher une liane",
-							"flagKey": "chasse_marais_ok",
-							"showIfFlag": "marais_tentacule_ok",
-							"markerBiomeId": "marais"
-						},
-						{
-							"id": "helldive",
-							"icon": "☄️",
-							"label": "1 mission Cratère",
-							"flagKey": "mission_helldive_ok",
-							"markerBiomeId": "cratere_helldive"
-						}
-					]
-				},
-				{
-					"stage": 55,
-					"text": "Parlez au 🔭 Savant Dino et à l'🐙 Émissaire Polypode, puis livrez la Lunette et le Médaillon.",
-					"status": "active",
-					"markerAnchorId": "ancre_savant_dino",
-					"markerAnchorIds": [
-						"ancre_savant_dino",
-						"ancre_emissaire_polypode"
-					],
-					"setFlag": "etape_6_2_atteinte",
-					"rewardElementId": "",
-					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "parler_savant_dino_6_2",
-							"icon": "🔭",
-							"label": "Parler au Savant Dino",
-							"flagKey": "savant_dino_6_2_parle",
-							"hideIfFlag": "savant_dino_6_2_parle",
-							"markerAnchorId": "ancre_savant_dino"
-						},
-						{
-							"id": "telescope_dino",
-							"icon": "🔭",
-							"label": "Faire la Lunette → Savant Dino",
-							"flagKey": "telescope_dino_livre",
-							"showIfFlag": "savant_dino_6_2_parle",
-							"markerAnchorId": "ancre_savant_dino"
-						},
-						{
-							"id": "parler_emissaire_6_2",
-							"icon": "🐙",
-							"label": "Parler à l'Émissaire Polypode",
-							"flagKey": "emissaire_polypode_6_2_parle",
-							"hideIfFlag": "emissaire_polypode_6_2_parle",
-							"markerAnchorId": "ancre_emissaire_polypode"
-						},
-						{
-							"id": "talisman_polypode",
-							"icon": "🐙",
-							"label": "Faire le Médaillon → Émissaire Polypode",
-							"flagKey": "talisman_polypode_livre",
-							"showIfFlag": "emissaire_polypode_6_2_parle",
-							"markerAnchorId": "ancre_emissaire_polypode"
-						}
-					]
-				},
-				{
-					"stage": 60,
-					"text": "Complétez 🎡 AstroPark, 🕹️ Esplanade & ♻️ Bric-Broc.",
-					"status": "active",
-					"markerAnchorId": "",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "astropark",
-							"icon": "🎡",
-							"label": "AstroPark : 3 structures",
-							"flagKey": "parc_amenage_ok",
-							"statKey": "astropark_placements",
-							"target": 3,
-							"markerBiomeId": "astropark"
-						},
-						{
-							"id": "archipel_mg",
-							"icon": "🕹️",
-							"label": "Esplanade : 3 Mini-jeux",
-							"flagKey": "archipel_minijeux_ok",
-							"statKey": "archipel_minijeux_count",
-							"target": 3,
-							"markerBiomeId": "archipel_corallien"
-						},
-						{
-							"id": "dump_bricbroc",
-							"icon": "♻️",
-							"label": "Bric-Broc : 500 m & 3 objets testés",
-							"flagKey": "dump_bricbroc_ok",
-							"markerBiomeId": "dump"
-						}
-					]
-				},
-				{
-					"stage": 65,
-					"text": "Complétez les 2 épreuves (Boîte Noire & La mine).",
-					"status": "active",
-					"markerAnchorId": "",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "epave_pnc",
-							"icon": "🛸",
-							"label": "Boîte Noire (Archipel des Épaves)",
-							"flagKey": "enigme_pnc_ok",
-							"markerBiomeId": "epave_glitch"
-						},
-						{
-							"id": "la_mine",
-							"icon": "⛏️",
-							"label": "Aller à la mine (creuser 6 cases & répondre à une notif)",
-							"flagKey": "la_mine_epreuve_ok",
-							"statKey": "donjon_dig_count",
-							"target": 6,
-							"markerBiomeId": "donjon_folklore"
-						}
-					]
-				},
-				{
-					"stage": 68,
-					"text": "Parlez aux 4 PNJ importants (le 4e vous remettra les ingrédients Glorieux et la recette).",
-					"status": "active",
-					"markerAnchorId": "",
-					"markerAnchorIds": [
-						"ancre_emissaire_polypode",
-						"ancre_savant_dino",
-						"ancre_guide_champi",
-						"ancre_guide_ion"
-					],
-					"setFlag": "etape_7_3_atteinte",
-					"rewardElementId": "",
-					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "pnj_importants",
-							"icon": "💬",
-							"label": "Parler aux 4 PNJ importants",
-							"flagKey": "tous_pnj_importants_parles",
-							"statKey": "pnj_importants_count",
-							"target": 4,
-							"markerAnchorIds": [
-								"ancre_emissaire_polypode",
-								"ancre_savant_dino",
-								"ancre_guide_champi",
-								"ancre_guide_ion"
-							]
-						}
-					]
-				},
-				{
-					"stage": 70,
-					"text": "Assemblez 🌟 Cœur de Supernova : 🌀 Diapason + ☄️ Cadran (Glorieux).",
-					"status": "active",
-					"markerAnchorId": "",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1
-				},
-				{
-					"stage": 80,
-					"text": "Échangez 🌟 Cœur de Supernova contre la 📻 Radio (Émissaire Polypode 🐙).",
-					"status": "active",
-					"markerAnchorId": "ancre_emissaire_polypode",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1
-				},
-				{
-					"stage": 100,
-					"text": "📻 Radio récupérée — Victoire Historique !",
-					"status": "completed",
-					"markerAnchorId": "",
-					"setFlag": "q_radio_campagne_done",
-					"rewardElementId": "",
-					"rewardCount": 1
-				}
-			],
 			"autoTriggers": [
 				{
-					"onEvent": "extension:unlocked",
-					"key": "boussole_bis.html",
 					"fromStage": 10,
+					"key": "boussole_bis.html",
+					"onEvent": "extension:unlocked",
 					"setStage": 20
 				},
 				{
-					"onEvent": "flag_set",
-					"key": "emissaire_polypode_parle",
 					"fromStage": 20,
+					"key": "emissaire_polypode_parle",
+					"onEvent": "flag_set",
 					"setStage": 30
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 30,
 					"key": "volcan_visite",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"volcan_visite",
 						"glace_visitee"
 					],
-					"fromStage": 30,
 					"setStage": 40
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 30,
 					"key": "glace_visitee",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"volcan_visite",
 						"glace_visitee"
 					],
-					"fromStage": 30,
 					"setStage": 40
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 30,
 					"key": "acte_2_ouvert",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"volcan_visite",
 						"glace_visitee"
 					],
-					"fromStage": 30,
 					"setStage": 40
 				},
 				{
-					"onEvent": "flag_set",
-					"key": "guide_ion_parle",
 					"fromStage": 40,
+					"key": "guide_ion_parle",
+					"onEvent": "flag_set",
 					"setStage": 42
 				},
 				{
-					"onEvent": "item:added",
+					"fromStage": 40,
 					"key": "balise_relais",
+					"onEvent": "item:added",
 					"requiredFlags": [
 						"champi_chasse_ok"
 					],
-					"fromStage": 40,
 					"setStage": 45
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 40,
 					"key": "relais_onde_pret",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"champi_chasse_ok"
 					],
-					"fromStage": 40,
 					"setStage": 45
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 40,
 					"key": "champi_chasse_ok",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"relais_onde_pret"
 					],
-					"fromStage": 40,
 					"setStage": 45
 				},
 				{
-					"onEvent": "item:added",
+					"fromStage": 42,
 					"key": "balise_relais",
+					"onEvent": "item:added",
 					"requiredFlags": [
 						"champi_chasse_ok"
 					],
-					"fromStage": 42,
 					"setStage": 45
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 42,
 					"key": "relais_onde_pret",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"champi_chasse_ok"
 					],
-					"fromStage": 42,
 					"setStage": 45
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 42,
 					"key": "champi_chasse_ok",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"relais_onde_pret"
 					],
-					"fromStage": 42,
 					"setStage": 45
 				},
 				{
-					"onEvent": "flag_set",
-					"key": "polypode_acte3_ouvert",
 					"fromStage": 45,
+					"key": "polypode_acte3_ouvert",
+					"onEvent": "flag_set",
 					"setStage": 47
 				},
 				{
-					"onEvent": "flag_set",
-					"key": "savant_dino_acte3_parle",
 					"fromStage": 47,
+					"key": "savant_dino_acte3_parle",
+					"onEvent": "flag_set",
 					"setStage": 50
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 50,
 					"key": "chasse_marais_ok",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"chasse_marais_ok",
 						"mission_helldive_ok"
 					],
-					"fromStage": 50,
 					"setStage": 55
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 50,
 					"key": "mission_helldive_ok",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"chasse_marais_ok",
 						"mission_helldive_ok"
 					],
-					"fromStage": 50,
 					"setStage": 55
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 55,
 					"key": "telescope_dino_livre",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"telescope_dino_livre",
 						"talisman_polypode_livre"
 					],
-					"fromStage": 55,
 					"setStage": 60
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 55,
 					"key": "talisman_polypode_livre",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"telescope_dino_livre",
 						"talisman_polypode_livre"
 					],
-					"fromStage": 55,
 					"setStage": 60
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 60,
 					"key": "parc_amenage_ok",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"parc_amenage_ok",
 						"archipel_minijeux_ok",
 						"dump_bricbroc_ok"
 					],
-					"fromStage": 60,
 					"setStage": 65
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 60,
 					"key": "archipel_minijeux_ok",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"parc_amenage_ok",
 						"archipel_minijeux_ok",
 						"dump_bricbroc_ok"
 					],
-					"fromStage": 60,
 					"setStage": 65
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 60,
 					"key": "dump_bricbroc_ok",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"parc_amenage_ok",
 						"archipel_minijeux_ok",
 						"dump_bricbroc_ok"
 					],
-					"fromStage": 60,
 					"setStage": 65
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 65,
 					"key": "enigme_pnc_ok",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"enigme_pnc_ok",
 						"la_mine_epreuve_ok"
 					],
-					"fromStage": 65,
 					"setStage": 68
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 65,
 					"key": "la_mine_epreuve_ok",
+					"onEvent": "flag_set",
 					"requiredFlags": [
 						"enigme_pnc_ok",
 						"la_mine_epreuve_ok"
 					],
-					"fromStage": 65,
 					"setStage": 68
 				},
 				{
-					"onEvent": "flag_set",
+					"fromStage": 68,
 					"key": "tous_pnj_importants_parles",
-					"requiredFlags": [
-						"tous_pnj_importants_parles",
-						"recompenses_7_2_poppees"
-					],
-					"fromStage": 68,
-					"setStage": 70
-				},
-				{
 					"onEvent": "flag_set",
-					"key": "recompenses_7_2_poppees",
 					"requiredFlags": [
 						"tous_pnj_importants_parles",
 						"recompenses_7_2_poppees"
 					],
-					"fromStage": 68,
 					"setStage": 70
 				},
 				{
-					"onEvent": "item:added",
+					"fromStage": 68,
+					"key": "recompenses_7_2_poppees",
+					"onEvent": "flag_set",
+					"requiredFlags": [
+						"tous_pnj_importants_parles",
+						"recompenses_7_2_poppees"
+					],
+					"setStage": 70
+				},
+				{
+					"fromStage": 70,
 					"key": "coeur_stellaire",
-					"requireInStock": true,
+					"onEvent": "item:added",
 					"requiredFlags": [
 						"enigme_pnc_ok",
 						"la_mine_epreuve_ok",
 						"tous_pnj_importants_parles",
 						"recompenses_7_2_poppees"
 					],
-					"fromStage": 70,
 					"setStage": 80
 				},
 				{
-					"onEvent": "flag_set",
-					"key": "grande_victoire_atteinte",
 					"fromStage": 70,
+					"key": "grande_victoire_atteinte",
+					"onEvent": "flag_set",
 					"setStage": 100
 				},
 				{
-					"onEvent": "flag_set",
-					"key": "grande_victoire_atteinte",
 					"fromStage": 80,
+					"key": "grande_victoire_atteinte",
+					"onEvent": "flag_set",
 					"setStage": 100
 				}
-			]
+			],
+			"category": "main",
+			"description": "Forgez le 🌟 Cœur de Supernova (Niv. 5) pour récupérer la 📻 Radio auprès des Polypodes.",
+			"giverActorId": "",
+			"icon": "📡",
+			"id": "q_radio_campagne",
+			"stages": [
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 10,
+					"status": "active",
+					"text": "Récoltez 🔩 Boulon + 💧 Rosée et bâtissez une 🧿 Sonde de Faille pour activer la Boussole 🧭."
+				},
+				{
+					"markerAnchorId": "ancre_emissaire_polypode",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 20,
+					"status": "active",
+					"text": "Parlez à l'Émissaire Polypode 🐙 (Plaines Astrales)."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 30,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "volcan_glace_debloques",
+							"icon": "🕹️",
+							"id": "joystick",
+							"label": "Activer le Joystick (👽 Paramètres)"
+						},
+						{
+							"flagKey": "volcan_visite",
+							"icon": "🌋",
+							"id": "volcan",
+							"label": "100 m dans Lave Volcanique",
+							"markerBiomeId": "caldeira_magma",
+							"statKey": "volcan_distance_m",
+							"target": 100.0
+						},
+						{
+							"flagKey": "glace_visitee",
+							"icon": "❄️",
+							"id": "glace",
+							"label": "100 m dans Toundra Glaciaire",
+							"markerBiomeId": "toundra_glaciaire",
+							"statKey": "glace_distance_m",
+							"target": 100.0
+						}
+					],
+					"text": "Activez le Joystick (👽) et parcourez 100 m dans 🌋 Volcan & ❄️ Glace."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 40,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "champi_chasse_ok",
+							"icon": "🍄",
+							"id": "champi_chasse",
+							"label": "3 mobs en Jungle Fongique",
+							"markerBiomeId": "jungle_fongique",
+							"statKey": "champi_kills",
+							"target": 3.0
+						},
+						{
+							"flagKey": "guide_ion_parle",
+							"icon": "⚡",
+							"id": "guide_ion",
+							"label": "Parler au PNJ du Désert Ionique",
+							"markerAnchorId": "ancre_guide_ion",
+							"markerBiomeId": "desert_ionique"
+						}
+					],
+					"text": "Battez 3 mobs en 🍄 Jungle Fongique et parlez au PNJ du ⚡ Désert Ionique."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 42,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "champi_chasse_ok",
+							"icon": "🍄",
+							"id": "champi_chasse",
+							"label": "3 mobs en Jungle Fongique",
+							"markerBiomeId": "jungle_fongique",
+							"statKey": "champi_kills",
+							"target": 3.0
+						},
+						{
+							"flagKey": "relais_onde_pret",
+							"icon": "📻",
+							"id": "balise_relais",
+							"label": "Forger Relais Zéphyr (Niv. 3)"
+						}
+					],
+					"text": "Battez 3 mobs en 🍄 Jungle Fongique et forgez 📡 Relais Zéphyr (Niv. 3)."
+				},
+				{
+					"markerAnchorId": "ancre_emissaire_polypode",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 45,
+					"status": "active",
+					"text": "Parlez à l'Émissaire Polypode 🐙 (Plaines Astrales)."
+				},
+				{
+					"markerAnchorId": "ancre_savant_dino",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 47,
+					"status": "active",
+					"text": "Parlez au Savant Dino 🔭 (Plaines Astrales)."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 50,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "marais_visite",
+							"hideIfFlag": "marais_visite",
+							"icon": "🪷",
+							"id": "marais_visite",
+							"label": "Visiter le Marais",
+							"markerBiomeId": "marais"
+						},
+						{
+							"flagKey": "marais_blob_ok",
+							"hideIfFlag": "marais_blob_ok",
+							"icon": "🫧",
+							"id": "marais_blob",
+							"label": "Marais : toucher un blob élastique",
+							"markerBiomeId": "marais",
+							"showIfFlag": "marais_visite"
+						},
+						{
+							"flagKey": "marais_tentacule_ok",
+							"hideIfFlag": "marais_tentacule_ok",
+							"icon": "🌿",
+							"id": "marais_tentacule",
+							"label": "Marais : toucher un tentacule",
+							"markerBiomeId": "marais",
+							"showIfFlag": "marais_blob_ok"
+						},
+						{
+							"flagKey": "chasse_marais_ok",
+							"icon": "🪢",
+							"id": "marais_liane",
+							"label": "Marais : toucher une liane",
+							"markerBiomeId": "marais",
+							"showIfFlag": "marais_tentacule_ok"
+						},
+						{
+							"flagKey": "mission_helldive_ok",
+							"icon": "☄️",
+							"id": "helldive",
+							"label": "1 mission Cratère",
+							"markerBiomeId": "cratere_helldive"
+						}
+					],
+					"text": "Épreuves : 🪷 Marais & ☄️ Cratère."
+				},
+				{
+					"markerAnchorId": "ancre_savant_dino",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "etape_6_2_atteinte",
+					"stage": 55,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "savant_dino_6_2_parle",
+							"hideIfFlag": "savant_dino_6_2_parle",
+							"icon": "🔭",
+							"id": "parler_savant_dino_6_2",
+							"label": "Parler au Savant Dino",
+							"markerAnchorId": "ancre_savant_dino"
+						},
+						{
+							"flagKey": "telescope_dino_livre",
+							"icon": "🔭",
+							"id": "telescope_dino",
+							"label": "Faire la Lunette → Savant Dino",
+							"markerAnchorId": "ancre_savant_dino",
+							"showIfFlag": "savant_dino_6_2_parle"
+						},
+						{
+							"flagKey": "emissaire_polypode_6_2_parle",
+							"hideIfFlag": "emissaire_polypode_6_2_parle",
+							"icon": "🐙",
+							"id": "parler_emissaire_6_2",
+							"label": "Parler à l'Émissaire Polypode",
+							"markerAnchorId": "ancre_emissaire_polypode"
+						},
+						{
+							"flagKey": "talisman_polypode_livre",
+							"icon": "🐙",
+							"id": "talisman_polypode",
+							"label": "Faire le Médaillon → Émissaire Polypode",
+							"markerAnchorId": "ancre_emissaire_polypode",
+							"showIfFlag": "emissaire_polypode_6_2_parle"
+						}
+					],
+					"text": "Parlez au 🔭 Savant Dino et à l'🐙 Émissaire Polypode, puis livrez la Lunette et le Médaillon."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 60,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "parc_amenage_ok",
+							"icon": "🎡",
+							"id": "astropark",
+							"label": "AstroPark : 3 structures",
+							"markerBiomeId": "astropark",
+							"statKey": "astropark_placements",
+							"target": 3.0
+						},
+						{
+							"flagKey": "archipel_minijeux_ok",
+							"icon": "🕹️",
+							"id": "archipel_mg",
+							"label": "Esplanade : 3 Mini-jeux",
+							"markerBiomeId": "archipel_corallien",
+							"statKey": "archipel_minijeux_count",
+							"target": 3.0
+						},
+						{
+							"flagKey": "dump_bricbroc_ok",
+							"icon": "♻️",
+							"id": "dump_bricbroc",
+							"label": "Bric-Broc : 500 m & 3 objets testés",
+							"markerBiomeId": "dump"
+						}
+					],
+					"text": "Complétez 🎡 AstroPark, 🕹️ Esplanade & ♻️ Bric-Broc."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 65,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "enigme_pnc_ok",
+							"icon": "🛸",
+							"id": "epave_pnc",
+							"label": "Boîte Noire (Archipel des Épaves)",
+							"markerBiomeId": "epave_glitch"
+						},
+						{
+							"flagKey": "la_mine_epreuve_ok",
+							"icon": "⛏️",
+							"id": "la_mine",
+							"label": "Aller à la mine (creuser 6 cases & répondre à une notif)",
+							"markerBiomeId": "donjon_folklore",
+							"statKey": "donjon_dig_count",
+							"target": 6.0
+						}
+					],
+					"text": "Complétez les 2 épreuves (Boîte Noire & La mine)."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "etape_7_3_atteinte",
+					"stage": 68,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "tous_pnj_importants_parles",
+							"icon": "💬",
+							"id": "pnj_importants",
+							"label": "Parler aux 4 PNJ importants",
+							"markerAnchorIds": [
+								"ancre_emissaire_polypode",
+								"ancre_savant_dino",
+								"ancre_guide_champi",
+								"ancre_guide_ion"
+							],
+							"statKey": "pnj_importants_count",
+							"target": 4.0
+						}
+					],
+					"text": "Parlez aux 4 PNJ importants (le 4e vous remettra les ingrédients Glorieux et la recette)."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 70,
+					"status": "active",
+					"text": "Assemblez 🌟 Cœur de Supernova : 🌀 Diapason + ☄️ Cadran (Glorieux)."
+				},
+				{
+					"markerAnchorId": "ancre_emissaire_polypode",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 80,
+					"status": "active",
+					"text": "Échangez 🌟 Cœur de Supernova contre la 📻 Radio (Émissaire Polypode 🐙)."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "q_radio_campagne_done",
+					"stage": 100,
+					"status": "completed",
+					"text": "📻 Radio récupérée — Victoire Historique !"
+				}
+			],
+			"startFlag": "",
+			"tags": [
+				"campagne",
+				"quete",
+				"polypode"
+			],
+			"title": "Récupérer la radio"
 		},
 		{
-			"id": "q_habillage_map",
-			"title": "Secondaire — Habiller la Map",
-			"icon": "🗺️",
+			"autoStart": false,
+			"autoTriggers": [
+				{
+					"fromStage": 10,
+					"key": "habillage_map_pose",
+					"onEvent": "flag_set",
+					"setStage": 100
+				}
+			],
 			"category": "side",
 			"description": "Posez un décor (🌱, 🛰️ ou 🔍) via Assemblage → Habiller la Map.",
-			"autoStart": false,
-			"startFlag": "quete_habillage_map_acceptee",
 			"giverActorId": "",
+			"icon": "🗺️",
+			"id": "q_habillage_map",
+			"stages": [
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 10,
+					"status": "active",
+					"text": "Dans Assemblage, ouvrez 🌱, 🛰️ ou 🔍 → « 🗺️ Habiller la Map »."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 2,
+					"rewardElementId": "ferraille_epave",
+					"setFlag": "q_habillage_map_done",
+					"stage": 100,
+					"status": "completed",
+					"text": "Habillage posé !"
+				}
+			],
+			"startFlag": "quete_habillage_map_acceptee",
 			"tags": [
 				"quete",
 				"habillage",
 				"craft"
 			],
-			"stages": [
-				{
-					"stage": 10,
-					"text": "Dans Assemblage, ouvrez 🌱, 🛰️ ou 🔍 → « 🗺️ Habiller la Map ».",
-					"status": "active",
-					"markerAnchorId": "",
-					"markerShip": true,
-					"markerShipIcon": "🗺️",
-					"markerShipLabel": "Assemblage → Habiller la Map",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1
-				},
-				{
-					"stage": 100,
-					"text": "Habillage posé !",
-					"status": "completed",
-					"markerAnchorId": "",
-					"setFlag": "q_habillage_map_done",
-					"rewardElementId": "ferraille_epave",
-					"rewardCount": 2
-				}
-			],
-			"autoTriggers": [
-				{
-					"onEvent": "flag_set",
-					"key": "habillage_map_pose",
-					"fromStage": 10,
-					"setStage": 100
-				}
-			]
+			"title": "Secondaire — Habiller la Map"
 		},
 		{
-			"id": "q_voie_cheat",
-			"title": "Secondaire — Voie Cheat (Faille)",
-			"icon": "🧿",
+			"autoStart": false,
+			"autoTriggers": [
+				{
+					"fromStage": 10,
+					"key": "orientations_cheat_activees",
+					"onEvent": "flag_set",
+					"setStage": 20
+				},
+				{
+					"fromStage": 20,
+					"key": "craft_final_cheate",
+					"onEvent": "flag_set",
+					"setStage": 30
+				},
+				{
+					"fromStage": 30,
+					"key": "petite_victoire_atteinte",
+					"onEvent": "flag_set",
+					"setStage": 100
+				}
+			],
 			"category": "side",
 			"description": "Utilisez 🧿 Sonde de Faille pour récolter les 2 anomalies (Victoire Rapide).",
-			"autoStart": false,
-			"startFlag": "quete_voie_cheat_acceptee",
 			"giverActorId": "",
+			"icon": "🧿",
+			"id": "q_voie_cheat",
+			"stages": [
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 10,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "orientations_cheat_debloquees",
+							"icon": "🧿",
+							"id": "craft_10_boussoles",
+							"label": "×12 Boussoles de Faille + accès",
+							"markerShip": true,
+							"markerShipIcon": "🧿",
+							"markerShipLabel": "Assembler ×12 Boussoles de Faille",
+							"statKey": "boussole_faille_count",
+							"target": 12.0
+						},
+						{
+							"flagKey": "orientations_cheat_activees",
+							"icon": "🧭",
+							"id": "activer_orientations",
+							"label": "Activer les orientations de faille",
+							"markerShip": true,
+							"markerShipIcon": "🧭",
+							"markerShipLabel": "Activer Orientations de Faille"
+						}
+					],
+					"text": "Assemblez ×12 🧿 Sonde de Faille (🔩+💧), débloquez l'accès et activez les orientations."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 20,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "cheat_volcan_recupere",
+							"icon": "🌀",
+							"id": "cheat_volcan",
+							"label": "Diapason (Faille) — Volcan",
+							"markerAnchorId": "ancre_cheat_volcan"
+						},
+						{
+							"flagKey": "cheat_glace_recuperee",
+							"icon": "☄️",
+							"id": "cheat_glace",
+							"label": "Cadran (Faille) — Glace",
+							"markerAnchorId": "ancre_cheat_glace"
+						},
+						{
+							"flagKey": "craft_final_cheate",
+							"icon": "🌟",
+							"id": "craft_cheat",
+							"label": "Assembler 🌟 Cœur de Supernova",
+							"markerShip": true,
+							"markerShipIcon": "🌟",
+							"markerShipLabel": "Assembler Cœur de Supernova"
+						}
+					],
+					"text": "Récoltez les 2 anomalies (🌋 Volcan & ❄️ Glace) et forgez 🌟 Cœur de Supernova."
+				},
+				{
+					"markerAnchorId": "ancre_emissaire_polypode",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 30,
+					"status": "active",
+					"text": "Échangez 🌟 Cœur de Supernova à l'Émissaire Polypode 🐙 (Victoire Rapide)."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "q_voie_cheat_done",
+					"stage": 100,
+					"status": "completed",
+					"text": "Voie cheat validée !"
+				}
+			],
+			"startFlag": "quete_voie_cheat_acceptee",
 			"tags": [
 				"quete",
 				"cheat",
 				"anomalie"
 			],
-			"stages": [
-				{
-					"stage": 10,
-					"text": "Assemblez ×12 🧿 Sonde de Faille (🔩+💧), débloquez l'accès et activez les orientations.",
-					"status": "active",
-					"markerAnchorId": "",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "craft_10_boussoles",
-							"icon": "🧿",
-							"label": "×12 Boussoles de Faille + accès",
-							"flagKey": "orientations_cheat_debloquees",
-							"statKey": "boussole_faille_count",
-							"target": 12,
-							"markerShip": true,
-							"markerShipIcon": "🧿",
-							"markerShipLabel": "Assembler ×12 Boussoles de Faille"
-						},
-						{
-							"id": "activer_orientations",
-							"icon": "🧭",
-							"label": "Activer les orientations de faille",
-							"flagKey": "orientations_cheat_activees",
-							"markerShip": true,
-							"markerShipIcon": "🧭",
-							"markerShipLabel": "Activer Orientations de Faille"
-						}
-					]
-				},
-				{
-					"stage": 20,
-					"text": "Récoltez les 2 anomalies (🌋 Volcan & ❄️ Glace) et forgez 🌟 Cœur de Supernova.",
-					"status": "active",
-					"markerAnchorId": "",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "cheat_volcan",
-							"icon": "🌀",
-							"label": "Diapason (Faille) — Volcan",
-							"flagKey": "cheat_volcan_recupere",
-							"markerAnchorId": "ancre_cheat_volcan"
-						},
-						{
-							"id": "cheat_glace",
-							"icon": "☄️",
-							"label": "Cadran (Faille) — Glace",
-							"flagKey": "cheat_glace_recuperee",
-							"markerAnchorId": "ancre_cheat_glace"
-						},
-						{
-							"id": "craft_cheat",
-							"icon": "🌟",
-							"label": "Assembler 🌟 Cœur de Supernova",
-							"flagKey": "craft_final_cheate",
-							"markerShip": true,
-							"markerShipIcon": "🌟",
-							"markerShipLabel": "Assembler Cœur de Supernova"
-						}
-					]
-				},
-				{
-					"stage": 30,
-					"text": "Échangez 🌟 Cœur de Supernova à l'Émissaire Polypode 🐙 (Victoire Rapide).",
-					"status": "active",
-					"markerAnchorId": "ancre_emissaire_polypode",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1
-				},
-				{
-					"stage": 100,
-					"text": "Voie cheat validée !",
-					"status": "completed",
-					"markerAnchorId": "",
-					"setFlag": "q_voie_cheat_done",
-					"rewardElementId": "",
-					"rewardCount": 1
-				}
-			],
+			"title": "Secondaire — Voie Cheat (Faille)"
+		},
+		{
+			"autoStart": false,
 			"autoTriggers": [
 				{
-					"onEvent": "flag_set",
-					"key": "orientations_cheat_activees",
 					"fromStage": 10,
+					"key": "craft_final_legit",
+					"onEvent": "flag_set",
 					"setStage": 20
 				},
 				{
-					"onEvent": "flag_set",
-					"key": "craft_final_cheate",
 					"fromStage": 20,
-					"setStage": 30
+					"key": "moyenne_1_victoire_atteinte",
+					"onEvent": "flag_set",
+					"setStage": 100
 				},
 				{
+					"fromStage": 20,
+					"key": "moyenne_2_victoire_atteinte",
 					"onEvent": "flag_set",
-					"key": "petite_victoire_atteinte",
-					"fromStage": 30,
+					"setStage": 100
+				},
+				{
+					"fromStage": 10,
+					"key": "moyenne_1_victoire_atteinte",
+					"onEvent": "flag_set",
+					"setStage": 100
+				},
+				{
+					"fromStage": 10,
+					"key": "moyenne_2_victoire_atteinte",
+					"onEvent": "flag_set",
 					"setStage": 100
 				}
-			]
-		},
-		{
-			"id": "q_voie_craft",
-			"title": "Secondaire — Voie de l'Assemblage",
-			"icon": "🔧",
+			],
 			"category": "side",
 			"description": "Forgez 🌟 Cœur de Supernova (Niv. 5) par assemblage pur et échangez-le à l'Émissaire Polypode.",
-			"autoStart": false,
-			"startFlag": "quete_voie_craft_acceptee",
 			"giverActorId": "",
-			"tags": [
-				"quete",
-				"craft",
-				"campagne"
-			],
+			"icon": "🔧",
+			"id": "q_voie_craft",
 			"stages": [
 				{
-					"stage": 10,
-					"text": "Forgez 🌟 Cœur de Supernova (Niv. 5) par assemblage pur (sans cheat ni glorieux).",
-					"status": "active",
 					"markerAnchorId": "",
-					"setFlag": "",
-					"rewardElementId": "",
 					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 10,
+					"status": "active",
 					"subObjectives": [
 						{
-							"id": "matrice_legit",
-							"icon": "🌀",
-							"label": "Assembler 🌀 Diapason Cosmique (Niv. 4)",
 							"flagKey": "matrice_harmonique_craftee",
+							"icon": "🌀",
+							"id": "matrice_legit",
+							"label": "Assembler 🌀 Diapason Cosmique (Niv. 4)",
 							"markerShip": true,
 							"markerShipIcon": "🌀",
 							"markerShipLabel": "Assembler Diapason Cosmique"
 						},
 						{
-							"id": "astrolabe_legit",
-							"icon": "☄️",
-							"label": "Assembler ☄️ Cadran des Comètes (Niv. 4)",
 							"flagKey": "astrolabe_astral_crafte",
+							"icon": "☄️",
+							"id": "astrolabe_legit",
+							"label": "Assembler ☄️ Cadran des Comètes (Niv. 4)",
 							"markerShip": true,
 							"markerShipIcon": "☄️",
 							"markerShipLabel": "Assembler Cadran des Comètes"
 						},
 						{
-							"id": "coeur_legit",
-							"icon": "🌟",
-							"label": "Assembler 🌟 Cœur de Supernova (légitime)",
 							"flagKey": "craft_final_legit",
+							"icon": "🌟",
+							"id": "coeur_legit",
+							"label": "Assembler 🌟 Cœur de Supernova (légitime)",
 							"markerShip": true,
 							"markerShipIcon": "🌟",
 							"markerShipLabel": "Assembler Cœur de Supernova"
 						}
-					]
+					],
+					"text": "Forgez 🌟 Cœur de Supernova (Niv. 5) par assemblage pur (sans cheat ni glorieux)."
 				},
 				{
-					"stage": 20,
-					"text": "Échangez 🌟 Cœur de Supernova légitime à l'Émissaire Polypode 🐙.",
-					"status": "active",
 					"markerAnchorId": "ancre_emissaire_polypode",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1
-				},
-				{
-					"stage": 100,
-					"text": "Voie de l'Assemblage validée !",
-					"status": "completed",
-					"markerAnchorId": "",
-					"setFlag": "q_voie_craft_done",
-					"rewardElementId": "",
-					"rewardCount": 1
-				}
-			],
-			"autoTriggers": [
-				{
-					"onEvent": "flag_set",
-					"key": "craft_final_legit",
-					"fromStage": 10,
-					"setStage": 20
-				},
-				{
-					"onEvent": "flag_set",
-					"key": "moyenne_1_victoire_atteinte",
-					"fromStage": 20,
-					"setStage": 100
-				},
-				{
-					"onEvent": "flag_set",
-					"key": "moyenne_2_victoire_atteinte",
-					"fromStage": 20,
-					"setStage": 100
-				},
-				{
-					"onEvent": "flag_set",
-					"key": "moyenne_1_victoire_atteinte",
-					"fromStage": 10,
-					"setStage": 100
-				},
-				{
-					"onEvent": "flag_set",
-					"key": "moyenne_2_victoire_atteinte",
-					"fromStage": 10,
-					"setStage": 100
-				}
-			]
-		},
-		{
-			"id": "q_allies_signal",
-			"title": "Secondaire — JCLCN & Relais P2P",
-			"icon": "🥋",
-			"category": "side",
-			"description": "Recrutez 🥋 JCLCN (Jungle Fongique) et visitez 📡 Relais P2P (Désert Ionique).",
-			"autoStart": false,
-			"startFlag": "quete_allies_signal_acceptee",
-			"giverActorId": "",
-			"tags": [
-				"quete",
-				"allie",
-				"p2p"
-			],
-			"stages": [
-				{
-					"stage": 10,
-					"text": "Recrutez 🥋 JCLCN et visitez 📡 Relais P2P.",
-					"status": "active",
-					"markerAnchorId": "ancre_jclcn",
-					"setFlag": "",
-					"rewardElementId": "",
 					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "jclcn",
-							"icon": "🥋",
-							"label": "Recruter JCLCN (Jungle Fongique)",
-							"flagKey": "allie_jclcn_recrute",
-							"markerAnchorId": "ancre_jclcn"
-						},
-						{
-							"id": "p2p",
-							"icon": "📡",
-							"label": "Visiter Relais P2P (Désert Ionique)",
-							"flagKey": "relais_p2p_visite",
-							"markerAnchorId": "ancre_p2p"
-						}
-					]
-				},
-				{
-					"stage": 100,
-					"text": "JCLCN recruté et Relais P2P visité !",
-					"status": "completed",
-					"markerAnchorId": "",
-					"setFlag": "q_allies_signal_done",
-					"rewardElementId": "charge_ionique",
-					"rewardCount": 2
-				}
-			],
-			"autoTriggers": [
-				{
-					"onEvent": "flag_set",
-					"key": "allie_jclcn_recrute",
-					"requiredFlags": [
-						"allie_jclcn_recrute",
-						"relais_p2p_visite"
-					],
-					"fromStage": 10,
-					"setStage": 100
-				},
-				{
-					"onEvent": "flag_set",
-					"key": "relais_p2p_visite",
-					"requiredFlags": [
-						"allie_jclcn_recrute",
-						"relais_p2p_visite"
-					],
-					"fromStage": 10,
-					"setStage": 100
-				}
-			]
-		},
-		{
-			"id": "q_dino_vrac",
-			"title": "Secondaire — Lunette ×8 aléatoire",
-			"icon": "🔭",
-			"category": "side",
-			"description": "Réunissez ×8 de l'élément aléatoire (☄️ Cadran des Comètes dans Assemblage) et livrez la 🔭 Lunette au Savant Dino.",
-			"autoStart": false,
-			"startFlag": "dino_quete_aleatoire_active",
-			"giverActorId": "",
-			"tags": [
-				"quete",
-				"dino",
-				"craft"
-			],
-			"stages": [
-				{
-					"stage": 10,
-					"text": "Assemblage → ☄️ Cadran des Comètes : réunissez ×8 de l'élément demandé et construisez la 🔭 Lunette.",
-					"status": "active",
-					"markerAnchorId": "",
-					"markerShip": true,
-					"markerShipIcon": "🔭",
-					"markerShipLabel": "Assemblage → Atelier Lunette",
-					"setFlag": "",
 					"rewardElementId": "",
-					"rewardCount": 1
-				},
-				{
+					"setFlag": "",
 					"stage": 20,
-					"text": "Livrez la 🔭 Lunette au Savant Dino.",
 					"status": "active",
-					"markerAnchorId": "ancre_savant_dino",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1
+					"text": "Échangez 🌟 Cœur de Supernova légitime à l'Émissaire Polypode 🐙."
 				},
 				{
-					"stage": 100,
-					"text": "🔭 Lunette livrée au Savant Dino !",
-					"status": "completed",
 					"markerAnchorId": "",
-					"setFlag": "q_dino_vrac_done",
+					"rewardCount": 1,
 					"rewardElementId": "",
-					"rewardCount": 1
+					"setFlag": "q_voie_craft_done",
+					"stage": 100,
+					"status": "completed",
+					"text": "Voie de l'Assemblage validée !"
 				}
 			],
-			"autoTriggers": [
-				{
-					"onEvent": "flag_set",
-					"key": "dino_telescope_secondaire_construit",
-					"fromStage": 10,
-					"setStage": 20
-				},
-				{
-					"onEvent": "flag_set",
-					"key": "quete_dino_masse_ok",
-					"fromStage": 20,
-					"setStage": 100
-				},
-				{
-					"onEvent": "flag_set",
-					"key": "quete_dino_masse_ok",
-					"fromStage": 10,
-					"setStage": 100
-				}
-			]
-		},
-		{
-			"id": "q_table_complete",
-			"title": "Secondaire — Table Complète (30/30)",
-			"icon": "🏆",
-			"category": "side",
-			"description": "Découvrez les 30 éléments (Niv. 1 à 5) puis échangez un 🌟 Cœur de Supernova légitime (Grande Victoire).",
-			"autoStart": false,
-			"startFlag": "quete_table_complete_acceptee",
-			"giverActorId": "",
+			"startFlag": "quete_voie_craft_acceptee",
 			"tags": [
 				"quete",
 				"craft",
 				"campagne"
 			],
-			"stages": [
-				{
-					"stage": 10,
-					"text": "Complétez la table des assemblages (30/30).",
-					"status": "active",
-					"markerAnchorId": "",
-					"markerShip": true,
-					"markerShipIcon": "🏆",
-					"markerShipLabel": "Table des Assemblages",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "table_30",
-							"icon": "🏆",
-							"label": "Découvrir les 30 éléments principaux",
-							"flagKey": "table_crafts_complete",
-							"statKey": "table_crafts_discovered",
-							"target": 30
-						}
-					]
-				},
-				{
-					"stage": 100,
-					"text": "Table 30/30 complète ! Échangez un 🌟 Cœur de Supernova légitime à l'Émissaire.",
-					"status": "completed",
-					"markerAnchorId": "",
-					"setFlag": "q_table_complete_done",
-					"rewardElementId": "",
-					"rewardCount": 1
-				}
-			],
-			"autoTriggers": [
-				{
-					"onEvent": "flag_set",
-					"key": "table_crafts_complete",
-					"fromStage": 10,
-					"setStage": 100
-				}
-			]
+			"title": "Secondaire — Voie de l'Assemblage"
 		},
 		{
-			"id": "q_bateau_archipel",
-			"title": "Secondaire — Barque de Corail (Bateau/Nage)",
-			"icon": "⛵",
+			"autoStart": false,
+			"autoTriggers": [
+				{
+					"fromStage": 10,
+					"key": "allie_jclcn_recrute",
+					"onEvent": "flag_set",
+					"requiredFlags": [
+						"allie_jclcn_recrute",
+						"relais_p2p_visite"
+					],
+					"setStage": 100
+				},
+				{
+					"fromStage": 10,
+					"key": "relais_p2p_visite",
+					"onEvent": "flag_set",
+					"requiredFlags": [
+						"allie_jclcn_recrute",
+						"relais_p2p_visite"
+					],
+					"setStage": 100
+				}
+			],
+			"category": "side",
+			"description": "Recrutez 🥋 JCLCN (Jungle Fongique) et visitez 📡 Relais P2P (Désert Ionique).",
+			"giverActorId": "",
+			"icon": "🥋",
+			"id": "q_allies_signal",
+			"stages": [
+				{
+					"markerAnchorId": "ancre_jclcn",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 10,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "allie_jclcn_recrute",
+							"icon": "🥋",
+							"id": "jclcn",
+							"label": "Recruter JCLCN (Jungle Fongique)",
+							"markerAnchorId": "ancre_jclcn"
+						},
+						{
+							"flagKey": "relais_p2p_visite",
+							"icon": "📡",
+							"id": "p2p",
+							"label": "Visiter Relais P2P (Désert Ionique)",
+							"markerAnchorId": "ancre_p2p"
+						}
+					],
+					"text": "Recrutez 🥋 JCLCN et visitez 📡 Relais P2P."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 2,
+					"rewardElementId": "charge_ionique",
+					"setFlag": "q_allies_signal_done",
+					"stage": 100,
+					"status": "completed",
+					"text": "JCLCN recruté et Relais P2P visité !"
+				}
+			],
+			"startFlag": "quete_allies_signal_acceptee",
+			"tags": [
+				"quete",
+				"allie",
+				"p2p"
+			],
+			"title": "Secondaire — JCLCN & Relais P2P"
+		},
+		{
+			"autoStart": false,
+			"autoTriggers": [
+				{
+					"fromStage": 10,
+					"key": "dino_telescope_secondaire_construit",
+					"onEvent": "flag_set",
+					"setStage": 20
+				},
+				{
+					"fromStage": 20,
+					"key": "quete_dino_masse_ok",
+					"onEvent": "flag_set",
+					"setStage": 100
+				},
+				{
+					"fromStage": 10,
+					"key": "quete_dino_masse_ok",
+					"onEvent": "flag_set",
+					"setStage": 100
+				}
+			],
+			"category": "side",
+			"description": "Réunissez ×8 de l'élément aléatoire (☄️ Cadran des Comètes dans Assemblage) et livrez la 🔭 Lunette au Savant Dino.",
+			"giverActorId": "",
+			"icon": "🔭",
+			"id": "q_dino_vrac",
+			"stages": [
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 10,
+					"status": "active",
+					"text": "Assemblage → ☄️ Cadran des Comètes : réunissez ×8 de l'élément demandé et construisez la 🔭 Lunette."
+				},
+				{
+					"markerAnchorId": "ancre_savant_dino",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 20,
+					"status": "active",
+					"text": "Livrez la 🔭 Lunette au Savant Dino."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "q_dino_vrac_done",
+					"stage": 100,
+					"status": "completed",
+					"text": "🔭 Lunette livrée au Savant Dino !"
+				}
+			],
+			"startFlag": "dino_quete_aleatoire_active",
+			"tags": [
+				"quete",
+				"dino",
+				"craft"
+			],
+			"title": "Secondaire — Lunette ×8 aléatoire"
+		},
+		{
+			"autoStart": false,
+			"autoTriggers": [
+				{
+					"fromStage": 10,
+					"key": "table_crafts_complete",
+					"onEvent": "flag_set",
+					"setStage": 100
+				}
+			],
+			"category": "side",
+			"description": "Découvrez les 30 éléments (Niv. 1 à 5) puis échangez un 🌟 Cœur de Supernova légitime (Grande Victoire).",
+			"giverActorId": "",
+			"icon": "🏆",
+			"id": "q_table_complete",
+			"stages": [
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 10,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "table_crafts_complete",
+							"icon": "🏆",
+							"id": "table_30",
+							"label": "Découvrir les 30 éléments principaux",
+							"statKey": "table_crafts_discovered",
+							"target": 30.0
+						}
+					],
+					"text": "Complétez la table des assemblages (30/30)."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "q_table_complete_done",
+					"stage": 100,
+					"status": "completed",
+					"text": "Table 30/30 complète ! Échangez un 🌟 Cœur de Supernova légitime à l'Émissaire."
+				}
+			],
+			"startFlag": "quete_table_complete_acceptee",
+			"tags": [
+				"quete",
+				"craft",
+				"campagne"
+			],
+			"title": "Secondaire — Table Complète (30/30)"
+		},
+		{
+			"autoStart": false,
+			"autoTriggers": [
+				{
+					"fromStage": 10,
+					"key": "mode_bateau_nage_active",
+					"onEvent": "flag_set",
+					"setStage": 100
+				}
+			],
 			"category": "side",
 			"description": "Assemblez la ⛵ Barque de Corail (🐚+🔩) et activez le mode Bateau/Nage pour naviguer librement dans l’Archipel des Épaves.",
-			"autoStart": false,
-			"startFlag": "epave_glitch_visite",
 			"giverActorId": "",
+			"icon": "⛵",
+			"id": "q_bateau_archipel",
+			"stages": [
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "",
+					"stage": 10,
+					"status": "active",
+					"subObjectives": [
+						{
+							"flagKey": "barque_corail_craftee",
+							"icon": "⛵",
+							"id": "craft_barque",
+							"label": "Assembler ⛵ Barque de Corail (🐚+🔩)",
+							"markerShip": true,
+							"markerShipIcon": "⛵",
+							"markerShipLabel": "Assembler Barque de Corail"
+						},
+						{
+							"flagKey": "mode_bateau_nage_active",
+							"icon": "🌊",
+							"id": "activer_bateau_nage",
+							"label": "Activer ⛵ Bateau/Nage (depuis Assemblage)",
+							"markerBiomeId": "epave_glitch"
+						}
+					],
+					"text": "Assemblez ⛵ Barque de Corail (🐚+🔩) au vaisseau puis activez le mode Bateau/Nage."
+				},
+				{
+					"markerAnchorId": "",
+					"rewardCount": 1,
+					"rewardElementId": "",
+					"setFlag": "q_bateau_archipel_done",
+					"stage": 100,
+					"status": "completed",
+					"text": "⛵ Mode Bateau/Nage activé ! Vous pouvez naviguer entre les îlots de l’Archipel des Épaves."
+				}
+			],
+			"startFlag": "epave_glitch_visite",
 			"tags": [
 				"quete",
 				"craft",
 				"archipel",
 				"campagne"
 			],
-			"stages": [
-				{
-					"stage": 10,
-					"text": "Assemblez ⛵ Barque de Corail (🐚+🔩) au vaisseau puis activez le mode Bateau/Nage.",
-					"status": "active",
-					"markerAnchorId": "",
-					"markerShip": true,
-					"markerShipIcon": "⛵",
-					"markerShipLabel": "Assembler Barque de Corail",
-					"setFlag": "",
-					"rewardElementId": "",
-					"rewardCount": 1,
-					"subObjectives": [
-						{
-							"id": "craft_barque",
-							"icon": "⛵",
-							"label": "Assembler ⛵ Barque de Corail (🐚+🔩)",
-							"flagKey": "barque_corail_craftee",
-							"markerShip": true,
-							"markerShipIcon": "⛵",
-							"markerShipLabel": "Assembler Barque de Corail"
-						},
-						{
-							"id": "activer_bateau_nage",
-							"icon": "🌊",
-							"label": "Activer ⛵ Bateau/Nage (depuis Assemblage)",
-							"flagKey": "mode_bateau_nage_active",
-							"markerBiomeId": "epave_glitch"
-						}
-					]
-				},
-				{
-					"stage": 100,
-					"text": "⛵ Mode Bateau/Nage activé ! Vous pouvez naviguer entre les îlots de l’Archipel des Épaves.",
-					"status": "completed",
-					"markerAnchorId": "",
-					"setFlag": "q_bateau_archipel_done",
-					"rewardElementId": "",
-					"rewardCount": 1
-				}
-			],
-			"autoTriggers": [
-				{
-					"onEvent": "flag_set",
-					"key": "mode_bateau_nage_active",
-					"fromStage": 10,
-					"setStage": 100
-				}
-			]
+			"title": "Secondaire — Barque de Corail (Bateau/Nage)"
 		}
-	]
+	],
+	"version": 1
 }
