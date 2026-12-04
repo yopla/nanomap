@@ -53,24 +53,6 @@
 			]
 		},
 		{
-			"file": "packs/pacte_puyos_dinos.json",
-			"id": "pacte_puyos_dinos",
-			"name": "☄️ Le Pacte des Puyos & des Dinos",
-			"preload": false,
-			"symbolIds": [
-				"bouclier_dino_balise",
-				"conseil_puyos_trone",
-				"relique_puyo_flotte"
-			],
-			"visualIds": [
-				"asteroide_menace",
-				"conseil_puyos_visuel",
-				"dino_emissaire_visuel",
-				"piece_hyper_coeur_brise",
-				"observatoire_dino_visuel"
-			]
-		},
-		{
 			"file": "packs/crash_polypodes.json",
 			"id": "crash_polypodes",
 			"name": "📡 Crash & Radio des Polypodes",

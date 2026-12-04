@@ -78,9 +78,29 @@
     } else if (!isRestart && !hasTransferred && (window.location.protocol === "http:" || window.location.protocol === "https:")) {
       let savedSid = "";
       try { savedSid = String(window.localStorage.getItem(LAST_SCENARIO_KEY) || "").trim(); } catch (_) {}
-      if (savedSid && savedSid !== BOOT_SCENARIO_ID) {
-        const enc = encodeURIComponent(savedSid);
-        const candidates = savedSid === "base"
+      let targetSid = savedSid;
+      if (!targetSid && BOOT_SCENARIO_ID === "base") {
+        let defaultSid = String(SCENARIO_META?.defaultScenarioId || "").trim();
+        const manifestCandidates = ASSET_BASE
+          ? [`${ASSET_BASE}config/scenarios/manifest.json`]
+          : ["config/scenarios/manifest.json", "export/web/config/scenarios/manifest.json"];
+        for (const mUrl of manifestCandidates) {
+          try {
+            const mRes = await fetch(mUrl, { cache: "no-store" });
+            if (mRes.ok) {
+              const mData = await mRes.json();
+              if (mData && typeof mData === "object" && Object.prototype.hasOwnProperty.call(mData, "defaultScenarioId")) {
+                defaultSid = String(mData.defaultScenarioId || "").trim();
+              }
+              break;
+            }
+          } catch (_) {}
+        }
+        targetSid = defaultSid;
+      }
+      if (targetSid && targetSid !== BOOT_SCENARIO_ID) {
+        const enc = encodeURIComponent(targetSid);
+        const candidates = targetSid === "base"
           ? (ASSET_BASE ? [`${ASSET_BASE}index.html`] : ["index.html"])
           : (ASSET_BASE ? [`../${enc}/index.html`] : [`scenarios/${enc}/index.html`, `export/web/scenarios/${enc}/index.html`]);
         for (const c of candidates) {
@@ -93,7 +113,9 @@
             }
           } catch (_) {}
         }
-        try { window.localStorage.setItem(LAST_SCENARIO_KEY, BOOT_SCENARIO_ID); } catch (_) {}
+        if (savedSid) {
+          try { window.localStorage.setItem(LAST_SCENARIO_KEY, BOOT_SCENARIO_ID); } catch (_) {}
+        }
       }
     }
   } catch (_) {}

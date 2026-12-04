@@ -95,6 +95,16 @@
       "max": 180,
       "step": 2,
       "hint": "Élévation au-dessus du sol en mode vertical face caméra."
+    },
+    {
+      "key": "bobAmplitude",
+      "label": "Amplitude du flottement (px)",
+      "type": "number",
+      "default": 3.5,
+      "min": 0,
+      "max": 16,
+      "step": 0.5,
+      "hint": "0 = posé immobile au sol ; > 0 = flottement vertical doux."
     }
   ]
 }
@@ -121,6 +131,8 @@
       const projectionMode = rawMode === "ground" ? "ground" : "billboard";
       const heightZ = Number(host.ui.getConfig("heightZ", 24));
       const billboardZ = Number.isFinite(heightZ) ? heightZ : 24;
+      const rawBobAmp = Number(host.ui.getConfig("bobAmplitude", 3.5));
+      const bobAmplitude = Number.isFinite(rawBobAmp) ? Math.max(0, Math.min(16, rawBobAmp)) : 3.5;
 
       const av = window.AssemblageVisuals;
       if (av) {
@@ -346,7 +358,7 @@
             const eased = getEasedAlpha();
             if (eased <= 0.001) return;
             const popScale = baseScale * (0.65 + 0.35 * eased);
-            const bob = Math.sin((timeSec || 0) * 2.4) * 3.5;
+            const bob = bobAmplitude > 0 ? Math.sin((timeSec || 0) * 2.4) * bobAmplitude : 0;
             if (showGroundHalo) {
               const gp = projectPoint(anchor.x, anchor.y, 0);
               drawGroundHalo(ctx, gp.x, gp.y, popScale * gp.scale, eased, timeSec);
@@ -370,7 +382,7 @@
             const eased = getEasedAlpha();
             if (eased <= 0.001) return;
             const popScale = baseScale * (0.65 + 0.35 * eased);
-            const bobY = Math.sin((timeSec || 0) * 2.4) * 3.5;
+            const bobY = bobAmplitude > 0 ? Math.sin((timeSec || 0) * 2.4) * bobAmplitude : 0;
             if (showGroundHalo) {
               drawGroundHalo(ctx, anchor.x, anchor.y, popScale, eased, timeSec);
             }
@@ -420,7 +432,7 @@
         const eased = getEasedAlpha();
         if (eased <= 0.001) return;
         const popScale = baseScale * (0.65 + 0.35 * eased);
-        const bobY = Math.sin((timeSec || 0) * 2.4) * 3.5;
+        const bobY = bobAmplitude > 0 ? Math.sin((timeSec || 0) * 2.4) * bobAmplitude : 0;
         if (showGroundHalo) {
           drawGroundHalo(ctx, anchor.x, anchor.y, popScale, eased, timeSec);
         }

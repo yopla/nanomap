@@ -43,34 +43,6 @@
 			"name": "medieval_fantasy"
 		},
 		{
-			"count": 32,
-			"description": "Table technologique dédiée au scénario « Éclipse sur Nébula-Zero » : 12 ressources SF des 6 biomes, 10 modules Niv. 2 (dont le Rail de Catapulte de Krix-7), 5 systèmes Niv. 3 (dont la Catapulte Magnétique), 3 reliques Niv. 4 et 2 cœurs finaux Niv. 5.",
-			"filename": "nebula_zero.json",
-			"id": "nebula_zero",
-			"name": "Nébula-Zero — Table Technologique (32 éléments)"
-		},
-		{
-			"count": 39,
-			"description": "Table thématique dédiée au scénario Odyssée de la Découverte : 14 ressources planétaires, 15 assemblages de niveau 2, 7 instruments avancés (dont 2 recettes génériques par #tags) et 3 reliques de l'Astrolabe.",
-			"filename": "odyssee_astrolabe.json",
-			"id": "odyssee_astrolabe",
-			"name": "Odyssée — Atlas de l'Astrolabe (39 éléments)"
-		},
-		{
-			"count": 42,
-			"description": "Table thématique dédiée au scénario Le Pacte des Puyos & des Dinos : 14 ressources, 15 assemblages de niveau 2, 8 recettes de niveau 3 (dont 2 par #tags), 4 reliques de niveau 4 et 1 Prisme de Réalité Absolue (niveau 5).",
-			"filename": "pacte_puyos_dinos.json",
-			"id": "pacte_puyos_dinos",
-			"name": "Pacte Puyos & Dinos — Alchimie de Réalité (42 éléments)"
-		},
-		{
-			"count": 30,
-			"description": "Table harmonique dédiée au scénario « La Planète Carillon » : 11 ressources des 7 biomes, 9 éléments Niv. 2 (dont la Valve de Bricol'Écho), 5 éléments Niv. 3 (dont la Nacelle Express), 3 reliques Niv. 4 et 2 cœurs finaux Niv. 5.",
-			"filename": "planete_carillon.json",
-			"id": "planete_carillon",
-			"name": "La Planète Carillon — Table Harmonique (30 éléments)"
-		},
-		{
 			"count": 100,
 			"description": "",
 			"filename": "table_n1_3.json",

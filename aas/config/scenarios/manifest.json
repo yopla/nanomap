@@ -1,5 +1,6 @@
 {
 	"activeScenarioId": "la_totale_une",
+	"defaultScenarioId": "la_totale_une",
 	"scenarios": [
 		{
 			"description": "Campagne complète « La totale une » : crash & Radio des Polypodes, Boussole, Puyos autour du vaisseau, Habillage de Map, Joystick -> Volcan/Glace (voie cheat Victoire Rapide), Tir & Jungle Fongique + JCLCN/P2P, Marais/Cratère/Dino Capture, Lunette Jurassique & commande aléatoire Dino, Médaillon Polypode, AstroPark, Archipel (Bateau/Nage + 5 Mini-jeux), Bric-Broc (500 m), Épave PnC (Boîte Noire), La mine (robots mineurs & 3 Choix), 4 PNJ importants -> pop du Cœur de Supernova, Déplacer le Vaisseau, Monde Intégré, Annexe Paramètres par éléments et 4 cinématiques de fin (sans FTL ni XCOM).",
@@ -8,7 +9,18 @@
 			"id": "la_totale_une",
 			"includeInExport": true,
 			"isBase": false,
+			"isDefault": true,
 			"name": "La totale une"
+		},
+		{
+			"description": "Variante en monde ouvert de « La totale une » : même campagne, mêmes quêtes, PNJ, éléments et 4 fins, mais tous les biomes sont ouverts et la Boussole est active dès le début.",
+			"exported": true,
+			"icon": "🌍",
+			"id": "la_totale_une_monde_ouvert",
+			"includeInExport": true,
+			"isBase": false,
+			"isDefault": false,
+			"name": "La totale une — Monde Ouvert"
 		}
 	],
 	"version": 1

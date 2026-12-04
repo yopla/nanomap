@@ -1,15 +1,16 @@
 {
+	"version": 1,
 	"actors": [
 		{
-			"aggroRadius": 280.0,
+			"aggroRadius": 280,
 			"animationId": "",
-			"attackPower": 12.0,
-			"attackRate": 1.0,
+			"attackPower": 12,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "marais",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -24,12 +25,12 @@
 			"id": "poulpe_marcheur",
 			"lootChance": 0.6,
 			"lootElementId": "#ressource",
-			"minSeparation": 56.0,
+			"minSeparation": 56,
 			"name": "Poulpe Marcheur",
-			"radius": 24.0,
-			"scale": 1.0,
+			"radius": 24,
+			"scale": 1,
 			"script": "poulpe_marcheur.js",
-			"speed": 95.0,
+			"speed": 95,
 			"tags": [
 				"acteur",
 				"créature",
@@ -40,15 +41,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 320.0,
+			"aggroRadius": 320,
 			"animationId": "plante_ondule",
-			"attackPower": 8.0,
-			"attackRate": 1.0,
+			"attackPower": 8,
+			"attackRate": 1,
 			"behavior": "turret",
 			"biomeSpawns": [
 				{
 					"biome": "marais",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -63,12 +64,12 @@
 			"id": "plante_tentacule",
 			"lootChance": 0.5,
 			"lootElementId": "#flore",
-			"minSeparation": 64.0,
+			"minSeparation": 64,
 			"name": "Plante Tentacule",
-			"radius": 22.0,
-			"scale": 1.0,
+			"radius": 22,
+			"scale": 1,
 			"script": "plante_tentacule.js",
-			"speed": 0.0,
+			"speed": 0,
 			"tags": [
 				"acteur",
 				"créature",
@@ -79,15 +80,15 @@
 			"visualId": "plante_tentacule"
 		},
 		{
-			"aggroRadius": 200.0,
+			"aggroRadius": 200,
 			"animationId": "",
-			"attackPower": 5.0,
+			"attackPower": 5,
 			"attackRate": 1.2,
 			"behavior": "swarm",
 			"biomeSpawns": [
 				{
 					"biome": "marais",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -102,12 +103,12 @@
 			"id": "troupe_puyos",
 			"lootChance": 0.35,
 			"lootElementId": "",
-			"minSeparation": 40.0,
+			"minSeparation": 40,
 			"name": "Troupe de Puyos",
-			"radius": 16.0,
+			"radius": 16,
 			"scale": 0.85,
 			"script": "troupe_puyos.js",
-			"speed": 115.0,
+			"speed": 115,
 			"tags": [
 				"acteur",
 				"créature",
@@ -117,10 +118,10 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 170.0,
+			"aggroRadius": 170,
 			"animationId": "luciole_astrale_anime",
-			"attackPower": 0.0,
-			"attackRate": 1.0,
+			"attackPower": 0,
+			"attackRate": 1,
 			"behavior": "flee",
 			"biomeSpawns": [
 				{
@@ -140,12 +141,12 @@
 			"id": "luciole_astrale",
 			"lootChance": 0.25,
 			"lootElementId": "#cristal",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Luciole Astrale",
-			"radius": 12.0,
+			"radius": 12,
 			"scale": 0.75,
 			"script": "",
-			"speed": 130.0,
+			"speed": 130,
 			"tags": [
 				"acteur",
 				"faune",
@@ -155,15 +156,15 @@
 			"visualId": "luciole_astrale_visuel"
 		},
 		{
-			"aggroRadius": 340.0,
+			"aggroRadius": 340,
 			"animationId": "",
-			"attackPower": 9.0,
-			"attackRate": 1.0,
+			"attackPower": 9,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "cratere_helldive",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -178,12 +179,12 @@
 			"id": "hd_eclaireur",
 			"lootChance": 0.45,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Éclaireur Patrouilleur",
-			"radius": 16.0,
-			"scale": 1.0,
+			"radius": 16,
+			"scale": 1,
 			"script": "helldive_monstres.js",
-			"speed": 118.0,
+			"speed": 118,
 			"tags": [
 				"acteur",
 				"créature",
@@ -194,15 +195,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 380.0,
+			"aggroRadius": 380,
 			"animationId": "",
-			"attackPower": 16.0,
+			"attackPower": 16,
 			"attackRate": 1.2,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "cratere_helldive",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -217,12 +218,12 @@
 			"id": "hd_traqueur",
 			"lootChance": 0.45,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Traqueur Caméléon",
-			"radius": 18.0,
-			"scale": 1.0,
+			"radius": 18,
+			"scale": 1,
 			"script": "helldive_monstres.js",
-			"speed": 165.0,
+			"speed": 165,
 			"tags": [
 				"acteur",
 				"créature",
@@ -233,15 +234,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 390.0,
+			"aggroRadius": 390,
 			"animationId": "",
-			"attackPower": 14.0,
-			"attackRate": 0.8,
+			"attackPower": 14,
+			"attackRate": 0.75,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "cratere_helldive",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -256,12 +257,12 @@
 			"id": "hd_cracheur",
 			"lootChance": 0.45,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Cracheur de Magma",
-			"radius": 20.0,
-			"scale": 1.0,
+			"radius": 20,
+			"scale": 1,
 			"script": "helldive_monstres.js",
-			"speed": 86.0,
+			"speed": 86,
 			"tags": [
 				"acteur",
 				"créature",
@@ -272,15 +273,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 420.0,
+			"aggroRadius": 420,
 			"animationId": "",
-			"attackPower": 26.0,
+			"attackPower": 26,
 			"attackRate": 0.6,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "cratere_helldive",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -295,12 +296,12 @@
 			"id": "hd_chargeur",
 			"lootChance": 0.45,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Chargeur Blindé",
-			"radius": 28.0,
-			"scale": 1.0,
+			"radius": 28,
+			"scale": 1,
 			"script": "helldive_monstres.js",
-			"speed": 82.0,
+			"speed": 82,
 			"tags": [
 				"acteur",
 				"créature",
@@ -311,15 +312,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 360.0,
+			"aggroRadius": 360,
 			"animationId": "",
-			"attackPower": 6.0,
+			"attackPower": 6,
 			"attackRate": 1.6,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "cratere_helldive",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -334,12 +335,12 @@
 			"id": "hd_scarabee",
 			"lootChance": 0.45,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Essaim Cendreux",
-			"radius": 12.0,
-			"scale": 1.0,
+			"radius": 12,
+			"scale": 1,
 			"script": "helldive_monstres.js",
-			"speed": 158.0,
+			"speed": 158,
 			"tags": [
 				"acteur",
 				"créature",
@@ -350,15 +351,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 520.0,
+			"aggroRadius": 520,
 			"animationId": "",
-			"attackPower": 24.0,
-			"attackRate": 0.5,
+			"attackPower": 24,
+			"attackRate": 0.45,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "cratere_helldive",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -373,12 +374,12 @@
 			"id": "hd_mortier",
 			"lootChance": 0.45,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Artilleur Pyro-Mortier",
-			"radius": 24.0,
-			"scale": 1.0,
+			"radius": 24,
+			"scale": 1,
 			"script": "helldive_monstres.js",
-			"speed": 58.0,
+			"speed": 58,
 			"tags": [
 				"acteur",
 				"créature",
@@ -389,15 +390,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 430.0,
+			"aggroRadius": 430,
 			"animationId": "",
-			"attackPower": 11.0,
+			"attackPower": 11,
 			"attackRate": 0.9,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "cratere_helldive",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -412,12 +413,12 @@
 			"id": "hd_sentinelle",
 			"lootChance": 0.45,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Drone Sentinelle",
-			"radius": 18.0,
-			"scale": 1.0,
+			"radius": 18,
+			"scale": 1,
 			"script": "helldive_monstres.js",
-			"speed": 104.0,
+			"speed": 104,
 			"tags": [
 				"acteur",
 				"créature",
@@ -428,15 +429,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 500.0,
+			"aggroRadius": 500,
 			"animationId": "",
-			"attackPower": 32.0,
-			"attackRate": 0.6,
+			"attackPower": 32,
+			"attackRate": 0.55,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "cratere_helldive",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -451,12 +452,12 @@
 			"id": "hd_titan",
 			"lootChance": 0.45,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Colossus de Caldeira",
-			"radius": 38.0,
-			"scale": 1.0,
+			"radius": 38,
+			"scale": 1,
 			"script": "helldive_monstres.js",
-			"speed": 66.0,
+			"speed": 66,
 			"tags": [
 				"acteur",
 				"créature",
@@ -467,15 +468,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 22.0,
-			"attackRate": 1.0,
+			"attackPower": 22,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -490,12 +491,12 @@
 			"id": "dp_grillorex",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Grillorex",
-			"radius": 22.0,
-			"scale": 1.05,
+			"radius": 22,
+			"scale": 1.04,
 			"script": "dinopok_dinos.js",
-			"speed": 122.0,
+			"speed": 122,
 			"tags": [
 				"acteur",
 				"créature",
@@ -506,15 +507,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 19.0,
-			"attackRate": 1.0,
+			"attackPower": 19,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -529,12 +530,12 @@
 			"id": "dp_splashodocus",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Splashodocus",
-			"radius": 23.0,
-			"scale": 1.1,
+			"radius": 23,
+			"scale": 1.08,
 			"script": "dinopok_dinos.js",
-			"speed": 108.0,
+			"speed": 108,
 			"tags": [
 				"acteur",
 				"créature",
@@ -545,15 +546,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 21.0,
-			"attackRate": 1.0,
+			"attackPower": 21,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -568,12 +569,12 @@
 			"id": "dp_brocoraptor",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Brocoraptor",
-			"radius": 20.0,
-			"scale": 1.0,
+			"radius": 20,
+			"scale": 1,
 			"script": "dinopok_dinos.js",
-			"speed": 148.0,
+			"speed": 148,
 			"tags": [
 				"acteur",
 				"créature",
@@ -584,15 +585,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 20.0,
-			"attackRate": 1.0,
+			"attackPower": 20,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -607,12 +608,12 @@
 			"id": "dp_discostego",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Discostégo",
-			"radius": 23.0,
-			"scale": 1.05,
+			"radius": 23,
+			"scale": 1.06,
 			"script": "dinopok_dinos.js",
-			"speed": 106.0,
+			"speed": 106,
 			"tags": [
 				"acteur",
 				"créature",
@@ -623,15 +624,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 21.0,
-			"attackRate": 1.0,
+			"attackPower": 21,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -646,12 +647,12 @@
 			"id": "dp_triceraweb",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Tricérabug",
-			"radius": 23.0,
+			"radius": 23,
 			"scale": 1.05,
 			"script": "dinopok_dinos.js",
-			"speed": 112.0,
+			"speed": 112,
 			"tags": [
 				"acteur",
 				"créature",
@@ -662,15 +663,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 20.0,
-			"attackRate": 1.0,
+			"attackPower": 20,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -685,12 +686,12 @@
 			"id": "dp_ankylopuff",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Ankylopuff",
-			"radius": 25.0,
+			"radius": 25,
 			"scale": 1.1,
 			"script": "dinopok_dinos.js",
-			"speed": 88.0,
+			"speed": 88,
 			"tags": [
 				"acteur",
 				"créature",
@@ -701,15 +702,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 23.0,
-			"attackRate": 1.0,
+			"attackPower": 23,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -724,12 +725,12 @@
 			"id": "dp_ptero_espresso",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Ptérospresso",
-			"radius": 20.0,
-			"scale": 1.0,
+			"radius": 20,
+			"scale": 1,
 			"script": "dinopok_dinos.js",
-			"speed": 158.0,
+			"speed": 158,
 			"tags": [
 				"acteur",
 				"créature",
@@ -740,15 +741,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 23.0,
-			"attackRate": 1.0,
+			"attackPower": 23,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -763,12 +764,12 @@
 			"id": "dp_spinosurf",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Spinosurf",
-			"radius": 22.0,
-			"scale": 1.05,
+			"radius": 22,
+			"scale": 1.06,
 			"script": "dinopok_dinos.js",
-			"speed": 124.0,
+			"speed": 124,
 			"tags": [
 				"acteur",
 				"créature",
@@ -779,15 +780,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 18.0,
-			"attackRate": 1.0,
+			"attackPower": 18,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -802,12 +803,12 @@
 			"id": "dp_parasolophus",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Parasolophus",
-			"radius": 21.0,
-			"scale": 1.0,
+			"radius": 21,
+			"scale": 1.02,
 			"script": "dinopok_dinos.js",
-			"speed": 118.0,
+			"speed": 118,
 			"tags": [
 				"acteur",
 				"créature",
@@ -818,15 +819,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 24.0,
-			"attackRate": 1.0,
+			"attackPower": 24,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -841,12 +842,12 @@
 			"id": "dp_pachycasque",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Pachycask",
-			"radius": 21.0,
-			"scale": 1.05,
+			"radius": 21,
+			"scale": 1.03,
 			"script": "dinopok_dinos.js",
-			"speed": 120.0,
+			"speed": 120,
 			"tags": [
 				"acteur",
 				"créature",
@@ -857,15 +858,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 19.0,
-			"attackRate": 1.0,
+			"attackPower": 19,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -880,12 +881,12 @@
 			"id": "dp_brachiothe",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Brachiothé",
-			"radius": 24.0,
+			"radius": 24,
 			"scale": 1.1,
 			"script": "dinopok_dinos.js",
-			"speed": 96.0,
+			"speed": 96,
 			"tags": [
 				"acteur",
 				"créature",
@@ -896,15 +897,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 24.0,
-			"attackRate": 1.0,
+			"attackPower": 24,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -919,12 +920,12 @@
 			"id": "dp_compy_ninja",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Compyninja",
-			"radius": 18.0,
-			"scale": 0.95,
+			"radius": 18,
+			"scale": 0.94,
 			"script": "dinopok_dinos.js",
-			"speed": 162.0,
+			"speed": 162,
 			"tags": [
 				"acteur",
 				"créature",
@@ -935,15 +936,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 20.0,
-			"attackRate": 1.0,
+			"attackPower": 20,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -958,12 +959,12 @@
 			"id": "dp_plesio_jukebox",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Plésiojuke",
-			"radius": 22.0,
-			"scale": 1.05,
+			"radius": 22,
+			"scale": 1.04,
 			"script": "dinopok_dinos.js",
-			"speed": 112.0,
+			"speed": 112,
 			"tags": [
 				"acteur",
 				"créature",
@@ -974,15 +975,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 25.0,
-			"attackRate": 1.0,
+			"attackPower": 25,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -997,12 +998,12 @@
 			"id": "dp_carno_piment",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Carnopiment",
-			"radius": 22.0,
+			"radius": 22,
 			"scale": 1.05,
 			"script": "dinopok_dinos.js",
-			"speed": 130.0,
+			"speed": 130,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1013,15 +1014,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 23.0,
-			"attackRate": 1.0,
+			"attackPower": 23,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1036,12 +1037,12 @@
 			"id": "dp_therizicoiff",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Thérizicoiff",
-			"radius": 21.0,
-			"scale": 1.05,
+			"radius": 21,
+			"scale": 1.04,
 			"script": "dinopok_dinos.js",
-			"speed": 128.0,
+			"speed": 128,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1052,15 +1053,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 21.0,
-			"attackRate": 1.0,
+			"attackPower": 21,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1075,12 +1076,12 @@
 			"id": "dp_dimetro_solaire",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Dimétrovolt",
-			"radius": 22.0,
-			"scale": 1.05,
+			"radius": 22,
+			"scale": 1.03,
 			"script": "dinopok_dinos.js",
-			"speed": 114.0,
+			"speed": 114,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1091,15 +1092,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 21.0,
-			"attackRate": 1.0,
+			"attackPower": 21,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1114,12 +1115,12 @@
 			"id": "dp_iguanopizza",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Iguanopizz",
-			"radius": 21.0,
-			"scale": 1.0,
+			"radius": 21,
+			"scale": 1.02,
 			"script": "dinopok_dinos.js",
-			"speed": 120.0,
+			"speed": 120,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1130,15 +1131,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 22.0,
-			"attackRate": 1.0,
+			"attackPower": 22,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1153,12 +1154,12 @@
 			"id": "dp_mosasavon",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Mosasavon",
-			"radius": 22.0,
+			"radius": 22,
 			"scale": 1.05,
 			"script": "dinopok_dinos.js",
-			"speed": 132.0,
+			"speed": 132,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1169,15 +1170,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 22.0,
-			"attackRate": 1.0,
+			"attackPower": 22,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1192,12 +1193,12 @@
 			"id": "dp_archeo_dj",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Archéo-DJ",
-			"radius": 20.0,
-			"scale": 1.0,
+			"radius": 20,
+			"scale": 1,
 			"script": "dinopok_dinos.js",
-			"speed": 152.0,
+			"speed": 152,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1208,15 +1209,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 26.0,
-			"attackRate": 1.0,
+			"attackPower": 26,
+			"attackRate": 1,
 			"behavior": "chase",
 			"biomeSpawns": [
 				{
 					"biome": "jurassik_decale",
-					"density": 1.0,
+					"density": 1,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1231,12 +1232,12 @@
 			"id": "dp_giganoto_cristal",
 			"lootChance": 0.4,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Giganocristal",
-			"radius": 26.0,
-			"scale": 1.15,
+			"radius": 26,
+			"scale": 1.16,
 			"script": "dinopok_dinos.js",
-			"speed": 112.0,
+			"speed": 112,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1247,15 +1248,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 220.0,
+			"aggroRadius": 220,
 			"animationId": "",
-			"attackPower": 14.0,
-			"attackRate": 1.0,
-			"behavior": "wander",
+			"attackPower": 14,
+			"attackRate": 1,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1270,12 +1271,12 @@
 			"id": "df_etre_kobold",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Kobold",
-			"radius": 18.0,
+			"radius": 18,
 			"scale": 0.95,
 			"script": "donjon_folklore_etres.js",
-			"speed": 128.0,
+			"speed": 128,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1286,15 +1287,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 200.0,
+			"aggroRadius": 200,
 			"animationId": "",
-			"attackPower": 12.0,
-			"attackRate": 1.0,
-			"behavior": "wander",
+			"attackPower": 12,
+			"attackRate": 1,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1309,12 +1310,12 @@
 			"id": "df_etre_korrigane",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Korrigane",
-			"radius": 18.0,
-			"scale": 0.95,
+			"radius": 18,
+			"scale": 0.96,
 			"script": "donjon_folklore_etres.js",
-			"speed": 116.0,
+			"speed": 116,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1325,15 +1326,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 230.0,
+			"aggroRadius": 230,
 			"animationId": "",
-			"attackPower": 18.0,
+			"attackPower": 18,
 			"attackRate": 1.1,
-			"behavior": "wander",
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1348,12 +1349,12 @@
 			"id": "df_etre_kitsune",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 46.0,
+			"minSeparation": 46,
 			"name": "Kitsune",
-			"radius": 19.0,
-			"scale": 1.0,
+			"radius": 19,
+			"scale": 1,
 			"script": "donjon_folklore_etres.js",
-			"speed": 134.0,
+			"speed": 134,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1364,15 +1365,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 180.0,
+			"aggroRadius": 180,
 			"animationId": "",
-			"attackPower": 8.0,
-			"attackRate": 1.0,
-			"behavior": "wander",
+			"attackPower": 8,
+			"attackRate": 1,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1387,12 +1388,12 @@
 			"id": "df_etre_kodama",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 40.0,
+			"minSeparation": 40,
 			"name": "Kodama",
-			"radius": 16.0,
+			"radius": 16,
 			"scale": 0.9,
 			"script": "donjon_folklore_etres.js",
-			"speed": 112.0,
+			"speed": 112,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1403,15 +1404,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 220.0,
+			"aggroRadius": 220,
 			"animationId": "",
-			"attackPower": 14.0,
+			"attackPower": 14,
 			"attackRate": 1.2,
-			"behavior": "wander",
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1426,12 +1427,12 @@
 			"id": "df_etre_anansi",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 46.0,
+			"minSeparation": 46,
 			"name": "Anansi",
-			"radius": 19.0,
-			"scale": 1.0,
+			"radius": 19,
+			"scale": 1,
 			"script": "donjon_folklore_etres.js",
-			"speed": 146.0,
+			"speed": 146,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1442,15 +1443,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 250.0,
+			"aggroRadius": 250,
 			"animationId": "",
-			"attackPower": 24.0,
+			"attackPower": 24,
 			"attackRate": 1.1,
-			"behavior": "wander",
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1465,12 +1466,12 @@
 			"id": "df_etre_djinn",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Djinn",
-			"radius": 21.0,
-			"scale": 1.05,
+			"radius": 21,
+			"scale": 1.06,
 			"script": "donjon_folklore_etres.js",
-			"speed": 132.0,
+			"speed": 132,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1481,15 +1482,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 190.0,
+			"aggroRadius": 190,
 			"animationId": "",
-			"attackPower": 11.0,
-			"attackRate": 1.0,
-			"behavior": "wander",
+			"attackPower": 11,
+			"attackRate": 1,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1504,12 +1505,12 @@
 			"id": "df_etre_domovoi",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Domovoï",
-			"radius": 18.0,
-			"scale": 0.95,
+			"radius": 18,
+			"scale": 0.96,
 			"script": "donjon_folklore_etres.js",
-			"speed": 114.0,
+			"speed": 114,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1520,15 +1521,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 240.0,
+			"aggroRadius": 240,
 			"animationId": "",
-			"attackPower": 22.0,
-			"attackRate": 0.9,
-			"behavior": "wander",
+			"attackPower": 22,
+			"attackRate": 0.95,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1543,12 +1544,12 @@
 			"id": "df_etre_leshy",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 50.0,
+			"minSeparation": 50,
 			"name": "Leshy",
-			"radius": 22.0,
-			"scale": 1.1,
+			"radius": 22,
+			"scale": 1.08,
 			"script": "donjon_folklore_etres.js",
-			"speed": 118.0,
+			"speed": 118,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1559,15 +1560,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 15.0,
-			"attackRate": 1.0,
-			"behavior": "wander",
+			"attackPower": 15,
+			"attackRate": 1,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1582,12 +1583,12 @@
 			"id": "df_etre_huldra",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 46.0,
+			"minSeparation": 46,
 			"name": "Huldra",
-			"radius": 19.0,
-			"scale": 1.0,
+			"radius": 19,
+			"scale": 1,
 			"script": "donjon_folklore_etres.js",
-			"speed": 124.0,
+			"speed": 124,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1598,15 +1599,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 200.0,
+			"aggroRadius": 200,
 			"animationId": "",
-			"attackPower": 13.0,
+			"attackPower": 13,
 			"attackRate": 1.1,
-			"behavior": "wander",
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1621,12 +1622,12 @@
 			"id": "df_etre_nisse",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Nisse",
-			"radius": 18.0,
-			"scale": 0.95,
+			"radius": 18,
+			"scale": 0.94,
 			"script": "donjon_folklore_etres.js",
-			"speed": 130.0,
+			"speed": 130,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1637,15 +1638,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 210.0,
+			"aggroRadius": 210,
 			"animationId": "",
-			"attackPower": 14.0,
-			"attackRate": 1.1,
-			"behavior": "wander",
+			"attackPower": 14,
+			"attackRate": 1.15,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1660,12 +1661,12 @@
 			"id": "df_etre_leprechaun",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 44.0,
+			"minSeparation": 44,
 			"name": "Leprechaun",
-			"radius": 18.0,
+			"radius": 18,
 			"scale": 0.95,
 			"script": "donjon_folklore_etres.js",
-			"speed": 136.0,
+			"speed": 136,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1676,15 +1677,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 250.0,
+			"aggroRadius": 250,
 			"animationId": "",
-			"attackPower": 23.0,
-			"attackRate": 1.1,
-			"behavior": "wander",
+			"attackPower": 23,
+			"attackRate": 1.05,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1699,12 +1700,12 @@
 			"id": "df_etre_quetzal",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 50.0,
+			"minSeparation": 50,
 			"name": "Quetzalcoatl",
-			"radius": 22.0,
-			"scale": 1.1,
+			"radius": 22,
+			"scale": 1.08,
 			"script": "donjon_folklore_etres.js",
-			"speed": 134.0,
+			"speed": 134,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1715,15 +1716,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 240.0,
+			"aggroRadius": 240,
 			"animationId": "",
-			"attackPower": 22.0,
-			"attackRate": 1.0,
-			"behavior": "wander",
+			"attackPower": 22,
+			"attackRate": 1,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1738,12 +1739,12 @@
 			"id": "df_etre_qilin",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 50.0,
+			"minSeparation": 50,
 			"name": "Qilin",
-			"radius": 22.0,
-			"scale": 1.1,
+			"radius": 22,
+			"scale": 1.08,
 			"script": "donjon_folklore_etres.js",
-			"speed": 126.0,
+			"speed": 126,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1754,15 +1755,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 230.0,
+			"aggroRadius": 230,
 			"animationId": "",
-			"attackPower": 21.0,
-			"attackRate": 1.0,
-			"behavior": "wander",
+			"attackPower": 21,
+			"attackRate": 1,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1777,12 +1778,12 @@
 			"id": "df_etre_dokkaebi",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Dokkaebi",
-			"radius": 20.0,
-			"scale": 1.0,
+			"radius": 20,
+			"scale": 1.02,
 			"script": "donjon_folklore_etres.js",
-			"speed": 122.0,
+			"speed": 122,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1793,15 +1794,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 240.0,
+			"aggroRadius": 240,
 			"animationId": "",
-			"attackPower": 20.0,
+			"attackPower": 20,
 			"attackRate": 1.1,
-			"behavior": "wander",
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1816,12 +1817,12 @@
 			"id": "df_etre_naga",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 48.0,
+			"minSeparation": 48,
 			"name": "Naga",
-			"radius": 21.0,
-			"scale": 1.05,
+			"radius": 21,
+			"scale": 1.04,
 			"script": "donjon_folklore_etres.js",
-			"speed": 128.0,
+			"speed": 128,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1832,15 +1833,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 250.0,
+			"aggroRadius": 250,
 			"animationId": "",
-			"attackPower": 20.0,
+			"attackPower": 20,
 			"attackRate": 1.1,
-			"behavior": "wander",
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1855,12 +1856,12 @@
 			"id": "df_etre_simurgh",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 50.0,
+			"minSeparation": 50,
 			"name": "Simurgh",
-			"radius": 22.0,
-			"scale": 1.1,
+			"radius": 22,
+			"scale": 1.08,
 			"script": "donjon_folklore_etres.js",
-			"speed": 140.0,
+			"speed": 140,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1871,15 +1872,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 250.0,
+			"aggroRadius": 250,
 			"animationId": "",
-			"attackPower": 26.0,
-			"attackRate": 0.9,
-			"behavior": "wander",
+			"attackPower": 26,
+			"attackRate": 0.95,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1894,12 +1895,12 @@
 			"id": "df_etre_taniwha",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 52.0,
+			"minSeparation": 52,
 			"name": "Taniwha",
-			"radius": 23.0,
+			"radius": 23,
 			"scale": 1.1,
 			"script": "donjon_folklore_etres.js",
-			"speed": 118.0,
+			"speed": 118,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1910,15 +1911,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 200.0,
+			"aggroRadius": 200,
 			"animationId": "",
-			"attackPower": 13.0,
-			"attackRate": 1.1,
-			"behavior": "wander",
+			"attackPower": 13,
+			"attackRate": 1.15,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1933,12 +1934,12 @@
 			"id": "df_etre_chaneque",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 42.0,
+			"minSeparation": 42,
 			"name": "Chaneque",
-			"radius": 17.0,
-			"scale": 0.9,
+			"radius": 17,
+			"scale": 0.92,
 			"script": "donjon_folklore_etres.js",
-			"speed": 138.0,
+			"speed": 138,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1949,15 +1950,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 190.0,
+			"aggroRadius": 190,
 			"animationId": "",
-			"attackPower": 12.0,
-			"attackRate": 1.0,
-			"behavior": "wander",
+			"attackPower": 12,
+			"attackRate": 1,
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -1972,12 +1973,12 @@
 			"id": "df_etre_ekeko",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 46.0,
+			"minSeparation": 46,
 			"name": "Ekeko",
-			"radius": 20.0,
-			"scale": 1.0,
+			"radius": 20,
+			"scale": 1,
 			"script": "donjon_folklore_etres.js",
-			"speed": 120.0,
+			"speed": 120,
 			"tags": [
 				"acteur",
 				"créature",
@@ -1988,15 +1989,15 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 240.0,
+			"aggroRadius": 240,
 			"animationId": "",
-			"attackPower": 28.0,
+			"attackPower": 28,
 			"attackRate": 0.9,
-			"behavior": "wander",
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "donjon_folklore",
-					"density": 0.0,
+					"density": 0,
 					"enabled": true,
 					"overrides": {}
 				}
@@ -2011,12 +2012,12 @@
 			"id": "df_etre_bunyip",
 			"lootChance": 0.35,
 			"lootElementId": "#ressource",
-			"minSeparation": 54.0,
+			"minSeparation": 54,
 			"name": "Bunyip",
-			"radius": 24.0,
-			"scale": 1.1,
+			"radius": 24,
+			"scale": 1.12,
 			"script": "donjon_folklore_etres.js",
-			"speed": 106.0,
+			"speed": 106,
 			"tags": [
 				"acteur",
 				"créature",
@@ -2027,11 +2028,11 @@
 			"visualId": ""
 		},
 		{
-			"aggroRadius": 220.0,
+			"aggroRadius": 220,
 			"animationId": "spore_rodeur_anime",
-			"attackPower": 8.0,
+			"attackPower": 8,
 			"attackRate": 1.1,
-			"behavior": "wander",
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "jungle_fongique",
@@ -2050,12 +2051,12 @@
 			"id": "spore_rodeur",
 			"lootChance": 0.65,
 			"lootElementId": "mycelium_luisant",
-			"minSeparation": 54.0,
+			"minSeparation": 54,
 			"name": "Rôdeur Fongique",
-			"radius": 18.0,
+			"radius": 18,
 			"scale": 1.0,
 			"script": "champignon_sauteur.js",
-			"speed": 95.0,
+			"speed": 95,
 			"tags": [
 				"acteur",
 				"champi",
@@ -2065,11 +2066,11 @@
 			"visualId": "spore_rodeur_visuel"
 		},
 		{
-			"aggroRadius": 240.0,
+			"aggroRadius": 240,
 			"animationId": "",
-			"attackPower": 9.0,
+			"attackPower": 9,
 			"attackRate": 1.0,
-			"behavior": "wander",
+			"behavior": "patrol",
 			"biomeSpawns": [
 				{
 					"biome": "jungle_fongique",
@@ -2095,12 +2096,12 @@
 			"id": "poulpe_fongique",
 			"lootChance": 0.65,
 			"lootElementId": "charge_ionique",
-			"minSeparation": 62.0,
+			"minSeparation": 62,
 			"name": "Poulpe Ionique",
-			"radius": 18.0,
+			"radius": 18,
 			"scale": 0.95,
 			"script": "poulpe_marcheur.js",
-			"speed": 102.0,
+			"speed": 102,
 			"tags": [
 				"acteur",
 				"combat",
@@ -2109,6 +2110,5 @@
 			"tint": "#ffd24c",
 			"visualId": ""
 		}
-	],
-	"version": 1
+	]
 }

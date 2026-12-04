@@ -1,0 +1,1762 @@
+{
+	"version": 1,
+	"anchors": [
+		{
+			"id": "ancre_emissaire_polypode",
+			"emoji": "🐙",
+			"description": "Émissaire Polypode — Détient la Radio Galactique éjectée lors du crash.",
+			"biomes": [
+				"plaine_astrale"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 58.0,
+			"maxDistance": 82.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 22.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"narration",
+				"quete",
+				"polypode"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_cheat_volcan",
+			"emoji": "🌀",
+			"description": "Anomalie de Faille (Volcan) — Clone du Diapason Cosmique.",
+			"biomes": [
+				"caldeira_magma"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 380.0,
+			"maxDistance": 460.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 28.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"cheat",
+				"anomalie",
+				"volcan"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_cheat_glace",
+			"emoji": "☄️",
+			"description": "Anomalie de Faille (Glace) — Clone du Cadran des Comètes.",
+			"biomes": [
+				"toundra_glaciaire"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 380.0,
+			"maxDistance": 460.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 28.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"cheat",
+				"anomalie",
+				"givre"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_jclcn",
+			"emoji": "🥋",
+			"description": "Campement de Jean-Claude Lee Chan Norris (Allié martial).",
+			"biomes": [
+				"jungle_fongique"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 55.0,
+			"maxDistance": 85.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"combat",
+				"allie"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_p2p",
+			"emoji": "📡",
+			"description": "Relais Coop P2P WebRTC — Connexion multijoueur dans le Désert Ionique.",
+			"biomes": [
+				"desert_ionique"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 55.0,
+			"maxDistance": 85.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"multijoueur",
+				"p2p"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_savant_dino",
+			"emoji": "🔭",
+			"description": "Observatoire du Savant Dino — Demande la Lunette Jurassique et confie la commande aléatoire.",
+			"biomes": [
+				"plaine_astrale",
+				"jurassik_decale"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 9.0,
+			"maxDistance": 14.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 14.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"narration",
+				"dino",
+				"quete"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_course",
+			"emoji": "🏎️",
+			"description": "Portail MiniGD — Course.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_curl",
+			"emoji": "🌫️",
+			"description": "Portail MiniGD — Braises.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_dimcom",
+			"emoji": "➖",
+			"description": "Portail MiniGD — DimCom 1D.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_stratpick",
+			"emoji": "🤏",
+			"description": "Portail MiniGD — Tactique.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_ext1_fps_poly_dungeon",
+			"emoji": "🏰",
+			"description": "Portail MiniGD — Donjon 3D Polygonal (dxgc × 8xJ7).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_ext1_homography_calib",
+			"emoji": "📐",
+			"description": "Portail MiniGD — Calibration Homographique 4 Coins (GFLY × k8MW).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_ext1_outrun_course_3d",
+			"emoji": "🏎️",
+			"description": "Portail MiniGD — Course 3D Procédurale (OutRun 4SGn).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_ext1_p3j2_traveling_z",
+			"emoji": "🏛️",
+			"description": "Portail MiniGD — P3J2 — Piliers Traveling-Z (ABA).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14a_maxwell_demon",
+			"emoji": "🚪",
+			"description": "Portail MiniGD — Démon de Maxwell (LeftRedRightBlue).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14a_rgrid_shooter",
+			"emoji": "🌐",
+			"description": "Portail MiniGD — RGrid Shooter.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14c_hex_cipher_pipeline",
+			"emoji": "⬡",
+			"description": "Portail MiniGD — Pipeline Hexagonal (Hex Cipher Pipeline).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_shadowcast_runner",
+			"emoji": "🔦",
+			"description": "Portail MiniGD — Labyrinthe d'Ombres Dynamiques (ShadowCast Runner).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_spawn_scroll",
+			"emoji": "🛸",
+			"description": "Portail MiniGD — Dérive & Rebond (SpawnScroll).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_wg",
+			"emoji": "⚔️",
+			"description": "Portail MiniGD — Escarmouche Labyrinthe (WG).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_artillery_crater_siege",
+			"emoji": "💥",
+			"description": "Portail MiniGD — Artillerie & Terrain Destructible (Crater Siege).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_ast",
+			"emoji": "☄️",
+			"description": "Portail MiniGD — Sonde Caverne (Ast).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_aster",
+			"emoji": "🛸",
+			"description": "Portail MiniGD — Atterrissage.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_att",
+			"emoji": "🎯",
+			"description": "Portail MiniGD — Cercle de Commandement.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_barque",
+			"emoji": "🛶",
+			"description": "Portail MiniGD — Barges Dérivantes (Barque).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_diaddd",
+			"emoji": "🧭",
+			"description": "Portail MiniGD — Exploration Tactique.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_diag",
+			"emoji": "⚡",
+			"description": "Portail MiniGD — Labyrinthe Diagonal.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_diia",
+			"emoji": "💥",
+			"description": "Portail MiniGD — Bélier Cinétique.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_ext1_bomberman_arcade",
+			"emoji": "💣",
+			"description": "Portail MiniGD — Bomberman Néon (Bman qZTX).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_ext1_torque_safe_wheel",
+			"emoji": "⚙️",
+			"description": "Portail MiniGD — Cadran Dynamo & Coffre-Fort (ocJ0 × p127).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_ext1_voxel_forest_flight",
+			"emoji": "🌲",
+			"description": "Portail MiniGD — Slalom Voxel & Forêt 3D (rpEL × 6sVy).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_fluide_bassin",
+			"emoji": "🌊",
+			"description": "Portail MiniGD — Bassin de Fluides (Fluide Bassin).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_fusee",
+			"emoji": "🚀",
+			"description": "Portail MiniGD — Fusée Propulsée (Fusée).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14a_arena_3d_100",
+			"emoji": "🎯",
+			"description": "Portail MiniGD — Arena 3D & Lock-On Chaîne.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14a_formula_drift",
+			"emoji": "🏎️",
+			"description": "Portail MiniGD — Formula Drift.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14b_pushright_frogger",
+			"emoji": "🛣️",
+			"description": "Portail MiniGD — PushRight Frogger (Frogger × 90yq × a45e).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14b_speed_spot_goldfish",
+			"emoji": "👁️",
+			"description": "Portail MiniGD — Bassin Séquence & Intrus (Speed Spot Goldfish).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14b_stomp_doodle_drop",
+			"emoji": "🦘",
+			"description": "Portail MiniGD — Ascension Stomp & Flip (Stomp Doodle Drop).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14c_35_panels_sequence",
+			"emoji": "🔢",
+			"description": "Portail MiniGD — 35 Panneaux Séquence (35 Panels).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14c_dots_and_boxes",
+			"emoji": "🟦",
+			"description": "Portail MiniGD — P'tits Carrés Tactiques (Dots & Boxes).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14c_hex_minesweeper",
+			"emoji": "💣",
+			"description": "Portail MiniGD — Démineur Hexagonal (Hex Minesweeper).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14c_lets_party_seating",
+			"emoji": "🎭",
+			"description": "Portail MiniGD — Let's Party (Appariement Face à Face).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14c_lianliankan_pairs",
+			"emoji": "🀄",
+			"description": "Portail MiniGD — LianLianKan Paires (3 Segments).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14c_lightstage_mirrors",
+			"emoji": "🔦",
+			"description": "Portail MiniGD — Optique Laser & Miroirs (LightStage).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_g14c_open_colony_bots",
+			"emoji": "🪐",
+			"description": "Portail MiniGD — Open Colony & WarBots.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_gros",
+			"emoji": "🟢",
+			"description": "Portail MiniGD — Absorption Cellulaire (Gros).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_grrav",
+			"emoji": "🦿",
+			"description": "Portail MiniGD — Échasse & Tunnel (Grrav).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_hit",
+			"emoji": "🎯",
+			"description": "Portail MiniGD — Zone de Verrouillage (Hit).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_inf",
+			"emoji": "🌌",
+			"description": "Portail MiniGD — Tore Infini.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_invaiz",
+			"emoji": "🦠",
+			"description": "Portail MiniGD — Quarantaine Virale (Invaiz).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_kinetic_glyph_sphere3d",
+			"emoji": "🌐",
+			"description": "Portail MiniGD — Sphère 3D & Glyphes Cinétiques (Glyph Sphere 3D).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_labycool",
+			"emoji": "🌈",
+			"description": "Portail MiniGD — Labyrinthe Éclair (LabyCool).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_minimap",
+			"emoji": "🗺️",
+			"description": "Portail MiniGD — Carte Spirale Infinie (MiniMap).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_mutant_artillery_sand",
+			"emoji": "💣",
+			"description": "Portail MiniGD — Artillerie Quadtree, Sable & Fronde (Mutant Worms).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_pab",
+			"emoji": "⚡",
+			"description": "Portail MiniGD — Tranche-Éclair (PAB).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_pacver",
+			"emoji": "🍎",
+			"description": "Portail MiniGD — Propulseur Vers (PacVer).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_physics_raycast_sat",
+			"emoji": "🔦",
+			"description": "Portail MiniGD — Laser Physique & Géométrie SAT (Raycast SAT).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_pie",
+			"emoji": "🥧",
+			"description": "Portail MiniGD — Chasse à la Tarte (Pie).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_pous",
+			"emoji": "🚜",
+			"description": "Portail MiniGD — Bulldozer Pous.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_puyo_pac",
+			"emoji": "🫧",
+			"description": "Portail MiniGD — Puyo-Pac Soft-Body.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_room_vision_stealth",
+			"emoji": "👁️",
+			"description": "Portail MiniGD — Infiltration & Perception de Salles (Room Stealth).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_rrle",
+			"emoji": "🔬",
+			"description": "Portail MiniGD — Micro-Marche & Zoom (RRLE).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_swi",
+			"emoji": "🎯",
+			"description": "Portail MiniGD — Escouade Swi.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_tornado_funnel",
+			"emoji": "🌪️",
+			"description": "Portail MiniGD — Œil de la Tornade 3D (Tornado Funnel).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_vois",
+			"emoji": "🫧",
+			"description": "Portail MiniGD — Essaim Vois.",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_whip_fibers",
+			"emoji": "〰️",
+			"description": "Portail MiniGD — Fouet & Fibres IK (Whip Fibers).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_mg_zkne",
+			"emoji": "🗂️",
+			"description": "Portail MiniGD — Tri à Ressorts (zknE).",
+			"biomes": [
+				"archipel_corallien"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 32.0,
+			"maxDistance": 235.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 24.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"minijeu",
+				"minigd"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_guide_champi",
+			"emoji": "🍄",
+			"description": "Éclaireur Fongique — Explique qu'il faut taper/battre les mobs pour looter des ressources et recettes en Jungle Fongique et au Désert Ionique.",
+			"biomes": [
+				"jungle_fongique"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 18.0,
+			"maxDistance": 28.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 20.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"narration",
+				"quete",
+				"champi"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_guide_ion",
+			"emoji": "⚡",
+			"description": "Technicien Ionique — Explique qu'il faut taper/battre les mobs pour looter des ressources et recettes au Désert Ionique et en Jungle Fongique.",
+			"biomes": [
+				"desert_ionique"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 18.0,
+			"maxDistance": 28.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 20.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"narration",
+				"quete",
+				"energie"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		},
+		{
+			"id": "ancre_plante_roche",
+			"emoji": "🪨",
+			"description": "Plante de Roche (Feuille de Sprite) — Affleurement rocheux qui pousse à l'approche et se replante dans le sol à l'éloignement.",
+			"biomes": [
+				"plaine_astrale"
+			],
+			"positionMode": "generative_ship",
+			"referenceAnchorId": "",
+			"minDistance": 16.0,
+			"maxDistance": 24.0,
+			"minAngle": 0.0,
+			"maxAngle": 360.0,
+			"useAngleRange": false,
+			"minSeparation": 14.0,
+			"showOnMap": false,
+			"tags": [
+				"ancre",
+				"flore",
+				"visuel"
+			],
+			"x": 0.0,
+			"y": 0.0,
+			"zoneRadiusM": 6.0
+		}
+	]
+}

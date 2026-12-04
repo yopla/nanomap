@@ -443,6 +443,79 @@
 		},
 		{
 			"accentColor": "#4ade80",
+			"activationBehavior": "Affiche un télescope seul sur ancre_savant_dino dès le début du scénario, jusqu'à l'arrivée du Savant Dino (flag polypode_acte3_ouvert).",
+			"announcementMode": "silent",
+			"category": "",
+			"condition": {
+				"actorId": "",
+				"anchorId": "",
+				"biomeId": "",
+				"count": 1,
+				"elementId": "",
+				"expression": "",
+				"extra": [],
+				"flagKey": "polypode_acte3_ouvert",
+				"logic": "and",
+				"minigdId": "",
+				"negate": true,
+				"requiredExtension": "",
+				"tagId": "",
+				"type": "flag_set"
+			},
+			"conflictsWith": [],
+			"deactivateCondition": {
+				"actorId": "",
+				"anchorId": "",
+				"announcementMode": "silent",
+				"biomeId": "",
+				"count": 1,
+				"elementId": "",
+				"expression": "",
+				"extra": [],
+				"flagKey": "",
+				"logic": "and",
+				"minigdId": "",
+				"negate": false,
+				"permanent": false,
+				"requiredExtension": "",
+				"tagId": "",
+				"type": "condition_not_met"
+			},
+			"description": "Affiche un télescope seul sur ancre_savant_dino avant l'arrivée du Savant Dino.",
+			"enabled": true,
+			"filename": "visuel_sur_ancre.html",
+			"icon": "🔭",
+			"id": "visuel_telescope_savant_dino",
+			"name": "Décor — Télescope seul (Savant Dino)",
+			"priority": 0,
+			"requires": [],
+			"tags": [
+				"campagne",
+				"extension"
+			],
+			"ui": {
+				"custom": {
+					"anchorId": "ancre_savant_dino",
+					"animationId": "",
+					"bobAmplitude": 0.0,
+					"heightZ": 22.0,
+					"projectionMode": "billboard",
+					"scale": 1.1,
+					"showGroundHalo": false,
+					"tint": "#4ade80",
+					"visualId": "telescope_dino_visuel"
+				},
+				"titleCardBadge": "",
+				"titleCardButtonText": "",
+				"titleCardDurationMs": 0,
+				"titleCardShowFile": false,
+				"titleCardText": "",
+				"titleCardTitle": "",
+				"toastText": ""
+			}
+		},
+		{
+			"accentColor": "#4ade80",
 			"activationBehavior": "Place le Savant Dino sur ancre_savant_dino dès que l'Émissaire renvoie vers lui (5.2+).",
 			"announcementMode": "silent",
 			"category": "",
@@ -799,7 +872,7 @@
 				"custom": {
 					"buttonText": "🧿 Ouvrir les orientations",
 					"finalElementId": "coeur_stellaire",
-					"requiredTriggerCount": 12.0,
+					"requiredTriggerCount": 12,
 					"targetsJson": "[\n  {\n    \"id\": \"cheat_volcan\",\n    \"label\": \"Diapason Cosmique (Faille)\",\n    \"icon\": \"🌀\",\n    \"color\": \"#52ff9b\",\n    \"elementId\": \"matrice_harmonique_cheat\",\n    \"biomeId\": \"caldeira_magma\",\n    \"biomeLabel\": \"🌋 Lave Volcanique\",\n    \"anchorId\": \"ancre_cheat_volcan\",\n    \"pickupRadiusPx\": 38\n  },\n  {\n    \"id\": \"cheat_glace\",\n    \"label\": \"Cadran des Comètes (Faille)\",\n    \"icon\": \"☄️\",\n    \"color\": \"#ff9f43\",\n    \"elementId\": \"astrolabe_astral_cheat\",\n    \"biomeId\": \"toundra_glaciaire\",\n    \"biomeLabel\": \"❄️ Toundra Glaciaire\",\n    \"anchorId\": \"ancre_cheat_glace\",\n    \"pickupRadiusPx\": 38\n  }\n]",
 					"triggerElementId": "boussole_faille"
 				},
@@ -1348,7 +1421,7 @@
 				"negate": false,
 				"requiredExtension": "",
 				"tagId": "",
-				"type": "discovered_count"
+				"type": "none"
 			},
 			"conflictsWith": [],
 			"deactivateCondition": {
@@ -1417,7 +1490,7 @@
 				"negate": false,
 				"requiredExtension": "",
 				"tagId": "",
-				"type": "discovered_count"
+				"type": "none"
 			},
 			"conflictsWith": [],
 			"deactivateCondition": {
@@ -1480,7 +1553,7 @@
 				"negate": false,
 				"requiredExtension": "",
 				"tagId": "",
-				"type": "discovered_count"
+				"type": "none"
 			},
 			"conflictsWith": [],
 			"deactivateCondition": {
@@ -1553,7 +1626,7 @@
 				"negate": false,
 				"requiredExtension": "",
 				"tagId": "",
-				"type": "discovered_count"
+				"type": "none"
 			},
 			"conflictsWith": [],
 			"deactivateCondition": {
@@ -1625,7 +1698,7 @@
 				"negate": false,
 				"requiredExtension": "",
 				"tagId": "",
-				"type": "discovered_count"
+				"type": "none"
 			},
 			"conflictsWith": [],
 			"deactivateCondition": {
@@ -1691,7 +1764,7 @@
 				"negate": false,
 				"requiredExtension": "",
 				"tagId": "",
-				"type": "discovered_count"
+				"type": "none"
 			},
 			"conflictsWith": [],
 			"deactivateCondition": {
@@ -2369,15 +2442,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_course",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "course",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "course",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -2444,15 +2517,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_curl",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "curl_smoke",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#f59e0b",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "curl_smoke",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -2519,15 +2592,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_dimcom",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14a_dimcom_1d",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#22d3ee",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14a_dimcom_1d",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -2594,15 +2667,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_stratpick",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "stratpick",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#33b8ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "stratpick",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -2669,15 +2742,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_ext1_fps_poly_dungeon",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "ext1_fps_poly_dungeon",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ffd23f",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "ext1_fps_poly_dungeon",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -2744,15 +2817,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_ext1_homography_calib",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "ext1_homography_calib",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ffd23f",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "ext1_homography_calib",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -2819,15 +2892,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_ext1_outrun_course_3d",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "ext1_outrun_course_3d",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ffd23f",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "ext1_outrun_course_3d",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -2894,15 +2967,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_ext1_p3j2_traveling_z",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "ext1_p3j2_traveling_z",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ffd23f",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "ext1_p3j2_traveling_z",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -2969,15 +3042,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14a_maxwell_demon",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14a_maxwell_demon",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ffd23f",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14a_maxwell_demon",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3044,15 +3117,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14a_rgrid_shooter",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14a_rgrid_shooter",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ffd23f",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14a_rgrid_shooter",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3119,15 +3192,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14c_hex_cipher_pipeline",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14c_hex_cipher_pipeline",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ffd23f",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14c_hex_cipher_pipeline",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3194,15 +3267,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_shadowcast_runner",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "shadowcast_runner",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ffd23f",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "shadowcast_runner",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3269,15 +3342,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_spawn_scroll",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "spawn_scroll",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ffd23f",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "spawn_scroll",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3344,15 +3417,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_wg",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "wg",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ffd23f",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "wg",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3419,15 +3492,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_artillery_crater_siege",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "artillery_crater_siege",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#a78bfa",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "artillery_crater_siege",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3494,15 +3567,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_ast",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "ast",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "ast",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3569,15 +3642,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_aster",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "atterrissage",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "atterrissage",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3644,15 +3717,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_att",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "att",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "att",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3719,15 +3792,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_barque",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "barque",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#fb923c",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "barque",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3794,15 +3867,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_diaddd",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "diaddd",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ff5e6c",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "diaddd",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3869,15 +3942,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_diag",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "diag",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "diag",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -3944,15 +4017,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_diia",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "diia",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ff5e6c",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "diia",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4019,15 +4092,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_ext1_bomberman_arcade",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "ext1_bomberman_arcade",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "ext1_bomberman_arcade",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4094,15 +4167,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_ext1_torque_safe_wheel",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "ext1_torque_safe_wheel",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "ext1_torque_safe_wheel",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4169,15 +4242,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_ext1_voxel_forest_flight",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "ext1_voxel_forest_flight",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#fb923c",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "ext1_voxel_forest_flight",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4244,15 +4317,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_fluide_bassin",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "fluide_bassin",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "fluide_bassin",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4319,15 +4392,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_fusee",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "fusee",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "fusee",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4394,15 +4467,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14a_arena_3d_100",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14a_arena_3d_100",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ff5e6c",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14a_arena_3d_100",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4469,15 +4542,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14a_formula_drift",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14a_formula_drift",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#fb923c",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14a_formula_drift",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4544,15 +4617,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14b_pushright_frogger",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14b_pushright_frogger",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14b_pushright_frogger",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4619,15 +4692,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14b_speed_spot_goldfish",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14b_speed_spot_goldfish",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14b_speed_spot_goldfish",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4694,15 +4767,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14b_stomp_doodle_drop",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14b_stomp_doodle_drop",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14b_stomp_doodle_drop",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4769,15 +4842,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14c_35_panels_sequence",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14c_35_panels_sequence",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14c_35_panels_sequence",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4844,15 +4917,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14c_dots_and_boxes",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14c_dots_and_boxes",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#a78bfa",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14c_dots_and_boxes",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4919,15 +4992,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14c_hex_minesweeper",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14c_hex_minesweeper",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#a78bfa",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14c_hex_minesweeper",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -4994,15 +5067,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14c_lets_party_seating",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14c_lets_party_seating",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14c_lets_party_seating",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5069,15 +5142,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14c_lianliankan_pairs",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14c_lianliankan_pairs",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14c_lianliankan_pairs",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5144,15 +5217,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14c_lightstage_mirrors",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14c_lightstage_mirrors",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#a78bfa",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14c_lightstage_mirrors",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5219,15 +5292,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_g14c_open_colony_bots",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "g14c_open_colony_bots",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#a78bfa",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "g14c_open_colony_bots",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5294,15 +5367,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_gros",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "gros",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "gros",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5369,15 +5442,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_grrav",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "grrav",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "grrav",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5444,15 +5517,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_hit",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "hit",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "hit",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5519,15 +5592,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_inf",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "inf",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "inf",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5594,15 +5667,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_invaiz",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "invaiz",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ff5e6c",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "invaiz",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5669,15 +5742,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_kinetic_glyph_sphere3d",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "kinetic_glyph_sphere3d",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "kinetic_glyph_sphere3d",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5744,15 +5817,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_labycool",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "labycool",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "labycool",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5819,15 +5892,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_minimap",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "minimap",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "minimap",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5894,15 +5967,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_mutant_artillery_sand",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "mutant_artillery_sand",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#a78bfa",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "mutant_artillery_sand",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -5969,15 +6042,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_pab",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "pab",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ff5e6c",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "pab",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -6044,15 +6117,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_pacver",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "pacver",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "pacver",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -6119,15 +6192,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_physics_raycast_sat",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "physics_raycast_sat",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#a78bfa",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "physics_raycast_sat",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -6194,15 +6267,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_pie",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "pie",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "pie",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -6269,15 +6342,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_pous",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "pous",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "pous",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -6344,15 +6417,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_puyo_pac",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "puyo_pac",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "puyo_pac",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -6419,15 +6492,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_room_vision_stealth",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "room_vision_stealth",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#a78bfa",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "room_vision_stealth",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -6494,15 +6567,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_rrle",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "rrle",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "rrle",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -6569,15 +6642,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_swi",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "swi",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "swi",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -6644,15 +6717,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_tornado_funnel",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "tornado_funnel",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "tornado_funnel",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -6719,15 +6792,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_vois",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "vois",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38d6ff",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "vois",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -6794,15 +6867,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_whip_fibers",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "whip_fibers",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#ff5e6c",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "whip_fibers",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",
@@ -6869,15 +6942,15 @@
 				"custom": {
 					"anchorId": "ancre_mg_zkne",
 					"animationId": "portail_minigd_pulse",
-					"frameId": "zkne",
 					"heightZ": 6.0,
 					"projectionMode": "billboard",
 					"scale": 0.62,
-					"sheetId": "minigd_archipel",
-					"showGroundHalo": true,
 					"tint": "#38e59d",
+					"visualId": "portail_minigd_visuel",
+					"sheetId": "minigd_archipel",
+					"frameId": "zkne",
 					"tintStrength": 0.0,
-					"visualId": "portail_minigd_visuel"
+					"showGroundHalo": true
 				},
 				"titleCardBadge": "",
 				"titleCardButtonText": "",

@@ -12,28 +12,6 @@
 			]
 		},
 		{
-			"color": "#f59e0b",
-			"description": "Biome et mini-jeu Reigns-like à 3 choix, 4 ressources, 5 conseillers et 50 questions éditables avec graphe de déblocages/blocages.",
-			"emoji": "👑",
-			"id": "3choix",
-			"label": "3 Choix",
-			"parents": [
-				"biome",
-				"minijeu"
-			]
-		},
-		{
-			"color": "",
-			"description": "Entités et créatures dynamiques du monde.",
-			"emoji": "👾",
-			"id": "acteur",
-			"label": "Acteur",
-			"parents": [
-				"monde",
-				"gameplay"
-			]
-		},
-		{
 			"color": "",
 			"description": "Éléments liés au personnage alien.",
 			"emoji": "👽",
@@ -41,27 +19,6 @@
 			"label": "Alien",
 			"parents": [
 				"avatar"
-			]
-		},
-		{
-			"color": "",
-			"description": "Alliés et compagnons de combat.",
-			"emoji": "🥋",
-			"id": "allie",
-			"label": "Allié",
-			"parents": [
-				"acteur",
-				"combat"
-			]
-		},
-		{
-			"color": "",
-			"description": "Éléments décoratifs ou créatures d'atmosphère.",
-			"emoji": "✨",
-			"id": "ambiance",
-			"label": "Ambiance",
-			"parents": [
-				"visuel"
 			]
 		},
 		{
@@ -83,35 +40,6 @@
 			"parents": [
 				"ancre",
 				"monde"
-			]
-		},
-		{
-			"color": "#52ff9b",
-			"description": "Ressource clonée issue d'une faille spatiale.",
-			"emoji": "",
-			"id": "anomalie",
-			"label": "Anomalie",
-			"parents": []
-		},
-		{
-			"color": "",
-			"description": "Recettes et assemblage d'éléments.",
-			"emoji": "⚗️",
-			"id": "craft",
-			"label": "Assemblage",
-			"parents": [
-				"gameplay"
-			]
-		},
-		{
-			"color": "#ffb703",
-			"description": "Structures de parc, arbre technologique et visiteurs du biome AstroPark.",
-			"emoji": "🎡",
-			"id": "astropark",
-			"label": "AstroPark",
-			"parents": [
-				"biome",
-				"gameplay"
 			]
 		},
 		{
@@ -137,17 +65,6 @@
 		},
 		{
 			"color": "",
-			"description": "Navigation maritime entre les îles.",
-			"emoji": "⛵",
-			"id": "bateau",
-			"label": "Bateau / Nage",
-			"parents": [
-				"navigation",
-				"gameplay"
-			]
-		},
-		{
-			"color": "",
 			"description": "Environnements et écosystèmes planétaires.",
 			"emoji": "🗺️",
 			"id": "biome",
@@ -155,25 +72,6 @@
 			"parents": [
 				"monde"
 			]
-		},
-		{
-			"color": "#f59e0b",
-			"description": "Bric-Broc : 40 types de zones mouse-toys interactives inspirées de Spawn, décors tactiles et commandes split-screen (joystick bas / interactions haut).",
-			"emoji": "♻️",
-			"id": "dump",
-			"label": "Bric-Broc",
-			"parents": [
-				"biome",
-				"gameplay"
-			]
-		},
-		{
-			"color": "#38e0d1",
-			"description": "Progression scénarisée principale.",
-			"emoji": "",
-			"id": "campagne",
-			"label": "Campagne",
-			"parents": []
 		},
 		{
 			"color": "#7fd4ff",
@@ -196,22 +94,6 @@
 			]
 		},
 		{
-			"color": "#52ff9b",
-			"description": "Première moitié de la recette finale (Terre).",
-			"emoji": "",
-			"id": "final_part_a",
-			"label": "Composant Final A",
-			"parents": []
-		},
-		{
-			"color": "#ff9f43",
-			"description": "Seconde moitié de la recette finale (Terre).",
-			"emoji": "",
-			"id": "final_part_b",
-			"label": "Composant Final B",
-			"parents": []
-		},
-		{
 			"color": "",
 			"description": "Commandes, saisie joueur et ergonomie.",
 			"emoji": "🎛️",
@@ -224,23 +106,12 @@
 		},
 		{
 			"color": "",
-			"description": "Relais pair-à-pair WebRTC.",
-			"emoji": "📡",
-			"id": "p2p",
-			"label": "Coop P2P",
+			"description": "Recettes et assemblage d'éléments.",
+			"emoji": "⚗️",
+			"id": "craft",
+			"label": "Assemblage",
 			"parents": [
-				"multijoueur"
-			]
-		},
-		{
-			"color": "#ffb703",
-			"description": "Missions tactiques, monstres et stratagèmes du Cratère.",
-			"emoji": "☄️",
-			"id": "helldive",
-			"label": "Cratère",
-			"parents": [
-				"biome",
-				"combat"
+				"gameplay"
 			]
 		},
 		{
@@ -252,49 +123,6 @@
 			"parents": [
 				"minéral",
 				"ressource"
-			]
-		},
-		{
-			"color": "",
-			"description": "Créatures vivantes peuplant les biomes.",
-			"emoji": "🐙",
-			"id": "créature",
-			"label": "Créature",
-			"parents": [
-				"acteur"
-			]
-		},
-		{
-			"color": "#4ade80",
-			"description": "Dinosaures décalés, combats temps réel et pause tactique du biome Dino Capture.",
-			"emoji": "🦖",
-			"id": "dinopok",
-			"label": "Dino Capture",
-			"parents": [
-				"biome",
-				"combat"
-			]
-		},
-		{
-			"color": "#ff6b6b",
-			"description": "Enchaînement aléatoire de 20 micro-jeux jurassiques inspirés de Dumb Ways to Die.",
-			"emoji": "🦕",
-			"id": "dinodumb",
-			"label": "Dino Ways to Die",
-			"parents": [
-				"biome",
-				"minijeu"
-			]
-		},
-		{
-			"color": "",
-			"description": "Lié aux dinosaures et à leurs quêtes.",
-			"emoji": "🦖",
-			"id": "dino",
-			"label": "Dinosaures",
-			"parents": [
-				"narration",
-				"quete"
 			]
 		},
 		{
@@ -318,35 +146,6 @@
 			]
 		},
 		{
-			"color": "#ff6bd6",
-			"description": "Raccourcis anormaux permettant d'atteindre la Victoire Rapide.",
-			"emoji": "",
-			"id": "cheat",
-			"label": "Faille / Cheat",
-			"parents": []
-		},
-		{
-			"color": "",
-			"description": "Faune sauvage et vie animale des planètes.",
-			"emoji": "🦋",
-			"id": "faune",
-			"label": "Faune",
-			"parents": [
-				"monde",
-				"acteur"
-			]
-		},
-		{
-			"color": "",
-			"description": "Éléments thermiques et volcaniques.",
-			"emoji": "🔥",
-			"id": "feu",
-			"label": "Feu & Magma",
-			"parents": [
-				"ressource"
-			]
-		},
-		{
 			"color": "#5ce68a",
 			"description": "Plantes et végétation des biomes.",
 			"emoji": "🌿",
@@ -358,76 +157,12 @@
 			]
 		},
 		{
-			"color": "",
-			"description": "Liquides et gels alchimiques.",
-			"emoji": "💧",
-			"id": "fluide",
-			"label": "Fluide",
-			"parents": [
-				"ressource"
-			]
-		},
-		{
-			"color": "",
-			"description": "Ressources et créatures fongiques.",
-			"emoji": "🍄",
-			"id": "champi",
-			"label": "Fongique",
-			"parents": [
-				"biome",
-				"flore"
-			]
-		},
-		{
 			"color": "#4ce0a8",
 			"description": "Mécaniques de jeu, interactions, assemblage et mini-jeux.",
 			"emoji": "🎮",
 			"id": "gameplay",
 			"label": "Gameplay",
 			"parents": []
-		},
-		{
-			"color": "#7be3ff",
-			"description": "Lié à la Toundra Glaciaire.",
-			"emoji": "",
-			"id": "givre",
-			"label": "Givre",
-			"parents": []
-		},
-		{
-			"color": "#ffd166",
-			"description": "Éléments glorieux symétriques aux anomalies cheat, offerts à la fin de la quête principale pour forger le Cœur de Supernova (Victoire Historique).",
-			"emoji": "✨",
-			"id": "glorieux",
-			"label": "Glorieux",
-			"parents": []
-		},
-		{
-			"color": "#73fad1",
-			"description": "Bandeau et étapes de guidage.",
-			"emoji": "",
-			"id": "guide",
-			"label": "Guide",
-			"parents": []
-		},
-		{
-			"color": "#48e5c2",
-			"description": "Décors géants posés sur la mini-map.",
-			"emoji": "",
-			"id": "habillage",
-			"label": "Habillage",
-			"parents": []
-		},
-		{
-			"color": "#ff6e7a",
-			"description": "Entités ou créatures agressives envers le joueur.",
-			"emoji": "⚔️",
-			"id": "hostile",
-			"label": "Hostile",
-			"parents": [
-				"combat",
-				"acteur"
-			]
 		},
 		{
 			"color": "",
@@ -449,38 +184,6 @@
 			"parents": [
 				"avatar",
 				"gameplay"
-			]
-		},
-		{
-			"color": "#f59e0b",
-			"description": "La mine — Robots mineurs, lutins mécaniques, acteurs du monde entier & 3 Choix.",
-			"emoji": "🏰",
-			"id": "donjon_folklore",
-			"label": "La mine",
-			"parents": [
-				"biome",
-				"gameplay"
-			]
-		},
-		{
-			"color": "#9be564",
-			"description": "Éléments et créatures associés au biome des Marais.",
-			"emoji": "🪷",
-			"id": "marais",
-			"label": "Marais",
-			"parents": [
-				"biome"
-			]
-		},
-		{
-			"color": "",
-			"description": "Ressources côtières et maritimes.",
-			"emoji": "🐚",
-			"id": "marin",
-			"label": "Marin",
-			"parents": [
-				"ressource",
-				"biome"
 			]
 		},
 		{
@@ -536,63 +239,6 @@
 		},
 		{
 			"color": "",
-			"description": "Lié au biome croisé Monde Intégré.",
-			"emoji": "🌐",
-			"id": "croise",
-			"label": "Monde Croisé",
-			"parents": [
-				"biome",
-				"navigation"
-			]
-		},
-		{
-			"color": "",
-			"description": "Fonctions de coopération réseau.",
-			"emoji": "👥",
-			"id": "multijoueur",
-			"label": "Multijoueur",
-			"parents": [
-				"systeme"
-			]
-		},
-		{
-			"color": "",
-			"description": "Alliages et ferrailles.",
-			"emoji": "🔩",
-			"id": "metal",
-			"label": "Métal",
-			"parents": [
-				"ressource"
-			]
-		},
-		{
-			"color": "#b388ff",
-			"description": "Dialogues et événements narratifs.",
-			"emoji": "",
-			"id": "narration",
-			"label": "Narration",
-			"parents": []
-		},
-		{
-			"color": "#38e0ff",
-			"description": "Outils d'orientation et de boussole.",
-			"emoji": "",
-			"id": "navigation",
-			"label": "Navigation",
-			"parents": []
-		},
-		{
-			"color": "",
-			"description": "Créatures ou entités pacifiques jusqu'à provocation.",
-			"emoji": "🫧",
-			"id": "neutre",
-			"label": "Neutre",
-			"parents": [
-				"acteur"
-			]
-		},
-		{
-			"color": "",
 			"description": "Plans défilants en profondeur.",
 			"emoji": "🏔️",
 			"id": "parallaxe",
@@ -601,22 +247,6 @@
 				"visuel",
 				"caméra"
 			]
-		},
-		{
-			"color": "#73fad1",
-			"description": "Visibilité dynamique dans le menu Paramètres.",
-			"emoji": "",
-			"id": "parametres",
-			"label": "Paramètres",
-			"parents": []
-		},
-		{
-			"color": "#9c6bff",
-			"description": "Peuple polypode des Plaines et des Marais.",
-			"emoji": "",
-			"id": "polypode",
-			"label": "Polypode",
-			"parents": []
 		},
 		{
 			"color": "",
@@ -630,14 +260,6 @@
 			]
 		},
 		{
-			"color": "#ffb86c",
-			"description": "Règles de déblocage progressif.",
-			"emoji": "",
-			"id": "progression",
-			"label": "Progression",
-			"parents": []
-		},
-		{
 			"color": "",
 			"description": "Déclencheurs et visuels basés sur la distance.",
 			"emoji": "📡",
@@ -649,30 +271,6 @@
 			]
 		},
 		{
-			"color": "#ff7eb6",
-			"description": "Créatures puyos rebondissantes.",
-			"emoji": "",
-			"id": "puyo",
-			"label": "Puyo",
-			"parents": []
-		},
-		{
-			"color": "#ffd166",
-			"description": "Lié au journal de quêtes.",
-			"emoji": "",
-			"id": "quete",
-			"label": "Quête",
-			"parents": []
-		},
-		{
-			"color": "#ffd32a",
-			"description": "Objet unique et décisif de la campagne.",
-			"emoji": "",
-			"id": "relique",
-			"label": "Relique",
-			"parents": []
-		},
-		{
 			"color": "#ffd166",
 			"description": "Ressources récoltables ou assemblables.",
 			"emoji": "📦",
@@ -681,16 +279,6 @@
 			"parents": [
 				"monde",
 				"gameplay"
-			]
-		},
-		{
-			"color": "",
-			"description": "Fréquences radio et capteurs.",
-			"emoji": "📡",
-			"id": "signal",
-			"label": "Signal & Onde",
-			"parents": [
-				"systeme"
 			]
 		},
 		{
@@ -722,14 +310,6 @@
 			]
 		},
 		{
-			"color": "#73fad1",
-			"description": "Accompagnement progressif.",
-			"emoji": "",
-			"id": "tutoriel",
-			"label": "Tutoriel",
-			"parents": []
-		},
-		{
 			"color": "",
 			"description": "Vaisseau du joueur et ses systèmes.",
 			"emoji": "🚀",
@@ -741,27 +321,11 @@
 			]
 		},
 		{
-			"color": "#ffb86c",
-			"description": "Verrouillage initial de biomes ou d'extensions.",
-			"emoji": "",
-			"id": "verrouillage",
-			"label": "Verrouillage",
-			"parents": []
-		},
-		{
 			"color": "#b97bff",
 			"description": "Rendu graphique, caméra, animations et avatar.",
 			"emoji": "🎨",
 			"id": "visuel",
 			"label": "Visuel",
-			"parents": []
-		},
-		{
-			"color": "#ff6a2b",
-			"description": "Lié à la Lave Volcanique.",
-			"emoji": "",
-			"id": "volcan",
-			"label": "Volcan",
 			"parents": []
 		},
 		{
@@ -777,12 +341,108 @@
 		},
 		{
 			"color": "",
-			"description": "Sources et batteries énergétiques.",
-			"emoji": "⚡",
-			"id": "energie",
-			"label": "Énergie",
+			"description": "Entités et créatures dynamiques du monde.",
+			"emoji": "👾",
+			"id": "acteur",
+			"label": "Acteur",
 			"parents": [
-				"ressource"
+				"monde",
+				"gameplay"
+			]
+		},
+		{
+			"color": "",
+			"description": "Créatures vivantes peuplant les biomes.",
+			"emoji": "🐙",
+			"id": "créature",
+			"label": "Créature",
+			"parents": [
+				"acteur"
+			]
+		},
+		{
+			"color": "#ff6e7a",
+			"description": "Entités ou créatures agressives envers le joueur.",
+			"emoji": "⚔️",
+			"id": "hostile",
+			"label": "Hostile",
+			"parents": [
+				"combat",
+				"acteur"
+			]
+		},
+		{
+			"color": "#9be564",
+			"description": "Éléments et créatures associés au biome des Marais.",
+			"emoji": "🪷",
+			"id": "marais",
+			"label": "Marais",
+			"parents": [
+				"biome"
+			]
+		},
+		{
+			"color": "",
+			"description": "Créatures ou entités pacifiques jusqu'à provocation.",
+			"emoji": "🫧",
+			"id": "neutre",
+			"label": "Neutre",
+			"parents": [
+				"acteur"
+			]
+		},
+		{
+			"color": "",
+			"description": "Faune sauvage et vie animale des planètes.",
+			"emoji": "🦋",
+			"id": "faune",
+			"label": "Faune",
+			"parents": [
+				"monde",
+				"acteur"
+			]
+		},
+		{
+			"color": "",
+			"description": "Éléments décoratifs ou créatures d'atmosphère.",
+			"emoji": "✨",
+			"id": "ambiance",
+			"label": "Ambiance",
+			"parents": [
+				"visuel"
+			]
+		},
+		{
+			"color": "#ffb703",
+			"description": "Missions tactiques, monstres et stratagèmes du Cratère.",
+			"emoji": "☄️",
+			"id": "helldive",
+			"label": "Cratère",
+			"parents": [
+				"biome",
+				"combat"
+			]
+		},
+		{
+			"color": "#4ade80",
+			"description": "Dinosaures décalés, combats temps réel et pause tactique du biome Dino Capture.",
+			"emoji": "🦖",
+			"id": "dinopok",
+			"label": "Dino Capture",
+			"parents": [
+				"biome",
+				"combat"
+			]
+		},
+		{
+			"color": "#ff6b6b",
+			"description": "Enchaînement aléatoire de 20 micro-jeux jurassiques inspirés de Dumb Ways to Die.",
+			"emoji": "🦕",
+			"id": "dinodumb",
+			"label": "Dino Ways to Die",
+			"parents": [
+				"biome",
+				"minijeu"
 			]
 		},
 		{
@@ -794,6 +454,308 @@
 			"parents": [
 				"biome",
 				"vaisseau"
+			]
+		},
+		{
+			"color": "#ffb703",
+			"description": "Structures de parc, arbre technologique et visiteurs du biome AstroPark.",
+			"emoji": "🎡",
+			"id": "astropark",
+			"label": "AstroPark",
+			"parents": [
+				"biome",
+				"gameplay"
+			]
+		},
+		{
+			"color": "#f59e0b",
+			"description": "La mine — Robots mineurs, lutins mécaniques, acteurs du monde entier & 3 Choix.",
+			"emoji": "🏰",
+			"id": "donjon_folklore",
+			"label": "La mine",
+			"parents": [
+				"biome",
+				"gameplay"
+			],
+			"icon": "⛏️"
+		},
+		{
+			"color": "#f59e0b",
+			"description": "Bric-Broc : 40 types de zones mouse-toys interactives inspirées de Spawn, décors tactiles et commandes split-screen (joystick bas / interactions haut).",
+			"emoji": "♻️",
+			"id": "dump",
+			"label": "Bric-Broc",
+			"parents": [
+				"biome",
+				"gameplay"
+			]
+		},
+		{
+			"color": "#f59e0b",
+			"description": "Biome et mini-jeu Reigns-like à 3 choix, 4 ressources, 5 conseillers et 50 questions éditables avec graphe de déblocages/blocages.",
+			"emoji": "👑",
+			"id": "3choix",
+			"label": "3 Choix",
+			"parents": [
+				"biome",
+				"minijeu"
+			]
+		},
+		{
+			"id": "navigation",
+			"label": "Navigation",
+			"color": "#38e0ff",
+			"description": "Outils d'orientation et de boussole."
+		},
+		{
+			"id": "cheat",
+			"label": "Faille / Cheat",
+			"color": "#ff6bd6",
+			"description": "Raccourcis anormaux permettant d'atteindre la Victoire Rapide."
+		},
+		{
+			"id": "polypode",
+			"label": "Polypode",
+			"color": "#9c6bff",
+			"description": "Peuple polypode des Plaines et des Marais."
+		},
+		{
+			"id": "anomalie",
+			"label": "Anomalie",
+			"color": "#52ff9b",
+			"description": "Ressource clonée issue d'une faille spatiale."
+		},
+		{
+			"id": "glorieux",
+			"label": "Glorieux",
+			"color": "#ffd166",
+			"emoji": "✨",
+			"description": "Éléments glorieux symétriques aux anomalies cheat, offerts à la fin de la quête principale pour forger le Cœur de Supernova (Victoire Historique)."
+		},
+		{
+			"id": "final_part_a",
+			"label": "Composant Final A",
+			"color": "#52ff9b",
+			"description": "Première moitié de la recette finale (Terre)."
+		},
+		{
+			"id": "final_part_b",
+			"label": "Composant Final B",
+			"color": "#ff9f43",
+			"description": "Seconde moitié de la recette finale (Terre)."
+		},
+		{
+			"id": "relique",
+			"label": "Relique",
+			"color": "#ffd32a",
+			"description": "Objet unique et décisif de la campagne."
+		},
+		{
+			"id": "campagne",
+			"label": "Campagne",
+			"color": "#38e0d1",
+			"description": "Progression scénarisée principale."
+		},
+		{
+			"id": "quete",
+			"label": "Quête",
+			"color": "#ffd166",
+			"description": "Lié au journal de quêtes."
+		},
+		{
+			"id": "narration",
+			"label": "Narration",
+			"color": "#b388ff",
+			"description": "Dialogues et événements narratifs."
+		},
+		{
+			"id": "habillage",
+			"label": "Habillage",
+			"color": "#48e5c2",
+			"description": "Décors géants posés sur la mini-map."
+		},
+		{
+			"id": "puyo",
+			"label": "Puyo",
+			"color": "#ff7eb6",
+			"description": "Créatures puyos rebondissantes."
+		},
+		{
+			"id": "volcan",
+			"label": "Volcan",
+			"color": "#ff6a2b",
+			"description": "Lié à la Lave Volcanique."
+		},
+		{
+			"id": "givre",
+			"label": "Givre",
+			"color": "#7be3ff",
+			"description": "Lié à la Toundra Glaciaire."
+		},
+		{
+			"id": "progression",
+			"label": "Progression",
+			"color": "#ffb86c",
+			"description": "Règles de déblocage progressif."
+		},
+		{
+			"id": "verrouillage",
+			"label": "Verrouillage",
+			"color": "#ffb86c",
+			"description": "Verrouillage initial de biomes ou d'extensions."
+		},
+		{
+			"id": "guide",
+			"label": "Guide",
+			"color": "#73fad1",
+			"description": "Bandeau et étapes de guidage."
+		},
+		{
+			"id": "tutoriel",
+			"label": "Tutoriel",
+			"color": "#73fad1",
+			"description": "Accompagnement progressif."
+		},
+		{
+			"id": "parametres",
+			"label": "Paramètres",
+			"color": "#73fad1",
+			"description": "Visibilité dynamique dans le menu Paramètres."
+		},
+		{
+			"color": "",
+			"description": "Alliés et compagnons de combat.",
+			"emoji": "🥋",
+			"id": "allie",
+			"label": "Allié",
+			"parents": [
+				"acteur",
+				"combat"
+			]
+		},
+		{
+			"color": "",
+			"description": "Navigation maritime entre les îles.",
+			"emoji": "⛵",
+			"id": "bateau",
+			"label": "Bateau / Nage",
+			"parents": [
+				"navigation",
+				"gameplay"
+			]
+		},
+		{
+			"color": "",
+			"description": "Ressources et créatures fongiques.",
+			"emoji": "🍄",
+			"id": "champi",
+			"label": "Fongique",
+			"parents": [
+				"biome",
+				"flore"
+			]
+		},
+		{
+			"color": "",
+			"description": "Lié au biome croisé Monde Intégré.",
+			"emoji": "🌐",
+			"id": "croise",
+			"label": "Monde Croisé",
+			"parents": [
+				"biome",
+				"navigation"
+			]
+		},
+		{
+			"color": "",
+			"description": "Lié aux dinosaures et à leurs quêtes.",
+			"emoji": "🦖",
+			"id": "dino",
+			"label": "Dinosaures",
+			"parents": [
+				"narration",
+				"quete"
+			]
+		},
+		{
+			"color": "",
+			"description": "Sources et batteries énergétiques.",
+			"emoji": "⚡",
+			"id": "energie",
+			"label": "Énergie",
+			"parents": [
+				"ressource"
+			]
+		},
+		{
+			"color": "",
+			"description": "Éléments thermiques et volcaniques.",
+			"emoji": "🔥",
+			"id": "feu",
+			"label": "Feu & Magma",
+			"parents": [
+				"ressource"
+			]
+		},
+		{
+			"color": "",
+			"description": "Liquides et gels alchimiques.",
+			"emoji": "💧",
+			"id": "fluide",
+			"label": "Fluide",
+			"parents": [
+				"ressource"
+			]
+		},
+		{
+			"color": "",
+			"description": "Ressources côtières et maritimes.",
+			"emoji": "🐚",
+			"id": "marin",
+			"label": "Marin",
+			"parents": [
+				"ressource",
+				"biome"
+			]
+		},
+		{
+			"color": "",
+			"description": "Alliages et ferrailles.",
+			"emoji": "🔩",
+			"id": "metal",
+			"label": "Métal",
+			"parents": [
+				"ressource"
+			]
+		},
+		{
+			"color": "",
+			"description": "Fonctions de coopération réseau.",
+			"emoji": "👥",
+			"id": "multijoueur",
+			"label": "Multijoueur",
+			"parents": [
+				"systeme"
+			]
+		},
+		{
+			"color": "",
+			"description": "Relais pair-à-pair WebRTC.",
+			"emoji": "📡",
+			"id": "p2p",
+			"label": "Coop P2P",
+			"parents": [
+				"multijoueur"
+			]
+		},
+		{
+			"color": "",
+			"description": "Fréquences radio et capteurs.",
+			"emoji": "📡",
+			"id": "signal",
+			"label": "Signal & Onde",
+			"parents": [
+				"systeme"
 			]
 		}
 	],

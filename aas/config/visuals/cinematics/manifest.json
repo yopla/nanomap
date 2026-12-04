@@ -7,16 +7,6 @@
 			"description": "Mini-dramaturgie en 3 plans : Approche en panique, atterrissage mouvementé et découverte du Cristal Astral."
 		},
 		{
-			"id": "crash_piece_puyos",
-			"name": "💥 Le Crash, la Pièce Brisée & les Puyos (4 Plans)",
-			"description": "Dramaturgie en 4 plans : frôlement de l'astéroïde et rupture du Cœur d'Hyper-Propulsion, crash dans les Plaines Astrales, piste du Conseil de Réalité des Puyos, et pacte d'alerte des Dinos."
-		},
-		{
-			"id": "climax_bouclier_asteroide",
-			"name": "🛡️ L'Astéroïde & le Pacte Triomphant (3 Plans)",
-			"description": "Climax en 3 plans : alerte d'impact atmosphérique, déviation de l'astéroïde grâce au Bouclier Dino et au Cœur d'Hyper-Propulsion, et célébration commune des Puyos et Dinos."
-		},
-		{
 			"id": "crash_radio_polypodes",
 			"name": "💥 Le Crash & la Radio des Polypodes (3 Plans)",
 			"description": "Cinématique d'ouverture : panne en orbite, crash dans les Plaines Astrales et récupération de la Radio Spatiale par les Polypodes."
@@ -52,7 +42,12 @@
 			"description": "Cinématique de danse de 9 secondes en 7 plans sans fondu enchaîné (du très grand plan large au très gros plan tentacules) avec musique générative swing mystique.",
 			"category": "story",
 			"chapter": "Acte III — Pacte du Talisman",
-			"tags": ["polypode", "danse", "talisman", "musique"],
+			"tags": [
+				"polypode",
+				"danse",
+				"talisman",
+				"musique"
+			],
 			"shotsCount": 7,
 			"durationFrames": 270,
 			"fps": 30,
@@ -64,71 +59,18 @@
 			"description": "Cinématique de fin de quête 4.2 en 9 plans sans fondu sur musique SF weird : 2 plans fixes de dos (Volcan, Glace), boule sautillante et 3 plans rapides de fuite, course de l'Alien, puis 2 plans fixes de dos (Jungle Fongique, Désert Ionique).",
 			"category": "story",
 			"chapter": "Acte II — Fin 4.2 → Quête 5.1",
-			"tags": ["4.2", "5.1", "jungle", "ions", "decouverte", "sf_weird"],
+			"tags": [
+				"4.2",
+				"5.1",
+				"jungle",
+				"ions",
+				"decouverte",
+				"sf_weird"
+			],
 			"shotsCount": 9,
 			"durationFrames": 579,
 			"fps": 30,
 			"durationSec": 19.3
-		},
-		{
-			"id": "carillon_crash_ouverture",
-			"name": "🎐 Crash sur la Planète Carillon (3 Plans)",
-			"description": "Ouverture de La Planète Carillon : frôlement de la Comète-Carillon, Prisme de Cap brisé, atterrissage dans la Prairie de Verre et accueil de Bricol'Écho.",
-			"category": "story",
-			"chapter": "Acte I — Solféris",
-			"tags": ["carillon", "crash", "ouverture"],
-			"shotsCount": 3,
-			"durationFrames": 340,
-			"fps": 30,
-			"durationSec": 11.3
-		},
-		{
-			"id": "carillon_reveil_echo",
-			"name": "✨ Le Réveil des Échos & la Silhouette du Phare (3 Plans)",
-			"description": "Interlude d'Acte II : les deux premiers Accords résonnent, ouvrant les Dunes d'Origami et le Lagon des Miroirs vers Luma-09.",
-			"category": "story",
-			"chapter": "Acte II — Solféris",
-			"tags": ["carillon", "echo", "revelation"],
-			"shotsCount": 3,
-			"durationFrames": 270,
-			"fps": 30,
-			"durationSec": 9.0
-		},
-		{
-			"id": "carillon_fin_rapide",
-			"name": "🎈 Fin 1 — L'Évasion en Montgolfière Stellaire (3 Plans)",
-			"description": "Fin Rapide : envolée joyeuse grâce à la Nacelle Express de Bricol'Écho.",
-			"category": "ending",
-			"chapter": "Fins — Solféris",
-			"tags": ["carillon", "fin", "raccourci"],
-			"shotsCount": 3,
-			"durationFrames": 300,
-			"fps": 30,
-			"durationSec": 10.0
-		},
-		{
-			"id": "carillon_fin_harmonie",
-			"name": "🎐 Fin 2 — L'Envol Harmonique (4 Plans)",
-			"description": "Fin Principale : le Diapason du Phare réveille le Grand Carillon avec Luma-09.",
-			"category": "ending",
-			"chapter": "Fins — Solféris",
-			"tags": ["carillon", "fin", "harmonie"],
-			"shotsCount": 4,
-			"durationFrames": 360,
-			"fps": 30,
-			"durationSec": 12.0
-		},
-		{
-			"id": "carillon_fin_symphonie",
-			"name": "🌟 Fin 3 — La Grande Symphonie de Solféris (4 Plans)",
-			"description": "Fin Parfaite : les Cinq Voix unissent leurs chants et offrent un Mini-Satellite Carillon.",
-			"category": "ending",
-			"chapter": "Fins — Solféris",
-			"tags": ["carillon", "fin", "symphonie"],
-			"shotsCount": 4,
-			"durationFrames": 390,
-			"fps": 30,
-			"durationSec": 13.0
 		},
 		{
 			"id": "atelier_bricbroc_dinos",
@@ -136,71 +78,17 @@
 			"description": "Cinématique en 5 plans dans une ambiance Bric-Broc : dinos qui craftent et réfléchissent en marchant (mains dans le dos, menton gratté), avec le Savant Dino et son télescope en arrière-plan.",
 			"category": "story",
 			"chapter": "Acte III — Atelier Bric-Broc",
-			"tags": ["dino", "bricbroc", "craft", "telescope", "savant"],
+			"tags": [
+				"dino",
+				"bricbroc",
+				"craft",
+				"telescope",
+				"savant"
+			],
 			"shotsCount": 5,
 			"durationFrames": 450,
 			"fps": 30,
 			"durationSec": 15.0
-		},
-		{
-			"id": "nebula_crash_ouverture",
-			"name": "🪐 Crash sur Nébula-Zero (3 Plans)",
-			"description": "Ouverture SF de Nébula-Zero : attraction du Relais Gravitaire, crash dans la Baie de Ferrofluide et accueil de Krix-7.",
-			"category": "story",
-			"chapter": "Acte I — Nébula-Zero",
-			"tags": ["nebula", "crash", "ouverture"],
-			"shotsCount": 3,
-			"durationFrames": 330,
-			"fps": 30,
-			"durationSec": 11.0
-		},
-		{
-			"id": "nebula_interlude_eclipse",
-			"name": "🌒 Le Protocole Éclipse (3 Plans)",
-			"description": "Interlude narratif : archive de la tempête solaire d'il y a 400 ans et appel de Sola-V depuis la Citadelle.",
-			"category": "story",
-			"chapter": "Acte II — Nébula-Zero",
-			"tags": ["nebula", "eclipse", "revelation"],
-			"shotsCount": 3,
-			"durationFrames": 270,
-			"fps": 30,
-			"durationSec": 9.0
-		},
-		{
-			"id": "nebula_fin_catapulte",
-			"name": "🚀 Fin 1 — Décollage par Catapulte Magnétique (3 Plans)",
-			"description": "Fin Rapide : Krix-7 active la Catapulte Magnétique pour propulser le vaisseau hors de Nébula-Zero.",
-			"category": "ending",
-			"chapter": "Fins — Nébula-Zero",
-			"tags": ["nebula", "fin", "raccourci"],
-			"shotsCount": 3,
-			"durationFrames": 300,
-			"fps": 30,
-			"durationSec": 10.0
-		},
-		{
-			"id": "nebula_fin_eveil",
-			"name": "🪐 Fin 2 — L'Éveil de l'Arche Nébula-Zero (4 Plans)",
-			"description": "Fin Principale : le Noyau Gravitaire rallume le Grand Relais de Sola-V et stabilise toute l'Arche.",
-			"category": "ending",
-			"chapter": "Fins — Nébula-Zero",
-			"tags": ["nebula", "fin", "arche"],
-			"shotsCount": 4,
-			"durationFrames": 360,
-			"fps": 30,
-			"durationSec": 12.0
-		},
-		{
-			"id": "nebula_fin_symbiose",
-			"name": "✨ Fin 3 — Renaissance Symbiotique (4 Plans)",
-			"description": "Fin Parfaite : les 6 Gardiens activent la Matrice Symbiotique et offrent un Drone-Astre.",
-			"category": "ending",
-			"chapter": "Fins — Nébula-Zero",
-			"tags": ["nebula", "fin", "symbiose"],
-			"shotsCount": 4,
-			"durationFrames": 390,
-			"fps": 30,
-			"durationSec": 13.0
 		}
 	]
 }
