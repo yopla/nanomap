@@ -36,7 +36,9 @@
 	],
 	"restGame": false,
 	"shortTitle": "Miroirs Laser",
-	"tags": [],
+	"tags": [
+		"fps"
+	],
 	"uid": "mg_da22laser0",
 	"weight": 100.0
 }

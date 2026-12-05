@@ -39,6 +39,15 @@
 		{
 			"color": "#38bdf8",
 			"icon": "🏷️",
+			"id": "com:decal_1_ligne",
+			"itemId": "gem_classic",
+			"label": "decal 1 ligne",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
 			"id": "com:dejavu",
 			"itemId": "gem_classic",
 			"label": "dejavu",
@@ -60,6 +69,24 @@
 			"id": "dinos",
 			"itemId": "gem_classic",
 			"label": "dinos",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "fps",
+			"itemId": "gem_classic",
+			"label": "Fps",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "lag",
+			"itemId": "gem_classic",
+			"label": "Lag",
 			"noTimer": false,
 			"system": false
 		},

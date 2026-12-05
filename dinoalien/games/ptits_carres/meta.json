@@ -37,7 +37,10 @@
 	],
 	"restGame": false,
 	"shortTitle": "P'tits Carrés",
-	"tags": [],
+	"tags": [
+		"lag",
+		"fps"
+	],
 	"uid": "mg_da19dots00",
 	"weight": 100.0
 }
