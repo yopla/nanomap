@@ -1,0 +1,45 @@
+{
+	"accentColor": "#60a5fa",
+	"allowRepeat": false,
+	"description": "Renvoie la balle à travers les portails warp et protège le nid dino.",
+	"durationSec": 35.0,
+	"enabled": true,
+	"folder": "games/pong_memoire",
+	"gesture": "Glisse la raquette",
+	"goal": "Renvoie 10 balles warp",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🏓",
+	"id": "pong_memoire",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Pong Téléport — Portails Warp",
+	"noTimer": false,
+	"params": {
+		"ballSpeed": 315.0,
+		"lives": 3.0,
+		"targetReturns": 10.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Warp Pong",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da07wpong0",
+	"weight": 100.0
+}

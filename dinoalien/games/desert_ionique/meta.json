@@ -1,0 +1,47 @@
+{
+	"accentColor": "#3df2ff",
+	"allowRepeat": false,
+	"description": "Esquive les éclairs nomades télégraphiés sur les dunes d'or électrique pour récolter 10 cristaux de mirage chargés.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/desert_ionique",
+	"gesture": "Déplace l'alien au doigt ou clavier",
+	"goal": "Collecte 10 cristaux de mirage",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🌩️",
+	"id": "desert_ionique",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Désert Ionique — Éclairs Nomades",
+	"noTimer": false,
+	"params": {
+		"boltInterval": 0.95,
+		"maxHp": 3.0,
+		"targetCrystals": 10.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Désert Ionique",
+	"tags": [
+		"opus",
+		"aas",
+		"action"
+	],
+	"uid": "mg_sa20dese00",
+	"weight": 100.0
+}

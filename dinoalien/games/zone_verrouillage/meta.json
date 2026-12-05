@@ -1,0 +1,43 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Maintiens les capsules mobiles à l'intérieur de ta zone de scan active pour charger leur verrouillage tout en évitant les brouilleurs rouges.",
+	"durationSec": 38.0,
+	"enabled": true,
+	"folder": "games/zone_verrouillage",
+	"gesture": "Suis les capsules dans le cercle",
+	"goal": "Verrouille 7 capsules dinos",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "📡",
+	"id": "zone_verrouillage",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Zone de Verrouillage — Scanner",
+	"noTimer": false,
+	"params": {
+		"targetLocks": 7.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Verrouillage",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da42hit000",
+	"weight": 100.0
+}

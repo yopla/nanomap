@@ -1,0 +1,46 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Déplace le curseur aimant pour attirer les 8 billes métalliques bleues/dorées dans le vortex sans aspirer les bombes rouges.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/trou_magnetique",
+	"gesture": "Maintiens & glisse pour aimanter vers le vortex",
+	"goal": "Rentre 8 billes sans aspirer ≥ 2 bombes",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🧲",
+	"id": "trou_magnetique",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Trou Magnétique — Aimant Orbital",
+	"noTimer": false,
+	"params": {
+		"bombCount": 5.0,
+		"maxBombs": 2.0,
+		"metalCount": 8.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Trou Magnétique",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq18trmg00",
+	"weight": 100.0
+}

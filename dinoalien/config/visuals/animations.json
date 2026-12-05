@@ -1,0 +1,50 @@
+{
+	"version": 1,
+	"animations": {
+		"alien_idle": {
+			"id": "alien_idle",
+			"name": "Alien Respiration & Antennes",
+			"visualId": "alien_hero",
+			"fps": 24,
+			"durationFrames": 24,
+			"loop": true,
+			"tracks": {
+				"Tete": [
+					{"f": 0, "y": -6, "rot": 0, "sy": 1.0},
+					{"f": 12, "y": -8.5, "rot": 3, "sy": 1.04},
+					{"f": 24, "y": -6, "rot": 0, "sy": 1.0}
+				],
+				"Antenne Gauche": [
+					{"f": 0, "pinOffsets": {"ant_l_tip": [0, 0]}},
+					{"f": 12, "pinOffsets": {"ant_l_tip": [-5, 3]}},
+					{"f": 24, "pinOffsets": {"ant_l_tip": [0, 0]}}
+				],
+				"Antenne Droite": [
+					{"f": 0, "pinOffsets": {"ant_r_tip": [0, 0]}},
+					{"f": 12, "pinOffsets": {"ant_r_tip": [5, 3]}},
+					{"f": 24, "pinOffsets": {"ant_r_tip": [0, 0]}}
+				]
+			}
+		},
+		"dino_bounce": {
+			"id": "dino_bounce",
+			"name": "Dino Rebond & Queue",
+			"visualId": "dino_trex",
+			"fps": 24,
+			"durationFrames": 24,
+			"loop": true,
+			"tracks": {
+				"Queue": [
+					{"f": 0, "pinOffsets": {"tail_tip": [0, 0]}},
+					{"f": 12, "pinOffsets": {"tail_tip": [-4, -10]}},
+					{"f": 24, "pinOffsets": {"tail_tip": [0, 0]}}
+				],
+				"Tete": [
+					{"f": 0, "y": -16, "rot": 0},
+					{"f": 12, "y": -19, "rot": -5},
+					{"f": 24, "y": -16, "rot": 0}
+				]
+			}
+		}
+	}
+}

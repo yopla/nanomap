@@ -1,0 +1,45 @@
+{
+	"accentColor": "#22d3ee",
+	"allowRepeat": false,
+	"description": "Déplace et incline la grande feuille alien pour faire ricocher les gouttes de pluie dans les 3 pots de fleurs.",
+	"durationSec": 48.0,
+	"enabled": true,
+	"folder": "games/feuille_pluie",
+	"gesture": "Glisse la feuille & incline ses pointes",
+	"goal": "Remplis les 3 pots de fleurs",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🍃",
+	"id": "feuille_pluie",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Feuille & Pluie — Ricochets Célestes",
+	"noTimer": false,
+	"params": {
+		"dropsPerPot": 10.0,
+		"spawnRate": 8.5
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Feuille & Pluie",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq21fllp00",
+	"weight": 100.0
+}

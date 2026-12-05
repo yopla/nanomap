@@ -1,0 +1,148 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": true,
+	"description": "Série de micro-batailles tactiques variées.",
+	"durationSec": 48.0,
+	"enabled": true,
+	"folder": "games/stratpick_dino",
+	"gesture": "Pick • Flèches • Tourelles • Tour",
+	"goal": "Remporte les défis tactiques !",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🎯",
+	"id": "stratpick_dino",
+	"introDurationSec": 2.6,
+	"maxStars": 10.0,
+	"microgames": [
+		{
+			"durationSec": 16.0,
+			"enabled": true,
+			"gesture": "Aspire tes dinos bleus puis lâche-les au centre",
+			"id": "strat_pick_koth",
+			"introDurationSec": 2.0,
+			"tags": [],
+			"title": "Main Tactique — Colline",
+			"uid": "mc_sp1a01koth",
+			"verb": "PRENDS LA COLLINE !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 15.0,
+			"enabled": true,
+			"gesture": "Aspire & lâche tes dinos sur les étoiles dorées",
+			"id": "strat_pick_stars",
+			"introDurationSec": 2.0,
+			"tags": [],
+			"title": "Main Tactique — Étoiles",
+			"uid": "mc_sp2b02star",
+			"verb": "CHASSE AUX ÉTOILES !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 17.0,
+			"enabled": true,
+			"gesture": "Glisse depuis tes dinos pour tracer leurs flèches",
+			"id": "strat_glide_escort",
+			"introDurationSec": 2.0,
+			"tags": [],
+			"title": "Flèches — Escorte Convoi",
+			"uid": "mc_sp3c03escr",
+			"verb": "ESCORTE LE CONVOI !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 17.0,
+			"enabled": true,
+			"gesture": "Trace des flèches de contournement vers les zones",
+			"id": "strat_glide_dom",
+			"introDurationSec": 2.0,
+			"tags": [],
+			"title": "Flèches — 3 Zones",
+			"uid": "mc_sp4d04domz",
+			"verb": "CAPTURE A, B, C !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 18.0,
+			"enabled": true,
+			"gesture": "Touche pour poser • Glisse une tourelle pour déplacer",
+			"id": "strat_tower_waves",
+			"introDurationSec": 2.0,
+			"tags": [
+				"audio"
+			],
+			"title": "Tourelles — Vagues",
+			"uid": "mc_sp5e05wave",
+			"verb": "DÉFENDS LA BASE !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 17.0,
+			"enabled": true,
+			"gesture": "Pose & redéploie Mitrailleuse, Sniper et Canon",
+			"id": "strat_tower_duel",
+			"introDurationSec": 2.0,
+			"tags": [],
+			"title": "Tourelles — Duel Hybride",
+			"uid": "mc_sp6f06duel",
+			"verb": "DOMINE AUX TOURELLES !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 17.0,
+			"enabled": true,
+			"gesture": "Cadre pour sélectionner • Touche pour avancer",
+			"id": "strat_pathfind_canyon",
+			"introDurationSec": 2.0,
+			"tags": [],
+			"title": "Escouade — Canyon",
+			"uid": "mc_sp7g07cany",
+			"verb": "MANŒUVRE AU CANYON !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 22.0,
+			"enabled": true,
+			"gesture": "Touche une case verte (bouger) ou un rouge (tirer)",
+			"id": "strat_turn_blitz",
+			"introDurationSec": 2.0,
+			"tags": [],
+			"title": "Tactique — Tour par Tour",
+			"uid": "mc_sp8h08turn",
+			"verb": "BLITZ TOUR PAR TOUR !",
+			"weight": 100.0
+		}
+	],
+	"name": "StratPick — Tactique Dino",
+	"noTimer": false,
+	"params": {
+		"baseDurationMult": 1.0,
+		"livesInRun": 2.0,
+		"microCount": 3.0,
+		"speedMultiplier": 1.0,
+		"speedStep": 0.06
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "StratPick",
+	"skipIntro": true,
+	"tags": [
+		"action"
+	],
+	"uid": "mg_sp9a41e82b",
+	"weight": 260.0
+}

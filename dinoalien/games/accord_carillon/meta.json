@@ -1,0 +1,44 @@
+{
+	"accentColor": "#a78bfa",
+	"allowRepeat": false,
+	"description": "Guide ton alien volant à travers 6 anneaux de verre chantants et esquive les comètes de papier.",
+	"durationSec": 32.0,
+	"enabled": true,
+	"folder": "games/accord_carillon",
+	"gesture": "Glisse / Flèches",
+	"goal": "Traverse 6 anneaux chantants",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🎐",
+	"id": "accord_carillon",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Anneaux-Carillons — Ciel Chanteur",
+	"noTimer": false,
+	"params": {
+		"cometSpeed": 155.0,
+		"initialLives": 3.0,
+		"ringSpeed": 115.0,
+		"targetRings": 6.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Carillons",
+	"tags": [],
+	"uid": "mg_da01caril0",
+	"weight": 100.0
+}

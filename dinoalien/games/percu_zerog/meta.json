@@ -1,0 +1,43 @@
+{
+	"accentColor": "#facc15",
+	"allowRepeat": false,
+	"description": "Frappe les pads élastiques en rythme au moment où l'anneau lumineux se referme sur eux pour enchaîner 14 notes parfaites.",
+	"durationSec": 38.0,
+	"enabled": true,
+	"folder": "games/percu_zerog",
+	"gesture": "Tapote le pad illuminé dans le rythme",
+	"goal": "Valide 14 frappes rythmiques",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🥁",
+	"id": "percu_zerog",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Percussions Zéro-G — Rythme",
+	"noTimer": false,
+	"params": {
+		"targetHits": 14.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Percu Zéro-G",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da54zgp000",
+	"weight": 100.0
+}

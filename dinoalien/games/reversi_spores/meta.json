@@ -1,0 +1,45 @@
+{
+	"accentColor": "#22d3ee",
+	"allowRepeat": false,
+	"description": "Encercle les spores alien sur le plateau 6x6 pour retourner un maximum de pions avant la fin de la partie.",
+	"durationSec": 60.0,
+	"enabled": true,
+	"folder": "games/reversi_spores",
+	"gesture": "Tapote une case lumineuse autorisée",
+	"goal": "Termine majoritaire en spores cyan",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🟢",
+	"id": "reversi_spores",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Reversi Spores — Duel 6x6",
+	"noTimer": false,
+	"params": {
+		"botDelay": 0.38,
+		"size": 6.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Reversi Spores",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq09rvrs00",
+	"weight": 100.0
+}

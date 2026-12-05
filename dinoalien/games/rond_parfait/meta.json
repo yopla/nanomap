@@ -1,0 +1,45 @@
+{
+	"accentColor": "#facc15",
+	"allowRepeat": false,
+	"description": "Trace au doigt un cercle fermé autour de chaque œuf de dinosaure et dépasse 80 % de circularité 5 fois.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/rond_parfait",
+	"gesture": "Trace un cercle fermé autour de l'œuf",
+	"goal": "Réussis 5 cercles à ≥ 80 %",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "⭕",
+	"id": "rond_parfait",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Rond Parfait — Orbite des Œufs",
+	"noTimer": false,
+	"params": {
+		"minPct": 80.0,
+		"targetCount": 5.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Rond Parfait",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq22rndp00",
+	"weight": 100.0
+}

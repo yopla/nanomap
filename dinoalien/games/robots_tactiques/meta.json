@@ -1,0 +1,47 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Survie au tour par tour : attire les robots poursuivants dans les cratères minés ou fais-les entrer en collision mutuelle.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/robots_tactiques",
+	"gesture": "Tapote une case (ou flèches) • Bouton Téléport",
+	"goal": "Détruis tous les robots sans te faire toucher",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🤖",
+	"id": "robots_tactiques",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Robots Tactiques — Pièges du Cratère",
+	"noTimer": false,
+	"params": {
+		"botCount": 10.0,
+		"gridSize": 15.0,
+		"mineCount": 16.0,
+		"teleports": 2.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Robots Tactiques",
+	"tags": [
+		"opus",
+		"spawn"
+	],
+	"uid": "mg_sa01robt00",
+	"weight": 100.0
+}

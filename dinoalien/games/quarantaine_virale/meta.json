@@ -1,0 +1,45 @@
+{
+	"accentColor": "#ef4444",
+	"allowRepeat": false,
+	"description": "Trace des barrières laser pour confiner les spores rouges et sauver les dinos.",
+	"durationSec": 35.0,
+	"enabled": true,
+	"folder": "games/quarantaine_virale",
+	"gesture": "Glisse pour tracer des murs",
+	"goal": "Protège les dinos pendant 20s",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🧬",
+	"id": "quarantaine_virale",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Quarantaine Virale — Mur Anti-Spores",
+	"noTimer": false,
+	"params": {
+		"dinoCount": 7.0,
+		"holdSec": 20.0,
+		"maxWalls": 5.0,
+		"minHealthy": 4.0,
+		"sporeCount": 7.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Quarantaine",
+	"tags": [],
+	"uid": "mg_da11invaiz",
+	"weight": 100.0
+}

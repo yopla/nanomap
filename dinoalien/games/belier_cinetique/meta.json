@@ -1,0 +1,45 @@
+{
+	"accentColor": "#ff5e6c",
+	"allowRepeat": false,
+	"description": "Propulse-toi par à-coups cinétiques pour transférer ton élan et éjecter 8 noyaux rivaux hors de l'arène plasma.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/belier_cinetique",
+	"gesture": "Vise + Maintiens / Espace pour foncer",
+	"goal": "Éjecte 8 noyaux hors du ring",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "💥",
+	"id": "belier_cinetique",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Bélier Cinétique — Sumo Plasma",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetKOs": 8.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Bélier Sumo",
+	"tags": [
+		"action",
+		"like"
+	],
+	"uid": "mg_da34diia00",
+	"weight": 100.0
+}

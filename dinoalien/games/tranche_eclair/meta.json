@@ -1,0 +1,45 @@
+{
+	"accentColor": "#facc15",
+	"allowRepeat": false,
+	"description": "Enchaîne les dashs éclairs sur les monstres rouges tout en épargnant les dinos verts.",
+	"durationSec": 30.0,
+	"enabled": true,
+	"folder": "games/tranche_eclair",
+	"gesture": "Tapote / Swipe un ennemi",
+	"goal": "Tranche 15 ennemis • Épargne les dinos",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "⚡",
+	"id": "tranche_eclair",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Tranche-Éclair — Dash Combo",
+	"noTimer": false,
+	"params": {
+		"hitRange": 36.0,
+		"maxErrors": 3.0,
+		"targetKills": 15.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Tranche-Éclair",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da26pab000",
+	"weight": 100.0
+}

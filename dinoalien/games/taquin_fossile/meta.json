@@ -1,0 +1,45 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Reconstitue le portrait fossile du Dino-Alien en faisant glisser les dalles dans l'emplacement libre.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/taquin_fossile",
+	"gesture": "Tapote ou glisse une dalle voisine du trou",
+	"goal": "Résous le taquin 3x3 du Dino-Alien",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🦕",
+	"id": "taquin_fossile",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Taquin Fossile — Fresque Dino-Alien",
+	"noTimer": false,
+	"params": {
+		"shuffleMoves": 32.0,
+		"size": 3.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Taquin Fossile",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq08taqn00",
+	"weight": 100.0
+}

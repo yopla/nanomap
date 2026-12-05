@@ -1,0 +1,42 @@
+{
+	"accentColor": "#60a5fa",
+	"allowRepeat": false,
+	"description": "Infiltre les salles en restant à couvert derrière les murs et pirate les 5 terminaux dinos sans te faire repérer 3 fois.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/infiltration_salles",
+	"gesture": "Glisse / Flèches hors des cônes rouges",
+	"goal": "Pirate les 5 terminaux sans te faire voir",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🕵️",
+	"id": "infiltration_salles",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Infiltration — Salles Sécurisées",
+	"noTimer": false,
+	"params": {
+		"maxAlerts": 3.0,
+		"targetTerminals": 5.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Infiltration",
+	"tags": [],
+	"uid": "mg_da40stlh00",
+	"weight": 100.0
+}

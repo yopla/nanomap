@@ -1,0 +1,15 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [
+			{"itemId": "rythme", "amount": 2},
+			{"itemId": "gem_classic", "amount": 1}
+		],
+		"onPerfect": [
+			{"itemId": "onirique", "amount": 1}
+		],
+		"onFast": [
+			{"itemId": "facile", "amount": 1}
+		]
+	}
+}

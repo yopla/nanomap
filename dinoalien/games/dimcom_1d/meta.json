@@ -1,0 +1,46 @@
+{
+	"accentColor": "#22d3ee",
+	"allowRepeat": false,
+	"description": "Tire et déclenche des détonations en chaîne contre les météores.",
+	"durationSec": 30.0,
+	"enabled": true,
+	"folder": "games/dimcom_1d",
+	"gesture": "Glisse + Tapote",
+	"goal": "Explose les météores • 90 pts",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "⚔️",
+	"id": "dimcom_1d",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "DimCom 1D — Rempart Dino",
+	"noTimer": false,
+	"params": {
+		"enemySpeedMult": 1.0,
+		"explosionMaxWidth": 62.0,
+		"initialShields": 3.0,
+		"targetScore": 90.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "DimCom 1D",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_615c4280ae",
+	"weight": 100.0
+}

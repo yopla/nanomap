@@ -1,0 +1,44 @@
+{
+	"accentColor": "#84cc16",
+	"allowRepeat": false,
+	"description": "Pilote ton planeur dans l'arène pour récolter 12 baies lumineuses tout en évitant les vers aliens qui éclosent.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/propulseur_vers",
+	"gesture": "Glisse / Flèches",
+	"goal": "Récolte 12 baies sans toucher les vers",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🐛",
+	"id": "propulseur_vers",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Propulseur Vers — Baies Dino",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetBerries": 12.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Propulseur Vers",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da33pacv00",
+	"weight": 100.0
+}

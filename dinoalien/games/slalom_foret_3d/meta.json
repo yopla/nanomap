@@ -1,0 +1,44 @@
+{
+	"accentColor": "#2dd4bf",
+	"allowRepeat": false,
+	"description": "Pilote ton vaisseau en rase-motte au-dessus d'une forêt voxel 3D, traverse 10 anneaux dorés et évite les troncs géants.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/slalom_foret_3d",
+	"gesture": "Glisse / Flèches pour piloter",
+	"goal": "Traverse 10 anneaux dorés",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🌲",
+	"id": "slalom_foret_3d",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Slalom Forêt 3D — Anneaux Voxel",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetRings": 10.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Forêt 3D",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da46voxf00",
+	"weight": 100.0
+}

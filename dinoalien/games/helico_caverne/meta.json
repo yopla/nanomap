@@ -1,0 +1,47 @@
+{
+	"accentColor": "#38d6ff",
+	"allowRepeat": false,
+	"description": "Pilote la soucoupe à un bouton dans une caverne néon : parcours 1500 m et récolte 5 cristaux lumineux.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/helico_caverne",
+	"gesture": "Maintiens pour monter • Relâche pour descendre",
+	"goal": "1500 m + 5 cristaux lumineux",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🛸",
+	"id": "helico_caverne",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Hélico Caverne — Soucoupe des Abysses",
+	"noTimer": false,
+	"params": {
+		"hpMax": 3.0,
+		"targetCrystals": 5.0,
+		"targetDist": 1500.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Hélico Caverne",
+	"tags": [
+		"opus",
+		"spawn",
+		"action"
+	],
+	"uid": "mg_sa13heli00",
+	"weight": 100.0
+}

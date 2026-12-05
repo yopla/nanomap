@@ -1,0 +1,46 @@
+{
+	"accentColor": "#22d3ee",
+	"allowRepeat": false,
+	"description": "Déplace l'alien sur la grille néon dynamique, tire automatiquement sur les drones et déclenche des rafales 360°.",
+	"durationSec": 35.0,
+	"enabled": true,
+	"folder": "games/rgrid_shooter",
+	"gesture": "Glisse pour bouger & tirer",
+	"goal": "Détruis 16 drones sur la grille",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🔫",
+	"id": "rgrid_shooter",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Grille Laser RGrid — Défense 360°",
+	"noTimer": false,
+	"params": {
+		"autoFireRate": 0.28,
+		"burstCooldown": 1.6,
+		"initialShields": 3.0,
+		"targetKills": 16.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "RGrid 360°",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da04rgrid0",
+	"weight": 100.0
+}

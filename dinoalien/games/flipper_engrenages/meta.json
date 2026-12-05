@@ -1,0 +1,44 @@
+{
+	"accentColor": "#f43f5e",
+	"allowRepeat": false,
+	"description": "Actionne les flippers et utilise les engrenages rotatifs pour rebondir sur les bumpers et marquer 120 pts.",
+	"durationSec": 36.0,
+	"enabled": true,
+	"folder": "games/flipper_engrenages",
+	"gesture": "Tapote gauche / droite (Flippers)",
+	"goal": "Marque 120 pts sur les bumpers",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🎰",
+	"id": "flipper_engrenages",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Flipper Engrenages — Pachinko Dino",
+	"noTimer": false,
+	"params": {
+		"balls": 3.0,
+		"targetScore": 120.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Flipper Dino",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da24pinbl0",
+	"weight": 100.0
+}

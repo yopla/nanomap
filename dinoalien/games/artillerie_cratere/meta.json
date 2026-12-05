@@ -1,0 +1,45 @@
+{
+	"accentColor": "#fb7185",
+	"allowRepeat": false,
+	"description": "Ajuste angle et puissance malgré le vent pour creuser le relief et détruire les 4 tourelles.",
+	"durationSec": 38.0,
+	"enabled": true,
+	"folder": "games/artillerie_cratere",
+	"gesture": "Glisse pour viser & tirer",
+	"goal": "Détruis les 4 tourelles ennemies",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "💥",
+	"id": "artillerie_cratere",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Artillerie Cratère — Tir Parabolique",
+	"noTimer": false,
+	"params": {
+		"gravity": 420.0,
+		"turretCount": 4.0,
+		"windMax": 75.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Artillerie",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da23artil0",
+	"weight": 100.0
+}

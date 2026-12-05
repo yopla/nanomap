@@ -1,0 +1,45 @@
+{
+	"accentColor": "#a855f7",
+	"allowRepeat": false,
+	"description": "Place jusqu'à 12 cellules vivantes dans la zone de départ puis lance l'automate de Conway pour allumer les 3 cibles avant la génération 60.",
+	"durationSec": 60.0,
+	"enabled": true,
+	"folder": "games/automate_vie",
+	"gesture": "Tapote pour placer • Bouton Lancer",
+	"goal": "Touche les 3 cibles avant gén. 60",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🦠",
+	"id": "automate_vie",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Automate de Vie — Cibles Conway",
+	"noTimer": false,
+	"params": {
+		"maxCells": 12.0,
+		"maxGen": 60.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Automate de Vie",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq30auto00",
+	"weight": 100.0
+}

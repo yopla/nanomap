@@ -1,0 +1,46 @@
+{
+	"accentColor": "#f59e0b",
+	"allowRepeat": false,
+	"description": "Lâche les briques néon au bon moment pour ériger une tour de 15 étages sans perdre toute ta largeur.",
+	"durationSec": 48.0,
+	"enabled": true,
+	"folder": "games/empileur_briques",
+	"gesture": "Tapote ou appuie sur Espace pour lâcher",
+	"goal": "Empile 15 étages néon",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🧱",
+	"id": "empileur_briques",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Empileur Néon — Tour 15",
+	"noTimer": false,
+	"params": {
+		"baseSpeed": 175.0,
+		"targetFloors": 15.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Empileur Néon",
+	"tags": [
+		"action",
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq28empl00",
+	"weight": 100.0
+}

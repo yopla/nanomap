@@ -1,0 +1,44 @@
+{
+	"accentColor": "#38d6ff",
+	"allowRepeat": false,
+	"description": "Affronte un croupier-perceptron au Blackjack galactique : observe sa jauge neuronale et remporte 3 manches avant lui.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/blackjack_alien",
+	"gesture": "Tapote Tirer ou Rester",
+	"goal": "Gagne 3 manches avant d'en perdre 3",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🃏",
+	"id": "blackjack_alien",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Blackjack Alien — Croupier Perceptron",
+	"noTimer": false,
+	"params": {
+		"targetWins": 3.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Blackjack Alien",
+	"tags": [
+		"opus",
+		"spawn"
+	],
+	"uid": "mg_sa16blak00",
+	"weight": 100.0
+}

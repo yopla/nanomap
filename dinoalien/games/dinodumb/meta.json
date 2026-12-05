@@ -1,0 +1,193 @@
+{
+	"accentColor": "#f97316",
+	"allowRepeat": true,
+	"description": "Série rapide de micro-jeux pour sauver les dinos.",
+	"durationSec": 36.0,
+	"enabled": true,
+	"folder": "games/dinodumb",
+	"gesture": "Tapote • Glisse • Frotte",
+	"goal": "Réussis les micro-jeux !",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🦕",
+	"id": "dinodumb",
+	"introDurationSec": 2.6,
+	"maxStars": 10.0,
+	"microgames": [
+		{
+			"durationSec": 4.8,
+			"enabled": true,
+			"gesture": "Frotte vite ou tapote",
+			"id": "fire_tail",
+			"introDurationSec": 1.4,
+			"tags": [],
+			"title": "Queue en feu !",
+			"uid": "mc_e158a27c6b",
+			"verb": "ÉTEINS LE FEU !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 4.0,
+			"enabled": true,
+			"gesture": "Aucune action !",
+			"id": "dont_press",
+			"introDurationSec": 1.4,
+			"tags": [],
+			"title": "Détonateur Armageddon",
+			"uid": "mc_9e4e74af33",
+			"verb": "NE TOUCHE À RIEN !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 4.8,
+			"enabled": true,
+			"gesture": "Glisse gauche / droite",
+			"id": "meteor_dodge",
+			"introDurationSec": 1.4,
+			"tags": [],
+			"title": "Pluie d'Astéroïdes",
+			"uid": "mc_f870cbdd1d",
+			"verb": "ESQUIVE !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 5.2,
+			"enabled": true,
+			"gesture": "Glisse le panier alien",
+			"id": "egg_catch",
+			"introDurationSec": 1.4,
+			"tags": [],
+			"title": "Sauve la Couvée",
+			"uid": "mc_41c3eb5f57",
+			"verb": "ATTRAPE 3 ŒUFS !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 4.8,
+			"enabled": true,
+			"gesture": "Glisse le rocher sur le volcan",
+			"id": "volcano_plug",
+			"introDurationSec": 1.4,
+			"tags": [],
+			"title": "Bouche le Volcan",
+			"uid": "mc_cb2e4fbc2f",
+			"verb": "BOUCHE LE CRATÈRE !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 4.8,
+			"enabled": true,
+			"gesture": "Tapote gauche / droite",
+			"id": "lava_bridge",
+			"introDurationSec": 1.4,
+			"tags": [],
+			"title": "Équilibre Magma",
+			"uid": "mc_358ab84134",
+			"verb": "GARDE L'ÉQUILIBRE !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 4.4,
+			"enabled": true,
+			"gesture": "Tapote 7 fois",
+			"id": "asteroid_shatter",
+			"introDurationSec": 1.4,
+			"tags": [],
+			"title": "Brise l'Astéroïde",
+			"uid": "mc_aee777eb51",
+			"verb": "FRAPPE VITE !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 4.4,
+			"enabled": true,
+			"gesture": "Glisse vers le bas",
+			"id": "bunker_door",
+			"introDurationSec": 1.4,
+			"tags": [],
+			"title": "Ferme le Bunker",
+			"uid": "mc_e1659f1652",
+			"verb": "FERME LA PORTE !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 5.0,
+			"enabled": true,
+			"gesture": "Tapote au bon moment",
+			"id": "earthquake_jump",
+			"introDurationSec": 1.4,
+			"tags": [],
+			"title": "Ondes Sismiques",
+			"uid": "mc_c02a573d82",
+			"verb": "SAUTE !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 4.8,
+			"enabled": true,
+			"gesture": "Glisse vers le haut",
+			"id": "quicksand_pull",
+			"introDurationSec": 1.4,
+			"tags": [],
+			"title": "Fosse de Goudron",
+			"uid": "mc_edd7132446",
+			"verb": "TIRE LE DINO !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 4.5,
+			"enabled": true,
+			"gesture": "Tapote dans la cible",
+			"id": "meteor_bat",
+			"introDurationSec": 1.4,
+			"tags": [],
+			"title": "Renvoie l'Astéroïde",
+			"uid": "mc_c629499c7d",
+			"verb": "FRAPPE AU VERT !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 5.2,
+			"enabled": true,
+			"gesture": "Place la soucoupe & maintiens",
+			"id": "alien_beam",
+			"introDurationSec": 1.4,
+			"tags": [],
+			"title": "Rayon Tracteur Alien",
+			"uid": "mc_bfbed38d95",
+			"verb": "EXTRAIS LE DINO !",
+			"weight": 100.0
+		}
+	],
+	"name": "DinoDumb — Sauve les Dinos",
+	"noTimer": false,
+	"params": {
+		"baseDurationMult": 1.0,
+		"livesInRun": 2.0,
+		"microCount": 4.0,
+		"speedStep": 0.1
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "DinoDumb",
+	"skipIntro": true,
+	"tags": [
+		"action"
+	],
+	"uid": "dijioDumb",
+	"weight": 340.0
+}

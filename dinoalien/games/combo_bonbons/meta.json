@@ -1,0 +1,46 @@
+{
+	"accentColor": "#f472b6",
+	"allowRepeat": false,
+	"description": "Permute deux gemmes-œufs adjacentes pour aligner 3 symboles ou plus et déclencher des cascades cosmiques.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/combo_bonbons",
+	"gesture": "Glisse ou tapote 2 gemmes voisines",
+	"goal": "Détruis 40 gemmes par cascades",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "💎",
+	"id": "combo_bonbons",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Combo Bonbons — Gemmes Cosmiques",
+	"noTimer": false,
+	"params": {
+		"gridSize": 7.0,
+		"targetCleared": 40.0,
+		"typeCount": 5.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Combo Gemmes",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq07comb00",
+	"weight": 100.0
+}

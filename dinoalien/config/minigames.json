@@ -1,0 +1,922 @@
+{
+	"games": [
+		{
+			"enabled": true,
+			"folder": "games/dinodumb",
+			"id": "dinodumb",
+			"order": 1.0,
+			"uid": "dijioDumb"
+		},
+		{
+			"enabled": true,
+			"folder": "games/dimcom_1d",
+			"id": "dimcom_1d",
+			"order": 2.0,
+			"uid": "mg_615c4280ae"
+		},
+		{
+			"enabled": true,
+			"folder": "games/maxwell_demon",
+			"id": "maxwell_demon",
+			"order": 3.0,
+			"uid": "mg_8326cfdec3"
+		},
+		{
+			"enabled": true,
+			"folder": "games/saut_gravite",
+			"id": "saut_gravite",
+			"order": 4.0,
+			"uid": "mg_f49223bdf9"
+		},
+		{
+			"enabled": true,
+			"folder": "games/braises",
+			"id": "braises",
+			"order": 5.0,
+			"uid": "mg_8a03f13085"
+		},
+		{
+			"enabled": true,
+			"folder": "games/course_dino",
+			"id": "course_dino",
+			"order": 6.0,
+			"uid": "mg_722ed40428"
+		},
+		{
+			"enabled": true,
+			"folder": "games/bassin_fluides",
+			"id": "bassin_fluides",
+			"order": 7.0,
+			"uid": "mg_5db9659b40"
+		},
+		{
+			"enabled": true,
+			"folder": "games/constellations_dino",
+			"id": "constellations_dino",
+			"order": 8.0,
+			"uid": "mg_380a61b0ed"
+		},
+		{
+			"enabled": true,
+			"folder": "games/jardin_lucioles",
+			"id": "jardin_lucioles",
+			"order": 9.0,
+			"uid": "mg_f15eaff142"
+		},
+		{
+			"enabled": true,
+			"folder": "games/tambour_volcan",
+			"id": "tambour_volcan",
+			"order": 10.0,
+			"uid": "mg_8f2d48e212"
+		},
+		{
+			"enabled": true,
+			"folder": "games/stratpick_dino",
+			"id": "stratpick_dino",
+			"order": 11.0,
+			"uid": "mg_sp9a41e82b"
+		},
+		{
+			"enabled": true,
+			"folder": "games/accord_carillon",
+			"id": "accord_carillon",
+			"order": 13.0,
+			"uid": "mg_da01caril0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/atterrissage_dino",
+			"id": "atterrissage_dino",
+			"order": 14.0,
+			"uid": "mg_da02aster0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/shadowcast_dino",
+			"id": "shadowcast_dino",
+			"order": 15.0,
+			"uid": "mg_da03shdw00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/rgrid_shooter",
+			"id": "rgrid_shooter",
+			"order": 16.0,
+			"uid": "mg_da04rgrid0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/hex_pipeline",
+			"id": "hex_pipeline",
+			"order": 17.0,
+			"uid": "mg_da05hexpi0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/piliers_3d",
+			"id": "piliers_3d",
+			"order": 18.0,
+			"uid": "mg_da06p3j200"
+		},
+		{
+			"enabled": true,
+			"folder": "games/pong_memoire",
+			"id": "pong_memoire",
+			"order": 19.0,
+			"uid": "mg_da07wpong0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/donjon_3d",
+			"id": "donjon_3d",
+			"order": 20.0,
+			"uid": "mg_da08fps3d0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/homographie_4coins",
+			"id": "homographie_4coins",
+			"order": 21.0,
+			"uid": "mg_da09homog0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/spawn_scroll_dino",
+			"id": "spawn_scroll_dino",
+			"order": 22.0,
+			"uid": "mg_da10scrol0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/quarantaine_virale",
+			"id": "quarantaine_virale",
+			"order": 23.0,
+			"uid": "mg_da11invaiz"
+		},
+		{
+			"enabled": true,
+			"folder": "games/bomberman_dino",
+			"id": "bomberman_dino",
+			"order": 24.0,
+			"uid": "mg_da12bman00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/coffre_dynamo",
+			"id": "coffre_dynamo",
+			"order": 25.0,
+			"uid": "mg_da13safe00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/lights_out_dino",
+			"id": "lights_out_dino",
+			"order": 26.0,
+			"uid": "mg_da14lout00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/frogger_volcan",
+			"id": "frogger_volcan",
+			"order": 27.0,
+			"uid": "mg_da15frogr0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/intrus_bassin",
+			"id": "intrus_bassin",
+			"order": 28.0,
+			"uid": "mg_da16spot00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/stomp_ascension",
+			"id": "stomp_ascension",
+			"order": 29.0,
+			"uid": "mg_da17stomp0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/sequence_35",
+			"id": "sequence_35",
+			"order": 30.0,
+			"uid": "mg_da18seq350"
+		},
+		{
+			"enabled": true,
+			"folder": "games/ptits_carres",
+			"id": "ptits_carres",
+			"order": 31.0,
+			"uid": "mg_da19dots00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/demineur_hex",
+			"id": "demineur_hex",
+			"order": 32.0,
+			"uid": "mg_da20hexms0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/paires_lianlian",
+			"id": "paires_lianlian",
+			"order": 33.0,
+			"uid": "mg_da21lian00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/miroirs_laser",
+			"id": "miroirs_laser",
+			"order": 34.0,
+			"uid": "mg_da22laser0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/artillerie_cratere",
+			"id": "artillerie_cratere",
+			"order": 35.0,
+			"uid": "mg_da23artil0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/flipper_engrenages",
+			"id": "flipper_engrenages",
+			"order": 36.0,
+			"uid": "mg_da24pinbl0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/oeil_tornade",
+			"id": "oeil_tornade",
+			"order": 37.0,
+			"uid": "mg_da25torna0"
+		},
+		{
+			"enabled": true,
+			"folder": "games/tranche_eclair",
+			"id": "tranche_eclair",
+			"order": 38.0,
+			"uid": "mg_da26pab000"
+		},
+		{
+			"enabled": true,
+			"folder": "games/absorption_cellule",
+			"id": "absorption_cellule",
+			"order": 39.0,
+			"uid": "mg_da27gros00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/chasse_tarte",
+			"id": "chasse_tarte",
+			"order": 40.0,
+			"uid": "mg_da28pie000"
+		},
+		{
+			"enabled": true,
+			"folder": "games/pince_foraine",
+			"id": "pince_foraine",
+			"order": 41.0,
+			"uid": "mg_da29claw00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/capture_qix",
+			"id": "capture_qix",
+			"order": 42.0,
+			"uid": "mg_da30qix000"
+		},
+		{
+			"enabled": true,
+			"folder": "games/escarmouche_laby",
+			"id": "escarmouche_laby",
+			"order": 43.0,
+			"uid": "mg_da31wg0000"
+		},
+		{
+			"enabled": true,
+			"folder": "games/barges_derive",
+			"id": "barges_derive",
+			"order": 44.0,
+			"uid": "mg_da32barq00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/propulseur_vers",
+			"id": "propulseur_vers",
+			"order": 45.0,
+			"uid": "mg_da33pacv00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/belier_cinetique",
+			"id": "belier_cinetique",
+			"order": 46.0,
+			"uid": "mg_da34diia00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/cercle_drones",
+			"id": "cercle_drones",
+			"order": 47.0,
+			"uid": "mg_da35att000"
+		},
+		{
+			"enabled": true,
+			"folder": "games/bulldozer_cubes",
+			"id": "bulldozer_cubes",
+			"order": 48.0,
+			"uid": "mg_da36pous00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/tri_ressorts",
+			"id": "tri_ressorts",
+			"order": 49.0,
+			"uid": "mg_da37zkne00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/table_dino_party",
+			"id": "table_dino_party",
+			"order": 50.0,
+			"uid": "mg_da38prty00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/colonie_etoiles",
+			"id": "colonie_etoiles",
+			"order": 51.0,
+			"uid": "mg_da39col000"
+		},
+		{
+			"enabled": true,
+			"folder": "games/infiltration_salles",
+			"id": "infiltration_salles",
+			"order": 52.0,
+			"uid": "mg_da40stlh00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/labyrinthe_diagonal",
+			"id": "labyrinthe_diagonal",
+			"order": 53.0,
+			"uid": "mg_da41diag00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/zone_verrouillage",
+			"id": "zone_verrouillage",
+			"order": 54.0,
+			"uid": "mg_da42hit000"
+		},
+		{
+			"enabled": true,
+			"folder": "games/puyo_panier",
+			"id": "puyo_panier",
+			"order": 55.0,
+			"uid": "mg_da43puyo00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/fouet_fibres",
+			"id": "fouet_fibres",
+			"order": 56.0,
+			"uid": "mg_da44whip00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/sphere_glyphes_3d",
+			"id": "sphere_glyphes_3d",
+			"order": 57.0,
+			"uid": "mg_da45sp3d00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/slalom_foret_3d",
+			"id": "slalom_foret_3d",
+			"order": 58.0,
+			"uid": "mg_da46voxf00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/arena_lockon_3d",
+			"id": "arena_lockon_3d",
+			"order": 59.0,
+			"uid": "mg_da47ar3d00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/labyrinthe_eclair",
+			"id": "labyrinthe_eclair",
+			"order": 60.0,
+			"uid": "mg_da48laby00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/otarie_jongleuse",
+			"id": "otarie_jongleuse",
+			"order": 61.0,
+			"uid": "mg_da49seal00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/lemmings_dinos",
+			"id": "lemmings_dinos",
+			"order": 62.0,
+			"uid": "mg_da50lemm00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/bulles_oracle",
+			"id": "bulles_oracle",
+			"order": 63.0,
+			"uid": "mg_da51toio00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/dash_fractal",
+			"id": "dash_fractal",
+			"order": 64.0,
+			"uid": "mg_da52frac00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/eoliennes_rafales",
+			"id": "eoliennes_rafales",
+			"order": 65.0,
+			"uid": "mg_da53wind00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/percu_zerog",
+			"id": "percu_zerog",
+			"order": 66.0,
+			"uid": "mg_da54zgp000"
+		},
+		{
+			"enabled": true,
+			"folder": "games/foreuse_cristaux",
+			"id": "foreuse_cristaux",
+			"order": 67.0,
+			"uid": "mg_da55dig000"
+		},
+		{
+			"enabled": true,
+			"folder": "games/cascade_eject",
+			"id": "cascade_eject",
+			"order": 68.0,
+			"uid": "mg_da56kick00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/voile_algues",
+			"id": "voile_algues",
+			"order": 69.0,
+			"uid": "mg_da57clth00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/domes_elastiques",
+			"id": "domes_elastiques",
+			"order": 70.0,
+			"uid": "mg_da58meln00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/fouille_sable",
+			"id": "fouille_sable",
+			"order": 71.0,
+			"uid": "mg_da59sand00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/reaction_chaine",
+			"id": "reaction_chaine",
+			"order": 72.0,
+			"uid": "mg_da60chn000"
+		},
+		{
+			"enabled": true,
+			"folder": "games/tranche_meteores",
+			"id": "tranche_meteores",
+			"order": 73.0,
+			"uid": "mg_mq01trnc00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/billard_cosmique",
+			"id": "billard_cosmique",
+			"order": 74.0,
+			"uid": "mg_mq02bllr00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/serpent_dino",
+			"id": "serpent_dino",
+			"order": 75.0,
+			"uid": "mg_mq03srpn00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/pac_dino",
+			"id": "pac_dino",
+			"order": 76.0,
+			"uid": "mg_mq04pacd00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/tron_motos",
+			"id": "tron_motos",
+			"order": 77.0,
+			"uid": "mg_mq05tron00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/tetris_dino",
+			"id": "tetris_dino",
+			"order": 78.0,
+			"uid": "mg_mq06tetr00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/combo_bonbons",
+			"id": "combo_bonbons",
+			"order": 79.0,
+			"uid": "mg_mq07comb00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/taquin_fossile",
+			"id": "taquin_fossile",
+			"order": 80.0,
+			"uid": "mg_mq08taqn00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/reversi_spores",
+			"id": "reversi_spores",
+			"order": 81.0,
+			"uid": "mg_mq09rvrs00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/go_atari",
+			"id": "go_atari",
+			"order": 82.0,
+			"uid": "mg_mq10goat00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/fusion_addition",
+			"id": "fusion_addition",
+			"order": 83.0,
+			"uid": "mg_mq11fusn00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/simon_cristaux",
+			"id": "simon_cristaux",
+			"order": 84.0,
+			"uid": "mg_mq12simn00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/inondation_couleurs",
+			"id": "inondation_couleurs",
+			"order": 85.0,
+			"uid": "mg_mq13innd00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/bulles_canon",
+			"id": "bulles_canon",
+			"order": 86.0,
+			"uid": "mg_mq14blls00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/berger_boids",
+			"id": "berger_boids",
+			"order": 87.0,
+			"uid": "mg_mq15brgr00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/fourmis_pheromones",
+			"id": "fourmis_pheromones",
+			"order": 88.0,
+			"uid": "mg_mq16frms00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/puits_gravite",
+			"id": "puits_gravite",
+			"order": 89.0,
+			"uid": "mg_mq17ptsg00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/trou_magnetique",
+			"id": "trou_magnetique",
+			"order": 90.0,
+			"uid": "mg_mq18trmg00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/reseau_proximite",
+			"id": "reseau_proximite",
+			"order": 91.0,
+			"uid": "mg_mq19rsxp00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/arbre_fractal",
+			"id": "arbre_fractal",
+			"order": 92.0,
+			"uid": "mg_mq20arbr00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/feuille_pluie",
+			"id": "feuille_pluie",
+			"order": 93.0,
+			"uid": "mg_mq21fllp00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/rond_parfait",
+			"id": "rond_parfait",
+			"order": 94.0,
+			"uid": "mg_mq22rndp00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/dessin_rampe",
+			"id": "dessin_rampe",
+			"order": 95.0,
+			"uid": "mg_mq23dssn00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/labyrinthe_rotatif",
+			"id": "labyrinthe_rotatif",
+			"order": 96.0,
+			"uid": "mg_mq24laby00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/chute_infinie",
+			"id": "chute_infinie",
+			"order": 97.0,
+			"uid": "mg_mq25chtf00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/grappin_liane",
+			"id": "grappin_liane",
+			"order": 98.0,
+			"uid": "mg_mq26grpp00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/bouclier_orbital",
+			"id": "bouclier_orbital",
+			"order": 99.0,
+			"uid": "mg_mq27bclr00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/empileur_briques",
+			"id": "empileur_briques",
+			"order": 100.0,
+			"uid": "mg_mq28empl00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/echo_sombre",
+			"id": "echo_sombre",
+			"order": 101.0,
+			"uid": "mg_mq29echo00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/automate_vie",
+			"id": "automate_vie",
+			"order": 102.0,
+			"uid": "mg_mq30auto00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/robots_tactiques",
+			"id": "robots_tactiques",
+			"order": 103.0,
+			"uid": "mg_sa01robt00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/murs_coulissants",
+			"id": "murs_coulissants",
+			"order": 104.0,
+			"uid": "mg_sa02murs00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/fourmi_langton",
+			"id": "fourmi_langton",
+			"order": 105.0,
+			"uid": "mg_sa03lang00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/tapette_moustiques",
+			"id": "tapette_moustiques",
+			"order": 106.0,
+			"uid": "mg_sa04mous00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/duel_chars",
+			"id": "duel_chars",
+			"order": 107.0,
+			"uid": "mg_sa05char00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/interception_missiles",
+			"id": "interception_missiles",
+			"order": 108.0,
+			"uid": "mg_sa06miss00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/anneaux_landolt",
+			"id": "anneaux_landolt",
+			"order": 109.0,
+			"uid": "mg_sa07land00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/glisse_rangees",
+			"id": "glisse_rangees",
+			"order": 110.0,
+			"uid": "mg_sa08glis00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/somme_glissee",
+			"id": "somme_glissee",
+			"order": 111.0,
+			"uid": "mg_sa09somm00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/grappes_samegame",
+			"id": "grappes_samegame",
+			"order": 112.0,
+			"uid": "mg_sa10same00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/galeries_saboteur",
+			"id": "galeries_saboteur",
+			"order": 113.0,
+			"uid": "mg_sa11sabo00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/tournee_stellaire",
+			"id": "tournee_stellaire",
+			"order": 114.0,
+			"uid": "mg_sa12tour00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/helico_caverne",
+			"id": "helico_caverne",
+			"order": 115.0,
+			"uid": "mg_sa13heli00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/fuis_croqueur",
+			"id": "fuis_croqueur",
+			"order": 116.0,
+			"uid": "mg_sa14croq00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/rideaux_danmaku",
+			"id": "rideaux_danmaku",
+			"order": 117.0,
+			"uid": "mg_sa15danm00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/blackjack_alien",
+			"id": "blackjack_alien",
+			"order": 118.0,
+			"uid": "mg_sa16blak00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/capture_dinopok",
+			"id": "capture_dinopok",
+			"order": 119.0,
+			"uid": "mg_sa17dpok00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/cratere_helldive",
+			"id": "cratere_helldive",
+			"order": 120.0,
+			"uid": "mg_sa18hell00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/titanosaure_ftl",
+			"id": "titanosaure_ftl",
+			"order": 121.0,
+			"uid": "mg_sa19titn00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/desert_ionique",
+			"id": "desert_ionique",
+			"order": 122.0,
+			"uid": "mg_sa20dese00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/alchimie_elements",
+			"id": "alchimie_elements",
+			"order": 123.0,
+			"uid": "mg_sa21alch00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/dojo_jclcn",
+			"id": "dojo_jclcn",
+			"order": 124.0,
+			"uid": "mg_sa22jclc00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/boussole_ancres",
+			"id": "boussole_ancres",
+			"order": 125.0,
+			"uid": "mg_sa23bous00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/chamboule_astropark",
+			"id": "chamboule_astropark",
+			"order": 126.0,
+			"uid": "mg_sa24cham00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/wagonnets_mine",
+			"id": "wagonnets_mine",
+			"order": 127.0,
+			"uid": "mg_sa25wago00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/meduses_cryo",
+			"id": "meduses_cryo",
+			"order": 128.0,
+			"uid": "mg_sa26medu00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/golem_gravite",
+			"id": "golem_gravite",
+			"order": 129.0,
+			"uid": "mg_sa27golm00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/graine_racines",
+			"id": "graine_racines",
+			"order": 130.0,
+			"uid": "mg_sa28grai00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/soute_epave",
+			"id": "soute_epave",
+			"order": 131.0,
+			"uid": "mg_sa29sout00"
+		},
+		{
+			"enabled": true,
+			"folder": "games/scarabees_miroirs",
+			"id": "scarabees_miroirs",
+			"order": 132.0,
+			"uid": "mg_sa30scar00"
+		}
+	],
+	"version": 1.0
+}

@@ -1,0 +1,48 @@
+{
+	"accentColor": "#4ade80",
+	"allowRepeat": false,
+	"description": "Pilote ton char alien dans une arène destructible : utilise les obus à double ricochet pour détruire 3 chars IA avant de perdre tes 3 PV.",
+	"durationSec": 50.0,
+	"enabled": true,
+	"folder": "games/duel_chars",
+	"gesture": "Pointe pour diriger • Tapote (ou Espace) pour tirer",
+	"goal": "Détruis les 3 chars IA avec tes obus à ricochet ×2",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🪖",
+	"id": "duel_chars",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Duel de Chars — Ricochet Blindé",
+	"noTimer": false,
+	"params": {
+		"aiCount": 3.0,
+		"aiHp": 2.0,
+		"playerHp": 3.0,
+		"ricochets": 2.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Duel de Chars",
+	"tags": [
+		"opus",
+		"spawn",
+		"action"
+	],
+	"uid": "mg_sa05char00",
+	"weight": 100.0
+}

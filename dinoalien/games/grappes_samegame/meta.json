@@ -1,0 +1,45 @@
+{
+	"accentColor": "#f472b6",
+	"allowRepeat": false,
+	"description": "Tapote des grappes d'au moins 2 cristaux identiques sur une grille 10×8 à 4 couleurs pour les éclater, déclencher la gravité et atteindre le score cible ou vider 90% du plateau.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/grappes_samegame",
+	"gesture": "Tapote un groupe de ≥2 cristaux",
+	"goal": "Atteins 1200 pts ou vide ≥90% du plateau",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "💎",
+	"id": "grappes_samegame",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Grappes Cristallines — SameGame",
+	"noTimer": false,
+	"params": {
+		"clearRatio": 0.9,
+		"targetScore": 1200.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Grappes SameGame",
+	"tags": [
+		"opus",
+		"spawn"
+	],
+	"uid": "mg_sa10same00",
+	"weight": 100.0
+}

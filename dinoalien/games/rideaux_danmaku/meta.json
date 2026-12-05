@@ -1,0 +1,46 @@
+{
+	"accentColor": "#f472b6",
+	"allowRepeat": false,
+	"description": "Esquive les rideaux d'étoiles et spirales néon en protégeant ton cœur central, tout en récoltant des fragments dorés pendant 35 secondes.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/rideaux_danmaku",
+	"gesture": "Glisse le doigt ou flèches pour esquiver",
+	"goal": "Survis 35 s et collecte des fragments dorés",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "☄️",
+	"id": "rideaux_danmaku",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Rideaux Danmaku — Cœur Néon",
+	"noTimer": false,
+	"params": {
+		"hpMax": 3.0,
+		"surviveSec": 35.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Rideaux Danmaku",
+	"tags": [
+		"opus",
+		"spawn",
+		"action"
+	],
+	"uid": "mg_sa15danm00",
+	"weight": 100.0
+}

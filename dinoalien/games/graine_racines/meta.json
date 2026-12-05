@@ -1,0 +1,45 @@
+{
+	"accentColor": "#4ade80",
+	"allowRepeat": false,
+	"description": "Plante jusqu'à 5 graines danseuses pour propager des racines auto-évitantes face aux spores violettes rivales.",
+	"durationSec": 50.0,
+	"enabled": true,
+	"folder": "games/graine_racines",
+	"gesture": "Tapote le sol pour planter 5 graines",
+	"goal": "Contrôle ≥ 55 % du sol coloré",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🌱",
+	"id": "graine_racines",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Graines Danseuses — Territoire Racinaire",
+	"noTimer": false,
+	"params": {
+		"maxSeeds": 5.0,
+		"targetRatio": 0.55
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Graines Racines",
+	"tags": [
+		"opus",
+		"spawass"
+	],
+	"uid": "mg_sa28grai00",
+	"weight": 100.0
+}

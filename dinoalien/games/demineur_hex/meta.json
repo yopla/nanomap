@@ -1,0 +1,43 @@
+{
+	"accentColor": "#f97316",
+	"allowRepeat": false,
+	"description": "Sonde la grille hexagonale sans déclencher les mines magma et sécurise les œufs dinos.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/demineur_hex",
+	"gesture": "Tapote (Creuse) • Clic droit / Bouton (Drapeau)",
+	"goal": "Découvre toutes les cases sûres",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🚩",
+	"id": "demineur_hex",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Démineur Hexagonal — Champ Magma",
+	"noTimer": false,
+	"params": {
+		"cols": 5.0,
+		"mineCount": 5.0,
+		"rows": 5.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Démineur Hex",
+	"tags": [],
+	"uid": "mg_da20hexms0",
+	"weight": 100.0
+}

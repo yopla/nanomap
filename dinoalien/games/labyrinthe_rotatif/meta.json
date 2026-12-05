@@ -1,0 +1,44 @@
+{
+	"accentColor": "#c084fc",
+	"allowRepeat": false,
+	"description": "Fais pivoter le labyrinthe circulaire pour guider l'œuf sous la gravité jusqu'au portail de sortie.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/labyrinthe_rotatif",
+	"gesture": "Fais pivoter la roue du labyrinthe",
+	"goal": "Atteins le portail vert (2 niveaux)",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🌀",
+	"id": "labyrinthe_rotatif",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Labyrinthe Rotatif — Gravité Spirale",
+	"noTimer": false,
+	"params": {
+		"levels": 2.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Labyrinthe Rotatif",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq24laby00",
+	"weight": 100.0
+}

@@ -1,0 +1,44 @@
+{
+	"accentColor": "#f59e0b",
+	"allowRepeat": false,
+	"description": "Pilote la foreuse souterraine à travers les couches rocheuses pour extraire 8 cristaux dinos en contournant les poches de lave.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/foreuse_cristaux",
+	"gesture": "Glisse / Flèches pour guider la foreuse",
+	"goal": "Extrais 8 cristaux sans percer la lave",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "⛏️",
+	"id": "foreuse_cristaux",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Foreuse Dino — Cristaux Souterrains",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetCrystals": 8.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Foreuse Dino",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da55dig000",
+	"weight": 100.0
+}

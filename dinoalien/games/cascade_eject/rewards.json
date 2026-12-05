@@ -1,0 +1,15 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [
+			{"itemId": "cerebral", "amount": 3}
+		],
+		"onPerfect": [
+			{"itemId": "difficile", "amount": 1}
+		],
+		"onScoreThreshold": {
+			"minScore": 260,
+			"items": [{"itemId": "gem_classic", "amount": 1}]
+		}
+	}
+}

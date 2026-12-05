@@ -1,0 +1,19 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [
+			{"itemId": "gem_classic", "amount": 2},
+			{"itemId": "rythme", "amount": 1}
+		],
+		"onPerfect": [
+			{"itemId": "tech_alien", "amount": 1},
+			{"itemId": "difficile", "amount": 1}
+		],
+		"onFast": [
+			{"itemId": "rythme", "amount": 1}
+		],
+		"onPlay": [
+			{"itemId": "facile", "amount": 1}
+		]
+	}
+}

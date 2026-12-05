@@ -1,0 +1,150 @@
+{
+	"tags": [
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "aas",
+			"itemId": "gem_classic",
+			"label": "aas",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "action",
+			"itemId": "gem_classic",
+			"label": "action",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "audio",
+			"itemId": "gem_classic",
+			"label": "audio",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "cerebral",
+			"itemId": "gem_classic",
+			"label": "cerebral",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "com:dejavu",
+			"itemId": "gem_classic",
+			"label": "dejavu",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "com:repousse",
+			"itemId": "gem_classic",
+			"label": "repousse",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "dinos",
+			"itemId": "gem_classic",
+			"label": "dinos",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "like",
+			"itemId": "gem_classic",
+			"label": "like",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "mecanoptique",
+			"itemId": "gem_classic",
+			"label": "mecanoptique",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "microgames",
+			"itemId": "gem_classic",
+			"label": "microgames",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "oo",
+			"itemId": "gem_classic",
+			"label": "oo",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "opus",
+			"itemId": "gem_classic",
+			"label": "opus",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#2dd4bf",
+			"description": "Mini-jeu lancé lors des pauses de parcours, sans timer de fin.",
+			"icon": "🌿",
+			"id": "pause",
+			"itemId": "onirique",
+			"label": "Pause / Repos",
+			"noTimer": true,
+			"system": true
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "spawass",
+			"itemId": "gem_classic",
+			"label": "spawass",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "spawn",
+			"itemId": "gem_classic",
+			"label": "spawn",
+			"noTimer": false,
+			"system": false
+		},
+		{
+			"color": "#38bdf8",
+			"icon": "🏷️",
+			"id": "we",
+			"itemId": "gem_classic",
+			"label": "wé",
+			"noTimer": false,
+			"system": false
+		}
+	],
+	"version": 1
+}

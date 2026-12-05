@@ -1,0 +1,43 @@
+{
+	"accentColor": "#ec4899",
+	"allowRepeat": false,
+	"description": "Relie deux tuiles dino-alien identiques par un chemin orthogonal d'au plus 3 segments (2 virages max).",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/paires_lianlian",
+	"gesture": "Tapote 2 tuiles identiques",
+	"goal": "Vide le plateau en ≤3 segments",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🀄",
+	"id": "paires_lianlian",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Paires 3-Segments — LianLianKan Dino",
+	"noTimer": false,
+	"params": {
+		"cols": 6.0,
+		"pairTypes": 6.0,
+		"rows": 4.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Paires 3-Seg",
+	"tags": [],
+	"uid": "mg_da21lian00",
+	"weight": 100.0
+}

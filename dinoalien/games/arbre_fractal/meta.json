@@ -1,0 +1,45 @@
+{
+	"accentColor": "#4ade80",
+	"allowRepeat": false,
+	"description": "Ajuste l'angle et la longueur des branches de l'arbre fractal pour toucher et allumer les 5 lucioles de la canopée.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/arbre_fractal",
+	"gesture": "Glisse X (angle) et Y (croissance)",
+	"goal": "Allume les 5 lucioles avec les feuilles",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🌳",
+	"id": "arbre_fractal",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Arbre Fractal — Canopée Lucioles",
+	"noTimer": false,
+	"params": {
+		"fireflies": 5.0,
+		"maxDepth": 5.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Arbre Fractal",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq20arbr00",
+	"weight": 100.0
+}

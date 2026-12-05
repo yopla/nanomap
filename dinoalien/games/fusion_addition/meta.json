@@ -1,0 +1,45 @@
+{
+	"accentColor": "#fb923c",
+	"allowRepeat": false,
+	"description": "Glisse les œufs numérotés sur la grille 4x4 pour fusionner les paires identiques et faire éclore l'œuf cosmique 128.",
+	"durationSec": 60.0,
+	"enabled": true,
+	"folder": "games/fusion_addition",
+	"gesture": "Glisse ou utilise les flèches",
+	"goal": "Atteins l'œuf 128 sans bloquer la grille",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🥚",
+	"id": "fusion_addition",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Fusion Addition — Œuf 128",
+	"noTimer": false,
+	"params": {
+		"size": 4.0,
+		"targetValue": 128.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Fusion 128",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq11fusn00",
+	"weight": 100.0
+}

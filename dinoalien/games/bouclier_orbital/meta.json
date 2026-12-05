@@ -1,0 +1,46 @@
+{
+	"accentColor": "#f43f5e",
+	"allowRepeat": false,
+	"description": "Fais pivoter le bouclier orbital à 360° autour de l'œuf dino pour intercepter et renvoyer 25 projectiles.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/bouclier_orbital",
+	"gesture": "Vise ou glisse autour de l'œuf central",
+	"goal": "Renvoie 25 projectiles (max 3 impacts)",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🛡️",
+	"id": "bouclier_orbital",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Bouclier Orbital — Garde 360°",
+	"noTimer": false,
+	"params": {
+		"maxHp": 3.0,
+		"targetDeflect": 25.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Bouclier Orbital",
+	"tags": [
+		"action",
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq27bclr00",
+	"weight": 100.0
+}

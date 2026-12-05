@@ -1,0 +1,46 @@
+{
+	"accentColor": "#4ade80",
+	"allowRepeat": false,
+	"description": "Mémorise et répète la mélodie lumineuse des 4 cristaux cosmiques jusqu'à 8 notes sans épuiser tes vies.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/simon_cristaux",
+	"gesture": "Tapote les cristaux dans le bon ordre",
+	"goal": "Reproduis la séquence jusqu'à 8 notes",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🔮",
+	"id": "simon_cristaux",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Simon Cristaux — Écho Spatial",
+	"noTimer": false,
+	"params": {
+		"maxLives": 2.0,
+		"startLength": 3.0,
+		"targetLength": 8.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Simon Cristaux",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq12simn00",
+	"weight": 100.0
+}

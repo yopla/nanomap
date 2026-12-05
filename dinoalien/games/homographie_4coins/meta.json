@@ -1,0 +1,43 @@
+{
+	"accentColor": "#a855f7",
+	"allowRepeat": false,
+	"description": "Déplace les 4 poignées lumineuses pour caler la grille dino sur la cible.",
+	"durationSec": 36.0,
+	"enabled": true,
+	"folder": "games/homographie_4coins",
+	"gesture": "Glisse les 4 poignées",
+	"goal": "Aligne 3 hologrammes dinos",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "📐",
+	"id": "homographie_4coins",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Calibreur 4 Coins — Holo-Grille",
+	"noTimer": false,
+	"params": {
+		"gridSteps": 4.0,
+		"targetStages": 3.0,
+		"threshold": 0.9
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "4 Coins",
+	"tags": [],
+	"uid": "mg_da09homog0",
+	"weight": 100.0
+}

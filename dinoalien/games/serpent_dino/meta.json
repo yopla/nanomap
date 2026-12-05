@@ -1,0 +1,46 @@
+{
+	"accentColor": "#22d3ee",
+	"allowRepeat": false,
+	"description": "Dirige le dino-serpent néon sur la grille pour avaler 15 œufs cosmiques sans percuter les murs ni te mordre la queue.",
+	"durationSec": 48.0,
+	"enabled": true,
+	"folder": "games/serpent_dino",
+	"gesture": "Glisse ou tapote pour tourner",
+	"goal": "Mange 15 œufs sans collision",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🐍",
+	"id": "serpent_dino",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Serpent Dino — Ruée des Œufs",
+	"noTimer": false,
+	"params": {
+		"baseStepSec": 0.155,
+		"targetEggs": 15.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Serpent Dino",
+	"tags": [
+		"action",
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq03srpn00",
+	"weight": 100.0
+}

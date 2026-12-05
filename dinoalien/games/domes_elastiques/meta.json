@@ -1,0 +1,44 @@
+{
+	"accentColor": "#34d399",
+	"allowRepeat": false,
+	"description": "Comprime et fais vibrer les 4 dômes gélatineux pour capter 14 pollens dorés par résonance tout en repoussant les épines rouges.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/domes_elastiques",
+	"gesture": "Tapote / Glisse sur les dômes pour rebondir",
+	"goal": "Capture 14 pollens dorés par onde",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🍈",
+	"id": "domes_elastiques",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Dômes Élastiques — Pollens Dinos",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetPollen": 14.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Dômes Élastiques",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da58meln00",
+	"weight": 100.0
+}

@@ -1,0 +1,44 @@
+{
+	"accentColor": "#a3e635",
+	"allowRepeat": false,
+	"description": "Dessine des rampes solides avec ton encre limitée pour guider l'œuf roulant jusqu'au nid vert sur 3 niveaux.",
+	"durationSec": 60.0,
+	"enabled": true,
+	"folder": "games/dessin_rampe",
+	"gesture": "Trace des rampes • Relancer si besoin",
+	"goal": "Guide l'œuf jusqu'au nid vert (3 niveaux)",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🖍️",
+	"id": "dessin_rampe",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Dessin & Rampe — Pont d'Encre",
+	"noTimer": false,
+	"params": {
+		"levels": 3.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Dessin & Rampe",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq23dssn00",
+	"weight": 100.0
+}

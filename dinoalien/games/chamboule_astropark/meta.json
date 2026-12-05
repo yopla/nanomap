@@ -1,0 +1,45 @@
+{
+	"accentColor": "#ff5c8a",
+	"allowRepeat": false,
+	"description": "Au stand forain d'AstroPark, lance des balles-météores en balistique pour faire tomber 3 pyramides de boîtes-peluches en 9 tirs maximum.",
+	"durationSec": 50.0,
+	"enabled": true,
+	"folder": "games/chamboule_astropark",
+	"gesture": "Swipe vers le haut ou glisse-relâche",
+	"goal": "Renverse les 3 pyramides (≤ 9 balles)",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🎪",
+	"id": "chamboule_astropark",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Chamboule AstroPark — Stand Météore",
+	"noTimer": false,
+	"params": {
+		"maxBalls": 9.0,
+		"pyramidCount": 3.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Chamboule AstroPark",
+	"tags": [
+		"opus",
+		"aas"
+	],
+	"uid": "mg_sa24cham00",
+	"weight": 100.0
+}

@@ -1,0 +1,44 @@
+{
+	"accentColor": "#c084fc",
+	"allowRepeat": false,
+	"description": "Souffle les lucioles dorées au sanctuaire, évite les fumées rouges.",
+	"durationSec": 30.0,
+	"enabled": true,
+	"folder": "games/braises",
+	"gesture": "Glisse pour souffler",
+	"goal": "met les dorées au dino vert • Évite le rouge",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🌈",
+	"id": "braises",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Braises — Lucioles du Sanctuaire",
+	"noTimer": false,
+	"params": {
+		"flowStrength": 360.0,
+		"maxAlerts": 6.0,
+		"targetEmbers": 18.0,
+		"toxicRatio": 0.3
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Braises",
+	"tags": [],
+	"uid": "mg_8a03f13085",
+	"weight": 100.0
+}

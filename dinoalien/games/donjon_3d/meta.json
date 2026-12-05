@@ -1,0 +1,46 @@
+{
+	"accentColor": "#f59e0b",
+	"allowRepeat": false,
+	"description": "Explore un labyrinthe en 3D temps réel et récupère les 3 idoles dinos.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/donjon_3d",
+	"gesture": "Touches ou boutons tactiles",
+	"goal": "Collecte 3 idoles dinos en 3D",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🗝️",
+	"id": "donjon_3d",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Donjon 3D Polygonal — Couloirs Dino",
+	"noTimer": false,
+	"params": {
+		"fov": 1.05,
+		"moveSpeed": 2.9,
+		"targetIdols": 3.0,
+		"turnSpeed": 2.4
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Donjon 3D",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da08fps3d0",
+	"weight": 100.0
+}

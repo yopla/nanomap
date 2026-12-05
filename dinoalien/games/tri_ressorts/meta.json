@@ -1,0 +1,42 @@
+{
+	"accentColor": "#a78bfa",
+	"allowRepeat": false,
+	"description": "Fais glisser les 9 capsules dinos élastiques dans leur colonne de couleur correspondante (bonus si classées 1-2-3).",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/tri_ressorts",
+	"gesture": "Glisse chaque module dans sa colonne",
+	"goal": "Trie les 9 modules par couleur",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🧲",
+	"id": "tri_ressorts",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Tri à Ressorts — Capsules Dino",
+	"noTimer": false,
+	"params": {
+		"colors": 3.0,
+		"perColor": 3.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Tri Ressorts",
+	"tags": [],
+	"uid": "mg_da37zkne00",
+	"weight": 100.0
+}

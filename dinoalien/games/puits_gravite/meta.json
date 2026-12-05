@@ -1,0 +1,45 @@
+{
+	"accentColor": "#a855f7",
+	"allowRepeat": false,
+	"description": "Place et déplace jusqu'à 3 puits gravitationnels pour courber la trajectoire de la comète jusqu'au portail cible.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/puits_gravite",
+	"gesture": "Tapote pour poser/retirer, glisse pour déplacer",
+	"goal": "Guide la comète dans les 3 niveaux",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🪐",
+	"id": "puits_gravite",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Puits de Gravité — Comète Orbitale",
+	"noTimer": false,
+	"params": {
+		"levelCount": 3.0,
+		"maxWells": 3.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Puits Gravité",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq17ptsg00",
+	"weight": 100.0
+}

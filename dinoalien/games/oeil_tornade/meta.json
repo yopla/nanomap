@@ -1,0 +1,45 @@
+{
+	"accentColor": "#67e8f9",
+	"allowRepeat": false,
+	"description": "Déplace l'œil du cyclone pour aspirer les dinos et les déposer dans l'arche en évitant les bombes.",
+	"durationSec": 34.0,
+	"enabled": true,
+	"folder": "games/oeil_tornade",
+	"gesture": "Glisse pour déplacer le vortex",
+	"goal": "Aspire 10 dinos vers l'arche",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🌪️",
+	"id": "oeil_tornade",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Œil de la Tornade — Vortex 3D",
+	"noTimer": false,
+	"params": {
+		"bombCount": 3.0,
+		"maxLives": 3.0,
+		"targetDinos": 10.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Tornade 3D",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da25torna0",
+	"weight": 100.0
+}

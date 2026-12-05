@@ -1,0 +1,18 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [
+			{"itemId": "rythme", "amount": 2},
+			{"itemId": "gem_classic", "amount": 1}
+		],
+		"onPerfect": [
+			{"itemId": "difficile", "amount": 1}
+		],
+		"onScoreThreshold": {
+			"minScore": 360,
+			"items": [
+				{"itemId": "tech_alien", "amount": 1}
+			]
+		}
+	}
+}

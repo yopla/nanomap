@@ -1,0 +1,41 @@
+{
+	"accentColor": "#4ade80",
+	"allowRepeat": false,
+	"description": "Creuse la roche tendre et pose des ponts d'énergie pour guider 8 bébés dinos autonomes jusqu'au portail de secours.",
+	"durationSec": 48.0,
+	"enabled": true,
+	"folder": "games/lemmings_dinos",
+	"gesture": "Glisse pour creuser / Clic droit ou Bouton = Pont",
+	"goal": "Guide 8 bébés dinos au portail vert",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🦕",
+	"id": "lemmings_dinos",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Marche des Bébés Dinos — Lemmings",
+	"noTimer": false,
+	"params": {
+		"targetSaved": 8.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Lemmings Dinos",
+	"tags": [],
+	"uid": "mg_da50lemm00",
+	"weight": 100.0
+}

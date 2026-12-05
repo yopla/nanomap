@@ -1,0 +1,42 @@
+{
+	"accentColor": "#fbbf24",
+	"allowRepeat": false,
+	"description": "Balaye la couche de sable mouvant pour révéler et extraire les 6 fossiles dinos enfouis sans trop exposer les pièges magma.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/fouille_sable",
+	"gesture": "Balaye le sable pour révéler les fossiles",
+	"goal": "Dégage les 6 fossiles dorés",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🏜️",
+	"id": "fouille_sable",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Fouille de Sable — Fossiles Dinos",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetFossils": 6.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Fouille Sable",
+	"tags": [],
+	"uid": "mg_da59sand00",
+	"weight": 100.0
+}

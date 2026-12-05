@@ -1,0 +1,37 @@
+{
+	"defaultRenderMode": "normal",
+	"firebase": {
+		"apiKey": "AIzaSyBo7bN_0j3KyUgGH92MeSEvxSZWsN_EM8w",
+		"databaseURL": "https://dinoalien-default-rtdb.europe-west1.firebasedatabase.app",
+		"enabled": true,
+		"projectId": "dinoalien",
+		"rateLimitMs": 300.0,
+		"useAnonymousAuth": true
+	},
+	"hideFullscreenOnMac": true,
+	"noLoadingScreen": true,
+	"scoring": {
+		"dinoSavedPoints": 100.0,
+		"itemWeights": {
+			"arme": 30.0,
+			"cerebral": 35.0,
+			"clef_molette": 25.0,
+			"difficile": 45.0,
+			"facile": 15.0,
+			"gem_classic": 25.0,
+			"gem_dark": 5.0,
+			"onirique": 30.0,
+			"rythme": 35.0,
+			"tech_alien": 30.0
+		},
+		"perfectBonus": 75.0,
+		"scoreResetAt": "",
+		"scoreResetEpoch": 1.0,
+		"speedBonusMax": 50.0,
+		"winBonus": 50.0
+	},
+	"subtitle": "Sauve les dinos avec l'Alien !",
+	"targetFps": 60.0,
+	"title": "DinoAlien",
+	"version": "0.1.219"
+}

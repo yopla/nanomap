@@ -1,0 +1,44 @@
+{
+	"accentColor": "#fb923c",
+	"allowRepeat": false,
+	"description": "Pousse les blocs bleus pour bloquer les 2 drones chasseurs au tour par tour et attrape 3 tartes.",
+	"durationSec": 38.0,
+	"enabled": true,
+	"folder": "games/chasse_tarte",
+	"gesture": "Swipe / Tapote direction / Flèches",
+	"goal": "Attrape 3 tartes en bloquant les drones",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🥧",
+	"id": "chasse_tarte",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Pousse-Blocs — Chasse à la Tarte",
+	"noTimer": false,
+	"params": {
+		"cols": 9.0,
+		"maxLives": 3.0,
+		"rows": 7.0,
+		"targetPies": 3.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Pousse-Blocs",
+	"tags": [],
+	"uid": "mg_da28pie000",
+	"weight": 100.0
+}

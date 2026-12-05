@@ -1,0 +1,42 @@
+{
+	"accentColor": "#c084fc",
+	"allowRepeat": false,
+	"description": "Déclenche des ondes d'expansion au meilleur moment pour provoquer des réactions en chaîne et évaporer 24 spores lumineuses.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/reaction_chaine",
+	"gesture": "Tapote pour lancer une onde d'expansion",
+	"goal": "Évapore 24 spores en chaîne",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🎆",
+	"id": "reaction_chaine",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Réaction en Chaîne — Spores Néon",
+	"noTimer": false,
+	"params": {
+		"charges": 5.0,
+		"targetEvaporated": 24.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Réaction Chaîne",
+	"tags": [],
+	"uid": "mg_da60chn000",
+	"weight": 100.0
+}

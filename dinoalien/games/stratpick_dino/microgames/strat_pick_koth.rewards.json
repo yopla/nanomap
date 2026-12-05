@@ -1,0 +1,7 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [{"itemId": "cerebral", "amount": 1}],
+		"onPerfect": [{"itemId": "gem_classic", "amount": 1}]
+	}
+}

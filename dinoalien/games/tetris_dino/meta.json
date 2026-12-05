@@ -1,0 +1,46 @@
+{
+	"accentColor": "#c084fc",
+	"allowRepeat": false,
+	"description": "Empile et pivote les blocs néon tombants pour compléter et effacer 6 lignes avant que la pile n'atteigne le sommet.",
+	"durationSec": 65.0,
+	"enabled": true,
+	"folder": "games/tetris_dino",
+	"gesture": "Glisse gauche/droite • Bas pour chuter • Tap pour pivoter",
+	"goal": "Efface 6 lignes néon",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🧱",
+	"id": "tetris_dino",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Tetris Dino — Blocs Néon",
+	"noTimer": false,
+	"params": {
+		"fallSec": 0.52,
+		"targetLines": 6.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Tetris Dino",
+	"tags": [
+		"action",
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq06tetr00",
+	"weight": 100.0
+}

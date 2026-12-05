@@ -1,0 +1,46 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Inonde toute la mosaïque 10×10 d'une seule couleur depuis le coin haut-gauche en 22 coups maximum.",
+	"durationSec": 50.0,
+	"enabled": true,
+	"folder": "games/inondation_couleurs",
+	"gesture": "Tapote une couleur ou une case",
+	"goal": "Unifie la grille en ≤ 22 coups",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🎨",
+	"id": "inondation_couleurs",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Inondation Chroma — Mosaïque Dino",
+	"noTimer": false,
+	"params": {
+		"colorCount": 5.0,
+		"gridSize": 10.0,
+		"maxMoves": 22.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Inondation Chroma",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq13innd00",
+	"weight": 100.0
+}

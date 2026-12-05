@@ -1,0 +1,44 @@
+{
+	"accentColor": "#f43f5e",
+	"allowRepeat": false,
+	"description": "Explore le labyrinthe néon et détruis les 5 tourelles rouges avec ton canon plasma tout en esquivant leurs salves.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/escarmouche_laby",
+	"gesture": "Flèches / Glisse + Tapote pour tirer",
+	"goal": "Détruis les 5 tourelles rouges",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🔫",
+	"id": "escarmouche_laby",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Escarmouche Laby — Tourelles Néon",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetTurrets": 5.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Escarmouche",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da31wg0000",
+	"weight": 100.0
+}

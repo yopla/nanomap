@@ -1,0 +1,44 @@
+{
+	"accentColor": "#fb923c",
+	"allowRepeat": false,
+	"description": "Pioche et pose des cartes-galeries N/E/S/O sur une grille 7×5 (avec rotation et défausse) pour relier l'entrée au filon d'œufs dorés en 20 cartes maximum.",
+	"durationSec": 60.0,
+	"enabled": true,
+	"folder": "games/galeries_saboteur",
+	"gesture": "Sélectionne, pivote et pose les galeries",
+	"goal": "Relie l'entrée aux œufs dorés en ≤20 cartes",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "⛏️",
+	"id": "galeries_saboteur",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Galeries Saboteur — Filon Doré",
+	"noTimer": false,
+	"params": {
+		"maxCards": 20.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Galeries Saboteur",
+	"tags": [
+		"opus",
+		"spawn"
+	],
+	"uid": "mg_sa11sabo00",
+	"weight": 100.0
+}

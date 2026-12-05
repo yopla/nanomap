@@ -1,0 +1,6 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [{"itemId": "arme", "amount": 1}, {"itemId": "rythme", "amount": 1}]
+	}
+}

@@ -1,0 +1,44 @@
+{
+	"accentColor": "#38f2e6",
+	"allowRepeat": false,
+	"description": "Récupère les modules polyominos de l'épave Sélène et range-les dans la soute 10×7 pour atteindre au moins 90 % de remplissage.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/soute_epave",
+	"gesture": "Glisse pour placer • Tapote une pièce pour tourner",
+	"goal": "Remplis ≥ 63/70 cases (90 %)",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "📦",
+	"id": "soute_epave",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Soute de l'Épave — Cargaison Polyomino",
+	"noTimer": false,
+	"params": {
+		"targetCells": 63.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Soute Épave",
+	"tags": [
+		"opus",
+		"spawass"
+	],
+	"uid": "mg_sa29sout00",
+	"weight": 100.0
+}

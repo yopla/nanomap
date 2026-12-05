@@ -1,0 +1,47 @@
+{
+	"accentColor": "#f43f5e",
+	"allowRepeat": false,
+	"description": "Tapote dans le ciel pour lancer des missiles intercepteurs dont l'onde de choc détruit les météores. Protège les 3 nids dinos sur 4 vagues.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/interception_missiles",
+	"gesture": "Tapote la trajectoire pour intercepter en plein ciel",
+	"goal": "Protège au moins 1 nid dino sur 4 vagues de météores",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "☄️",
+	"id": "interception_missiles",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Interception Missiles — Nids Dinos",
+	"noTimer": false,
+	"params": {
+		"blastRadius": 48.0,
+		"nestCount": 3.0,
+		"totalWaves": 4.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Interception Missiles",
+	"tags": [
+		"opus",
+		"spawn",
+		"action"
+	],
+	"uid": "mg_sa06miss00",
+	"weight": 100.0
+}

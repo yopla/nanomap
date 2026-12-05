@@ -1,0 +1,42 @@
+{
+	"accentColor": "#10b981",
+	"allowRepeat": false,
+	"description": "Sectionne les lianes d'algues souples pour faire tomber 8 perles dorées dans le bassin vert sans décrocher 3 mines rouges.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/voile_algues",
+	"gesture": "Tranche les algues pour faire tomber les perles",
+	"goal": "Récolte 8 perles dans le bassin vert",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🌿",
+	"id": "voile_algues",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Voile d'Algues — Perles Suspendues",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetPearls": 8.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Voile d'Algues",
+	"tags": [],
+	"uid": "mg_da57clth00",
+	"weight": 100.0
+}

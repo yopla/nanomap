@@ -1,0 +1,31 @@
+{
+	"accentColor": "#f59e0b",
+	"allowRepeat": false,
+	"description": "Pause musicale : joue sur les cristaux pour faire danser les dinos.",
+	"durationSec": 0.0,
+	"enabled": true,
+	"folder": "games/tambour_volcan",
+	"gesture": "Tape les tambours",
+	"goal": "Pause libre • Fais danser les dinos en musique",
+	"highScore": {
+		"enabled": false,
+		"stars": false,
+		"time": false
+	},
+	"icon": "🥁",
+	"id": "tambour_volcan",
+	"introDurationSec": 0.0,
+	"name": "Tambours du Volcan",
+	"noTimer": true,
+	"params": {
+		"padCount": 5.0
+	},
+	"pauseHighScores": [],
+	"restGame": true,
+	"shortTitle": "Tambours",
+	"tags": [
+		"pause"
+	],
+	"uid": "mg_8f2d48e212",
+	"weight": 100.0
+}

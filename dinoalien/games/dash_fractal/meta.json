@@ -1,0 +1,43 @@
+{
+	"accentColor": "#f43f5e",
+	"allowRepeat": false,
+	"description": "Propulse ta comète alien à la fronde pour fracasser les blocs mosaïques en éclats fractals et enchaîner les combos.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/dash_fractal",
+	"gesture": "Tire en arrière et relâche la comète",
+	"goal": "Atteins 350 pts en brisant les cristaux",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "☄️",
+	"id": "dash_fractal",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Dash Comète — Éclats Fractals",
+	"noTimer": false,
+	"params": {
+		"targetScore": 350.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Dash Fractal",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da52frac00",
+	"weight": 100.0
+}

@@ -1,0 +1,7 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [{"itemId": "arme", "amount": 1}],
+		"onPerfect": [{"itemId": "difficile", "amount": 1}]
+	}
+}

@@ -1,0 +1,132 @@
+{
+	"items": [
+		{
+			"badge": "👍",
+			"color": "#38bdf8",
+			"description": "Valeur sûre et fun immédiat (Pouce du haut).",
+			"group": "pouce_haut",
+			"icon": "💎",
+			"id": "gem_classic",
+			"name": "Gemme classique",
+			"order": 1.0,
+			"scoreValue": 25.0,
+			"shortLabel": "Classique"
+		},
+		{
+			"badge": "👎",
+			"color": "#64748b",
+			"description": "Moins apprécié ou épreuve sombre (Pouce du bas).",
+			"group": "pouce_bas",
+			"icon": "🖤",
+			"id": "gem_dark",
+			"name": "Gemme sombre",
+			"order": 2.0,
+			"scoreValue": 5.0,
+			"shortLabel": "Sombre"
+		},
+		{
+			"badge": "👽",
+			"color": "#34d399",
+			"description": "Gadgets spatiaux, gravité et technologie alien.",
+			"group": "theme",
+			"icon": "🛸",
+			"id": "tech_alien",
+			"name": "Tech alien",
+			"order": 3.0,
+			"scoreValue": 30.0,
+			"shortLabel": "Tech Alien"
+		},
+		{
+			"badge": "✨",
+			"color": "#c084fc",
+			"description": "Nuage, fantôme, fée, étoiles et arc-en-ciel.",
+			"group": "theme",
+			"icon": "🌈",
+			"id": "onirique",
+			"motifs": [
+				"nuage",
+				"fantome",
+				"fee",
+				"etoiles",
+				"arc_en_ciel"
+			],
+			"name": "Onirique",
+			"order": 4.0,
+			"scoreValue": 30.0,
+			"shortLabel": "Onirique"
+		},
+		{
+			"badge": "🧠",
+			"color": "#f472b6",
+			"description": "Réflexion, tri, logique et sang-froid.",
+			"group": "style",
+			"icon": "🧠",
+			"id": "cerebral",
+			"name": "Cérébral",
+			"order": 5.0,
+			"scoreValue": 35.0,
+			"shortLabel": "Cervelle"
+		},
+		{
+			"badge": "⚡",
+			"color": "#facc15",
+			"description": "Rythme élevé, timing et précision.",
+			"group": "style",
+			"icon": "⚡",
+			"id": "rythme",
+			"name": "Rythme & Précision",
+			"order": 6.0,
+			"scoreValue": 35.0,
+			"shortLabel": "Éclair"
+		},
+		{
+			"badge": "🔫",
+			"color": "#f87171",
+			"description": "Tir, défense et arsenal anti-météores.",
+			"group": "style",
+			"icon": "⚔️",
+			"id": "arme",
+			"name": "Arme",
+			"order": 7.0,
+			"scoreValue": 30.0,
+			"shortLabel": "Arme"
+		},
+		{
+			"badge": "😈",
+			"color": "#ef4444",
+			"description": "Défi corsé réservé aux pilotes aguerris.",
+			"group": "difficulte",
+			"icon": "😈",
+			"id": "difficile",
+			"name": "Difficile",
+			"order": 8.0,
+			"scoreValue": 45.0,
+			"shortLabel": "Démon"
+		},
+		{
+			"badge": "😎",
+			"color": "#4ade80",
+			"description": "Accessible, fluide et détendu.",
+			"group": "difficulte",
+			"icon": "😎",
+			"id": "facile",
+			"name": "Facile",
+			"order": 9.0,
+			"scoreValue": 15.0,
+			"shortLabel": "Cool"
+		},
+		{
+			"badge": "🔧",
+			"color": "#f59e0b",
+			"description": "Réglage, bricolage, mécanique et idées d'amélioration.",
+			"group": "atelier",
+			"icon": "🔧",
+			"id": "clef_molette",
+			"name": "Clef à molette",
+			"order": 10.0,
+			"scoreValue": 25.0,
+			"shortLabel": "Atelier"
+		}
+	],
+	"version": 1.0
+}

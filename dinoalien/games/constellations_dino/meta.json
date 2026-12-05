@@ -1,0 +1,31 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Pause libre : relie les étoiles pour faire apparaître des dinos.",
+	"durationSec": 0.0,
+	"enabled": true,
+	"folder": "games/constellations_dino",
+	"gesture": "Relie les étoiles",
+	"goal": "Pause libre • Dessine des constellations dans le ciel",
+	"highScore": {
+		"enabled": false,
+		"stars": false,
+		"time": false
+	},
+	"icon": "✨",
+	"id": "constellations_dino",
+	"introDurationSec": 0.0,
+	"name": "Constellations de Dinos",
+	"noTimer": true,
+	"params": {
+		"starCount": 14.0
+	},
+	"pauseHighScores": [],
+	"restGame": true,
+	"shortTitle": "Constellations",
+	"tags": [
+		"pause"
+	],
+	"uid": "mg_380a61b0ed",
+	"weight": 100.0
+}

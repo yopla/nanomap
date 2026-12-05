@@ -1,0 +1,43 @@
+{
+	"accentColor": "#fb923c",
+	"allowRepeat": false,
+	"description": "Dirige ton dino jongleur à cou articulé IK pour renvoyer les balles météores à travers les anneaux célestes mobiles.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/otarie_jongleuse",
+	"gesture": "Glisse / Flèches pour jongler",
+	"goal": "Marque 8 paniers dorés",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🏀",
+	"id": "otarie_jongleuse",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Dino Jongleur IK — Paniers Ciel",
+	"noTimer": false,
+	"params": {
+		"targetBaskets": 8.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Dino Jongleur",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da49seal00",
+	"weight": 100.0
+}

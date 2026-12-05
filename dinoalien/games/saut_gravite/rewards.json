@@ -1,0 +1,12 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [
+			{"itemId": "tech_alien", "amount": 2},
+			{"itemId": "gem_classic", "amount": 1}
+		],
+		"onPerfect": [
+			{"itemId": "rythme", "amount": 1}
+		]
+	}
+}

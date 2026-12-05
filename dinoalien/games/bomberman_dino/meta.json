@@ -1,0 +1,46 @@
+{
+	"accentColor": "#fb923c",
+	"allowRepeat": false,
+	"description": "Pose des bombes plasma dans l'arène néon pour éliminer les 4 monstres.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/bomberman_dino",
+	"gesture": "Déplace + Tapote (Bombe)",
+	"goal": "Élimine 4 monstres au plasma",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "💣",
+	"id": "bomberman_dino",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Bomberman Néon — Arène Plasma",
+	"noTimer": false,
+	"params": {
+		"cols": 11.0,
+		"lives": 2.0,
+		"rows": 9.0,
+		"targetKills": 4.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Bomberman",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da12bman00",
+	"weight": 100.0
+}

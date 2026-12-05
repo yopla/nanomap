@@ -1,0 +1,41 @@
+{
+	"accentColor": "#38d6ff",
+	"allowRepeat": false,
+	"description": "Fais pivoter la sphère 3D pour aligner les nœuds lumineux dans le viseur central et stabiliser 6 glyphes.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/sphere_glyphes_3d",
+	"gesture": "Glisse / Flèches pour tourner la sphère",
+	"goal": "Stabilise 6 glyphes sur la sphère 3D",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🌐",
+	"id": "sphere_glyphes_3d",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Sphère 3D — Glyphes Cinétiques",
+	"noTimer": false,
+	"params": {
+		"targetGlyphs": 6.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Sphère 3D",
+	"tags": [],
+	"uid": "mg_da45sp3d00",
+	"weight": 100.0
+}

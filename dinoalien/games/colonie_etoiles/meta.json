@@ -1,0 +1,41 @@
+{
+	"accentColor": "#34d399",
+	"allowRepeat": false,
+	"description": "Envoie des flottes de navettes depuis tes planètes vertes pour conquérir les mondes neutres et neutraliser la colonie rouge.",
+	"durationSec": 48.0,
+	"enabled": true,
+	"folder": "games/colonie_etoiles",
+	"gesture": "Glisse d'une planète verte vers une cible",
+	"goal": "Conquiers toutes les planètes",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🪐",
+	"id": "colonie_etoiles",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Colonie d'Étoiles — Conquête",
+	"noTimer": false,
+	"params": {
+		"planetCount": 7.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Colonie Étoiles",
+	"tags": [],
+	"uid": "mg_da39col000",
+	"weight": 100.0
+}

@@ -1,0 +1,458 @@
+{
+	"version": 1,
+	"visuals": {
+		"alien_hero": {
+			"id": "alien_hero",
+			"name": "Alien Héros",
+			"category": "actors",
+			"layers": [
+				{
+					"name": "Scaphandre",
+					"type": "ellipse",
+					"x": 0,
+					"y": 14,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"rx": 18,
+					"ry": 14,
+					"fill": "#355070",
+					"stroke": "#162436",
+					"strokeW": 2.2,
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Tete",
+					"type": "ellipse",
+					"x": 0,
+					"y": -6,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"rx": 17,
+					"ry": 15,
+					"fill": "#5cd661",
+					"stroke": "#2f7d3a",
+					"strokeW": 2.2,
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Antenne Gauche",
+					"type": "polygon",
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"closed": false,
+					"pts": [[-7, -18], [-11, -28], [-15, -36]],
+					"fill": "",
+					"stroke": "#47b852",
+					"strokeW": 3.2,
+					"pinSoftness": 24,
+					"pins": [
+						{"id": "ant_l_base", "rx": -7, "ry": -18, "dx": 0, "dy": 0},
+						{"id": "ant_l_tip", "rx": -15, "ry": -36, "dx": 0, "dy": 0}
+					],
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Antenne Droite",
+					"type": "polygon",
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"closed": false,
+					"pts": [[7, -18], [11, -28], [15, -36]],
+					"fill": "",
+					"stroke": "#47b852",
+					"strokeW": 3.2,
+					"pinSoftness": 24,
+					"pins": [
+						{"id": "ant_r_base", "rx": 7, "ry": -18, "dx": 0, "dy": 0},
+						{"id": "ant_r_tip", "rx": 15, "ry": -36, "dx": 0, "dy": 0}
+					],
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Oeil Gauche",
+					"type": "ellipse",
+					"x": -6,
+					"y": -5,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"rx": 4.2,
+					"ry": 5.0,
+					"fill": "#0f1424",
+					"stroke": "",
+					"strokeW": 0,
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Oeil Droit",
+					"type": "ellipse",
+					"x": 6,
+					"y": -5,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"rx": 4.2,
+					"ry": 5.0,
+					"fill": "#0f1424",
+					"stroke": "",
+					"strokeW": 0,
+					"alpha": 1,
+					"visible": true
+				}
+			]
+		},
+		"dino_trex": {
+			"id": "dino_trex",
+			"name": "Dino T-Rex",
+			"category": "actors",
+			"layers": [
+				{
+					"name": "Queue",
+					"type": "polygon",
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"closed": true,
+					"pts": [[-8, 12], [-34, 8], [-46, -2], [-34, 18], [-6, 22]],
+					"fill": "#22c55e",
+					"stroke": "#14532d",
+					"strokeW": 2.4,
+					"pinSoftness": 26,
+					"pins": [
+						{"id": "tail_root", "rx": -8, "ry": 15, "dx": 0, "dy": 0},
+						{"id": "tail_tip", "rx": -44, "ry": 2, "dx": 0, "dy": 0}
+					],
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Corps",
+					"type": "ellipse",
+					"x": 0,
+					"y": 8,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"rx": 20,
+					"ry": 22,
+					"fill": "#4ade80",
+					"stroke": "#14532d",
+					"strokeW": 2.5,
+					"pinSoftness": 28,
+					"pins": [
+						{"id": "body_mid", "rx": 0, "ry": 8, "dx": 0, "dy": 0}
+					],
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Tete",
+					"type": "rect",
+					"x": 14,
+					"y": -16,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"w": 30,
+					"h": 22,
+					"rx": 8,
+					"fill": "#4ade80",
+					"stroke": "#14532d",
+					"strokeW": 2.5,
+					"pinSoftness": 24,
+					"pins": [
+						{"id": "head_snout", "rx": 26, "ry": -16, "dx": 0, "dy": 0}
+					],
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Oeil",
+					"type": "ellipse",
+					"x": 18,
+					"y": -19,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"rx": 3.5,
+					"ry": 3.5,
+					"fill": "#0f172a",
+					"stroke": "",
+					"strokeW": 0,
+					"alpha": 1,
+					"visible": true
+				}
+			]
+		},
+		"dino_baby": {
+			"id": "dino_baby",
+			"name": "Bébé Dino",
+			"category": "actors",
+			"layers": [
+				{
+					"name": "Corps",
+					"type": "ellipse",
+					"x": 0,
+					"y": 6,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"rx": 15,
+					"ry": 14,
+					"fill": "#38bdf8",
+					"stroke": "#0c4a6e",
+					"strokeW": 2.2,
+					"pinSoftness": 24,
+					"pins": [
+						{"id": "baby_top", "rx": 0, "ry": -6, "dx": 0, "dy": 0}
+					],
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Tete",
+					"type": "ellipse",
+					"x": 6,
+					"y": -11,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"rx": 12,
+					"ry": 10,
+					"fill": "#7dd3fc",
+					"stroke": "#0c4a6e",
+					"strokeW": 2.2,
+					"alpha": 1,
+					"visible": true
+				}
+			]
+		},
+		"dino_egg": {
+			"id": "dino_egg",
+			"name": "Oeuf de Dino",
+			"category": "assets",
+			"layers": [
+				{
+					"name": "Coquille",
+					"type": "ellipse",
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"rx": 14,
+					"ry": 19,
+					"fill": "#fef3c7",
+					"stroke": "#78350f",
+					"strokeW": 2.2,
+					"pinSoftness": 22,
+					"pins": [
+						{"id": "egg_top", "rx": 0, "ry": -18, "dx": 0, "dy": 0}
+					],
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Tache",
+					"type": "ellipse",
+					"x": 4,
+					"y": -4,
+					"rot": 20,
+					"sx": 1,
+					"sy": 1,
+					"rx": 4,
+					"ry": 5,
+					"fill": "#34d399",
+					"stroke": "",
+					"strokeW": 0,
+					"alpha": 1,
+					"visible": true
+				}
+			]
+		},
+		"fx_flame": {
+			"id": "fx_flame",
+			"name": "Flamme Volcanique",
+			"category": "fx",
+			"layers": [
+				{
+					"name": "Exterieur",
+					"type": "polygon",
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"closed": true,
+					"pts": [[0, -28], [14, -4], [10, 18], [-10, 18], [-14, -4]],
+					"fill": "#f97316",
+					"stroke": "#7c2d12",
+					"strokeW": 2,
+					"pinSoftness": 20,
+					"pins": [
+						{"id": "flame_tip", "rx": 0, "ry": -28, "dx": 0, "dy": 0}
+					],
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Coeur",
+					"type": "ellipse",
+					"x": 0,
+					"y": 6,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"rx": 6,
+					"ry": 9,
+					"fill": "#fde047",
+					"stroke": "",
+					"strokeW": 0,
+					"alpha": 1,
+					"visible": true
+				}
+			]
+		},
+		"fx_alien_beam": {
+			"id": "fx_alien_beam",
+			"name": "Rayon Tracteur",
+			"category": "fx",
+			"layers": [
+				{
+					"name": "Cône",
+					"type": "polygon",
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"closed": true,
+					"pts": [[-10, -40], [10, -40], [34, 46], [-34, 46]],
+					"fill": "#38bdf8",
+					"stroke": "#bae6fd",
+					"strokeW": 1.6,
+					"alpha": 0.45,
+					"visible": true
+				}
+			]
+		},
+		"fx_star_burst": {
+			"id": "fx_star_burst",
+			"name": "Étoile Onirique",
+			"category": "fx",
+			"layers": [
+				{
+					"name": "Etoile",
+					"type": "polygon",
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"closed": true,
+					"pts": [[0, -20], [6, -6], [20, 0], [6, 6], [0, 20], [-6, 6], [-20, 0], [-6, -6]],
+					"fill": "#facc15",
+					"stroke": "#a16207",
+					"strokeW": 1.8,
+					"alpha": 1,
+					"visible": true
+				}
+			]
+		},
+		"bg_volcano": {
+			"id": "bg_volcano",
+			"name": "Fond Volcan Caldeira",
+			"category": "backgrounds",
+			"layers": [
+				{
+					"name": "Ciel",
+					"type": "rect",
+					"x": 0,
+					"y": -20,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"w": 160,
+					"h": 90,
+					"rx": 6,
+					"fill": "#3b1725",
+					"stroke": "",
+					"strokeW": 0,
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Volcan",
+					"type": "polygon",
+					"x": 0,
+					"y": 0,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"closed": true,
+					"pts": [[-60, 25], [-16, -24], [16, -24], [60, 25]],
+					"fill": "#572420",
+					"stroke": "#1f0e11",
+					"strokeW": 2,
+					"alpha": 1,
+					"visible": true
+				}
+			]
+		},
+		"bg_oasis": {
+			"id": "bg_oasis",
+			"name": "Fond Oasis Repos",
+			"category": "backgrounds",
+			"layers": [
+				{
+					"name": "Ciel",
+					"type": "rect",
+					"x": 0,
+					"y": -20,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"w": 160,
+					"h": 90,
+					"rx": 6,
+					"fill": "#0f2942",
+					"stroke": "",
+					"strokeW": 0,
+					"alpha": 1,
+					"visible": true
+				},
+				{
+					"name": "Bassin",
+					"type": "ellipse",
+					"x": 0,
+					"y": 14,
+					"rot": 0,
+					"sx": 1,
+					"sy": 1,
+					"rx": 58,
+					"ry": 16,
+					"fill": "#14b8a6",
+					"stroke": "#5eead4",
+					"strokeW": 1.8,
+					"alpha": 0.9,
+					"visible": true
+				}
+			]
+		}
+	}
+}

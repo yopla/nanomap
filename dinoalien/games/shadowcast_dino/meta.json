@@ -1,0 +1,47 @@
+{
+	"accentColor": "#fbbf24",
+	"allowRepeat": false,
+	"description": "Éclaire les recoins derrière les piliers pour récupérer 5 œufs dinos tout en esquivant les rôdeurs d'ombre.",
+	"durationSec": 38.0,
+	"enabled": true,
+	"folder": "games/shadowcast_dino",
+	"gesture": "Glisse / Flèches",
+	"goal": "Récupère 5 œufs dans l'ombre",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🔦",
+	"id": "shadowcast_dino",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Ombres du Labyrinthe — Lanterne Dino",
+	"noTimer": false,
+	"params": {
+		"initialLives": 3.0,
+		"lightRadius": 210.0,
+		"pillarCount": 7.0,
+		"prowlerCount": 3.0,
+		"targetEggs": 5.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Ombres 2D",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da03shdw00",
+	"weight": 100.0
+}

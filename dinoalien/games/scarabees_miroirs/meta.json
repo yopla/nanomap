@@ -1,0 +1,46 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Vise au pointeur et relâche pour tirer un laser qui ricoche sur les scarabées-miroirs mobiles et les parois afin de toucher 6 cristaux dinos.",
+	"durationSec": 50.0,
+	"enabled": true,
+	"folder": "games/scarabees_miroirs",
+	"gesture": "Vise en maintenant puis relâche pour tirer",
+	"goal": "Touche 6 cristaux en ≤ 12 tirs",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🪲",
+	"id": "scarabees_miroirs",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Scarabées Miroirs — Laser Ricochet",
+	"noTimer": false,
+	"params": {
+		"maxShots": 12.0,
+		"targetCrystals": 6.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Scarabées Miroirs",
+	"tags": [
+		"opus",
+		"spawass",
+		"action"
+	],
+	"uid": "mg_sa30scar00",
+	"weight": 100.0
+}

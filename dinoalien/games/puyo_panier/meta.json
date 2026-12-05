@@ -1,0 +1,44 @@
+{
+	"accentColor": "#4ade80",
+	"allowRepeat": false,
+	"description": "Pousse les spores gélatineuses dans le panier sanctuaire mobile tout en esquivant les puyos rouges hérissés.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/puyo_panier",
+	"gesture": "Glisse / Flèches pour pousser les puyos",
+	"goal": "Guide 12 spores dans le panier vert",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🫧",
+	"id": "puyo_panier",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Puyo-Pac — Panier Soft-Body",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetSpores": 12.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Puyo Panier",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da43puyo00",
+	"weight": 100.0
+}

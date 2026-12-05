@@ -1,0 +1,44 @@
+{
+	"accentColor": "#a3e635",
+	"allowRepeat": false,
+	"description": "Rebondis sur les plateformes, écrase les drones par-dessus et grimpe jusqu'à la soucoupe.",
+	"durationSec": 35.0,
+	"enabled": true,
+	"folder": "games/stomp_ascension",
+	"gesture": "Glisse gauche / droite",
+	"goal": "Grimpe jusqu'à la soucoupe",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🦘",
+	"id": "stomp_ascension",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Ascension Stomp — Saut vers la Soucoupe",
+	"noTimer": false,
+	"params": {
+		"lives": 2.0,
+		"targetAltitude": 1800.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Ascension Stomp",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da17stomp0",
+	"weight": 100.0
+}

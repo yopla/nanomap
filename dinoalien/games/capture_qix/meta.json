@@ -1,0 +1,46 @@
+{
+	"accentColor": "#10b981",
+	"allowRepeat": false,
+	"description": "Trace des lignes depuis la bordure pour conquérir 60% du territoire tout en évitant les 2 étincelles Qix.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/capture_qix",
+	"gesture": "Glisse / Flèches",
+	"goal": "Capture 60% du terrain",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "✂️",
+	"id": "capture_qix",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Capture Qix — Territoire Dino",
+	"noTimer": false,
+	"params": {
+		"cols": 40.0,
+		"maxLives": 3.0,
+		"rows": 32.0,
+		"targetPercent": 60.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Capture Qix",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da30qix000",
+	"weight": 100.0
+}

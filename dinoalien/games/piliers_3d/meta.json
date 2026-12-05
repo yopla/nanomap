@@ -1,0 +1,46 @@
+{
+	"accentColor": "#f472b6",
+	"allowRepeat": false,
+	"description": "Slalome entre les colonnes néon en projection 3D perspective et ramasse 12 étoiles-dinos.",
+	"durationSec": 32.0,
+	"enabled": true,
+	"folder": "games/piliers_3d",
+	"gesture": "Glisse gauche / droite",
+	"goal": "Esquive les piliers • 12 étoiles",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🏛️",
+	"id": "piliers_3d",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Piliers Traveling-Z — Tunnel 3D",
+	"noTimer": false,
+	"params": {
+		"baseSpeed": 1.25,
+		"initialLives": 3.0,
+		"targetStars": 12.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Piliers 3D",
+	"tags": [
+		"action",
+		"com:dejavu"
+	],
+	"uid": "mg_da06p3j200",
+	"weight": 100.0
+}

@@ -1,0 +1,42 @@
+{
+	"accentColor": "#34d399",
+	"allowRepeat": false,
+	"description": "Pivote les hexagones de 60° pour relier le générateur central aux 2 cocons dinos.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/hex_pipeline",
+	"gesture": "Tapote les hexagones",
+	"goal": "Relie la source aux 2 cocons dinos",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "⬡",
+	"id": "hex_pipeline",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Pipeline Hexagonal — Circuit Dino",
+	"noTimer": false,
+	"params": {
+		"coconCount": 2.0,
+		"radius": 2.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Hex Pipeline",
+	"tags": [],
+	"uid": "mg_da05hexpi0",
+	"weight": 100.0
+}

@@ -1,0 +1,146 @@
+{
+	"accentColor": "#facc15",
+	"allowRepeat": true,
+	"description": "Micro-courses 2D avec différents modes de pilotage.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/course_dino",
+	"gesture": "Volant • Fronde • Drift • Split-Touch",
+	"goal": "Boucle les épreuves de conduite !",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🏎️",
+	"id": "course_dino",
+	"introDurationSec": 2.6,
+	"maxStars": 10.0,
+	"microgames": [
+		{
+			"durationSec": 11.5,
+			"enabled": true,
+			"gesture": "Guide le kart avec le doigt ou la souris",
+			"id": "course_follow",
+			"introDurationSec": 1.8,
+			"tags": [],
+			"title": "Suivi du Doigt (Karting)",
+			"uid": "mc_6b4a22ab9f",
+			"verb": "SUIS LE DOIGT !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 11.5,
+			"enabled": true,
+			"gesture": "Touche la moitié gauche ou droite",
+			"id": "course_split",
+			"introDurationSec": 1.8,
+			"tags": [],
+			"title": "Split-Touch Arcade (F1)",
+			"uid": "mc_d71b320463",
+			"verb": "GAUCHE / DROITE !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 12.5,
+			"enabled": true,
+			"gesture": "Fais pivoter le volant en bas",
+			"id": "course_wheel",
+			"introDurationSec": 1.8,
+			"tags": [],
+			"title": "Volant Rotatif (Sport GT)",
+			"uid": "mc_2eee03ea74",
+			"verb": "TOURNE LE VOLANT !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 13.5,
+			"enabled": true,
+			"gesture": "Tire en arrière comme une fronde",
+			"id": "course_slingshot",
+			"introDurationSec": 1.8,
+			"tags": [],
+			"title": "Mode Fronde (Micro RC)",
+			"uid": "mc_3cd3ca75d1",
+			"verb": "TIRE ET RELÂCHE !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 12.5,
+			"enabled": true,
+			"gesture": "Oriente le joystick dans les virages",
+			"id": "course_drift",
+			"introDurationSec": 1.8,
+			"tags": [],
+			"title": "Drift Joystick (Drift Machine)",
+			"uid": "mc_57d5324146",
+			"verb": "DÉRAPE AU JOYSTICK !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 12.5,
+			"enabled": true,
+			"gesture": "Glisse selon 8 directions • Grosse glisse",
+			"id": "course_nway",
+			"introDurationSec": 1.8,
+			"tags": [],
+			"title": "Pavé 8-Axes (Aéroglisseur)",
+			"uid": "mc_dd9f6340f6",
+			"verb": "GLISSE EN 8 AXES !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 13.5,
+			"enabled": true,
+			"gesture": "Glisse le curseur gauche ↔ droite",
+			"id": "course_slider",
+			"introDurationSec": 1.8,
+			"tags": [],
+			"title": "Slider Tilt (Poids Lourd)",
+			"uid": "mc_ce7194f165",
+			"verb": "BRAQUE AU SLIDER !",
+			"weight": 100.0
+		},
+		{
+			"durationSec": 13.5,
+			"enabled": true,
+			"gesture": "Boutons ◀ ▶ • Le circuit tourne",
+			"id": "course_camrot",
+			"introDurationSec": 1.8,
+			"tags": [],
+			"title": "Caméra Rotative (D-Pad)",
+			"uid": "mc_c1b162556b",
+			"verb": "CAMÉRA ROTATIVE !",
+			"weight": 100.0
+		}
+	],
+	"name": "Course 2D — Modes de Conduite",
+	"noTimer": false,
+	"params": {
+		"baseDurationMult": 1.0,
+		"livesInRun": 2.0,
+		"microCount": 3.0,
+		"speedMultiplier": 1.0,
+		"speedStep": 0.08
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Course 2D",
+	"skipIntro": true,
+	"tags": [
+		"action"
+	],
+	"uid": "mg_722ed40428",
+	"weight": 260.0
+}

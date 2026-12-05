@@ -1,0 +1,46 @@
+{
+	"accentColor": "#34d399",
+	"allowRepeat": false,
+	"description": "Dirige ta cellule-alien dans l'arène torique, absorbe les plus petites et esquive les géantes rouges.",
+	"durationSec": 35.0,
+	"enabled": true,
+	"folder": "games/absorption_cellule",
+	"gesture": "Glisse / Flèches",
+	"goal": "Grossis jusqu'à 100% en absorbant",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🫧",
+	"id": "absorption_cellule",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Absorption Cellulaire — Mare Cosmique",
+	"noTimer": false,
+	"params": {
+		"cellCount": 16.0,
+		"maxLives": 3.0,
+		"startRadius": 14.0,
+		"targetRadius": 42.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Absorption",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da27gros00",
+	"weight": 100.0
+}

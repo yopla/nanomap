@@ -1,0 +1,48 @@
+{
+	"accentColor": "#facc15",
+	"allowRepeat": false,
+	"description": "Écrase les moustiques-aliens au vol erratique avant qu'ils ne piquent le bébé dino au centre de l'arène.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/tapette_moustiques",
+	"gesture": "Tapote sur les moustiques pour les écraser",
+	"goal": "Écrase 15 moustiques-aliens avant 5 piqûres",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🦟",
+	"id": "tapette_moustiques",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Tapette Alien — Essaim Piqueur",
+	"noTimer": false,
+	"params": {
+		"hitRadius": 36.0,
+		"maxBugs": 5.0,
+		"maxStings": 5.0,
+		"targetKills": 15.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Tapette Moustiques",
+	"tags": [
+		"opus",
+		"spawn",
+		"action"
+	],
+	"uid": "mg_sa04mous00",
+	"weight": 100.0
+}

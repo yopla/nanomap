@@ -1,0 +1,44 @@
+{
+	"accentColor": "#a78bfa",
+	"allowRepeat": false,
+	"description": "Maintiens et balaie ton viseur sur les cubes 3D pour verrouiller plusieurs cibles en chaîne, puis relâche pour tirer la salve laser.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/arena_lockon_3d",
+	"gesture": "Survole pour verrouiller • Relâche = Tir",
+	"goal": "Abats 18 cubes 3D en chaîne",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🚀",
+	"id": "arena_lockon_3d",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Arena 3D — Salve Lock-On",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetKills": 18.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Arena 3D",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da47ar3d00",
+	"weight": 100.0
+}

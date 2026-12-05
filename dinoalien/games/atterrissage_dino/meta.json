@@ -1,0 +1,47 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Pilote sous gravité lunaire entre les corniches rocheuses et pose-toi en douceur sur 3 plateformes.",
+	"durationSec": 35.0,
+	"enabled": true,
+	"folder": "games/atterrissage_dino",
+	"gesture": "Maintiens / Flèches",
+	"goal": "Pose-toi en douceur sur 3 plateformes",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🛬",
+	"id": "atterrissage_dino",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Atterrisseur Caverne — Alunissage Dino",
+	"noTimer": false,
+	"params": {
+		"gravity": 145.0,
+		"initialLives": 3.0,
+		"safeLandingVy": 135.0,
+		"targetPads": 3.0,
+		"thrustPower": 325.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Atterrisseur",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da02aster0",
+	"weight": 100.0
+}

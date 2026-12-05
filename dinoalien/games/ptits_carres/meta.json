@@ -1,0 +1,43 @@
+{
+	"accentColor": "#818cf8",
+	"allowRepeat": false,
+	"description": "Trace des segments entre les points pour fermer des carrés et sauver des bébés dinos face au bot.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/ptits_carres",
+	"gesture": "Tapote un segment",
+	"goal": "Capture plus de carrés que le bot",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🟦",
+	"id": "ptits_carres",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "P'tits Carrés — Duel de Territoire",
+	"noTimer": false,
+	"params": {
+		"botDelay": 0.34,
+		"gridSize": 3.0,
+		"winTarget": 5.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "P'tits Carrés",
+	"tags": [],
+	"uid": "mg_da19dots00",
+	"weight": 100.0
+}

@@ -1,0 +1,46 @@
+{
+	"accentColor": "#4ade80",
+	"allowRepeat": false,
+	"description": "Repousse doucement la nuée de 15 bébés dinos flottants pour en guider au moins 12 dans le sanctuaire lumineux.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/berger_boids",
+	"gesture": "Déplace le pointeur (maintiens pour repousser fort)",
+	"goal": "Rentre 12/15 bébés dinos dans l'enclos",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🐣",
+	"id": "berger_boids",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Berger de Boids — Sanctuaire Dino",
+	"noTimer": false,
+	"params": {
+		"boidCount": 15.0,
+		"targetCount": 12.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Berger Boids",
+	"tags": [
+		"action",
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq15brgr00",
+	"weight": 100.0
+}

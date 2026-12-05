@@ -1,0 +1,46 @@
+{
+	"accentColor": "#fb923c",
+	"allowRepeat": false,
+	"description": "Gère l'équipage de petits dinosaures à bord du Titanosaure FTL : éteins les incendies et colmate les brèches jusqu'au saut hyperespace.",
+	"durationSec": 50.0,
+	"enabled": true,
+	"folder": "games/titanosaure_ftl",
+	"gesture": "Glisse les dinos vers les salles",
+	"goal": "Charge le saut FTL à 100 %",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🦖",
+	"id": "titanosaure_ftl",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Titanosaure FTL — Pont Dorsal",
+	"noTimer": false,
+	"params": {
+		"ftlRate": 3.0,
+		"hazardInterval": 3.3,
+		"maxHull": 100.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Titanosaure FTL",
+	"tags": [
+		"opus",
+		"aas"
+	],
+	"uid": "mg_sa19titn00",
+	"weight": 100.0
+}

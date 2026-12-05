@@ -1,0 +1,47 @@
+{
+	"accentColor": "#f7c924",
+	"allowRepeat": false,
+	"description": "Incarne le maître dino-martial JCLCN au centre du dojo : frappe à gauche ou à droite en rythme dès qu'un assaillant entre dans la zone de portée.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/dojo_jclcn",
+	"gesture": "Tapote gauche / droite (ou flèches)",
+	"goal": "Réussis 30 KO sans encaisser 3 coups",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🥋",
+	"id": "dojo_jclcn",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Dojo JCLCN — Poing Dino-Martial",
+	"noTimer": false,
+	"params": {
+		"maxHp": 3.0,
+		"strikeRange": 118.0,
+		"targetKO": 30.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Dojo JCLCN",
+	"tags": [
+		"opus",
+		"aas",
+		"action"
+	],
+	"uid": "mg_sa22jclc00",
+	"weight": 100.0
+}

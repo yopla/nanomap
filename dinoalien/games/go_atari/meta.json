@@ -1,0 +1,45 @@
+{
+	"accentColor": "#facc15",
+	"allowRepeat": false,
+	"description": "Encercle et capture le premier groupe ennemi sur le goban 7x7. Attention à la règle d'Atari : ne te laisse jamais capturer !",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/go_atari",
+	"gesture": "Tapote une intersection pour poser ta pierre",
+	"goal": "Capture un groupe alien en premier",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "⚫",
+	"id": "go_atari",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Atari-Go — Capture Cosmique",
+	"noTimer": false,
+	"params": {
+		"botDelay": 0.35,
+		"size": 7.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Atari-Go",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq10goat00",
+	"weight": 100.0
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "rules": {
+    "onWin": [
+      { "itemId": "onirique", "amount": 2 },
+      { "itemId": "facile", "amount": 1 }
+    ],
+    "onPerfect": [
+      { "itemId": "gem_classic", "amount": 1 }
+    ],
+    "onScoreThreshold": {
+      "minScore": 300,
+      "items": [
+        { "itemId": "rythme", "amount": 1 }
+      ]
+    }
+  }
+}

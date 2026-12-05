@@ -1,0 +1,44 @@
+{
+	"accentColor": "#fb923c",
+	"allowRepeat": false,
+	"description": "Saute de barge rebondissante en barge sur le bassin de lave pour récupérer 6 balises dinos sans épuiser ton bouclier.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/barges_derive",
+	"gesture": "Flèches / Maintiens pour diriger",
+	"goal": "Collecte 6 balises sur les barges",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🛶",
+	"id": "barges_derive",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Barges Dérivantes — Bassin Lave",
+	"noTimer": false,
+	"params": {
+		"beaconCount": 6.0,
+		"maxEnergy": 100.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Barges",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da32barq00",
+	"weight": 100.0
+}

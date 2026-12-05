@@ -1,0 +1,45 @@
+{
+	"accentColor": "#4ade80",
+	"allowRepeat": false,
+	"description": "Tire, glisse et relâche pour viser et doser la puissance de la bille blanche afin d'empocher les 6 œufs dinos en 12 coups maximum.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/billard_cosmique",
+	"gesture": "Tire en arrière puis relâche",
+	"goal": "Empoche 6 œufs en ≤ 12 coups",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🎱",
+	"id": "billard_cosmique",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Billard Cosmique — Œufs en Poche",
+	"noTimer": false,
+	"params": {
+		"maxShots": 12.0,
+		"targetEggs": 6.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Billard Cosmique",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq02bllr00",
+	"weight": 100.0
+}

@@ -1,0 +1,44 @@
+{
+	"accentColor": "#34d399",
+	"allowRepeat": false,
+	"description": "Pilote la soucoupe entre les gravités et prends les portails.",
+	"durationSec": 35.0,
+	"enabled": true,
+	"folder": "games/saut_gravite",
+	"gesture": "Maintiens pour voler",
+	"goal": "5 portails • Évite les trous noirs",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🛸",
+	"id": "saut_gravite",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Slalom Gravitaire — Soucoupe Sauvetage",
+	"noTimer": false,
+	"params": {
+		"gravityStrength": 14000.0,
+		"shipThrust": 460.0,
+		"targetGates": 5.0,
+		"wellCount": 3.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Slalom Gravitaire",
+	"tags": [],
+	"uid": "mg_f49223bdf9",
+	"weight": 100.0
+}

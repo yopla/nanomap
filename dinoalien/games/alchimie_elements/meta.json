@@ -1,0 +1,44 @@
+{
+	"accentColor": "#a855f7",
+	"allowRepeat": false,
+	"description": "Glisse et assemble les éléments d'Alien Assemblage dans la forge centrale pour découvrir les 3 éléments-cibles.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/alchimie_elements",
+	"gesture": "Glisse ou tapote 2 éléments",
+	"goal": "Forge les 3 éléments-cibles",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "⚗️",
+	"id": "alchimie_elements",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Alchimie Stellaire — Forge AAS",
+	"noTimer": false,
+	"params": {
+		"targetCount": 3.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Alchimie AAS",
+	"tags": [
+		"opus",
+		"aas"
+	],
+	"uid": "mg_sa21alch00",
+	"weight": 100.0
+}

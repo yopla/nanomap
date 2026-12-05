@@ -1,0 +1,46 @@
+{
+	"accentColor": "#38e0ff",
+	"allowRepeat": false,
+	"description": "Suis la flèche lumineuse de ta boussole à travers la plaine astrale brumeuse pour activer 5 ancres successives sans toucher les zones de spores toxiques.",
+	"durationSec": 48.0,
+	"enabled": true,
+	"folder": "games/boussole_ancres",
+	"gesture": "Maintiens & glisse pour guider l'alien",
+	"goal": "Active les 5 ancres astrales",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🧭",
+	"id": "boussole_ancres",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Boussole Astrale — Les 5 Ancres",
+	"noTimer": false,
+	"params": {
+		"anchorCount": 5.0,
+		"maxHp": 3.0,
+		"sporeCount": 24.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Boussole Ancres",
+	"tags": [
+		"opus",
+		"aas"
+	],
+	"uid": "mg_sa23bous00",
+	"weight": 100.0
+}

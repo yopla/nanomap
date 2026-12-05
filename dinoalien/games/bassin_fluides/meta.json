@@ -1,0 +1,33 @@
+{
+	"accentColor": "#2dd4bf",
+	"allowRepeat": false,
+	"description": "Pause libre : crée des ondes pour apaiser les dinos.",
+	"durationSec": 0.0,
+	"enabled": true,
+	"folder": "games/bassin_fluides",
+	"gesture": "Touche l'eau",
+	"goal": "Pause libre • Nourris les dinos",
+	"highScore": {
+		"enabled": false,
+		"stars": false,
+		"time": false
+	},
+	"icon": "🌿",
+	"id": "bassin_fluides",
+	"introDurationSec": 0.0,
+	"name": "Bassin de Fluides — Oasis des Dinos",
+	"noTimer": true,
+	"params": {
+		"dinoCount": 4.0,
+		"glowIntensity": 1.0,
+		"waterDamping": 0.96
+	},
+	"pauseHighScores": [],
+	"restGame": true,
+	"shortTitle": "Bassin de Fluides",
+	"tags": [
+		"pause"
+	],
+	"uid": "mg_5db9659b40",
+	"weight": 100.0
+}

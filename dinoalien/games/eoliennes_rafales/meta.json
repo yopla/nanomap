@@ -1,0 +1,41 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Génère des rafales de vent en balayant l'arène pour faire tourner et charger simultanément les 6 éoliennes cristallines.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/eoliennes_rafales",
+	"gesture": "Balaye l'écran pour souffler les hélices",
+	"goal": "Charge les 6 éoliennes à 100%",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🌬️",
+	"id": "eoliennes_rafales",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Champ d'Éoliennes — Rafales",
+	"noTimer": false,
+	"params": {
+		"turbineCount": 6.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Éoliennes",
+	"tags": [],
+	"uid": "mg_da53wind00",
+	"weight": 100.0
+}

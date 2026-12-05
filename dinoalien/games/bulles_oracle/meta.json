@@ -1,0 +1,44 @@
+{
+	"accentColor": "#818cf8",
+	"allowRepeat": false,
+	"description": "Anticipe les trajectoires prédites des comètes rouges et gonfle des bulles de confinement jusqu'à couvrir 40% de l'arène.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/bulles_oracle",
+	"gesture": "Maintiens pour gonfler une bulle",
+	"goal": "Remplis 40% de l'arène en bulles",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🔮",
+	"id": "bulles_oracle",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Bulles Oracle — Confinement",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetPct": 40.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Bulles Oracle",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da51toio00",
+	"weight": 100.0
+}

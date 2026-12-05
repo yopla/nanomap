@@ -1,0 +1,45 @@
+{
+	"accentColor": "#00f5d4",
+	"allowRepeat": false,
+	"description": "Pilote ta moto-lumière dans l'arène néon, trace des murs d'énergie et pousse les 2 bots adverses à la collision.",
+	"durationSec": 36.0,
+	"enabled": true,
+	"folder": "games/tron_motos",
+	"gesture": "Glisse ou tapote pour virer à 90°",
+	"goal": "Survis jusqu'au crash des 2 motos IA",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🏍️",
+	"id": "tron_motos",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Tron Motos — Duel Néon",
+	"noTimer": false,
+	"params": {
+		"tickSec": 0.078
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Tron Motos",
+	"tags": [
+		"action",
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq05tron00",
+	"weight": 100.0
+}

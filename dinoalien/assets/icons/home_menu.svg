@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Retour au menu">
+  <!-- Ombre portée paper-cutout -->
+  <g transform="translate(2.4 3.2)" fill="rgba(7, 6, 17, 0.28)">
+    <path d="M 14.5 29 L 49.5 29 L 48.5 52.5 Q 48.3 55.5 45.2 55.5 L 18.8 55.5 Q 15.7 55.5 15.5 52.5 Z" />
+    <path d="M 7.5 31.5 Q 6.2 30.0 7.8 28.2 L 29.6 10.6 Q 32.0 8.6 34.4 10.6 L 56.2 28.2 Q 57.8 30.0 56.5 31.5 L 54.0 34.2 Q 52.6 35.6 50.8 34.1 L 32.0 19.2 L 13.2 34.1 Q 11.4 35.6 10.0 34.2 Z" />
+  </g>
+  <!-- Cheminée -->
+  <rect x="42" y="13.5" width="7.2" height="14" rx="2.2" fill="#d9483b" stroke="#070611" stroke-width="3.2" stroke-linejoin="round" />
+  <!-- Corps de la maison -->
+  <path d="M 14.5 29 L 49.5 29 L 48.5 52.5 Q 48.3 55.5 45.2 55.5 L 18.8 55.5 Q 15.7 55.5 15.5 52.5 Z" fill="#fff1dc" stroke="#070611" stroke-width="3.4" stroke-linejoin="round" />
+  <!-- Ombre interne mur droit -->
+  <path d="M 42.5 30.8 L 47.4 30.8 L 46.6 53.2 Q 46.5 53.8 45.4 53.8 L 42.5 53.8 Z" fill="#f2d3a2" />
+  <!-- Porte cintrée -->
+  <path d="M 25.5 55.5 L 25.5 42.5 A 6.5 6.5 0 0 1 38.5 42.5 L 38.5 55.5 Z" fill="#ffd23f" stroke="#070611" stroke-width="3.2" stroke-linejoin="round" />
+  <path d="M 28.6 41.2 A 3.8 3.8 0 0 1 31.8 39.0" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.88" />
+  <circle cx="34.8" cy="46.5" r="1.6" fill="#070611" />
+  <!-- Toit cartoon -->
+  <path d="M 7.5 31.5 Q 6.2 30.0 7.8 28.2 L 29.6 10.6 Q 32.0 8.6 34.4 10.6 L 56.2 28.2 Q 57.8 30.0 56.5 31.5 L 54.0 34.2 Q 52.6 35.6 50.8 34.1 L 32.0 19.2 L 13.2 34.1 Q 11.4 35.6 10.0 34.2 Z" fill="#ff6a2b" stroke="#070611" stroke-width="3.4" stroke-linejoin="round" />
+  <!-- Reflet brillant sur le toit -->
+  <path d="M 13.8 28.0 L 29.8 15.2" fill="none" stroke="#ffe4cf" stroke-width="2.6" stroke-linecap="round" opacity="0.9" />
+</svg>

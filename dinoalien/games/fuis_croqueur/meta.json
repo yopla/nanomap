@@ -1,0 +1,45 @@
+{
+	"accentColor": "#facc15",
+	"allowRepeat": false,
+	"description": "Ton trajet laisse un sillage en pointillés que le Croqueur suit fidèlement : récolte 12 baies lumineuses avant qu'il ne te rattrape !",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/fuis_croqueur",
+	"gesture": "Glisse ou flèches pour tracer ta fuite",
+	"goal": "Collecte 12 baies sans te faire croquer",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🟡",
+	"id": "fuis_croqueur",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Fuis le Croqueur — Sillage d'Énergie",
+	"noTimer": false,
+	"params": {
+		"targetBerries": 12.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Fuis Croqueur",
+	"tags": [
+		"opus",
+		"spawn",
+		"action"
+	],
+	"uid": "mg_sa14croq00",
+	"weight": 100.0
+}

@@ -1,0 +1,46 @@
+{
+	"accentColor": "#fbbf24",
+	"allowRepeat": false,
+	"description": "Commute les aiguillages de la mine folklore pour guider les wagonnets des lutins vers le dépôt de leur couleur.",
+	"durationSec": 50.0,
+	"enabled": true,
+	"folder": "games/wagonnets_mine",
+	"gesture": "Tapote les aiguillages pour router les rails",
+	"goal": "Livre 15 wagonnets (< 3 erreurs)",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🚂",
+	"id": "wagonnets_mine",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Wagonnets de la Mine — Aiguillages Folklore",
+	"noTimer": false,
+	"params": {
+		"cartSpeed": 108.0,
+		"maxErrors": 3.0,
+		"targetDelivered": 15.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Wagonnets Mine",
+	"tags": [
+		"opus",
+		"spawass"
+	],
+	"uid": "mg_sa25wago00",
+	"weight": 100.0
+}

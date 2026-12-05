@@ -1,0 +1,43 @@
+{
+	"accentColor": "#22d3ee",
+	"allowRepeat": false,
+	"description": "Glisse avec fluidité le long des barrières laser inclinées pour absorber les 8 noyaux lumineux avant la fin du chrono.",
+	"durationSec": 38.0,
+	"enabled": true,
+	"folder": "games/labyrinthe_diagonal",
+	"gesture": "Glisse / Flèches le long des lasers",
+	"goal": "Absorbe les 8 noyaux dorés",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "⚡",
+	"id": "labyrinthe_diagonal",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Labyrinthe Diagonal — Glisse Laser",
+	"noTimer": false,
+	"params": {
+		"orbCount": 8.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Laby Diagonal",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da41diag00",
+	"weight": 100.0
+}

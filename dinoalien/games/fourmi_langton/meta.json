@@ -1,0 +1,45 @@
+{
+	"accentColor": "#a3e635",
+	"allowRepeat": false,
+	"description": "Pose des dalles-inverseuses sur la grille puis lance la fourmi cybernétique : elle tourne de 90° selon la couleur de chaque case pour récolter les œufs dinos.",
+	"durationSec": 60.0,
+	"enabled": true,
+	"folder": "games/fourmi_langton",
+	"gesture": "Tapote les cases pour poser ≤ N dalles • Bouton Lancer",
+	"goal": "Guide la fourmi jusqu'aux œufs sur 3 niveaux",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🐜",
+	"id": "fourmi_langton",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Fourmi de Langton — Circuit Œufs",
+	"noTimer": false,
+	"params": {
+		"gridSize": 9.0,
+		"stepRate": 7.5
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Fourmi Langton",
+	"tags": [
+		"opus",
+		"spawn"
+	],
+	"uid": "mg_sa03lang00",
+	"weight": 100.0
+}

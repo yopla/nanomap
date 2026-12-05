@@ -1,0 +1,44 @@
+{
+	"accentColor": "#c084fc",
+	"allowRepeat": false,
+	"description": "Relie toutes les étoiles en une boucle fermée en 2 manches (9 puis 11 étoiles) pour égaler ou battre la longueur de l'algorithme génétique IA.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/tournee_stellaire",
+	"gesture": "Tapote les étoiles dans l'ordre",
+	"goal": "Boucle ≤ IA sur 2 manches (9 puis 11★)",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🧭",
+	"id": "tournee_stellaire",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Tournée Stellaire — Duel Génétique",
+	"noTimer": false,
+	"params": {
+		"rounds": 2.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Tournée Stellaire",
+	"tags": [
+		"opus",
+		"spawn"
+	],
+	"uid": "mg_sa12tour00",
+	"weight": 100.0
+}

@@ -1,0 +1,6 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [{"itemId": "gem_classic", "amount": 1}, {"itemId": "tech_alien", "amount": 1}]
+	}
+}

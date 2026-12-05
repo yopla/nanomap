@@ -1,0 +1,45 @@
+{
+	"accentColor": "#4ade80",
+	"allowRepeat": false,
+	"description": "Vise le dino sauvage qui esquive, attends que l'anneau rétrécisse et lance ta capsule vers le haut pour capturer 5 dinos décalés.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/capture_dinopok",
+	"gesture": "Swipe vers le haut ou tapote au bon timing",
+	"goal": "Capture 5 dinosaures sauvages",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🦖",
+	"id": "capture_dinopok",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Dino Capture — Capsules Sauvages",
+	"noTimer": false,
+	"params": {
+		"targetCaptures": 5.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Dino Capture",
+	"tags": [
+		"opus",
+		"aas",
+		"action"
+	],
+	"uid": "mg_sa17dpok00",
+	"weight": 100.0
+}

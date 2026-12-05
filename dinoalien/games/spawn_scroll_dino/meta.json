@@ -1,0 +1,45 @@
+{
+	"accentColor": "#2dd4bf",
+	"allowRepeat": false,
+	"description": "Propulse l'alien en ricochets sur les bumpers et sauve 8 capsules dinos.",
+	"durationSec": 34.0,
+	"enabled": true,
+	"folder": "games/spawn_scroll_dino",
+	"gesture": "Tire & relâche (fronde)",
+	"goal": "Sauve 8 capsules en ricochets",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🌀",
+	"id": "spawn_scroll_dino",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Dérive & Rebond — Spirale Stellaire",
+	"noTimer": false,
+	"params": {
+		"lives": 3.0,
+		"targetCapsules": 8.0,
+		"worldRadius": 540.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Dérive Rebond",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da10scrol0",
+	"weight": 100.0
+}

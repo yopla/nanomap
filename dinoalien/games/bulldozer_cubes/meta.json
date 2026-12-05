@@ -1,0 +1,41 @@
+{
+	"accentColor": "#facc15",
+	"allowRepeat": false,
+	"description": "Pousse les 5 caisses d'œufs dorées jusque dans la baie verte en bas de l'arène tout en évitant les robots patrouilleurs.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/bulldozer_cubes",
+	"gesture": "Glisse / Flèches pour pousser",
+	"goal": "Pousse 5 caisses dorées dans la baie",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🚜",
+	"id": "bulldozer_cubes",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Bulldozer Pous — Caisses Dino",
+	"noTimer": false,
+	"params": {
+		"targetCrates": 5.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Bulldozer",
+	"tags": [],
+	"uid": "mg_da36pous00",
+	"weight": 100.0
+}

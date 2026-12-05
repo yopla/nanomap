@@ -1,0 +1,46 @@
+{
+	"accentColor": "#facc15",
+	"allowRepeat": false,
+	"description": "Trace des pistes de phéromones pour guider les fourmis-drones autour des cristaux entre le nid et les miettes.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/fourmis_pheromones",
+	"gesture": "Glisse pour tracer une piste néon",
+	"goal": "Livre 20 miettes au nid",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🐜",
+	"id": "fourmis_pheromones",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Fourmis Phéromones — Piste Néon",
+	"noTimer": false,
+	"params": {
+		"antCount": 22.0,
+		"evapRate": 0.055,
+		"targetDelivered": 20.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Fourmis Piste",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq16frms00",
+	"weight": 100.0
+}

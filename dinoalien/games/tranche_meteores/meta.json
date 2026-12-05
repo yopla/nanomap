@@ -1,0 +1,47 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Tranche les météorites et œufs-cristaux en plein vol d'un coup de lame néon, tout en évitant les bombes spatiales.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/tranche_meteores",
+	"gesture": "Glisse pour trancher en plein vol",
+	"goal": "Tranche 20 météores sans toucher 3 bombes",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🗡️",
+	"id": "tranche_meteores",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Tranche Météores — Lame Néon",
+	"noTimer": false,
+	"params": {
+		"maxBombs": 3.0,
+		"spawnInterval": 1.05,
+		"targetSlices": 20.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Tranche Météores",
+	"tags": [
+		"action",
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq01trnc00",
+	"weight": 100.0
+}

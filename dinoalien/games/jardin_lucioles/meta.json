@@ -1,0 +1,32 @@
+{
+	"accentColor": "#a3e635",
+	"allowRepeat": false,
+	"description": "Pause libre : guide les lucioles pour faire éclore les fleurs.",
+	"durationSec": 0.0,
+	"enabled": true,
+	"folder": "games/jardin_lucioles",
+	"gesture": "Guide les lucioles",
+	"goal": "Pause libre • Fais éclore les fleurs de nuit",
+	"highScore": {
+		"enabled": false,
+		"stars": false,
+		"time": false
+	},
+	"icon": "🪷",
+	"id": "jardin_lucioles",
+	"introDurationSec": 0.0,
+	"name": "Jardin des Lucioles",
+	"noTimer": true,
+	"params": {
+		"fireflyCount": 24.0,
+		"flowerCount": 7.0
+	},
+	"pauseHighScores": [],
+	"restGame": true,
+	"shortTitle": "Jardin Lucioles",
+	"tags": [
+		"pause"
+	],
+	"uid": "mg_f15eaff142",
+	"weight": 100.0
+}

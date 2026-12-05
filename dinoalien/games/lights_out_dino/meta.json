@@ -1,0 +1,41 @@
+{
+	"accentColor": "#fde047",
+	"allowRepeat": false,
+	"description": "Inverse les cristaux en croix pour allumer toute la grille sur 2 niveaux.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/lights_out_dino",
+	"gesture": "Tapote un cristal",
+	"goal": "Allume toute la grille (2 niveaux)",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "💡",
+	"id": "lights_out_dino",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Cristaux Lights Out — Grille Magique",
+	"noTimer": false,
+	"params": {
+		"targetLevels": 2.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Lights Out",
+	"tags": [],
+	"uid": "mg_da14lout00",
+	"weight": 100.0
+}

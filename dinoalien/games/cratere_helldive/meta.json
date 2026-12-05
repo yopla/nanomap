@@ -1,0 +1,47 @@
+{
+	"accentColor": "#ffb703",
+	"allowRepeat": false,
+	"description": "Récupère 5 échantillons dans le cratère infesté de monstres volcaniques, puis tiens 10 secondes dans la balise d'extraction !",
+	"durationSec": 48.0,
+	"enabled": true,
+	"folder": "games/cratere_helldive",
+	"gesture": "Glisse pour te déplacer (tir automatique)",
+	"goal": "5 échantillons + 10 s dans la balise",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🌋",
+	"id": "cratere_helldive",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Cratère Helldive — Extraction",
+	"noTimer": false,
+	"params": {
+		"holdTarget": 10.0,
+		"hpMax": 3.0,
+		"targetSamples": 5.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Cratère Helldive",
+	"tags": [
+		"opus",
+		"aas",
+		"action"
+	],
+	"uid": "mg_sa18hell00",
+	"weight": 100.0
+}

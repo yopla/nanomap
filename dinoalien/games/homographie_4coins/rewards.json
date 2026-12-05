@@ -1,0 +1,16 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [
+			{"itemId": "clef_molette", "amount": 2},
+			{"itemId": "cerebral", "amount": 1}
+		],
+		"onPerfect": [
+			{"itemId": "tech_alien", "amount": 1}
+		],
+		"onScoreThreshold": {
+			"minScore": 300,
+			"items": [{"itemId": "gem_classic", "amount": 1}]
+		}
+	}
+}

@@ -1,0 +1,42 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Repère l'unique dino-poisson caméléon différent du banc dans le bassin cristallin.",
+	"durationSec": 32.0,
+	"enabled": true,
+	"folder": "games/intrus_bassin",
+	"gesture": "Tapote le dino différent",
+	"goal": "Repère 6 intrus caméléons",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🔍",
+	"id": "intrus_bassin",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Chasse à l'Intrus — Bassin Caméléon",
+	"noTimer": false,
+	"params": {
+		"maxErrors": 3.0,
+		"targetRounds": 6.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Intrus Bassin",
+	"tags": [],
+	"uid": "mg_da16spot00",
+	"weight": 100.0
+}

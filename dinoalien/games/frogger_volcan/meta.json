@@ -1,0 +1,44 @@
+{
+	"accentColor": "#4ade80",
+	"allowRepeat": false,
+	"description": "Fais sauter les bébés dinos à travers les météores et les radeaux de la rivière de lave.",
+	"durationSec": 36.0,
+	"enabled": true,
+	"folder": "games/frogger_volcan",
+	"gesture": "Swipe / Tapote / Flèches",
+	"goal": "Fais traverser 3 bébés dinos",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🐸",
+	"id": "frogger_volcan",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Traversée Frogger — Rivière de Lave",
+	"noTimer": false,
+	"params": {
+		"lives": 3.0,
+		"targetHomes": 3.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Frogger Lave",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da15frogr0",
+	"weight": 100.0
+}

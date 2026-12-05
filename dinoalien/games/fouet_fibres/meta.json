@@ -1,0 +1,44 @@
+{
+	"accentColor": "#e879f9",
+	"allowRepeat": false,
+	"description": "Fais claquer ton fouet à fibres articulées sur les spores rouges pour les briser en éclats dorés et aspire-les.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/fouet_fibres",
+	"gesture": "Agite le curseur / Flèches pour fouetter",
+	"goal": "Brise 12 spores rouges au fouet",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🪢",
+	"id": "fouet_fibres",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Fouet Fibres IK — Éclats Dorés",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetBreak": 12.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Fouet IK",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da44whip00",
+	"weight": 100.0
+}

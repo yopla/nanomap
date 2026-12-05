@@ -1,0 +1,45 @@
+{
+	"accentColor": "#c084fc",
+	"allowRepeat": false,
+	"description": "Guide la grue à bras IK souple, attrape les œufs dinos et lâche-les dans la goulotte à gauche.",
+	"durationSec": 36.0,
+	"enabled": true,
+	"folder": "games/pince_foraine",
+	"gesture": "Glisse gauche/droite + Tapote",
+	"goal": "Saisis 4 œufs dinos dans la goulotte",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🦾",
+	"id": "pince_foraine",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Pince Foraine IK — Grue à Dinos",
+	"noTimer": false,
+	"params": {
+		"eggCount": 6.0,
+		"rockCount": 4.0,
+		"targetEggs": 4.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Pince IK",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da29claw00",
+	"weight": 100.0
+}

@@ -1,0 +1,46 @@
+{
+	"accentColor": "#22d3ee",
+	"allowRepeat": false,
+	"description": "Vise avec le canon alien et éclate les bulles néon par groupes de 3 ou plus pour libérer le ciel.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/bulles_canon",
+	"gesture": "Vise & relâche (ou tapote) pour tirer",
+	"goal": "Élimine toutes les bulles",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🫧",
+	"id": "bulles_canon",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Canon à Bulles — Œufs Cosmiques",
+	"noTimer": false,
+	"params": {
+		"colorCount": 4.0,
+		"startRows": 5.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Bulles Canon",
+	"tags": [
+		"action",
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq14blls00",
+	"weight": 100.0
+}

@@ -1,0 +1,46 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Glisse à travers les brèches des plateformes montantes sans te faire écraser contre les pics laser au sommet.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/chute_infinie",
+	"gesture": "Glisse ou tapote gauche / droite",
+	"goal": "Atteins 60 m de profondeur",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🪂",
+	"id": "chute_infinie",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Chute Infinie — Puits Laser",
+	"noTimer": false,
+	"params": {
+		"baseSpeed": 108.0,
+		"targetDepth": 60.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Chute Infinie",
+	"tags": [
+		"action",
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq25chtf00",
+	"weight": 100.0
+}

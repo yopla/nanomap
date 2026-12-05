@@ -1,0 +1,46 @@
+{
+	"accentColor": "#2dd4bf",
+	"allowRepeat": false,
+	"description": "Accroche ton grappin aux ancres lumineuses pour te balancer au-dessus du vide laser jusqu'au portail final.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/grappin_liane",
+	"gesture": "Maintiens pour t'accrocher, relâche pour voler",
+	"goal": "Atteins le portail à droite",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🪝",
+	"id": "grappin_liane",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Grappin Liane — Vol Pendulaire",
+	"noTimer": false,
+	"params": {
+		"goalDist": 2650.0,
+		"gravity": 740.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Grappin Liane",
+	"tags": [
+		"action",
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq26grpp00",
+	"weight": 100.0
+}

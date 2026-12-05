@@ -1,0 +1,16 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [
+			{"itemId": "clef_molette", "amount": 2},
+			{"itemId": "onirique", "amount": 1}
+		],
+		"onPerfect": [
+			{"itemId": "facile", "amount": 1}
+		],
+		"onScoreThreshold": {
+			"minScore": 280,
+			"items": [{"itemId": "gem_classic", "amount": 1}]
+		}
+	}
+}

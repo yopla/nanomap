@@ -1,0 +1,46 @@
+{
+	"accentColor": "#facc15",
+	"allowRepeat": false,
+	"description": "Parcours le labyrinthe néon pour dévorer toutes les graines lumineuses et utilise les super-graines pour chasser les fantômes aliens.",
+	"durationSec": 50.0,
+	"enabled": true,
+	"folder": "games/pac_dino",
+	"gesture": "Glisse ou tapote pour diriger Pac-Dino",
+	"goal": "Ramasse toutes les graines du labyrinthe",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "👾",
+	"id": "pac_dino",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Pac-Dino — Labyrinthe Néon",
+	"noTimer": false,
+	"params": {
+		"frightSec": 6.5,
+		"lives": 3.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Pac-Dino",
+	"tags": [
+		"action",
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq04pacd00",
+	"weight": 100.0
+}

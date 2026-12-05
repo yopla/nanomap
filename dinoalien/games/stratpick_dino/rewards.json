@@ -1,0 +1,12 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [
+			{"itemId": "cerebral", "amount": 2},
+			{"itemId": "arme", "amount": 1}
+		],
+		"onFast": [
+			{"itemId": "gem_classic", "amount": 1}
+		]
+	}
+}

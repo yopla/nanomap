@@ -1,0 +1,42 @@
+{
+	"accentColor": "#22d3ee",
+	"allowRepeat": false,
+	"description": "Pivote les miroirs sur la grille 6×6 pour guider le faisceau laser jusqu'au cristal dino.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/miroirs_laser",
+	"gesture": "Tapote un miroir pour pivoter",
+	"goal": "Guide le laser vers le cristal (2 niveaux)",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🪞",
+	"id": "miroirs_laser",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Optique Laser — Miroirs du Phare",
+	"noTimer": false,
+	"params": {
+		"gridSize": 6.0,
+		"levelCount": 2.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Miroirs Laser",
+	"tags": [],
+	"uid": "mg_da22laser0",
+	"weight": 100.0
+}

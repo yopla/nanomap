@@ -1,0 +1,41 @@
+{
+	"accentColor": "#c084fc",
+	"allowRepeat": false,
+	"description": "Tapote un œuf dont les cases haut et droite sont libres pour le dédoubler en deux et vider entièrement la zone bleue.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/cascade_eject",
+	"gesture": "Tapote un œuf pour le dédoubler",
+	"goal": "Expulse tous les œufs de la zone bleue",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🥚",
+	"id": "cascade_eject",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Dédoublement — Cascade d'Œufs",
+	"noTimer": false,
+	"params": {
+		"gridSize": 8.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Cascade Œufs",
+	"tags": [],
+	"uid": "mg_da56kick00",
+	"weight": 100.0
+}

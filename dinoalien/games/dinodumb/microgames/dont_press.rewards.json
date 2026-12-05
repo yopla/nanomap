@@ -1,0 +1,6 @@
+{
+	"version": 1,
+	"rules": {
+		"onWin": [{"itemId": "cerebral", "amount": 1}, {"itemId": "facile", "amount": 1}]
+	}
+}

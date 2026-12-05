@@ -1,0 +1,43 @@
+{
+	"accentColor": "#facc15",
+	"allowRepeat": false,
+	"description": "Tourne le cadran à inertie réaliste pour aligner et crocheter les 4 verrous du coffre.",
+	"durationSec": 34.0,
+	"enabled": true,
+	"folder": "games/coffre_dynamo",
+	"gesture": "Tourne la roue du coffre",
+	"goal": "Aligner 4 verrous du coffre",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🔐",
+	"id": "coffre_dynamo",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Coffre-Fort Dynamo — Cadran Rotatif",
+	"noTimer": false,
+	"params": {
+		"holdDuration": 0.65,
+		"targetLocks": 4.0,
+		"toleranceRad": 0.22
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Coffre Dynamo",
+	"tags": [],
+	"uid": "mg_da13safe00",
+	"weight": 100.0
+}

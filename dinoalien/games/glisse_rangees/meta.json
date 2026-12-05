@@ -1,0 +1,45 @@
+{
+	"accentColor": "#4ade80",
+	"allowRepeat": false,
+	"description": "Glisse une rangée ou une colonne entière en boucle pour aligner 3 symboles dinos identiques ou plus et éclater 30 tuiles.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/glisse_rangees",
+	"gesture": "Glisse une ligne ou colonne",
+	"goal": "Éclate 30 tuiles par alignements ≥3",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🦎",
+	"id": "glisse_rangees",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Glisse Rangées — Totems Dinos",
+	"noTimer": false,
+	"params": {
+		"gridSize": 6.0,
+		"targetTiles": 30.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Glisse Rangées",
+	"tags": [
+		"opus",
+		"spawn"
+	],
+	"uid": "mg_sa08glis00",
+	"weight": 100.0
+}

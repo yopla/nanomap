@@ -1,0 +1,46 @@
+{
+	"accentColor": "#38d6ff",
+	"allowRepeat": false,
+	"description": "Pilote la comète alien pour entrer par la brèche des anneaux de Landolt rotatifs et secourir 10 œufs de dinos sans heurter les arcs solides.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/anneaux_landolt",
+	"gesture": "Glisse ou flèches pour piloter",
+	"goal": "Collecte 10 œufs par la brèche des C",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "💫",
+	"id": "anneaux_landolt",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Anneaux de Landolt — Œufs en Orbite",
+	"noTimer": false,
+	"params": {
+		"maxHp": 3.0,
+		"targetRings": 10.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Anneaux Landolt",
+	"tags": [
+		"opus",
+		"spawn",
+		"action"
+	],
+	"uid": "mg_sa07land00",
+	"weight": 100.0
+}

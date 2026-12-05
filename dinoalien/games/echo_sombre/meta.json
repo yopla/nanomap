@@ -1,0 +1,46 @@
+{
+	"accentColor": "#22c55e",
+	"allowRepeat": false,
+	"description": "Explore le labyrinthe plongé dans le noir : chaque onde sonar révèle les murs mais attire les 2 rôdeurs vers ton bruit.",
+	"durationSec": 50.0,
+	"enabled": true,
+	"folder": "games/echo_sombre",
+	"gesture": "Maintiens pour avancer • Tapote pour sonar",
+	"goal": "Rejoins la sortie verte (3 cœurs)",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🔊",
+	"id": "echo_sombre",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Écho Sombre — Sonar Nocturne",
+	"noTimer": false,
+	"params": {
+		"maxHearts": 3.0,
+		"prowlerSpeed": 72.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Écho Sombre",
+	"tags": [
+		"action",
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq29echo00",
+	"weight": 100.0
+}

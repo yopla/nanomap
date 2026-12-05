@@ -1,0 +1,43 @@
+{
+	"accentColor": "#34d399",
+	"allowRepeat": false,
+	"description": "Fonce à travers 2 labyrinthes procéduraux aux murs néon lissés jusqu'au portail vert d'extraction.",
+	"durationSec": 40.0,
+	"enabled": true,
+	"folder": "games/labyrinthe_eclair",
+	"gesture": "Glisse / Flèches vers la sortie verte",
+	"goal": "Traverse 2 labyrinthes néon",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🏃",
+	"id": "labyrinthe_eclair",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Labyrinthe Éclair — Sortie Néon",
+	"noTimer": false,
+	"params": {
+		"levelCount": 2.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Laby Éclair",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da48laby00",
+	"weight": 100.0
+}

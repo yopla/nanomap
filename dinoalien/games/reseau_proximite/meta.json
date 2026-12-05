@@ -1,0 +1,45 @@
+{
+	"accentColor": "#38bdf8",
+	"allowRepeat": false,
+	"description": "Déplace les nœuds-relais pour former un réseau électrique continu du générateur aux 3 cocons lumineux.",
+	"durationSec": 50.0,
+	"enabled": true,
+	"folder": "games/reseau_proximite",
+	"gesture": "Glisse les relais pour relier les cocons",
+	"goal": "Alimente les 3 cocons en même temps",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🔌",
+	"id": "reseau_proximite",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Réseau de Proximité — Arcs & Relais",
+	"noTimer": false,
+	"params": {
+		"holdSec": 0.65,
+		"levels": 2.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Réseau Proximité",
+	"tags": [
+		"opus",
+		"mecanoptique"
+	],
+	"uid": "mg_mq19rsxp00",
+	"weight": 100.0
+}

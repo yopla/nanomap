@@ -1,0 +1,41 @@
+{
+	"accentColor": "#f472b6",
+	"allowRepeat": false,
+	"description": "Échange les convives dinos adjacents pour placer chaque invité exactement en face de son partenaire de même couleur sur 3 tables.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/table_dino_party",
+	"gesture": "Tapote 2 dinos adjacents pour échanger",
+	"goal": "Aligne les paires sur 3 tables",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🍽️",
+	"id": "table_dino_party",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Banquet Dino — Face à Face",
+	"noTimer": false,
+	"params": {
+		"levelCount": 3.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Banquet Dino",
+	"tags": [],
+	"uid": "mg_da38prty00",
+	"weight": 100.0
+}

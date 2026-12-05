@@ -1,0 +1,44 @@
+{
+	"accentColor": "#38d6ff",
+	"allowRepeat": false,
+	"description": "Englobe à la fois tes drones alliés et une cible ennemie dans ton cercle de commandement pour lancer l'assaut automatique.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/cercle_drones",
+	"gesture": "Déplace le cercle sur drones + ennemis",
+	"goal": "Détruis 12 cibles avec tes drones",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🎯",
+	"id": "cercle_drones",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Cercle de Commandement — Drones",
+	"noTimer": false,
+	"params": {
+		"maxLives": 3.0,
+		"targetCount": 12.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Cercle Drones",
+	"tags": [
+		"action"
+	],
+	"uid": "mg_da35att000",
+	"weight": 100.0
+}

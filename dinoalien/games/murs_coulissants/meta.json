@@ -1,0 +1,46 @@
+{
+	"accentColor": "#22d3ee",
+	"allowRepeat": false,
+	"description": "Bondis de rangée en rangée à travers les brèches des murs néon coulissants sans percuter les mâchoires laser.",
+	"durationSec": 42.0,
+	"enabled": true,
+	"folder": "games/murs_coulissants",
+	"gesture": "Tapote (ou ↑ / Espace) pour bondir • Glisse pour te décaler",
+	"goal": "Franchis 15 rangées de murs coulissants avant la fin du chrono",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🧱",
+	"id": "murs_coulissants",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Murs Coulissants — Saut Néon",
+	"noTimer": false,
+	"params": {
+		"hearts": 3.0,
+		"targetRows": 15.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		},
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Murs Coulissants",
+	"tags": [
+		"opus",
+		"spawn",
+		"action"
+	],
+	"uid": "mg_sa02murs00",
+	"weight": 100.0
+}

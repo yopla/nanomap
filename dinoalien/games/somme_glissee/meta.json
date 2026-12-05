@@ -1,0 +1,45 @@
+{
+	"accentColor": "#facc15",
+	"allowRepeat": false,
+	"description": "Trace un chemin orthogonal continu sur la grille 6×6 de chiffres 1-9 pour égaler exactement la somme cible affichée et décoder 8 codes stellaires.",
+	"durationSec": 55.0,
+	"enabled": true,
+	"folder": "games/somme_glissee",
+	"gesture": "Trace un chemin orthogonal continu",
+	"goal": "Valide 8 sommes cibles exactes",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🔢",
+	"id": "somme_glissee",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Somme Glissée — Code Stellaire",
+	"noTimer": false,
+	"params": {
+		"gridSize": 6.0,
+		"targetCount": 8.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Somme Glissée",
+	"tags": [
+		"opus",
+		"spawn"
+	],
+	"uid": "mg_sa09somm00",
+	"weight": 100.0
+}

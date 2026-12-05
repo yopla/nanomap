@@ -1,0 +1,47 @@
+{
+	"accentColor": "#c084fc",
+	"allowRepeat": false,
+	"description": "Marche autour des planétoïdes sous gravité radiale 360°, bondis d'astre en astre et collecte 8 cristaux en esquivant le Golem Gravité.",
+	"durationSec": 48.0,
+	"enabled": true,
+	"folder": "games/golem_gravite",
+	"gesture": "Maintiens pour orbiter • Tapote loin ou Espace pour bondir",
+	"goal": "Ramasse 8 cristaux (3 PV)",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🗿",
+	"id": "golem_gravite",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Golem Gravité — Orbite Planétoïde",
+	"noTimer": false,
+	"params": {
+		"maxHp": 3.0,
+		"targetCrystals": 8.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Golem Gravité",
+	"tags": [
+		"opus",
+		"spawass",
+		"action",
+		"com:repousse"
+	],
+	"uid": "mg_sa27golm00",
+	"weight": 100.0
+}

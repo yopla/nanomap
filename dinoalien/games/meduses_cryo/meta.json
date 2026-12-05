@@ -1,0 +1,46 @@
+{
+	"accentColor": "#7dd3fc",
+	"allowRepeat": false,
+	"description": "Gèle les méduses cryogéniques en plateformes de glace pour propulser l'alien parmi les flocons rebondissants jusqu'à 40 m.",
+	"durationSec": 45.0,
+	"enabled": true,
+	"folder": "games/meduses_cryo",
+	"gesture": "Tapote une méduse pour la geler • Glisse pour guider",
+	"goal": "Grimpe à 40 m sans chuter",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🪼",
+	"id": "meduses_cryo",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Méduses Cryo — Ascension Givrée",
+	"noTimer": false,
+	"params": {
+		"freezeDuration": 4.0,
+		"targetAlt": 40.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Méduses Cryo",
+	"tags": [
+		"opus",
+		"spawass",
+		"action"
+	],
+	"uid": "mg_sa26medu00",
+	"weight": 100.0
+}

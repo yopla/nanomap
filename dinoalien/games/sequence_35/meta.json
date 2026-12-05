@@ -1,0 +1,41 @@
+{
+	"accentColor": "#06b6d4",
+	"allowRepeat": false,
+	"description": "Tapote les 16 panneaux néon mélangés de 1 à 16 dans l'ordre croissant le plus vite possible.",
+	"durationSec": 32.0,
+	"enabled": true,
+	"folder": "games/sequence_35",
+	"gesture": "Tapote 1 → 16 dans l'ordre",
+	"goal": "Valide les 16 panneaux chrono",
+	"highScore": {
+		"enabled": true,
+		"stars": true,
+		"time": true
+	},
+	"icon": "🔢",
+	"id": "sequence_35",
+	"introDurationSec": 2.8,
+	"maxStars": 10.0,
+	"name": "Séquence Éclair — Panneaux 1 à 16",
+	"noTimer": false,
+	"params": {
+		"gridSize": 4.0
+	},
+	"pauseHighScores": [
+		{
+			"icon": "⭐",
+			"label": "Étoile record",
+			"metric": "stars"
+		},
+		{
+			"icon": "⏱️",
+			"label": "Temps record",
+			"metric": "time"
+		}
+	],
+	"restGame": false,
+	"shortTitle": "Séquence 1→16",
+	"tags": [],
+	"uid": "mg_da18seq350",
+	"weight": 100.0
+}
