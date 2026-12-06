@@ -37,9 +37,7 @@
 	],
 	"restGame": false,
 	"shortTitle": "Warp Pong",
-	"tags": [
-		"action"
-	],
+	"tags": [],
 	"uid": "mg_da07wpong0",
 	"weight": 100.0
 }

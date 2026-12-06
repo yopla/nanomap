@@ -37,9 +37,7 @@
 	],
 	"restGame": false,
 	"shortTitle": "Artillerie",
-	"tags": [
-		"action"
-	],
+	"tags": [],
 	"uid": "mg_da23artil0",
 	"weight": 100.0
 }

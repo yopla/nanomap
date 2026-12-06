@@ -108,7 +108,7 @@
       if (vf && Array.isArray(vf.types) && vf.types.length > 0 && typeof window !== "undefined" && typeof window.DinoAlienGetGameRatings === "function") {
         const thr = Math.max(0, Number(vf.threshold) || 0);
         const voted = pool.filter((g) => {
-          const r = window.DinoAlienGetGameRatings(g) || {};
+          const r = window.DinoAlienGetGameRatings(g, vf.scope === "total" ? "total" : "player") || {};
           const total = Object.values(r).reduce((a, v) => a + (Number(v) || 0), 0);
           return vf.types.some((t) => (t === "none" ? total <= 0 : (Number(r[t]) || 0) > thr));
         });

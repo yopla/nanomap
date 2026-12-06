@@ -40,8 +40,7 @@
 	"shortTitle": "Duel de Chars",
 	"tags": [
 		"opus",
-		"spawn",
-		"action"
+		"spawn"
 	],
 	"uid": "mg_sa05char00",
 	"weight": 100.0

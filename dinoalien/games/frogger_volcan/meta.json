@@ -36,9 +36,7 @@
 	],
 	"restGame": false,
 	"shortTitle": "Frogger Lave",
-	"tags": [
-		"action"
-	],
+	"tags": [],
 	"uid": "mg_da15frogr0",
 	"weight": 100.0
 }

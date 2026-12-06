@@ -38,9 +38,7 @@
 	],
 	"restGame": false,
 	"shortTitle": "Bomberman",
-	"tags": [
-		"action"
-	],
+	"tags": [],
 	"uid": "mg_da12bman00",
 	"weight": 100.0
 }

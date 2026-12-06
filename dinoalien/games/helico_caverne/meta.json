@@ -39,8 +39,7 @@
 	"shortTitle": "Hélico Caverne",
 	"tags": [
 		"opus",
-		"spawn",
-		"action"
+		"spawn"
 	],
 	"uid": "mg_sa13heli00",
 	"weight": 100.0

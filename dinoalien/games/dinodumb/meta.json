@@ -185,9 +185,7 @@
 	"restGame": false,
 	"shortTitle": "DinoDumb",
 	"skipIntro": true,
-	"tags": [
-		"action"
-	],
+	"tags": [],
 	"uid": "dijioDumb",
 	"weight": 340.0
 }

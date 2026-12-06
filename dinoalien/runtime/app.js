@@ -2487,15 +2487,19 @@
       const types = Array.isArray(vf.types) ? vf.types : [];
       const chk = (id, label) => `<label style="display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0"><input type="checkbox" class="cust-vote-type" value="${id}" ${types.includes(id) ? "checked" : ""}/> ${label}</label>`;
       const boxes = chk("none", "Non voté") + ITEMS.map((it) => chk(it.id, `${it.icon || it.emoji || ""} ${it.label || it.name || it.id}`)).join("");
+      const sc = vf.scope === "total" ? "total" : "player";
+      form.innerHTML += `<div class="custom-row"><label>Votes de</label><select id="cust-vote-scope"><option value="player" ${sc === "player" ? "selected" : ""}>Joueur</option><option value="total" ${sc === "total" ? "selected" : ""}>Total (tous les joueurs)</option></select></div>`;
       form.innerHTML += `<div class="custom-row"><label>Filtre votes</label><div>${boxes}</div></div>
         <div class="custom-row"><label>Seuil (votes &gt;)</label><input id="cust-vote-thr" type="number" min="0" style="width:70px" value="${Math.max(0, Number(vf.threshold) || 0)}"/></div>`;
     }
     showOverlay(screenCustom);
   }
 
-  window.DinoAlienGetGameRatings = (g) => {
+  window.DinoAlienGetGameRatings = (g, scope) => {
     const k = getGameSyncKey(g);
-    return k && Sync && typeof Sync.getGameRatings === "function" ? Sync.getGameRatings(k) : {};
+    if (!k || !Sync) return {};
+    if (scope === "total" && typeof Sync.getGlobalGameRatings === "function") return Sync.getGlobalGameRatings(k) || {};
+    return typeof Sync.getGameRatings === "function" ? Sync.getGameRatings(k) : {};
   };
 
   let selectedRankItemId = null;
@@ -2996,7 +3000,9 @@
     if (pmaxEl) userCustomJourney.pauseMaxInterval = Math.max(userCustomJourney.pauseMinInterval, Number(pmaxEl.value) || 5);
     if (tagEl) userCustomJourney.tagFilter = tagEl.value;
     const thrEl = document.getElementById("cust-vote-thr");
+    const scopeEl = document.getElementById("cust-vote-scope");
     userCustomJourney.voteFilter = {
+      scope: scopeEl ? scopeEl.value : "player",
       types: Array.from(document.querySelectorAll(".cust-vote-type:checked")).map((c) => c.value),
       threshold: thrEl ? Math.max(0, Number(thrEl.value) || 0) : 0
     };

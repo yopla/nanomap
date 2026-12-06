@@ -39,8 +39,7 @@
 	"shortTitle": "Interception Missiles",
 	"tags": [
 		"opus",
-		"spawn",
-		"action"
+		"spawn"
 	],
 	"uid": "mg_sa06miss00",
 	"weight": 100.0

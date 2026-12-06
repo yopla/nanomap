@@ -138,9 +138,7 @@
 	"restGame": false,
 	"shortTitle": "Course 2D",
 	"skipIntro": true,
-	"tags": [
-		"action"
-	],
+	"tags": [],
 	"uid": "mg_722ed40428",
 	"weight": 260.0
 }

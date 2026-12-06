@@ -12,24 +12,6 @@
 		{
 			"color": "#38bdf8",
 			"icon": "🏷️",
-			"id": "action",
-			"itemId": "gem_classic",
-			"label": "action",
-			"noTimer": false,
-			"system": false
-		},
-		{
-			"color": "#38bdf8",
-			"icon": "🏷️",
-			"id": "audio",
-			"itemId": "gem_classic",
-			"label": "audio",
-			"noTimer": false,
-			"system": false
-		},
-		{
-			"color": "#38bdf8",
-			"icon": "🏷️",
 			"id": "cerebral",
 			"itemId": "gem_classic",
 			"label": "cerebral",
@@ -120,15 +102,6 @@
 		{
 			"color": "#38bdf8",
 			"icon": "🏷️",
-			"id": "oo",
-			"itemId": "gem_classic",
-			"label": "oo",
-			"noTimer": false,
-			"system": false
-		},
-		{
-			"color": "#38bdf8",
-			"icon": "🏷️",
 			"id": "opus",
 			"itemId": "gem_classic",
 			"label": "opus",
@@ -160,15 +133,6 @@
 			"id": "spawn",
 			"itemId": "gem_classic",
 			"label": "spawn",
-			"noTimer": false,
-			"system": false
-		},
-		{
-			"color": "#38bdf8",
-			"icon": "🏷️",
-			"id": "we",
-			"itemId": "gem_classic",
-			"label": "wé",
 			"noTimer": false,
 			"system": false
 		}

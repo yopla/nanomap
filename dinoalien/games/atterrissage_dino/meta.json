@@ -39,9 +39,7 @@
 	],
 	"restGame": false,
 	"shortTitle": "Atterrisseur",
-	"tags": [
-		"action"
-	],
+	"tags": [],
 	"uid": "mg_da02aster0",
 	"weight": 100.0
 }

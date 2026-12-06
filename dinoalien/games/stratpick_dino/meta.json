@@ -140,9 +140,7 @@
 	"restGame": false,
 	"shortTitle": "StratPick",
 	"skipIntro": true,
-	"tags": [
-		"action"
-	],
+	"tags": [],
 	"uid": "mg_sp9a41e82b",
 	"weight": 260.0
 }

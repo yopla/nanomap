@@ -38,9 +38,7 @@
 	],
 	"restGame": false,
 	"shortTitle": "Capture Qix",
-	"tags": [
-		"action"
-	],
+	"tags": [],
 	"uid": "mg_da30qix000",
 	"weight": 100.0
 }
