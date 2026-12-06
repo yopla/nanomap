@@ -112,7 +112,7 @@
           const total = Object.values(r).reduce((a, v) => a + (Number(v) || 0), 0);
           return vf.types.some((t) => (t === "none" ? total <= 0 : (Number(r[t]) || 0) > thr));
         });
-        if (voted.length > 0) pool = voted;
+        pool = voted;
       }
       return pool;
     }
@@ -190,6 +190,7 @@
       cfg,
       isPauseGame,
       isRestGame: isPauseGame,
+      getActivePool,
       getPausePool,
       pickPauseGame,
       nextStep,

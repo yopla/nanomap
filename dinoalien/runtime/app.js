@@ -1685,14 +1685,31 @@
     showOverlay(screenGameover);
   }
 
+  let startingRun = false;
+
   async function startNewRun() {
-    const vf = userCustomJourney.voteFilter;
-    if (vf && vf.scope === "total" && Array.isArray(vf.types) && vf.types.length > 0 && Sync && typeof Sync.fetchGameRatings === "function") {
-      try {
-        await Promise.all(GAMES_META.map((g) => Sync.fetchGameRatings(getGameSyncKey(g))));
-      } catch (_e) {}
+    if (startingRun) return;
+    startingRun = true;
+    try {
+      const vf = userCustomJourney.voteFilter;
+      if (vf && vf.scope === "total" && Array.isArray(vf.types) && vf.types.length > 0 && Sync) {
+        let fetchedAll = false;
+        if (typeof Sync.fetchAllRatings === "function") {
+          try {
+            const res = await Sync.fetchAllRatings();
+            fetchedAll = Boolean(res && res.ok);
+          } catch (_e) {}
+        }
+        if (!fetchedAll && typeof Sync.fetchGameRatings === "function") {
+          try {
+            await Promise.all(GAMES_META.map((g) => Sync.fetchGameRatings(getGameSyncKey(g))));
+          } catch (_e) {}
+        }
+      }
+      startNewRunNow();
+    } finally {
+      startingRun = false;
     }
-    startNewRunNow();
   }
 
   function startNewRunNow() {
@@ -1701,6 +1718,13 @@
     appState.tryMode = false;
     if (typeof Rewards.resetCarry === "function") Rewards.resetCarry();
     journey = window.DinoAlienJourney.createJourneyManager(userCustomJourney, GAMES_META);
+    const vf = userCustomJourney.voteFilter;
+    if (vf && Array.isArray(vf.types) && vf.types.length > 0 && typeof journey.getActivePool === "function" && journey.getActivePool().length === 0) {
+      if (typeof window.alert === "function") {
+        window.alert("Aucun mini-jeu ne correspond au filtre de votes sélectionné.");
+      }
+      return;
+    }
     appState.run = {
       lives: Math.max(1, Number(userCustomJourney.maxLives) || 3),
       score: 0,
@@ -2506,10 +2530,25 @@
   }
 
   window.DinoAlienGetGameRatings = (g, scope) => {
-    const k = getGameSyncKey(g);
-    if (!k || !Sync) return {};
-    if (scope === "total" && typeof Sync.getGlobalGameRatings === "function") return Sync.getGlobalGameRatings(k) || {};
-    return typeof Sync.getGameRatings === "function" ? Sync.getGameRatings(k) : {};
+    if (!g || !Sync) return {};
+    const keys = [];
+    if (g.uid) keys.push(String(g.uid));
+    if (g.id && !keys.includes(String(g.id))) keys.push(String(g.id));
+    if (keys.length === 0) return {};
+    const getter = (scope === "total" && typeof Sync.getGlobalGameRatings === "function")
+      ? Sync.getGlobalGameRatings
+      : (typeof Sync.getGameRatings === "function" ? Sync.getGameRatings : null);
+    if (!getter) return {};
+    if (keys.length === 1) return getter(keys[0]) || {};
+    const merged = {};
+    for (const k of keys) {
+      const map = getter(k) || {};
+      for (const [itemId, val] of Object.entries(map)) {
+        const n = Math.max(0, Number(val) || 0);
+        if (n > 0) merged[itemId] = (Number(merged[itemId]) || 0) + n;
+      }
+    }
+    return merged;
   };
 
   let selectedRankItemId = null;

@@ -888,6 +888,46 @@
     return out;
   }
 
+  async function fetchAllRatings() {
+    if (!isFirebaseActive()) {
+      return { ok: true, ratings: Object.assign({}, globalRatingsCache) };
+    }
+    const base = fbCfg.databaseURL.replace(/\/+$/, "");
+    try {
+      const res = await fetch(`${base}/ratings.json`);
+      if (res.ok) {
+        const obj = await res.json();
+        const remote = obj && typeof obj === "object" ? obj : {};
+        const nextAll = {};
+        for (const [gameId, gameObj] of Object.entries(remote)) {
+          if (!gameId || !gameObj || typeof gameObj !== "object") continue;
+          const nextMap = {};
+          for (const [itemId, rawVal] of Object.entries(gameObj)) {
+            const baseVal = Math.max(0, Math.round(Number(rawVal) || 0));
+            const pending = Number(pendingRatingDeltas[ratingKey(gameId, itemId)]) || 0;
+            nextMap[itemId] = Math.max(0, baseVal + pending);
+          }
+          nextAll[gameId] = nextMap;
+        }
+        // Inclut aussi les items avec un delta en attente non encore créés sur Firebase
+        for (const [k, deltaVal] of Object.entries(pendingRatingDeltas)) {
+          if (!deltaVal) continue;
+          const sep = k.indexOf("::");
+          if (sep <= 0) continue;
+          const gid = k.slice(0, sep);
+          const iid = k.slice(sep + 2);
+          nextAll[gid] = nextAll[gid] || {};
+          if (nextAll[gid][iid] === undefined) {
+            nextAll[gid][iid] = Math.max(0, Math.round(Number(deltaVal) || 0));
+          }
+        }
+        globalRatingsCache = nextAll;
+        return { ok: true, ratings: Object.assign({}, nextAll) };
+      }
+    } catch (_e) {}
+    return { ok: false, ratings: Object.assign({}, globalRatingsCache) };
+  }
+
   async function fetchGameRatings(gameId) {
     if (!gameId) return {};
     if (!isFirebaseActive()) {
@@ -1546,6 +1586,7 @@
     getGameRatings,
     getGlobalGameRatings,
     fetchGameRatings,
+    fetchAllRatings,
     resetLocalScores,
     getScoreEpoch() { return Math.max(1, Math.floor(Number(fbCfg.scoreResetEpoch) || 1)); },
     seedTagsFromBoot,
