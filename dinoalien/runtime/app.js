@@ -1685,7 +1685,17 @@
     showOverlay(screenGameover);
   }
 
-  function startNewRun() {
+  async function startNewRun() {
+    const vf = userCustomJourney.voteFilter;
+    if (vf && vf.scope === "total" && Array.isArray(vf.types) && vf.types.length > 0 && Sync && typeof Sync.fetchGameRatings === "function") {
+      try {
+        await Promise.all(GAMES_META.map((g) => Sync.fetchGameRatings(getGameSyncKey(g))));
+      } catch (_e) {}
+    }
+    startNewRunNow();
+  }
+
+  function startNewRunNow() {
     Audio.unlock();
     closeTryMenu();
     appState.tryMode = false;
