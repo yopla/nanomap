@@ -792,9 +792,11 @@
         device.queue.writeBuffer(dynSkyUniformBuffer, 0, mvpSky);
       }
 
-      wallUniformData.set(mvp, 0);
-      wallUniformData[16] = state.wallAlpha;
-      device.queue.writeBuffer(wallUniformBuffer, 0, wallUniformData);
+      if (state.wallAlpha > 0.001) {
+        wallUniformData.set(mvp, 0);
+        wallUniformData[16] = state.wallAlpha;
+        device.queue.writeBuffer(wallUniformBuffer, 0, wallUniformData);
+      }
 
       if (state.overlayAlpha > 0.001) {
         overlayUniformData.set(mvp, 0);

@@ -1,7 +1,7 @@
 {
   "camera": {
     "fov": 82.0,
-    "fovMax": 115.0,
+    "fovMax": 150.0,
     "fovMin": 28.0,
     "invertDrag": false,
     "pitchDeg": -0.9,
@@ -18,7 +18,7 @@
     "gdriveProxyUrl": "https://h2-gdrive-proxy.free-ml-test01.workers.dev/",
     "includeFileFallback": false,
     "showFps": false,
-    "version": "v0.1.42"
+    "version": "v0.1.43"
   },
   "interaction": {
     "actionModeDefault": false,

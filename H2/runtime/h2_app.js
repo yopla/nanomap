@@ -203,7 +203,8 @@
       const useCloud = Boolean(brumeApi && brumeApi.params && brumeApi.params.useCloudBw);
       const activeSource = useCloud ? brumeApi.getCloudBwCanvas() : baseSkySource;
       if (useCloud && renderer && renderer.state) {
-        renderer.state.showSkySphere = true;
+        const sa = typeof renderer.state.skyAlpha === "number" ? renderer.state.skyAlpha : 1.0;
+        renderer.state.showSkySphere = sa > 0.001;
       }
       if (activeSource && typeof renderer.setSkyTextureSource === "function") {
         renderer.setSkyTextureSource(activeSource);
@@ -381,6 +382,14 @@
         })
       : null;
 
+    if (typeof window.initH2TouchMenuGuard === "function") {
+      window.initH2TouchMenuGuard([
+        document.querySelector(".settings-body"),
+        document.querySelector(".library-body"),
+        document.getElementById("quit-confirm-card")
+      ]);
+    }
+
     const interactions = [];
     let manualStepMode = false;
 
@@ -392,9 +401,12 @@
       const safeDt = Math.min(0.1, Math.max(0.0005, dt));
       camera.update(safeDt);
       if (colliderApi) colliderApi.step(safeDt);
-      if (brumeApi) brumeApi.step(safeDt);
-      if (brumePatchApi) brumePatchApi.step(safeDt);
-      if (rippleApi) rippleApi.step(safeDt);
+      const skyVisible = Boolean(renderer && renderer.state && renderer.state.skyAlpha > 0.001);
+      if (skyVisible) {
+        if (brumeApi) brumeApi.step(safeDt);
+        if (brumePatchApi) brumePatchApi.step(safeDt);
+        if (rippleApi) rippleApi.step(safeDt);
+      }
       if (bebeteApi) bebeteApi.step(safeDt);
       if (kaniApi) kaniApi.step(safeDt);
       if (sauteurApi) sauteurApi.step(safeDt);

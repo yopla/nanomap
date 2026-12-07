@@ -39,7 +39,7 @@
     stepScale: 1.0,
     undulation: 1.0,
     color: "#46f0a8",
-    clickMode: "libre", // "libre" | "proche" | "autonome"
+    clickMode: "proche", // "libre" | "proche" | "autonome"
     showClickFeedback: true,
     persistFeedback: false
   };
@@ -539,7 +539,7 @@
       const speed = clamp(Number(params.speed) || 0.65, 0.05, 3.0);
       const stepScale = clamp(Number(params.stepScale) || 1.0, 0.4, 2.5);
       const undul = clamp(Number(params.undulation) || 1.0, 0.0, 2.5);
-      const clickMode = params.clickMode || "libre";
+      const clickMode = params.clickMode || "proche";
 
       const cfg = getSkyConfig();
       const kHead = getScaleKAt(w.pos, w.u);
@@ -1166,6 +1166,9 @@
     const storageKey = "h2_bebete_params_v2";
     const slotId = "bebete";
     const stored = loadStored(storageKey);
+    if (stored && stored._clickModeDefaultVer !== 2) {
+      delete stored.clickMode;
+    }
     const cfg = initialCfg && typeof initialCfg === "object" ? initialCfg : {};
     const params = Object.assign({}, DEFAULT_UNIFIED_PARAMS, cfg, stored);
 
@@ -1187,7 +1190,7 @@
     params.color = typeof params.color === "string" && /^#[0-9a-fA-F]{6}$/.test(params.color.trim())
       ? params.color.trim()
       : DEFAULT_UNIFIED_PARAMS.color;
-    params.clickMode = (params.clickMode === "proche" || params.clickMode === "autonome") ? params.clickMode : "libre";
+    params.clickMode = (params.clickMode === "libre" || params.clickMode === "autonome") ? params.clickMode : "proche";
     params.showClickFeedback = params.showClickFeedback !== false;
     params.persistFeedback = Boolean(params.persistFeedback);
     const comp = String(params.compensation || "simple");
@@ -1328,7 +1331,7 @@
     }
 
     function persist() {
-      saveStored(storageKey, params);
+      saveStored(storageKey, Object.assign({}, params, { _clickModeDefaultVer: 2 }));
     }
 
     return {
@@ -1378,8 +1381,8 @@
           const s = String(value || "").trim();
           if (/^#[0-9a-fA-F]{6}$/.test(s)) params.color = s;
         } else if (key === "clickMode") {
-          const m = String(value || "libre");
-          params.clickMode = (m === "proche" || m === "autonome") ? m : "libre";
+          const m = String(value || "proche");
+          params.clickMode = (m === "libre" || m === "autonome") ? m : "proche";
           if (params.clickMode === "autonome") {
             for (let i = 0; i < walkers.length; i++) {
               walkers[i].w.goingToClick = false;

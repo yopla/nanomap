@@ -342,6 +342,7 @@
       if (!renderer || !renderer.state) return;
       const wa = typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.15;
       const sa = typeof renderer.state.skyAlpha === "number" ? renderer.state.skyAlpha : 1.0;
+      renderer.state.showSkySphere = sa > 0.001;
       if (upackAlphaSlider) upackAlphaSlider.value = String(wa.toFixed(2));
       if (upackAlphaVal) upackAlphaVal.textContent = Math.round(wa * 100) + "%";
       if (skyAlphaSlider) skyAlphaSlider.value = String(sa.toFixed(2));
@@ -696,7 +697,8 @@
       if (!entry) return;
       activeSkyId = entry.id;
       if (renderer && renderer.state) {
-        renderer.state.showSkySphere = true;
+        const sa = typeof renderer.state.skyAlpha === "number" ? renderer.state.skyAlpha : 1.0;
+        renderer.state.showSkySphere = sa > 0.001;
       }
       if (brume && brume.params && brume.params.useCloudBw) {
         brume.setParam("useCloudBw", false);
@@ -1127,7 +1129,7 @@
         const safeVal = Number.isFinite(val) ? val : 1.0;
         if (renderer && renderer.state) {
           renderer.state.skyAlpha = safeVal;
-          if (safeVal > 0.001) renderer.state.showSkySphere = true;
+          renderer.state.showSkySphere = safeVal > 0.001;
         }
         if (skyAlphaVal) skyAlphaVal.textContent = Math.round(safeVal * 100) + "%";
         if (settings) {
@@ -1631,7 +1633,7 @@
         if (undulSlider) undulSlider.value = p.undulation.toFixed(2);
         if (undulVal) undulVal.textContent = p.undulation.toFixed(2);
         if (colorEl) colorEl.value = p.color;
-        if (clickModeEl) clickModeEl.value = String(p.clickMode || "libre");
+        if (clickModeEl) clickModeEl.value = String(p.clickMode || "proche");
         if (feedbackEl) feedbackEl.checked = p.showClickFeedback !== false;
         if (feedbackKeepEl) feedbackKeepEl.checked = Boolean(p.persistFeedback);
         syncActiveBadges();
@@ -1741,7 +1743,7 @@
         if (reachSlider) reachSlider.value = p.legReach.toFixed(2);
         if (reachVal) reachVal.textContent = Math.round(p.legReach * 100) + " cm";
         if (colorEl) colorEl.value = p.color;
-        if (clickModeEl) clickModeEl.value = String(p.clickMode || "libre");
+        if (clickModeEl) clickModeEl.value = String(p.clickMode || "proche");
         if (feedbackEl) feedbackEl.checked = p.showClickFeedback !== false;
         syncColliderStatus();
         syncActiveBadges();
@@ -1882,7 +1884,7 @@
         if (undulSlider) undulSlider.value = p.undulation.toFixed(2);
         if (undulVal) undulVal.textContent = p.undulation.toFixed(2);
         if (colorEl) colorEl.value = p.color;
-        if (clickModeEl) clickModeEl.value = String(p.clickMode || "libre");
+        if (clickModeEl) clickModeEl.value = String(p.clickMode || "proche");
         if (feedbackEl) feedbackEl.checked = p.showClickFeedback !== false;
         syncActiveBadges();
       }

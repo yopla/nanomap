@@ -2,14 +2,32 @@
 // - Mode Navigation : 1 doigt / Clic G = Yaw/Pitch, 2 doigts / molette = zoom FOV
 // - Mode Action : 2 doigts (centroïde + pinch) / Clic D = Yaw/Pitch + zoom FOV
 (function () {
+  function isMobileDevice() {
+    if (typeof navigator === "undefined") return false;
+    const ua = navigator.userAgent || "";
+    if (/Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua)) {
+      return true;
+    }
+    if (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua)) {
+      return true;
+    }
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      try {
+        if (window.matchMedia("(pointer: coarse)").matches) return true;
+      } catch (_) {}
+    }
+    return false;
+  }
+
   window.createH2Camera = function createH2Camera(canvas, camCfg, onCameraChange) {
+    const isMobile = isMobileDevice();
     const defaults = Object.assign({
       position: [0.0, 0.6, 0.0],
       yawDeg: 0.0,
       pitchDeg: 0.0,
       fov: 75.0,
       fovMin: 28.0,
-      fovMax: 115.0,
+      fovMax: 150.0,
       sensitivity: 1.0,
       invertDrag: false
     }, camCfg || {});
@@ -20,8 +38,12 @@
     const TOP_DEFAULT_YAW_DEG = 0.0;
     const TOP_DEFAULT_PITCH_DEG = -60.0;
     const TOP_DEFAULT_FOV = 68.0;
+    const fovMin = Number(defaults.fovMin) || 28.0;
+    const fovMax = Math.max(Number(defaults.fovMax) || 150.0, 150.0);
+    const initFov = window.H2Math.clamp(Number(defaults.fov) || 75.0, fovMin, fovMax);
 
     const camera = {
+      isMobile,
       position: centerPosition.slice(0, 3),
       viewMode: "center",
       orbitDistance: 0.0,
@@ -32,11 +54,11 @@
       pitchDeg: window.H2Math.clamp(Number(defaults.pitchDeg) || 0.0, -85.0, 85.0),
       targetYawDeg: Number(defaults.yawDeg) || 0.0,
       targetPitchDeg: window.H2Math.clamp(Number(defaults.pitchDeg) || 0.0, -85.0, 85.0),
-      fovMin: Number(defaults.fovMin) || 28.0,
-      fovMax: Number(defaults.fovMax) || 115.0,
-      fov: window.H2Math.clamp(Number(defaults.fov) || 75.0, Number(defaults.fovMin) || 28.0, Number(defaults.fovMax) || 115.0),
-      targetFov: window.H2Math.clamp(Number(defaults.fov) || 75.0, Number(defaults.fovMin) || 28.0, Number(defaults.fovMax) || 115.0),
-      sensitivity: Number(defaults.sensitivity) || 1.0,
+      fovMin,
+      fovMax,
+      fov: initFov,
+      targetFov: initFov,
+      sensitivity: isMobile ? 2.5 : (Number(defaults.sensitivity) || 1.0),
       invertDrag: Boolean(defaults.invertDrag),
       aspect: 1.0,
       isInputBlocked() {

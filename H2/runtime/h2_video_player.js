@@ -544,31 +544,41 @@
     function tick() {
       const pCh = channels.packed;
       if (pCh && pCh.video && pCh.video.readyState >= 2) {
-        const v = pCh.video;
-        if (pCh.dirty || v.currentTime !== pCh.lastTime) {
-          for (let i = 0; i < pCh.wallCanvases.length; i++) {
-            const r = pCh.wallRects[i];
-            pCh.wallContexts[i].drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, r.dw, r.dh);
-            if (renderer && typeof renderer.setWallTextureSource === "function") {
-              renderer.setWallTextureSource(i, pCh.wallCanvases[i]);
+        const wallsVisible = !(renderer && renderer.state && renderer.state.wallAlpha <= 0.001);
+        if (!wallsVisible) {
+          pCh.dirty = true;
+        } else {
+          const v = pCh.video;
+          if (pCh.dirty || v.currentTime !== pCh.lastTime) {
+            for (let i = 0; i < pCh.wallCanvases.length; i++) {
+              const r = pCh.wallRects[i];
+              pCh.wallContexts[i].drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, r.dw, r.dh);
+              if (renderer && typeof renderer.setWallTextureSource === "function") {
+                renderer.setWallTextureSource(i, pCh.wallCanvases[i]);
+              }
             }
+            pCh.dirty = false;
+            pCh.lastTime = v.currentTime;
           }
-          pCh.dirty = false;
-          pCh.lastTime = v.currentTime;
         }
       }
 
       const sCh = channels.sky;
       if (sCh && sCh.video && sCh.video.readyState >= 2) {
-        const v = sCh.video;
-        const cloudBwActive = Boolean(brume && brume.params && brume.params.useCloudBw);
-        if (!cloudBwActive && (sCh.dirty || v.currentTime !== sCh.lastTime)) {
-          sCh.skyCtx.drawImage(v, 0, 0, sCh.skyCanvas.width, sCh.skyCanvas.height);
-          if (renderer && typeof renderer.setSkyTextureSource === "function") {
-            renderer.setSkyTextureSource(sCh.skyCanvas);
+        const skyVisible = !(renderer && renderer.state && renderer.state.skyAlpha <= 0.001);
+        if (!skyVisible) {
+          sCh.dirty = true;
+        } else {
+          const v = sCh.video;
+          const cloudBwActive = Boolean(brume && brume.params && brume.params.useCloudBw);
+          if (!cloudBwActive && (sCh.dirty || v.currentTime !== sCh.lastTime)) {
+            sCh.skyCtx.drawImage(v, 0, 0, sCh.skyCanvas.width, sCh.skyCanvas.height);
+            if (renderer && typeof renderer.setSkyTextureSource === "function") {
+              renderer.setSkyTextureSource(sCh.skyCanvas);
+            }
+            sCh.dirty = false;
+            sCh.lastTime = v.currentTime;
           }
-          sCh.dirty = false;
-          sCh.lastTime = v.currentTime;
         }
       }
 

@@ -23,16 +23,9 @@
     const btnClose = document.getElementById("settings-close-btn");
     const sensSlider = document.getElementById("setting-sensitivity");
     const sensVal = document.getElementById("setting-sensitivity-val");
-    const fovSlider = document.getElementById("setting-fov");
-    const fovVal = document.getElementById("setting-fov-val");
     const invertToggle = document.getElementById("setting-invert-drag");
     const roofToggle = document.getElementById("setting-show-roof");
-    const skyToggle = document.getElementById("setting-show-sky");
-    const wallAlphaSlider = document.getElementById("setting-wall-alpha");
-    const wallAlphaVal = document.getElementById("setting-wall-alpha-val");
     const fpsToggle = document.getElementById("setting-show-fps");
-    const keepAwakeToggle = document.getElementById("setting-keep-awake");
-    const actionModeToggle = document.getElementById("setting-action-mode");
     const lpDurSlider = document.getElementById("setting-lp-duration");
     const lpDurVal = document.getElementById("setting-lp-duration-val");
     const lpCancelSlider = document.getElementById("setting-lp-cancel-px");
@@ -44,11 +37,14 @@
     let actionApiRef = null;
 
     const prefs = loadPrefs();
+    if (camera && camera.isMobile && prefs._mobileSensDefaultVer !== 2) {
+      delete prefs.sensitivity;
+    }
     if (typeof prefs.sensitivity === "number") camera.sensitivity = prefs.sensitivity;
     if (typeof prefs.invertDrag === "boolean") camera.invertDrag = prefs.invertDrag;
     if (typeof prefs.showRoof === "boolean") renderer.state.showRoof = prefs.showRoof;
-    if (typeof prefs.showSkySphere === "boolean") renderer.state.showSkySphere = prefs.showSkySphere;
     if (typeof prefs.skyAlpha === "number") renderer.state.skyAlpha = Math.max(0, Math.min(1, prefs.skyAlpha));
+    renderer.state.showSkySphere = (typeof renderer.state.skyAlpha === "number" ? renderer.state.skyAlpha : 1.0) > 0.001;
     if (typeof prefs.skySeamJarBack === "boolean") {
       if (typeof renderer.setSkySeamJarBack === "function") {
         renderer.setSkySeamJarBack(prefs.skySeamJarBack);
@@ -59,22 +55,21 @@
     if (typeof prefs.wallAlpha === "number") renderer.state.wallAlpha = Math.max(0, Math.min(1, prefs.wallAlpha));
     if (typeof prefs.overlayAlpha === "number") renderer.state.overlayAlpha = Math.max(0, Math.min(1, prefs.overlayAlpha));
     if (typeof prefs.showFps === "boolean" && fpsApi) fpsApi.setVisible(prefs.showFps);
-    if (typeof prefs.keepAwake === "boolean" && fullscreenApi && typeof fullscreenApi.setKeepAwakeEnabled === "function") {
-      fullscreenApi.setKeepAwakeEnabled(prefs.keepAwake);
+    if (fullscreenApi && typeof fullscreenApi.setKeepAwakeEnabled === "function") {
+      fullscreenApi.setKeepAwakeEnabled(true);
     }
 
     function currentPrefs() {
       return {
+        _mobileSensDefaultVer: 2,
         sensitivity: camera.sensitivity,
         invertDrag: camera.invertDrag,
         showRoof: renderer.state.showRoof,
-        showSkySphere: Boolean(renderer.state.showSkySphere),
         skyAlpha: typeof renderer.state.skyAlpha === "number" ? renderer.state.skyAlpha : 1.0,
         skySeamJarBack: Boolean(renderer.state.skySeamJarBack),
         wallAlpha: typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.15,
         overlayAlpha: typeof renderer.state.overlayAlpha === "number" ? renderer.state.overlayAlpha : 0.33,
         showFps: fpsApi ? fpsApi.isVisible() : false,
-        keepAwake: fullscreenApi && typeof fullscreenApi.isKeepAwakeEnabled === "function" ? fullscreenApi.isKeepAwakeEnabled() : true,
         longPressMs: actionApiRef ? actionApiRef.getLongPressMs() : (typeof prefs.longPressMs === "number" ? prefs.longPressMs : 450),
         longPressCancelPx: actionApiRef ? actionApiRef.getLongPressCancelPx() : (typeof prefs.longPressCancelPx === "number" ? prefs.longPressCancelPx : 12)
       };
@@ -85,28 +80,15 @@
     }
 
     function syncUi() {
-      if (sensSlider) sensSlider.value = String(camera.sensitivity.toFixed(2));
-      if (sensVal) sensVal.textContent = camera.sensitivity.toFixed(2) + "x";
-      if (fovSlider) {
-        fovSlider.min = String(camera.fovMin);
-        fovSlider.max = String(camera.fovMax);
-        fovSlider.value = String(Math.round(camera.targetFov));
+      if (sensSlider) {
+        if ((Number(sensSlider.max) || 0) < 4.0) sensSlider.max = "4.0";
+        sensSlider.value = String(camera.sensitivity.toFixed(2));
       }
-      if (fovVal) fovVal.textContent = Math.round(camera.targetFov) + "°";
+      if (sensVal) sensVal.textContent = camera.sensitivity.toFixed(2) + "x";
       if (invertToggle) invertToggle.checked = Boolean(camera.invertDrag);
       if (roofToggle) roofToggle.checked = Boolean(renderer.state.showRoof);
-      if (skyToggle) skyToggle.checked = Boolean(renderer.state.showSkySphere);
-      if (wallAlphaSlider) {
-        const wa = typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.15;
-        wallAlphaSlider.value = String(wa.toFixed(2));
-        if (wallAlphaVal) wallAlphaVal.textContent = Math.round(wa * 100) + "%";
-      }
       if (fpsToggle && fpsApi) fpsToggle.checked = Boolean(fpsApi.isVisible());
-      if (keepAwakeToggle && fullscreenApi && typeof fullscreenApi.isKeepAwakeEnabled === "function") {
-        keepAwakeToggle.checked = Boolean(fullscreenApi.isKeepAwakeEnabled());
-      }
       if (actionApiRef) {
-        if (actionModeToggle) actionModeToggle.checked = Boolean(actionApiRef.isActionActive());
         const lpMs = actionApiRef.getLongPressMs();
         if (lpDurSlider) lpDurSlider.value = String(lpMs);
         if (lpDurVal) lpDurVal.textContent = Math.round(lpMs) + " ms";
@@ -162,14 +144,6 @@
       });
     }
 
-    if (fovSlider) {
-      fovSlider.addEventListener("input", () => {
-        const val = Number(fovSlider.value) || 75.0;
-        camera.setTargetFov(val);
-        if (fovVal) fovVal.textContent = Math.round(camera.targetFov) + "°";
-      });
-    }
-
     if (invertToggle) {
       invertToggle.addEventListener("change", () => {
         camera.invertDrag = Boolean(invertToggle.checked);
@@ -184,40 +158,10 @@
       });
     }
 
-    if (skyToggle) {
-      skyToggle.addEventListener("change", () => {
-        renderer.state.showSkySphere = Boolean(skyToggle.checked);
-        savePrefs(currentPrefs());
-      });
-    }
-
-    if (wallAlphaSlider) {
-      wallAlphaSlider.addEventListener("input", () => {
-        const val = Math.max(0, Math.min(1, Number(wallAlphaSlider.value)));
-        renderer.state.wallAlpha = Number.isFinite(val) ? val : 0.15;
-        if (wallAlphaVal) wallAlphaVal.textContent = Math.round(renderer.state.wallAlpha * 100) + "%";
-        savePrefs(currentPrefs());
-        if (window.H2Studio && window.H2Studio.library && typeof window.H2Studio.library.syncOpacityUi === "function") {
-          window.H2Studio.library.syncOpacityUi();
-        }
-      });
-    }
-
     if (fpsToggle && fpsApi) {
       fpsToggle.addEventListener("change", () => {
         fpsApi.setVisible(Boolean(fpsToggle.checked));
         savePrefs(currentPrefs());
-      });
-    }
-
-    if (keepAwakeToggle && fullscreenApi && typeof fullscreenApi.setKeepAwakeEnabled === "function") {
-      keepAwakeToggle.addEventListener("change", () => {
-        const on = Boolean(keepAwakeToggle.checked);
-        fullscreenApi.setKeepAwakeEnabled(on);
-        savePrefs(currentPrefs());
-        if (typeof showToast === "function") {
-          showToast(on ? "Mise en veille désactivée (écran maintenu allumé)." : "Mise en veille autorisée.");
-        }
       });
     }
 
@@ -231,14 +175,6 @@
         actionApiRef.setLongPressCancelPx(prefs.longPressCancelPx);
       }
       syncUi();
-    }
-
-    if (actionModeToggle) {
-      actionModeToggle.addEventListener("change", () => {
-        if (!actionApiRef) return;
-        actionApiRef.setToggleActive(Boolean(actionModeToggle.checked));
-        syncUi();
-      });
     }
 
     if (lpDurSlider) {
@@ -327,5 +263,298 @@
 
     syncUi();
     return { open, close, isOpen, syncUi, savePrefsNow, bindAction };
+  };
+
+  const guardedTouchMenuContainers = typeof WeakSet === "function" ? new WeakSet() : null;
+
+  function installTouchMenuGuardOnContainer(scrollEl) {
+    if (!scrollEl || typeof scrollEl.addEventListener !== "function") return;
+    if (guardedTouchMenuContainers) {
+      if (guardedTouchMenuContainers.has(scrollEl)) return;
+      guardedTouchMenuContainers.add(scrollEl);
+    }
+
+    let lastScrollTs = -10000;
+    let activeTouch = null;
+    let suppressClickUntil = 0;
+    let lastTouchEndTs = -10000;
+    let postRangeGuard = null;
+    let allowSyntheticForEl = null;
+
+    function isRangeInput(el) {
+      return Boolean(
+        el &&
+        el.tagName === "INPUT" &&
+        String(el.type || "").toLowerCase() === "range" &&
+        !el.disabled
+      );
+    }
+
+    function computeRangeValueFromClientX(el, clientX) {
+      const rect = el.getBoundingClientRect();
+      const pad = Math.min(9, rect.width * 0.08);
+      const usable = Math.max(1, rect.width - pad * 2);
+      const ratio = Math.max(0, Math.min(1, (clientX - (rect.left + pad)) / usable));
+      const min = (el.min !== "" && Number.isFinite(Number(el.min))) ? Number(el.min) : 0;
+      const max = (el.max !== "" && Number.isFinite(Number(el.max))) ? Number(el.max) : 100;
+      const stepRaw = String(el.step || "1").trim();
+      const step = stepRaw === "any" ? 0 : (Number(stepRaw) > 0 ? Number(stepRaw) : 1);
+      const raw = min + ratio * (max - min);
+      const stepped = step > 0 ? (min + Math.round((raw - min) / step) * step) : raw;
+      const clamped = Math.max(min, Math.min(max, stepped));
+      const dotIdx = stepRaw.indexOf(".");
+      const decimals = (dotIdx >= 0 && step > 0) ? (stepRaw.length - dotIdx - 1) : 0;
+      if (decimals > 0) {
+        return String(Number(clamped.toFixed(decimals)));
+      }
+      return step > 0 ? String(Math.round(clamped)) : String(clamped);
+    }
+
+    function emitRangeValue(el, nextVal, eventType) {
+      el.value = String(nextVal);
+      allowSyntheticForEl = el;
+      try {
+        el.dispatchEvent(new Event(eventType, { bubbles: true }));
+      } finally {
+        allowSyntheticForEl = null;
+      }
+    }
+
+    scrollEl.addEventListener("scroll", () => {
+      lastScrollTs = performance.now();
+    }, { passive: true });
+
+    scrollEl.addEventListener("touchstart", (ev) => {
+      if (ev.touches.length !== 1) {
+        if (activeTouch && activeTouch.isRange && activeTouch.mode === "pending") {
+          activeTouch.mode = "scroll";
+          activeTouch.target.value = activeTouch.startValue;
+        }
+        return;
+      }
+      const t = ev.touches[0];
+      if (!t) return;
+      const now = performance.now();
+      const wasMomentum = (now - lastScrollTs) < 180;
+      if (!wasMomentum && (now - lastTouchEndTs) > 60) {
+        suppressClickUntil = 0;
+      }
+      const rawTarget = ev.target;
+      const target = rawTarget && rawTarget.nodeType === 3 ? rawTarget.parentElement : rawTarget;
+      const isRange = isRangeInput(target);
+      const touchState = {
+        id: t.identifier,
+        target,
+        isRange,
+        startValue: isRange ? target.value : "",
+        startX: t.clientX,
+        startY: t.clientY,
+        startScrollTop: scrollEl.scrollTop,
+        startScrollLeft: scrollEl.scrollLeft,
+        mode: "pending",
+        moved: false,
+        scrolled: false,
+        wasMomentum
+      };
+      activeTouch = touchState;
+
+      if (isRange) {
+        window.setTimeout(() => {
+          if (
+            activeTouch === touchState &&
+            touchState.mode === "pending" &&
+            touchState.target.value !== touchState.startValue
+          ) {
+            touchState.target.value = touchState.startValue;
+          }
+        }, 0);
+      }
+    }, { capture: true, passive: true });
+
+    scrollEl.addEventListener("touchmove", (ev) => {
+      if (!activeTouch) return;
+      if (ev.touches.length > 1) {
+        activeTouch.moved = true;
+        if (activeTouch.isRange) {
+          activeTouch.mode = "scroll";
+          activeTouch.target.value = activeTouch.startValue;
+        }
+        return;
+      }
+      let t = null;
+      for (let i = 0; i < ev.touches.length; i++) {
+        if (ev.touches[i].identifier === activeTouch.id) {
+          t = ev.touches[i];
+          break;
+        }
+      }
+      if (!t) return;
+
+      const dx = t.clientX - activeTouch.startX;
+      const dy = t.clientY - activeTouch.startY;
+      const dist = Math.hypot(dx, dy);
+      const dScroll =
+        Math.abs(scrollEl.scrollTop - activeTouch.startScrollTop) +
+        Math.abs(scrollEl.scrollLeft - activeTouch.startScrollLeft);
+
+      if (dScroll >= 2) {
+        activeTouch.scrolled = true;
+        activeTouch.moved = true;
+      }
+      if (dist >= 8) {
+        activeTouch.moved = true;
+      }
+
+      if (activeTouch.isRange) {
+        if (activeTouch.mode === "pending") {
+          if (
+            activeTouch.wasMomentum ||
+            activeTouch.scrolled ||
+            (Math.abs(dy) >= 6 && Math.abs(dy) >= Math.abs(dx) * 0.9)
+          ) {
+            activeTouch.mode = "scroll";
+            activeTouch.target.value = activeTouch.startValue;
+          } else if (Math.abs(dx) >= 8 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+            activeTouch.mode = "scrub";
+            if (ev.cancelable) ev.preventDefault();
+            emitRangeValue(
+              activeTouch.target,
+              computeRangeValueFromClientX(activeTouch.target, t.clientX),
+              "input"
+            );
+          }
+        } else if (activeTouch.mode === "scrub") {
+          if (ev.cancelable) ev.preventDefault();
+          emitRangeValue(
+            activeTouch.target,
+            computeRangeValueFromClientX(activeTouch.target, t.clientX),
+            "input"
+          );
+        } else {
+          if (activeTouch.target.value !== activeTouch.startValue) {
+            activeTouch.target.value = activeTouch.startValue;
+          }
+        }
+      }
+    }, { capture: true, passive: false });
+
+    function onTouchEndOrCancel(ev) {
+      if (!activeTouch) return;
+      let t = null;
+      if (ev.changedTouches) {
+        for (let i = 0; i < ev.changedTouches.length; i++) {
+          if (ev.changedTouches[i].identifier === activeTouch.id) {
+            t = ev.changedTouches[i];
+            break;
+          }
+        }
+      }
+      if (!t && ev.type !== "touchcancel") return;
+
+      const touch = activeTouch;
+      const clientX = t ? t.clientX : touch.startX;
+      const clientY = t ? t.clientY : touch.startY;
+      const dx = clientX - touch.startX;
+      const dy = clientY - touch.startY;
+      const dist = Math.hypot(dx, dy);
+      const dScroll =
+        Math.abs(scrollEl.scrollTop - touch.startScrollTop) +
+        Math.abs(scrollEl.scrollLeft - touch.startScrollLeft);
+      const now = performance.now();
+
+      lastTouchEndTs = now;
+      activeTouch = null;
+
+      if (touch.isRange) {
+        if (
+          ev.type === "touchcancel" ||
+          touch.mode === "scroll" ||
+          touch.wasMomentum ||
+          touch.scrolled ||
+          dScroll >= 2 ||
+          (touch.mode === "pending" && dist >= 8)
+        ) {
+          touch.target.value = touch.startValue;
+          postRangeGuard = {
+            el: touch.target,
+            lockedValue: touch.startValue,
+            until: now + 450
+          };
+          suppressClickUntil = now + 450;
+        } else if (touch.mode === "scrub") {
+          emitRangeValue(touch.target, touch.target.value, "change");
+          postRangeGuard = {
+            el: touch.target,
+            lockedValue: touch.target.value,
+            until: now + 450
+          };
+          if (ev.cancelable) ev.preventDefault();
+        } else {
+          const tappedVal = computeRangeValueFromClientX(touch.target, clientX);
+          emitRangeValue(touch.target, tappedVal, "input");
+          emitRangeValue(touch.target, tappedVal, "change");
+          postRangeGuard = {
+            el: touch.target,
+            lockedValue: tappedVal,
+            until: now + 450
+          };
+          if (ev.cancelable) ev.preventDefault();
+        }
+      } else {
+        if (
+          ev.type === "touchcancel" ||
+          touch.wasMomentum ||
+          touch.moved ||
+          touch.scrolled ||
+          dScroll >= 2 ||
+          dist >= 8
+        ) {
+          suppressClickUntil = now + 450;
+          if (ev.cancelable) ev.preventDefault();
+        }
+      }
+    }
+
+    scrollEl.addEventListener("touchend", onTouchEndOrCancel, { capture: true, passive: false });
+    scrollEl.addEventListener("touchcancel", onTouchEndOrCancel, { capture: true, passive: false });
+
+    function guardRangeEvent(ev) {
+      if (ev.target === allowSyntheticForEl) return;
+      if (activeTouch && activeTouch.isRange && ev.target === activeTouch.target) {
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        if (activeTouch.mode !== "scrub") {
+          activeTouch.target.value = activeTouch.startValue;
+        }
+        return;
+      }
+      if (postRangeGuard && performance.now() < postRangeGuard.until && ev.target === postRangeGuard.el) {
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        ev.target.value = postRangeGuard.lockedValue;
+        return;
+      }
+      if (ev.type === "change" && performance.now() < suppressClickUntil) {
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+      }
+    }
+
+    scrollEl.addEventListener("input", guardRangeEvent, true);
+    scrollEl.addEventListener("change", guardRangeEvent, true);
+
+    scrollEl.addEventListener("click", (ev) => {
+      if (performance.now() < suppressClickUntil) {
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+      }
+    }, true);
+  }
+
+  window.initH2TouchMenuGuard = function initH2TouchMenuGuard(containers) {
+    if (!Array.isArray(containers)) return;
+    for (let i = 0; i < containers.length; i++) {
+      installTouchMenuGuardOnContainer(containers[i]);
+    }
   };
 })();

@@ -44,7 +44,7 @@
     speed: 0.55,
     legReach: 0.42,
     color: "#ff6b4a",
-    clickMode: "libre", // "libre" | "proche" | "autonome"
+    clickMode: "proche", // "libre" | "proche" | "autonome"
     showClickFeedback: true,
     persistFeedback: false
   };
@@ -380,7 +380,7 @@
       const kHead = getScaleKAt(kani.pos, kani.u);
       const effScale = size * kHead;
       const reach = clamp(Number(params.legReach) || 0.42, 0.15, 1.0) * effScale;
-      const clickMode = params.clickMode || "libre";
+      const clickMode = params.clickMode || "proche";
 
       // 1. Mouvement fluide du corps
       let activeGoalPos = kani.targetPos;
@@ -878,6 +878,9 @@
 
   window.createH2Kani = function createH2Kani(renderer, walls, collider, initialCfg) {
     const stored = loadStored(STORAGE_KEY);
+    if (stored && stored._clickModeDefaultVer !== 2) {
+      delete stored.clickMode;
+    }
     const cfg = initialCfg && typeof initialCfg === "object" ? initialCfg : {};
     const params = Object.assign({}, DEFAULT_PARAMS, cfg, stored);
 
@@ -893,7 +896,7 @@
     params.color = typeof params.color === "string" && /^#[0-9a-fA-F]{6}$/.test(params.color.trim())
       ? params.color.trim()
       : DEFAULT_PARAMS.color;
-    params.clickMode = (params.clickMode === "proche" || params.clickMode === "autonome") ? params.clickMode : "libre";
+    params.clickMode = (params.clickMode === "libre" || params.clickMode === "autonome") ? params.clickMode : "proche";
     params.showClickFeedback = params.showClickFeedback !== false;
     params.persistFeedback = Boolean(params.persistFeedback);
 
@@ -1013,7 +1016,7 @@
     }
 
     function persist() {
-      saveStored(STORAGE_KEY, params);
+      saveStored(STORAGE_KEY, Object.assign({}, params, { _clickModeDefaultVer: 2 }));
     }
 
     function getColliderStats() {
@@ -1073,8 +1076,8 @@
           const s = String(value || "").trim();
           if (/^#[0-9a-fA-F]{6}$/.test(s)) params.color = s;
         } else if (key === "clickMode") {
-          const m = String(value || "libre");
-          params.clickMode = (m === "proche" || m === "autonome") ? m : "libre";
+          const m = String(value || "proche");
+          params.clickMode = (m === "libre" || m === "autonome") ? m : "proche";
           if (params.clickMode === "autonome") {
             for (let i = 0; i < units.length; i++) units[i].k.goingToClick = false;
           }
