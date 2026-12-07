@@ -340,7 +340,7 @@
 
     function syncOpacityUi() {
       if (!renderer || !renderer.state) return;
-      const wa = typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.75;
+      const wa = typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.15;
       const sa = typeof renderer.state.skyAlpha === "number" ? renderer.state.skyAlpha : 1.0;
       if (upackAlphaSlider) upackAlphaSlider.value = String(wa.toFixed(2));
       if (upackAlphaVal) upackAlphaVal.textContent = Math.round(wa * 100) + "%";
@@ -596,6 +596,9 @@
       document.body.classList.add("library-open");
       if (btnOpen) btnOpen.classList.add("is-active");
       if (libraryBodyEl) libraryBodyEl.scrollTop = savedScrollTop;
+      if (window.H2Studio && window.H2Studio.backNavigation) {
+        window.H2Studio.backNavigation.syncHistoryGuard(true);
+      }
     }
 
     function close() {
@@ -905,6 +908,7 @@
     }
     if (btnClose) btnClose.addEventListener("click", close);
     window.addEventListener("keydown", (e) => {
+      if (window.H2Studio && window.H2Studio.backNavigation) return;
       if (e.key === "Escape") close();
     });
     window.addEventListener("resize", clampAndApplyDrawerSize);
@@ -1090,9 +1094,9 @@
       upackAlphaSlider.addEventListener("input", () => {
         const val = Math.max(0, Math.min(1, Number(upackAlphaSlider.value)));
         if (renderer && renderer.state) {
-          renderer.state.wallAlpha = Number.isFinite(val) ? val : 0.75;
+          renderer.state.wallAlpha = Number.isFinite(val) ? val : 0.15;
         }
-        if (upackAlphaVal) upackAlphaVal.textContent = Math.round((Number.isFinite(val) ? val : 0.75) * 100) + "%";
+        if (upackAlphaVal) upackAlphaVal.textContent = Math.round((Number.isFinite(val) ? val : 0.15) * 100) + "%";
         if (settings) {
           if (typeof settings.syncUi === "function") settings.syncUi();
           if (typeof settings.savePrefsNow === "function") settings.savePrefsNow();
@@ -1913,6 +1917,7 @@
     return {
       open,
       close,
+      isOpen,
       importPackedFile,
       importSkyFile,
       syncOpacityUi,

@@ -292,7 +292,7 @@
         peakY: 1452.0,
         cropFrontBack: true,
         showRoof: true,
-        wallAlpha: 0.75
+        wallAlpha: 0.15
       }, roomCfg || {});
 
       const s = room.scale;

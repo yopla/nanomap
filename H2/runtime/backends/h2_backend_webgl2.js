@@ -316,7 +316,7 @@
       : 0.0;
     const state = {
       showRoof: roomCfg && typeof roomCfg.showRoof === "boolean" ? roomCfg.showRoof : true,
-      wallAlpha: roomCfg && typeof roomCfg.wallAlpha === "number" ? roomCfg.wallAlpha : 0.75,
+      wallAlpha: roomCfg && typeof roomCfg.wallAlpha === "number" ? roomCfg.wallAlpha : 0.15,
       overlayAlpha: roomCfg && typeof roomCfg.overlayAlpha === "number" ? roomCfg.overlayAlpha : 0.33,
       passAlpha: 0.0,
       showSkySphere: typeof sky.visible === "boolean" ? sky.visible : true,

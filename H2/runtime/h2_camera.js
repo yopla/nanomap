@@ -264,7 +264,7 @@
             lastPinchDist = dist;
             if (typeof onCameraChange === "function") onCameraChange(camera);
           }
-          if (typeof camera.isActionMode === "function" && camera.isActionMode()) {
+          if (!(typeof camera.isInputBlocked === "function" && camera.isInputBlocked())) {
             applyDragDelta(mid.x - lastMidX, mid.y - lastMidY);
           }
           lastMidX = mid.x;

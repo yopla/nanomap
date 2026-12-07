@@ -15,8 +15,8 @@
       <circle class="lp-progress" cx="34" cy="34" r="26"></circle>
     </svg>
   </div>
-  <div id="h2-fps-badge" class="">… FPS</div>
-  <div id="h2-version-badge" aria-label="Version">v0.1.35</div>
+  <div id="h2-fps-badge" class="hidden">… FPS</div>
+  <div id="h2-version-badge" aria-label="Version">v0.1.37</div>
 
   <button id="alien-action-btn" type="button" aria-label="Mode Action" title="Mode Action (glisser pour déplacer)">
     <svg class="settings-alien-icon" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false">
@@ -174,9 +174,9 @@
         <div class="setting-row">
           <div class="setting-label-row">
             <label for="setting-wall-alpha">Opacité des 7 murs</label>
-            <span id="setting-wall-alpha-val" class="setting-value">75%</span>
+            <span id="setting-wall-alpha-val" class="setting-value">15%</span>
           </div>
-          <input id="setting-wall-alpha" type="range" min="0" max="1" step="0.05" value="0.75" />
+          <input id="setting-wall-alpha" type="range" min="0" max="1" step="0.05" value="0.15" />
         </div>
 
         <label class="setting-row setting-row-inline" for="setting-show-fps">
@@ -185,7 +185,18 @@
             <div class="setting-desc">Affiche le moteur actif, les FPS et le temps de frame.</div>
           </div>
           <span class="switch">
-            <input id="setting-show-fps" type="checkbox" checked />
+            <input id="setting-show-fps" type="checkbox"  />
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <label class="setting-row setting-row-inline" for="setting-keep-awake">
+          <div>
+            <div class="setting-label-row">Empêcher la mise en veille</div>
+            <div class="setting-desc">Maintient l'écran allumé sur mobile (Wake Lock ou repli vidéo silencieux).</div>
+          </div>
+          <span class="switch">
+            <input id="setting-keep-awake" type="checkbox" checked />
             <span class="slider"></span>
           </span>
         </label>
@@ -229,8 +240,10 @@
           <button id="setting-top-cam-btn" class="settings-btn-secondary" type="button" aria-pressed="false" title="Placer la caméra au-dessus de la salle pour voir l'intérieur">Vue du dessus</button>
         </div>
 
+        <button id="setting-clear-cache-btn" class="settings-btn-danger" type="button" title="Supprime les préférences et réglages locaux (localStorage) puis recharge la page">Effacer le cache</button>
+
         <div class="settings-help">
-          Mode Navigation : 1 doigt / Clic G = caméra ; appui long (cercle) ou Clic D = touch &amp; glisser.<br />
+          Mode Navigation : 1 doigt / Clic G = caméra, tap court = clic, appui long (cercle) ou Clic D = touch &amp; glisser.<br />
           Mode Action : 1 doigt / Clic G = touch &amp; glisser ; 2 doigts ou Clic D = caméra.<br />
           Pinch (2 doigts) ou molette : zoomer / dézoomer.
         </div>
@@ -280,9 +293,9 @@
                 <div class="lib-inline-slider">
                   <div class="setting-label-row">
                     <label for="library-upack-alpha">Opacité uPack</label>
-                    <span id="library-upack-alpha-val" class="setting-value">75%</span>
+                    <span id="library-upack-alpha-val" class="setting-value">15%</span>
                   </div>
-                  <input id="library-upack-alpha" type="range" min="0" max="1" step="0.01" value="0.75" />
+                  <input id="library-upack-alpha" type="range" min="0" max="1" step="0.01" value="0.15" />
                 </div>
                 <div id="library-dropzone" class="library-dropzone" role="button" tabindex="0" aria-label="Importer une texture ou vidéo packed">
                   <div class="library-drop-title">Glisser une image / vidéo Packed ici</div>
@@ -1408,7 +1421,7 @@
     </div>
   </div>
 
-  <script>window.__H2_CONFIG__ = {"camera":{"fov":82.0,"fovMax":115.0,"fovMin":28.0,"invertDrag":false,"pitchDeg":-0.9,"position":[0.0,0.600000023841858,0.0],"sensitivity":0.95,"yawDeg":-5.9},"export":{"engine":"webgpu","gdriveProxyUrl":"https://h2-gdrive-proxy.free-ml-test01.workers.dev/","includeFileFallback":false,"showFps":true,"version":"v0.1.35"},"interaction":{"actionModeDefault":false,"longPressCancelPx":12.0,"longPressMs":450},"interactions":[],"room":{"cropFrontBack":true,"depth":2624.0,"gabaritStyle":"CHECKBOARD_COLOR","heightCour":1072.0,"heightFrontBack":1472.0,"heightJar":784.0,"overlayAlpha":0.33,"overlayPack":"wire_green","peakX":252.0,"peakY":1452.0,"scale":0.001,"showRoof":true,"solDepth":2368.0,"wallAlpha":0.75,"width":2400.0},"skySphere":{"alpha":1.0,"radius":7.0,"seamJarBack":false,"texturePath":"res://textures/GAB0_360/Dinosaurs_doing_magical_gardening_202608181036_6.png","visible":true,"yawDeg":0.0},"title":"L'Hybride — H2","version":1}; window.__H2_ASSETS_MANIFEST__ = {"skyPath":"assets/sky_360.png","wallPaths":{"BACK":"assets/7murs/checkboard_color/BACK.jpg","COUR":"assets/7murs/checkboard_color/COUR.jpg","FRONT":"assets/7murs/checkboard_color/FRONT.jpg","JAR":"assets/7murs/checkboard_color/JAR.jpg","SOL":"assets/7murs/checkboard_color/SOL.jpg","TOP_COUR":"assets/7murs/checkboard_color/TOP_COUR.jpg","TOP_JAR":"assets/7murs/checkboard_color/TOP_JAR.jpg"}}; window.__H2_7MURS_MANIFEST__ = [{"folder":"wire_green","hasAlpha":true,"id":"wire_green","label":"wire_green","wallCount":7,"wallPaths":{"BACK":"assets/7murs/wire_green/BACK.png","COUR":"assets/7murs/wire_green/COUR.png","FRONT":"assets/7murs/wire_green/FRONT.png","JAR":"assets/7murs/wire_green/JAR.png","SOL":"assets/7murs/wire_green/SOL.png","TOP_COUR":"assets/7murs/wire_green/TOP_COUR.png","TOP_JAR":"assets/7murs/wire_green/TOP_JAR.png"}},{"folder":"checkboard_color","hasAlpha":false,"id":"checkboard_color","label":"checkboard_color","wallCount":7,"wallPaths":{"BACK":"assets/7murs/checkboard_color/BACK.jpg","COUR":"assets/7murs/checkboard_color/COUR.jpg","FRONT":"assets/7murs/checkboard_color/FRONT.jpg","JAR":"assets/7murs/checkboard_color/JAR.jpg","SOL":"assets/7murs/checkboard_color/SOL.jpg","TOP_COUR":"assets/7murs/checkboard_color/TOP_COUR.jpg","TOP_JAR":"assets/7murs/checkboard_color/TOP_JAR.jpg"}}];</script>
+  <script>window.__H2_CONFIG__ = {"camera":{"fov":82.0,"fovMax":115.0,"fovMin":28.0,"invertDrag":false,"pitchDeg":-0.9,"position":[0.0,0.600000023841858,0.0],"sensitivity":0.95,"yawDeg":-5.9},"export":{"engine":"webgpu","gdriveProxyUrl":"https://h2-gdrive-proxy.free-ml-test01.workers.dev/","includeFileFallback":false,"showFps":false,"version":"v0.1.37"},"interaction":{"actionModeDefault":false,"longPressCancelPx":12.0,"longPressMs":450},"interactions":[],"room":{"cropFrontBack":true,"depth":2624.0,"gabaritStyle":"CHECKBOARD_COLOR","heightCour":1072.0,"heightFrontBack":1472.0,"heightJar":784.0,"overlayAlpha":0.33,"overlayPack":"wire_green","peakX":252.0,"peakY":1452.0,"scale":0.001,"showRoof":true,"solDepth":2368.0,"wallAlpha":0.15,"width":2400.0},"skySphere":{"alpha":1.0,"radius":7.0,"seamJarBack":false,"texturePath":"res://textures/GAB0_360/Dinosaurs_doing_magical_gardening_202608181036_6.png","visible":true,"yawDeg":0.0},"title":"L'Hybride — H2","version":1}; window.__H2_ASSETS_MANIFEST__ = {"skyPath":"assets/sky_360.png","wallPaths":{"BACK":"assets/7murs/checkboard_color/BACK.jpg","COUR":"assets/7murs/checkboard_color/COUR.jpg","FRONT":"assets/7murs/checkboard_color/FRONT.jpg","JAR":"assets/7murs/checkboard_color/JAR.jpg","SOL":"assets/7murs/checkboard_color/SOL.jpg","TOP_COUR":"assets/7murs/checkboard_color/TOP_COUR.jpg","TOP_JAR":"assets/7murs/checkboard_color/TOP_JAR.jpg"}}; window.__H2_7MURS_MANIFEST__ = [{"folder":"wire_green","hasAlpha":true,"id":"wire_green","label":"wire_green","wallCount":7,"wallPaths":{"BACK":"assets/7murs/wire_green/BACK.png","COUR":"assets/7murs/wire_green/COUR.png","FRONT":"assets/7murs/wire_green/FRONT.png","JAR":"assets/7murs/wire_green/JAR.png","SOL":"assets/7murs/wire_green/SOL.png","TOP_COUR":"assets/7murs/wire_green/TOP_COUR.png","TOP_JAR":"assets/7murs/wire_green/TOP_JAR.png"}},{"folder":"checkboard_color","hasAlpha":false,"id":"checkboard_color","label":"checkboard_color","wallCount":7,"wallPaths":{"BACK":"assets/7murs/checkboard_color/BACK.jpg","COUR":"assets/7murs/checkboard_color/COUR.jpg","FRONT":"assets/7murs/checkboard_color/FRONT.jpg","JAR":"assets/7murs/checkboard_color/JAR.jpg","SOL":"assets/7murs/checkboard_color/SOL.jpg","TOP_COUR":"assets/7murs/checkboard_color/TOP_COUR.jpg","TOP_JAR":"assets/7murs/checkboard_color/TOP_JAR.jpg"}}];</script>
   <script src="runtime/h2_math.js"></script>
   <script src="runtime/h2_room.js"></script>
   <script src="runtime/backends/h2_backend_webgl2.js"></script>
@@ -1431,6 +1444,7 @@
   <script src="runtime/h2_library.js"></script>
   <script src="runtime/h2_upack_export.js"></script>
   <script src="runtime/h2_fps.js"></script>
+  <script src="runtime/h2_back_navigation.js"></script>
   <script src="runtime/h2_app.js"></script>
 </body>
 </html>

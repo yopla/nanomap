@@ -127,17 +127,15 @@ body.library-open #h2-controls {
   position: fixed;
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   left: calc(14px + env(safe-area-inset-left, 0px));
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(12, 18, 28, 0.72);
-  border: 1px solid rgba(110, 200, 255, 0.25);
+  padding: 0;
+  background: transparent;
+  border: none;
   color: rgba(190, 224, 248, 0.88);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.03em;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
   pointer-events: none;
   z-index: 25;
   white-space: nowrap;
@@ -330,7 +328,8 @@ input[type="range"] {
 }
 
 .settings-btn-primary,
-.settings-btn-secondary {
+.settings-btn-secondary,
+.settings-btn-danger {
   width: 100%;
   padding: 10px 12px;
   border-radius: 10px;
@@ -366,6 +365,18 @@ input[type="range"] {
   border-color: rgba(77, 230, 230, 0.72);
   background: rgba(52, 198, 214, 0.28);
   color: #d7ffff;
+}
+
+.settings-btn-danger {
+  border: 1px solid rgba(255, 118, 118, 0.42);
+  background: rgba(180, 42, 54, 0.22);
+  color: #ffc7cc;
+}
+
+.settings-btn-danger:hover {
+  background: rgba(210, 56, 70, 0.34);
+  border-color: rgba(255, 138, 138, 0.65);
+  color: #ffe3e6;
 }
 
 .settings-help {
@@ -1960,4 +1971,108 @@ body.video-playbar-open #h2-toast {
 #setting-lp-reset-btn {
   width: 100%;
   margin-top: 2px;
+}
+
+/* Modale de confirmation de sortie (bouton Retour mobile) */
+#quit-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px));
+  background: rgba(6, 10, 18, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+#quit-confirm-overlay.open {
+  display: flex;
+}
+
+#quit-confirm-card {
+  width: min(370px, 92vw);
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(16, 22, 34, 0.96);
+  border: 1px solid rgba(105, 195, 255, 0.42);
+  border-radius: 16px;
+  padding: 22px 20px 18px;
+  text-align: center;
+  color: #e9f2ff;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.quit-confirm-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  filter: drop-shadow(0 0 10px rgba(72, 214, 245, 0.35));
+}
+
+.quit-confirm-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #82dcff;
+}
+
+.quit-confirm-desc {
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(210, 230, 250, 0.86);
+  margin-bottom: 4px;
+}
+
+.quit-confirm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.quit-confirm-btn {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(110, 200, 255, 0.42);
+  color: #eef8ff;
+  transition: transform 0.12s ease, filter 0.15s ease;
+  touch-action: manipulation;
+}
+
+.quit-confirm-btn:hover {
+  filter: brightness(1.1);
+}
+
+.quit-confirm-btn:active {
+  transform: scale(0.97);
+}
+
+.quit-confirm-btn.primary {
+  background: rgba(28, 128, 114, 0.9);
+  border-color: rgba(110, 240, 205, 0.72);
+}
+
+.quit-confirm-btn.secondary {
+  background: rgba(56, 178, 232, 0.22);
+  border-color: rgba(105, 205, 255, 0.48);
+}
+
+.quit-confirm-btn.danger {
+  background: rgba(116, 34, 44, 0.9);
+  border-color: rgba(255, 118, 118, 0.68);
 }

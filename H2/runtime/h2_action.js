@@ -3,6 +3,8 @@
   const POS_STORAGE_KEY = "h2_alien_btn_pos_v1";
   const DRAG_THRESHOLD_PX = 7;
   const LP_RING_CIRCUMFERENCE = 2 * Math.PI * 26;
+  const SHORT_TAP_MAX_MS = 220;
+  const TWO_FINGER_GRACE_MS = 90;
 
   function clampNum(v, lo, hi, fallback) {
     const n = Number(v);
@@ -43,6 +45,8 @@
     let actionTouchDragging = false;
     let longPressDragging = false;
     let activeMouseButton = -1;
+    let multiTouchLock = false;
+    let pendingActionTouch = null;
 
     let lpRingEl = document.getElementById("h2-long-press-ring");
     if (!lpRingEl && document.body) {
@@ -93,8 +97,28 @@
       }
     }
 
+    function clearPendingActionTouch() {
+      pendingActionTouch = null;
+    }
+
+    function promotePendingActionTouch() {
+      if (!pendingActionTouch) return;
+      const pending = pendingActionTouch;
+      pendingActionTouch = null;
+      if (multiTouchLock || !isActionActive()) return;
+      actionTouchDragging = true;
+      if (typeof onDragStart === "function") {
+        onDragStart(pending.startX, pending.startY);
+      }
+      if (Math.hypot(pending.currX - pending.startX, pending.currY - pending.startY) > 2 && typeof onDragMove === "function") {
+        onDragMove(pending.currX, pending.currY);
+      }
+    }
+
     function syncActionUi() {
       const active = isActionActive();
+      multiTouchLock = false;
+      clearPendingActionTouch();
       cancelLongPress(false);
       if (camera && typeof camera.cancelDrag === "function") {
         camera.cancelDrag();
@@ -191,6 +215,9 @@
       bubbleOpen = true;
       bubbleEl.classList.add("open");
       positionBubble();
+      if (window.H2Studio && window.H2Studio.backNavigation) {
+        window.H2Studio.backNavigation.syncHistoryGuard(true);
+      }
     }
 
     function closeBubble() {
@@ -212,6 +239,11 @@
 
     function tick() {
       const now = performance.now();
+      if (pendingActionTouch && !multiTouchLock && isActionActive()) {
+        if (now - pendingActionTouch.startTime >= TWO_FINGER_GRACE_MS) {
+          promotePendingActionTouch();
+        }
+      }
       if (lpState.active && !lpState.movedBeyond && !lpState.triggered) {
         const elapsed = now - lpState.startTime;
         const showDelay = Math.min(100, longPressMs * 0.35);
@@ -409,6 +441,7 @@
 
     window.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape") {
+        if (window.H2Studio && window.H2Studio.backNavigation) return;
         closeBubble();
         return;
       }
@@ -454,6 +487,8 @@
     }, true);
 
     window.addEventListener("blur", () => {
+      multiTouchLock = false;
+      clearPendingActionTouch();
       cancelLongPress(false);
       if (spaceHeld || shiftHeld) {
         spaceHeld = false;
@@ -515,9 +550,31 @@
         if (typeof onDragMove === "function") onDragMove(ev.clientX, ev.clientY);
       });
 
-      window.addEventListener("mouseup", (ev) => {
-        if (lpState.active && lpState.source === "mouse" && ev.button === 0) {
+      function triggerShortTapClick(x, y) {
+        if (typeof onDragStart === "function") onDragStart(x, y);
+        if (typeof onDragEnd === "function") onDragEnd();
+      }
+
+      function tryHandleShortTap(source, x, y) {
+        if (isActionActive() || !lpState.active || lpState.source !== source || lpState.movedBeyond || lpState.triggered) {
+          return false;
+        }
+        const elapsed = performance.now() - lpState.startTime;
+        const shortTapLimit = Math.min(SHORT_TAP_MAX_MS, longPressMs * 0.75);
+        const dist = Math.hypot(x - lpState.startX, y - lpState.startY);
+        if (elapsed <= shortTapLimit && dist <= longPressCancelPx) {
           cancelLongPress(false);
+          triggerShortTapClick(x, y);
+          return true;
+        }
+        return false;
+      }
+
+      window.addEventListener("mouseup", (ev) => {
+        if (ev.button === 0 && !tryHandleShortTap("mouse", ev.clientX, ev.clientY)) {
+          if (lpState.active && lpState.source === "mouse") {
+            cancelLongPress(false);
+          }
         }
         if (actionMouseDragging && (ev.button === activeMouseButton || activeMouseButton === -1)) {
           endActionDrag();
@@ -525,14 +582,25 @@
       });
 
       canvas.addEventListener("touchstart", (ev) => {
+        if (ev.touches.length >= 2) {
+          multiTouchLock = true;
+          clearPendingActionTouch();
+          cancelLongPress(false);
+          endActionDrag();
+          return;
+        }
         if (ev.touches.length === 1) {
+          if (multiTouchLock) return;
           const t = ev.touches[0];
           if (isActionActive()) {
             cancelLongPress(false);
-            actionTouchDragging = true;
-            if (typeof onDragStart === "function") {
-              onDragStart(t.clientX, t.clientY);
-            }
+            pendingActionTouch = {
+              startX: t.clientX,
+              startY: t.clientY,
+              currX: t.clientX,
+              currY: t.clientY,
+              startTime: performance.now()
+            };
           } else {
             lpState.active = true;
             lpState.source = "touch";
@@ -544,19 +612,34 @@
             lpState.movedBeyond = false;
             lpState.triggered = false;
           }
-        } else if (ev.touches.length >= 2) {
-          cancelLongPress(false);
-          endActionDrag();
         }
       }, { passive: true });
 
       canvas.addEventListener("touchmove", (ev) => {
-        if (ev.touches.length !== 1) {
+        if (ev.touches.length >= 2) {
+          multiTouchLock = true;
+          clearPendingActionTouch();
           cancelLongPress(false);
           if (actionTouchDragging) endActionDrag();
           return;
         }
+        if (ev.touches.length !== 1) {
+          clearPendingActionTouch();
+          cancelLongPress(false);
+          if (actionTouchDragging) endActionDrag();
+          return;
+        }
+        if (multiTouchLock) {
+          clearPendingActionTouch();
+          cancelLongPress(false);
+          return;
+        }
         const t = ev.touches[0];
+        if (pendingActionTouch) {
+          pendingActionTouch.currX = t.clientX;
+          pendingActionTouch.currY = t.clientY;
+          return;
+        }
         if (lpState.active && lpState.source === "touch") {
           lpState.currX = t.clientX;
           lpState.currY = t.clientY;
@@ -575,14 +658,45 @@
         }
       }, { passive: true });
 
-      const finishTouch = (ev) => {
+      canvas.addEventListener("touchend", (ev) => {
         if (!ev || !ev.touches || ev.touches.length === 0) {
+          const t = (ev && ev.changedTouches && ev.changedTouches[0]) ? ev.changedTouches[0] : null;
+          const endX = t ? t.clientX : lpState.currX;
+          const endY = t ? t.clientY : lpState.currY;
+          if (multiTouchLock) {
+            multiTouchLock = false;
+            clearPendingActionTouch();
+            cancelLongPress(false);
+            if (actionTouchDragging) endActionDrag();
+            return;
+          }
+          if (pendingActionTouch) {
+            const pending = pendingActionTouch;
+            pendingActionTouch = null;
+            if (isActionActive()) {
+              if (typeof onDragStart === "function") onDragStart(pending.startX, pending.startY);
+              if (Math.hypot(endX - pending.startX, endY - pending.startY) > 2 && typeof onDragMove === "function") {
+                onDragMove(endX, endY);
+              }
+              if (typeof onDragEnd === "function") onDragEnd();
+            }
+            return;
+          }
+          if (!tryHandleShortTap("touch", endX, endY)) {
+            cancelLongPress(false);
+          }
+          if (actionTouchDragging) endActionDrag();
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("touchcancel", (ev) => {
+        if (!ev || !ev.touches || ev.touches.length === 0) {
+          multiTouchLock = false;
+          clearPendingActionTouch();
           cancelLongPress(false);
           if (actionTouchDragging) endActionDrag();
         }
-      };
-      canvas.addEventListener("touchend", finishTouch, { passive: true });
-      canvas.addEventListener("touchcancel", finishTouch, { passive: true });
+      }, { passive: true });
     }
 
     syncActionUi();
@@ -615,12 +729,19 @@
         spaceHeld = false;
         shiftHeld = false;
         toggleActive = defaultActionMode;
+        multiTouchLock = false;
+        clearPendingActionTouch();
         endActionDrag();
         syncActionUi();
       },
       tick,
       openBubble,
-      closeBubble
+      closeBubble,
+      isBubbleOpen: () => bubbleOpen,
+      cancelActiveInteraction() {
+        cancelLongPress(false);
+        endActionDrag();
+      }
     };
   };
 })();

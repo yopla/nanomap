@@ -19,7 +19,7 @@
       const resp = await fetch("config/scene_config.json");
       if (resp.ok) return await resp.json();
     } catch (_) {}
-    return { room: {}, camera: {}, export: { engine: "webgl2", showFps: true }, interactions: [] };
+    return { room: {}, camera: {}, export: { engine: "webgl2", showFps: false }, interactions: [] };
   }
 
   function needsEmbeddedAssetFallback() {
@@ -137,7 +137,7 @@
 
     const walls = window.H2Room.buildWalls(config.room);
     const exportCfg = config.export || {};
-    const showFpsDefault = exportCfg.showFps !== false;
+    const showFpsDefault = exportCfg.showFps === true;
 
     const { renderer, canvas, fallbackFrom } = await createRendererWithFallback(initialCanvas, walls, config);
     if (renderer && renderer.state) {
@@ -172,7 +172,7 @@
     });
 
     const fullscreenApi = window.initH2Fullscreen(showToast);
-    settingsApi = window.initH2Settings(camera, renderer, fpsApi, showToast);
+    settingsApi = window.initH2Settings(camera, renderer, fpsApi, showToast, fullscreenApi);
 
     const activeWallSources = new Array(window.H2Room.WALL_NAMES.length).fill(null);
     let activeSkySource = null;
@@ -369,6 +369,18 @@
         })
       : null;
 
+    const backNavigationApi = typeof window.initH2BackNavigation === "function"
+      ? window.initH2BackNavigation({
+          camera,
+          settings: settingsApi,
+          library: libraryApi,
+          action: actionApi,
+          fullscreen: fullscreenApi,
+          upackExport: upackExportApi,
+          showToast
+        })
+      : null;
+
     const interactions = [];
     let manualStepMode = false;
 
@@ -420,6 +432,7 @@
       poulpe: poulpeApi,
       action: actionApi,
       fullscreen: fullscreenApi,
+      backNavigation: backNavigationApi,
       showToast,
       setManualStep,
       stepFixed,
@@ -430,6 +443,10 @@
         if (typeof mod.draw === "function") renderer.registerOverlayDrawer(mod.draw);
       }
     };
+
+    if (backNavigationApi && typeof backNavigationApi.init === "function") {
+      backNavigationApi.init();
+    }
 
     let lastTime = performance.now();
     function frame(now) {

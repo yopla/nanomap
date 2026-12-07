@@ -2,7 +2,7 @@
 (function () {
   window.initH2Fps = function initH2Fps(initialVisible, initialEngineLabel) {
     const badge = document.getElementById("h2-fps-badge");
-    let visible = initialVisible !== false;
+    let visible = initialVisible === true;
     let engineLabel = initialEngineLabel || "WebGL 2";
     let frames = 0;
     let windowStart = performance.now();

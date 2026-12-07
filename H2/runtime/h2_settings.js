@@ -17,7 +17,7 @@
     } catch (_) {}
   }
 
-  window.initH2Settings = function initH2Settings(camera, renderer, fpsApi, showToast) {
+  window.initH2Settings = function initH2Settings(camera, renderer, fpsApi, showToast, fullscreenApi) {
     const btnOpen = document.getElementById("settings-btn");
     const overlay = document.getElementById("settings-overlay");
     const btnClose = document.getElementById("settings-close-btn");
@@ -31,6 +31,7 @@
     const wallAlphaSlider = document.getElementById("setting-wall-alpha");
     const wallAlphaVal = document.getElementById("setting-wall-alpha-val");
     const fpsToggle = document.getElementById("setting-show-fps");
+    const keepAwakeToggle = document.getElementById("setting-keep-awake");
     const actionModeToggle = document.getElementById("setting-action-mode");
     const lpDurSlider = document.getElementById("setting-lp-duration");
     const lpDurVal = document.getElementById("setting-lp-duration-val");
@@ -39,6 +40,7 @@
     const lpResetBtn = document.getElementById("setting-lp-reset-btn");
     const resetBtn = document.getElementById("setting-reset-cam-btn");
     const topCamBtn = document.getElementById("setting-top-cam-btn");
+    const clearCacheBtn = document.getElementById("setting-clear-cache-btn");
     let actionApiRef = null;
 
     const prefs = loadPrefs();
@@ -57,6 +59,9 @@
     if (typeof prefs.wallAlpha === "number") renderer.state.wallAlpha = Math.max(0, Math.min(1, prefs.wallAlpha));
     if (typeof prefs.overlayAlpha === "number") renderer.state.overlayAlpha = Math.max(0, Math.min(1, prefs.overlayAlpha));
     if (typeof prefs.showFps === "boolean" && fpsApi) fpsApi.setVisible(prefs.showFps);
+    if (typeof prefs.keepAwake === "boolean" && fullscreenApi && typeof fullscreenApi.setKeepAwakeEnabled === "function") {
+      fullscreenApi.setKeepAwakeEnabled(prefs.keepAwake);
+    }
 
     function currentPrefs() {
       return {
@@ -66,9 +71,10 @@
         showSkySphere: Boolean(renderer.state.showSkySphere),
         skyAlpha: typeof renderer.state.skyAlpha === "number" ? renderer.state.skyAlpha : 1.0,
         skySeamJarBack: Boolean(renderer.state.skySeamJarBack),
-        wallAlpha: typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.75,
+        wallAlpha: typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.15,
         overlayAlpha: typeof renderer.state.overlayAlpha === "number" ? renderer.state.overlayAlpha : 0.33,
-        showFps: fpsApi ? fpsApi.isVisible() : true,
+        showFps: fpsApi ? fpsApi.isVisible() : false,
+        keepAwake: fullscreenApi && typeof fullscreenApi.isKeepAwakeEnabled === "function" ? fullscreenApi.isKeepAwakeEnabled() : true,
         longPressMs: actionApiRef ? actionApiRef.getLongPressMs() : (typeof prefs.longPressMs === "number" ? prefs.longPressMs : 450),
         longPressCancelPx: actionApiRef ? actionApiRef.getLongPressCancelPx() : (typeof prefs.longPressCancelPx === "number" ? prefs.longPressCancelPx : 12)
       };
@@ -91,11 +97,14 @@
       if (roofToggle) roofToggle.checked = Boolean(renderer.state.showRoof);
       if (skyToggle) skyToggle.checked = Boolean(renderer.state.showSkySphere);
       if (wallAlphaSlider) {
-        const wa = typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.75;
+        const wa = typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.15;
         wallAlphaSlider.value = String(wa.toFixed(2));
         if (wallAlphaVal) wallAlphaVal.textContent = Math.round(wa * 100) + "%";
       }
       if (fpsToggle && fpsApi) fpsToggle.checked = Boolean(fpsApi.isVisible());
+      if (keepAwakeToggle && fullscreenApi && typeof fullscreenApi.isKeepAwakeEnabled === "function") {
+        keepAwakeToggle.checked = Boolean(fullscreenApi.isKeepAwakeEnabled());
+      }
       if (actionApiRef) {
         if (actionModeToggle) actionModeToggle.checked = Boolean(actionApiRef.isActionActive());
         const lpMs = actionApiRef.getLongPressMs();
@@ -115,10 +124,17 @@
     function open() {
       syncUi();
       if (overlay) overlay.classList.add("open");
+      if (window.H2Studio && window.H2Studio.backNavigation) {
+        window.H2Studio.backNavigation.syncHistoryGuard(true);
+      }
     }
 
     function close() {
       if (overlay) overlay.classList.remove("open");
+    }
+
+    function isOpen() {
+      return Boolean(overlay && overlay.classList.contains("open"));
     }
 
     if (btnOpen) {
@@ -134,6 +150,7 @@
       });
     }
     window.addEventListener("keydown", (e) => {
+      if (window.H2Studio && window.H2Studio.backNavigation) return;
       if (e.key === "Escape") close();
     });
 
@@ -177,7 +194,7 @@
     if (wallAlphaSlider) {
       wallAlphaSlider.addEventListener("input", () => {
         const val = Math.max(0, Math.min(1, Number(wallAlphaSlider.value)));
-        renderer.state.wallAlpha = Number.isFinite(val) ? val : 0.75;
+        renderer.state.wallAlpha = Number.isFinite(val) ? val : 0.15;
         if (wallAlphaVal) wallAlphaVal.textContent = Math.round(renderer.state.wallAlpha * 100) + "%";
         savePrefs(currentPrefs());
         if (window.H2Studio && window.H2Studio.library && typeof window.H2Studio.library.syncOpacityUi === "function") {
@@ -190,6 +207,17 @@
       fpsToggle.addEventListener("change", () => {
         fpsApi.setVisible(Boolean(fpsToggle.checked));
         savePrefs(currentPrefs());
+      });
+    }
+
+    if (keepAwakeToggle && fullscreenApi && typeof fullscreenApi.setKeepAwakeEnabled === "function") {
+      keepAwakeToggle.addEventListener("change", () => {
+        const on = Boolean(keepAwakeToggle.checked);
+        fullscreenApi.setKeepAwakeEnabled(on);
+        savePrefs(currentPrefs());
+        if (typeof showToast === "function") {
+          showToast(on ? "Mise en veille désactivée (écran maintenu allumé)." : "Mise en veille autorisée.");
+        }
       });
     }
 
@@ -265,7 +293,39 @@
       });
     }
 
+    if (clearCacheBtn) {
+      clearCacheBtn.addEventListener("click", () => {
+        let cleared = false;
+        try {
+          if (typeof localStorage !== "undefined") {
+            localStorage.clear();
+            cleared = true;
+          }
+        } catch (_) {}
+        if (typeof showToast === "function") {
+          showToast(
+            cleared
+              ? "Cache effacé (localStorage). Rechargement…"
+              : "Impossible d'effacer le cache local."
+          );
+        }
+        if (cleared) {
+          setTimeout(() => {
+            try {
+              if (typeof localStorage !== "undefined") localStorage.clear();
+            } catch (_) {}
+            try {
+              if (window.H2Studio && window.H2Studio.backNavigation) {
+                window.H2Studio.backNavigation.disableBackGuardForNavigation();
+              }
+              window.location.reload();
+            } catch (_) {}
+          }, 450);
+        }
+      });
+    }
+
     syncUi();
-    return { open, close, syncUi, savePrefsNow, bindAction };
+    return { open, close, isOpen, syncUi, savePrefsNow, bindAction };
   };
 })();

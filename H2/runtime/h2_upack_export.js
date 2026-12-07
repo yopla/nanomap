@@ -249,6 +249,7 @@
     const offscreenCanvas = document.createElement("canvas");
 
     window.addEventListener("keydown", (e) => {
+      if (window.H2Studio && window.H2Studio.backNavigation) return;
       if (e.key === "Escape" && exporting) {
         e.preventDefault();
         stopRequested = true;
@@ -423,6 +424,9 @@
       }
 
       exporting = true;
+      if (window.H2Studio && window.H2Studio.backNavigation) {
+        window.H2Studio.backNavigation.syncHistoryGuard(true);
+      }
       stopRequested = false;
       startBtn.textContent = "Arrêter (Échap)";
       if (snapBtn) snapBtn.disabled = true;
