@@ -18,7 +18,7 @@
     "gdriveProxyUrl": "https://h2-gdrive-proxy.free-ml-test01.workers.dev/",
     "includeFileFallback": false,
     "showFps": false,
-    "version": "v0.1.37"
+    "version": "v0.1.39"
   },
   "interaction": {
     "actionModeDefault": false,
