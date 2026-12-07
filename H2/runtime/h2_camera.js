@@ -27,7 +27,7 @@
       pitchDeg: 0.0,
       fov: 75.0,
       fovMin: 28.0,
-      fovMax: 150.0,
+      fovMax: 132.0,
       sensitivity: 1.0,
       invertDrag: false
     }, camCfg || {});
@@ -39,7 +39,7 @@
     const TOP_DEFAULT_PITCH_DEG = -60.0;
     const TOP_DEFAULT_FOV = 68.0;
     const fovMin = Number(defaults.fovMin) || 28.0;
-    const fovMax = Math.max(Number(defaults.fovMax) || 150.0, 150.0);
+    const fovMax = 132.0;
     const initFov = window.H2Math.clamp(Number(defaults.fov) || 75.0, fovMin, fovMax);
 
     const camera = {
