@@ -1,0 +1,56 @@
+{
+  "camera": {
+    "fov": 82.0,
+    "fovMax": 115.0,
+    "fovMin": 28.0,
+    "invertDrag": false,
+    "pitchDeg": -0.9,
+    "position": [
+      0.0,
+      0.600000023841858,
+      0.0
+    ],
+    "sensitivity": 0.95,
+    "yawDeg": -5.9
+  },
+  "export": {
+    "engine": "webgpu",
+    "gdriveProxyUrl": "https://h2-gdrive-proxy.free-ml-test01.workers.dev/",
+    "includeFileFallback": false,
+    "showFps": true,
+    "version": "v0.1.35"
+  },
+  "interaction": {
+    "actionModeDefault": false,
+    "longPressCancelPx": 12.0,
+    "longPressMs": 450
+  },
+  "interactions": [],
+  "room": {
+    "cropFrontBack": true,
+    "depth": 2624.0,
+    "gabaritStyle": "CHECKBOARD_COLOR",
+    "heightCour": 1072.0,
+    "heightFrontBack": 1472.0,
+    "heightJar": 784.0,
+    "overlayAlpha": 0.33,
+    "overlayPack": "wire_green",
+    "peakX": 252.0,
+    "peakY": 1452.0,
+    "scale": 0.001,
+    "showRoof": true,
+    "solDepth": 2368.0,
+    "wallAlpha": 0.75,
+    "width": 2400.0
+  },
+  "skySphere": {
+    "alpha": 1.0,
+    "radius": 7.0,
+    "seamJarBack": false,
+    "texturePath": "res://textures/GAB0_360/Dinosaurs_doing_magical_gardening_202608181036_6.png",
+    "visible": true,
+    "yawDeg": 0.0
+  },
+  "title": "L'Hybride — H2",
+  "version": 1
+}
