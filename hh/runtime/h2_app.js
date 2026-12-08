@@ -74,7 +74,7 @@
 
   function loadSkyTexture(onLoaded) {
     const manifestSky = (window.__H2_ASSETS_MANIFEST__ && window.__H2_ASSETS_MANIFEST__.skyPath) || "";
-    const src = window.__H2_SKY_TEXTURE__ || manifestSky || "assets/sky_360.png";
+    const src = window.__H2_SKY_TEXTURE__ || manifestSky || "assets/sky_360.webp";
     let defaultSkyImage = null;
     const img = new Image();
     img.decoding = "async";

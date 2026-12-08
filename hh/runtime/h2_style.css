@@ -1854,7 +1854,8 @@ body.library-resizing .library-resizer-grip {
   min-width: 0;
 }
 
-.alien-gdrive-force-btn.is-active {
+.alien-gdrive-force-btn.is-active,
+#alien-gdrive-fallback-test-btn.is-active {
   border-color: rgba(110, 232, 255, 0.92);
   background: rgba(56, 178, 232, 0.42);
   color: #ffffff;
@@ -1871,6 +1872,11 @@ body.library-resizing .library-resizer-grip {
   border: 1px solid rgba(110, 175, 215, 0.28);
   background: rgba(6, 14, 28, 0.55);
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.alien-gdrive-fallback-box[hidden],
+.alien-gdrive-force-btn[hidden] {
+  display: none;
 }
 
 .alien-gdrive-fallback-box.is-fallback-active {
@@ -1902,15 +1908,19 @@ body.library-resizing .library-resizer-grip {
   min-width: 0;
   padding: 4px 6px;
   border-radius: 5px;
-  border: 1px solid rgba(110, 175, 215, 0.22);
-  background: rgba(4, 10, 20, 0.7);
-  color: rgba(210, 236, 250, 0.78);
+  border: 1px solid rgba(110, 175, 215, 0.36);
+  background: rgba(4, 10, 20, 0.78);
+  color: #e4f6ff;
   font-size: 11px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   outline: none;
-  cursor: default;
+  cursor: text;
   user-select: text;
   -webkit-user-select: text;
+}
+
+.alien-gdrive-fallback-input:focus {
+  border-color: rgba(115, 235, 255, 0.9);
 }
 
 .alien-gdrive-fallback-box.is-fallback-active .alien-gdrive-fallback-input {

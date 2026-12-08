@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Bungee&family=Fredoka:wght@600;700&family=Luckiest+Guy&display=swap" />
-  <link rel="stylesheet" href="runtime/h2_style.css?v=v0.1.123" />
+  <link rel="stylesheet" href="runtime/h2_style.css?v=v0.1.134" />
 </head>
 <body>
   <canvas id="h2-canvas"></canvas>
@@ -19,7 +19,7 @@
     </svg>
   </div>
   <div id="h2-fps-badge" class="hidden">… FPS</div>
-  <div id="h2-version-badge" aria-label="Version">v0.1.123</div>
+  <div id="h2-version-badge" aria-label="Version">v0.1.134</div>
 
   <button id="alien-action-btn" type="button" aria-label="Alien" title="Alien (glisser pour déplacer)">
     <svg class="settings-alien-icon" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false">
@@ -75,12 +75,12 @@
         </div>
         <div class="alien-gdrive-footer">
           <button id="alien-gdrive-reinit-papier-btn" class="alien-gdrive-btn alien-gdrive-btn-secondary alien-gdrive-reinit-btn" type="button" data-papier-url="https://drive.google.com/file/d/14gsaO17nxzsv4gizzYUI_dMiDHE8OuVJ/view?usp=drive_link" data-papier-url-low="https://drive.google.com/file/d/1IPxM_s-soUCJPCJ1J3XyJHdniXUERGFa/view?usp=sharing" title="Remettre la vidéo papier par défaut" disabled>Réinit URL papier demi def</button>
-          <button id="alien-gdrive-force-hd-btn" class="alien-gdrive-btn alien-gdrive-btn-secondary alien-gdrive-force-btn" type="button" aria-pressed="false" title="Ignorer le fallback URL (mobile / FPS) et forcer la version principale">Forcer HD</button>
+          <button id="alien-gdrive-force-hd-btn" class="alien-gdrive-btn alien-gdrive-btn-secondary alien-gdrive-force-btn" type="button" aria-pressed="false" title="Ignorer le fallback URL (mobile / FPS) et forcer la version principale" hidden>Forcer HD</button>
         </div>
-        <div id="alien-gdrive-fallback-box" class="alien-gdrive-fallback-box">
+        <div id="alien-gdrive-fallback-box" class="alien-gdrive-fallback-box" hidden>
           <label class="alien-gdrive-fallback-label" for="alien-gdrive-fallback-url">URL fallback FPS</label>
           <div class="alien-gdrive-fallback-row">
-            <input id="alien-gdrive-fallback-url" class="alien-gdrive-fallback-input" type="text" value="https://drive.google.com/file/d/1IPxM_s-soUCJPCJ1J3XyJHdniXUERGFa/view?usp=sharing" readonly aria-readonly="true" title="https://drive.google.com/file/d/1IPxM_s-soUCJPCJ1J3XyJHdniXUERGFa/view?usp=sharing" />
+            <input id="alien-gdrive-fallback-url" class="alien-gdrive-fallback-input" type="url" value="https://drive.google.com/file/d/1IPxM_s-soUCJPCJ1J3XyJHdniXUERGFa/view?usp=sharing" data-default-url="https://drive.google.com/file/d/1IPxM_s-soUCJPCJ1J3XyJHdniXUERGFa/view?usp=sharing" placeholder="Lien Google Drive ou vidéo MP4 (SD)…" autocomplete="off" spellcheck="false" title="Collez un lien Google Drive ou vidéo MP4 pour le fallback FPS" />
             <button id="alien-gdrive-fallback-test-btn" class="alien-gdrive-btn" type="button" title="Tester la vidéo fallback basse définition">Tester SD</button>
           </div>
         </div>
@@ -272,29 +272,29 @@
     </div>
   </div>
 
-  <script>window.__H2_CONFIG__ = {"bebete":{"enabled":true},"camera":{"fov":81.0,"fovMax":132.0,"fovMin":28.0,"invertDrag":false,"pitchDeg":-0.9,"position":[0.0,0.600000023841858,0.0],"sensitivity":0.95,"yawDeg":-5.9},"export":{"engine":"webgpu","gdriveProxyUrl":"https://h2-gdrive-proxy.free-ml-test01.workers.dev/","includeFileFallback":false,"showFps":false,"userMode":true,"version":"v0.1.123"},"interaction":{"actionModeDefault":false,"longPressCancelPx":12.0,"longPressMs":450},"interactions":[],"room":{"cropFrontBack":true,"depth":2624.0,"gabaritStyle":"CHECKBOARD_COLOR","heightCour":1072.0,"heightFrontBack":1472.0,"heightJar":784.0,"overlayAlpha":0.33,"overlayPack":"wire_green","peakX":252.0,"peakY":1452.0,"scale":0.001,"showRoof":true,"solDepth":2368.0,"wallAlpha":0.15,"width":2400.0},"skySphere":{"alpha":1.0,"radius":7.0,"seamJarBack":false,"texturePath":"res://textures/GAB0_360/Dinosaurs_doing_magical_gardening_202608181036_6.png","visible":true,"yawDeg":0.0},"title":"L'Hybride — H2","version":1}; window.__H2_ASSETS_MANIFEST__ = {"skyPath":"assets/sky_360.png","wallPaths":{"BACK":"assets/7murs/checkboard_color/BACK.jpg","COUR":"assets/7murs/checkboard_color/COUR.jpg","FRONT":"assets/7murs/checkboard_color/FRONT.jpg","JAR":"assets/7murs/checkboard_color/JAR.jpg","SOL":"assets/7murs/checkboard_color/SOL.jpg","TOP_COUR":"assets/7murs/checkboard_color/TOP_COUR.jpg","TOP_JAR":"assets/7murs/checkboard_color/TOP_JAR.jpg"}}; window.__H2_7MURS_MANIFEST__ = [{"folder":"wire_green","hasAlpha":true,"id":"wire_green","label":"wire_green","wallCount":7,"wallPaths":{"BACK":"assets/7murs/wire_green/BACK.png","COUR":"assets/7murs/wire_green/COUR.png","FRONT":"assets/7murs/wire_green/FRONT.png","JAR":"assets/7murs/wire_green/JAR.png","SOL":"assets/7murs/wire_green/SOL.png","TOP_COUR":"assets/7murs/wire_green/TOP_COUR.png","TOP_JAR":"assets/7murs/wire_green/TOP_JAR.png"}},{"folder":"checkboard_color","hasAlpha":false,"id":"checkboard_color","label":"checkboard_color","wallCount":7,"wallPaths":{"BACK":"assets/7murs/checkboard_color/BACK.jpg","COUR":"assets/7murs/checkboard_color/COUR.jpg","FRONT":"assets/7murs/checkboard_color/FRONT.jpg","JAR":"assets/7murs/checkboard_color/JAR.jpg","SOL":"assets/7murs/checkboard_color/SOL.jpg","TOP_COUR":"assets/7murs/checkboard_color/TOP_COUR.jpg","TOP_JAR":"assets/7murs/checkboard_color/TOP_JAR.jpg"}}];</script>
-  <script src="runtime/h2_math.js?v=v0.1.123"></script>
-  <script src="runtime/h2_room.js?v=v0.1.123"></script>
-  <script src="runtime/backends/h2_backend_webgl2.js?v=v0.1.123"></script>
-  <script src="runtime/backends/h2_backend_webgpu.js?v=v0.1.123"></script>
-  <script src="runtime/h2_camera.js?v=v0.1.123"></script>
-  <script src="runtime/h2_fullscreen.js?v=v0.1.123"></script>
-  <script src="runtime/h2_settings.js?v=v0.1.123"></script>
-  <script src="runtime/h2_brume.js?v=v0.1.123"></script>
-  <script src="runtime/h2_brume_patch.js?v=v0.1.123"></script>
-  <script src="runtime/h2_ripple.js?v=v0.1.123"></script>
-  <script src="runtime/h2_creature_geom.js?v=v0.1.123"></script>
-  <script src="runtime/h2_collider.js?v=v0.1.123"></script>
-  <script src="runtime/h2_bebete.js?v=v0.1.123"></script>
-  <script src="runtime/h2_kani.js?v=v0.1.123"></script>
-  <script src="runtime/h2_sauteur.js?v=v0.1.123"></script>
-  <script src="runtime/h2_poulpe.js?v=v0.1.123"></script>
-  <script src="runtime/h2_typo.js?v=v0.1.123"></script>
-  <script src="runtime/h2_action.js?v=v0.1.123"></script>
-  <script src="runtime/h2_video_player.js?v=v0.1.123"></script>
-  <script src="runtime/h2_7murs.js?v=v0.1.123"></script>
-  <script src="runtime/h2_fps.js?v=v0.1.123"></script>
-  <script src="runtime/h2_back_navigation.js?v=v0.1.123"></script>
-  <script src="runtime/h2_app.js?v=v0.1.123"></script>
+  <script>window.__H2_CONFIG__ = {"bebete":{"enabled":true},"camera":{"fov":81.0,"fovMax":132.0,"fovMin":28.0,"invertDrag":false,"pitchDeg":-0.9,"position":[0.0,0.600000023841858,0.0],"sensitivity":0.95,"yawDeg":-5.9},"export":{"engine":"webgpu","gdriveProxyUrl":"https://h2-gdrive-proxy.free-ml-test01.workers.dev/","includeFileFallback":false,"showFps":false,"userMode":true,"version":"v0.1.134"},"interaction":{"actionModeDefault":false,"longPressCancelPx":12.0,"longPressMs":450},"interactions":[],"room":{"cropFrontBack":true,"depth":2624.0,"gabaritStyle":"CHECKBOARD_COLOR","heightCour":1072.0,"heightFrontBack":1472.0,"heightJar":784.0,"overlayAlpha":0.33,"overlayPack":"wire_green","peakX":252.0,"peakY":1452.0,"scale":0.001,"showRoof":true,"solDepth":2368.0,"wallAlpha":0.15,"width":2400.0},"skySphere":{"alpha":1.0,"radius":7.0,"seamJarBack":false,"texturePath":"res://textures/GAB0_360/Dinosaurs_doing_magical_gardening_202608181036_6.png","visible":true,"yawDeg":0.0},"title":"L'Hybride — H2","version":1}; window.__H2_ASSETS_MANIFEST__ = {"skyPath":"assets/sky_360.webp","wallPaths":{"BACK":"assets/7murs/checkboard_color/BACK.webp","COUR":"assets/7murs/checkboard_color/COUR.webp","FRONT":"assets/7murs/checkboard_color/FRONT.webp","JAR":"assets/7murs/checkboard_color/JAR.webp","SOL":"assets/7murs/checkboard_color/SOL.webp","TOP_COUR":"assets/7murs/checkboard_color/TOP_COUR.webp","TOP_JAR":"assets/7murs/checkboard_color/TOP_JAR.webp"}}; window.__H2_7MURS_MANIFEST__ = [{"folder":"wire_green","hasAlpha":true,"id":"wire_green","label":"wire_green","wallCount":7,"wallPaths":{"BACK":"assets/7murs/wire_green/BACK.png","COUR":"assets/7murs/wire_green/COUR.png","FRONT":"assets/7murs/wire_green/FRONT.png","JAR":"assets/7murs/wire_green/JAR.png","SOL":"assets/7murs/wire_green/SOL.png","TOP_COUR":"assets/7murs/wire_green/TOP_COUR.png","TOP_JAR":"assets/7murs/wire_green/TOP_JAR.png"}},{"folder":"checkboard_color","hasAlpha":false,"id":"checkboard_color","label":"checkboard_color","wallCount":7,"wallPaths":{"BACK":"assets/7murs/checkboard_color/BACK.webp","COUR":"assets/7murs/checkboard_color/COUR.webp","FRONT":"assets/7murs/checkboard_color/FRONT.webp","JAR":"assets/7murs/checkboard_color/JAR.webp","SOL":"assets/7murs/checkboard_color/SOL.webp","TOP_COUR":"assets/7murs/checkboard_color/TOP_COUR.webp","TOP_JAR":"assets/7murs/checkboard_color/TOP_JAR.webp"}}];</script>
+  <script src="runtime/h2_math.js?v=v0.1.134"></script>
+  <script src="runtime/h2_room.js?v=v0.1.134"></script>
+  <script src="runtime/backends/h2_backend_webgl2.js?v=v0.1.134"></script>
+  <script src="runtime/backends/h2_backend_webgpu.js?v=v0.1.134"></script>
+  <script src="runtime/h2_camera.js?v=v0.1.134"></script>
+  <script src="runtime/h2_fullscreen.js?v=v0.1.134"></script>
+  <script src="runtime/h2_settings.js?v=v0.1.134"></script>
+  <script src="runtime/h2_brume.js?v=v0.1.134"></script>
+  <script src="runtime/h2_brume_patch.js?v=v0.1.134"></script>
+  <script src="runtime/h2_ripple.js?v=v0.1.134"></script>
+  <script src="runtime/h2_creature_geom.js?v=v0.1.134"></script>
+  <script src="runtime/h2_collider.js?v=v0.1.134"></script>
+  <script src="runtime/h2_bebete.js?v=v0.1.134"></script>
+  <script src="runtime/h2_kani.js?v=v0.1.134"></script>
+  <script src="runtime/h2_sauteur.js?v=v0.1.134"></script>
+  <script src="runtime/h2_poulpe.js?v=v0.1.134"></script>
+  <script src="runtime/h2_typo.js?v=v0.1.134"></script>
+  <script src="runtime/h2_action.js?v=v0.1.134"></script>
+  <script src="runtime/h2_video_player.js?v=v0.1.134"></script>
+  <script src="runtime/h2_7murs.js?v=v0.1.134"></script>
+  <script src="runtime/h2_fps.js?v=v0.1.134"></script>
+  <script src="runtime/h2_back_navigation.js?v=v0.1.134"></script>
+  <script src="runtime/h2_app.js?v=v0.1.134"></script>
 </body>
 </html>
