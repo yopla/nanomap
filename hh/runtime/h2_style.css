@@ -1870,8 +1870,16 @@ body.library-resizing .library-resizer-grip {
   color: rgba(168, 224, 255, 0.85);
 }
 
-.alien-gdrive-fallback-input {
+.alien-gdrive-fallback-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: 100%;
+}
+
+.alien-gdrive-fallback-input {
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 4px 6px;
   border-radius: 5px;
   border: 1px solid rgba(110, 175, 215, 0.22);

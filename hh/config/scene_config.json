@@ -22,7 +22,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.1.118"
+    "version": "v0.1.119"
   },
   "interaction": {
     "actionModeDefault": false,

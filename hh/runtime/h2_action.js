@@ -44,6 +44,7 @@
     const gdriveDropzoneEl = document.getElementById("alien-gdrive-dropzone");
     const gdriveBrowseBtn = document.getElementById("alien-gdrive-browse-btn");
     const gdriveReinitPapierBtn = document.getElementById("alien-gdrive-reinit-papier-btn");
+    const gdriveFallbackTestBtn = document.getElementById("alien-gdrive-fallback-test-btn");
     const gdriveFileInput = document.getElementById("alien-gdrive-file-input");
     const gdriveStatusEl = document.getElementById("alien-gdrive-status");
     const GDRIVE_PROXY_KEY = "h2_gdrive_proxy_url_v1";
@@ -491,6 +492,9 @@
       }
       if (gdriveReinitPapierBtn) {
         gdriveReinitPapierBtn.disabled = upackVideoLoading || !hasCustomUpackVideo();
+      }
+      if (gdriveFallbackTestBtn) {
+        gdriveFallbackTestBtn.disabled = upackVideoLoading || !papierVideoLowUrl;
       }
       if (btnEl && upackVideoToggleEl) {
         btnEl.classList.toggle("upack-video-active", upackVideoActive);
@@ -1076,6 +1080,13 @@
       gdriveReinitPapierBtn.addEventListener("click", () => {
         if (!hasCustomUpackVideo()) return;
         loadUpackVideoFromUrl(getPreferredPapierVideoUrl(), { fromGdriveBar: true });
+      });
+    }
+
+    if (gdriveFallbackTestBtn) {
+      gdriveFallbackTestBtn.addEventListener("click", () => {
+        if (!papierVideoLowUrl) return;
+        loadUpackVideoFromUrl(papierVideoLowUrl, { fromGdriveBar: true });
       });
     }
 
