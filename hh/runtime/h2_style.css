@@ -1855,7 +1855,8 @@ body.library-resizing .library-resizer-grip {
 }
 
 .alien-gdrive-force-btn.is-active,
-#alien-gdrive-fallback-test-btn.is-active {
+#alien-gdrive-fallback-test-btn.is-active,
+#alien-gdrive-fallback2-test-btn.is-active {
   border-color: rgba(110, 232, 255, 0.92);
   background: rgba(56, 178, 232, 0.42);
   color: #ffffff;

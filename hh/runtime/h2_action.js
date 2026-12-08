@@ -48,6 +48,9 @@
     const gdriveFallbackBoxEl = document.getElementById("alien-gdrive-fallback-box");
     const gdriveFallbackInputEl = document.getElementById("alien-gdrive-fallback-url");
     const gdriveFallbackTestBtn = document.getElementById("alien-gdrive-fallback-test-btn");
+    const gdriveFallback2BoxEl = document.getElementById("alien-gdrive-fallback2-box");
+    const gdriveFallback2InputEl = document.getElementById("alien-gdrive-fallback2-url");
+    const gdriveFallback2TestBtn = document.getElementById("alien-gdrive-fallback2-test-btn");
     const gdriveFileInput = document.getElementById("alien-gdrive-file-input");
     const gdriveStatusEl = document.getElementById("alien-gdrive-status");
     const GDRIVE_PROXY_KEY = "h2_gdrive_proxy_url_v1";
@@ -65,6 +68,12 @@
       (upackVideoToggleEl && upackVideoToggleEl.getAttribute("data-video-url-low")) ||
       ""
     ).trim();
+    const defaultPapierVideoUltraLowUrl = (
+      (gdriveFallback2InputEl && (gdriveFallback2InputEl.getAttribute("data-default-url") || gdriveFallback2InputEl.value)) ||
+      (gdriveReinitPapierBtn && gdriveReinitPapierBtn.getAttribute("data-papier-url-ultra-low")) ||
+      (upackVideoToggleEl && upackVideoToggleEl.getAttribute("data-video-url-ultra-low")) ||
+      ""
+    ).trim();
     let gdriveBarOpen = false;
     let gdriveAdvancedOpen = false;
     let gdriveToggleClickTimes = [];
@@ -79,9 +88,9 @@
       typeof window.H2VideoPlayer.isMobileOrLowPower === "function" &&
       window.H2VideoPlayer.isMobileOrLowPower()
     );
-    let preferLowDefVideo = isMobileOrLowPower;
+    let preferredPapierTier = isMobileOrLowPower ? 1 : 0;
     let forceNoFallback = false;
-    let manualSdTestActive = false;
+    let manualFallbackTestTier = 0;
     let autoFallbackActive = false;
     let upackVideoFallbackInFlight = false;
     let upackVideoActiveSince = 0;
@@ -321,8 +330,17 @@
       return defaultPapierVideoLowUrl;
     }
 
+    function getPapierVideoUltraLowUrl() {
+      if (gdriveFallback2InputEl) {
+        return gdriveFallback2InputEl.value.trim();
+      }
+      return defaultPapierVideoUltraLowUrl;
+    }
+
     function hasCustomFallbackUrl() {
-      return Boolean(gdriveFallbackInputEl && gdriveFallbackInputEl.value.trim() !== defaultPapierVideoLowUrl);
+      const custom1 = Boolean(gdriveFallbackInputEl && gdriveFallbackInputEl.value.trim() !== defaultPapierVideoLowUrl);
+      const custom2 = Boolean(gdriveFallback2InputEl && gdriveFallback2InputEl.value.trim() !== defaultPapierVideoUltraLowUrl);
+      return custom1 || custom2;
     }
 
     function syncGdriveAdvancedUi() {
@@ -332,12 +350,19 @@
       if (gdriveFallbackBoxEl) {
         gdriveFallbackBoxEl.hidden = !gdriveAdvancedOpen;
       }
+      if (gdriveFallback2BoxEl) {
+        gdriveFallback2BoxEl.hidden = !gdriveAdvancedOpen;
+      }
       if (bubbleOpen) positionBubble();
     }
 
     function getPreferredPapierVideoUrl() {
       const lowUrl = getPapierVideoLowUrl();
-      if (!forceNoFallback && preferLowDefVideo && lowUrl) return lowUrl;
+      const ultraLowUrl = getPapierVideoUltraLowUrl();
+      if (!forceNoFallback) {
+        if (preferredPapierTier >= 2 && ultraLowUrl) return ultraLowUrl;
+        if (preferredPapierTier >= 1 && lowUrl) return lowUrl;
+      }
       return papierVideoUrl;
     }
 
@@ -345,10 +370,36 @@
       if (!upackVideoEntry) return false;
       const raw = upackVideoEntry.rawUrl;
       const lowUrl = getPapierVideoLowUrl();
+      const ultraLowUrl = getPapierVideoUltraLowUrl();
       if (raw === papierVideoUrl) return false;
       if (lowUrl && raw === lowUrl) return false;
       if (defaultPapierVideoLowUrl && raw === defaultPapierVideoLowUrl) return false;
+      if (ultraLowUrl && raw === ultraLowUrl) return false;
+      if (defaultPapierVideoUltraLowUrl && raw === defaultPapierVideoUltraLowUrl) return false;
       return true;
+    }
+
+    function getNextFallbackTarget() {
+      if (!upackVideoEntry) return null;
+      const currentRaw = upackVideoEntry.rawUrl;
+      const lowUrl = getPapierVideoLowUrl();
+      const ultraLowUrl = getPapierVideoUltraLowUrl();
+      if (currentRaw === papierVideoUrl) {
+        if (lowUrl && lowUrl !== papierVideoUrl) {
+          return { tier: 1, url: lowUrl };
+        }
+        if (ultraLowUrl && ultraLowUrl !== papierVideoUrl) {
+          return { tier: 2, url: ultraLowUrl };
+        }
+        return null;
+      }
+      if (lowUrl && currentRaw === lowUrl) {
+        if (ultraLowUrl && ultraLowUrl !== lowUrl && ultraLowUrl !== papierVideoUrl) {
+          return { tier: 2, url: ultraLowUrl };
+        }
+        return null;
+      }
+      return null;
     }
 
     function resetVideoFpsMonitor(now) {
@@ -359,20 +410,20 @@
 
     function triggerLowDefVideoFallback() {
       if (forceNoFallback) return;
-      preferLowDefVideo = true;
       const reducedCanvas = Boolean(
         videoPlayer &&
         typeof videoPlayer.setLowResMode === "function" &&
         videoPlayer.setLowResMode(true)
       );
 
-      const lowUrl = getPapierVideoLowUrl();
-      const canSwapToLowUrl = Boolean(
+      const nextTarget = getNextFallbackTarget();
+      preferredPapierTier = Math.max(preferredPapierTier, nextTarget ? nextTarget.tier : 1);
+
+      const canSwapToFallback = Boolean(
         upackVideoActive &&
         upackVideoEntry &&
-        upackVideoEntry.rawUrl === papierVideoUrl &&
-        lowUrl &&
-        lowUrl !== papierVideoUrl &&
+        nextTarget &&
+        nextTarget.url &&
         !upackVideoFallbackInFlight &&
         window.H2VideoPlayer &&
         typeof window.H2VideoPlayer.resolveVideoUrl === "function" &&
@@ -380,14 +431,14 @@
         typeof videoPlayer.loadVideoUrl === "function"
       );
 
-      if (!canSwapToLowUrl) {
+      if (!canSwapToFallback) {
         if (reducedCanvas && typeof showToast === "function") {
           showToast("Résolution textures vidéo réduite (FPS faibles)");
         }
         return;
       }
 
-      const resolved = window.H2VideoPlayer.resolveVideoUrl(lowUrl, getGdriveProxyUrl());
+      const resolved = window.H2VideoPlayer.resolveVideoUrl(nextTarget.url, getGdriveProxyUrl());
       if (resolved.error) {
         if (reducedCanvas && typeof showToast === "function") {
           showToast("Résolution textures vidéo réduite (FPS faibles)");
@@ -397,9 +448,11 @@
 
       const sourceEntry = upackVideoEntry;
       const seq = upackVideoLoadSeq;
+      const isUltraLow = nextTarget.tier >= 2;
+      const tierTag = isUltraLow ? "Mini" : "SD";
       const displayName = resolved.isDrive
-        ? ("uPack Drive SD (" + resolved.driveId.slice(0, 8) + "…)")
-        : "uPack vidéo SD";
+        ? ("uPack Drive " + tierTag + " (" + resolved.driveId.slice(0, 8) + "…)")
+        : ("uPack vidéo " + tierTag);
 
       upackVideoFallbackInFlight = true;
       videoPlayer.loadVideoUrl(
@@ -436,15 +489,15 @@
           }
 
           upackVideoEntry = {
-            id: "alien_upack_video_low",
+            id: isUltraLow ? "alien_upack_video_ultra_low" : "alien_upack_video_low",
             name: displayName,
             isVideo: true,
             video,
             objectUrl: null,
             remoteUrl: resolved.url,
-            rawUrl: lowUrl
+            rawUrl: nextTarget.url
           };
-          manualSdTestActive = false;
+          manualFallbackTestTier = 0;
           autoFallbackActive = true;
           resetVideoFpsMonitor(performance.now());
           if (videoPlayer && typeof videoPlayer.setChannelVideo === "function") {
@@ -455,7 +508,11 @@
           }
           syncUpackVideoToggleUi();
           if (typeof showToast === "function") {
-            showToast("Qualité vidéo réduite automatiquement (FPS faibles)");
+            showToast(
+              isUltraLow
+                ? "Qualité vidéo ultra-légère activée (FPS faibles)"
+                : "Qualité vidéo réduite automatiquement (FPS faibles)"
+            );
           }
         },
         () => {
@@ -478,13 +535,8 @@
         typeof videoPlayer.isLowResMode === "function" &&
         !videoPlayer.isLowResMode()
       );
-      const lowUrl = getPapierVideoLowUrl();
-      const canSwapToLowUrl = Boolean(
-        lowUrl &&
-        lowUrl !== papierVideoUrl &&
-        upackVideoEntry.rawUrl === papierVideoUrl
-      );
-      if (!canReduceCanvas && !canSwapToLowUrl) return;
+      const canSwapToFallback = Boolean(getNextFallbackTarget());
+      if (!canReduceCanvas && !canSwapToFallback) return;
 
       const v = upackVideoEntry.video;
       if (v.paused || v.ended || v.readyState < 2) {
@@ -531,11 +583,12 @@
         gdriveBrowseBtn.disabled = upackVideoLoading;
       }
       const lowUrl = getPapierVideoLowUrl();
+      const ultraLowUrl = getPapierVideoUltraLowUrl();
       if (gdriveReinitPapierBtn) {
         gdriveReinitPapierBtn.disabled = upackVideoLoading || (
           !hasCustomUpackVideo() &&
           !forceNoFallback &&
-          !manualSdTestActive &&
+          !manualFallbackTestTier &&
           !hasCustomFallbackUrl()
         );
       }
@@ -546,10 +599,14 @@
       }
       if (gdriveFallbackTestBtn) {
         gdriveFallbackTestBtn.disabled = upackVideoLoading || !lowUrl;
-        gdriveFallbackTestBtn.classList.toggle("is-active", Boolean(manualSdTestActive && upackVideoActive));
+        gdriveFallbackTestBtn.classList.toggle("is-active", Boolean(manualFallbackTestTier === 1 && upackVideoActive));
+      }
+      if (gdriveFallback2TestBtn) {
+        gdriveFallback2TestBtn.disabled = upackVideoLoading || !ultraLowUrl;
+        gdriveFallback2TestBtn.classList.toggle("is-active", Boolean(manualFallbackTestTier === 2 && upackVideoActive));
       }
       if (gdriveFallbackBoxEl) {
-        const showFallbackOrange = Boolean(
+        const showFallback1Orange = Boolean(
           autoFallbackActive &&
           !forceNoFallback &&
           upackVideoActive &&
@@ -557,7 +614,18 @@
           lowUrl &&
           upackVideoEntry.rawUrl === lowUrl
         );
-        gdriveFallbackBoxEl.classList.toggle("is-fallback-active", showFallbackOrange);
+        gdriveFallbackBoxEl.classList.toggle("is-fallback-active", showFallback1Orange);
+      }
+      if (gdriveFallback2BoxEl) {
+        const showFallback2Orange = Boolean(
+          autoFallbackActive &&
+          !forceNoFallback &&
+          upackVideoActive &&
+          upackVideoEntry &&
+          ultraLowUrl &&
+          upackVideoEntry.rawUrl === ultraLowUrl
+        );
+        gdriveFallback2BoxEl.classList.toggle("is-fallback-active", showFallback2Orange);
       }
       if (btnEl && upackVideoToggleEl) {
         btnEl.classList.toggle("upack-video-active", upackVideoActive);
@@ -911,9 +979,14 @@
     function loadUpackVideoFromUrl(rawUrl, opts) {
       const fromGdriveBar = Boolean(opts && opts.fromGdriveBar);
       const isAutoFallback = Boolean(opts && opts.autoFallback);
-      const isManualSdTest = Boolean(opts && opts.manualSdTest);
+      const manualTier = opts && Number.isFinite(opts.manualFallbackTier) ? opts.manualFallbackTier : 0;
       const trimmedRawUrl = String(rawUrl || "").trim();
       const lowUrl = getPapierVideoLowUrl();
+      const ultraLowUrl = getPapierVideoUltraLowUrl();
+      const isAnyFallbackUrl = Boolean(
+        (lowUrl && trimmedRawUrl === lowUrl) ||
+        (ultraLowUrl && trimmedRawUrl === ultraLowUrl)
+      );
       const vp = window.H2VideoPlayer;
       if (!vp || !videoPlayer || typeof videoPlayer.loadVideoUrl !== "function") {
         if (fromGdriveBar) setGdriveStatus("Lecteur vidéo indisponible.", true);
@@ -931,8 +1004,8 @@
         return;
       }
       if (upackVideoEntry && upackVideoEntry.rawUrl === trimmedRawUrl) {
-        manualSdTestActive = isManualSdTest;
-        autoFallbackActive = Boolean(isAutoFallback && !forceNoFallback && lowUrl && trimmedRawUrl === lowUrl);
+        manualFallbackTestTier = manualTier;
+        autoFallbackActive = Boolean(isAutoFallback && !forceNoFallback && isAnyFallbackUrl);
         if (fromGdriveBar) setGdriveStatus("", false);
         activateUpackVideoEntry(upackVideoEntry);
         if (fromGdriveBar) closeBubble();
@@ -973,8 +1046,8 @@
             remoteUrl: resolved.url,
             rawUrl: trimmedRawUrl
           };
-          manualSdTestActive = isManualSdTest;
-          autoFallbackActive = Boolean(isAutoFallback && !forceNoFallback && lowUrl && trimmedRawUrl === lowUrl);
+          manualFallbackTestTier = manualTier;
+          autoFallbackActive = Boolean(isAutoFallback && !forceNoFallback && isAnyFallbackUrl);
           activateUpackVideoEntry(upackVideoEntry);
           if (prevEntry && prevEntry !== upackVideoEntry && videoPlayer && typeof videoPlayer.disposeVideoEntry === "function") {
             videoPlayer.disposeVideoEntry(prevEntry);
@@ -1014,8 +1087,7 @@
           return;
         }
         const rawUrl = getPreferredPapierVideoUrl();
-        const lowUrl = getPapierVideoLowUrl();
-        const isAutoFallback = Boolean(!forceNoFallback && preferLowDefVideo && lowUrl && rawUrl === lowUrl);
+        const isAutoFallback = Boolean(!forceNoFallback && preferredPapierTier > 0 && rawUrl !== papierVideoUrl);
         loadUpackVideoFromUrl(rawUrl, { fromGdriveBar: false, autoFallback: isAutoFallback });
       });
     }
@@ -1060,7 +1132,25 @@
           ev.preventDefault();
           const lowUrl = getPapierVideoLowUrl();
           if (!lowUrl) return;
-          loadUpackVideoFromUrl(lowUrl, { fromGdriveBar: true, autoFallback: false, manualSdTest: true });
+          loadUpackVideoFromUrl(lowUrl, { fromGdriveBar: true, autoFallback: false, manualFallbackTier: 1 });
+        }
+      });
+    }
+
+    if (gdriveFallback2InputEl) {
+      gdriveFallback2InputEl.addEventListener("input", () => {
+        setGdriveStatus("", false);
+        syncUpackVideoToggleUi();
+      });
+      gdriveFallback2InputEl.addEventListener("change", () => {
+        syncUpackVideoToggleUi();
+      });
+      gdriveFallback2InputEl.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          const ultraLowUrl = getPapierVideoUltraLowUrl();
+          if (!ultraLowUrl) return;
+          loadUpackVideoFromUrl(ultraLowUrl, { fromGdriveBar: true, autoFallback: false, manualFallbackTier: 2 });
         }
       });
     }
@@ -1156,7 +1246,7 @@
             remoteUrl: null,
             rawUrl: ""
           };
-          manualSdTestActive = false;
+          manualFallbackTestTier = 0;
           autoFallbackActive = false;
           activateUpackVideoEntry(upackVideoEntry);
           if (prevEntry && prevEntry !== upackVideoEntry && videoPlayer && typeof videoPlayer.disposeVideoEntry === "function") {
@@ -1185,21 +1275,23 @@
 
     if (gdriveReinitPapierBtn) {
       gdriveReinitPapierBtn.addEventListener("click", () => {
-        if (!hasCustomUpackVideo() && !forceNoFallback && !manualSdTestActive && !hasCustomFallbackUrl()) return;
+        if (!hasCustomUpackVideo() && !forceNoFallback && !manualFallbackTestTier && !hasCustomFallbackUrl()) return;
         forceNoFallback = false;
-        manualSdTestActive = false;
+        manualFallbackTestTier = 0;
         if (gdriveFallbackInputEl) {
           gdriveFallbackInputEl.value = defaultPapierVideoLowUrl;
         }
-        preferLowDefVideo = isMobileOrLowPower;
+        if (gdriveFallback2InputEl) {
+          gdriveFallback2InputEl.value = defaultPapierVideoUltraLowUrl;
+        }
+        preferredPapierTier = isMobileOrLowPower ? 1 : 0;
         if (videoPlayer && typeof videoPlayer.setLowResMode === "function") {
           videoPlayer.setLowResMode(isMobileOrLowPower);
         }
         resetVideoFpsMonitor(performance.now());
         syncUpackVideoToggleUi();
         const rawUrl = getPreferredPapierVideoUrl();
-        const lowUrl = getPapierVideoLowUrl();
-        const isAutoFallback = Boolean(preferLowDefVideo && lowUrl && rawUrl === lowUrl);
+        const isAutoFallback = Boolean(preferredPapierTier > 0 && rawUrl !== papierVideoUrl);
         loadUpackVideoFromUrl(rawUrl, { fromGdriveBar: true, autoFallback: isAutoFallback });
       });
     }
@@ -1208,9 +1300,9 @@
       gdriveForceHdBtn.addEventListener("click", () => {
         forceNoFallback = !forceNoFallback;
         if (forceNoFallback) {
-          manualSdTestActive = false;
+          manualFallbackTestTier = 0;
           autoFallbackActive = false;
-          preferLowDefVideo = false;
+          preferredPapierTier = 0;
           if (videoPlayer && typeof videoPlayer.setLowResMode === "function") {
             videoPlayer.setLowResMode(false);
           }
@@ -1234,7 +1326,15 @@
       gdriveFallbackTestBtn.addEventListener("click", () => {
         const lowUrl = getPapierVideoLowUrl();
         if (!lowUrl) return;
-        loadUpackVideoFromUrl(lowUrl, { fromGdriveBar: true, autoFallback: false, manualSdTest: true });
+        loadUpackVideoFromUrl(lowUrl, { fromGdriveBar: true, autoFallback: false, manualFallbackTier: 1 });
+      });
+    }
+
+    if (gdriveFallback2TestBtn) {
+      gdriveFallback2TestBtn.addEventListener("click", () => {
+        const ultraLowUrl = getPapierVideoUltraLowUrl();
+        if (!ultraLowUrl) return;
+        loadUpackVideoFromUrl(ultraLowUrl, { fromGdriveBar: true, autoFallback: false, manualFallbackTier: 2 });
       });
     }
 
@@ -1615,7 +1715,8 @@
       isActionActive,
       isGoModeActive: () => goModeActive,
       isUpackVideoActive: () => upackVideoActive,
-      isLowDefVideoPreferred: () => preferLowDefVideo,
+      isLowDefVideoPreferred: () => preferredPapierTier > 0,
+      getPreferredPapierTier: () => preferredPapierTier,
       isToggleActive: () => toggleActive,
       isLongPressDragging() {
         return longPressDragging;
