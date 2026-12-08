@@ -76,8 +76,9 @@
     ).trim();
     let gdriveBarOpen = false;
     let gdriveAdvancedOpen = false;
-    let gdriveToggleClickTimes = [];
-    const GDRIVE_TRIPLE_CLICK_WINDOW_MS = 750;
+    let alienMultiClickTimes = [];
+    const ALIEN_MULTI_CLICK_COUNT = 5;
+    const ALIEN_MULTI_CLICK_WINDOW_MS = 2000;
 
     const VIDEO_FPS_WARMUP_MS = 2800;
     const VIDEO_FPS_LOW_THRESHOLD = 22;
@@ -894,6 +895,7 @@
           if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
           btnDrag.moved = true;
           suppressClick = true;
+          alienMultiClickTimes = [];
           btnEl.classList.add("dragging");
           closeBubble();
         }
@@ -930,6 +932,24 @@
       btnEl.addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (suppressClick) return;
+        const now = performance.now();
+        alienMultiClickTimes.push(now);
+        while (alienMultiClickTimes.length > 0 && now - alienMultiClickTimes[0] > ALIEN_MULTI_CLICK_WINDOW_MS) {
+          alienMultiClickTimes.shift();
+        }
+        if (alienMultiClickTimes.length >= ALIEN_MULTI_CLICK_COUNT) {
+          alienMultiClickTimes = [];
+          gdriveAdvancedOpen = !gdriveAdvancedOpen;
+          if (gdriveAdvancedOpen) {
+            if (!bubbleOpen) openBubble();
+            setGdriveBarOpen(true);
+          }
+          syncGdriveAdvancedUi();
+          if (typeof showToast === "function") {
+            showToast(gdriveAdvancedOpen ? "Options fallback FPS affichées" : "Options fallback FPS masquées");
+          }
+          return;
+        }
         if (bubbleOpen) closeBubble();
         else openBubble();
       });
@@ -965,9 +985,15 @@
         applyRippleForGoAndVideo(enabled);
         syncBebeteFeedbackForGo(enabled);
         if (typo) {
-          if (enabled && typeof typo.playOnceWalls === "function") {
-            typo.playOnceWalls(["front", "back", "cour", "jar"]);
-          } else if (!enabled && typeof typo.stopOneShot === "function") {
+          if (enabled) {
+            const wallKeys = ["front", "back", "cour", "jar"];
+            const randomWall = wallKeys[Math.floor(Math.random() * wallKeys.length)];
+            if (typeof typo.playOnceWall === "function") {
+              typo.playOnceWall(randomWall);
+            } else if (typeof typo.playOnceWalls === "function") {
+              typo.playOnceWalls([randomWall]);
+            }
+          } else if (typeof typo.stopOneShot === "function") {
             typo.stopOneShot();
           }
         }
@@ -1100,21 +1126,6 @@
 
     if (gdriveToggleBtn && gdriveBarEl) {
       gdriveToggleBtn.addEventListener("click", () => {
-        const now = performance.now();
-        gdriveToggleClickTimes.push(now);
-        while (gdriveToggleClickTimes.length > 0 && now - gdriveToggleClickTimes[0] > GDRIVE_TRIPLE_CLICK_WINDOW_MS) {
-          gdriveToggleClickTimes.shift();
-        }
-        if (gdriveToggleClickTimes.length >= 3) {
-          gdriveToggleClickTimes = [];
-          gdriveAdvancedOpen = !gdriveAdvancedOpen;
-          setGdriveBarOpen(true);
-          syncGdriveAdvancedUi();
-          if (typeof showToast === "function") {
-            showToast(gdriveAdvancedOpen ? "Options fallback FPS affichées" : "Options fallback FPS masquées");
-          }
-          return;
-        }
         setGdriveBarOpen(!gdriveBarOpen);
       });
     }
