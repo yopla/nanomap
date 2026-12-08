@@ -21,6 +21,7 @@
     const config = deps && deps.config;
     const renderer = deps && deps.renderer;
     const videoPlayer = deps && deps.videoPlayer;
+    const fpsApi = deps && deps.fps;
     const applyDefaultTextures = deps && deps.applyDefaultTextures;
     const showToast = deps && deps.showToast;
     const interCfg = (deps && deps.interactionCfg) || {};
@@ -54,7 +55,27 @@
       (upackVideoToggleEl && upackVideoToggleEl.getAttribute("data-video-url")) ||
       "https://drive.google.com/file/d/14gsaO17nxzsv4gizzYUI_dMiDHE8OuVJ/view?usp=drive_link"
     ).trim();
+    const papierVideoLowUrl = (
+      (gdriveReinitPapierBtn && gdriveReinitPapierBtn.getAttribute("data-papier-url-low")) ||
+      (upackVideoToggleEl && upackVideoToggleEl.getAttribute("data-video-url-low")) ||
+      ""
+    ).trim();
     let gdriveBarOpen = false;
+
+    const VIDEO_FPS_WARMUP_MS = 2800;
+    const VIDEO_FPS_LOW_THRESHOLD = 22;
+    const VIDEO_FPS_LOW_SUSTAIN_MS = 2500;
+    const VIDEO_FPS_SAMPLE_INTERVAL_MS = 500;
+    const isMobileOrLowPower = Boolean(
+      window.H2VideoPlayer &&
+      typeof window.H2VideoPlayer.isMobileOrLowPower === "function" &&
+      window.H2VideoPlayer.isMobileOrLowPower()
+    );
+    let preferLowDefVideo = isMobileOrLowPower;
+    let upackVideoFallbackInFlight = false;
+    let upackVideoActiveSince = 0;
+    let upackVideoLowFpsSince = 0;
+    let upackVideoLastFpsCheck = 0;
 
     const defaultWallAlpha = (config && config.room && typeof config.room.wallAlpha === "number")
       ? config.room.wallAlpha
@@ -282,8 +303,176 @@
       }
     }
 
+    function getPreferredPapierVideoUrl() {
+      if (preferLowDefVideo && papierVideoLowUrl) return papierVideoLowUrl;
+      return papierVideoUrl;
+    }
+
     function hasCustomUpackVideo() {
-      return Boolean(upackVideoEntry && upackVideoEntry.rawUrl !== papierVideoUrl);
+      if (!upackVideoEntry) return false;
+      const raw = upackVideoEntry.rawUrl;
+      if (raw === papierVideoUrl) return false;
+      if (papierVideoLowUrl && raw === papierVideoLowUrl) return false;
+      return true;
+    }
+
+    function resetVideoFpsMonitor(now) {
+      upackVideoActiveSince = now || 0;
+      upackVideoLowFpsSince = 0;
+      upackVideoLastFpsCheck = 0;
+    }
+
+    function triggerLowDefVideoFallback() {
+      preferLowDefVideo = true;
+      const reducedCanvas = Boolean(
+        videoPlayer &&
+        typeof videoPlayer.setLowResMode === "function" &&
+        videoPlayer.setLowResMode(true)
+      );
+
+      const canSwapToLowUrl = Boolean(
+        upackVideoActive &&
+        upackVideoEntry &&
+        upackVideoEntry.rawUrl === papierVideoUrl &&
+        papierVideoLowUrl &&
+        papierVideoLowUrl !== papierVideoUrl &&
+        !upackVideoFallbackInFlight &&
+        window.H2VideoPlayer &&
+        typeof window.H2VideoPlayer.resolveVideoUrl === "function" &&
+        videoPlayer &&
+        typeof videoPlayer.loadVideoUrl === "function"
+      );
+
+      if (!canSwapToLowUrl) {
+        if (reducedCanvas && typeof showToast === "function") {
+          showToast("Résolution textures vidéo réduite (FPS faibles)");
+        }
+        return;
+      }
+
+      const resolved = window.H2VideoPlayer.resolveVideoUrl(papierVideoLowUrl, getGdriveProxyUrl());
+      if (resolved.error) {
+        if (reducedCanvas && typeof showToast === "function") {
+          showToast("Résolution textures vidéo réduite (FPS faibles)");
+        }
+        return;
+      }
+
+      const sourceEntry = upackVideoEntry;
+      const seq = upackVideoLoadSeq;
+      const displayName = resolved.isDrive
+        ? ("uPack Drive SD (" + resolved.driveId.slice(0, 8) + "…)")
+        : "uPack vidéo SD";
+
+      upackVideoFallbackInFlight = true;
+      videoPlayer.loadVideoUrl(
+        resolved.url,
+        displayName,
+        (video) => {
+          upackVideoFallbackInFlight = false;
+          if (!upackVideoActive || seq !== upackVideoLoadSeq || upackVideoEntry !== sourceEntry) {
+            if (video) {
+              try { video.pause(); } catch (_) {}
+              try {
+                video.removeAttribute("src");
+                video.load();
+              } catch (_) {}
+            }
+            return;
+          }
+
+          const oldVideo = sourceEntry && sourceEntry.video;
+          const wasPaused = Boolean(oldVideo && oldVideo.paused);
+          if (oldVideo) {
+            try {
+              video.loop = Boolean(oldVideo.loop);
+              video.muted = Boolean(oldVideo.muted);
+              if (Number.isFinite(oldVideo.playbackRate) && oldVideo.playbackRate > 0) {
+                video.playbackRate = oldVideo.playbackRate;
+              }
+              const oldTime = Number.isFinite(oldVideo.currentTime) ? oldVideo.currentTime : 0;
+              if (oldTime > 0) {
+                const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : oldTime;
+                video.currentTime = Math.max(0, Math.min(oldTime, Math.max(0, dur - 0.05)));
+              }
+            } catch (_) {}
+          }
+
+          upackVideoEntry = {
+            id: "alien_upack_video_low",
+            name: displayName,
+            isVideo: true,
+            video,
+            objectUrl: null,
+            remoteUrl: resolved.url,
+            rawUrl: papierVideoLowUrl
+          };
+          resetVideoFpsMonitor(performance.now());
+          if (videoPlayer && typeof videoPlayer.setChannelVideo === "function") {
+            videoPlayer.setChannelVideo("packed", upackVideoEntry, { autoPlay: !wasPaused });
+          }
+          if (sourceEntry && sourceEntry !== upackVideoEntry && videoPlayer && typeof videoPlayer.disposeVideoEntry === "function") {
+            videoPlayer.disposeVideoEntry(sourceEntry);
+          }
+          syncUpackVideoToggleUi();
+          if (typeof showToast === "function") {
+            showToast("Qualité vidéo réduite automatiquement (FPS faibles)");
+          }
+        },
+        () => {
+          upackVideoFallbackInFlight = false;
+        }
+      );
+    }
+
+    function monitorUpackVideoFps(now) {
+      if (!upackVideoActive || upackVideoLoading || upackVideoFallbackInFlight) return;
+      if (!upackVideoEntry || !upackVideoEntry.video) return;
+      if (typeof document !== "undefined" && document.hidden) {
+        upackVideoLowFpsSince = 0;
+        return;
+      }
+
+      const canReduceCanvas = Boolean(
+        videoPlayer &&
+        typeof videoPlayer.isLowResMode === "function" &&
+        !videoPlayer.isLowResMode()
+      );
+      const canSwapToLowUrl = Boolean(
+        papierVideoLowUrl &&
+        papierVideoLowUrl !== papierVideoUrl &&
+        upackVideoEntry.rawUrl === papierVideoUrl
+      );
+      if (!canReduceCanvas && !canSwapToLowUrl) return;
+
+      const v = upackVideoEntry.video;
+      if (v.paused || v.ended || v.readyState < 2) {
+        upackVideoLowFpsSince = 0;
+        return;
+      }
+
+      if (upackVideoActiveSince <= 0) {
+        upackVideoActiveSince = now;
+        return;
+      }
+      if (now - upackVideoActiveSince < VIDEO_FPS_WARMUP_MS) return;
+      if (now - upackVideoLastFpsCheck < VIDEO_FPS_SAMPLE_INTERVAL_MS) return;
+      upackVideoLastFpsCheck = now;
+
+      const fpsSource = fpsApi || (window.H2Studio && window.H2Studio.fps);
+      const currentFps = fpsSource && typeof fpsSource.getFps === "function" ? fpsSource.getFps() : 0;
+      if (!currentFps || currentFps <= 0) return;
+
+      if (currentFps < VIDEO_FPS_LOW_THRESHOLD) {
+        if (upackVideoLowFpsSince <= 0) {
+          upackVideoLowFpsSince = now;
+        } else if (now - upackVideoLowFpsSince >= VIDEO_FPS_LOW_SUSTAIN_MS) {
+          upackVideoLowFpsSince = 0;
+          triggerLowDefVideoFallback();
+        }
+      } else if (currentFps >= VIDEO_FPS_LOW_THRESHOLD + 2) {
+        upackVideoLowFpsSince = 0;
+      }
     }
 
     function syncUpackVideoToggleUi() {
@@ -385,6 +574,7 @@
         savedWallAlpha = curWall > 0.001 ? curWall : defaultWallAlpha;
       }
       upackVideoActive = true;
+      resetVideoFpsMonitor(performance.now());
       if (renderer && renderer.state) {
         renderer.state.wallAlpha = 1.0;
       }
@@ -398,6 +588,8 @@
     function deactivateUpackVideo() {
       upackVideoLoadSeq++;
       upackVideoLoading = false;
+      upackVideoFallbackInFlight = false;
+      resetVideoFpsMonitor(0);
       if (upackVideoActive) {
         upackVideoActive = false;
         if (videoPlayer && typeof videoPlayer.clearChannelVideo === "function") {
@@ -458,6 +650,7 @@
 
     function tick() {
       const now = performance.now();
+      monitorUpackVideoFps(now);
       if (pendingActionTouch && !multiTouchLock && isActionActive()) {
         if (now - pendingActionTouch.startTime >= TWO_FINGER_GRACE_MS) {
           promotePendingActionTouch();
@@ -746,7 +939,7 @@
           activateUpackVideoEntry(upackVideoEntry);
           return;
         }
-        const rawUrl = (upackVideoToggleEl.getAttribute("data-video-url") || "").trim();
+        const rawUrl = getPreferredPapierVideoUrl();
         loadUpackVideoFromUrl(rawUrl, { fromGdriveBar: false });
       });
     }
@@ -882,7 +1075,7 @@
     if (gdriveReinitPapierBtn) {
       gdriveReinitPapierBtn.addEventListener("click", () => {
         if (!hasCustomUpackVideo()) return;
-        loadUpackVideoFromUrl(papierVideoUrl, { fromGdriveBar: true });
+        loadUpackVideoFromUrl(getPreferredPapierVideoUrl(), { fromGdriveBar: true });
       });
     }
 
@@ -1262,6 +1455,7 @@
       isActionActive,
       isGoModeActive: () => goModeActive,
       isUpackVideoActive: () => upackVideoActive,
+      isLowDefVideoPreferred: () => preferLowDefVideo,
       isToggleActive: () => toggleActive,
       isLongPressDragging() {
         return longPressDragging;

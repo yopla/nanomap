@@ -46,13 +46,23 @@
       updateBadge();
     }
 
+    function getFps() {
+      return currentFps;
+    }
+
+    function getFrameMs() {
+      return currentMs;
+    }
+
     updateBadge();
 
     return {
       tick,
       setVisible,
       isVisible,
-      setEngineLabel
+      setEngineLabel,
+      getFps,
+      getFrameMs
     };
   };
 })();

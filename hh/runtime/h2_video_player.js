@@ -1,11 +1,41 @@
 // Lecteur vidéo local H2 Studio — compatible uPack (7 murs) et SkySphere (360°).
 (function () {
-  const MAX_VIDEO_WALL_DIM = 1024;
-  const MAX_VIDEO_SKY_WIDTH = 2048;
-  const MAX_VIDEO_SKY_HEIGHT = 1024;
+  const MAX_VIDEO_WALL_DIM_HD = 1024;
+  const MAX_VIDEO_WALL_DIM_SD = 512;
+  const MAX_VIDEO_SKY_WIDTH_HD = 2048;
+  const MAX_VIDEO_SKY_HEIGHT_HD = 1024;
+  const MAX_VIDEO_SKY_WIDTH_SD = 1024;
+  const MAX_VIDEO_SKY_HEIGHT_SD = 512;
   const SPEED_STEPS = [0.5, 1.0, 1.5, 2.0];
   const DEFAULT_STEP_FPS = 30;
   const STANDARD_FPS_LIST = [23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60];
+
+  function detectLowPowerDevice() {
+    try {
+      const ua = (navigator && navigator.userAgent) ? navigator.userAgent : "";
+      const platform = (navigator && navigator.platform) ? navigator.platform : "";
+      const touchPoints = (navigator && typeof navigator.maxTouchPoints === "number") ? navigator.maxTouchPoints : 0;
+      const isMobileUa = /Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+      const isIPadDesktopUa = platform === "MacIntel" && touchPoints > 1;
+      if (isMobileUa || isIPadDesktopUa) return true;
+
+      const coarsePointer = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+      const minScreen = (typeof screen !== "undefined" && screen)
+        ? Math.min(screen.width || 9999, screen.height || 9999)
+        : 9999;
+      if (coarsePointer && minScreen <= 900) return true;
+
+      const conn = navigator && (navigator.connection || navigator.mozConnection || navigator.webkitConnection);
+      if (conn && (conn.saveData || /^(slow-2g|2g|3g)$/i.test(conn.effectiveType || ""))) {
+        return true;
+      }
+
+      if (navigator && typeof navigator.deviceMemory === "number" && navigator.deviceMemory > 0 && navigator.deviceMemory <= 3) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
 
   function isVideoFile(file) {
     if (!file) return false;
@@ -109,7 +139,8 @@
     formatTime,
     createVideoThumb,
     extractGoogleDriveId,
-    resolveVideoUrl
+    resolveVideoUrl,
+    isMobileOrLowPower: detectLowPowerDevice
   };
 
   window.initH2VideoPlayer = function initH2VideoPlayer(deps) {
@@ -152,6 +183,7 @@
     let isScrubbing = false;
     let playbarVisible = true;
     let focusArrowEnabled = Boolean(focusArrowInput && focusArrowInput.checked);
+    let lowResMode = detectLowPowerDevice();
 
     function syncFocusArrowUi() {
       if (focusArrowLabel) {
@@ -203,9 +235,10 @@
 
         let dw = sw;
         let dh = sh;
+        const maxWallDim = lowResMode ? MAX_VIDEO_WALL_DIM_SD : MAX_VIDEO_WALL_DIM_HD;
         const maxSide = Math.max(dw, dh);
-        if (maxSide > MAX_VIDEO_WALL_DIM) {
-          const ratio = MAX_VIDEO_WALL_DIM / maxSide;
+        if (maxSide > maxWallDim) {
+          const ratio = maxWallDim / maxSide;
           dw = Math.max(64, Math.round(dw * ratio));
           dh = Math.max(64, Math.round(dh * ratio));
         }
@@ -226,10 +259,12 @@
     function buildSkyTarget(video) {
       const srcW = video.videoWidth || 2048;
       const srcH = video.videoHeight || 1024;
+      const maxSkyW = lowResMode ? MAX_VIDEO_SKY_WIDTH_SD : MAX_VIDEO_SKY_WIDTH_HD;
+      const maxSkyH = lowResMode ? MAX_VIDEO_SKY_HEIGHT_SD : MAX_VIDEO_SKY_HEIGHT_HD;
       let dw = srcW;
       let dh = srcH;
-      if (dw > MAX_VIDEO_SKY_WIDTH || dh > MAX_VIDEO_SKY_HEIGHT) {
-        const ratio = Math.min(MAX_VIDEO_SKY_WIDTH / dw, MAX_VIDEO_SKY_HEIGHT / dh);
+      if (dw > maxSkyW || dh > maxSkyH) {
+        const ratio = Math.min(maxSkyW / dw, maxSkyH / dh);
         dw = Math.max(128, Math.round(dw * ratio));
         dh = Math.max(64, Math.round(dh * ratio));
       }
@@ -238,6 +273,30 @@
       skyCanvas.height = dh;
       const skyCtx = skyCanvas.getContext("2d");
       return { skyCanvas, skyCtx };
+    }
+
+    function setLowResMode(enabled) {
+      const next = Boolean(enabled);
+      if (next === lowResMode) return false;
+      lowResMode = next;
+      if (channels.packed && channels.packed.video) {
+        const targets = buildPackedTargets(channels.packed.video);
+        channels.packed.wallCanvases = targets.wallCanvases;
+        channels.packed.wallContexts = targets.wallContexts;
+        channels.packed.wallRects = targets.wallRects;
+        channels.packed.dirty = true;
+      }
+      if (channels.sky && channels.sky.video) {
+        const skyTarget = buildSkyTarget(channels.sky.video);
+        channels.sky.skyCanvas = skyTarget.skyCanvas;
+        channels.sky.skyCtx = skyTarget.skyCtx;
+        channels.sky.dirty = true;
+      }
+      return true;
+    }
+
+    function isLowResMode() {
+      return lowResMode;
     }
 
     function cancelChannelRvfc(ch) {
@@ -1081,7 +1140,9 @@
       tick,
       syncPlaybarUi,
       setPlaybarVisible,
-      isPlaybarVisible
+      isPlaybarVisible,
+      setLowResMode,
+      isLowResMode
     };
   };
 })();

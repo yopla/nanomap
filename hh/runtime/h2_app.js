@@ -293,6 +293,7 @@
           config,
           renderer,
           videoPlayer: videoPlayerApi,
+          fps: fpsApi,
           applyDefaultTextures,
           interactionCfg: config.interaction,
           onActionChange() {
