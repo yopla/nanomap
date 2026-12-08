@@ -1844,12 +1844,21 @@ body.library-resizing .library-resizer-grip {
 
 .alien-gdrive-footer {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
   width: 100%;
 }
 
 .alien-gdrive-reinit-btn {
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.alien-gdrive-force-btn.is-active {
+  border-color: rgba(110, 232, 255, 0.92);
+  background: rgba(56, 178, 232, 0.42);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(72, 214, 245, 0.35);
 }
 
 .alien-gdrive-fallback-box {
@@ -1861,6 +1870,13 @@ body.library-resizing .library-resizer-grip {
   border-radius: 7px;
   border: 1px solid rgba(110, 175, 215, 0.28);
   background: rgba(6, 14, 28, 0.55);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.alien-gdrive-fallback-box.is-fallback-active {
+  border-color: rgba(255, 162, 54, 0.88);
+  background: rgba(255, 138, 28, 0.18);
+  box-shadow: 0 0 12px rgba(255, 145, 36, 0.24);
 }
 
 .alien-gdrive-fallback-label {
@@ -1868,6 +1884,10 @@ body.library-resizing .library-resizer-grip {
   font-weight: 600;
   letter-spacing: 0.02em;
   color: rgba(168, 224, 255, 0.85);
+}
+
+.alien-gdrive-fallback-box.is-fallback-active .alien-gdrive-fallback-label {
+  color: #ffc273;
 }
 
 .alien-gdrive-fallback-row {
@@ -1891,6 +1911,12 @@ body.library-resizing .library-resizer-grip {
   cursor: default;
   user-select: text;
   -webkit-user-select: text;
+}
+
+.alien-gdrive-fallback-box.is-fallback-active .alien-gdrive-fallback-input {
+  border-color: rgba(255, 170, 64, 0.55);
+  background: rgba(34, 18, 4, 0.75);
+  color: #ffe0b3;
 }
 
 .alien-gdrive-status {
