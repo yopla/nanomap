@@ -33,16 +33,103 @@
     compensation: "simple", // "simple" | "exact" | "sans"
     creatureType: "lizard",
     avoidColliders: false,
-    count: 1,
+    avoidOthers: true,
+    count: 5,
     size: 1.0,
     speed: 0.65,
     stepScale: 1.0,
     undulation: 1.0,
+    turnRadius: 1.0,
+    variation: 0.35,
     color: "#46f0a8",
-    clickMode: "proche", // "libre" | "proche" | "autonome"
+    clickMode: "libre", // "libre" | "proche" | "autonome"
     showClickFeedback: true,
     persistFeedback: false
   };
+
+  // Traits individuels déterministes en [-1..1] pour diversifier plusieurs bébêtes
+  // (la première reste la référence nominale pour préserver un comportement identique quand count === 1)
+  const WALKER_TRAITS = [
+    { size: 0.00, hue: 0.00, lightness: 0.00, speed: 0.00, stepScale: 0.00, undulation: 0.00 },
+    { size: -0.78, hue: 0.72, lightness: -0.45, speed: 0.82, stepScale: -0.52, undulation: 0.62 },
+    { size: 0.68, hue: -0.66, lightness: 0.55, speed: -0.58, stepScale: 0.88, undulation: -0.84 },
+    { size: -0.38, hue: 0.38, lightness: 0.85, speed: -0.92, stepScale: 0.42, undulation: 0.94 },
+    { size: 0.96, hue: -0.95, lightness: -0.75, speed: 0.44, stepScale: -0.86, undulation: -0.40 },
+    { size: -0.95, hue: 0.98, lightness: 0.30, speed: 0.96, stepScale: 0.64, undulation: -0.96 }
+  ];
+
+  function rgbToHsl(r, g, b) {
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) * 0.5;
+    let h = 0.0;
+    let s = 0.0;
+    const d = max - min;
+    if (d > 1e-6) {
+      s = l > 0.5 ? d / (2.0 - max - min) : d / (max + min);
+      if (max === r) {
+        h = (g - b) / d + (g < b ? 6.0 : 0.0);
+      } else if (max === g) {
+        h = (b - r) / d + 2.0;
+      } else {
+        h = (r - g) / d + 4.0;
+      }
+      h /= 6.0;
+    }
+    return [h, s, l];
+  }
+
+  function hslToRgb(h, s, l) {
+    const hh = ((h % 1.0) + 1.0) % 1.0;
+    if (s <= 1e-6) return [l, l, l];
+    const q = l < 0.5 ? l * (1.0 + s) : l + s - l * s;
+    const p = 2.0 * l - q;
+    function hue2rgb(t) {
+      let tt = t;
+      if (tt < 0.0) tt += 1.0;
+      if (tt > 1.0) tt -= 1.0;
+      if (tt < 1.0 / 6.0) return p + (q - p) * 6.0 * tt;
+      if (tt < 0.5) return q;
+      if (tt < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - tt) * 6.0;
+      return p;
+    }
+    return [hue2rgb(hh + 1.0 / 3.0), hue2rgb(hh), hue2rgb(hh - 1.0 / 3.0)];
+  }
+
+  function varyRgb(baseRgb, hueShift, satShift, lightShift) {
+    if (Math.abs(hueShift) < 1e-5 && Math.abs(satShift) < 1e-5 && Math.abs(lightShift) < 1e-5) {
+      return baseRgb;
+    }
+    const hsl = rgbToHsl(baseRgb[0], baseRgb[1], baseRgb[2]);
+    const h = hsl[0] + hueShift;
+    const s = hsl[1] > 0.04 ? clamp(hsl[1] + satShift, 0.12, 1.0) : hsl[1];
+    const l = clamp(hsl[2] + lightShift, 0.08, 0.94);
+    return hslToRgb(h, s, l);
+  }
+
+  function getWalkerEffectiveParams(idx, params) {
+    const count = Math.max(1, Math.round(Number(params && params.count) || 1));
+    const rawVar = params && Number.isFinite(Number(params.variation)) ? Number(params.variation) : 0.0;
+    const v = count > 1 ? clamp(rawVar, 0.0, 1.0) : 0.0;
+    const t = WALKER_TRAITS[idx % WALKER_TRAITS.length];
+    const baseSize = clamp(Number(params && params.size) || 1.0, 0.3, 3.0);
+    const baseSpeed = clamp(Number(params && params.speed) || 0.65, 0.05, 3.0);
+    const baseStep = clamp(Number(params && params.stepScale) || 1.0, 0.4, 2.5);
+    const baseUndul = clamp(
+      params && Number.isFinite(Number(params.undulation)) ? Number(params.undulation) : 1.0,
+      0.0,
+      2.5
+    );
+    return {
+      size: clamp(baseSize * (1.0 + t.size * 0.42 * v), 0.22, 3.8),
+      speed: clamp(baseSpeed * (1.0 + t.speed * 0.48 * v), 0.06, 4.0),
+      stepScale: clamp(baseStep * (1.0 + t.stepScale * 0.45 * v), 0.35, 2.8),
+      undulation: clamp(baseUndul * (1.0 + t.undulation * 0.55 * v), 0.0, 2.8),
+      hueShift: t.hue * 0.16 * v,
+      lightShift: t.lightness * 0.14 * v,
+      satShift: -t.lightness * 0.08 * v
+    };
+  }
 
   const CREATURE_TYPES = ["lizard", "geko", "tripod", "walker"];
 
@@ -400,7 +487,8 @@
 
     function rebuildTrailFromCurrentHead(params) {
       const isSky = getIsSky();
-      const sc = clamp(Number(params.size) || 1.0, 0.3, 3.0);
+      const wp = getWalkerEffectiveParams(w.idx, params);
+      const sc = wp.size;
       const kHead = getScaleKAt(w.pos, w.u);
       const effScale = sc * kHead;
 
@@ -439,7 +527,7 @@
       }
       w.distAccum = 0.0;
       w.spine[0].scaleK = kHead;
-      updateSpineFromTrail(effScale, w.phase, clamp(Number(params.undulation) || 1.0, 0.0, 2.5));
+      updateSpineFromTrail(effScale, w.phase, wp.undulation);
 
       const def = CREATURE_DEFS[w.creatureType] || CREATURE_DEFS.lizard;
       for (let i = 0; i < w.legs.length; i++) {
@@ -497,10 +585,12 @@
       rebuildTrailFromCurrentHead(params);
     }
 
-    function pickNearClickTarget(clickAnchor, effScale, cfg) {
+    function pickNearClickTarget(clickAnchor, effScale, cfg, minTurnRadius) {
       const isSky = getIsSky();
       const ang = Math.random() * Math.PI * 2.0;
-      const dist = (0.14 + Math.random() * 0.22) * effScale;
+      const baseDist = (0.14 + Math.random() * 0.22) * effScale;
+      const minDist = (minTurnRadius || 0.0) * (0.95 + Math.random() * 0.55);
+      const dist = Math.max(baseDist, minDist);
       if (isSky) {
         const tangA = buildAnyTangent(clickAnchor.u);
         const tangB = vNorm(vCross(tangA, clickAnchor.u));
@@ -533,17 +623,67 @@
       return walkOnRoom(w.pos, w.wallIdx, dirVec, mv, planes, cfgAllowRoof());
     }
 
-    function step(dt, params, clickAnchor) {
+    function getSelfAvoidRadius(effScale) {
+      if (w.creatureType === "tripod") return 0.145 * effScale;
+      return 0.115 * effScale;
+    }
+
+    function forEachOtherBodySample(allWalkers, params, fn) {
+      for (let i = 0; i < allWalkers.length; i++) {
+        const other = allWalkers[i];
+        if (!other || other.w === w) continue;
+        const ow = other.w;
+        const ok = (ow.spine && ow.spine[0] && ow.spine[0].scaleK) ? ow.spine[0].scaleK : 1.0;
+        const oSize = getWalkerEffectiveParams(ow.idx, params).size;
+        const oScale = oSize * ok;
+        if (ow.creatureType === "lizard") {
+          fn(ow, ow.spine[0].pos, 0.070 * oScale);
+          fn(ow, ow.spine[3].pos, 0.125 * oScale);
+          fn(ow, ow.spine[7].pos, 0.125 * oScale);
+          fn(ow, ow.spine[11].pos, 0.055 * oScale);
+          fn(ow, ow.spine[14].pos, 0.035 * oScale);
+        } else {
+          const r = ow.creatureType === "tripod" ? 0.150 * oScale : 0.120 * oScale;
+          fn(ow, ow.spine[1].pos, r);
+        }
+      }
+    }
+
+    function evalOtherClearance(candPos, selfRadius, allWalkers, params) {
+      let minClear = Infinity;
+      forEachOtherBodySample(allWalkers, params, (ow, samplePos, sampleR) => {
+        const dx = candPos[0] - samplePos[0];
+        const dy = candPos[1] - samplePos[1];
+        const dz = candPos[2] - samplePos[2];
+        const clear = Math.hypot(dx, dy, dz) - (selfRadius + sampleR);
+        if (clear < minClear) minClear = clear;
+      });
+      return minClear;
+    }
+
+    function step(dt, params, clickAnchor, allWalkers) {
       const isSky = getIsSky();
-      const size = clamp(Number(params.size) || 1.0, 0.3, 3.0);
-      const speed = clamp(Number(params.speed) || 0.65, 0.05, 3.0);
-      const stepScale = clamp(Number(params.stepScale) || 1.0, 0.4, 2.5);
-      const undul = clamp(Number(params.undulation) || 1.0, 0.0, 2.5);
-      const clickMode = params.clickMode || "proche";
+      const wp = getWalkerEffectiveParams(w.idx, params);
+      const size = wp.size;
+      const speed = wp.speed;
+      const stepScale = wp.stepScale;
+      const undul = wp.undulation;
+      const clickMode = params.clickMode || "libre";
 
       const cfg = getSkyConfig();
       const kHead = getScaleKAt(w.pos, w.u);
       const effScale = size * kHead;
+      const turnRadiusParam = clamp(
+        Number.isFinite(Number(params.turnRadius)) ? Number(params.turnRadius) : DEFAULT_UNIFIED_PARAMS.turnRadius,
+        0.0,
+        2.0
+      );
+      const bodyRefLen = (w.creatureType === "lizard" ? 0.48 : 0.20) * effScale;
+      const minTurnRadius = turnRadiusParam * bodyRefLen;
+      const nearOuterDist = Math.max(0.36 * effScale, minTurnRadius * 1.45);
+      const nearArriveDist = Math.max(0.08 * effScale, minTurnRadius * 0.45);
+      const clickArriveDist = Math.max(0.22 * effScale, minTurnRadius * 0.75);
+      const wanderArriveDist = Math.max(0.25, minTurnRadius * 1.25);
 
       // 1. Choix de direction (mode libre / proche / autonome)
       let activeGoalPos = w.targetPos;
@@ -554,13 +694,13 @@
       } else if (clickMode === "proche" && clickAnchor && clickAnchor.active) {
         if (isSky) {
           const arcDist = Math.acos(clamp(vDot(w.u, clickAnchor.u), -1.0, 1.0)) * cfg.walkRadius;
-          if (arcDist > 0.36 * effScale) {
+          if (arcDist > nearOuterDist) {
             activeGoalDir = clickAnchor.u;
             w.nearTimer = 0.0;
           } else {
             w.nearTimer -= dt;
             if (w.nearTimer <= 0.0) {
-              pickNearClickTarget(clickAnchor, effScale, cfg);
+              pickNearClickTarget(clickAnchor, effScale, cfg, minTurnRadius);
             }
             activeGoalDir = w.nearTargetDir;
           }
@@ -570,7 +710,7 @@
             clickAnchor.pos[1] - w.pos[1],
             clickAnchor.pos[2] - w.pos[2]
           );
-          if (dClick > 0.36 * effScale) {
+          if (dClick > nearOuterDist) {
             activeGoalPos = clickAnchor.pos;
             w.nearTimer = 0.0;
           } else {
@@ -580,8 +720,8 @@
               w.nearTargetPos[1] - w.pos[1],
               w.nearTargetPos[2] - w.pos[2]
             );
-            if (w.nearTimer <= 0.0 || dNear < 0.08 * effScale) {
-              pickNearClickTarget(clickAnchor, effScale, cfg);
+            if (w.nearTimer <= 0.0 || dNear < nearArriveDist) {
+              pickNearClickTarget(clickAnchor, effScale, cfg, minTurnRadius);
             }
             activeGoalPos = w.nearTargetPos;
           }
@@ -590,7 +730,7 @@
         w.clickArriveTimer += dt;
         if (isSky) {
           const arcDist = Math.acos(clamp(vDot(w.u, w.clickTargetDir), -1.0, 1.0)) * cfg.walkRadius;
-          if (arcDist < 0.22 * effScale || w.clickArriveTimer > 5.0) {
+          if (arcDist < clickArriveDist || w.clickArriveTimer > 5.0) {
             w.goingToClick = false;
             w.wanderTimer = 0.0;
           } else {
@@ -602,7 +742,7 @@
             w.clickTargetPos[1] - w.pos[1],
             w.clickTargetPos[2] - w.pos[2]
           );
-          if (dClick < 0.22 * effScale || w.clickArriveTimer > 5.0) {
+          if (dClick < clickArriveDist || w.clickArriveTimer > 5.0) {
             w.goingToClick = false;
             w.wanderTimer = 0.0;
           } else {
@@ -639,7 +779,7 @@
       } else {
         const toTarget = vSub(activeGoalPos, w.pos);
         const dTarget = Math.hypot(toTarget[0], toTarget[1], toTarget[2]);
-        if (dTarget < 0.25 && !w.goingToClick && clickMode !== "proche") {
+        if (dTarget < wanderArriveDist && !w.goingToClick && clickMode !== "proche") {
           w.wanderTimer = 0.0;
         }
         desiredDir = projectToPlane(toTarget, w.normal);
@@ -647,9 +787,68 @@
         desiredDir = dl > 1e-5 ? [desiredDir[0] / dl, desiredDir[1] / dl, desiredDir[2] / dl] : w.forward;
       }
 
+      // Évitement entre bébêtes (répulsion douce + passage latéral)
+      const avoidOthersActive = Boolean(params.avoidOthers && allWalkers && allWalkers.length > 1);
+      const selfAvoidRadius = getSelfAvoidRadius(effScale);
+      let otherRepelDir = null;
+      let otherMaxProx = 0.0;
+      if (avoidOthersActive) {
+        let rx = 0.0;
+        let ry = 0.0;
+        let rz = 0.0;
+        forEachOtherBodySample(allWalkers, params, (ow, samplePos, sampleR) => {
+          const reqDist = selfAvoidRadius + sampleR;
+          const detectDist = reqDist * 2.05;
+          const away = [
+            w.pos[0] - samplePos[0],
+            w.pos[1] - samplePos[1],
+            w.pos[2] - samplePos[2]
+          ];
+          const dist = Math.hypot(away[0], away[1], away[2]);
+          if (dist >= detectDist) return;
+
+          let awayTang = projectToPlane(away, w.normal);
+          const awayLen = Math.hypot(awayTang[0], awayTang[1], awayTang[2]);
+          let awayDir;
+          if (awayLen > 1e-4) {
+            awayDir = [awayTang[0] / awayLen, awayTang[1] / awayLen, awayTang[2] / awayLen];
+          } else {
+            const ang = (w.idx > ow.idx ? 1.0 : -1.0) * 1.5708;
+            awayDir = vNorm(projectToPlane(rotateAroundAxis(w.forward, w.normal, ang), w.normal));
+          }
+
+          const prox = clamp((detectDist - dist) / Math.max(1e-4, detectDist - reqDist * 0.7), 0.0, 2.0);
+          if (prox > otherMaxProx) otherMaxProx = prox;
+          const weight = prox * prox;
+
+          // Légère déviation latérale cohérente (règle de la main droite) pour éviter les face-à-face
+          const headOn = -vDot(w.forward, awayDir);
+          const sideVec = vNorm(vCross(w.normal, awayDir));
+          const sideBias = headOn > 0.2 ? 0.55 * headOn : 0.15;
+
+          rx += (awayDir[0] + sideVec[0] * sideBias) * weight;
+          ry += (awayDir[1] + sideVec[1] * sideBias) * weight;
+          rz += (awayDir[2] + sideVec[2] * sideBias) * weight;
+        });
+
+        const rLen = Math.hypot(rx, ry, rz);
+        if (rLen > 1e-4) {
+          otherRepelDir = [rx / rLen, ry / rLen, rz / rLen];
+          const blend = otherMaxProx >= 0.85 ? 0.96 : clamp(otherMaxProx * 0.85, 0.0, 0.92);
+          const mixed = [
+            desiredDir[0] * (1.0 - blend) + otherRepelDir[0] * blend,
+            desiredDir[1] * (1.0 - blend) + otherRepelDir[1] * blend,
+            desiredDir[2] * (1.0 - blend) + otherRepelDir[2] * blend
+          ];
+          const mLen = Math.hypot(mixed[0], mixed[1], mixed[2]);
+          desiredDir = mLen > 1e-4 ? [mixed[0] / mLen, mixed[1] / mLen, mixed[2] / mLen] : otherRepelDir;
+        }
+      }
+
       // Évitement du Pass Collider (3 palpeurs : centre, avant-gauche, avant-droite)
       const avoidActive = Boolean(params.avoidColliders && collider && collider.hasAnyCollider());
       const inColNow = avoidActive && collider.samplePoint(isSky, w.pos, w.wallIdx, w.u, cfg.yawDeg);
+      let colliderAvoidTriggered = false;
       if (avoidActive && !inColNow) {
         const probeDist = Math.max(0.08, 0.18 * effScale);
         const dirCenter = w.forward;
@@ -658,6 +857,7 @@
         const pC = stepSurfaceMove(dirCenter, probeDist, cfg, isSky);
         const hitC = collider.samplePoint(isSky, pC.pos, pC.wallIdx, pC.u, cfg.yawDeg);
         if (hitC) {
+          colliderAvoidTriggered = true;
           const pL = stepSurfaceMove(dirLeft, probeDist, cfg, isSky);
           const pR = stepSurfaceMove(dirRight, probeDist, cfg, isSky);
           const hitL = collider.samplePoint(isSky, pL.pos, pL.wallIdx, pL.u, cfg.yawDeg);
@@ -677,8 +877,18 @@
         }
       }
 
-      // Virage doux autour de la normale
-      const turnRate = (w.goingToClick || (clickMode === "proche" && clickAnchor && clickAnchor.active)) ? 4.2 : 3.2;
+      // Virage doux autour de la normale (limité par le rayon de braquage minimal)
+      let turnRate = (w.goingToClick || (clickMode === "proche" && clickAnchor && clickAnchor.active)) ? 4.2 : 3.2;
+      if (otherRepelDir) {
+        turnRate = Math.max(turnRate, 4.5 + Math.min(otherMaxProx, 1.5) * 2.2);
+      }
+      if (minTurnRadius > 1e-4) {
+        const urgentAvoid = colliderAvoidTriggered || otherMaxProx > 0.75;
+        const effMinRadius = urgentAvoid ? (minTurnRadius * 0.72) : minTurnRadius;
+        const linSpeed = speed * kHead;
+        const maxTurnFromRadius = linSpeed / Math.max(0.02, effMinRadius);
+        turnRate = Math.min(turnRate, maxTurnFromRadius);
+      }
       const sinAng = vDot(vCross(w.forward, desiredDir), w.normal);
       const cosAng = clamp(vDot(w.forward, desiredDir), -1.0, 1.0);
       const angDiff = Math.atan2(sinAng, cosAng);
@@ -687,27 +897,57 @@
       w.forward = vNorm(projectToPlane(rotateAroundAxis(w.forward, w.normal, dAng), w.normal));
       w.right = vNorm(vCross(w.forward, w.normal));
 
-      // 2. Avancée le long de la surface (avec glissement tangentiel si collision)
+      // 2. Avancée le long de la surface (avec glissement tangentiel si collision collider ou autre bébête)
       let stepDist = speed * dt * kHead;
-      let res = stepSurfaceMove(w.forward, stepDist, cfg, isSky);
-      if (avoidActive && !inColNow && collider.samplePoint(isSky, res.pos, res.wallIdx, res.u, cfg.yawDeg)) {
-        const slideSign = (w.idx % 2 === 0) ? 1.0 : -1.0;
-        const slideDirA = vNorm(projectToPlane(rotateAroundAxis(w.forward, w.normal, 1.047 * slideSign), w.normal));
-        const slideDirB = vNorm(projectToPlane(rotateAroundAxis(w.forward, w.normal, -1.047 * slideSign), w.normal));
-        const resA = stepSurfaceMove(slideDirA, stepDist, cfg, isSky);
-        if (!collider.samplePoint(isSky, resA.pos, resA.wallIdx, resA.u, cfg.yawDeg)) {
-          res = resA;
-        } else {
-          const resB = stepSurfaceMove(slideDirB, stepDist, cfg, isSky);
-          if (!collider.samplePoint(isSky, resB.pos, resB.wallIdx, resB.u, cfg.yawDeg)) {
-            res = resB;
-          } else {
-            // Bloqué des deux côtés : pivoter sur place sans avancer dans l'obstacle
-            stepDist = 0.0;
-            w.forward = vNorm(projectToPlane(rotateAroundAxis(w.forward, w.normal, slideSign * turnRate * 3.0 * dt), w.normal));
-            w.right = vNorm(vCross(w.forward, w.normal));
-            res = null;
+      const currOtherClear = avoidOthersActive ? evalOtherClearance(w.pos, selfAvoidRadius, allWalkers, params) : Infinity;
+
+      function isMoveBlocked(cand) {
+        if (avoidActive && !inColNow && collider.samplePoint(isSky, cand.pos, cand.wallIdx, cand.u, cfg.yawDeg)) {
+          return true;
+        }
+        if (avoidOthersActive) {
+          const nextClear = evalOtherClearance(cand.pos, selfAvoidRadius, allWalkers, params);
+          if (nextClear < 0.0 && nextClear <= currOtherClear + 1e-4) {
+            return true;
           }
+        }
+        return false;
+      }
+
+      let res = stepSurfaceMove(w.forward, stepDist, cfg, isSky);
+      if (isMoveBlocked(res)) {
+        const slideSign = (w.idx % 2 === 0) ? 1.0 : -1.0;
+        const candidates = [];
+        if (otherRepelDir) {
+          candidates.push(otherRepelDir);
+        }
+        candidates.push(
+          vNorm(projectToPlane(rotateAroundAxis(w.forward, w.normal, 1.047 * slideSign), w.normal)),
+          vNorm(projectToPlane(rotateAroundAxis(w.forward, w.normal, -1.047 * slideSign), w.normal)),
+          vNorm(projectToPlane(rotateAroundAxis(w.forward, w.normal, 1.832 * slideSign), w.normal)),
+          vNorm(projectToPlane(rotateAroundAxis(w.forward, w.normal, -1.832 * slideSign), w.normal))
+        );
+
+        let found = null;
+        for (let ci = 0; ci < candidates.length; ci++) {
+          const candRes = stepSurfaceMove(candidates[ci], stepDist, cfg, isSky);
+          if (!isMoveBlocked(candRes)) {
+            found = candRes;
+            break;
+          }
+        }
+
+        if (found) {
+          res = found;
+        } else {
+          // Bloqué : pivoter sur place sans avancer dans l'obstacle / l'autre bébête
+          stepDist = 0.0;
+          const pivotSign = otherRepelDir
+            ? (vDot(vCross(w.forward, otherRepelDir), w.normal) >= 0.0 ? 1.0 : -1.0)
+            : slideSign;
+          w.forward = vNorm(projectToPlane(rotateAroundAxis(w.forward, w.normal, pivotSign * turnRate * 3.0 * dt), w.normal));
+          w.right = vNorm(vCross(w.forward, w.normal));
+          res = null;
         }
       }
 
@@ -1127,8 +1367,9 @@
 
     function emitWalker(walkerObj, params) {
       const w = walkerObj.w;
-      const size = clamp(Number(params.size) || 1.0, 0.3, 3.0);
-      const baseRgb = hexToRgb01(params.color);
+      const wp = getWalkerEffectiveParams(w.idx, params);
+      const size = wp.size;
+      const baseRgb = varyRgb(hexToRgb01(params.color), wp.hueShift, wp.satShift, wp.lightShift);
       const darkRgb = [baseRgb[0] * 0.56, baseRgb[1] * 0.56, baseRgb[2] * 0.56];
       const crestRgb = [
         Math.min(1.0, baseRgb[0] * 1.25 + 0.14),
@@ -1166,8 +1407,11 @@
     const storageKey = "h2_bebete_params_v2";
     const slotId = "bebete";
     const stored = loadStored(storageKey);
-    if (stored && stored._clickModeDefaultVer !== 2) {
+    if (stored && stored._defaultsVer !== 3) {
+      delete stored.count;
+      delete stored.avoidOthers;
       delete stored.clickMode;
+      delete stored.variation;
     }
     const cfg = initialCfg && typeof initialCfg === "object" ? initialCfg : {};
     const params = Object.assign({}, DEFAULT_UNIFIED_PARAMS, cfg, stored);
@@ -1178,6 +1422,7 @@
       ? String(params.creatureType)
       : DEFAULT_UNIFIED_PARAMS.creatureType;
     params.avoidColliders = Boolean(params.avoidColliders);
+    params.avoidOthers = params.avoidOthers !== false;
     params.count = clamp(Math.round(Number(params.count) || DEFAULT_UNIFIED_PARAMS.count), 1, MAX_WALKERS);
     params.size = clamp(Number(params.size) || DEFAULT_UNIFIED_PARAMS.size, 0.3, 3.0);
     params.speed = clamp(Number(params.speed) || DEFAULT_UNIFIED_PARAMS.speed, 0.1, 2.5);
@@ -1187,10 +1432,20 @@
       0.0,
       2.0
     );
+    params.turnRadius = clamp(
+      Number.isFinite(Number(params.turnRadius)) ? Number(params.turnRadius) : DEFAULT_UNIFIED_PARAMS.turnRadius,
+      0.0,
+      2.0
+    );
+    params.variation = clamp(
+      Number.isFinite(Number(params.variation)) ? Number(params.variation) : DEFAULT_UNIFIED_PARAMS.variation,
+      0.0,
+      1.0
+    );
     params.color = typeof params.color === "string" && /^#[0-9a-fA-F]{6}$/.test(params.color.trim())
       ? params.color.trim()
       : DEFAULT_UNIFIED_PARAMS.color;
-    params.clickMode = (params.clickMode === "libre" || params.clickMode === "autonome") ? params.clickMode : "proche";
+    params.clickMode = (params.clickMode === "proche" || params.clickMode === "autonome") ? params.clickMode : "libre";
     params.showClickFeedback = params.showClickFeedback !== false;
     params.persistFeedback = Boolean(params.persistFeedback);
     const comp = String(params.compensation || "simple");
@@ -1269,7 +1524,7 @@
 
       emitter.reset();
       for (let i = 0; i < walkers.length; i++) {
-        const k = walkers[i].step(dt, params, clickAnchor);
+        const k = walkers[i].step(dt, params, clickAnchor, walkers);
         if (i === 0) {
           lastHeadScaleK = k;
           const scfg = getSkyConfig();
@@ -1331,7 +1586,7 @@
     }
 
     function persist() {
-      saveStored(storageKey, Object.assign({}, params, { _clickModeDefaultVer: 2 }));
+      saveStored(storageKey, Object.assign({}, params, { _defaultsVer: 3, _clickModeDefaultVer: 2 }));
     }
 
     return {
@@ -1363,6 +1618,8 @@
           }
         } else if (key === "avoidColliders") {
           params.avoidColliders = Boolean(value);
+        } else if (key === "avoidOthers") {
+          params.avoidOthers = Boolean(value);
         } else if (key === "count") {
           params.count = clamp(Math.round(Number(value) || 1), 1, MAX_WALKERS);
           ensureWalkerCount(params.count);
@@ -1377,12 +1634,23 @@
           params.stepScale = clamp(Number(value) || 1.0, 0.5, 2.0);
         } else if (key === "undulation") {
           params.undulation = clamp(Number(value), 0.0, 2.0);
+        } else if (key === "turnRadius") {
+          params.turnRadius = clamp(
+            Number.isFinite(Number(value)) ? Number(value) : DEFAULT_UNIFIED_PARAMS.turnRadius,
+            0.0,
+            2.0
+          );
+        } else if (key === "variation") {
+          params.variation = clamp(Number.isFinite(Number(value)) ? Number(value) : 0.0, 0.0, 1.0);
+          for (let i = 0; i < walkers.length; i++) {
+            walkers[i].rescaleInPlace(params);
+          }
         } else if (key === "color") {
           const s = String(value || "").trim();
           if (/^#[0-9a-fA-F]{6}$/.test(s)) params.color = s;
         } else if (key === "clickMode") {
-          const m = String(value || "proche");
-          params.clickMode = (m === "libre" || m === "autonome") ? m : "proche";
+          const m = String(value || "libre");
+          params.clickMode = (m === "proche" || m === "autonome") ? m : "libre";
           if (params.clickMode === "autonome") {
             for (let i = 0; i < walkers.length; i++) {
               walkers[i].w.goingToClick = false;

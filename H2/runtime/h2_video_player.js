@@ -150,6 +150,7 @@
     };
     let focusedChannel = null;
     let isScrubbing = false;
+    let playbarVisible = true;
     let focusArrowEnabled = Boolean(focusArrowInput && focusArrowInput.checked);
 
     function syncFocusArrowUi() {
@@ -286,11 +287,21 @@
 
     function updatePlaybarVisibility() {
       const hasAny = Boolean(channels.packed || channels.sky);
+      const visible = hasAny && playbarVisible;
       if (playbarEl) {
-        playbarEl.classList.toggle("open", hasAny);
-        playbarEl.setAttribute("aria-hidden", hasAny ? "false" : "true");
+        playbarEl.classList.toggle("open", visible);
+        playbarEl.setAttribute("aria-hidden", visible ? "false" : "true");
       }
-      document.body.classList.toggle("video-playbar-open", hasAny);
+      document.body.classList.toggle("video-playbar-open", visible);
+    }
+
+    function setPlaybarVisible(visible) {
+      playbarVisible = Boolean(visible);
+      updatePlaybarVisibility();
+    }
+
+    function isPlaybarVisible() {
+      return playbarVisible;
     }
 
     function getFocused() {
@@ -398,6 +409,50 @@
       video.addEventListener("durationchange", syncIfFocused);
     }
 
+    const autoplayMutedVideos = new Set();
+    let gestureUnmuteBound = false;
+
+    function unmuteAutoplayVideosOnGesture(e) {
+      if (muteBtn && e && e.target && muteBtn.contains(e.target)) return;
+      if (autoplayMutedVideos.size === 0) return;
+      autoplayMutedVideos.forEach((v) => {
+        if (!v) return;
+        v.muted = false;
+      });
+      autoplayMutedVideos.clear();
+      syncPlaybarUi();
+    }
+
+    function bindGestureUnmute() {
+      if (gestureUnmuteBound) return;
+      gestureUnmuteBound = true;
+      const opts = { capture: true, passive: true };
+      window.addEventListener("pointerdown", unmuteAutoplayVideosOnGesture, opts);
+      window.addEventListener("keydown", unmuteAutoplayVideosOnGesture, opts);
+      window.addEventListener("touchstart", unmuteAutoplayVideosOnGesture, opts);
+    }
+
+    function playVideoSafely(video) {
+      if (!video) return;
+      try {
+        const p = video.play();
+        if (p && typeof p.catch === "function") {
+          p.catch((err) => {
+            if (!video.muted && err && err.name === "NotAllowedError") {
+              video.muted = true;
+              autoplayMutedVideos.add(video);
+              bindGestureUnmute();
+              syncPlaybarUi();
+              try {
+                const retry = video.play();
+                if (retry && typeof retry.catch === "function") retry.catch(() => {});
+              } catch (_) {}
+            }
+          });
+        }
+      } catch (_) {}
+    }
+
     function loadVideoFile(file, onLoaded, onErrorCb) {
       if (!file) {
         if (typeof onErrorCb === "function") onErrorCb();
@@ -413,8 +468,8 @@
 
       const objUrl = URL.createObjectURL(file);
       const video = document.createElement("video");
-      video.muted = true;
-      video.defaultMuted = true;
+      video.muted = false;
+      video.defaultMuted = false;
       video.loop = true;
       video.playsInline = true;
       video.preload = "auto";
@@ -458,8 +513,8 @@
 
       const video = document.createElement("video");
       video.crossOrigin = "anonymous";
-      video.muted = true;
-      video.defaultMuted = true;
+      video.muted = false;
+      video.defaultMuted = false;
       video.loop = true;
       video.playsInline = true;
       video.preload = "auto";
@@ -538,10 +593,7 @@
         prev.dirty = true;
         scheduleChannelRvfc(kind, prev);
         if (shouldAutoPlay) {
-          try {
-            const p = prev.video.play();
-            if (p && typeof p.catch === "function") p.catch(() => {});
-          } catch (_) {}
+          playVideoSafely(prev.video);
         }
         focusedChannel = kind;
         syncPlaybarUi();
@@ -608,10 +660,7 @@
       scheduleChannelRvfc(kind, ch);
 
       if (shouldAutoPlay) {
-        try {
-          const p = video.play();
-          if (p && typeof p.catch === "function") p.catch(() => {});
-        } catch (_) {}
+        playVideoSafely(video);
       }
 
       focusedChannel = kind;
@@ -638,6 +687,7 @@
         clearChannelVideo("sky");
       }
       if (entry.video) {
+        autoplayMutedVideos.delete(entry.video);
         try {
           entry.video.pause();
         } catch (_) {}
@@ -739,8 +789,7 @@
         const active = getFocused();
         if (!active || !active.video) return;
         if (active.video.paused || active.video.ended) {
-          const p = active.video.play();
-          if (p && typeof p.catch === "function") p.catch(() => {});
+          playVideoSafely(active.video);
         } else {
           active.video.pause();
         }
@@ -792,6 +841,7 @@
       muteBtn.addEventListener("click", () => {
         const active = getFocused();
         if (!active || !active.video) return;
+        autoplayMutedVideos.delete(active.video);
         active.video.muted = !active.video.muted;
         syncPlaybarUi();
       });
@@ -904,7 +954,7 @@
       return ch ? ch.entry : null;
     }
 
-    function syncChannelPlayback(kind, localTimeSec, shouldPlay, forceSeek) {
+    function syncChannelPlayback(kind, localTimeSec, shouldPlay, forceSeek, playbackRate) {
       const ch = channels[kind];
       if (!ch || !ch.video || ch.video.readyState < 1) return;
       const v = ch.video;
@@ -913,30 +963,33 @@
       if (dur > 0) {
         target = v.loop ? (target % dur) : Math.min(Math.max(0, dur - 0.001), target);
       }
+      const rate = (typeof playbackRate === "number" && Number.isFinite(playbackRate)) ? playbackRate : 1.0;
+      const isFrozen = rate <= 0.0001;
       const diff = target - (v.currentTime || 0);
       const absDiff = Math.abs(diff);
 
-      if (shouldPlay) {
+      if (shouldPlay && !isFrozen) {
+        const baseRate = Math.max(0.0625, Math.min(16.0, rate));
+        const rateScale = Math.max(1.0, baseRate);
         if (!v.seeking) {
-          if (absDiff > 0.6) {
+          if (absDiff > 0.6 * rateScale) {
             try {
-              v.playbackRate = 1.0;
+              v.playbackRate = baseRate;
               v.currentTime = target;
               ch.dirty = true;
             } catch (_) {}
-          } else if (absDiff > 0.12) {
+          } else if (absDiff > 0.12 * rateScale) {
             try {
-              v.playbackRate = diff > 0 ? 1.04 : 0.96;
+              v.playbackRate = Math.max(0.0625, Math.min(16.0, baseRate * (diff > 0 ? 1.04 : 0.96)));
             } catch (_) {}
-          } else if (Math.abs((v.playbackRate || 1.0) - 1.0) > 0.005) {
+          } else if (Math.abs((v.playbackRate || 1.0) - baseRate) > 0.005) {
             try {
-              v.playbackRate = 1.0;
+              v.playbackRate = baseRate;
             } catch (_) {}
           }
         }
         if (v.paused || v.ended) {
-          const p = v.play();
-          if (p && typeof p.catch === "function") p.catch(() => {});
+          playVideoSafely(v);
         }
       } else {
         if (Math.abs((v.playbackRate || 1.0) - 1.0) > 0.005) {
@@ -944,7 +997,7 @@
             v.playbackRate = 1.0;
           } catch (_) {}
         }
-        const tol = forceSeek ? 0.004 : 0.35;
+        const tol = (forceSeek || isFrozen) ? 0.004 : 0.35;
         if (absDiff > tol) {
           try {
             v.currentTime = target;
@@ -1026,7 +1079,9 @@
       getChannelFps,
       flushChannel,
       tick,
-      syncPlaybarUi
+      syncPlaybarUi,
+      setPlaybarVisible,
+      isPlaybarVisible
     };
   };
 })();

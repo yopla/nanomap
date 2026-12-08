@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>L'Hybride — H2</title>
-  <link rel="stylesheet" href="runtime/h2_style.css?v=v0.1.66" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Bungee&family=Fredoka:wght@600;700&family=Luckiest+Guy&display=swap" />
+  <link rel="stylesheet" href="runtime/h2_style.css?v=v0.1.110" />
 </head>
 <body>
   <canvas id="h2-canvas"></canvas>
@@ -16,7 +19,7 @@
     </svg>
   </div>
   <div id="h2-fps-badge" class="hidden">… FPS</div>
-  <div id="h2-version-badge" aria-label="Version">v0.1.66</div>
+  <div id="h2-version-badge" aria-label="Version">v0.1.110</div>
 
   <button id="alien-action-btn" type="button" aria-label="Alien" title="Alien (glisser pour déplacer)">
     <svg class="settings-alien-icon" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false">
@@ -34,19 +37,49 @@
   </button>
   <div id="alien-action-bubble" role="dialog" aria-label="Alien">
     <label class="alien-bubble-label" for="alien-ripple-toggle">
-      <span class="alien-bubble-word">go ?</span>
+      <span class="alien-bubble-word">go</span>
       <span class="switch">
         <input id="alien-ripple-toggle" type="checkbox" />
         <span class="slider"></span>
       </span>
     </label>
     <label class="alien-bubble-label" for="alien-upack-video-toggle">
-      <span class="alien-bubble-word">uPack vidéo</span>
+      <span class="alien-bubble-word">go vidéo</span>
       <span class="switch">
         <input id="alien-upack-video-toggle" type="checkbox" data-video-url="https://drive.google.com/file/d/14gsaO17nxzsv4gizzYUI_dMiDHE8OuVJ/view?usp=drive_link" />
         <span class="slider"></span>
       </span>
     </label>
+    <label class="alien-bubble-label" for="alien-gab7murs-toggle">
+      <span class="alien-bubble-word">Gab 7 murs</span>
+      <span class="switch">
+        <input id="alien-gab7murs-toggle" type="checkbox" checked />
+        <span class="slider"></span>
+      </span>
+    </label>
+    <div class="alien-bubble-row alien-gdrive-row">
+      <button id="alien-gdrive-toggle-btn" class="alien-bubble-action-btn" type="button" aria-expanded="false" aria-controls="alien-gdrive-bar">
+        <span class="alien-bubble-word">charger une vidéo</span>
+        <span class="alien-bubble-chevron" aria-hidden="true">▸</span>
+      </button>
+      <div id="alien-gdrive-bar" class="alien-gdrive-bar" hidden>
+        <div class="alien-gdrive-controls">
+          <input id="alien-gdrive-url-input" class="alien-gdrive-input" type="url" value="https://drive.google.com/file/d/17AzswlNzjxG5qjTfp0ejKJ_E1loH_vB9/view?usp=sharing" data-default-url="https://drive.google.com/file/d/17AzswlNzjxG5qjTfp0ejKJ_E1loH_vB9/view?usp=sharing" placeholder="Lien Google Drive ou vidéo MP4…" autocomplete="off" spellcheck="false" />
+          <button id="alien-gdrive-paste-btn" class="alien-gdrive-btn alien-gdrive-btn-secondary" type="button" title="Coller depuis le presse-papiers">Coller</button>
+          <button id="alien-gdrive-init-btn" class="alien-gdrive-btn alien-gdrive-btn-secondary" type="button" title="Remettre l'URL par défaut">Init</button>
+          <button id="alien-gdrive-ok-btn" class="alien-gdrive-btn" type="button">Tester</button>
+        </div>
+        <div id="alien-gdrive-dropzone" class="alien-gdrive-dropzone" role="button" tabindex="0" aria-label="Glisser une vidéo locale ou choisir un fichier">
+          <span class="alien-gdrive-drop-text">Glisser une vidéo ici</span>
+          <button id="alien-gdrive-browse-btn" class="alien-gdrive-btn alien-gdrive-btn-secondary" type="button">Fichier local…</button>
+        </div>
+        <div class="alien-gdrive-footer">
+          <button id="alien-gdrive-reinit-papier-btn" class="alien-gdrive-btn alien-gdrive-btn-secondary alien-gdrive-reinit-btn" type="button" data-papier-url="https://drive.google.com/file/d/14gsaO17nxzsv4gizzYUI_dMiDHE8OuVJ/view?usp=drive_link" title="Remettre la vidéo papier par défaut" disabled>Réinit papier</button>
+        </div>
+        <input id="alien-gdrive-file-input" type="file" accept="video/*" hidden />
+        <div id="alien-gdrive-status" class="alien-gdrive-status" aria-live="polite"></div>
+      </div>
+    </div>
   </div>
 
   <div id="h2-controls">
@@ -102,13 +135,13 @@
           <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
         </svg>
       </button>
-      <button id="video-mute-btn" class="video-pb-btn" type="button" aria-label="Activer le son" title="Activer le son">
-        <svg id="video-icon-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button id="video-mute-btn" class="video-pb-btn is-active" type="button" aria-label="Couper le son" title="Couper le son">
+        <svg id="video-icon-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
           <line x1="23" y1="9" x2="17" y2="15"></line>
           <line x1="17" y1="9" x2="23" y2="15"></line>
         </svg>
-        <svg id="video-icon-unmuted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+        <svg id="video-icon-unmuted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
           <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
           <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
@@ -219,6 +252,7 @@
 
 
 
+
   <div id="fs-pause-overlay" role="dialog" aria-modal="true" aria-labelledby="fs-pause-title">
     <div class="fs-pause-card">
       <div id="fs-pause-title" class="fs-pause-title">Plein écran</div>
@@ -230,28 +264,29 @@
     </div>
   </div>
 
-  <script>window.__H2_CONFIG__ = {"camera":{"fov":81.0,"fovMax":132.0,"fovMin":28.0,"invertDrag":false,"pitchDeg":-0.9,"position":[0.0,0.600000023841858,0.0],"sensitivity":0.95,"yawDeg":-5.9},"export":{"engine":"webgpu","gdriveProxyUrl":"https://h2-gdrive-proxy.free-ml-test01.workers.dev/","includeFileFallback":false,"showFps":false,"userMode":true,"version":"v0.1.66"},"interaction":{"actionModeDefault":false,"longPressCancelPx":12.0,"longPressMs":450},"interactions":[],"room":{"cropFrontBack":true,"depth":2624.0,"gabaritStyle":"CHECKBOARD_COLOR","heightCour":1072.0,"heightFrontBack":1472.0,"heightJar":784.0,"overlayAlpha":0.33,"overlayPack":"wire_green","peakX":252.0,"peakY":1452.0,"scale":0.001,"showRoof":true,"solDepth":2368.0,"wallAlpha":0.15,"width":2400.0},"skySphere":{"alpha":1.0,"radius":7.0,"seamJarBack":false,"texturePath":"res://textures/GAB0_360/Dinosaurs_doing_magical_gardening_202608181036_6.png","visible":true,"yawDeg":0.0},"title":"L'Hybride — H2","version":1}; window.__H2_ASSETS_MANIFEST__ = {"skyPath":"assets/sky_360.png","wallPaths":{"BACK":"assets/7murs/checkboard_color/BACK.jpg","COUR":"assets/7murs/checkboard_color/COUR.jpg","FRONT":"assets/7murs/checkboard_color/FRONT.jpg","JAR":"assets/7murs/checkboard_color/JAR.jpg","SOL":"assets/7murs/checkboard_color/SOL.jpg","TOP_COUR":"assets/7murs/checkboard_color/TOP_COUR.jpg","TOP_JAR":"assets/7murs/checkboard_color/TOP_JAR.jpg"}}; window.__H2_7MURS_MANIFEST__ = [{"folder":"wire_green","hasAlpha":true,"id":"wire_green","label":"wire_green","wallCount":7,"wallPaths":{"BACK":"assets/7murs/wire_green/BACK.png","COUR":"assets/7murs/wire_green/COUR.png","FRONT":"assets/7murs/wire_green/FRONT.png","JAR":"assets/7murs/wire_green/JAR.png","SOL":"assets/7murs/wire_green/SOL.png","TOP_COUR":"assets/7murs/wire_green/TOP_COUR.png","TOP_JAR":"assets/7murs/wire_green/TOP_JAR.png"}},{"folder":"checkboard_color","hasAlpha":false,"id":"checkboard_color","label":"checkboard_color","wallCount":7,"wallPaths":{"BACK":"assets/7murs/checkboard_color/BACK.jpg","COUR":"assets/7murs/checkboard_color/COUR.jpg","FRONT":"assets/7murs/checkboard_color/FRONT.jpg","JAR":"assets/7murs/checkboard_color/JAR.jpg","SOL":"assets/7murs/checkboard_color/SOL.jpg","TOP_COUR":"assets/7murs/checkboard_color/TOP_COUR.jpg","TOP_JAR":"assets/7murs/checkboard_color/TOP_JAR.jpg"}}];</script>
-  <script src="runtime/h2_math.js?v=v0.1.66"></script>
-  <script src="runtime/h2_room.js?v=v0.1.66"></script>
-  <script src="runtime/backends/h2_backend_webgl2.js?v=v0.1.66"></script>
-  <script src="runtime/backends/h2_backend_webgpu.js?v=v0.1.66"></script>
-  <script src="runtime/h2_camera.js?v=v0.1.66"></script>
-  <script src="runtime/h2_fullscreen.js?v=v0.1.66"></script>
-  <script src="runtime/h2_settings.js?v=v0.1.66"></script>
-  <script src="runtime/h2_brume.js?v=v0.1.66"></script>
-  <script src="runtime/h2_brume_patch.js?v=v0.1.66"></script>
-  <script src="runtime/h2_ripple.js?v=v0.1.66"></script>
-  <script src="runtime/h2_creature_geom.js?v=v0.1.66"></script>
-  <script src="runtime/h2_collider.js?v=v0.1.66"></script>
-  <script src="runtime/h2_bebete.js?v=v0.1.66"></script>
-  <script src="runtime/h2_kani.js?v=v0.1.66"></script>
-  <script src="runtime/h2_sauteur.js?v=v0.1.66"></script>
-  <script src="runtime/h2_poulpe.js?v=v0.1.66"></script>
-  <script src="runtime/h2_action.js?v=v0.1.66"></script>
-  <script src="runtime/h2_video_player.js?v=v0.1.66"></script>
-  <script src="runtime/h2_7murs.js?v=v0.1.66"></script>
-  <script src="runtime/h2_fps.js?v=v0.1.66"></script>
-  <script src="runtime/h2_back_navigation.js?v=v0.1.66"></script>
-  <script src="runtime/h2_app.js?v=v0.1.66"></script>
+  <script>window.__H2_CONFIG__ = {"bebete":{"enabled":true},"camera":{"fov":81.0,"fovMax":132.0,"fovMin":28.0,"invertDrag":false,"pitchDeg":-0.9,"position":[0.0,0.600000023841858,0.0],"sensitivity":0.95,"yawDeg":-5.9},"export":{"engine":"webgpu","gdriveProxyUrl":"https://h2-gdrive-proxy.free-ml-test01.workers.dev/","includeFileFallback":false,"showFps":false,"userMode":true,"version":"v0.1.110"},"interaction":{"actionModeDefault":false,"longPressCancelPx":12.0,"longPressMs":450},"interactions":[],"room":{"cropFrontBack":true,"depth":2624.0,"gabaritStyle":"CHECKBOARD_COLOR","heightCour":1072.0,"heightFrontBack":1472.0,"heightJar":784.0,"overlayAlpha":0.33,"overlayPack":"wire_green","peakX":252.0,"peakY":1452.0,"scale":0.001,"showRoof":true,"solDepth":2368.0,"wallAlpha":0.15,"width":2400.0},"skySphere":{"alpha":1.0,"radius":7.0,"seamJarBack":false,"texturePath":"res://textures/GAB0_360/Dinosaurs_doing_magical_gardening_202608181036_6.png","visible":true,"yawDeg":0.0},"title":"L'Hybride — H2","version":1}; window.__H2_ASSETS_MANIFEST__ = {"skyPath":"assets/sky_360.png","wallPaths":{"BACK":"assets/7murs/checkboard_color/BACK.jpg","COUR":"assets/7murs/checkboard_color/COUR.jpg","FRONT":"assets/7murs/checkboard_color/FRONT.jpg","JAR":"assets/7murs/checkboard_color/JAR.jpg","SOL":"assets/7murs/checkboard_color/SOL.jpg","TOP_COUR":"assets/7murs/checkboard_color/TOP_COUR.jpg","TOP_JAR":"assets/7murs/checkboard_color/TOP_JAR.jpg"}}; window.__H2_7MURS_MANIFEST__ = [{"folder":"wire_green","hasAlpha":true,"id":"wire_green","label":"wire_green","wallCount":7,"wallPaths":{"BACK":"assets/7murs/wire_green/BACK.png","COUR":"assets/7murs/wire_green/COUR.png","FRONT":"assets/7murs/wire_green/FRONT.png","JAR":"assets/7murs/wire_green/JAR.png","SOL":"assets/7murs/wire_green/SOL.png","TOP_COUR":"assets/7murs/wire_green/TOP_COUR.png","TOP_JAR":"assets/7murs/wire_green/TOP_JAR.png"}},{"folder":"checkboard_color","hasAlpha":false,"id":"checkboard_color","label":"checkboard_color","wallCount":7,"wallPaths":{"BACK":"assets/7murs/checkboard_color/BACK.jpg","COUR":"assets/7murs/checkboard_color/COUR.jpg","FRONT":"assets/7murs/checkboard_color/FRONT.jpg","JAR":"assets/7murs/checkboard_color/JAR.jpg","SOL":"assets/7murs/checkboard_color/SOL.jpg","TOP_COUR":"assets/7murs/checkboard_color/TOP_COUR.jpg","TOP_JAR":"assets/7murs/checkboard_color/TOP_JAR.jpg"}}];</script>
+  <script src="runtime/h2_math.js?v=v0.1.110"></script>
+  <script src="runtime/h2_room.js?v=v0.1.110"></script>
+  <script src="runtime/backends/h2_backend_webgl2.js?v=v0.1.110"></script>
+  <script src="runtime/backends/h2_backend_webgpu.js?v=v0.1.110"></script>
+  <script src="runtime/h2_camera.js?v=v0.1.110"></script>
+  <script src="runtime/h2_fullscreen.js?v=v0.1.110"></script>
+  <script src="runtime/h2_settings.js?v=v0.1.110"></script>
+  <script src="runtime/h2_brume.js?v=v0.1.110"></script>
+  <script src="runtime/h2_brume_patch.js?v=v0.1.110"></script>
+  <script src="runtime/h2_ripple.js?v=v0.1.110"></script>
+  <script src="runtime/h2_creature_geom.js?v=v0.1.110"></script>
+  <script src="runtime/h2_collider.js?v=v0.1.110"></script>
+  <script src="runtime/h2_bebete.js?v=v0.1.110"></script>
+  <script src="runtime/h2_kani.js?v=v0.1.110"></script>
+  <script src="runtime/h2_sauteur.js?v=v0.1.110"></script>
+  <script src="runtime/h2_poulpe.js?v=v0.1.110"></script>
+  <script src="runtime/h2_typo.js?v=v0.1.110"></script>
+  <script src="runtime/h2_action.js?v=v0.1.110"></script>
+  <script src="runtime/h2_video_player.js?v=v0.1.110"></script>
+  <script src="runtime/h2_7murs.js?v=v0.1.110"></script>
+  <script src="runtime/h2_fps.js?v=v0.1.110"></script>
+  <script src="runtime/h2_back_navigation.js?v=v0.1.110"></script>
+  <script src="runtime/h2_app.js?v=v0.1.110"></script>
 </body>
 </html>

@@ -71,7 +71,9 @@
         wallAlpha: (actionApiRef && typeof actionApiRef.getBaseWallAlpha === "function" && actionApiRef.getBaseWallAlpha() !== null)
           ? actionApiRef.getBaseWallAlpha()
           : (typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.15),
-        overlayAlpha: typeof renderer.state.overlayAlpha === "number" ? renderer.state.overlayAlpha : 0.33,
+        overlayAlpha: (actionApiRef && typeof actionApiRef.getBaseOverlayAlpha === "function" && actionApiRef.getBaseOverlayAlpha() !== null)
+          ? actionApiRef.getBaseOverlayAlpha()
+          : (typeof renderer.state.overlayAlpha === "number" ? renderer.state.overlayAlpha : 0.33),
         showFps: fpsApi ? fpsApi.isVisible() : false,
         actionMode: actionApiRef && typeof actionApiRef.isToggleActive === "function"
           ? actionApiRef.isToggleActive()

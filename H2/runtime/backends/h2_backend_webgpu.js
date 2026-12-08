@@ -346,6 +346,111 @@
 
     const overlayDrawers = [];
     const dynamicMeshes = new Map();
+    const dynamicQuads = new Map();
+
+    function hasActiveDynamicQuadLayer(layer) {
+      for (const entry of dynamicQuads.values()) {
+        if (entry.layer === layer && entry.vertexCount > 0 && entry.alpha > 0.001) return true;
+      }
+      return false;
+    }
+
+    function setDynamicTexturedQuad(slotId, positions, uvs, vertexCount, sourceCanvas, alpha, layer) {
+      if (!slotId) return;
+      const targetLayer = layer === "sky" ? "sky" : "scene";
+      const count = Math.max(0, vertexCount | 0);
+      const a = typeof alpha === "number" ? Math.max(0, Math.min(1, alpha)) : 1.0;
+      let entry = dynamicQuads.get(slotId);
+      if (count <= 0 || !positions || !uvs || !sourceCanvas || a <= 0.001) {
+        if (entry) {
+          entry.vertexCount = 0;
+          entry.alpha = 0;
+        }
+        return;
+      }
+      const w = Math.max(1, sourceCanvas.width || 1);
+      const h = Math.max(1, sourceCanvas.height || 1);
+      const needPosBytes = count * 12;
+      const needUvBytes = count * 8;
+      if (!entry) {
+        const uniformBuf = device.createBuffer({
+          size: 80,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+        });
+        entry = {
+          layer: targetLayer,
+          vertexCount: 0,
+          alpha: a,
+          capPosBytes: 0,
+          capUvBytes: 0,
+          posBuf: null,
+          uvBuf: null,
+          texW: 0,
+          texH: 0,
+          texture: null,
+          uniformBuf,
+          uniformData: new Float32Array(20),
+          bindGroup: null
+        };
+        dynamicQuads.set(slotId, entry);
+      }
+      entry.layer = targetLayer;
+      entry.alpha = a;
+      if (!entry.posBuf || entry.capPosBytes < needPosBytes) {
+        if (entry.posBuf) entry.posBuf.destroy();
+        entry.posBuf = device.createBuffer({
+          size: Math.max(96, needPosBytes),
+          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+        });
+        entry.capPosBytes = Math.max(96, needPosBytes);
+      }
+      if (!entry.uvBuf || entry.capUvBytes < needUvBytes) {
+        if (entry.uvBuf) entry.uvBuf.destroy();
+        entry.uvBuf = device.createBuffer({
+          size: Math.max(64, needUvBytes),
+          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+        });
+        entry.capUvBytes = Math.max(64, needUvBytes);
+      }
+      device.queue.writeBuffer(entry.posBuf, 0, positions.subarray(0, count * 3));
+      device.queue.writeBuffer(entry.uvBuf, 0, uvs.subarray(0, count * 2));
+      if (!entry.texture || entry.texW !== w || entry.texH !== h) {
+        if (entry.texture) entry.texture.destroy();
+        entry.texture = createTextureFromCanvasOrBitmap(sourceCanvas, w, h);
+        entry.texW = w;
+        entry.texH = h;
+        entry.bindGroup = device.createBindGroup({
+          layout: overlayPipeline.getBindGroupLayout(0),
+          entries: [
+            { binding: 0, resource: { buffer: entry.uniformBuf } },
+            { binding: 1, resource: sampler },
+            { binding: 2, resource: entry.texture.createView() }
+          ]
+        });
+      } else {
+        device.queue.copyExternalImageToTexture(
+          { source: sourceCanvas },
+          { texture: entry.texture },
+          [w, h]
+        );
+      }
+      entry.vertexCount = count;
+    }
+
+    function encodeDynamicQuads(pass, layer) {
+      let bound = false;
+      for (const entry of dynamicQuads.values()) {
+        if (entry.layer !== layer || entry.vertexCount <= 0 || entry.alpha <= 0.001 || !entry.bindGroup) continue;
+        if (!bound) {
+          pass.setPipeline(overlayPipeline);
+          bound = true;
+        }
+        pass.setBindGroup(0, entry.bindGroup);
+        pass.setVertexBuffer(0, entry.posBuf);
+        pass.setVertexBuffer(1, entry.uvBuf);
+        pass.draw(entry.vertexCount);
+      }
+    }
 
     function hasActiveDynamicLayer(layer) {
       for (const entry of dynamicMeshes.values()) {
@@ -783,7 +888,7 @@
 
     function writeSceneUniforms(mvp) {
       const skyActive = state.showSkySphere && state.skyAlpha > 0.001;
-      const skyDynActive = hasActiveDynamicLayer("sky");
+      const skyDynActive = hasActiveDynamicLayer("sky") || hasActiveDynamicQuadLayer("sky");
       let mvpSky = null;
       if (skyActive || skyDynActive) {
         const modelSky = window.H2Math.mat4TranslateRotateY(
@@ -828,6 +933,15 @@
       if (hasActiveDynamicLayer("scene")) {
         device.queue.writeBuffer(dynSceneUniformBuffer, 0, mvp);
       }
+
+      for (const entry of dynamicQuads.values()) {
+        if (entry.vertexCount <= 0 || entry.alpha <= 0.001) continue;
+        const m = entry.layer === "sky" ? mvpSky : mvp;
+        if (!m) continue;
+        entry.uniformData.set(m, 0);
+        entry.uniformData[16] = entry.alpha;
+        device.queue.writeBuffer(entry.uniformBuf, 0, entry.uniformData);
+      }
     }
 
     function encodeDynamicLayer(pass, layer, bindGroup) {
@@ -855,6 +969,7 @@
       }
 
       encodeDynamicLayer(pass, "sky", dynSkyBindGroup);
+      encodeDynamicQuads(pass, "sky");
 
       if (state.wallAlpha > 0.001) {
         pass.setPipeline(wallPipeline);
@@ -893,6 +1008,7 @@
       }
 
       encodeDynamicLayer(pass, "scene", dynSceneBindGroup);
+      encodeDynamicQuads(pass, "scene");
     }
 
     function render(camera) {
@@ -1264,6 +1380,7 @@
       setSkyFluidData,
       setSkyRipples,
       setDynamicMesh,
+      setDynamicTexturedQuad,
       render,
       renderUpackToCanvas,
       renderExportToCanvas: renderUpackToCanvas,

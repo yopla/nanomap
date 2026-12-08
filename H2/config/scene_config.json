@@ -1,4 +1,7 @@
 {
+  "bebete": {
+    "enabled": true
+  },
   "camera": {
     "fov": 81.0,
     "fovMax": 132.0,
@@ -19,7 +22,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.1.66"
+    "version": "v0.1.110"
   },
   "interaction": {
     "actionModeDefault": false,

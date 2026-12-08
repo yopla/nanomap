@@ -333,6 +333,72 @@
 
     const overlayDrawers = [];
     const dynamicMeshes = new Map();
+    const dynamicQuads = new Map();
+
+    function hasActiveDynamicQuadLayer(layer) {
+      for (const entry of dynamicQuads.values()) {
+        if (entry.layer === layer && entry.vertexCount > 0 && entry.alpha > 0.001) return true;
+      }
+      return false;
+    }
+
+    function setDynamicTexturedQuad(slotId, positions, uvs, vertexCount, sourceCanvas, alpha, layer) {
+      if (!slotId) return;
+      const targetLayer = layer === "sky" ? "sky" : "scene";
+      const count = Math.max(0, vertexCount | 0);
+      const a = typeof alpha === "number" ? Math.max(0, Math.min(1, alpha)) : 1.0;
+      let entry = dynamicQuads.get(slotId);
+      if (count <= 0 || !positions || !uvs || !sourceCanvas || a <= 0.001) {
+        if (entry) {
+          entry.vertexCount = 0;
+          entry.alpha = 0;
+        }
+        return;
+      }
+      if (!entry) {
+        const vao = isWebGL2 ? gl.createVertexArray() : null;
+        if (vao) gl.bindVertexArray(vao);
+        const posBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+        if (vao) {
+          gl.enableVertexAttribArray(posLoc);
+          gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 0, 0);
+        }
+        const uvBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+        if (vao) {
+          gl.enableVertexAttribArray(uvLoc);
+          gl.vertexAttribPointer(uvLoc, 2, gl.FLOAT, false, 0, 0);
+          gl.bindVertexArray(null);
+        }
+        const texture = gl.createTexture();
+        entry = { layer: targetLayer, vertexCount: 0, alpha: a, vao, posBuf, uvBuf, texture };
+        dynamicQuads.set(slotId, entry);
+      }
+      entry.layer = targetLayer;
+      entry.alpha = a;
+      entry.vertexCount = count;
+      gl.bindBuffer(gl.ARRAY_BUFFER, entry.posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, positions.subarray(0, count * 3), gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, entry.uvBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, uvs.subarray(0, count * 2), gl.DYNAMIC_DRAW);
+      uploadTexture(entry.texture, sourceCanvas, false);
+    }
+
+    function drawDynamicQuads(layer, mvpMat) {
+      if (!hasActiveDynamicQuadLayer(layer)) return;
+      gl.depthMask(false);
+      gl.depthFunc(gl.LEQUAL);
+      gl.useProgram(program);
+      gl.uniform1i(uTexLoc, 0);
+      gl.uniformMatrix4fv(uMvpLoc, false, mvpMat);
+      for (const entry of dynamicQuads.values()) {
+        if (entry.layer !== layer || entry.vertexCount <= 0 || entry.alpha <= 0.001) continue;
+        gl.uniform1f(uAlphaLoc, entry.alpha);
+        drawEntry(entry, posLoc, uvLoc, entry.texture);
+      }
+      gl.depthFunc(gl.LESS);
+    }
 
     function hasActiveDynamicLayer(layer) {
       for (const entry of dynamicMeshes.values()) {
@@ -670,6 +736,9 @@
       if (skyDynActive && mvpSky) {
         drawDynamicLayer("sky", mvpSky);
       }
+      if (hasActiveDynamicQuadLayer("sky") && mvpSky) {
+        drawDynamicQuads("sky", mvpSky);
+      }
 
       gl.useProgram(program);
       gl.uniform1i(uTexLoc, 0);
@@ -715,6 +784,7 @@
       }
 
       drawDynamicLayer("scene", mvp);
+      drawDynamicQuads("scene", mvp);
 
       gl.depthMask(true);
       if (isWebGL2) gl.bindVertexArray(null);
@@ -1065,6 +1135,7 @@
       setSkyFluidData,
       setSkyRipples,
       setDynamicMesh,
+      setDynamicTexturedQuad,
       render,
       renderUpackToCanvas,
       renderExportToCanvas: renderUpackToCanvas,

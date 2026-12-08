@@ -249,6 +249,10 @@
     const poulpeApi = typeof window.createH2Poulpe === "function"
       ? window.createH2Poulpe(renderer, walls, colliderApi, Object.assign({ radius: skyRadiusVal }, config.poulpe || {}))
       : null;
+    const isUserMode = Boolean(config && config.export && config.export.userMode);
+    const typoApi = typeof window.createH2Typo === "function"
+      ? window.createH2Typo(renderer, config.room, Object.assign({}, config.typo || {}, { userMode: isUserMode }))
+      : null;
     const getDefaultSkyImage = loadSkyTexture((img) => {
       baseSkySource = img;
       if (!brumeApi || !brumeApi.params || !brumeApi.params.useCloudBw) {
@@ -284,6 +288,8 @@
           canvas,
           camera,
           ripple: rippleApi,
+          typo: typoApi,
+          bebete: bebeteApi,
           config,
           renderer,
           videoPlayer: videoPlayerApi,
@@ -304,6 +310,12 @@
             if (kaniApi) kaniApi.onPointerDown(x, y, canvas, camera);
             if (sauteurApi) sauteurApi.onPointerDown(x, y, canvas, camera);
             if (poulpeApi) poulpeApi.onPointerDown(x, y, canvas, camera);
+            const goActive = actionApi && typeof actionApi.isGoModeActive === "function"
+              ? actionApi.isGoModeActive()
+              : Boolean(rippleApi && rippleApi.params && rippleApi.params.enabled);
+            if (isUserMode && goActive && typoApi && typeof typoApi.onUserGoClick === "function") {
+              typoApi.onUserGoClick(x, y, canvas, camera, walls);
+            }
           },
           onDragMove(x, y) {
             if (colliderApi && colliderApi.isEditActive()) {
@@ -359,6 +371,7 @@
           kani: kaniApi,
           sauteur: sauteurApi,
           poulpe: poulpeApi,
+          typo: typoApi,
           settings: settingsApi,
           sevenMurs: sevenMursApi,
           videoPlayer: videoPlayerApi,
@@ -384,6 +397,7 @@
           kani: kaniApi,
           sauteur: sauteurApi,
           poulpe: poulpeApi,
+          typo: typoApi,
           setBaseSkySource,
           applyActiveSkyTexture,
           showToast
@@ -400,6 +414,15 @@
           applyActiveSkyTexture,
           stepFixed,
           setManualStep,
+          showToast
+        })
+      : null;
+
+    const viewPreviewApi = typeof window.initH2ViewPreview === "function"
+      ? window.initH2ViewPreview({
+          renderer,
+          camera,
+          upackExport: upackExportApi,
           showToast
         })
       : null;
@@ -437,7 +460,11 @@
       const safeDt = Math.min(0.1, Math.max(0.0005, dt));
       camera.update(safeDt);
       if (colliderApi) colliderApi.step(safeDt);
-      const skyVisible = Boolean(renderer && renderer.state && renderer.state.skyAlpha > 0.001);
+      const skyVisible = Boolean(
+        renderer && renderer.state &&
+        renderer.state.skyAlpha > 0.001 &&
+        !(typeof renderer.state.wallAlpha === "number" && renderer.state.wallAlpha >= 0.995)
+      );
       if (skyVisible) {
         if (brumeApi) brumeApi.step(safeDt);
         if (brumePatchApi) brumePatchApi.step(safeDt);
@@ -447,6 +474,7 @@
       if (kaniApi) kaniApi.step(safeDt);
       if (sauteurApi) sauteurApi.step(safeDt);
       if (poulpeApi) poulpeApi.step(safeDt);
+      if (typoApi) typoApi.step(safeDt);
       if (montageApi) montageApi.step(safeDt);
       if (videoPlayerApi) videoPlayerApi.tick();
       if (montageApi && typeof montageApi.postTick === "function") montageApi.postTick();
@@ -472,6 +500,7 @@
       montage: montageApi,
       videoPlayer: videoPlayerApi,
       upackExport: upackExportApi,
+      viewPreview: viewPreviewApi,
       spinWarp: brumeApi,
       brume: brumeApi,
       brumePatch: brumePatchApi,
@@ -481,6 +510,7 @@
       kani: kaniApi,
       sauteur: sauteurApi,
       poulpe: poulpeApi,
+      typo: typoApi,
       action: actionApi,
       fullscreen: fullscreenApi,
       backNavigation: backNavigationApi,
@@ -498,6 +528,15 @@
     if (backNavigationApi && typeof backNavigationApi.init === "function") {
       backNavigationApi.init();
     }
+    if (backNavigationApi && viewPreviewApi && typeof backNavigationApi.registerHandler === "function") {
+      backNavigationApi.registerHandler("view-preview", () => {
+        if (viewPreviewApi.isOpen()) {
+          viewPreviewApi.close();
+          return true;
+        }
+        return false;
+      }, 40);
+    }
 
     let lastTime = performance.now();
     function frame(now) {
@@ -505,6 +544,9 @@
       lastTime = now;
       if (!manualStepMode) {
         stepFixed(dt);
+      }
+      if (!manualStepMode && viewPreviewApi && typeof viewPreviewApi.tick === "function") {
+        viewPreviewApi.tick(now);
       }
       if (actionApi && typeof actionApi.tick === "function") {
         actionApi.tick();
