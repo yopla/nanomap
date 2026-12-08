@@ -361,14 +361,14 @@
         const posBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
         if (vao) {
-          gl.enableVertexAttribArray(posLoc);
-          gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 0, 0);
+          gl.enableVertexAttribArray(aPosLoc);
+          gl.vertexAttribPointer(aPosLoc, 3, gl.FLOAT, false, 0, 0);
         }
         const uvBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
         if (vao) {
-          gl.enableVertexAttribArray(uvLoc);
-          gl.vertexAttribPointer(uvLoc, 2, gl.FLOAT, false, 0, 0);
+          gl.enableVertexAttribArray(aUvLoc);
+          gl.vertexAttribPointer(aUvLoc, 2, gl.FLOAT, false, 0, 0);
           gl.bindVertexArray(null);
         }
         const texture = gl.createTexture();
@@ -395,7 +395,7 @@
       for (const entry of dynamicQuads.values()) {
         if (entry.layer !== layer || entry.vertexCount <= 0 || entry.alpha <= 0.001) continue;
         gl.uniform1f(uAlphaLoc, entry.alpha);
-        drawEntry(entry, posLoc, uvLoc, entry.texture);
+        drawEntry(entry, aPosLoc, aUvLoc, entry.texture);
       }
       gl.depthFunc(gl.LESS);
     }
