@@ -498,7 +498,7 @@
         gdriveBrowseBtn.disabled = upackVideoLoading;
       }
       if (gdriveReinitPapierBtn) {
-        gdriveReinitPapierBtn.disabled = upackVideoLoading || !hasCustomUpackVideo();
+        gdriveReinitPapierBtn.disabled = upackVideoLoading || (!hasCustomUpackVideo() && !forceNoFallback);
       }
       if (gdriveForceHdBtn) {
         gdriveForceHdBtn.disabled = upackVideoLoading;
@@ -1106,9 +1106,16 @@
 
     if (gdriveReinitPapierBtn) {
       gdriveReinitPapierBtn.addEventListener("click", () => {
-        if (!hasCustomUpackVideo()) return;
+        if (!hasCustomUpackVideo() && !forceNoFallback) return;
+        forceNoFallback = false;
+        preferLowDefVideo = isMobileOrLowPower;
+        if (videoPlayer && typeof videoPlayer.setLowResMode === "function") {
+          videoPlayer.setLowResMode(isMobileOrLowPower);
+        }
+        resetVideoFpsMonitor(performance.now());
+        syncUpackVideoToggleUi();
         const rawUrl = getPreferredPapierVideoUrl();
-        const isAutoFallback = Boolean(!forceNoFallback && preferLowDefVideo && papierVideoLowUrl && rawUrl === papierVideoLowUrl);
+        const isAutoFallback = Boolean(preferLowDefVideo && papierVideoLowUrl && rawUrl === papierVideoLowUrl);
         loadUpackVideoFromUrl(rawUrl, { fromGdriveBar: true, autoFallback: isAutoFallback });
       });
     }
