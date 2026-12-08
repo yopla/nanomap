@@ -26,6 +26,7 @@
     const invertToggle = document.getElementById("setting-invert-drag");
     const roofToggle = document.getElementById("setting-show-roof");
     const fpsToggle = document.getElementById("setting-show-fps");
+    const actionModeToggle = document.getElementById("setting-action-mode");
     const lpDurSlider = document.getElementById("setting-lp-duration");
     const lpDurVal = document.getElementById("setting-lp-duration-val");
     const lpCancelSlider = document.getElementById("setting-lp-cancel-px");
@@ -67,9 +68,14 @@
         showRoof: renderer.state.showRoof,
         skyAlpha: typeof renderer.state.skyAlpha === "number" ? renderer.state.skyAlpha : 1.0,
         skySeamJarBack: Boolean(renderer.state.skySeamJarBack),
-        wallAlpha: typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.15,
+        wallAlpha: (actionApiRef && typeof actionApiRef.getBaseWallAlpha === "function" && actionApiRef.getBaseWallAlpha() !== null)
+          ? actionApiRef.getBaseWallAlpha()
+          : (typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.15),
         overlayAlpha: typeof renderer.state.overlayAlpha === "number" ? renderer.state.overlayAlpha : 0.33,
         showFps: fpsApi ? fpsApi.isVisible() : false,
+        actionMode: actionApiRef && typeof actionApiRef.isToggleActive === "function"
+          ? actionApiRef.isToggleActive()
+          : (typeof prefs.actionMode === "boolean" ? prefs.actionMode : false),
         longPressMs: actionApiRef ? actionApiRef.getLongPressMs() : (typeof prefs.longPressMs === "number" ? prefs.longPressMs : 450),
         longPressCancelPx: actionApiRef ? actionApiRef.getLongPressCancelPx() : (typeof prefs.longPressCancelPx === "number" ? prefs.longPressCancelPx : 12)
       };
@@ -89,6 +95,7 @@
       if (roofToggle) roofToggle.checked = Boolean(renderer.state.showRoof);
       if (fpsToggle && fpsApi) fpsToggle.checked = Boolean(fpsApi.isVisible());
       if (actionApiRef) {
+        if (actionModeToggle) actionModeToggle.checked = Boolean(actionApiRef.isActionActive());
         const lpMs = actionApiRef.getLongPressMs();
         if (lpDurSlider) lpDurSlider.value = String(lpMs);
         if (lpDurVal) lpDurVal.textContent = Math.round(lpMs) + " ms";
@@ -168,6 +175,9 @@
     function bindAction(api) {
       actionApiRef = api || null;
       if (!actionApiRef) return;
+      if (typeof prefs.actionMode === "boolean" && typeof actionApiRef.setToggleActive === "function") {
+        actionApiRef.setToggleActive(prefs.actionMode);
+      }
       if (typeof prefs.longPressMs === "number" && Number.isFinite(prefs.longPressMs)) {
         actionApiRef.setLongPressMs(prefs.longPressMs);
       }
@@ -175,6 +185,14 @@
         actionApiRef.setLongPressCancelPx(prefs.longPressCancelPx);
       }
       syncUi();
+    }
+
+    if (actionModeToggle) {
+      actionModeToggle.addEventListener("change", () => {
+        if (!actionApiRef) return;
+        actionApiRef.setToggleActive(Boolean(actionModeToggle.checked));
+        savePrefs(currentPrefs());
+      });
     }
 
     if (lpDurSlider) {

@@ -4,6 +4,8 @@
   const MAX_VIDEO_SKY_WIDTH = 2048;
   const MAX_VIDEO_SKY_HEIGHT = 1024;
   const SPEED_STEPS = [0.5, 1.0, 1.5, 2.0];
+  const DEFAULT_STEP_FPS = 30;
+  const STANDARD_FPS_LIST = [23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60];
 
   function isVideoFile(file) {
     if (!file) return false;
@@ -135,19 +137,53 @@
     const iconMutedEl = document.getElementById("video-icon-muted");
     const iconUnmutedEl = document.getElementById("video-icon-unmuted");
     const speedBtn = document.getElementById("video-speed-btn");
+    const focusArrowInput = document.getElementById("video-focus-arrow");
+    const focusArrowLabel = document.getElementById("video-focus-arrow-label");
 
     const channels = {
       packed: null,
       sky: null
     };
+    const suspendedChannels = {
+      packed: false,
+      sky: false
+    };
     let focusedChannel = null;
     let isScrubbing = false;
+    let focusArrowEnabled = Boolean(focusArrowInput && focusArrowInput.checked);
+
+    function syncFocusArrowUi() {
+      if (focusArrowLabel) {
+        focusArrowLabel.classList.toggle("is-active", focusArrowEnabled);
+      }
+    }
+
+    function snapDetectedFps(rawFps) {
+      const clamped = Math.max(10, Math.min(120, rawFps));
+      for (let i = 0; i < STANDARD_FPS_LIST.length; i++) {
+        const std = STANDARD_FPS_LIST[i];
+        if (Math.abs(clamped - std) / std <= 0.025) {
+          return std;
+        }
+      }
+      return Math.round(clamped * 100) / 100;
+    }
+
+    function getFrameDuration(video) {
+      const fps = video && Number.isFinite(video._h2Fps) && video._h2Fps > 0
+        ? video._h2Fps
+        : DEFAULT_STEP_FPS;
+      return 1 / fps;
+    }
 
     function buildPackedTargets(video) {
       const lib = window.H2Library || {};
-      const masterW = lib.MASTER_WIDTH || 5024;
-      const masterH = lib.MASTER_HEIGHT || 5312;
-      const rects = lib.PACKED_WALL_RECTS || [];
+      const room = window.H2Room || {};
+      const masterW = lib.MASTER_WIDTH || room.UPACK_MASTER_WIDTH || 5024;
+      const masterH = lib.MASTER_HEIGHT || room.UPACK_MASTER_HEIGHT || 5312;
+      const rects = (Array.isArray(lib.PACKED_WALL_RECTS) && lib.PACKED_WALL_RECTS.length)
+        ? lib.PACKED_WALL_RECTS
+        : (Array.isArray(room.UPACK_WALL_RECTS) ? room.UPACK_WALL_RECTS : []);
       const srcW = video.videoWidth || masterW;
       const srcH = video.videoHeight || masterH;
       const scaleX = srcW / masterW;
@@ -215,9 +251,34 @@
 
     function scheduleChannelRvfc(kind, ch) {
       if (!ch || !ch.video || typeof ch.video.requestVideoFrameCallback !== "function") return;
-      const onFrame = () => {
+      const onFrame = (_now, metadata) => {
         if (channels[kind] !== ch) return;
         ch.dirty = true;
+        if (
+          metadata &&
+          !ch.video.paused &&
+          Number.isFinite(metadata.mediaTime) &&
+          Number.isFinite(metadata.presentedFrames)
+        ) {
+          if (ch.lastMediaTime !== null && ch.lastPresentedFrames !== null) {
+            const dt = metadata.mediaTime - ch.lastMediaTime;
+            const df = metadata.presentedFrames - ch.lastPresentedFrames;
+            if (df >= 1 && df <= 4 && dt > 0.004 && dt < 0.5) {
+              ch.fpsSamples.push(df / dt);
+              if (ch.fpsSamples.length > 15) ch.fpsSamples.shift();
+              if (ch.fpsSamples.length >= 3) {
+                const sorted = ch.fpsSamples.slice().sort((a, b) => a - b);
+                const median = sorted[Math.floor(sorted.length / 2)];
+                ch.video._h2Fps = snapDetectedFps(median);
+              }
+            }
+          }
+          ch.lastMediaTime = metadata.mediaTime;
+          ch.lastPresentedFrames = metadata.presentedFrames;
+        } else {
+          ch.lastMediaTime = null;
+          ch.lastPresentedFrames = null;
+        }
         ch.rvfcId = ch.video.requestVideoFrameCallback(onFrame);
       };
       ch.rvfcId = ch.video.requestVideoFrameCallback(onFrame);
@@ -248,7 +309,8 @@
 
     function syncPlaybarUi() {
       const active = getFocused();
-      updatePlaybarVisibility();
+      syncFocusArrowUi();
+    updatePlaybarVisibility();
       if (!active || !active.video) return;
 
       const video = active.video;
@@ -309,17 +371,25 @@
         if (channels.packed && channels.packed.video === video) channels.packed.dirty = true;
         if (channels.sky && channels.sky.video === video) channels.sky.dirty = true;
       };
+      const resetStepTimeForVideo = () => {
+        if (channels.packed && channels.packed.video === video) channels.packed.stepTime = null;
+        if (channels.sky && channels.sky.video === video) channels.sky.stepTime = null;
+      };
       const syncIfFocused = () => {
         const active = getFocused();
         if (active && active.video === video) syncPlaybarUi();
       };
 
       video.addEventListener("seeked", () => {
+        if (!video.seeking) resetStepTimeForVideo();
         markDirtyForVideo();
         syncIfFocused();
       });
       video.addEventListener("loadeddata", markDirtyForVideo);
-      video.addEventListener("play", syncIfFocused);
+      video.addEventListener("play", () => {
+        resetStepTimeForVideo();
+        syncIfFocused();
+      });
       video.addEventListener("pause", syncIfFocused);
       video.addEventListener("ended", syncIfFocused);
       video.addEventListener("ratechange", syncIfFocused);
@@ -328,12 +398,16 @@
       video.addEventListener("durationchange", syncIfFocused);
     }
 
-    function loadVideoFile(file, onLoaded) {
-      if (!file) return;
+    function loadVideoFile(file, onLoaded, onErrorCb) {
+      if (!file) {
+        if (typeof onErrorCb === "function") onErrorCb();
+        return;
+      }
       if (!isVideoFile(file)) {
         if (typeof showToast === "function") {
           showToast("Format vidéo non supporté. Choisissez un fichier MP4, WebM ou MOV.");
         }
+        if (typeof onErrorCb === "function") onErrorCb();
         return;
       }
 
@@ -363,6 +437,7 @@
         if (typeof showToast === "function") {
           showToast("Impossible de lire la vidéo : " + (file.name || ""));
         }
+        if (typeof onErrorCb === "function") onErrorCb();
       };
       const cleanupInit = () => {
         video.removeEventListener("loadeddata", onLoadedData);
@@ -452,15 +527,28 @@
       channels[kind] = null;
     }
 
-    function setChannelVideo(kind, entry) {
+    function setChannelVideo(kind, entry, opts) {
       if (!entry || !entry.video) return;
       if (kind !== "packed" && kind !== "sky") return;
+      const shouldAutoPlay = !(opts && opts.autoPlay === false);
 
       const prev = channels[kind];
+      if (prev && prev.entry === entry) {
+        cancelChannelRvfc(prev);
+        prev.dirty = true;
+        scheduleChannelRvfc(kind, prev);
+        if (shouldAutoPlay) {
+          try {
+            const p = prev.video.play();
+            if (p && typeof p.catch === "function") p.catch(() => {});
+          } catch (_) {}
+        }
+        focusedChannel = kind;
+        syncPlaybarUi();
+        return;
+      }
       if (prev && prev.entry !== entry) {
         stopChannel(kind);
-      } else if (prev && prev.entry === entry) {
-        cancelChannelRvfc(prev);
       }
 
       const video = entry.video;
@@ -472,6 +560,10 @@
         dirty: true,
         lastTime: -1,
         rvfcId: null,
+        lastMediaTime: null,
+        lastPresentedFrames: null,
+        fpsSamples: [],
+        stepTime: null,
         wallCanvases: null,
         wallContexts: null,
         wallRects: null,
@@ -484,22 +576,43 @@
         ch.wallCanvases = targets.wallCanvases;
         ch.wallContexts = targets.wallContexts;
         ch.wallRects = targets.wallRects;
+        if (video.readyState >= 2) {
+          for (let i = 0; i < ch.wallCanvases.length; i++) {
+            const r = ch.wallRects[i];
+            ch.wallContexts[i].drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, r.dw, r.dh);
+            if (!suspendedChannels.packed && renderer && typeof renderer.setWallTextureSource === "function") {
+              renderer.setWallTextureSource(i, ch.wallCanvases[i]);
+            }
+          }
+          ch.dirty = false;
+          ch.lastTime = video.currentTime;
+        }
       } else {
         const skyTarget = buildSkyTarget(video);
         ch.skyCanvas = skyTarget.skyCanvas;
         ch.skyCtx = skyTarget.skyCtx;
-        if (typeof setBaseSkySource === "function") {
-          setBaseSkySource(ch.skyCanvas);
+        if (video.readyState >= 2) {
+          ch.skyCtx.drawImage(video, 0, 0, ch.skyCanvas.width, ch.skyCanvas.height);
+          if (typeof setBaseSkySource === "function") {
+            setBaseSkySource(ch.skyCanvas);
+          }
+          if (!suspendedChannels.sky && renderer && typeof renderer.setSkyTextureSource === "function") {
+            renderer.setSkyTextureSource(ch.skyCanvas);
+          }
+          ch.dirty = false;
+          ch.lastTime = video.currentTime;
         }
       }
 
       channels[kind] = ch;
       scheduleChannelRvfc(kind, ch);
 
-      try {
-        const p = video.play();
-        if (p && typeof p.catch === "function") p.catch(() => {});
-      } catch (_) {}
+      if (shouldAutoPlay) {
+        try {
+          const p = video.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (_) {}
+      }
 
       focusedChannel = kind;
       syncPlaybarUi();
@@ -543,7 +656,7 @@
 
     function tick() {
       const pCh = channels.packed;
-      if (pCh && pCh.video && pCh.video.readyState >= 2) {
+      if (pCh && pCh.video && pCh.video.readyState >= 2 && !suspendedChannels.packed) {
         const wallsVisible = !(renderer && renderer.state && renderer.state.wallAlpha <= 0.001);
         if (!wallsVisible) {
           pCh.dirty = true;
@@ -564,7 +677,7 @@
       }
 
       const sCh = channels.sky;
-      if (sCh && sCh.video && sCh.video.readyState >= 2) {
+      if (sCh && sCh.video && sCh.video.readyState >= 2 && !suspendedChannels.sky) {
         const skyVisible = !(renderer && renderer.state && renderer.state.skyAlpha <= 0.001);
         if (!skyVisible) {
           sCh.dirty = true;
@@ -652,6 +765,7 @@
           : 0;
         if (dur > 0) {
           const targetTime = (Number(seekSlider.value) / 1000) * dur;
+          active.stepTime = null;
           active.video.currentTime = Math.max(0, Math.min(dur, targetTime));
           active.dirty = true;
           if (timeCurrEl) timeCurrEl.textContent = formatTime(active.video.currentTime);
@@ -695,6 +809,209 @@
       });
     }
 
+    function stepFocusedVideo(delta) {
+      const active = getFocused();
+      if (!active || !active.video || active.video.readyState < 1) return false;
+      const video = active.video;
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+      if (dur <= 0) return false;
+
+      if (!video.paused && !video.ended) {
+        try {
+          video.pause();
+        } catch (_) {}
+      }
+
+      const frameDur = getFrameDuration(video);
+      const eps = Math.min(0.002, frameDur * 0.12);
+      const baseTime = video.seeking && active.stepTime !== null
+        ? active.stepTime
+        : (Number.isFinite(video.currentTime) ? video.currentTime : 0);
+
+      const maxFrame = Math.max(0, Math.floor((dur - 0.0005) / frameDur));
+      const currentFrame = Math.floor((baseTime + 0.0005) / frameDur);
+      let nextFrame = currentFrame + delta;
+      if (nextFrame < 0) {
+        nextFrame = video.loop ? maxFrame : 0;
+      } else if (nextFrame > maxFrame) {
+        nextFrame = video.loop ? 0 : maxFrame;
+      }
+
+      let targetTime = nextFrame === 0 ? 0 : nextFrame * frameDur + eps;
+      if (targetTime >= dur) {
+        targetTime = Math.max(0, dur - Math.min(0.002, frameDur * 0.25));
+      } else {
+        targetTime = Math.max(0, Math.min(dur, targetTime));
+      }
+
+      active.stepTime = targetTime;
+      try {
+        video.currentTime = targetTime;
+      } catch (_) {
+        return false;
+      }
+      active.dirty = true;
+      if (timeCurrEl) timeCurrEl.textContent = formatTime(targetTime);
+      if (seekSlider) {
+        seekSlider.value = String(Math.round((targetTime / dur) * 1000));
+      }
+      syncPlaybarUi();
+      return true;
+    }
+
+    if (focusArrowInput) {
+      focusArrowInput.addEventListener("change", () => {
+        focusArrowEnabled = Boolean(focusArrowInput.checked);
+        syncFocusArrowUi();
+        if (focusArrowEnabled) {
+          const skyFocusToggle = document.getElementById("library-sky-focus-arrow");
+          if (skyFocusToggle && skyFocusToggle.checked) {
+            skyFocusToggle.checked = false;
+            skyFocusToggle.dispatchEvent(new Event("change"));
+          }
+          const montageFocusToggle = document.getElementById("montage-focus-arrow");
+          if (montageFocusToggle && montageFocusToggle.checked) {
+            montageFocusToggle.checked = false;
+            montageFocusToggle.dispatchEvent(new Event("change"));
+          }
+        }
+      });
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (!focusArrowEnabled) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const target = e.target;
+      if (target && target.nodeType === 1) {
+        const tag = (target.tagName || "").toUpperCase();
+        if (tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable) return;
+        if (tag === "INPUT" && target !== seekSlider) {
+          const itype = String(target.type || "").toLowerCase();
+          if (itype !== "checkbox" && itype !== "button" && itype !== "submit" && itype !== "radio") {
+            return;
+          }
+        }
+      }
+      if (stepFocusedVideo(e.key === "ArrowRight" ? 1 : -1)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+
+    function getChannelEntry(kind) {
+      const ch = channels[kind];
+      return ch ? ch.entry : null;
+    }
+
+    function syncChannelPlayback(kind, localTimeSec, shouldPlay, forceSeek) {
+      const ch = channels[kind];
+      if (!ch || !ch.video || ch.video.readyState < 1) return;
+      const v = ch.video;
+      const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+      let target = Math.max(0, Number(localTimeSec) || 0);
+      if (dur > 0) {
+        target = v.loop ? (target % dur) : Math.min(Math.max(0, dur - 0.001), target);
+      }
+      const diff = target - (v.currentTime || 0);
+      const absDiff = Math.abs(diff);
+
+      if (shouldPlay) {
+        if (!v.seeking) {
+          if (absDiff > 0.6) {
+            try {
+              v.playbackRate = 1.0;
+              v.currentTime = target;
+              ch.dirty = true;
+            } catch (_) {}
+          } else if (absDiff > 0.12) {
+            try {
+              v.playbackRate = diff > 0 ? 1.04 : 0.96;
+            } catch (_) {}
+          } else if (Math.abs((v.playbackRate || 1.0) - 1.0) > 0.005) {
+            try {
+              v.playbackRate = 1.0;
+            } catch (_) {}
+          }
+        }
+        if (v.paused || v.ended) {
+          const p = v.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      } else {
+        if (Math.abs((v.playbackRate || 1.0) - 1.0) > 0.005) {
+          try {
+            v.playbackRate = 1.0;
+          } catch (_) {}
+        }
+        const tol = forceSeek ? 0.004 : 0.35;
+        if (absDiff > tol) {
+          try {
+            v.currentTime = target;
+            ch.dirty = true;
+          } catch (_) {}
+        } else if (forceSeek) {
+          ch.dirty = true;
+        }
+        if (!v.paused) {
+          try {
+            v.pause();
+          } catch (_) {}
+        }
+      }
+      syncPlaybarUi();
+    }
+
+    function setChannelRenderSuspended(kind, suspended) {
+      if (kind !== "packed" && kind !== "sky") return;
+      const next = Boolean(suspended);
+      if (suspendedChannels[kind] === next) return;
+      suspendedChannels[kind] = next;
+      if (!next && channels[kind]) {
+        channels[kind].dirty = true;
+      }
+    }
+
+    function getChannelFps(kind) {
+      const ch = channels[kind];
+      if (ch && ch.video && Number.isFinite(ch.video._h2Fps) && ch.video._h2Fps > 0) {
+        return ch.video._h2Fps;
+      }
+      return DEFAULT_STEP_FPS;
+    }
+
+    function flushChannel(kind) {
+      const ch = channels[kind];
+      if (!ch || !ch.video || ch.video.readyState < 2 || suspendedChannels[kind]) return false;
+      const v = ch.video;
+      if (kind === "packed") {
+        for (let i = 0; i < ch.wallCanvases.length; i++) {
+          const r = ch.wallRects[i];
+          ch.wallContexts[i].drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, r.dw, r.dh);
+          if (renderer && typeof renderer.setWallTextureSource === "function") {
+            renderer.setWallTextureSource(i, ch.wallCanvases[i]);
+          }
+        }
+        ch.dirty = false;
+        ch.lastTime = v.currentTime;
+        return true;
+      }
+      if (kind === "sky") {
+        const cloudBwActive = Boolean(brume && brume.params && brume.params.useCloudBw);
+        if (!cloudBwActive) {
+          ch.skyCtx.drawImage(v, 0, 0, ch.skyCanvas.width, ch.skyCanvas.height);
+          if (renderer && typeof renderer.setSkyTextureSource === "function") {
+            renderer.setSkyTextureSource(ch.skyCanvas);
+          }
+        }
+        ch.dirty = false;
+        ch.lastTime = v.currentTime;
+        return true;
+      }
+      return false;
+    }
+
+    syncFocusArrowUi();
     updatePlaybarVisibility();
 
     return {
@@ -703,6 +1020,11 @@
       setChannelVideo,
       clearChannelVideo,
       disposeVideoEntry,
+      getChannelEntry,
+      syncChannelPlayback,
+      setChannelRenderSuspended,
+      getChannelFps,
+      flushChannel,
       tick,
       syncPlaybarUi
     };

@@ -5,6 +5,7 @@
       camera = null,
       settings = null,
       library = null,
+      montage = null,
       action = null,
       fullscreen = null,
       upackExport = null,
@@ -48,6 +49,9 @@
         depth += 1;
       }
       if (library && typeof library.isOpen === "function" && library.isOpen()) {
+        depth += 1;
+      }
+      if (montage && typeof montage.isOpen === "function" && montage.isOpen()) {
         depth += 1;
       }
       if (upackExport && typeof upackExport.isExporting === "function" && upackExport.isExporting()) {
@@ -355,6 +359,11 @@
 
         if (action && typeof action.isBubbleOpen === "function" && action.isBubbleOpen()) {
           if (typeof action.closeBubble === "function") action.closeBubble();
+          return true;
+        }
+
+        if (montage && typeof montage.isOpen === "function" && montage.isOpen()) {
+          if (typeof montage.close === "function") montage.close();
           return true;
         }
 

@@ -572,6 +572,7 @@
 
     async function updateTargetTexture(target, targetPipeline, uBuffer, imgOrCanvas) {
       if (!target || !imgOrCanvas) return;
+      const tok = (target._texToken = (target._texToken || 0) + 1);
       try {
         if (isDirectGpuCopySource(imgOrCanvas)) {
           const w = imgOrCanvas.videoWidth || imgOrCanvas.width || 0;
@@ -604,6 +605,12 @@
         const bitmap = typeof createImageBitmap === "function"
           ? await createImageBitmap(imgOrCanvas)
           : imgOrCanvas;
+        if (tok !== target._texToken) {
+          if (bitmap && typeof bitmap.close === "function" && bitmap !== imgOrCanvas) {
+            bitmap.close();
+          }
+          return;
+        }
         const w = bitmap.width || imgOrCanvas.naturalWidth || imgOrCanvas.width;
         const h = bitmap.height || imgOrCanvas.naturalHeight || imgOrCanvas.height;
         if (!w || !h) return;
@@ -641,9 +648,11 @@
 
     let skyBytesW = 0;
     let skyBytesH = 0;
+    let skyTexToken = 0;
 
     async function setSkyTextureSource(imgOrCanvas) {
       if (!imgOrCanvas) return;
+      const tok = ++skyTexToken;
       skyBytesW = 0;
       skyBytesH = 0;
       try {
@@ -671,6 +680,12 @@
         const bitmap = typeof createImageBitmap === "function"
           ? await createImageBitmap(imgOrCanvas)
           : imgOrCanvas;
+        if (tok !== skyTexToken) {
+          if (bitmap && typeof bitmap.close === "function" && bitmap !== imgOrCanvas) {
+            bitmap.close();
+          }
+          return;
+        }
         const w = bitmap.width || imgOrCanvas.naturalWidth || imgOrCanvas.width;
         const h = bitmap.height || imgOrCanvas.naturalHeight || imgOrCanvas.height;
         if (!w || !h) return;

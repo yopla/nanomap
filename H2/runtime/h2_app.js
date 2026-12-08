@@ -61,13 +61,15 @@
       };
       img.src = src;
     });
-    return function applyDefaultTextures() {
+    function applyDefaultTextures() {
       for (let i = 0; i < defaultWallImages.length; i++) {
         if (defaultWallImages[i]) {
           renderer.setWallTextureSource(i, defaultWallImages[i]);
         }
       }
-    };
+    }
+    applyDefaultTextures.getDefaultWallImages = () => defaultWallImages;
+    return applyDefaultTextures;
   }
 
   function loadSkyTexture(onLoaded) {
@@ -194,6 +196,9 @@
     }
 
     const applyDefaultTextures = loadWallTextures(renderer, config);
+    const getDefaultWallImages = () => (typeof applyDefaultTextures.getDefaultWallImages === "function"
+      ? applyDefaultTextures.getDefaultWallImages()
+      : null);
     let baseSkySource = null;
     const brumeApi = typeof window.createH2Brume === "function"
       ? window.createH2Brume(renderer, config.spinWarp360 || config.brume360)
@@ -265,10 +270,24 @@
     if (brumeApi && brumeApi.params && brumeApi.params.useCloudBw) {
       applyActiveSkyTexture();
     }
+    const videoPlayerApi = typeof window.initH2VideoPlayer === "function"
+      ? window.initH2VideoPlayer({
+          renderer,
+          brume: brumeApi,
+          setBaseSkySource,
+          applyActiveSkyTexture,
+          showToast
+        })
+      : null;
     const actionApi = typeof window.initH2Action === "function"
       ? window.initH2Action({
           canvas,
           camera,
+          ripple: rippleApi,
+          config,
+          renderer,
+          videoPlayer: videoPlayerApi,
+          applyDefaultTextures,
           interactionCfg: config.interaction,
           onActionChange() {
             if (settingsApi) settingsApi.syncUi();
@@ -328,15 +347,6 @@
           showToast
         })
       : null;
-    const videoPlayerApi = typeof window.initH2VideoPlayer === "function"
-      ? window.initH2VideoPlayer({
-          renderer,
-          brume: brumeApi,
-          setBaseSkySource,
-          applyActiveSkyTexture,
-          showToast
-        })
-      : null;
     const libraryApi = typeof window.initH2Library === "function"
       ? window.initH2Library({
           config,
@@ -354,6 +364,26 @@
           videoPlayer: videoPlayerApi,
           applyDefaultTextures,
           applyDefaultSkyTexture,
+          getDefaultSkyImage,
+          getDefaultWallImages,
+          setBaseSkySource,
+          applyActiveSkyTexture,
+          showToast
+        })
+      : null;
+
+    const montageApi = typeof window.initH2Montage === "function"
+      ? window.initH2Montage({
+          renderer,
+          library: libraryApi,
+          videoPlayer: videoPlayerApi,
+          brume: brumeApi,
+          brumePatch: brumePatchApi,
+          ripple: rippleApi,
+          bebete: bebeteApi,
+          kani: kaniApi,
+          sauteur: sauteurApi,
+          poulpe: poulpeApi,
           setBaseSkySource,
           applyActiveSkyTexture,
           showToast
@@ -364,6 +394,10 @@
       ? window.initH2UpackExport({
           renderer,
           camera,
+          montage: montageApi,
+          library: libraryApi,
+          videoPlayer: videoPlayerApi,
+          applyActiveSkyTexture,
           stepFixed,
           setManualStep,
           showToast
@@ -375,6 +409,7 @@
           camera,
           settings: settingsApi,
           library: libraryApi,
+          montage: montageApi,
           action: actionApi,
           fullscreen: fullscreenApi,
           upackExport: upackExportApi,
@@ -386,6 +421,7 @@
       window.initH2TouchMenuGuard([
         document.querySelector(".settings-body"),
         document.querySelector(".library-body"),
+        document.getElementById("montage-scroll"),
         document.getElementById("quit-confirm-card")
       ]);
     }
@@ -411,7 +447,9 @@
       if (kaniApi) kaniApi.step(safeDt);
       if (sauteurApi) sauteurApi.step(safeDt);
       if (poulpeApi) poulpeApi.step(safeDt);
+      if (montageApi) montageApi.step(safeDt);
       if (videoPlayerApi) videoPlayerApi.tick();
+      if (montageApi && typeof montageApi.postTick === "function") montageApi.postTick();
       for (let i = 0; i < interactions.length; i++) {
         if (typeof interactions[i].update === "function") {
           interactions[i].update(safeDt, window.H2Studio);
@@ -431,6 +469,7 @@
       settings: settingsApi,
       sevenMurs: sevenMursApi,
       library: libraryApi,
+      montage: montageApi,
       videoPlayer: videoPlayerApi,
       upackExport: upackExportApi,
       spinWarp: brumeApi,

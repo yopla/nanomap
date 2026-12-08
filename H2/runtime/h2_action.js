@@ -1,4 +1,4 @@
-// Contrôleur Bouton Tête d'Alien déplaçable + Bulle Mode Action + Maintien Shift/Espace + Appui long (Navigation) / Clic droit.
+// Contrôleur Bouton Tête d'Alien déplaçable + Bulle « salut ! » + Mode Action (Paramètres / maintien Shift ou Espace) + Appui long (Navigation) / Clic droit.
 (function () {
   const POS_STORAGE_KEY = "h2_alien_btn_pos_v1";
   const DRAG_THRESHOLD_PX = 7;
@@ -15,6 +15,12 @@
   window.initH2Action = function initH2Action(deps) {
     const canvas = deps && deps.canvas;
     const camera = deps && deps.camera;
+    const ripple = deps && deps.ripple;
+    const config = deps && deps.config;
+    const renderer = deps && deps.renderer;
+    const videoPlayer = deps && deps.videoPlayer;
+    const applyDefaultTextures = deps && deps.applyDefaultTextures;
+    const showToast = deps && deps.showToast;
     const interCfg = (deps && deps.interactionCfg) || {};
     const onActionChange = deps && deps.onActionChange;
     const onDragStart = deps && deps.onDragStart;
@@ -23,7 +29,28 @@
 
     const btnEl = document.getElementById("alien-action-btn");
     const bubbleEl = document.getElementById("alien-action-bubble");
-    const toggleEl = document.getElementById("alien-action-toggle");
+    const rippleToggleEl = document.getElementById("alien-ripple-toggle");
+    const upackVideoToggleEl = document.getElementById("alien-upack-video-toggle");
+    const GDRIVE_PROXY_KEY = "h2_gdrive_proxy_url_v1";
+
+    let upackVideoEntry = null;
+    let upackVideoActive = false;
+    let upackVideoLoading = false;
+    let upackVideoLoadSeq = 0;
+    let savedWallAlpha = null;
+
+    function getGdriveProxyUrl() {
+      const expCfg = config && config.export ? config.export : null;
+      const fromConfig = expCfg && typeof expCfg.gdriveProxyUrl === "string"
+        ? expCfg.gdriveProxyUrl.trim()
+        : "";
+      if (fromConfig) return fromConfig;
+      try {
+        return (localStorage.getItem(GDRIVE_PROXY_KEY) || "").trim();
+      } catch (_) {
+        return "";
+      }
+    }
 
     const defaultActionMode = Boolean(interCfg.actionModeDefault);
     const defaultLongPressMs = Math.round(clampNum(interCfg.longPressMs, 150, 2000, 450));
@@ -123,15 +150,8 @@
       if (camera && typeof camera.cancelDrag === "function") {
         camera.cancelDrag();
       }
-      if (btnEl) {
-        btnEl.classList.toggle("action-active", active);
-        btnEl.setAttribute("aria-pressed", active ? "true" : "false");
-      }
       if (canvas) {
         canvas.classList.toggle("is-action-mode", active);
-      }
-      if (toggleEl) {
-        toggleEl.checked = active;
       }
       if (typeof onActionChange === "function") {
         onActionChange(active);
@@ -167,7 +187,7 @@
       const btnRect = btnEl.getBoundingClientRect();
       const vw = window.innerWidth || document.documentElement.clientWidth || 360;
       const vh = window.innerHeight || document.documentElement.clientHeight || 640;
-      const bw = bubbleEl.offsetWidth || 136;
+      const bw = bubbleEl.offsetWidth || 96;
       const bh = bubbleEl.offsetHeight || 46;
       const gap = 12;
       const margin = 8;
@@ -210,10 +230,70 @@
       bubbleEl.style.top = Math.round(top) + "px";
     }
 
+    function syncRippleToggleUi() {
+      const enabled = Boolean(ripple && ripple.params && ripple.params.enabled);
+      if (rippleToggleEl) {
+        rippleToggleEl.checked = enabled;
+      }
+      if (btnEl && rippleToggleEl) {
+        btnEl.classList.toggle("ripple-active", enabled);
+      }
+    }
+
+    function syncUpackVideoToggleUi() {
+      if (upackVideoToggleEl) {
+        upackVideoToggleEl.checked = upackVideoActive || upackVideoLoading;
+        const labelEl = upackVideoToggleEl.closest(".alien-bubble-label");
+        if (labelEl) {
+          labelEl.classList.toggle("is-loading", upackVideoLoading);
+        }
+      }
+      if (btnEl && upackVideoToggleEl) {
+        btnEl.classList.toggle("upack-video-active", upackVideoActive);
+        btnEl.classList.toggle("upack-video-loading", upackVideoLoading);
+      }
+    }
+
+    function activateUpackVideoEntry(entry) {
+      if (savedWallAlpha === null && renderer && renderer.state) {
+        savedWallAlpha = typeof renderer.state.wallAlpha === "number" ? renderer.state.wallAlpha : 0.15;
+      }
+      upackVideoActive = true;
+      if (renderer && renderer.state) {
+        renderer.state.wallAlpha = 1.0;
+      }
+      if (videoPlayer && typeof videoPlayer.setChannelVideo === "function") {
+        videoPlayer.setChannelVideo("packed", entry);
+      }
+      syncUpackVideoToggleUi();
+    }
+
+    function deactivateUpackVideo() {
+      upackVideoLoadSeq++;
+      upackVideoLoading = false;
+      if (upackVideoActive) {
+        upackVideoActive = false;
+        if (videoPlayer && typeof videoPlayer.clearChannelVideo === "function") {
+          videoPlayer.clearChannelVideo("packed");
+        }
+        if (typeof applyDefaultTextures === "function") {
+          applyDefaultTextures();
+        }
+        if (renderer && renderer.state && savedWallAlpha !== null) {
+          renderer.state.wallAlpha = savedWallAlpha;
+        }
+        savedWallAlpha = null;
+      }
+      syncUpackVideoToggleUi();
+    }
+
     function openBubble() {
       if (!bubbleEl) return;
+      syncRippleToggleUi();
+      syncUpackVideoToggleUi();
       bubbleOpen = true;
       bubbleEl.classList.add("open");
+      if (btnEl) btnEl.setAttribute("aria-expanded", "true");
       positionBubble();
       if (window.H2Studio && window.H2Studio.backNavigation) {
         window.H2Studio.backNavigation.syncHistoryGuard(true);
@@ -224,6 +304,7 @@
       if (!bubbleOpen) return;
       bubbleOpen = false;
       if (bubbleEl) bubbleEl.classList.remove("open");
+      if (btnEl) btnEl.setAttribute("aria-expanded", "false");
     }
 
     function endActionDrag() {
@@ -393,11 +474,86 @@
       bubbleEl.addEventListener("click", (ev) => ev.stopPropagation());
     }
 
-    if (toggleEl) {
-      toggleEl.addEventListener("change", () => {
-        toggleActive = Boolean(toggleEl.checked);
-        if (!isActionActive()) endActionDrag();
-        syncActionUi();
+    if (rippleToggleEl && ripple) {
+      rippleToggleEl.addEventListener("change", () => {
+        const enabled = Boolean(rippleToggleEl.checked);
+        ripple.setParam("enabled", enabled);
+        if (enabled && typeof ripple.pulse === "function") {
+          ripple.pulse();
+        }
+        syncRippleToggleUi();
+      });
+    }
+
+    if (upackVideoToggleEl) {
+      upackVideoToggleEl.addEventListener("change", () => {
+        if (!upackVideoToggleEl.checked) {
+          deactivateUpackVideo();
+          return;
+        }
+        if (upackVideoEntry) {
+          activateUpackVideoEntry(upackVideoEntry);
+          return;
+        }
+        const vp = window.H2VideoPlayer;
+        if (!vp || !videoPlayer || typeof videoPlayer.loadVideoUrl !== "function") {
+          upackVideoToggleEl.checked = false;
+          syncUpackVideoToggleUi();
+          if (typeof showToast === "function") showToast("Lecteur vidéo indisponible.");
+          return;
+        }
+        const rawUrl = (upackVideoToggleEl.getAttribute("data-video-url") || "").trim();
+        const resolved = vp.resolveVideoUrl(rawUrl, getGdriveProxyUrl());
+        if (resolved.error) {
+          upackVideoToggleEl.checked = false;
+          syncUpackVideoToggleUi();
+          if (typeof showToast === "function") showToast(resolved.message);
+          return;
+        }
+        const displayName = resolved.isDrive
+          ? ("uPack Drive (" + resolved.driveId.slice(0, 8) + "…)")
+          : "uPack vidéo";
+        const seq = ++upackVideoLoadSeq;
+        upackVideoLoading = true;
+        syncUpackVideoToggleUi();
+        if (typeof showToast === "function") showToast("Chargement de la vidéo uPack…");
+
+        videoPlayer.loadVideoUrl(
+          resolved.url,
+          displayName,
+          (video) => {
+            if (seq !== upackVideoLoadSeq || !upackVideoToggleEl.checked) {
+              if (video) {
+                try { video.pause(); } catch (_) {}
+                try {
+                  video.removeAttribute("src");
+                  video.load();
+                } catch (_) {}
+              }
+              return;
+            }
+            upackVideoLoading = false;
+            upackVideoEntry = {
+              id: "alien_upack_video",
+              name: displayName,
+              isVideo: true,
+              video,
+              remoteUrl: resolved.url
+            };
+            activateUpackVideoEntry(upackVideoEntry);
+            if (typeof showToast === "function") showToast("Vidéo uPack activée");
+          },
+          (errMsg) => {
+            if (seq !== upackVideoLoadSeq) return;
+            upackVideoLoading = false;
+            upackVideoActive = false;
+            upackVideoToggleEl.checked = false;
+            syncUpackVideoToggleUi();
+            if (typeof showToast === "function") {
+              showToast(errMsg || "Impossible de lire la vidéo uPack.");
+            }
+          }
+        );
       });
     }
 
@@ -412,6 +568,11 @@
     const TEXT_INPUT_TYPES = new Set([
       "text", "search", "url", "tel", "email", "password", "number"
     ]);
+
+    function isMontageOpen() {
+      const montageOverlay = document.getElementById("montage-overlay");
+      return Boolean(montageOverlay && montageOverlay.classList.contains("open"));
+    }
 
     function shouldIgnoreSpace(ev) {
       const setOverlay = document.getElementById("settings-overlay");
@@ -446,7 +607,7 @@
         return;
       }
       if (isSpaceKey(ev)) {
-        if (shouldIgnoreSpace(ev)) return;
+        if (shouldIgnoreSpace(ev) || isMontageOpen()) return;
         ev.preventDefault();
         if (!spaceHeld) {
           spaceHeld = true;
@@ -700,9 +861,12 @@
     }
 
     syncActionUi();
+    syncRippleToggleUi();
+    syncUpackVideoToggleUi();
 
     return {
       isActionActive,
+      isToggleActive: () => toggleActive,
       isLongPressDragging() {
         return longPressDragging;
       },
@@ -738,6 +902,7 @@
       openBubble,
       closeBubble,
       isBubbleOpen: () => bubbleOpen,
+      getBaseWallAlpha: () => (upackVideoActive && savedWallAlpha !== null ? savedWallAlpha : null),
       cancelActiveInteraction() {
         cancelLongPress(false);
         endActionDrag();
