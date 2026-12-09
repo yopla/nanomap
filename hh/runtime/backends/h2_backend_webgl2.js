@@ -385,7 +385,7 @@
       gl.bufferData(gl.ARRAY_BUFFER, positions.subarray(0, count * 3), gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, entry.uvBuf);
       gl.bufferData(gl.ARRAY_BUFFER, uvs.subarray(0, count * 2), gl.DYNAMIC_DRAW);
-      uploadTexture(entry.texture, sourceCanvas, false);
+      uploadTexture(entry.texture, sourceCanvas, false, true);
     }
 
     function drawDynamicQuads(layer, mvpMat) {
@@ -488,23 +488,24 @@
       return v > 0 && (v & (v - 1)) === 0;
     }
 
-    function uploadTexture(tex, source, repeatU) {
+    function uploadTexture(tex, source, repeatU, isDynamic) {
       const srcW = source.naturalWidth || source.videoWidth || source.width || 0;
       const srcH = source.naturalHeight || source.videoHeight || source.height || 0;
       const isVideoSrc = typeof HTMLVideoElement !== "undefined" && source instanceof HTMLVideoElement;
+      const fastDynamic = Boolean(isDynamic || isVideoSrc);
       const canRepeat = Boolean(repeatU) && (isWebGL2 || (isPow2(srcW) && isPow2(srcH)));
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, canRepeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      if (isVideoSrc && tex._h2IsVideo && tex._h2W === srcW && tex._h2H === srcH && srcW > 0 && srcH > 0) {
+      if (fastDynamic && tex._h2FastDynamic && tex._h2W === srcW && tex._h2H === srcH && srcW > 0 && srcH > 0) {
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
       } else {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
         tex._h2W = srcW;
         tex._h2H = srcH;
-        tex._h2IsVideo = isVideoSrc;
-        if (isWebGL2 && !isVideoSrc) {
+        tex._h2FastDynamic = fastDynamic;
+        if (isWebGL2 && !fastDynamic) {
           gl.generateMipmap(gl.TEXTURE_2D);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         } else {

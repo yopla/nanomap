@@ -345,19 +345,29 @@
       }
     };
 
+    const isMobileOrLowPower = Boolean(
+      window.H2VideoPlayer &&
+      typeof window.H2VideoPlayer.isMobileOrLowPower === "function" &&
+      window.H2VideoPlayer.isMobileOrLowPower()
+    );
+    const canvasScale = isMobileOrLowPower ? 0.625 : 1.0;
+    const backingW = Math.round(CANVAS_W * canvasScale);
+    const backingH = Math.round(CANVAS_H * canvasScale);
+    const frameInterval = 1.0 / (isMobileOrLowPower ? 24 : TARGET_ANIM_FPS);
+
     const wallCanvases = {};
     const wallCtxs = {};
     for (let i = 0; i < VERTICAL_WALLS.length; i++) {
       const side = VERTICAL_WALLS[i];
       const c = document.createElement("canvas");
-      c.width = CANVAS_W;
-      c.height = CANVAS_H;
+      c.width = backingW;
+      c.height = backingH;
       wallCanvases[side] = c;
       wallCtxs[side] = c.getContext("2d");
     }
 
     let loopElapsed = 0.0;
-    let redrawAccum = FRAME_INTERVAL;
+    let redrawAccum = frameInterval;
     const oneShotElapsed = { front: null, back: null, cour: null, jar: null };
     const slotWasActive = { front: false, back: false, cour: false, jar: false };
     const wallGeoms = {
@@ -494,6 +504,7 @@
     function renderFrameAt(side, timeSec, isOneShot, fontId) {
       const ctx = wallCtxs[side];
       if (!ctx) return 0;
+      ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
       ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
 
       const dur = clamp(Number(params.duration) || DEFAULT_PARAMS.duration, 1.5, 20.0);
@@ -745,8 +756,8 @@
       if (params.enabled) {
         loopElapsed += safeDt;
         redrawAccum += safeDt;
-        if (redrawAccum >= FRAME_INTERVAL) {
-          redrawAccum = redrawAccum % FRAME_INTERVAL;
+        if (redrawAccum >= frameInterval) {
+          redrawAccum = redrawAccum % frameInterval;
           pushToRenderer();
         }
         return;
@@ -765,8 +776,8 @@
         }
       }
       redrawAccum += safeDt;
-      if (anyEnded || redrawAccum >= FRAME_INTERVAL) {
-        redrawAccum = anyEnded ? 0.0 : (redrawAccum % FRAME_INTERVAL);
+      if (anyEnded || redrawAccum >= frameInterval) {
+        redrawAccum = anyEnded ? 0.0 : (redrawAccum % frameInterval);
         pushToRenderer();
       }
     }
