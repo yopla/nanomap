@@ -275,18 +275,63 @@
       return { skyCanvas, skyCtx };
     }
 
+    function supportsDirectPackedGpu() {
+      return Boolean(renderer && typeof renderer.setPackedVideoSource === "function");
+    }
+
+    function getPackedLayout() {
+      const lib = window.H2Library || {};
+      const room = window.H2Room || {};
+      const masterW = lib.MASTER_WIDTH || room.UPACK_MASTER_WIDTH || 5024;
+      const masterH = lib.MASTER_HEIGHT || room.UPACK_MASTER_HEIGHT || 5312;
+      const rects = (Array.isArray(lib.PACKED_WALL_RECTS) && lib.PACKED_WALL_RECTS.length)
+        ? lib.PACKED_WALL_RECTS
+        : (Array.isArray(room.UPACK_WALL_RECTS) ? room.UPACK_WALL_RECTS : []);
+      return { masterW, masterH, rects };
+    }
+
+    function uploadPackedFrame(ch) {
+      if (!ch || !ch.video || suspendedChannels.packed) return;
+      if (ch.directGpu && renderer && typeof renderer.setPackedVideoSource === "function") {
+        const layout = ch.packedLayout || getPackedLayout();
+        renderer.setPackedVideoSource(ch.video, layout.rects, layout.masterW, layout.masterH);
+        return;
+      }
+      if (!ch.wallCanvases || !ch.wallContexts || !ch.wallRects) return;
+      for (let i = 0; i < ch.wallCanvases.length; i++) {
+        const r = ch.wallRects[i];
+        ch.wallContexts[i].drawImage(ch.video, r.sx, r.sy, r.sw, r.sh, 0, 0, r.dw, r.dh);
+        if (renderer && typeof renderer.setWallTextureSource === "function") {
+          renderer.setWallTextureSource(i, ch.wallCanvases[i]);
+        }
+      }
+    }
+
+    function uploadSkyFrame(ch) {
+      if (!ch || !ch.video || suspendedChannels.sky) return;
+      if (ch.directGpu && renderer && typeof renderer.setSkyTextureSource === "function") {
+        renderer.setSkyTextureSource(ch.video);
+        return;
+      }
+      if (!ch.skyCanvas || !ch.skyCtx) return;
+      ch.skyCtx.drawImage(ch.video, 0, 0, ch.skyCanvas.width, ch.skyCanvas.height);
+      if (renderer && typeof renderer.setSkyTextureSource === "function") {
+        renderer.setSkyTextureSource(ch.skyCanvas);
+      }
+    }
+
     function setLowResMode(enabled) {
       const next = Boolean(enabled);
       if (next === lowResMode) return false;
       lowResMode = next;
-      if (channels.packed && channels.packed.video) {
+      if (channels.packed && channels.packed.video && !channels.packed.directGpu) {
         const targets = buildPackedTargets(channels.packed.video);
         channels.packed.wallCanvases = targets.wallCanvases;
         channels.packed.wallContexts = targets.wallContexts;
         channels.packed.wallRects = targets.wallRects;
         channels.packed.dirty = true;
       }
-      if (channels.sky && channels.sky.video) {
+      if (channels.sky && channels.sky.video && !channels.sky.directGpu) {
         const skyTarget = buildSkyTarget(channels.sky.video);
         channels.sky.skyCanvas = skyTarget.skyCanvas;
         channels.sky.skyCtx = skyTarget.skyCtx;
@@ -638,6 +683,9 @@
           prev.video.pause();
         } catch (_) {}
       }
+      if (kind === "packed" && renderer && typeof renderer.setPackedVideoSource === "function") {
+        renderer.setPackedVideoSource(null);
+      }
       channels[kind] = null;
     }
 
@@ -665,6 +713,7 @@
       const video = entry.video;
       attachVideoListeners(video);
 
+      const directGpu = supportsDirectPackedGpu();
       const ch = {
         entry,
         video,
@@ -675,6 +724,8 @@
         lastPresentedFrames: null,
         fpsSamples: [],
         stepTime: null,
+        directGpu,
+        packedLayout: null,
         wallCanvases: null,
         wallContexts: null,
         wallRects: null,
@@ -683,33 +734,30 @@
       };
 
       if (kind === "packed") {
-        const targets = buildPackedTargets(video);
-        ch.wallCanvases = targets.wallCanvases;
-        ch.wallContexts = targets.wallContexts;
-        ch.wallRects = targets.wallRects;
+        if (directGpu) {
+          ch.packedLayout = getPackedLayout();
+        } else {
+          const targets = buildPackedTargets(video);
+          ch.wallCanvases = targets.wallCanvases;
+          ch.wallContexts = targets.wallContexts;
+          ch.wallRects = targets.wallRects;
+        }
         if (video.readyState >= 2) {
-          for (let i = 0; i < ch.wallCanvases.length; i++) {
-            const r = ch.wallRects[i];
-            ch.wallContexts[i].drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, r.dw, r.dh);
-            if (!suspendedChannels.packed && renderer && typeof renderer.setWallTextureSource === "function") {
-              renderer.setWallTextureSource(i, ch.wallCanvases[i]);
-            }
-          }
+          uploadPackedFrame(ch);
           ch.dirty = false;
           ch.lastTime = video.currentTime;
         }
       } else {
-        const skyTarget = buildSkyTarget(video);
-        ch.skyCanvas = skyTarget.skyCanvas;
-        ch.skyCtx = skyTarget.skyCtx;
+        if (!directGpu) {
+          const skyTarget = buildSkyTarget(video);
+          ch.skyCanvas = skyTarget.skyCanvas;
+          ch.skyCtx = skyTarget.skyCtx;
+        }
         if (video.readyState >= 2) {
-          ch.skyCtx.drawImage(video, 0, 0, ch.skyCanvas.width, ch.skyCanvas.height);
           if (typeof setBaseSkySource === "function") {
-            setBaseSkySource(ch.skyCanvas);
+            setBaseSkySource(directGpu ? video : ch.skyCanvas);
           }
-          if (!suspendedChannels.sky && renderer && typeof renderer.setSkyTextureSource === "function") {
-            renderer.setSkyTextureSource(ch.skyCanvas);
-          }
+          uploadSkyFrame(ch);
           ch.dirty = false;
           ch.lastTime = video.currentTime;
         }
@@ -772,13 +820,7 @@
         } else {
           const v = pCh.video;
           if (pCh.dirty || v.currentTime !== pCh.lastTime) {
-            for (let i = 0; i < pCh.wallCanvases.length; i++) {
-              const r = pCh.wallRects[i];
-              pCh.wallContexts[i].drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, r.dw, r.dh);
-              if (renderer && typeof renderer.setWallTextureSource === "function") {
-                renderer.setWallTextureSource(i, pCh.wallCanvases[i]);
-              }
-            }
+            uploadPackedFrame(pCh);
             pCh.dirty = false;
             pCh.lastTime = v.currentTime;
           }
@@ -794,10 +836,7 @@
           const v = sCh.video;
           const cloudBwActive = Boolean(brume && brume.params && brume.params.useCloudBw);
           if (!cloudBwActive && (sCh.dirty || v.currentTime !== sCh.lastTime)) {
-            sCh.skyCtx.drawImage(v, 0, 0, sCh.skyCanvas.width, sCh.skyCanvas.height);
-            if (renderer && typeof renderer.setSkyTextureSource === "function") {
-              renderer.setSkyTextureSource(sCh.skyCanvas);
-            }
+            uploadSkyFrame(sCh);
             sCh.dirty = false;
             sCh.lastTime = v.currentTime;
           }
@@ -1079,6 +1118,9 @@
       const next = Boolean(suspended);
       if (suspendedChannels[kind] === next) return;
       suspendedChannels[kind] = next;
+      if (kind === "packed" && next && renderer && typeof renderer.setPackedVideoSource === "function") {
+        renderer.setPackedVideoSource(null);
+      }
       if (!next && channels[kind]) {
         channels[kind].dirty = true;
       }
@@ -1097,13 +1139,7 @@
       if (!ch || !ch.video || ch.video.readyState < 2 || suspendedChannels[kind]) return false;
       const v = ch.video;
       if (kind === "packed") {
-        for (let i = 0; i < ch.wallCanvases.length; i++) {
-          const r = ch.wallRects[i];
-          ch.wallContexts[i].drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, r.dw, r.dh);
-          if (renderer && typeof renderer.setWallTextureSource === "function") {
-            renderer.setWallTextureSource(i, ch.wallCanvases[i]);
-          }
-        }
+        uploadPackedFrame(ch);
         ch.dirty = false;
         ch.lastTime = v.currentTime;
         return true;
@@ -1111,10 +1147,7 @@
       if (kind === "sky") {
         const cloudBwActive = Boolean(brume && brume.params && brume.params.useCloudBw);
         if (!cloudBwActive) {
-          ch.skyCtx.drawImage(v, 0, 0, ch.skyCanvas.width, ch.skyCanvas.height);
-          if (renderer && typeof renderer.setSkyTextureSource === "function") {
-            renderer.setSkyTextureSource(ch.skyCanvas);
-          }
+          uploadSkyFrame(ch);
         }
         ch.dirty = false;
         ch.lastTime = v.currentTime;

@@ -739,7 +739,88 @@
       } catch (_) {}
     }
 
+    let packedVideoTex = null;
+    let packedVideoBindGroup = null;
+    let packedVideoActive = false;
+    let packedVideoW = 0;
+    let packedVideoH = 0;
+    let packedWallUvBufs = [];
+
+    function rebuildPackedWallUvBuffers(rects, mw, mh, vw, vh) {
+      for (let i = 0; i < packedWallUvBufs.length; i++) {
+        if (packedWallUvBufs[i] && typeof packedWallUvBufs[i].destroy === "function") {
+          packedWallUvBufs[i].destroy();
+        }
+      }
+      const hx = 0.5 / vw;
+      const hy = 0.5 / vh;
+      packedWallUvBufs = walls.map((wall, idx) => {
+        const r = rects[idx];
+        const u0 = r.x / mw;
+        const v0 = r.y / mh;
+        const du = r.w / mw;
+        const dv = r.h / mh;
+        const iu0 = Math.min(1, u0 + hx);
+        const iv0 = Math.min(1, v0 + hy);
+        const idu = Math.max(0.0001, du - 2 * hx);
+        const idv = Math.max(0.0001, dv - 2 * hy);
+        const srcUvs = wall.uvs;
+        const mapped = new Float32Array(srcUvs.length);
+        for (let k = 0; k < srcUvs.length; k += 2) {
+          mapped[k] = iu0 + srcUvs[k] * idu;
+          mapped[k + 1] = iv0 + srcUvs[k + 1] * idv;
+        }
+        return makeVertexBuffer(mapped);
+      });
+    }
+
+    function setPackedVideoSource(videoEl, wallRects, masterW, masterH) {
+      if (!videoEl) {
+        packedVideoActive = false;
+        return;
+      }
+      const vw = videoEl.videoWidth || videoEl.width || 0;
+      const vh = videoEl.videoHeight || videoEl.height || 0;
+      if (!vw || !vh) return;
+      const rects = Array.isArray(wallRects) && wallRects.length === gpuWalls.length
+        ? wallRects
+        : (window.H2Room && Array.isArray(window.H2Room.UPACK_WALL_RECTS) ? window.H2Room.UPACK_WALL_RECTS : null);
+      if (!rects || rects.length !== gpuWalls.length) return;
+      const mw = masterW || (window.H2Room && window.H2Room.UPACK_MASTER_WIDTH) || 5024;
+      const mh = masterH || (window.H2Room && window.H2Room.UPACK_MASTER_HEIGHT) || 5312;
+
+      try {
+        if (packedVideoTex && packedVideoW === vw && packedVideoH === vh) {
+          device.queue.copyExternalImageToTexture(
+            { source: videoEl, flipY: false },
+            { texture: packedVideoTex },
+            [vw, vh]
+          );
+        } else {
+          const nextTex = createTextureFromCanvasOrBitmap(videoEl, vw, vh);
+          const prevTex = packedVideoTex;
+          packedVideoTex = nextTex;
+          packedVideoW = vw;
+          packedVideoH = vh;
+          packedVideoBindGroup = device.createBindGroup({
+            layout: wallPipeline.getBindGroupLayout(0),
+            entries: [
+              { binding: 0, resource: { buffer: wallUniformBuffer } },
+              { binding: 1, resource: sampler },
+              { binding: 2, resource: nextTex.createView() }
+            ]
+          });
+          rebuildPackedWallUvBuffers(rects, mw, mh, vw, vh);
+          if (prevTex && typeof prevTex.destroy === "function") {
+            prevTex.destroy();
+          }
+        }
+        packedVideoActive = true;
+      } catch (_) {}
+    }
+
     function setWallTextureSource(wallIdx, imgOrCanvas) {
+      packedVideoActive = false;
       return updateTargetTexture(gpuWalls[wallIdx], wallPipeline, wallUniformBuffer, imgOrCanvas);
     }
 
@@ -973,13 +1054,24 @@
 
       if (state.wallAlpha > 0.001) {
         pass.setPipeline(wallPipeline);
-        for (let i = 0; i < gpuWalls.length; i++) {
-          const w = gpuWalls[i];
-          if (w.isRoof && !state.showRoof) continue;
-          pass.setBindGroup(0, w.bindGroup);
-          pass.setVertexBuffer(0, w.posBuf);
-          pass.setVertexBuffer(1, w.uvBuf);
-          pass.draw(w.vertexCount);
+        if (packedVideoActive && packedVideoBindGroup && packedWallUvBufs.length === gpuWalls.length) {
+          pass.setBindGroup(0, packedVideoBindGroup);
+          for (let i = 0; i < gpuWalls.length; i++) {
+            const w = gpuWalls[i];
+            if (w.isRoof && !state.showRoof) continue;
+            pass.setVertexBuffer(0, w.posBuf);
+            pass.setVertexBuffer(1, packedWallUvBufs[i]);
+            pass.draw(w.vertexCount);
+          }
+        } else {
+          for (let i = 0; i < gpuWalls.length; i++) {
+            const w = gpuWalls[i];
+            if (w.isRoof && !state.showRoof) continue;
+            pass.setBindGroup(0, w.bindGroup);
+            pass.setVertexBuffer(0, w.posBuf);
+            pass.setVertexBuffer(1, w.uvBuf);
+            pass.draw(w.vertexCount);
+          }
         }
       }
 
@@ -1373,6 +1465,7 @@
       device,
       state,
       setWallTextureSource,
+      setPackedVideoSource,
       setOverlayWallTextureSource,
       setPassWallTextureSource,
       setSkyTextureSource,

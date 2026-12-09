@@ -54,9 +54,10 @@
           "in vec3 aPosition;",
           "in vec2 aUv;",
           "uniform mat4 uMvp;",
+          "uniform vec4 uUvRect;",
           "out vec2 vUv;",
           "void main() {",
-          "  vUv = aUv;",
+          "  vUv = uUvRect.xy + aUv * uUvRect.zw;",
           "  gl_Position = uMvp * vec4(aPosition, 1.0);",
           "}"
         ].join("\n")
@@ -64,9 +65,10 @@
           "attribute vec3 aPosition;",
           "attribute vec2 aUv;",
           "uniform mat4 uMvp;",
+          "uniform vec4 uUvRect;",
           "varying vec2 vUv;",
           "void main() {",
-          "  vUv = aUv;",
+          "  vUv = uUvRect.xy + aUv * uUvRect.zw;",
           "  gl_Position = uMvp * vec4(aPosition, 1.0);",
           "}"
         ].join("\n");
@@ -103,6 +105,7 @@
     const aPosLoc = gl.getAttribLocation(program, "aPosition");
     const aUvLoc = gl.getAttribLocation(program, "aUv");
     const uMvpLoc = gl.getUniformLocation(program, "uMvp");
+    const uUvRectLoc = gl.getUniformLocation(program, "uUvRect");
     const uTexLoc = gl.getUniformLocation(program, "uTex");
     const uAlphaLoc = gl.getUniformLocation(program, "uAlpha");
 
@@ -391,6 +394,7 @@
       gl.depthFunc(gl.LEQUAL);
       gl.useProgram(program);
       gl.uniform1i(uTexLoc, 0);
+      if (uUvRectLoc) gl.uniform4f(uUvRectLoc, 0.0, 0.0, 1.0, 1.0);
       gl.uniformMatrix4fv(uMvpLoc, false, mvpMat);
       for (const entry of dynamicQuads.values()) {
         if (entry.layer !== layer || entry.vertexCount <= 0 || entry.alpha <= 0.001) continue;
@@ -487,19 +491,27 @@
     function uploadTexture(tex, source, repeatU) {
       const srcW = source.naturalWidth || source.videoWidth || source.width || 0;
       const srcH = source.naturalHeight || source.videoHeight || source.height || 0;
+      const isVideoSrc = typeof HTMLVideoElement !== "undefined" && source instanceof HTMLVideoElement;
       const canRepeat = Boolean(repeatU) && (isWebGL2 || (isPow2(srcW) && isPow2(srcH)));
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, canRepeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      if (isWebGL2) {
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      if (isVideoSrc && tex._h2IsVideo && tex._h2W === srcW && tex._h2H === srcH && srcW > 0 && srcH > 0) {
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
       } else {
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+        tex._h2W = srcW;
+        tex._h2H = srcH;
+        tex._h2IsVideo = isVideoSrc;
+        if (isWebGL2 && !isVideoSrc) {
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        } else {
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        }
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       }
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     }
 
     function createMeshEntry(positions, uvs, vertexCount, fallbackSource, meta, posLocOverride, uvLocOverride, repeatU) {
@@ -593,9 +605,61 @@
       return entry;
     });
 
+    const packedVideoTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, packedVideoTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    let packedVideoActive = false;
+    let packedVideoW = 0;
+    let packedVideoH = 0;
+    let packedWallUvRects = [];
+
+    function setPackedVideoSource(videoEl, wallRects, masterW, masterH) {
+      if (!videoEl) {
+        packedVideoActive = false;
+        return;
+      }
+      const vw = videoEl.videoWidth || videoEl.width || 0;
+      const vh = videoEl.videoHeight || videoEl.height || 0;
+      if (!vw || !vh) return;
+      const rects = Array.isArray(wallRects) && wallRects.length === gpuWalls.length
+        ? wallRects
+        : (window.H2Room && Array.isArray(window.H2Room.UPACK_WALL_RECTS) ? window.H2Room.UPACK_WALL_RECTS : null);
+      if (!rects || rects.length !== gpuWalls.length) return;
+      const mw = masterW || (window.H2Room && window.H2Room.UPACK_MASTER_WIDTH) || 5024;
+      const mh = masterH || (window.H2Room && window.H2Room.UPACK_MASTER_HEIGHT) || 5312;
+
+      gl.bindTexture(gl.TEXTURE_2D, packedVideoTex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      if (vw === packedVideoW && vh === packedVideoH) {
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, videoEl);
+      } else {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, videoEl);
+        packedVideoW = vw;
+        packedVideoH = vh;
+        const hx = 0.5 / vw;
+        const hy = 0.5 / vh;
+        packedWallUvRects = rects.map((r) => {
+          const u0 = r.x / mw;
+          const v0 = r.y / mh;
+          const du = r.w / mw;
+          const dv = r.h / mh;
+          const iu0 = Math.min(1, u0 + hx);
+          const iv0 = Math.min(1, v0 + hy);
+          const idu = Math.max(0.0001, du - 2 * hx);
+          const idv = Math.max(0.0001, dv - 2 * hy);
+          return new Float32Array([iu0, iv0, idu, idv]);
+        });
+      }
+      packedVideoActive = true;
+    }
+
     function setWallTextureSource(wallIdx, imgOrCanvas) {
       const target = gpuWalls[wallIdx];
       if (!target || !imgOrCanvas) return;
+      packedVideoActive = false;
       uploadTexture(target.texture, imgOrCanvas, false);
     }
 
@@ -748,10 +812,21 @@
         gl.depthMask(state.wallAlpha >= 0.99);
         gl.uniformMatrix4fv(uMvpLoc, false, mvp);
         gl.uniform1f(uAlphaLoc, state.wallAlpha);
-        for (let i = 0; i < gpuWalls.length; i++) {
-          const w = gpuWalls[i];
-          if (w.isRoof && !state.showRoof) continue;
-          drawEntry(w);
+        if (packedVideoActive && packedWallUvRects.length === gpuWalls.length) {
+          for (let i = 0; i < gpuWalls.length; i++) {
+            const w = gpuWalls[i];
+            if (w.isRoof && !state.showRoof) continue;
+            if (uUvRectLoc) gl.uniform4fv(uUvRectLoc, packedWallUvRects[i]);
+            drawEntry(w, undefined, undefined, packedVideoTex);
+          }
+          if (uUvRectLoc) gl.uniform4f(uUvRectLoc, 0.0, 0.0, 1.0, 1.0);
+        } else {
+          if (uUvRectLoc) gl.uniform4f(uUvRectLoc, 0.0, 0.0, 1.0, 1.0);
+          for (let i = 0; i < gpuWalls.length; i++) {
+            const w = gpuWalls[i];
+            if (w.isRoof && !state.showRoof) continue;
+            drawEntry(w);
+          }
         }
       }
 
@@ -761,6 +836,7 @@
         gl.depthFunc(gl.LEQUAL);
         gl.uniformMatrix4fv(uMvpLoc, false, mvp);
         gl.uniform1f(uAlphaLoc, state.overlayAlpha);
+        if (uUvRectLoc) gl.uniform4f(uUvRectLoc, 0.0, 0.0, 1.0, 1.0);
         for (let i = 0; i < gpuWalls.length; i++) {
           const w = gpuWalls[i];
           if (w.isRoof && !state.showRoof) continue;
@@ -775,6 +851,7 @@
         gl.depthFunc(gl.LEQUAL);
         gl.uniformMatrix4fv(uMvpLoc, false, mvp);
         gl.uniform1f(uAlphaLoc, state.passAlpha);
+        if (uUvRectLoc) gl.uniform4f(uUvRectLoc, 0.0, 0.0, 1.0, 1.0);
         for (let i = 0; i < gpuWalls.length; i++) {
           const w = gpuWalls[i];
           if (w.isRoof && !state.showRoof && !state.showSkySphere) continue;
@@ -1128,6 +1205,7 @@
       gl,
       state,
       setWallTextureSource,
+      setPackedVideoSource,
       setOverlayWallTextureSource,
       setPassWallTextureSource,
       setSkyTextureSource,
