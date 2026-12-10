@@ -4839,6 +4839,7 @@ body.view-preview-main.montage-open #h2-video-playbar {
   display: block;
   width: 76px;
   height: 62px;
+  image-rendering: pixelated;
 }
 .h2-catalog-item-body {
   flex: 1;
@@ -5871,6 +5872,7 @@ body.montage-open .h2-scenario-drawer {
   width: 100%;
   height: 72px;
   border-radius: 6px;
+  image-rendering: pixelated;
   background: rgba(9, 14, 24, 0.85);
 }
 .h2-vis-card-title {
@@ -7729,4 +7731,162 @@ body.montage-open .h2-scenario-drawer {
     padding: 0 10px;
     font-size: 12px;
   }
+}
+
+/* --- Modale de dessin au trait (Draw Fish) --- */
+.h2-drawfish-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 10, 18, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.h2-drawfish-modal {
+  width: min(680px, 96vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(11, 18, 32, 0.96);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.68);
+  color: #e2e8f0;
+}
+
+.h2-drawfish-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.h2-drawfish-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.h2-drawfish-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+.h2-drawfish-hint {
+  font-size: 11.5px;
+  color: rgba(203, 213, 225, 0.78);
+}
+
+.h2-drawfish-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.h2-drawfish-close:hover {
+  background: rgba(244, 63, 94, 0.25);
+  border-color: rgba(244, 63, 94, 0.65);
+}
+
+.h2-drawfish-canvas-wrap {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: #0b1220;
+}
+
+.h2-drawfish-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 600 / 340;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.h2-drawfish-canvas.is-pan-mode {
+  cursor: grab;
+}
+
+.h2-drawfish-canvas.is-panning {
+  cursor: grabbing;
+}
+
+.h2-drawfish-viewbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.h2-drawfish-view-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.h2-drawfish-viewbar .h2-rack-btn.is-active {
+  border-color: rgba(56, 189, 248, 0.85);
+  background: rgba(56, 189, 248, 0.24);
+  color: #e0f2fe;
+}
+
+.h2-drawfish-zoom-label {
+  min-width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.h2-drawfish-axis-label {
+  position: absolute;
+  top: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  color: rgba(125, 211, 252, 0.88);
+  pointer-events: none;
+}
+
+.h2-drawfish-axis-left {
+  left: 10px;
+}
+
+.h2-drawfish-axis-right {
+  right: 10px;
+}
+
+.h2-drawfish-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.h2-drawfish-tools-left,
+.h2-drawfish-tools-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }

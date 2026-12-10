@@ -98,7 +98,43 @@
     ]);
   };
 
+  let _rayOverride = null;
+
+  H2Math.setRayOverride = function (ray) {
+    if (ray && Array.isArray(ray.origin) && Array.isArray(ray.dir)) {
+      const dir = H2Math.vec3Normalize(ray.dir);
+      _rayOverride = {
+        origin: [Number(ray.origin[0]) || 0, Number(ray.origin[1]) || 0, Number(ray.origin[2]) || 0],
+        dir
+      };
+    } else {
+      _rayOverride = null;
+    }
+  };
+
+  H2Math.getRayOverride = function () {
+    return _rayOverride
+      ? { origin: _rayOverride.origin.slice(), dir: _rayOverride.dir.slice() }
+      : null;
+  };
+
+  H2Math.withRayOverride = function (ray, fn) {
+    const prev = _rayOverride;
+    H2Math.setRayOverride(ray);
+    try {
+      return typeof fn === "function" ? fn() : undefined;
+    } finally {
+      _rayOverride = prev;
+    }
+  };
+
   H2Math.rayFromNdc = function (ndcX, ndcY, camera) {
+    if (_rayOverride) {
+      return {
+        origin: _rayOverride.origin.slice(),
+        dir: _rayOverride.dir.slice()
+      };
+    }
     const pose = camera && typeof camera.getEffectivePose === "function"
       ? camera.getEffectivePose()
       : {

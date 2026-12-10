@@ -47,6 +47,26 @@
     { name: "TOP_JAR", x: 0, y: 1472, w: 1600, h: 2624, rot: 270 }
   ];
 
+  const RIDGE_PRESETS = {
+    front: { peakX: 252.0, peakY: 1452.0 },
+    average: { peakX: 256.0, peakY: 1450.0 }
+  };
+
+  function getRidgePreset(useAverage) {
+    const src = useAverage ? RIDGE_PRESETS.average : RIDGE_PRESETS.front;
+    return { peakX: src.peakX, peakY: src.peakY };
+  }
+
+  function isAverageRidge(roomCfg) {
+    if (!roomCfg || typeof roomCfg !== "object") return false;
+    if (typeof roomCfg.ridgeAverage === "boolean") return roomCfg.ridgeAverage;
+    const px = typeof roomCfg.peakX === "number" ? roomCfg.peakX : RIDGE_PRESETS.front.peakX;
+    const py = typeof roomCfg.peakY === "number" ? roomCfg.peakY : RIDGE_PRESETS.front.peakY;
+    const dFront = Math.hypot(px - RIDGE_PRESETS.front.peakX, py - RIDGE_PRESETS.front.peakY);
+    const dAvg = Math.hypot(px - RIDGE_PRESETS.average.peakX, py - RIDGE_PRESETS.average.peakY);
+    return dAvg < dFront;
+  }
+
   function getWallLayoutConfig(layout) {
     if (layout === "scene2d") {
       return {
@@ -318,6 +338,9 @@
     VUETOP_MASTER_WIDTH,
     VUETOP_MASTER_HEIGHT,
     VUETOP_WALL_RECTS,
+    RIDGE_PRESETS,
+    getRidgePreset,
+    isAverageRidge,
     getWallLayoutConfig,
     getRotatedQuadPoints,
     getEquirectJarBackYawOffset,
@@ -336,10 +359,16 @@
         heightJar: 784.0,
         peakX: 252.0,
         peakY: 1452.0,
+        ridgeAverage: false,
         cropFrontBack: true,
         showRoof: true,
         wallAlpha: 0.15
       }, roomCfg || {});
+      if (roomCfg && typeof roomCfg.ridgeAverage === "boolean" && typeof roomCfg.peakX !== "number" && typeof roomCfg.peakY !== "number") {
+        const preset = getRidgePreset(roomCfg.ridgeAverage);
+        room.peakX = preset.peakX;
+        room.peakY = preset.peakY;
+      }
 
       const s = room.scale;
       const w2 = (room.width * 0.5) * s;

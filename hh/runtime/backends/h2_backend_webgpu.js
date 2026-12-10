@@ -1065,8 +1065,14 @@
     let packedVideoW = 0;
     let packedVideoH = 0;
     let packedWallUvBufs = [];
+    let lastPackedRects = null;
+    let lastPackedMasterW = 5024;
+    let lastPackedMasterH = 5312;
 
     function rebuildPackedWallUvBuffers(rects, mw, mh, vw, vh) {
+      lastPackedRects = rects;
+      lastPackedMasterW = mw;
+      lastPackedMasterH = mh;
       for (let i = 0; i < packedWallUvBufs.length; i++) {
         if (packedWallUvBufs[i] && typeof packedWallUvBufs[i].destroy === "function") {
           packedWallUvBufs[i].destroy();
@@ -1886,11 +1892,43 @@
       overlayDrawers.length = 0;
     }
 
+    function updateWallGeometry(newWalls) {
+      if (!Array.isArray(newWalls)) return;
+      const count = Math.min(gpuWalls.length, newWalls.length);
+      for (let i = 0; i < count; i++) {
+        const w = newWalls[i];
+        if (!w || !w.positions || !w.uvs) continue;
+        const nextPosBuf = makeVertexBuffer(w.positions);
+        const nextUvBuf = makeVertexBuffer(w.uvs);
+        const prevPosBuf = gpuWalls[i].posBuf;
+        const prevUvBuf = gpuWalls[i].uvBuf;
+        gpuWalls[i].posBuf = nextPosBuf;
+        gpuWalls[i].uvBuf = nextUvBuf;
+        gpuWalls[i].vertexCount = w.vertexCount;
+        if (gpuOverlayWalls[i]) {
+          gpuOverlayWalls[i].posBuf = nextPosBuf;
+          gpuOverlayWalls[i].uvBuf = nextUvBuf;
+          gpuOverlayWalls[i].vertexCount = w.vertexCount;
+        }
+        if (gpuPassWalls[i]) {
+          gpuPassWalls[i].posBuf = nextPosBuf;
+          gpuPassWalls[i].uvBuf = nextUvBuf;
+          gpuPassWalls[i].vertexCount = w.vertexCount;
+        }
+        if (prevPosBuf && typeof prevPosBuf.destroy === "function") prevPosBuf.destroy();
+        if (prevUvBuf && typeof prevUvBuf.destroy === "function") prevUvBuf.destroy();
+      }
+      if (packedVideoActive && lastPackedRects && packedVideoW > 0 && packedVideoH > 0) {
+        rebuildPackedWallUvBuffers(lastPackedRects, lastPackedMasterW, lastPackedMasterH, packedVideoW, packedVideoH);
+      }
+    }
+
     return {
       engineId: "webgpu",
       engineLabel: "WebGPU",
       device,
       state,
+      updateWallGeometry,
       setWallTextureSource,
       setPackedVideoSource,
       setOverlayWallTextureSource,

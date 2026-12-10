@@ -158,6 +158,26 @@
         renderer.state.skyYawDeg = baseYaw + offDeg;
       };
       renderer.setSkySeamJarBack(Boolean(config.skySphere && config.skySphere.seamJarBack));
+      renderer.state.ridgeAverage = Boolean(window.H2Room && typeof window.H2Room.isAverageRidge === "function"
+        ? window.H2Room.isAverageRidge(config.room)
+        : false);
+      renderer.setRidgeAverage = function (enabled) {
+        const useAvg = Boolean(enabled);
+        renderer.state.ridgeAverage = useAvg;
+        const preset = window.H2Room && typeof window.H2Room.getRidgePreset === "function"
+          ? window.H2Room.getRidgePreset(useAvg)
+          : (useAvg ? { peakX: 256.0, peakY: 1450.0 } : { peakX: 252.0, peakY: 1452.0 });
+        config.room = Object.assign({}, config.room || {}, {
+          ridgeAverage: useAvg,
+          peakX: preset.peakX,
+          peakY: preset.peakY
+        });
+        const rebuilt = window.H2Room.buildWalls(config.room);
+        walls.splice(0, walls.length, ...rebuilt);
+        if (typeof renderer.updateWallGeometry === "function") {
+          renderer.updateWallGeometry(walls);
+        }
+      };
     }
     const engineLabel = fallbackFrom === "webgpu"
       ? "WebGPU → " + renderer.engineLabel
@@ -526,6 +546,129 @@
       shiftManipHudEl.style.display = "block";
     }
 
+    const isSceneLongPressTarget = (x, y) => Boolean(window.H2MiniGameHost && typeof window.H2MiniGameHost.hitTestAny === "function" && window.H2MiniGameHost.hitTestAny(x, y, canvas, camera));
+    const handleSceneLongPress = (x, y) => Boolean(window.H2MiniGameHost && typeof window.H2MiniGameHost.handleLongPress === "function" && window.H2MiniGameHost.handleLongPress(x, y, canvas, camera));
+    const handleSceneShortTap = (x, y) => Boolean(window.H2MiniGameHost && typeof window.H2MiniGameHost.handleShortTap === "function" && window.H2MiniGameHost.handleShortTap(x, y, canvas, camera));
+
+    function handleSceneDragStart(x, y) {
+      if (cousinTentacleApi && cousinTentacleApi.isPlaceModeActive()) {
+        cousinTentacleApi.onPointerDown(x, y, canvas, camera);
+        return;
+      }
+      if (droneProjectorApi && droneProjectorApi.isAimActive()) {
+        droneProjectorApi.onPointerDown(x, y, canvas, camera);
+        return;
+      }
+      if (colliderApi && colliderApi.isEditActive()) {
+        colliderApi.onPointerDown(x, y, canvas, camera);
+        return;
+      }
+      if (eatMapApi && eatMapApi.isEditActive()) {
+        eatMapApi.onPointerDown(x, y, canvas, camera);
+        return;
+      }
+      if (paintApi && paintApi.isDrawActive()) {
+        paintApi.onPointerDown(x, y, canvas, camera);
+        return;
+      }
+      if (furApi && furApi.isDrawActive()) {
+        furApi.onPointerDown(x, y, canvas, camera);
+        return;
+      }
+      if (physCutoutApi && physCutoutApi.isDrawActive()) {
+        physCutoutApi.onPointerDown(x, y);
+        return;
+      }
+      if (physCutoutApi && physCutoutApi.isEnabled() && physCutoutApi.onPointerDown(x, y)) {
+        return;
+      }
+      if (brumeApi) brumeApi.onPointerDown(x, y, canvas, camera);
+      if (brumePatchApi) brumePatchApi.onPointerDown(x, y, canvas, camera);
+      if (rippleApi) rippleApi.onPointerDown(x, y, canvas, camera);
+      if (bebeteApi) bebeteApi.onPointerDown(x, y, canvas, camera);
+      if (kaniApi) kaniApi.onPointerDown(x, y, canvas, camera);
+      if (sauteurApi) sauteurApi.onPointerDown(x, y, canvas, camera);
+      if (poulpeApi) poulpeApi.onPointerDown(x, y, canvas, camera);
+      if (cousinTentacleApi) cousinTentacleApi.onPointerDown(x, y, canvas, camera);
+      if (fishSchoolApi) fishSchoolApi.onPointerDown(x, y, canvas, camera);
+      if (walkerApi) walkerApi.onPointerDown(x, y, canvas, camera);
+      if (walkingSquareApi) walkingSquareApi.onPointerDown(x, y, canvas, camera);
+      if (furApi && furApi.isEnabled()) furApi.onHoverMove(x, y, canvas, camera);
+      if (publicSimApi && publicSimApi.isEnabled() && publicSimApi.params.allow3DClick) {
+        publicSimApi.onPointerDown3D(x, y, canvas, camera);
+      }
+      if (window.H2Registry) window.H2Registry.dispatchPointerUnmanaged("onPointerDown", x, y, canvas, camera);
+      const goActive = actionApiRef && typeof actionApiRef.isGoModeActive === "function"
+        ? actionApiRef.isGoModeActive()
+        : Boolean(rippleApi && rippleApi.params && rippleApi.params.enabled);
+      if (isUserMode && goActive && typoApi && (!typoApi.params || typoApi.params.userOneShotOnGo !== false) && typeof typoApi.onUserGoClick === "function") {
+        typoApi.onUserGoClick(x, y, canvas, camera, walls);
+      }
+    }
+
+    function handleSceneDragMove(x, y) {
+      if (colliderApi && colliderApi.isEditActive()) {
+        colliderApi.onPointerMove(x, y, canvas, camera);
+        return;
+      }
+      if (eatMapApi && eatMapApi.isEditActive()) {
+        eatMapApi.onPointerMove(x, y, canvas, camera);
+        return;
+      }
+      if (paintApi && paintApi.isDrawActive()) {
+        paintApi.onPointerMove(x, y, canvas, camera);
+        return;
+      }
+      if (furApi && furApi.isDrawActive()) {
+        furApi.onPointerMove(x, y, canvas, camera);
+        return;
+      }
+      if (physCutoutApi && physCutoutApi.isDrawActive()) {
+        physCutoutApi.onPointerMove(x, y);
+        return;
+      }
+      if (physCutoutApi && physCutoutApi.isEnabled() && physCutoutApi.onPointerMove(x, y)) {
+        return;
+      }
+      if (brumeApi) brumeApi.onPointerMove(x, y, canvas, camera);
+      if (brumePatchApi) brumePatchApi.onPointerMove(x, y, canvas, camera);
+      if (rippleApi) rippleApi.onPointerMove(x, y, canvas, camera);
+      if (bebeteApi) bebeteApi.onPointerMove(x, y, canvas, camera);
+      if (kaniApi) kaniApi.onPointerMove(x, y, canvas, camera);
+      if (sauteurApi) sauteurApi.onPointerMove(x, y, canvas, camera);
+      if (poulpeApi) poulpeApi.onPointerMove(x, y, canvas, camera);
+      if (cousinTentacleApi) cousinTentacleApi.onPointerMove(x, y, canvas, camera);
+      if (fishSchoolApi) fishSchoolApi.onPointerMove(x, y, canvas, camera);
+      if (walkerApi) walkerApi.onPointerMove(x, y, canvas, camera);
+      if (walkingSquareApi) walkingSquareApi.onPointerMove(x, y, canvas, camera);
+      if (furApi && furApi.isEnabled()) furApi.onHoverMove(x, y, canvas, camera);
+      if (publicSimApi && publicSimApi.isEnabled() && publicSimApi.params.allow3DClick) {
+        publicSimApi.onPointerMove3D(x, y, canvas, camera);
+      }
+      if (window.H2Registry) window.H2Registry.dispatchPointerUnmanaged("onPointerMove", x, y, canvas, camera);
+    }
+
+    function handleSceneDragEnd() {
+      if (colliderApi) colliderApi.onPointerUp();
+      if (eatMapApi) eatMapApi.onPointerUp();
+      if (paintApi) paintApi.onPointerUp();
+      if (furApi) furApi.onPointerUp();
+      if (physCutoutApi) physCutoutApi.onPointerUp();
+      if (brumeApi) brumeApi.onPointerUp();
+      if (brumePatchApi) brumePatchApi.onPointerUp();
+      if (rippleApi) rippleApi.onPointerUp();
+      if (bebeteApi) bebeteApi.onPointerUp();
+      if (kaniApi) kaniApi.onPointerUp();
+      if (sauteurApi) sauteurApi.onPointerUp();
+      if (poulpeApi) poulpeApi.onPointerUp();
+      if (cousinTentacleApi) cousinTentacleApi.onPointerUp();
+      if (fishSchoolApi) fishSchoolApi.onPointerUp();
+      if (walkerApi) walkerApi.onPointerUp();
+      if (walkingSquareApi) walkingSquareApi.onPointerUp();
+      if (publicSimApi) publicSimApi.onPointerUp3D();
+      if (window.H2Registry) window.H2Registry.dispatchPointerUnmanaged("onPointerUp");
+    }
+
     const actionApi = typeof window.initH2Action === "function"
       ? window.initH2Action({
           canvas,
@@ -541,129 +684,16 @@
           interactionCfg: config.interaction,
           isShiftManipActive: () => isShiftManipActive(),
           isOverlayBlocked: () => isMiniGameOverlayOpen(),
-          isLongPressTarget: (x, y) => Boolean(window.H2MiniGameHost && typeof window.H2MiniGameHost.hitTestAny === "function" && window.H2MiniGameHost.hitTestAny(x, y, canvas, camera)),
-          onLongPress: (x, y) => Boolean(window.H2MiniGameHost && typeof window.H2MiniGameHost.handleLongPress === "function" && window.H2MiniGameHost.handleLongPress(x, y, canvas, camera)),
-          onShortTap: (x, y) => Boolean(window.H2MiniGameHost && typeof window.H2MiniGameHost.handleShortTap === "function" && window.H2MiniGameHost.handleShortTap(x, y, canvas, camera)),
+          isLongPressTarget: isSceneLongPressTarget,
+          onLongPress: handleSceneLongPress,
+          onShortTap: handleSceneShortTap,
           isForcedAction: () => Boolean((colliderApi && colliderApi.isEditActive()) || (eatMapApi && eatMapApi.isEditActive()) || (paintApi && paintApi.isDrawActive()) || (furApi && furApi.isDrawActive()) || (physCutoutApi && physCutoutApi.isDrawActive()) || (droneProjectorApi && droneProjectorApi.isAimActive()) || (cousinTentacleApi && cousinTentacleApi.isPlaceModeActive())),
           onActionChange() {
             if (settingsApi) settingsApi.syncUi();
           },
-          onDragStart(x, y) {
-            if (cousinTentacleApi && cousinTentacleApi.isPlaceModeActive()) {
-              cousinTentacleApi.onPointerDown(x, y, canvas, camera);
-              return;
-            }
-            if (droneProjectorApi && droneProjectorApi.isAimActive()) {
-              droneProjectorApi.onPointerDown(x, y, canvas, camera);
-              return;
-            }
-            if (colliderApi && colliderApi.isEditActive()) {
-              colliderApi.onPointerDown(x, y, canvas, camera);
-              return;
-            }
-            if (eatMapApi && eatMapApi.isEditActive()) {
-              eatMapApi.onPointerDown(x, y, canvas, camera);
-              return;
-            }
-            if (paintApi && paintApi.isDrawActive()) {
-              paintApi.onPointerDown(x, y, canvas, camera);
-              return;
-            }
-            if (furApi && furApi.isDrawActive()) {
-              furApi.onPointerDown(x, y, canvas, camera);
-              return;
-            }
-            if (physCutoutApi && physCutoutApi.isDrawActive()) {
-              physCutoutApi.onPointerDown(x, y);
-              return;
-            }
-            if (physCutoutApi && physCutoutApi.isEnabled() && physCutoutApi.onPointerDown(x, y)) {
-              return;
-            }
-            if (brumeApi) brumeApi.onPointerDown(x, y, canvas, camera);
-            if (brumePatchApi) brumePatchApi.onPointerDown(x, y, canvas, camera);
-            if (rippleApi) rippleApi.onPointerDown(x, y, canvas, camera);
-            if (bebeteApi) bebeteApi.onPointerDown(x, y, canvas, camera);
-            if (kaniApi) kaniApi.onPointerDown(x, y, canvas, camera);
-            if (sauteurApi) sauteurApi.onPointerDown(x, y, canvas, camera);
-            if (poulpeApi) poulpeApi.onPointerDown(x, y, canvas, camera);
-            if (cousinTentacleApi) cousinTentacleApi.onPointerDown(x, y, canvas, camera);
-            if (fishSchoolApi) fishSchoolApi.onPointerDown(x, y, canvas, camera);
-            if (walkerApi) walkerApi.onPointerDown(x, y, canvas, camera);
-            if (walkingSquareApi) walkingSquareApi.onPointerDown(x, y, canvas, camera);
-            if (furApi && furApi.isEnabled()) furApi.onHoverMove(x, y, canvas, camera);
-            if (publicSimApi && publicSimApi.isEnabled() && publicSimApi.params.allow3DClick) {
-              publicSimApi.onPointerDown3D(x, y, canvas, camera);
-            }
-            if (window.H2Registry) window.H2Registry.dispatchPointerUnmanaged("onPointerDown", x, y, canvas, camera);
-            const goActive = actionApi && typeof actionApi.isGoModeActive === "function"
-              ? actionApi.isGoModeActive()
-              : Boolean(rippleApi && rippleApi.params && rippleApi.params.enabled);
-            if (isUserMode && goActive && typoApi && (!typoApi.params || typoApi.params.userOneShotOnGo !== false) && typeof typoApi.onUserGoClick === "function") {
-              typoApi.onUserGoClick(x, y, canvas, camera, walls);
-            }
-          },
-          onDragMove(x, y) {
-            if (colliderApi && colliderApi.isEditActive()) {
-              colliderApi.onPointerMove(x, y, canvas, camera);
-              return;
-            }
-            if (eatMapApi && eatMapApi.isEditActive()) {
-              eatMapApi.onPointerMove(x, y, canvas, camera);
-              return;
-            }
-            if (paintApi && paintApi.isDrawActive()) {
-              paintApi.onPointerMove(x, y, canvas, camera);
-              return;
-            }
-            if (furApi && furApi.isDrawActive()) {
-              furApi.onPointerMove(x, y, canvas, camera);
-              return;
-            }
-            if (physCutoutApi && physCutoutApi.isDrawActive()) {
-              physCutoutApi.onPointerMove(x, y);
-              return;
-            }
-            if (physCutoutApi && physCutoutApi.isEnabled() && physCutoutApi.onPointerMove(x, y)) {
-              return;
-            }
-            if (brumeApi) brumeApi.onPointerMove(x, y, canvas, camera);
-            if (brumePatchApi) brumePatchApi.onPointerMove(x, y, canvas, camera);
-            if (rippleApi) rippleApi.onPointerMove(x, y, canvas, camera);
-            if (bebeteApi) bebeteApi.onPointerMove(x, y, canvas, camera);
-            if (kaniApi) kaniApi.onPointerMove(x, y, canvas, camera);
-            if (sauteurApi) sauteurApi.onPointerMove(x, y, canvas, camera);
-            if (poulpeApi) poulpeApi.onPointerMove(x, y, canvas, camera);
-            if (cousinTentacleApi) cousinTentacleApi.onPointerMove(x, y, canvas, camera);
-            if (fishSchoolApi) fishSchoolApi.onPointerMove(x, y, canvas, camera);
-            if (walkerApi) walkerApi.onPointerMove(x, y, canvas, camera);
-            if (walkingSquareApi) walkingSquareApi.onPointerMove(x, y, canvas, camera);
-            if (furApi && furApi.isEnabled()) furApi.onHoverMove(x, y, canvas, camera);
-            if (publicSimApi && publicSimApi.isEnabled() && publicSimApi.params.allow3DClick) {
-              publicSimApi.onPointerMove3D(x, y, canvas, camera);
-            }
-            if (window.H2Registry) window.H2Registry.dispatchPointerUnmanaged("onPointerMove", x, y, canvas, camera);
-          },
-          onDragEnd() {
-            if (colliderApi) colliderApi.onPointerUp();
-            if (eatMapApi) eatMapApi.onPointerUp();
-            if (paintApi) paintApi.onPointerUp();
-            if (furApi) furApi.onPointerUp();
-            if (physCutoutApi) physCutoutApi.onPointerUp();
-            if (brumeApi) brumeApi.onPointerUp();
-            if (brumePatchApi) brumePatchApi.onPointerUp();
-            if (rippleApi) rippleApi.onPointerUp();
-            if (bebeteApi) bebeteApi.onPointerUp();
-            if (kaniApi) kaniApi.onPointerUp();
-            if (sauteurApi) sauteurApi.onPointerUp();
-            if (poulpeApi) poulpeApi.onPointerUp();
-            if (cousinTentacleApi) cousinTentacleApi.onPointerUp();
-            if (fishSchoolApi) fishSchoolApi.onPointerUp();
-            if (walkerApi) walkerApi.onPointerUp();
-            if (walkingSquareApi) walkingSquareApi.onPointerUp();
-            if (publicSimApi) publicSimApi.onPointerUp3D();
-            if (window.H2Registry) window.H2Registry.dispatchPointerUnmanaged("onPointerUp");
-          },
+          onDragStart: handleSceneDragStart,
+          onDragMove: handleSceneDragMove,
+          onDragEnd: handleSceneDragEnd,
           showToast
         })
       : null;
@@ -877,7 +907,17 @@
       ? window.initH2ViewPreview({
           renderer,
           camera,
+          walls,
+          config,
+          action: actionApi,
           upackExport: upackExportApi,
+          isOverlayBlocked: () => isMiniGameOverlayOpen(),
+          isLongPressTarget: isSceneLongPressTarget,
+          onLongPress: handleSceneLongPress,
+          onShortTap: handleSceneShortTap,
+          onDragStart: handleSceneDragStart,
+          onDragMove: handleSceneDragMove,
+          onDragEnd: handleSceneDragEnd,
           showToast
         })
       : null;
@@ -2107,8 +2147,34 @@
 
     let lastTime = performance.now();
     let lastFrameErrAt = 0;
+    let rafId = 0;
+    let isDisposed = false;
+
+    function disposeRuntime() {
+      if (isDisposed) return;
+      isDisposed = true;
+      if (rafId) {
+        try { cancelAnimationFrame(rafId); } catch (_) {}
+        rafId = 0;
+      }
+      if (window.H2Registry && typeof window.H2Registry.disposeAll === "function") {
+        window.H2Registry.disposeAll(renderer, { disableFirst: true });
+      } else if (renderer && typeof renderer.dispose === "function") {
+        try { renderer.dispose(); } catch (_) {}
+      }
+    }
+
+    if (window.H2Studio) {
+      window.H2Studio.dispose = disposeRuntime;
+    }
+    window.addEventListener("pagehide", (ev) => {
+      if (ev && ev.persisted) return;
+      disposeRuntime();
+    });
+
     function frame(now) {
-      requestAnimationFrame(frame);
+      if (isDisposed) return;
+      rafId = requestAnimationFrame(frame);
       const dt = Math.min(0.1, Math.max(0.001, (now - lastTime) / 1000.0));
       lastTime = now;
       try {
@@ -2129,7 +2195,7 @@
         }
       }
     }
-    requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(frame);
   }
 
   function start() {

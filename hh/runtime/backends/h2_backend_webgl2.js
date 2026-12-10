@@ -1524,16 +1524,59 @@
       for (const slotId of Array.from(solidMeshes.keys())) removeSlot(slotId);
       for (const entry of cameraPlanes.values()) destroyCameraPlaneEntry(entry);
       cameraPlanes.clear();
+      for (let i = 0; i < gpuWalls.length; i++) {
+        const w = gpuWalls[i];
+        if (!w) continue;
+        if (w.vao && isWebGL2) gl.deleteVertexArray(w.vao);
+        if (w.posBuf) gl.deleteBuffer(w.posBuf);
+        if (w.uvBuf) gl.deleteBuffer(w.uvBuf);
+        if (w.texture) gl.deleteTexture(w.texture);
+        if (w.overlayTexture) gl.deleteTexture(w.overlayTexture);
+        if (w.passTexture) gl.deleteTexture(w.passTexture);
+      }
+      if (skyMesh) {
+        if (skyMesh.vao && isWebGL2) gl.deleteVertexArray(skyMesh.vao);
+        if (skyMesh.posBuf) gl.deleteBuffer(skyMesh.posBuf);
+        if (skyMesh.uvBuf) gl.deleteBuffer(skyMesh.uvBuf);
+        if (skyMesh.texture) gl.deleteTexture(skyMesh.texture);
+      }
+      if (skyFluidTex) gl.deleteTexture(skyFluidTex);
+      if (packedVideoTex) gl.deleteTexture(packedVideoTex);
+      if (eqQuadVao && isWebGL2) gl.deleteVertexArray(eqQuadVao);
+      if (eqQuadBuf) gl.deleteBuffer(eqQuadBuf);
       if (upackColorTex) gl.deleteTexture(upackColorTex);
+      if (upackDepthRb) gl.deleteRenderbuffer(upackDepthRb);
       if (upackFbo) gl.deleteFramebuffer(upackFbo);
       if (cubeColorTex) gl.deleteTexture(cubeColorTex);
+      if (cubeDepthRb) gl.deleteRenderbuffer(cubeDepthRb);
       if (cubeFbo) gl.deleteFramebuffer(cubeFbo);
+      if (program) gl.deleteProgram(program);
+      if (skyProgram) gl.deleteProgram(skyProgram);
+      if (dynProgram) gl.deleteProgram(dynProgram);
+      if (eqProgram) gl.deleteProgram(eqProgram);
       upackColorTex = null;
+      upackDepthRb = null;
       upackFbo = null;
       cubeColorTex = null;
+      cubeDepthRb = null;
       cubeFbo = null;
       upackReadBuf = null;
       overlayDrawers.length = 0;
+    }
+
+    function updateWallGeometry(newWalls) {
+      if (!Array.isArray(newWalls)) return;
+      const count = Math.min(gpuWalls.length, newWalls.length);
+      for (let i = 0; i < count; i++) {
+        const w = newWalls[i];
+        if (!w || !w.positions || !w.uvs) continue;
+        gl.bindBuffer(gl.ARRAY_BUFFER, gpuWalls[i].posBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, w.positions, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gpuWalls[i].uvBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, w.uvs, gl.STATIC_DRAW);
+        gpuWalls[i].vertexCount = w.vertexCount;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
     }
 
     return {
@@ -1541,6 +1584,7 @@
       engineLabel: isWebGL2 ? "WebGL 2" : "WebGL 1",
       gl,
       state,
+      updateWallGeometry,
       setWallTextureSource,
       setPackedVideoSource,
       setOverlayWallTextureSource,

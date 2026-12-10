@@ -25,6 +25,7 @@
     const sensVal = document.getElementById("setting-sensitivity-val");
     const invertToggle = document.getElementById("setting-invert-drag");
     const roofToggle = document.getElementById("setting-show-roof");
+    const ridgeAvgToggle = document.getElementById("setting-ridge-avg");
     const fpsToggle = document.getElementById("setting-show-fps");
     const gdriveProxyToggle = document.getElementById("setting-gdrive-proxy");
     const actionModeToggle = document.getElementById("setting-action-mode");
@@ -45,6 +46,13 @@
     if (typeof prefs.sensitivity === "number") camera.sensitivity = prefs.sensitivity;
     if (typeof prefs.invertDrag === "boolean") camera.invertDrag = prefs.invertDrag;
     if (typeof prefs.showRoof === "boolean") renderer.state.showRoof = prefs.showRoof;
+    if (typeof prefs.ridgeAverage === "boolean") {
+      if (typeof renderer.setRidgeAverage === "function") {
+        renderer.setRidgeAverage(prefs.ridgeAverage);
+      } else {
+        renderer.state.ridgeAverage = prefs.ridgeAverage;
+      }
+    }
     if (typeof prefs.skyAlpha === "number") renderer.state.skyAlpha = Math.max(0, Math.min(1, prefs.skyAlpha));
     renderer.state.showSkySphere = (typeof renderer.state.skyAlpha === "number" ? renderer.state.skyAlpha : 1.0) > 0.001;
     if (typeof prefs.skySeamJarBack === "boolean") {
@@ -71,6 +79,7 @@
         sensitivity: camera.sensitivity,
         invertDrag: camera.invertDrag,
         showRoof: renderer.state.showRoof,
+        ridgeAverage: Boolean(renderer.state.ridgeAverage),
         skyAlpha: typeof renderer.state.skyAlpha === "number" ? renderer.state.skyAlpha : 1.0,
         skySeamJarBack: Boolean(renderer.state.skySeamJarBack),
         wallAlpha: (actionApiRef && typeof actionApiRef.getBaseWallAlpha === "function" && actionApiRef.getBaseWallAlpha() !== null)
@@ -101,6 +110,7 @@
       if (sensVal) sensVal.textContent = camera.sensitivity.toFixed(2) + "x";
       if (invertToggle) invertToggle.checked = Boolean(camera.invertDrag);
       if (roofToggle) roofToggle.checked = Boolean(renderer.state.showRoof);
+      if (ridgeAvgToggle) ridgeAvgToggle.checked = Boolean(renderer.state.ridgeAverage);
       if (fpsToggle && fpsApi) fpsToggle.checked = Boolean(fpsApi.isVisible());
       if (gdriveProxyToggle) gdriveProxyToggle.checked = Boolean(useGdriveProxy);
       if (actionApiRef) {
@@ -171,6 +181,25 @@
       roofToggle.addEventListener("change", () => {
         renderer.state.showRoof = Boolean(roofToggle.checked);
         savePrefs(currentPrefs());
+      });
+    }
+
+    if (ridgeAvgToggle) {
+      ridgeAvgToggle.addEventListener("change", () => {
+        const useAvg = Boolean(ridgeAvgToggle.checked);
+        if (typeof renderer.setRidgeAverage === "function") {
+          renderer.setRidgeAverage(useAvg);
+        } else {
+          renderer.state.ridgeAverage = useAvg;
+        }
+        savePrefs(currentPrefs());
+        if (typeof showToast === "function") {
+          showToast(
+            useAvg
+              ? "Faîtage : moyenne FRONT/BACK (256, 1450)"
+              : "Faîtage : calé sur FRONT (252, 1452)"
+          );
+        }
       });
     }
 
