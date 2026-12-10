@@ -25,7 +25,7 @@
     const sensVal = document.getElementById("setting-sensitivity-val");
     const invertToggle = document.getElementById("setting-invert-drag");
     const roofToggle = document.getElementById("setting-show-roof");
-    const ridgeAvgToggle = document.getElementById("setting-ridge-avg");
+    const ridgeModeSelect = document.getElementById("setting-ridge-mode");
     const fpsToggle = document.getElementById("setting-show-fps");
     const gdriveProxyToggle = document.getElementById("setting-gdrive-proxy");
     const actionModeToggle = document.getElementById("setting-action-mode");
@@ -46,11 +46,15 @@
     if (typeof prefs.sensitivity === "number") camera.sensitivity = prefs.sensitivity;
     if (typeof prefs.invertDrag === "boolean") camera.invertDrag = prefs.invertDrag;
     if (typeof prefs.showRoof === "boolean") renderer.state.showRoof = prefs.showRoof;
-    if (typeof prefs.ridgeAverage === "boolean") {
-      if (typeof renderer.setRidgeAverage === "function") {
-        renderer.setRidgeAverage(prefs.ridgeAverage);
+    const savedRidgeMode = typeof prefs.ridgeMode === "string"
+      ? prefs.ridgeMode
+      : (typeof prefs.ridgeAverage === "boolean" ? (prefs.ridgeAverage ? "average" : "front") : null);
+    if (savedRidgeMode !== null) {
+      if (typeof renderer.setRidgeMode === "function") {
+        renderer.setRidgeMode(savedRidgeMode);
       } else {
-        renderer.state.ridgeAverage = prefs.ridgeAverage;
+        renderer.state.ridgeMode = savedRidgeMode;
+        renderer.state.ridgeAverage = savedRidgeMode === "average";
       }
     }
     if (typeof prefs.skyAlpha === "number") renderer.state.skyAlpha = Math.max(0, Math.min(1, prefs.skyAlpha));
@@ -79,7 +83,7 @@
         sensitivity: camera.sensitivity,
         invertDrag: camera.invertDrag,
         showRoof: renderer.state.showRoof,
-        ridgeAverage: Boolean(renderer.state.ridgeAverage),
+        ridgeMode: typeof renderer.state.ridgeMode === "string" ? renderer.state.ridgeMode : "average",
         skyAlpha: typeof renderer.state.skyAlpha === "number" ? renderer.state.skyAlpha : 1.0,
         skySeamJarBack: Boolean(renderer.state.skySeamJarBack),
         wallAlpha: (actionApiRef && typeof actionApiRef.getBaseWallAlpha === "function" && actionApiRef.getBaseWallAlpha() !== null)
@@ -110,7 +114,9 @@
       if (sensVal) sensVal.textContent = camera.sensitivity.toFixed(2) + "x";
       if (invertToggle) invertToggle.checked = Boolean(camera.invertDrag);
       if (roofToggle) roofToggle.checked = Boolean(renderer.state.showRoof);
-      if (ridgeAvgToggle) ridgeAvgToggle.checked = Boolean(renderer.state.ridgeAverage);
+      if (ridgeModeSelect) {
+        ridgeModeSelect.value = typeof renderer.state.ridgeMode === "string" ? renderer.state.ridgeMode : "average";
+      }
       if (fpsToggle && fpsApi) fpsToggle.checked = Boolean(fpsApi.isVisible());
       if (gdriveProxyToggle) gdriveProxyToggle.checked = Boolean(useGdriveProxy);
       if (actionApiRef) {
@@ -184,21 +190,24 @@
       });
     }
 
-    if (ridgeAvgToggle) {
-      ridgeAvgToggle.addEventListener("change", () => {
-        const useAvg = Boolean(ridgeAvgToggle.checked);
-        if (typeof renderer.setRidgeAverage === "function") {
-          renderer.setRidgeAverage(useAvg);
+    if (ridgeModeSelect) {
+      ridgeModeSelect.addEventListener("change", () => {
+        const mode = ridgeModeSelect.value || "average";
+        let preset = null;
+        if (typeof renderer.setRidgeMode === "function") {
+          preset = renderer.setRidgeMode(mode);
         } else {
-          renderer.state.ridgeAverage = useAvg;
+          renderer.state.ridgeMode = mode;
+          renderer.state.ridgeAverage = mode === "average";
         }
         savePrefs(currentPrefs());
         if (typeof showToast === "function") {
-          showToast(
-            useAvg
-              ? "Faîtage : moyenne FRONT/BACK (256, 1450)"
-              : "Faîtage : calé sur FRONT (252, 1452)"
-          );
+          const lbl = preset && preset.label
+            ? preset.label
+            : (window.H2Room && typeof window.H2Room.getRidgePreset === "function"
+              ? window.H2Room.getRidgePreset(mode).label
+              : mode);
+          showToast("Faîtage : " + lbl);
         }
       });
     }

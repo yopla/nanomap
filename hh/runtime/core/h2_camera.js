@@ -26,7 +26,7 @@
       yawDeg: 0.0,
       pitchDeg: 0.0,
       fov: 75.0,
-      fovMin: 28.0,
+      fovMin: 15.0,
       fovMax: 132.0,
       sensitivity: 1.0,
       invertDrag: false
@@ -38,7 +38,7 @@
     const TOP_DEFAULT_YAW_DEG = 0.0;
     const TOP_DEFAULT_PITCH_DEG = -60.0;
     const TOP_DEFAULT_FOV = 68.0;
-    const fovMin = Number(defaults.fovMin) || 28.0;
+    const fovMin = Math.max(8.0, Math.min(15.0, Number(defaults.fovMin) || 15.0));
     const fovMax = 132.0;
     const initFov = window.H2Math.clamp(Number(defaults.fov) || 75.0, fovMin, fovMax);
 

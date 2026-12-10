@@ -5,7 +5,7 @@
   "camera": {
     "fov": 81.0,
     "fovMax": 132.0,
-    "fovMin": 28.0,
+    "fovMin": 15.0,
     "invertDrag": false,
     "pitchDeg": -0.9,
     "position": [
@@ -22,7 +22,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.2.46"
+    "version": "v0.2.49"
   },
   "interaction": {
     "actionModeDefault": false,
@@ -55,8 +55,9 @@
     "heightJar": 784.0,
     "overlayAlpha": 0.33,
     "overlayPack": "wire_green",
-    "peakX": 252.0,
-    "peakY": 1452.0,
+    "peakX": 256.0,
+    "peakY": 1450.0,
+    "ridgeMode": "average",
     "scale": 0.001,
     "showRoof": true,
     "solDepth": 2368.0,

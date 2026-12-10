@@ -158,17 +158,19 @@
         renderer.state.skyYawDeg = baseYaw + offDeg;
       };
       renderer.setSkySeamJarBack(Boolean(config.skySphere && config.skySphere.seamJarBack));
-      renderer.state.ridgeAverage = Boolean(window.H2Room && typeof window.H2Room.isAverageRidge === "function"
-        ? window.H2Room.isAverageRidge(config.room)
-        : false);
-      renderer.setRidgeAverage = function (enabled) {
-        const useAvg = Boolean(enabled);
-        renderer.state.ridgeAverage = useAvg;
+      renderer.state.ridgeMode = (window.H2Room && typeof window.H2Room.resolveRidgeMode === "function")
+        ? window.H2Room.resolveRidgeMode(config.room)
+        : "average";
+      renderer.state.ridgeAverage = renderer.state.ridgeMode === "average";
+      renderer.setRidgeMode = function (mode) {
         const preset = window.H2Room && typeof window.H2Room.getRidgePreset === "function"
-          ? window.H2Room.getRidgePreset(useAvg)
-          : (useAvg ? { peakX: 256.0, peakY: 1450.0 } : { peakX: 252.0, peakY: 1452.0 });
+          ? window.H2Room.getRidgePreset(mode)
+          : { id: "average", label: "Moyenne FRONT/BACK (256, 1450)", peakX: 256.0, peakY: 1450.0 };
+        renderer.state.ridgeMode = preset.id;
+        renderer.state.ridgeAverage = preset.id === "average";
         config.room = Object.assign({}, config.room || {}, {
-          ridgeAverage: useAvg,
+          ridgeMode: preset.id,
+          ridgeAverage: preset.id === "average",
           peakX: preset.peakX,
           peakY: preset.peakY
         });
@@ -177,6 +179,10 @@
         if (typeof renderer.updateWallGeometry === "function") {
           renderer.updateWallGeometry(walls);
         }
+        return preset;
+      };
+      renderer.setRidgeAverage = function (enabled) {
+        return renderer.setRidgeMode(enabled ? "average" : "front");
       };
     }
     const engineLabel = fallbackFrom === "webgpu"

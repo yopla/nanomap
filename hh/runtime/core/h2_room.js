@@ -47,24 +47,57 @@
     { name: "TOP_JAR", x: 0, y: 1472, w: 1600, h: 2624, rot: 270 }
   ];
 
+  const DEFAULT_RIDGE_MODE = "average";
   const RIDGE_PRESETS = {
-    front: { peakX: 252.0, peakY: 1452.0 },
-    average: { peakX: 256.0, peakY: 1450.0 }
+    average: { id: "average", label: "Moyenne FRONT/BACK (256, 1450)", peakX: 256.0, peakY: 1450.0 },
+    front: { id: "front", label: "Calé FRONT (252, 1452)", peakX: 252.0, peakY: 1452.0 },
+    back: { id: "back", label: "Calé BACK (260, 1447)", peakX: 260.0, peakY: 1447.0 },
+    centered: { id: "centered", label: "Centré symétrique (0, 1450)", peakX: 0.0, peakY: 1450.0 }
   };
 
-  function getRidgePreset(useAverage) {
-    const src = useAverage ? RIDGE_PRESETS.average : RIDGE_PRESETS.front;
-    return { peakX: src.peakX, peakY: src.peakY };
+  function normalizeRidgeMode(mode) {
+    if (typeof mode === "boolean") return mode ? "average" : "front";
+    if (typeof mode === "string" && Object.prototype.hasOwnProperty.call(RIDGE_PRESETS, mode)) {
+      return mode;
+    }
+    return DEFAULT_RIDGE_MODE;
+  }
+
+  function getRidgePreset(mode) {
+    const id = normalizeRidgeMode(mode);
+    const src = RIDGE_PRESETS[id] || RIDGE_PRESETS.average;
+    return { id: src.id, label: src.label, peakX: src.peakX, peakY: src.peakY };
+  }
+
+  function resolveRidgeMode(roomCfg) {
+    if (!roomCfg || typeof roomCfg !== "object") return DEFAULT_RIDGE_MODE;
+    if (typeof roomCfg.ridgeMode === "string" && Object.prototype.hasOwnProperty.call(RIDGE_PRESETS, roomCfg.ridgeMode)) {
+      return roomCfg.ridgeMode;
+    }
+    if (typeof roomCfg.ridgeAverage === "boolean") {
+      return roomCfg.ridgeAverage ? "average" : "front";
+    }
+    if (typeof roomCfg.peakX === "number" || typeof roomCfg.peakY === "number") {
+      const px = typeof roomCfg.peakX === "number" ? roomCfg.peakX : RIDGE_PRESETS.average.peakX;
+      const py = typeof roomCfg.peakY === "number" ? roomCfg.peakY : RIDGE_PRESETS.average.peakY;
+      let bestId = DEFAULT_RIDGE_MODE;
+      let bestDist = Infinity;
+      const keys = Object.keys(RIDGE_PRESETS);
+      for (let i = 0; i < keys.length; i++) {
+        const p = RIDGE_PRESETS[keys[i]];
+        const d = Math.hypot(px - p.peakX, py - p.peakY);
+        if (d < bestDist) {
+          bestDist = d;
+          bestId = p.id;
+        }
+      }
+      return bestId;
+    }
+    return DEFAULT_RIDGE_MODE;
   }
 
   function isAverageRidge(roomCfg) {
-    if (!roomCfg || typeof roomCfg !== "object") return false;
-    if (typeof roomCfg.ridgeAverage === "boolean") return roomCfg.ridgeAverage;
-    const px = typeof roomCfg.peakX === "number" ? roomCfg.peakX : RIDGE_PRESETS.front.peakX;
-    const py = typeof roomCfg.peakY === "number" ? roomCfg.peakY : RIDGE_PRESETS.front.peakY;
-    const dFront = Math.hypot(px - RIDGE_PRESETS.front.peakX, py - RIDGE_PRESETS.front.peakY);
-    const dAvg = Math.hypot(px - RIDGE_PRESETS.average.peakX, py - RIDGE_PRESETS.average.peakY);
-    return dAvg < dFront;
+    return resolveRidgeMode(roomCfg) === "average";
   }
 
   function getWallLayoutConfig(layout) {
@@ -338,8 +371,11 @@
     VUETOP_MASTER_WIDTH,
     VUETOP_MASTER_HEIGHT,
     VUETOP_WALL_RECTS,
+    DEFAULT_RIDGE_MODE,
     RIDGE_PRESETS,
+    normalizeRidgeMode,
     getRidgePreset,
+    resolveRidgeMode,
     isAverageRidge,
     getWallLayoutConfig,
     getRotatedQuadPoints,
@@ -357,15 +393,16 @@
         heightFrontBack: 1472.0,
         heightCour: 1072.0,
         heightJar: 784.0,
-        peakX: 252.0,
-        peakY: 1452.0,
-        ridgeAverage: false,
+        peakX: RIDGE_PRESETS.average.peakX,
+        peakY: RIDGE_PRESETS.average.peakY,
+        ridgeMode: DEFAULT_RIDGE_MODE,
         cropFrontBack: true,
         showRoof: true,
         wallAlpha: 0.15
       }, roomCfg || {});
-      if (roomCfg && typeof roomCfg.ridgeAverage === "boolean" && typeof roomCfg.peakX !== "number" && typeof roomCfg.peakY !== "number") {
-        const preset = getRidgePreset(roomCfg.ridgeAverage);
+      if (roomCfg && (typeof roomCfg.ridgeMode === "string" || typeof roomCfg.ridgeAverage === "boolean") && typeof roomCfg.peakX !== "number" && typeof roomCfg.peakY !== "number") {
+        const preset = getRidgePreset(typeof roomCfg.ridgeMode === "string" ? roomCfg.ridgeMode : roomCfg.ridgeAverage);
+        room.ridgeMode = preset.id;
         room.peakX = preset.peakX;
         room.peakY = preset.peakY;
       }
