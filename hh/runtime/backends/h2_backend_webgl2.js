@@ -488,10 +488,11 @@
       return false;
     }
 
-    function setSolidMesh(slotId, positions, uvs, vertexCount, sourceCanvas, alpha, modelMatrix) {
+    function setSolidMesh(slotId, positions, uvs, vertexCount, sourceCanvas, alpha, modelMatrix, opts) {
       if (!slotId) return;
       const count = Math.max(0, vertexCount | 0);
       const a = typeof alpha === "number" ? Math.max(0, Math.min(1, alpha)) : 1.0;
+      const cullFace = opts && (opts.cullFace === "front" || opts.cullFace === "back") ? opts.cullFace : "none";
       let entry = solidMeshes.get(slotId);
       if (count <= 0 || !positions || !uvs || !sourceCanvas || a <= 0.001) {
         if (entry) {
@@ -518,7 +519,7 @@
         }
         const texture = gl.createTexture();
         entry = {
-          vertexCount: 0, alpha: a, vao, posBuf, uvBuf, texture,
+          vertexCount: 0, alpha: a, cullFace: cullFace, vao, posBuf, uvBuf, texture,
           sourceRef: null, texVersion: -1,
           posRef: null, posVersion: -1,
           uvRef: null, uvVersion: -1,
@@ -527,6 +528,7 @@
         solidMeshes.set(slotId, entry);
       }
       entry.alpha = a;
+      entry.cullFace = cullFace;
       entry.vertexCount = count;
       entry.modelMatrix = modelMatrix || null;
 
@@ -565,12 +567,22 @@
       if (uUvRectLoc) gl.uniform4f(uUvRectLoc, 0.0, 0.0, 1.0, 1.0);
       for (const entry of solidMeshes.values()) {
         if (entry.vertexCount <= 0 || entry.alpha <= 0.001) continue;
+        if (entry.cullFace === "front") {
+          gl.enable(gl.CULL_FACE);
+          gl.cullFace(gl.FRONT);
+        } else if (entry.cullFace === "back") {
+          gl.enable(gl.CULL_FACE);
+          gl.cullFace(gl.BACK);
+        } else {
+          gl.disable(gl.CULL_FACE);
+        }
         gl.depthMask(entry.alpha >= 0.99);
         const m = entry.modelMatrix ? window.H2Math.mat4Multiply(mvpMat, entry.modelMatrix) : mvpMat;
         gl.uniformMatrix4fv(uMvpLoc, false, m);
         gl.uniform1f(uAlphaLoc, entry.alpha);
         drawEntry(entry, aPosLoc, aUvLoc, entry.texture);
       }
+      gl.disable(gl.CULL_FACE);
       if (isWebGL2) gl.bindVertexArray(null);
     }
 
@@ -1518,6 +1530,66 @@
       ctx2d.putImageData(upackImgData, 0, 0);
     }
 
+    async function renderCameraToCanvas(camPose, targetCanvas, outW, outH, options) {
+      const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+      if (outW > maxTex || outH > maxTex) {
+        throw new Error(`Résolution ${outW}×${outH} supérieure à la limite GPU (${maxTex} px).`);
+      }
+
+      const pose = camPose || {};
+      const pos = Array.isArray(pose.position) && pose.position.length >= 3 ? pose.position : [0.0, 0.6, 0.0];
+      const dir = Array.isArray(pose.direction) && pose.direction.length >= 3 ? pose.direction : [0.0, 0.0, -1.0];
+      const up = Array.isArray(pose.up) && pose.up.length >= 3 ? pose.up : [0.0, 1.0, 0.0];
+      const fov = Number.isFinite(Number(pose.fov)) ? Number(pose.fov) : 75.0;
+      const near = Number.isFinite(Number(pose.near)) ? Number(pose.near) : 0.05;
+      const far = Number.isFinite(Number(pose.far)) ? Number(pose.far) : 150.0;
+      const aspect = outW / Math.max(1, outH);
+
+      ensureUpackTarget(outW, outH);
+      renderCameraPlanes(false);
+
+      const proj = window.H2Math.mat4Perspective(window.H2Math.degToRad(fov), aspect, near, far);
+      targetTmp[0] = pos[0] + dir[0];
+      targetTmp[1] = pos[1] + dir[1];
+      targetTmp[2] = pos[2] + dir[2];
+      const view = window.H2Math.mat4LookAt(pos, targetTmp, up);
+      const mvp = window.H2Math.mat4Multiply(proj, view);
+
+      const prevShowRoof = state.showRoof;
+      const hasRoofOverride = Boolean(options && typeof options.showRoof === "boolean");
+      try {
+        if (hasRoofOverride) state.showRoof = options.showRoof;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, upackFbo);
+        gl.disable(gl.SCISSOR_TEST);
+        gl.viewport(0, 0, outW, outH);
+        gl.clearColor(0.043, 0.055, 0.078, 1.0);
+        gl.depthMask(true);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        renderScenePass(mvp, view, proj, null);
+        gl.readPixels(0, 0, outW, outH, gl.RGBA, gl.UNSIGNED_BYTE, upackReadBuf);
+      } finally {
+        state.showRoof = prevShowRoof;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      }
+
+      if (targetCanvas.width !== outW || targetCanvas.height !== outH) {
+        targetCanvas.width = outW;
+        targetCanvas.height = outH;
+      }
+      const ctx2d = targetCanvas.getContext("2d");
+      if (!upackImgData || upackImgData.width !== outW || upackImgData.height !== outH) {
+        upackImgData = ctx2d.createImageData(outW, outH);
+      }
+      const dst = upackImgData.data;
+      const stride = outW * 4;
+      for (let y = 0; y < outH; y++) {
+        const srcRow = (outH - 1 - y) * stride;
+        const dstRow = y * stride;
+        dst.set(upackReadBuf.subarray(srcRow, srcRow + stride), dstRow);
+      }
+      ctx2d.putImageData(upackImgData, 0, 0);
+    }
+
     function dispose() {
       for (const slotId of Array.from(dynamicMeshes.keys())) removeSlot(slotId);
       for (const slotId of Array.from(dynamicQuads.keys())) removeSlot(slotId);
@@ -1601,6 +1673,7 @@
       dispose,
       render,
       renderUpackToCanvas,
+      renderCameraToCanvas,
       renderExportToCanvas: renderUpackToCanvas,
       registerOverlayDrawer(fn) {
         if (typeof fn === "function") overlayDrawers.push(fn);

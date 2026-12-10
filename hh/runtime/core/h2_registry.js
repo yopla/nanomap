@@ -4,6 +4,7 @@
     { id: "surface", label: "Effet 360", color: "#c3a4ff", domClass: "lib-acc-cat-effect", builtin: true },
     { id: "living", label: "Bestioles", color: "#6fe8b4", domClass: "lib-acc-cat-bestioles", builtin: true },
     { id: "typo", label: "Effet typo", color: "#ffd56b", domClass: "lib-acc-cat-typo", builtin: true },
+    { id: "tools", label: "Outils", color: "#60cfff", domClass: "lib-acc-cat-tools", builtin: true },
     { id: "minigames", label: "Mini-jeux", color: "#ff7a45", domClass: "lib-acc-cat-minigames", builtin: true }
   ];
 
@@ -11,8 +12,25 @@
     surface: { domClass: "lib-acc-cat-effect", builtin: true, defaultColor: "#c3a4ff", defaultLabel: "Effet 360" },
     living: { domClass: "lib-acc-cat-bestioles", builtin: true, defaultColor: "#6fe8b4", defaultLabel: "Bestioles" },
     typo: { domClass: "lib-acc-cat-typo", builtin: true, defaultColor: "#ffd56b", defaultLabel: "Effet typo" },
+    tools: { domClass: "lib-acc-cat-tools", builtin: true, defaultColor: "#60cfff", defaultLabel: "Outils" },
     minigames: { domClass: "lib-acc-cat-minigames", builtin: true, defaultColor: "#ff7a45", defaultLabel: "Mini-jeux" }
   };
+
+  const V3_TOOLS_MODULE_IDS = new Set([
+    "paint",
+    "mesh3d",
+    "physCutout",
+    "imageGraph",
+    "videoGraph",
+    "publicSim",
+    "camPlane",
+    "droneProjector",
+    "cameraRig",
+    "cursorBeam",
+    "cursorSquare",
+    "patteu",
+    "customCode"
+  ]);
 
   const PALETTE = [
     "#60cfff",
@@ -234,7 +252,8 @@
       schema: Array.isArray(def.schema) ? def.schema : [],
       actions: Array.isArray(def.actions) ? def.actions : [],
       api: def.api || null,
-      managedByApp: def.managedByApp !== false
+      managedByApp: def.managedByApp !== false,
+      hiddenInCatalog: Boolean(def.hiddenInCatalog)
     };
     if (!modules.has(id)) {
       order.push(id);
@@ -588,7 +607,7 @@
       };
     }
     return {
-      version: 2,
+      version: 3,
       updatedAt: taxonomyUpdatedAt || Date.now(),
       categories: getCategories(),
       tags: getTags(),
@@ -629,6 +648,24 @@
         builtin: true
       });
     }
+    const migratingToV3 = Number(data.version || 1) < 3;
+    if (migratingToV3 && !seenCatIds.has("tools")) {
+      seenCatIds.add("tools");
+      const toolsMeta = BUILTIN_CAT_BY_ID.tools;
+      const mgIdx = nextCats.findIndex((c) => c.id === "minigames");
+      const toolsCat = {
+        id: "tools",
+        label: toolsMeta.defaultLabel,
+        color: toolsMeta.defaultColor,
+        domClass: toolsMeta.domClass,
+        builtin: true
+      };
+      if (mgIdx >= 0) {
+        nextCats.splice(mgIdx, 0, toolsCat);
+      } else {
+        nextCats.push(toolsCat);
+      }
+    }
     categories = nextCats.length ? nextCats : DEFAULT_CATEGORIES.map((c) => ({ ...c }));
 
     const nextTags = [];
@@ -658,7 +695,10 @@
         const mid = String(mIds[i]);
         const spec = data.modules[mid];
         if (!spec || typeof spec !== "object") continue;
-        const catId = resolveValidCategoryId(spec.category);
+        let catId = resolveValidCategoryId(spec.category);
+        if (migratingToV3 && V3_TOOLS_MODULE_IDS.has(mid) && (catId === "surface" || catId === "typo" || catId === "living") && findCategoryObj("tools")) {
+          catId = "tools";
+        }
         const modTags = [];
         const seenModTag = new Set();
         if (Array.isArray(spec.tags)) {

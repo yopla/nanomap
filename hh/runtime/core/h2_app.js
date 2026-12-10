@@ -1238,10 +1238,9 @@
           ],
           actions: [
             {
-              label: "Ouvrir Manager",
-              onClick(api) {
-                if (api && typeof api.openPanel === "function") api.openPanel();
-              }
+              panelToggle: true,
+              openLabel: "Ouvrir Manager",
+              closeLabel: "Fermer Manager"
             },
             {
               label: "+ Créer tentacule",
@@ -1419,7 +1418,7 @@
           id: "paint",
           label: "Dessin & Retouche 3D",
           desc: "Atelier main levée sur SkySphere 360° et 7 Murs (pinceau, floutage, tampon, doigt, sauvegarde textures).",
-          category: "surface",
+          category: "tools",
           tags: ["dessin", "360°", "7murs"],
           scriptFile: "modules/surface/h2_paint.js",
           configKey: "paint",
@@ -1435,6 +1434,11 @@
             { key: "color", label: "Couleur", type: "color" }
           ],
           actions: [
+            {
+              panelToggle: true,
+              openLabel: "Ouvrir fenêtre Dessin",
+              closeLabel: "Fermer fenêtre Dessin"
+            },
             {
               label: "Télécharger texture",
               onClick(api) {
@@ -1493,6 +1497,11 @@
           ],
           actions: [
             {
+              panelToggle: true,
+              openLabel: "Ouvrir fenêtre Pelage",
+              closeLabel: "Fermer fenêtre Pelage"
+            },
+            {
               label: "Couvrir la surface",
               onClick(api) {
                 if (api && typeof api.coverSurface === "function") api.coverSurface(900);
@@ -1518,7 +1527,8 @@
           id: "visuals",
           label: "Studio Visuels (Sprites & Vectoriel)",
           desc: "Spritesheets, dessins vectoriels multi-calques et animations keyframes projetés sur les 7 Murs ou la SkySphere 360°.",
-          category: "typo",
+          category: "tools",
+          hiddenInCatalog: true,
           tags: ["média", "360°", "7murs"],
           scriptFile: "modules/media/h2_visuals.js",
           configKey: "visuals",
@@ -1545,7 +1555,7 @@
           id: "mesh3d",
           label: "Objet 3D (.glb / .obj)",
           desc: "Importe un objet ou scan 3D (.glb glTF2 ou .obj) au centre de la salle ou en remplacement des 7 Murs.",
-          category: "surface",
+          category: "tools",
           tags: ["3D", "7murs"],
           scriptFile: "modules/space3d/h2_mesh3d.js",
           configKey: "mesh3d",
@@ -1560,9 +1570,12 @@
             { key: "autoRotate", label: "Auto-rotation", type: "boolean" },
             { key: "rotSpeed", label: "Vitesse rot.", type: "range", min: -120, max: 120, step: 1 },
             { key: "opacity", label: "Opacité", type: "range", min: 0.0, max: 1.0, step: 0.02 },
-            { key: "normalize", label: "Normaliser 1.8m", type: "boolean" },
+            { key: "normalize", label: "Normaliser (salle)", type: "boolean" },
             { key: "replaceWalls", label: "Remplacer les 7 Murs", type: "boolean" },
-            { key: "tintColor", label: "Teinte", type: "color" }
+            { key: "tintColor", label: "Teinte", type: "color" },
+            { key: "inkEnabled", label: "Encrage léger", type: "boolean" },
+            { key: "inkWidth", label: "Épaisseur encrage", type: "range", min: 0.0005, max: 0.015, step: 0.0005 },
+            { key: "inkColor", label: "Couleur encrage", type: "color" }
           ],
           actions: [
             {
@@ -1572,10 +1585,9 @@
               }
             },
             {
-              label: "Panneau Import 3D",
-              onClick(api) {
-                if (api && typeof api.openPanel === "function") api.openPanel();
-              }
+              panelToggle: true,
+              openLabel: "Ouvrir Panneau 3D",
+              closeLabel: "Fermer Panneau 3D"
             }
           ]
         });
@@ -1585,7 +1597,7 @@
           id: "physCutout",
           label: "Découpe Physique (Patch)",
           desc: "Dessiner à la main une zone sur la texture et l'animer en Softbody, Rigidbody, Machine articulée ou Engrenage.",
-          category: "living",
+          category: "tools",
           tags: ["physique", "patch", "360°", "7murs"],
           scriptFile: "modules/creatures/h2_phys_cutout.js",
           configKey: "physCutout",
@@ -1608,10 +1620,9 @@
           ],
           actions: [
             {
-              label: "Ouvrir Panneau Découpe",
-              onClick(api) {
-                if (api && typeof api.openPanel === "function") api.openPanel();
-              }
+              panelToggle: true,
+              openLabel: "Ouvrir Panneau Découpe",
+              closeLabel: "Fermer Panneau Découpe"
             },
             {
               label: "Réinitialiser positions",
@@ -1633,7 +1644,7 @@
           id: "imageGraph",
           label: "Graphe d'Images (Planaire)",
           desc: "Glissez un dossier d'images en graphe planaire relié : cliquez une destination pour calculer le chemin et enchaîner les fondus.",
-          category: "surface",
+          category: "tools",
           tags: ["média", "360°", "7murs"],
           scriptFile: "modules/media/h2_image_graph.js",
           configKey: "imageGraph",
@@ -1650,10 +1661,9 @@
           ],
           actions: [
             {
-              label: "Ouvrir Graphe Planaire",
-              onClick(api) {
-                if (api && typeof api.openPanel === "function") api.openPanel();
-              }
+              panelToggle: true,
+              openLabel: "Ouvrir Graphe Planaire",
+              closeLabel: "Fermer Graphe Planaire"
             },
             {
               label: "Étape suivante",
@@ -1675,7 +1685,7 @@
           id: "videoGraph",
           label: "Arbre Raccord Vidéo (A-B)",
           desc: "Glissez un dossier de vidéos « A-B.mp4 » (+ boucles A-A.mp4 et images pause A.png) : navigation orientée, culs-de-sac et raccords sans coupure.",
-          category: "surface",
+          category: "tools",
           tags: ["média", "360°", "7murs"],
           scriptFile: "modules/media/h2_video_graph.js",
           configKey: "videoGraph",
@@ -1694,10 +1704,9 @@
           ],
           actions: [
             {
-              label: "Ouvrir Arbre Vidéo",
-              onClick(api) {
-                if (api && typeof api.openPanel === "function") api.openPanel();
-              }
+              panelToggle: true,
+              openLabel: "Ouvrir Arbre Vidéo",
+              closeLabel: "Fermer Arbre Vidéo"
             },
             {
               label: "Raccord suivant",
@@ -1737,10 +1746,9 @@
           ],
           actions: [
             {
-              label: "Ouvrir Panneau Tuyau",
-              onClick(api) {
-                if (api && typeof api.openPanel === "function") api.openPanel();
-              }
+              panelToggle: true,
+              openLabel: "Ouvrir Panneau Tuyau",
+              closeLabel: "Fermer Panneau Tuyau"
             },
             {
               label: "Carrefour suivant ▶",
@@ -1786,10 +1794,9 @@
           ],
           actions: [
             {
-              label: "Ouvrir Panneau Océan",
-              onClick(api) {
-                if (api && typeof api.openPanel === "function") api.openPanel();
-              }
+              panelToggle: true,
+              openLabel: "Ouvrir Panneau Océan",
+              closeLabel: "Fermer Panneau Océan"
             },
             {
               label: "Surgir Kraken Central",
@@ -1817,7 +1824,7 @@
           id: "publicSim",
           label: "Simulation Public (Interactif)",
           desc: "Grille interactive du public (comme Patch) avec vers autonomes, aperçu 3D au sol et bus d'événements générique.",
-          category: "surface",
+          category: "tools",
           tags: ["interactif", "3D", "patch"],
           scriptFile: "modules/space3d/h2_public_sim.js",
           configKey: "publicSim",
@@ -1836,16 +1843,16 @@
           ],
           actions: [
             {
-              label: "Ouvrir Simulateur Public",
-              onClick(api) {
-                if (api && typeof api.openPanel === "function") api.openPanel("sim");
-              }
+              panelToggle: true,
+              tab: "sim",
+              openLabel: "Ouvrir Simulateur Public",
+              closeLabel: "Fermer Simulateur Public"
             },
             {
-              label: "Liaisons Événements",
-              onClick(api) {
-                if (api && typeof api.openPanel === "function") api.openPanel("events");
-              }
+              panelToggle: true,
+              tab: "events",
+              openLabel: "Ouvrir Liaisons Événements",
+              closeLabel: "Fermer Liaisons Événements"
             },
             {
               label: "Lancer une Ola",
@@ -1867,7 +1874,7 @@
           id: "camPlane",
           label: "Caméra & Plan Cadrage",
           desc: "Crée une ou plusieurs caméras 3D ayant devant elles un plan texturé en direct par leur vue exacte, sans récursion.",
-          category: "surface",
+          category: "tools",
           tags: ["3D", "média", "patch"],
           scriptFile: "modules/media/h2_cam_plane.js",
           configKey: "camPlane",
@@ -1896,10 +1903,9 @@
           ],
           actions: [
             {
-              label: "Ouvrir Panneau Caméra",
-              onClick(api) {
-                if (api && typeof api.openPanel === "function") api.openPanel();
-              }
+              panelToggle: true,
+              openLabel: "Ouvrir Panneau Caméra",
+              closeLabel: "Fermer Panneau Caméra"
             },
             {
               label: "+ Ajouter une caméra",
@@ -1921,7 +1927,7 @@
           id: "droneProjector",
           label: "Drone Projecteur d'Image 3D",
           desc: "Un drone 3D qui se pose face au mur ou au coin cliqué pour projeter une image en vraie perspective sur 1, 2 ou 3 plans et la cuire sur la texture des 7 Murs.",
-          category: "surface",
+          category: "tools",
           tags: ["3D", "dessin", "média", "7murs"],
           scriptFile: "modules/media/h2_drone_projector.js",
           configKey: "droneProjector",
@@ -1945,6 +1951,11 @@
             { key: "hoverAnim", label: "Vol stationnaire", type: "boolean" }
           ],
           actions: [
+            {
+              panelToggle: true,
+              openLabel: "Ouvrir Panneau Drone",
+              closeLabel: "Fermer Panneau Drone"
+            },
             {
               label: "🎯 Viser mur / coin",
               onClick(api) {
@@ -1971,7 +1982,7 @@
           id: "cameraRig",
           label: "Caméra Principale 6DOF",
           desc: "Déplace le point de vue de la caméra principale dans la salle (X/Y/Z, Roll, clavier ZQSD, trajectoires auto, presets et option Off-Axis 7 Murs).",
-          category: "surface",
+          category: "tools",
           tags: ["3D", "caméra", "6dof"],
           scriptFile: "modules/space3d/h2_camera_rig.js",
           configKey: "cameraRig",
@@ -2006,10 +2017,9 @@
           ],
           actions: [
             {
-              label: "🧭 Panneau Plan 2D / 6DOF",
-              onClick(api) {
-                if (api && typeof api.openPanel === "function") api.openPanel();
-              }
+              panelToggle: true,
+              openLabel: "🧭 Ouvrir Plan 2D / 6DOF",
+              closeLabel: "🧭 Fermer Plan 2D / 6DOF"
             },
             {
               label: "↺ Recentrer [0, 0.6, 0]",
@@ -2068,6 +2078,14 @@
         registry: window.H2Registry,
         showToast
       });
+    }
+    if (!isUserMode && typeof window.initH2CustomCodeUI === "function" && window.H2Registry) {
+      window.H2CustomCodeUI = window.initH2CustomCodeUI({
+        registry: window.H2Registry,
+        backNavigation: backNavigationApi,
+        showToast
+      });
+      window.H2Studio.customCodeUi = window.H2CustomCodeUI;
     }
 
     // Enregistrement des actions cibles génériques dans window.H2Events
@@ -2134,6 +2152,20 @@
         })
       : null;
     window.H2Studio.scenario = scenarioApi;
+
+    const studioHistoryApi = (!isUserMode && typeof window.initH2StudioHistory === "function" && scenarioApi)
+      ? window.initH2StudioHistory({
+          scenario: scenarioApi,
+          registry: window.H2Registry || null,
+          visuals: visualsApi,
+          visualsStudio: visualsStudioApi,
+          montage: montageApi,
+          paint: paintApi,
+          fur: furApi,
+          showToast
+        })
+      : null;
+    window.H2Studio.history = studioHistoryApi;
     if (actionApi && typeof actionApi.syncCustomTogglesUi === "function") {
       actionApi.syncCustomTogglesUi();
     }

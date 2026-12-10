@@ -151,9 +151,9 @@
     const skyShaderModule = device.createShaderModule({ code: skyWgslCode });
     const dynShaderModule = device.createShaderModule({ code: dynWgslCode });
 
-    function makePipeline(mod, vsEntry, fsEntry, depthWrite, depthCompare) {
+    function makePipeline(mod, vsEntry, fsEntry, depthWrite, depthCompare, cullMode, pipelineLayout) {
       return device.createRenderPipeline({
-        layout: "auto",
+        layout: pipelineLayout || "auto",
         vertex: {
           module: mod,
           entryPoint: vsEntry,
@@ -183,7 +183,7 @@
         },
         primitive: {
           topology: "triangle-list",
-          cullMode: "none"
+          cullMode: cullMode || "none"
         },
         depthStencil: {
           depthWriteEnabled: depthWrite,
@@ -193,10 +193,23 @@
       });
     }
 
-    const skyPipeline = makePipeline(skyShaderModule, "vsSky", "fsSky", false, "less");
-    const wallPipeline = makePipeline(shaderModule, "vsMain", "fsMain", true, "less");
-    const solidMeshPipeline = makePipeline(shaderModule, "vsMain", "fsMain", true, "less-equal");
-    const overlayPipeline = makePipeline(shaderModule, "vsMain", "fsMain", false, "less-equal");
+    const solidMeshBindGroupLayout = device.createBindGroupLayout({
+      entries: [
+        { binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: "uniform" } },
+        { binding: 1, visibility: GPUShaderStage.FRAGMENT, sampler: { type: "filtering" } },
+        { binding: 2, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: "float" } }
+      ]
+    });
+    const solidMeshPipelineLayout = device.createPipelineLayout({
+      bindGroupLayouts: [solidMeshBindGroupLayout]
+    });
+
+    const skyPipeline = makePipeline(skyShaderModule, "vsSky", "fsSky", false, "less", "none");
+    const wallPipeline = makePipeline(shaderModule, "vsMain", "fsMain", true, "less", "none");
+    const solidMeshPipeline = makePipeline(shaderModule, "vsMain", "fsMain", true, "less-equal", "none", solidMeshPipelineLayout);
+    const solidMeshFrontCullPipeline = makePipeline(shaderModule, "vsMain", "fsMain", true, "less-equal", "front", solidMeshPipelineLayout);
+    const solidMeshBackCullPipeline = makePipeline(shaderModule, "vsMain", "fsMain", true, "less-equal", "back", solidMeshPipelineLayout);
+    const overlayPipeline = makePipeline(shaderModule, "vsMain", "fsMain", false, "less-equal", "none");
     const dynPipeline = device.createRenderPipeline({
       layout: "auto",
       vertex: {
@@ -512,10 +525,11 @@
       }
     }
 
-    function setSolidMesh(slotId, positions, uvs, vertexCount, sourceCanvas, alpha, modelMatrix) {
+    function setSolidMesh(slotId, positions, uvs, vertexCount, sourceCanvas, alpha, modelMatrix, opts) {
       if (!slotId) return;
       const count = Math.max(0, vertexCount | 0);
       const a = typeof alpha === "number" ? Math.max(0, Math.min(1, alpha)) : 1.0;
+      const cullFace = opts && (opts.cullFace === "front" || opts.cullFace === "back") ? opts.cullFace : "none";
       let entry = solidMeshes.get(slotId);
       if (count <= 0 || !positions || !uvs || !sourceCanvas || a <= 0.001) {
         if (entry) {
@@ -536,6 +550,7 @@
         entry = {
           vertexCount: 0,
           alpha: a,
+          cullFace: cullFace,
           capPosBytes: 0,
           capUvBytes: 0,
           posBuf: null,
@@ -557,6 +572,7 @@
         solidMeshes.set(slotId, entry);
       }
       entry.alpha = a;
+      entry.cullFace = cullFace;
       entry.modelMatrix = modelMatrix || null;
       const pVer = typeof positions._h2Version === "number" ? positions._h2Version : null;
       const uVer = typeof uvs._h2Version === "number" ? uvs._h2Version : null;
@@ -597,7 +613,7 @@
         entry.texW = w;
         entry.texH = h;
         entry.bindGroup = device.createBindGroup({
-          layout: solidMeshPipeline.getBindGroupLayout(0),
+          layout: solidMeshBindGroupLayout,
           entries: [
             { binding: 0, resource: { buffer: entry.uniformBuf } },
             { binding: 1, resource: solidSampler },
@@ -619,12 +635,17 @@
     }
 
     function encodeSolidMeshes(pass) {
-      let bound = false;
+      let activePipeline = null;
       for (const entry of solidMeshes.values()) {
         if (entry.vertexCount <= 0 || entry.alpha <= 0.001 || !entry.bindGroup) continue;
-        if (!bound) {
-          pass.setPipeline(solidMeshPipeline);
-          bound = true;
+        const targetPipeline = entry.cullFace === "front"
+          ? solidMeshFrontCullPipeline
+          : entry.cullFace === "back"
+            ? solidMeshBackCullPipeline
+            : solidMeshPipeline;
+        if (activePipeline !== targetPipeline) {
+          pass.setPipeline(targetPipeline);
+          activePipeline = targetPipeline;
         }
         pass.setBindGroup(0, entry.bindGroup);
         pass.setVertexBuffer(0, entry.posBuf);
@@ -1862,6 +1883,102 @@
       ctx2d.putImageData(upackImgData, 0, 0);
     }
 
+    async function renderCameraToCanvas(camPose, targetCanvas, outW, outH, options) {
+      const maxTex = (device.limits && device.limits.maxTextureDimension2D) || 8192;
+      if (outW > maxTex || outH > maxTex) {
+        throw new Error(`Résolution ${outW}×${outH} supérieure à la limite GPU WebGPU (${maxTex} px).`);
+      }
+
+      const pose = camPose || {};
+      const pos = Array.isArray(pose.position) && pose.position.length >= 3 ? pose.position : [0.0, 0.6, 0.0];
+      const dir = Array.isArray(pose.direction) && pose.direction.length >= 3 ? pose.direction : [0.0, 0.0, -1.0];
+      const up = Array.isArray(pose.up) && pose.up.length >= 3 ? pose.up : [0.0, 1.0, 0.0];
+      const fov = Number.isFinite(Number(pose.fov)) ? Number(pose.fov) : 75.0;
+      const near = Number.isFinite(Number(pose.near)) ? Number(pose.near) : 0.05;
+      const far = Number.isFinite(Number(pose.far)) ? Number(pose.far) : 150.0;
+      const aspect = outW / Math.max(1, outH);
+
+      ensureUpackResources(outW, outH);
+      renderCameraPlanes(false);
+
+      const proj = window.H2Math.mat4PerspectiveZeroToOne(window.H2Math.degToRad(fov), aspect, near, far);
+      targetTmp[0] = pos[0] + dir[0];
+      targetTmp[1] = pos[1] + dir[1];
+      targetTmp[2] = pos[2] + dir[2];
+      const view = window.H2Math.mat4LookAt(pos, targetTmp, up);
+      const mvp = window.H2Math.mat4Multiply(proj, view);
+      writeSceneUniforms(mvp);
+
+      const prevShowRoof = state.showRoof;
+      const hasRoofOverride = Boolean(options && typeof options.showRoof === "boolean");
+      try {
+        if (hasRoofOverride) state.showRoof = options.showRoof;
+        const encoder = device.createCommandEncoder();
+        const pass = encoder.beginRenderPass({
+          colorAttachments: [
+            {
+              view: upackColorTex.createView(),
+              clearValue: { r: 0.043, g: 0.055, b: 0.078, a: 1.0 },
+              loadOp: "clear",
+              storeOp: "store"
+            }
+          ],
+          depthStencilAttachment: {
+            view: upackDepthTex.createView(),
+            depthClearValue: 1.0,
+            depthLoadOp: "clear",
+            depthStoreOp: "store"
+          }
+        });
+        pass.setViewport(0, 0, outW, outH, 0, 1);
+        pass.setScissorRect(0, 0, outW, outH);
+        encodeSceneDraws(pass);
+        pass.end();
+        encoder.copyTextureToBuffer(
+          { texture: upackColorTex },
+          { buffer: upackReadBuf, bytesPerRow: upackBytesPerRow, rowsPerImage: outH },
+          [outW, outH, 1]
+        );
+        device.queue.submit([encoder.finish()]);
+      } finally {
+        // Restaurer state.showRoof de façon synchrone avant le await mapAsync()
+        state.showRoof = prevShowRoof;
+      }
+
+      await upackReadBuf.mapAsync(GPUMapMode.READ);
+      const mapped = new Uint8Array(upackReadBuf.getMappedRange());
+
+      if (targetCanvas.width !== outW || targetCanvas.height !== outH) {
+        targetCanvas.width = outW;
+        targetCanvas.height = outH;
+      }
+      const ctx2d = targetCanvas.getContext("2d");
+      if (!upackImgData || upackImgData.width !== outW || upackImgData.height !== outH) {
+        upackImgData = ctx2d.createImageData(outW, outH);
+      }
+      const dst = upackImgData.data;
+      const isBgra = format === "bgra8unorm";
+      const rowBytes = outW * 4;
+      for (let y = 0; y < outH; y++) {
+        const srcOff = y * upackBytesPerRow;
+        const dstOff = y * rowBytes;
+        if (isBgra) {
+          for (let x = 0; x < outW; x++) {
+            const s = srcOff + x * 4;
+            const d = dstOff + x * 4;
+            dst[d] = mapped[s + 2];
+            dst[d + 1] = mapped[s + 1];
+            dst[d + 2] = mapped[s];
+            dst[d + 3] = mapped[s + 3];
+          }
+        } else {
+          dst.set(mapped.subarray(srcOff, srcOff + rowBytes), dstOff);
+        }
+      }
+      upackReadBuf.unmap();
+      ctx2d.putImageData(upackImgData, 0, 0);
+    }
+
     function dispose() {
       for (const slotId of Array.from(dynamicMeshes.keys())) removeSlot(slotId);
       for (const slotId of Array.from(dynamicQuads.keys())) removeSlot(slotId);
@@ -1945,6 +2062,7 @@
       dispose,
       render,
       renderUpackToCanvas,
+      renderCameraToCanvas,
       renderExportToCanvas: renderUpackToCanvas,
       registerOverlayDrawer(fn) {
         if (typeof fn === "function") overlayDrawers.push(fn);

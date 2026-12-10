@@ -1,4 +1,4 @@
-// Contrôleur Bouton Tête d'Alien déplaçable + Bulle « salut ! » + Mode Action (Paramètres / maintien Espace) + Appui long (Navigation) / Clic droit.
+// Contrôleur Bouton Alien déplaçable (toujours appelé « bouton alien », même quand son icône affiche une tête de dino via h2_dino_identity.js) + Bulle « salut ! » + Mode Action (Paramètres / maintien Espace) + Appui long (Navigation) / Clic droit.
 (function () {
   const POS_STORAGE_KEY = "h2_alien_btn_pos_v1";
   const DRAG_THRESHOLD_PX = 7;
