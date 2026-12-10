@@ -51,8 +51,7 @@
   const RIDGE_PRESETS = {
     average: { id: "average", label: "Moyenne FRONT/BACK (256, 1450)", peakX: 256.0, peakY: 1450.0 },
     front: { id: "front", label: "Calé FRONT (252, 1452)", peakX: 252.0, peakY: 1452.0 },
-    back: { id: "back", label: "Calé BACK (260, 1447)", peakX: 260.0, peakY: 1447.0 },
-    centered: { id: "centered", label: "Centré symétrique (0, 1450)", peakX: 0.0, peakY: 1450.0 }
+    back: { id: "back", label: "Calé BACK (260, 1447)", peakX: 260.0, peakY: 1447.0 }
   };
 
   function normalizeRidgeMode(mode) {
