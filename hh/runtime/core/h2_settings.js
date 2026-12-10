@@ -26,6 +26,7 @@
     const invertToggle = document.getElementById("setting-invert-drag");
     const roofToggle = document.getElementById("setting-show-roof");
     const fpsToggle = document.getElementById("setting-show-fps");
+    const gdriveProxyToggle = document.getElementById("setting-gdrive-proxy");
     const actionModeToggle = document.getElementById("setting-action-mode");
     const lpDurSlider = document.getElementById("setting-lp-duration");
     const lpDurVal = document.getElementById("setting-lp-duration-val");
@@ -56,6 +57,10 @@
     if (typeof prefs.wallAlpha === "number") renderer.state.wallAlpha = Math.max(0, Math.min(1, prefs.wallAlpha));
     if (typeof prefs.overlayAlpha === "number") renderer.state.overlayAlpha = Math.max(0, Math.min(1, prefs.overlayAlpha));
     if (typeof prefs.showFps === "boolean" && fpsApi) fpsApi.setVisible(prefs.showFps);
+    let useGdriveProxy = typeof prefs.useGdriveProxy === "boolean" ? prefs.useGdriveProxy : true;
+    if (window.H2VideoPlayer && typeof window.H2VideoPlayer.setGdriveProxyEnabled === "function") {
+      window.H2VideoPlayer.setGdriveProxyEnabled(useGdriveProxy);
+    }
     if (fullscreenApi && typeof fullscreenApi.setKeepAwakeEnabled === "function") {
       fullscreenApi.setKeepAwakeEnabled(true);
     }
@@ -75,6 +80,7 @@
           ? actionApiRef.getBaseOverlayAlpha()
           : (typeof renderer.state.overlayAlpha === "number" ? renderer.state.overlayAlpha : 0.33),
         showFps: fpsApi ? fpsApi.isVisible() : false,
+        useGdriveProxy: Boolean(useGdriveProxy),
         actionMode: actionApiRef && typeof actionApiRef.isToggleActive === "function"
           ? actionApiRef.isToggleActive()
           : (typeof prefs.actionMode === "boolean" ? prefs.actionMode : false),
@@ -96,6 +102,7 @@
       if (invertToggle) invertToggle.checked = Boolean(camera.invertDrag);
       if (roofToggle) roofToggle.checked = Boolean(renderer.state.showRoof);
       if (fpsToggle && fpsApi) fpsToggle.checked = Boolean(fpsApi.isVisible());
+      if (gdriveProxyToggle) gdriveProxyToggle.checked = Boolean(useGdriveProxy);
       if (actionApiRef) {
         if (actionModeToggle) actionModeToggle.checked = Boolean(actionApiRef.isActionActive());
         const lpMs = actionApiRef.getLongPressMs();
@@ -171,6 +178,23 @@
       fpsToggle.addEventListener("change", () => {
         fpsApi.setVisible(Boolean(fpsToggle.checked));
         savePrefs(currentPrefs());
+      });
+    }
+
+    if (gdriveProxyToggle) {
+      gdriveProxyToggle.addEventListener("change", () => {
+        useGdriveProxy = Boolean(gdriveProxyToggle.checked);
+        if (window.H2VideoPlayer && typeof window.H2VideoPlayer.setGdriveProxyEnabled === "function") {
+          window.H2VideoPlayer.setGdriveProxyEnabled(useGdriveProxy);
+        }
+        savePrefs(currentPrefs());
+        if (typeof showToast === "function") {
+          showToast(
+            useGdriveProxy
+              ? "Proxy Cloudflare Drive activé."
+              : "Proxy Cloudflare Drive désactivé (accès direct Google Drive)."
+          );
+        }
       });
     }
 

@@ -1,4 +1,4 @@
-// Contrôleur Bouton Tête d'Alien déplaçable + Bulle « salut ! » + Mode Action (Paramètres / maintien Shift ou Espace) + Appui long (Navigation) / Clic droit.
+// Contrôleur Bouton Tête d'Alien déplaçable + Bulle « salut ! » + Mode Action (Paramètres / maintien Espace) + Appui long (Navigation) / Clic droit.
 (function () {
   const POS_STORAGE_KEY = "h2_alien_btn_pos_v1";
   const DRAG_THRESHOLD_PX = 7;
@@ -25,6 +25,12 @@
     const applyDefaultTextures = deps && deps.applyDefaultTextures;
     const showToast = deps && deps.showToast;
     const interCfg = (deps && deps.interactionCfg) || {};
+    const isForcedAction = deps && typeof deps.isForcedAction === "function" ? deps.isForcedAction : null;
+    const isShiftManipActive = deps && typeof deps.isShiftManipActive === "function" ? deps.isShiftManipActive : null;
+    const isOverlayBlocked = deps && typeof deps.isOverlayBlocked === "function" ? deps.isOverlayBlocked : null;
+    const isLongPressTarget = deps && typeof deps.isLongPressTarget === "function" ? deps.isLongPressTarget : null;
+    const onLongPress = deps && typeof deps.onLongPress === "function" ? deps.onLongPress : null;
+    const onShortTap = deps && typeof deps.onShortTap === "function" ? deps.onShortTap : null;
     const onActionChange = deps && deps.onActionChange;
     const onDragStart = deps && deps.onDragStart;
     const onDragMove = deps && deps.onDragMove;
@@ -74,14 +80,23 @@
       (upackVideoToggleEl && upackVideoToggleEl.getAttribute("data-video-url-ultra-low")) ||
       ""
     ).trim();
+    const userShell = (config && config.userShell && typeof config.userShell === "object")
+      ? config.userShell
+      : {};
     let gdriveBarOpen = false;
     let gdriveAdvancedOpen = false;
     let alienMultiClickTimes = [];
-    const ALIEN_MULTI_CLICK_COUNT = 5;
+    const rawMultiClicks = Number(userShell.secretFpsMenuClicks);
+    const ALIEN_MULTI_CLICK_COUNT = Number.isFinite(rawMultiClicks)
+      ? Math.max(0, Math.round(rawMultiClicks))
+      : 5;
     const ALIEN_MULTI_CLICK_WINDOW_MS = 2000;
 
     const VIDEO_FPS_WARMUP_MS = 2800;
-    const VIDEO_FPS_LOW_THRESHOLD = 22;
+    const rawFpsThreshold = Number(userShell.autoFpsThreshold);
+    const VIDEO_FPS_LOW_THRESHOLD = Number.isFinite(rawFpsThreshold)
+      ? clampNum(rawFpsThreshold, 10, 60, 22)
+      : 22;
     const VIDEO_FPS_LOW_SUSTAIN_MS = 2500;
     const VIDEO_FPS_SAMPLE_INTERVAL_MS = 500;
     const isMobileOrLowPower = Boolean(
@@ -135,7 +150,6 @@
     let longPressMs = defaultLongPressMs;
     let longPressCancelPx = defaultCancelPx;
     let spaceHeld = false;
-    let shiftHeld = false;
     let bubbleOpen = false;
 
     let btnPos = null;
@@ -167,6 +181,7 @@
     const lpState = {
       active: false,
       source: "",
+      forceLongPress: false,
       startX: 0,
       startY: 0,
       currX: 0,
@@ -178,12 +193,13 @@
     let lpCompleteFadeUntil = 0;
 
     function isActionActive() {
-      return toggleActive || spaceHeld || shiftHeld;
+      return toggleActive || spaceHeld || Boolean(isForcedAction && isForcedAction());
     }
 
     function cancelLongPress(keepCompleteFade) {
       lpState.active = false;
       lpState.source = "";
+      lpState.forceLongPress = false;
       lpState.movedBeyond = false;
       lpState.triggered = false;
       if (!keepCompleteFade || performance.now() >= lpCompleteFadeUntil) {
@@ -353,6 +369,9 @@
       }
       if (gdriveFallback2BoxEl) {
         gdriveFallback2BoxEl.hidden = !gdriveAdvancedOpen;
+      }
+      if (typeof document !== "undefined" && document.body) {
+        document.body.classList.toggle("h2-user-secret-unlocked", Boolean(gdriveAdvancedOpen));
       }
       if (bubbleOpen) positionBubble();
     }
@@ -749,12 +768,57 @@
       syncUpackVideoToggleUi();
     }
 
+    const customToggleItems = [];
+    if (bubbleEl && Array.isArray(userShell.customToggles)) {
+      const inputs = bubbleEl.querySelectorAll("input.alien-custom-toggle");
+      for (let i = 0; i < inputs.length; i++) {
+        const inputEl = inputs[i];
+        const idx = Number(inputEl.getAttribute("data-custom-idx"));
+        const def = Number.isInteger(idx) ? userShell.customToggles[idx] : null;
+        if (!def || typeof def !== "object") continue;
+        customToggleItems.push({ el: inputEl, def });
+        inputEl.addEventListener("change", () => {
+          const checked = Boolean(inputEl.checked);
+          const tType = String(def.type || "");
+          if (tType === "module" && def.moduleId && window.H2Registry) {
+            window.H2Registry.setModuleEnabled(def.moduleId, checked);
+          } else if (tType === "style" && window.H2CreatureGeom && typeof window.H2CreatureGeom.setGlobalStyle === "function") {
+            const onSt = String(def.onStyle || "doodle");
+            const offSt = String(def.offStyle || "fill");
+            window.H2CreatureGeom.setGlobalStyle(checked ? onSt : offSt, false);
+          } else if (tType === "actionMode") {
+            toggleActive = checked;
+            if (!isActionActive()) endActionDrag();
+            syncActionUi();
+          }
+          closeBubble();
+        });
+      }
+    }
+
+    function syncCustomTogglesUi() {
+      for (let i = 0; i < customToggleItems.length; i++) {
+        const item = customToggleItems[i];
+        const def = item.def;
+        const tType = String(def.type || "");
+        if (tType === "module" && def.moduleId && window.H2Registry && typeof window.H2Registry.isEnabled === "function") {
+          item.el.checked = Boolean(window.H2Registry.isEnabled(def.moduleId));
+        } else if (tType === "style" && window.H2CreatureGeom && typeof window.H2CreatureGeom.getGlobalStyle === "function") {
+          const onSt = String(def.onStyle || "doodle");
+          item.el.checked = window.H2CreatureGeom.getGlobalStyle() === onSt;
+        } else if (tType === "actionMode") {
+          item.el.checked = isToggleActive();
+        }
+      }
+    }
+
     function openBubble() {
       if (!bubbleEl) return;
       setGdriveBarOpen(false);
       syncRippleToggleUi();
       syncUpackVideoToggleUi();
       syncGab7MursToggleUi();
+      syncCustomTogglesUi();
       syncGdriveOkLabel();
       bubbleOpen = true;
       bubbleEl.classList.add("open");
@@ -812,6 +876,11 @@
 
           if (camera && typeof camera.cancelDrag === "function") {
             camera.cancelDrag();
+          }
+
+          if (onLongPress && onLongPress(lpState.currX, lpState.currY)) {
+            lpCompleteFadeUntil = now + 180;
+            return;
           }
 
           longPressDragging = true;
@@ -933,22 +1002,24 @@
         ev.stopPropagation();
         if (suppressClick) return;
         const now = performance.now();
-        alienMultiClickTimes.push(now);
-        while (alienMultiClickTimes.length > 0 && now - alienMultiClickTimes[0] > ALIEN_MULTI_CLICK_WINDOW_MS) {
-          alienMultiClickTimes.shift();
-        }
-        if (alienMultiClickTimes.length >= ALIEN_MULTI_CLICK_COUNT) {
-          alienMultiClickTimes = [];
-          gdriveAdvancedOpen = !gdriveAdvancedOpen;
-          if (gdriveAdvancedOpen) {
-            if (!bubbleOpen) openBubble();
-            setGdriveBarOpen(true);
+        if (ALIEN_MULTI_CLICK_COUNT > 0) {
+          alienMultiClickTimes.push(now);
+          while (alienMultiClickTimes.length > 0 && now - alienMultiClickTimes[0] > ALIEN_MULTI_CLICK_WINDOW_MS) {
+            alienMultiClickTimes.shift();
           }
-          syncGdriveAdvancedUi();
-          if (typeof showToast === "function") {
-            showToast(gdriveAdvancedOpen ? "Options fallback FPS affichées" : "Options fallback FPS masquées");
+          if (alienMultiClickTimes.length >= ALIEN_MULTI_CLICK_COUNT) {
+            alienMultiClickTimes = [];
+            gdriveAdvancedOpen = !gdriveAdvancedOpen;
+            if (gdriveAdvancedOpen) {
+              if (!bubbleOpen) openBubble();
+              setGdriveBarOpen(true);
+            }
+            syncGdriveAdvancedUi();
+            if (typeof showToast === "function") {
+              showToast(gdriveAdvancedOpen ? "Options avancées & fallback FPS affichés" : "Options avancées & fallback FPS masqués");
+            }
+            return;
           }
-          return;
         }
         if (bubbleOpen) closeBubble();
         else openBubble();
@@ -1029,7 +1100,7 @@
         if (typeof showToast === "function") showToast(resolved.message);
         return;
       }
-      if (upackVideoEntry && upackVideoEntry.rawUrl === trimmedRawUrl) {
+      if (upackVideoEntry && upackVideoEntry.rawUrl === trimmedRawUrl && upackVideoEntry.remoteUrl === resolved.url) {
         manualFallbackTestTier = manualTier;
         autoFallbackActive = Boolean(isAutoFallback && !forceNoFallback && isAnyFallbackUrl);
         if (fromGdriveBar) setGdriveStatus("", false);
@@ -1452,10 +1523,6 @@
       return ev.code === "Space" || ev.key === " ";
     }
 
-    function isShiftKey(ev) {
-      return ev.key === "Shift" || ev.code === "ShiftLeft" || ev.code === "ShiftRight";
-    }
-
     window.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape") {
         if (window.H2Studio && window.H2Studio.backNavigation) return;
@@ -1463,18 +1530,10 @@
         return;
       }
       if (isSpaceKey(ev)) {
-        if (shouldIgnoreSpace(ev) || isMontageOpen()) return;
+        if (shouldIgnoreSpace(ev) || isMontageOpen() || (isOverlayBlocked && isOverlayBlocked())) return;
         ev.preventDefault();
         if (!spaceHeld) {
           spaceHeld = true;
-          syncActionUi();
-        }
-        return;
-      }
-      if (isShiftKey(ev)) {
-        if (shouldIgnoreSpace(ev)) return;
-        if (!shiftHeld) {
-          shiftHeld = true;
           syncActionUi();
         }
       }
@@ -1485,20 +1544,8 @@
         if (!spaceHeld) return;
         ev.preventDefault();
         spaceHeld = false;
-        if (!shiftHeld) {
-          toggleActive = false;
-          endActionDrag();
-        }
-        syncActionUi();
-        return;
-      }
-      if (isShiftKey(ev)) {
-        if (!shiftHeld) return;
-        shiftHeld = false;
-        if (!spaceHeld) {
-          toggleActive = false;
-          endActionDrag();
-        }
+        toggleActive = false;
+        endActionDrag();
         syncActionUi();
       }
     }, true);
@@ -1507,9 +1554,8 @@
       multiTouchLock = false;
       clearPendingActionTouch();
       cancelLongPress(false);
-      if (spaceHeld || shiftHeld) {
+      if (spaceHeld) {
         spaceHeld = false;
-        shiftHeld = false;
         toggleActive = false;
         endActionDrag();
         syncActionUi();
@@ -1525,7 +1571,10 @@
       canvas.addEventListener("contextmenu", (ev) => ev.preventDefault());
 
       canvas.addEventListener("mousedown", (ev) => {
-        if (isActionActive()) {
+        if (isOverlayBlocked && isOverlayBlocked()) return;
+        if (isShiftManipActive && isShiftManipActive(ev)) return;
+        const forceLp = Boolean(isLongPressTarget && isLongPressTarget(ev.clientX, ev.clientY));
+        if (isActionActive() && !forceLp) {
           if (ev.button !== 0) return;
           cancelLongPress(false);
           actionMouseDragging = true;
@@ -1540,6 +1589,7 @@
         } else if (ev.button === 0) {
           lpState.active = true;
           lpState.source = "mouse";
+          lpState.forceLongPress = forceLp;
           lpState.startX = ev.clientX;
           lpState.startY = ev.clientY;
           lpState.currX = ev.clientX;
@@ -1573,7 +1623,7 @@
       }
 
       function tryHandleShortTap(source, x, y) {
-        if (isActionActive() || !lpState.active || lpState.source !== source || lpState.movedBeyond || lpState.triggered) {
+        if ((isActionActive() && !lpState.forceLongPress) || !lpState.active || lpState.source !== source || lpState.movedBeyond || lpState.triggered) {
           return false;
         }
         const elapsed = performance.now() - lpState.startTime;
@@ -1581,6 +1631,9 @@
         const dist = Math.hypot(x - lpState.startX, y - lpState.startY);
         if (elapsed <= shortTapLimit && dist <= longPressCancelPx) {
           cancelLongPress(false);
+          if (onShortTap && onShortTap(x, y)) {
+            return true;
+          }
           triggerShortTapClick(x, y);
           return true;
         }
@@ -1607,9 +1660,10 @@
           return;
         }
         if (ev.touches.length === 1) {
-          if (multiTouchLock) return;
+          if (multiTouchLock || (isOverlayBlocked && isOverlayBlocked())) return;
           const t = ev.touches[0];
-          if (isActionActive()) {
+          const forceLp = Boolean(isLongPressTarget && isLongPressTarget(t.clientX, t.clientY));
+          if (isActionActive() && !forceLp) {
             cancelLongPress(false);
             pendingActionTouch = {
               startX: t.clientX,
@@ -1621,6 +1675,7 @@
           } else {
             lpState.active = true;
             lpState.source = "touch";
+            lpState.forceLongPress = forceLp;
             lpState.startX = t.clientX;
             lpState.startY = t.clientY;
             lpState.currX = t.clientX;
@@ -1753,7 +1808,6 @@
         longPressMs = defaultLongPressMs;
         longPressCancelPx = defaultCancelPx;
         spaceHeld = false;
-        shiftHeld = false;
         toggleActive = defaultActionMode;
         multiTouchLock = false;
         clearPendingActionTouch();
@@ -1763,6 +1817,8 @@
       tick,
       openBubble,
       closeBubble,
+      syncActionUi,
+      syncCustomTogglesUi,
       isBubbleOpen: () => bubbleOpen,
       getBaseWallAlpha: () => ((upackVideoActive || !gab7mursVisible) && savedWallAlpha !== null ? savedWallAlpha : null),
       getBaseOverlayAlpha: () => (!gab7mursVisible && savedOverlayAlpha !== null ? savedOverlayAlpha : null),

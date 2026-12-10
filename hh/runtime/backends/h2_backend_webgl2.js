@@ -337,6 +337,242 @@
     const overlayDrawers = [];
     const dynamicMeshes = new Map();
     const dynamicQuads = new Map();
+    const solidMeshes = new Map();
+    const cameraPlanes = new Map();
+    let camPlanesFreshThisTurn = false;
+
+    function destroyCameraPlaneEntry(entry) {
+      if (!entry) return;
+      if (entry.vao && isWebGL2) gl.deleteVertexArray(entry.vao);
+      if (entry.posBuf) gl.deleteBuffer(entry.posBuf);
+      if (entry.uvBuf) gl.deleteBuffer(entry.uvBuf);
+      if (entry.colorTex) gl.deleteTexture(entry.colorTex);
+      if (entry.depthRb) gl.deleteRenderbuffer(entry.depthRb);
+      if (entry.fbo) gl.deleteFramebuffer(entry.fbo);
+    }
+
+    function setCameraPlane(slotId, desc) {
+      if (!slotId) return;
+      camPlanesFreshThisTurn = false;
+      let entry = cameraPlanes.get(slotId);
+      if (!desc || desc.enabled === false || !desc.positions || !desc.uvs) {
+        if (entry) {
+          destroyCameraPlaneEntry(entry);
+          cameraPlanes.delete(slotId);
+        }
+        return;
+      }
+
+      const aspect = window.H2Math.clamp(Number(desc.aspect) || 1.6, 0.25, 4.0);
+      const fov = window.H2Math.clamp(Number(desc.fov) || 52.0, 10.0, 150.0);
+      const near = Math.max(0.01, Number(desc.near) || 0.05);
+      const far = Math.max(near + 1.0, Number(desc.far) || 150.0);
+      const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+      const texW = Math.min(maxTex, Math.max(64, Math.min(2048, Math.round(Number(desc.resolution) || 512))));
+      const texH = Math.min(maxTex, Math.max(64, Math.min(2048, Math.round(texW / aspect))));
+      const alpha = typeof desc.alpha === "number" ? Math.max(0, Math.min(1, desc.alpha)) : 1.0;
+      const count = 6;
+
+      if (!entry) {
+        const vao = isWebGL2 ? gl.createVertexArray() : null;
+        if (vao) gl.bindVertexArray(vao);
+        const posBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+        if (vao) {
+          gl.enableVertexAttribArray(aPosLoc);
+          gl.vertexAttribPointer(aPosLoc, 3, gl.FLOAT, false, 0, 0);
+        }
+        const uvBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+        if (vao) {
+          gl.enableVertexAttribArray(aUvLoc);
+          gl.vertexAttribPointer(aUvLoc, 2, gl.FLOAT, false, 0, 0);
+          gl.bindVertexArray(null);
+        }
+        const fbo = gl.createFramebuffer();
+        const colorTex = gl.createTexture();
+        const depthRb = gl.createRenderbuffer();
+        entry = {
+          id: slotId,
+          enabled: true,
+          position: [0, 0.6, 0],
+          direction: [0, 0, -1],
+          up: [0, 1, 0],
+          fov,
+          aspect,
+          near,
+          far,
+          alpha,
+          texW: 0,
+          texH: 0,
+          vao,
+          posBuf,
+          uvBuf,
+          fbo,
+          colorTex,
+          depthRb,
+          excludeMeshSlots: new Set(),
+          excludeQuadSlots: new Set(),
+          ignoreOtherCameraPlanes: false
+        };
+        cameraPlanes.set(slotId, entry);
+      }
+
+      entry.enabled = true;
+      entry.position = Array.isArray(desc.position) ? desc.position.slice(0, 3) : [0, 0.6, 0];
+      entry.direction = Array.isArray(desc.direction) ? desc.direction.slice(0, 3) : [0, 0, -1];
+      entry.up = Array.isArray(desc.up) ? desc.up.slice(0, 3) : [0, 1, 0];
+      entry.fov = fov;
+      entry.aspect = aspect;
+      entry.near = near;
+      entry.far = far;
+      entry.alpha = alpha;
+      entry.ignoreOtherCameraPlanes = Boolean(desc.ignoreOtherCameraPlanes);
+      entry.excludeMeshSlots = new Set(Array.isArray(desc.excludeMeshSlots) ? desc.excludeMeshSlots : []);
+      entry.excludeQuadSlots = new Set(Array.isArray(desc.excludeQuadSlots) ? desc.excludeQuadSlots : []);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, entry.posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, desc.positions.subarray(0, count * 3), gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, entry.uvBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, desc.uvs.subarray(0, count * 2), gl.DYNAMIC_DRAW);
+
+      if (entry.texW !== texW || entry.texH !== texH) {
+        entry.texW = texW;
+        entry.texH = texH;
+        gl.bindTexture(gl.TEXTURE_2D, entry.colorTex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, texW, texH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+
+        gl.bindRenderbuffer(gl.RENDERBUFFER, entry.depthRb);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, texW, texH);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, entry.fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, entry.colorTex, 0);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, entry.depthRb);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      }
+    }
+
+    function drawCameraPlanes(mvpMat, opaquePass, excludeCtx) {
+      if (cameraPlanes.size === 0) return;
+      let any = false;
+      for (const [slotId, entry] of cameraPlanes.entries()) {
+        if (!entry.enabled || entry.alpha <= 0.001) continue;
+        if ((entry.alpha >= 0.99) !== opaquePass) continue;
+        if (excludeCtx && (excludeCtx.ignoreAllCameraPlanes || excludeCtx.cameraPlaneId === slotId)) continue;
+        if (!any) {
+          gl.useProgram(program);
+          gl.uniform1i(uTexLoc, 0);
+          gl.uniformMatrix4fv(uMvpLoc, false, mvpMat);
+          if (uUvRectLoc) gl.uniform4f(uUvRectLoc, 0.0, 1.0, 1.0, -1.0);
+          gl.depthMask(opaquePass);
+          gl.depthFunc(gl.LEQUAL);
+          any = true;
+        }
+        gl.uniform1f(uAlphaLoc, entry.alpha);
+        drawEntry(entry, aPosLoc, aUvLoc, entry.colorTex);
+      }
+      if (any) {
+        if (uUvRectLoc) gl.uniform4f(uUvRectLoc, 0.0, 0.0, 1.0, 1.0);
+        gl.depthFunc(gl.LESS);
+      }
+    }
+
+    function hasActiveSolidMeshes() {
+      for (const entry of solidMeshes.values()) {
+        if (entry.vertexCount > 0 && entry.alpha > 0.001) return true;
+      }
+      return false;
+    }
+
+    function setSolidMesh(slotId, positions, uvs, vertexCount, sourceCanvas, alpha, modelMatrix) {
+      if (!slotId) return;
+      const count = Math.max(0, vertexCount | 0);
+      const a = typeof alpha === "number" ? Math.max(0, Math.min(1, alpha)) : 1.0;
+      let entry = solidMeshes.get(slotId);
+      if (count <= 0 || !positions || !uvs || !sourceCanvas || a <= 0.001) {
+        if (entry) {
+          entry.vertexCount = 0;
+          entry.alpha = 0;
+        }
+        return;
+      }
+      if (!entry) {
+        const vao = isWebGL2 ? gl.createVertexArray() : null;
+        if (vao) gl.bindVertexArray(vao);
+        const posBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+        if (vao) {
+          gl.enableVertexAttribArray(aPosLoc);
+          gl.vertexAttribPointer(aPosLoc, 3, gl.FLOAT, false, 0, 0);
+        }
+        const uvBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+        if (vao) {
+          gl.enableVertexAttribArray(aUvLoc);
+          gl.vertexAttribPointer(aUvLoc, 2, gl.FLOAT, false, 0, 0);
+          gl.bindVertexArray(null);
+        }
+        const texture = gl.createTexture();
+        entry = {
+          vertexCount: 0, alpha: a, vao, posBuf, uvBuf, texture,
+          sourceRef: null, texVersion: -1,
+          posRef: null, posVersion: -1,
+          uvRef: null, uvVersion: -1,
+          modelMatrix: null
+        };
+        solidMeshes.set(slotId, entry);
+      }
+      entry.alpha = a;
+      entry.vertexCount = count;
+      entry.modelMatrix = modelMatrix || null;
+
+      const pVer = typeof positions._h2Version === "number" ? positions._h2Version : null;
+      if (entry.posRef !== positions || pVer === null || entry.posVersion !== pVer) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, entry.posBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, positions.subarray(0, count * 3), gl.DYNAMIC_DRAW);
+        entry.posRef = positions;
+        entry.posVersion = pVer === null ? -1 : pVer;
+      }
+      const uVer = typeof uvs._h2Version === "number" ? uvs._h2Version : null;
+      if (entry.uvRef !== uvs || uVer === null || entry.uvVersion !== uVer) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, entry.uvBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, uvs.subarray(0, count * 2), gl.DYNAMIC_DRAW);
+        entry.uvRef = uvs;
+        entry.uvVersion = uVer === null ? -1 : uVer;
+      }
+      const srcVer = typeof sourceCanvas._h2Version === "number" ? sourceCanvas._h2Version : null;
+      if (entry.sourceRef !== sourceCanvas || srcVer === null || entry.texVersion !== srcVer) {
+        uploadTexture(entry.texture, sourceCanvas, true, false);
+        const w = sourceCanvas.width || 0;
+        const h = sourceCanvas.height || 0;
+        if (isWebGL2 || (isPow2(w) && isPow2(h))) {
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        }
+        entry.sourceRef = sourceCanvas;
+        entry.texVersion = srcVer === null ? -1 : srcVer;
+      }
+    }
+
+    function drawSolidMeshes(mvpMat) {
+      if (!hasActiveSolidMeshes()) return;
+      gl.depthFunc(gl.LESS);
+      gl.useProgram(program);
+      gl.uniform1i(uTexLoc, 0);
+      if (uUvRectLoc) gl.uniform4f(uUvRectLoc, 0.0, 0.0, 1.0, 1.0);
+      for (const entry of solidMeshes.values()) {
+        if (entry.vertexCount <= 0 || entry.alpha <= 0.001) continue;
+        gl.depthMask(entry.alpha >= 0.99);
+        const m = entry.modelMatrix ? window.H2Math.mat4Multiply(mvpMat, entry.modelMatrix) : mvpMat;
+        gl.uniformMatrix4fv(uMvpLoc, false, m);
+        gl.uniform1f(uAlphaLoc, entry.alpha);
+        drawEntry(entry, aPosLoc, aUvLoc, entry.texture);
+      }
+      if (isWebGL2) gl.bindVertexArray(null);
+    }
 
     function hasActiveDynamicQuadLayer(layer) {
       for (const entry of dynamicQuads.values()) {
@@ -375,7 +611,7 @@
           gl.bindVertexArray(null);
         }
         const texture = gl.createTexture();
-        entry = { layer: targetLayer, vertexCount: 0, alpha: a, vao, posBuf, uvBuf, texture };
+        entry = { layer: targetLayer, vertexCount: 0, alpha: a, vao, posBuf, uvBuf, texture, sourceRef: null, texVersion: -1 };
         dynamicQuads.set(slotId, entry);
       }
       entry.layer = targetLayer;
@@ -385,10 +621,43 @@
       gl.bufferData(gl.ARRAY_BUFFER, positions.subarray(0, count * 3), gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, entry.uvBuf);
       gl.bufferData(gl.ARRAY_BUFFER, uvs.subarray(0, count * 2), gl.DYNAMIC_DRAW);
-      uploadTexture(entry.texture, sourceCanvas, false, true);
+      const srcVer = typeof sourceCanvas._h2Version === "number" ? sourceCanvas._h2Version : null;
+      const needTexUpload = !entry.sourceRef || entry.sourceRef !== sourceCanvas || srcVer === null || entry.texVersion !== srcVer;
+      if (needTexUpload) {
+        uploadTexture(entry.texture, sourceCanvas, false, true);
+        entry.sourceRef = sourceCanvas;
+        entry.texVersion = srcVer === null ? -1 : srcVer;
+      }
     }
 
-    function drawDynamicQuads(layer, mvpMat) {
+    function removeSlot(slotId) {
+      if (!slotId) return;
+      const dm = dynamicMeshes.get(slotId);
+      if (dm) {
+        if (dm.vao && isWebGL2) gl.deleteVertexArray(dm.vao);
+        if (dm.posBuf) gl.deleteBuffer(dm.posBuf);
+        if (dm.colBuf) gl.deleteBuffer(dm.colBuf);
+        dynamicMeshes.delete(slotId);
+      }
+      const dq = dynamicQuads.get(slotId);
+      if (dq) {
+        if (dq.vao && isWebGL2) gl.deleteVertexArray(dq.vao);
+        if (dq.posBuf) gl.deleteBuffer(dq.posBuf);
+        if (dq.uvBuf) gl.deleteBuffer(dq.uvBuf);
+        if (dq.texture) gl.deleteTexture(dq.texture);
+        dynamicQuads.delete(slotId);
+      }
+      const sm = solidMeshes.get(slotId);
+      if (sm) {
+        if (sm.vao && isWebGL2) gl.deleteVertexArray(sm.vao);
+        if (sm.posBuf) gl.deleteBuffer(sm.posBuf);
+        if (sm.uvBuf) gl.deleteBuffer(sm.uvBuf);
+        if (sm.texture) gl.deleteTexture(sm.texture);
+        solidMeshes.delete(slotId);
+      }
+    }
+
+    function drawDynamicQuads(layer, mvpMat, excludeQuadSlots) {
       if (!hasActiveDynamicQuadLayer(layer)) return;
       gl.depthMask(false);
       gl.depthFunc(gl.LEQUAL);
@@ -396,8 +665,9 @@
       gl.uniform1i(uTexLoc, 0);
       if (uUvRectLoc) gl.uniform4f(uUvRectLoc, 0.0, 0.0, 1.0, 1.0);
       gl.uniformMatrix4fv(uMvpLoc, false, mvpMat);
-      for (const entry of dynamicQuads.values()) {
+      for (const [slotId, entry] of dynamicQuads.entries()) {
         if (entry.layer !== layer || entry.vertexCount <= 0 || entry.alpha <= 0.001) continue;
+        if (excludeQuadSlots && excludeQuadSlots.has(slotId)) continue;
         gl.uniform1f(uAlphaLoc, entry.alpha);
         drawEntry(entry, aPosLoc, aUvLoc, entry.texture);
       }
@@ -461,14 +731,15 @@
       entry.vertexCount = count;
     }
 
-    function drawDynamicLayer(layer, mvpMat) {
+    function drawDynamicLayer(layer, mvpMat, excludeMeshSlots) {
       if (!hasActiveDynamicLayer(layer)) return;
       gl.depthMask(false);
       gl.depthFunc(gl.LESS);
       gl.useProgram(dynProgram);
       gl.uniformMatrix4fv(dynMvpLoc, false, mvpMat);
-      for (const entry of dynamicMeshes.values()) {
+      for (const [slotId, entry] of dynamicMeshes.entries()) {
         if (entry.layer !== layer || entry.vertexCount <= 0) continue;
+        if (excludeMeshSlots && excludeMeshSlots.has(slotId)) continue;
         if (entry.vao) {
           gl.bindVertexArray(entry.vao);
         } else {
@@ -760,15 +1031,17 @@
     const targetTmp = [0, 0, 0];
     const upRef = [0, 1, 0];
 
-    function renderScenePass(mvp, view, proj, camera) {
+    function renderScenePass(mvp, view, proj, camera, excludeCtx) {
+      const exMeshes = excludeCtx ? excludeCtx.meshSlots : null;
+      const exQuads = excludeCtx ? excludeCtx.quadSlots : null;
       gl.disable(gl.CULL_FACE);
       gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
       // 1. SkySphere 360° en arrière-plan (sans écrire dans le z-buffer)
       const skyActive = state.showSkySphere && state.skyAlpha > 0.001;
-      const skyDynActive = hasActiveDynamicLayer("sky");
+      const skyDynActive = hasActiveDynamicLayer("sky") || hasActiveDynamicQuadLayer("sky");
       let mvpSky = null;
       if (skyActive || skyDynActive) {
         const modelSky = window.H2Math.mat4TranslateRotateY(
@@ -799,11 +1072,13 @@
       }
 
       if (skyDynActive && mvpSky) {
-        drawDynamicLayer("sky", mvpSky);
+        drawDynamicLayer("sky", mvpSky, exMeshes);
       }
       if (hasActiveDynamicQuadLayer("sky") && mvpSky) {
-        drawDynamicQuads("sky", mvpSky);
+        drawDynamicQuads("sky", mvpSky, exQuads);
       }
+
+      drawSolidMeshes(mvp);
 
       gl.useProgram(program);
       gl.uniform1i(uTexLoc, 0);
@@ -861,8 +1136,10 @@
         gl.depthFunc(gl.LESS);
       }
 
-      drawDynamicLayer("scene", mvp);
-      drawDynamicQuads("scene", mvp);
+      drawCameraPlanes(mvp, true, excludeCtx);
+      drawDynamicLayer("scene", mvp, exMeshes);
+      drawDynamicQuads("scene", mvp, exQuads);
+      drawCameraPlanes(mvp, false, excludeCtx);
 
       gl.depthMask(true);
       if (isWebGL2) gl.bindVertexArray(null);
@@ -876,9 +1153,46 @@
       }
     }
 
+    function renderCameraPlanes(force) {
+      if (!force && camPlanesFreshThisTurn) return;
+      if (cameraPlanes.size === 0) return;
+      gl.disable(gl.SCISSOR_TEST);
+      for (const [slotId, entry] of cameraPlanes.entries()) {
+        if (!entry.enabled || entry.alpha <= 0.001 || !entry.fbo) continue;
+        const proj = window.H2Math.mat4Perspective(
+          window.H2Math.degToRad(entry.fov),
+          entry.aspect,
+          entry.near,
+          entry.far
+        );
+        targetTmp[0] = entry.position[0] + entry.direction[0];
+        targetTmp[1] = entry.position[1] + entry.direction[1];
+        targetTmp[2] = entry.position[2] + entry.direction[2];
+        const view = window.H2Math.mat4LookAt(entry.position, targetTmp, entry.up);
+        const mvp = window.H2Math.mat4Multiply(proj, view);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, entry.fbo);
+        gl.viewport(0, 0, entry.texW, entry.texH);
+        gl.clearColor(0.043, 0.055, 0.078, 1.0);
+        gl.depthMask(true);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        renderScenePass(mvp, view, proj, null, {
+          cameraPlaneId: slotId,
+          ignoreAllCameraPlanes: entry.ignoreOtherCameraPlanes,
+          meshSlots: entry.excludeMeshSlots,
+          quadSlots: entry.excludeQuadSlots
+        });
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      camPlanesFreshThisTurn = true;
+      Promise.resolve().then(() => { camPlanesFreshThisTurn = false; });
+    }
+
     function render(camera) {
       const aspect = resize();
       camera.aspect = aspect;
+
+      renderCameraPlanes(false);
 
       const proj = window.H2Math.mat4Perspective(
         window.H2Math.degToRad(camera.fov),
@@ -886,11 +1200,13 @@
         0.05,
         150.0
       );
-      const dir = camera.getLookDirection();
-      targetTmp[0] = camera.position[0] + dir[0];
-      targetTmp[1] = camera.position[1] + dir[1];
-      targetTmp[2] = camera.position[2] + dir[2];
-      const view = window.H2Math.mat4LookAt(camera.position, targetTmp, upRef);
+      const pose = typeof camera.getEffectivePose === "function"
+        ? camera.getEffectivePose()
+        : { position: camera.position, direction: camera.getLookDirection(), up: upRef };
+      targetTmp[0] = pose.position[0] + pose.direction[0];
+      targetTmp[1] = pose.position[1] + pose.direction[1];
+      targetTmp[2] = pose.position[2] + pose.direction[2];
+      const view = window.H2Math.mat4LookAt(pose.position, targetTmp, pose.up);
       const mvp = window.H2Math.mat4Multiply(proj, view);
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -1089,6 +1405,7 @@
 
       const layout = (options && options.layout) || "upack";
       ensureUpackTarget(outW, outH);
+      renderCameraPlanes(false);
 
       if (layout === "equirect_front" || layout === "equirect_jar_back") {
         const faceSz = Math.max(256, Math.min(1536, Math.floor(maxTex / 3), Math.round(outW / 2)));
@@ -1143,10 +1460,10 @@
         if (isWebGL2) gl.bindVertexArray(null);
         gl.enable(gl.DEPTH_TEST);
       } else {
-        const isScene2d = layout === "scene2d";
-        const rects = isScene2d ? window.H2Room.SCENE2D_WALL_RECTS : window.H2Room.UPACK_WALL_RECTS;
-        const masterW = isScene2d ? window.H2Room.SCENE2D_MASTER_WIDTH : window.H2Room.UPACK_MASTER_WIDTH;
-        const masterH = isScene2d ? window.H2Room.SCENE2D_MASTER_HEIGHT : window.H2Room.UPACK_MASTER_HEIGHT;
+        const layoutCfg = window.H2Room.getWallLayoutConfig(layout);
+        const rects = layoutCfg.rects;
+        const masterW = layoutCfg.masterW;
+        const masterH = layoutCfg.masterH;
         const sx = outW / masterW;
         const sy = outH / masterH;
 
@@ -1173,7 +1490,8 @@
           gl.depthMask(true);
           gl.clear(gl.DEPTH_BUFFER_BIT);
 
-          const camM = window.H2Math.computeWallOffAxisMvp(eyePos, walls[i].quadPoints, 0.05, 150.0, false);
+          const quadPts = window.H2Room.getRotatedQuadPoints(walls[i].quadPoints, r.rot || 0);
+          const camM = window.H2Math.computeWallOffAxisMvp(eyePos, quadPts, 0.05, 150.0, false);
           renderScenePass(camM.mvp, camM.view, camM.proj, null);
         }
         gl.disable(gl.SCISSOR_TEST);
@@ -1200,6 +1518,24 @@
       ctx2d.putImageData(upackImgData, 0, 0);
     }
 
+    function dispose() {
+      for (const slotId of Array.from(dynamicMeshes.keys())) removeSlot(slotId);
+      for (const slotId of Array.from(dynamicQuads.keys())) removeSlot(slotId);
+      for (const slotId of Array.from(solidMeshes.keys())) removeSlot(slotId);
+      for (const entry of cameraPlanes.values()) destroyCameraPlaneEntry(entry);
+      cameraPlanes.clear();
+      if (upackColorTex) gl.deleteTexture(upackColorTex);
+      if (upackFbo) gl.deleteFramebuffer(upackFbo);
+      if (cubeColorTex) gl.deleteTexture(cubeColorTex);
+      if (cubeFbo) gl.deleteFramebuffer(cubeFbo);
+      upackColorTex = null;
+      upackFbo = null;
+      cubeColorTex = null;
+      cubeFbo = null;
+      upackReadBuf = null;
+      overlayDrawers.length = 0;
+    }
+
     return {
       engineId: "webgl2",
       engineLabel: isWebGL2 ? "WebGL 2" : "WebGL 1",
@@ -1215,6 +1551,10 @@
       setSkyRipples,
       setDynamicMesh,
       setDynamicTexturedQuad,
+      setSolidMesh,
+      removeSlot,
+      setCameraPlane,
+      dispose,
       render,
       renderUpackToCanvas,
       renderExportToCanvas: renderUpackToCanvas,

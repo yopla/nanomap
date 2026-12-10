@@ -442,17 +442,69 @@
     return window.H2Math.rayFromNdc(ndcX, ndcY, camera);
   }
 
+  const STYLE_STORAGE_KEY = "h2_render_style_v1";
+  let globalRenderStyle = "fill";
+
+  function normalizeStyle(s) {
+    const v = String(s || "").trim().toLowerCase();
+    if (v === "cutout" || v === "doodle" || v === "fill") return v;
+    return "fill";
+  }
+
+  function getGlobalStyle() {
+    return globalRenderStyle;
+  }
+
+  function setGlobalStyle(style, persist) {
+    globalRenderStyle = normalizeStyle(style);
+    if (persist) {
+      try {
+        if (typeof localStorage !== "undefined") {
+          localStorage.setItem(STYLE_STORAGE_KEY, globalRenderStyle);
+        }
+      } catch (_) {}
+    }
+    return globalRenderStyle;
+  }
+
+  function loadStoredStyle() {
+    try {
+      if (typeof localStorage === "undefined") return "fill";
+      const raw = localStorage.getItem(STYLE_STORAGE_KEY);
+      if (raw) globalRenderStyle = normalizeStyle(raw);
+    } catch (_) {}
+    return globalRenderStyle;
+  }
+
   function MeshEmitter(maxVerts) {
-    const pos = new Float32Array(maxVerts * 3);
-    const col = new Float32Array(maxVerts * 4);
+    const cap = Math.max(12, Math.floor(maxVerts) * 3);
+    const pos = new Float32Array(cap * 3);
+    const col = new Float32Array(cap * 4);
     let count = 0;
+    let emitterStyle = "inherit";
+    let segCounter = 0;
+    let boilTick = 0;
+
+    function resolveActiveStyle() {
+      if (emitterStyle === "fill" || emitterStyle === "cutout" || emitterStyle === "doodle") {
+        return emitterStyle;
+      }
+      return globalRenderStyle;
+    }
+
+    function setStyle(style) {
+      const s = String(style || "inherit").trim().toLowerCase();
+      emitterStyle = (s === "fill" || s === "cutout" || s === "doodle") ? s : "inherit";
+    }
 
     function reset() {
       count = 0;
+      segCounter = 0;
+      boilTick = typeof performance !== "undefined" ? Math.floor(performance.now() * 0.012) : 0;
     }
 
     function pushVert(p, r, g, b, a) {
-      if (count >= maxVerts) return;
+      if (count >= cap) return;
       const p3 = count * 3;
       const c4 = count * 4;
       pos[p3] = p[0];
@@ -477,14 +529,66 @@
     }
 
     function emitSegmentRibbon(aPos, aNorm, aSide, bPos, bNorm, bSide, rW, gW, bW, aW, lift) {
-      const aL = [aPos[0] - aSide[0] + aNorm[0] * lift, aPos[1] - aSide[1] + aNorm[1] * lift, aPos[2] - aSide[2] + aNorm[2] * lift];
-      const aR = [aPos[0] + aSide[0] + aNorm[0] * lift, aPos[1] + aSide[1] + aNorm[1] * lift, aPos[2] + aSide[2] + aNorm[2] * lift];
-      const bL = [bPos[0] - bSide[0] + bNorm[0] * lift, bPos[1] - bSide[1] + bNorm[1] * lift, bPos[2] - bSide[2] + bNorm[2] * lift];
-      const bR = [bPos[0] + bSide[0] + bNorm[0] * lift, bPos[1] + bSide[1] + bNorm[1] * lift, bPos[2] + bSide[2] + bNorm[2] * lift];
-      quad(aL, aR, bR, bL, rW, gW, bW, aW);
+      const st = resolveActiveStyle();
+      segCounter++;
+      if (st === "fill") {
+        const aL = [aPos[0] - aSide[0] + aNorm[0] * lift, aPos[1] - aSide[1] + aNorm[1] * lift, aPos[2] - aSide[2] + aNorm[2] * lift];
+        const aR = [aPos[0] + aSide[0] + aNorm[0] * lift, aPos[1] + aSide[1] + aNorm[1] * lift, aPos[2] + aSide[2] + aNorm[2] * lift];
+        const bL = [bPos[0] - bSide[0] + bNorm[0] * lift, bPos[1] - bSide[1] + bNorm[1] * lift, bPos[2] - bSide[2] + bNorm[2] * lift];
+        const bR = [bPos[0] + bSide[0] + bNorm[0] * lift, bPos[1] + bSide[1] + bNorm[1] * lift, bPos[2] + bSide[2] + bNorm[2] * lift];
+        quad(aL, aR, bR, bL, rW, gW, bW, aW);
+        return;
+      }
+
+      if (st === "cutout") {
+        const shLift = lift * 0.35;
+        const shX = aSide[0] * 0.25;
+        const shY = aSide[1] * 0.25 - 0.008;
+        const shZ = aSide[2] * 0.25;
+        const shAL = [aPos[0] - aSide[0] * 1.16 + shX + aNorm[0] * shLift, aPos[1] - aSide[1] * 1.16 + shY + aNorm[1] * shLift, aPos[2] - aSide[2] * 1.16 + shZ + aNorm[2] * shLift];
+        const shAR = [aPos[0] + aSide[0] * 1.16 + shX + aNorm[0] * shLift, aPos[1] + aSide[1] * 1.16 + shY + aNorm[1] * shLift, aPos[2] + aSide[2] * 1.16 + shZ + aNorm[2] * shLift];
+        const shBL = [bPos[0] - bSide[0] * 1.16 + shX + bNorm[0] * shLift, bPos[1] - bSide[1] * 1.16 + shY + bNorm[1] * shLift, bPos[2] - bSide[2] * 1.16 + shZ + bNorm[2] * shLift];
+        const shBR = [bPos[0] + bSide[0] * 1.16 + shX + bNorm[0] * shLift, bPos[1] + bSide[1] * 1.16 + shY + bNorm[1] * shLift, bPos[2] + bSide[2] * 1.16 + shZ + bNorm[2] * shLift];
+        quad(shAL, shAR, shBR, shBL, 0.03, 0.04, 0.07, aW * 0.42);
+
+        const bdLift = lift * 0.72;
+        const bdAL = [aPos[0] - aSide[0] * 1.25 + aNorm[0] * bdLift, aPos[1] - aSide[1] * 1.25 + aNorm[1] * bdLift, aPos[2] - aSide[2] * 1.25 + aNorm[2] * bdLift];
+        const bdAR = [aPos[0] + aSide[0] * 1.25 + aNorm[0] * bdLift, aPos[1] + aSide[1] * 1.25 + aNorm[1] * bdLift, aPos[2] + aSide[2] * 1.25 + aNorm[2] * bdLift];
+        const bdBL = [bPos[0] - bSide[0] * 1.25 + bNorm[0] * bdLift, bPos[1] - bSide[1] * 1.25 + bNorm[1] * bdLift, bPos[2] - bSide[2] * 1.25 + bNorm[2] * bdLift];
+        const bdBR = [bPos[0] + bSide[0] * 1.25 + bNorm[0] * bdLift, bPos[1] + bSide[1] * 1.25 + bNorm[1] * bdLift, bPos[2] + bSide[2] * 1.25 + bNorm[2] * bdLift];
+        quad(bdAL, bdAR, bdBR, bdBL, 0.96, 0.94, 0.89, aW);
+
+        const aL = [aPos[0] - aSide[0] + aNorm[0] * lift, aPos[1] - aSide[1] + aNorm[1] * lift, aPos[2] - aSide[2] + aNorm[2] * lift];
+        const aR = [aPos[0] + aSide[0] + aNorm[0] * lift, aPos[1] + aSide[1] + aNorm[1] * lift, aPos[2] + aSide[2] + aNorm[2] * lift];
+        const bL = [bPos[0] - bSide[0] + bNorm[0] * lift, bPos[1] - bSide[1] + bNorm[1] * lift, bPos[2] - bSide[2] + bNorm[2] * lift];
+        const bR = [bPos[0] + bSide[0] + bNorm[0] * lift, bPos[1] + bSide[1] + bNorm[1] * lift, bPos[2] + bSide[2] + bNorm[2] * lift];
+        quad(aL, aR, bR, bL, rW, gW, bW, aW);
+        return;
+      }
+
+      // Mode "doodle" : contours latéraux vibrants à 12 fps, cœur creux
+      const jA = 1.0 + 0.14 * Math.sin(boilTick * 7.3 + segCounter * 1.9);
+      const jB = 1.0 + 0.14 * Math.cos(boilTick * 6.1 + segCounter * 2.7);
+      const sideALen = Math.hypot(aSide[0], aSide[1], aSide[2]) || 0.01;
+      const sideBLen = Math.hypot(bSide[0], bSide[1], bSide[2]) || 0.01;
+      const eA = Math.min(0.45, Math.max(0.22, 0.0032 / sideALen));
+      const eB = Math.min(0.45, Math.max(0.22, 0.0032 / sideBLen));
+      const dLift = lift + 0.001;
+
+      const lA0 = [aPos[0] - aSide[0] * (jA + eA) + aNorm[0] * dLift, aPos[1] - aSide[1] * (jA + eA) + aNorm[1] * dLift, aPos[2] - aSide[2] * (jA + eA) + aNorm[2] * dLift];
+      const lA1 = [aPos[0] - aSide[0] * Math.max(0.08, jA - eA) + aNorm[0] * dLift, aPos[1] - aSide[1] * Math.max(0.08, jA - eA) + aNorm[1] * dLift, aPos[2] - aSide[2] * Math.max(0.08, jA - eA) + aNorm[2] * dLift];
+      const lB0 = [bPos[0] - bSide[0] * (jB + eB) + bNorm[0] * dLift, bPos[1] - bSide[1] * (jB + eB) + bNorm[1] * dLift, bPos[2] - bSide[2] * (jB + eB) + bNorm[2] * dLift];
+      const lB1 = [bPos[0] - bSide[0] * Math.max(0.08, jB - eB) + bNorm[0] * dLift, bPos[1] - bSide[1] * Math.max(0.08, jB - eB) + bNorm[1] * dLift, bPos[2] - bSide[2] * Math.max(0.08, jB - eB) + bNorm[2] * dLift];
+      quad(lA0, lA1, lB1, lB0, rW, gW, bW, aW);
+
+      const rA0 = [aPos[0] + aSide[0] * Math.max(0.08, jA - eA) + aNorm[0] * dLift, aPos[1] + aSide[1] * Math.max(0.08, jA - eA) + aNorm[1] * dLift, aPos[2] + aSide[2] * Math.max(0.08, jA - eA) + aNorm[2] * dLift];
+      const rA1 = [aPos[0] + aSide[0] * (jA + eA) + aNorm[0] * dLift, aPos[1] + aSide[1] * (jA + eA) + aNorm[1] * dLift, aPos[2] + aSide[2] * (jA + eA) + aNorm[2] * dLift];
+      const rB0 = [bPos[0] + bSide[0] * Math.max(0.08, jB - eB) + bNorm[0] * dLift, bPos[1] + bSide[1] * Math.max(0.08, jB - eB) + bNorm[1] * dLift, bPos[2] + bSide[2] * Math.max(0.08, jB - eB) + bNorm[2] * dLift];
+      const rB1 = [bPos[0] + bSide[0] * (jB + eB) + bNorm[0] * dLift, bPos[1] + bSide[1] * (jB + eB) + bNorm[1] * dLift, bPos[2] + bSide[2] * (jB + eB) + bNorm[2] * dLift];
+      quad(rA0, rA1, rB1, rB0, rW, gW, bW, aW);
     }
 
-    function emitDisk(center, normal, right, fwd, rx, ry, segs, r, g, b, a) {
+    function emitDiskRaw(center, right, fwd, rx, ry, segs, r, g, b, a) {
       for (let i = 0; i < segs; i++) {
         const a0 = (i * Math.PI * 2.0) / segs;
         const a1 = ((i + 1) * Math.PI * 2.0) / segs;
@@ -500,6 +604,98 @@
         ];
         tri(center, p0, p1, r, g, b, a);
       }
+    }
+
+    function emitDisk(center, normal, right, fwd, rx, ry, segs, r, g, b, a) {
+      const st = resolveActiveStyle();
+      segCounter++;
+      if (st === "fill") {
+        emitDiskRaw(center, right, fwd, rx, ry, segs, r, g, b, a);
+        return;
+      }
+
+      const isDarkShadow = a < 0.35 && r < 0.12 && g < 0.12 && b < 0.12;
+      if (isDarkShadow) {
+        return;
+      }
+
+      if (st === "cutout") {
+        const shCenter = [
+          center[0] + right[0] * (ry * 0.22) - fwd[0] * (rx * 0.22) - normal[0] * 0.0012,
+          center[1] + right[1] * (ry * 0.22) - fwd[1] * (rx * 0.22) - normal[1] * 0.0012,
+          center[2] + right[2] * (ry * 0.22) - fwd[2] * (rx * 0.22) - normal[2] * 0.0012
+        ];
+        emitDiskRaw(shCenter, right, fwd, rx * 1.15, ry * 1.15, segs, 0.03, 0.04, 0.07, a * 0.42);
+        emitDiskRaw(center, right, fwd, rx * 1.22, ry * 1.22, segs, 0.96, 0.94, 0.89, a);
+        const topCenter = [
+          center[0] + normal[0] * 0.0014,
+          center[1] + normal[1] * 0.0014,
+          center[2] + normal[2] * 0.0014
+        ];
+        emitDiskRaw(topCenter, right, fwd, rx, ry, segs, r, g, b, a);
+        return;
+      }
+
+      // Mode "doodle" : contour anneau creux à 12 fps
+      const seed = segCounter;
+      const topCenter = [
+        center[0] + normal[0] * 0.0012,
+        center[1] + normal[1] * 0.0012,
+        center[2] + normal[2] * 0.0012
+      ];
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i * Math.PI * 2.0) / segs;
+        const a1 = ((i + 1) * Math.PI * 2.0) / segs;
+        const j0 = 1.0 + 0.09 * Math.sin(boilTick * 5.7 + i * 2.3 + seed);
+        const j1 = 1.0 + 0.09 * Math.sin(boilTick * 5.7 + ((i + 1) % segs) * 2.3 + seed);
+        const c0 = Math.cos(a0), s0 = Math.sin(a0);
+        const c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const inR = 0.72, outR = 1.04;
+        const i0 = [topCenter[0] + fwd[0] * (c0 * rx * inR * j0) + right[0] * (s0 * ry * inR * j0), topCenter[1] + fwd[1] * (c0 * rx * inR * j0) + right[1] * (s0 * ry * inR * j0), topCenter[2] + fwd[2] * (c0 * rx * inR * j0) + right[2] * (s0 * ry * inR * j0)];
+        const o0 = [topCenter[0] + fwd[0] * (c0 * rx * outR * j0) + right[0] * (s0 * ry * outR * j0), topCenter[1] + fwd[1] * (c0 * rx * outR * j0) + right[1] * (s0 * ry * outR * j0), topCenter[2] + fwd[2] * (c0 * rx * outR * j0) + right[2] * (s0 * ry * outR * j0)];
+        const o1 = [topCenter[0] + fwd[0] * (c1 * rx * outR * j1) + right[0] * (s1 * ry * outR * j1), topCenter[1] + fwd[1] * (c1 * rx * outR * j1) + right[1] * (s1 * ry * outR * j1), topCenter[2] + fwd[2] * (c1 * rx * outR * j1) + right[2] * (s1 * ry * outR * j1)];
+        const i1 = [topCenter[0] + fwd[0] * (c1 * rx * inR * j1) + right[0] * (s1 * ry * inR * j1), topCenter[1] + fwd[1] * (c1 * rx * inR * j1) + right[1] * (s1 * ry * inR * j1), topCenter[2] + fwd[2] * (c1 * rx * inR * j1) + right[2] * (s1 * ry * inR * j1)];
+        quad(i0, o0, o1, i1, r, g, b, a);
+      }
+    }
+
+    function emitStyledTri(a, b, c, normal, r, g, bl, al, lift) {
+      const st = resolveActiveStyle();
+      const l = lift || 0;
+      const aL = [a[0] + normal[0] * l, a[1] + normal[1] * l, a[2] + normal[2] * l];
+      const bL = [b[0] + normal[0] * l, b[1] + normal[1] * l, b[2] + normal[2] * l];
+      const cL = [c[0] + normal[0] * l, c[1] + normal[1] * l, c[2] + normal[2] * l];
+      if (st === "fill") {
+        tri(aL, bL, cL, r, g, bl, al);
+        return;
+      }
+      if (st === "cutout") {
+        const cx = (a[0] + b[0] + c[0]) / 3.0;
+        const cy = (a[1] + b[1] + c[1]) / 3.0;
+        const cz = (a[2] + b[2] + c[2]) / 3.0;
+        const scalePt = (pt, sc, lf, dy) => [
+          cx + (pt[0] - cx) * sc + normal[0] * lf,
+          cy + (pt[1] - cy) * sc + normal[1] * lf + dy,
+          cz + (pt[2] - cz) * sc + normal[2] * lf
+        ];
+        tri(scalePt(a, 1.18, l * 0.35, -0.006), scalePt(b, 1.18, l * 0.35, -0.006), scalePt(c, 1.18, l * 0.35, -0.006), 0.03, 0.04, 0.07, al * 0.42);
+        tri(scalePt(a, 1.24, l * 0.72, 0), scalePt(b, 1.24, l * 0.72, 0), scalePt(c, 1.24, l * 0.72, 0), 0.96, 0.94, 0.89, al);
+        tri(aL, bL, cL, r, g, bl, al);
+        return;
+      }
+      // Mode "doodle" : 3 arêtes en rubans fins
+      const prevStyle = emitterStyle;
+      emitterStyle = "fill";
+      const edges = [[aL, bL], [bL, cL], [cL, aL]];
+      const wEdge = Math.max(0.0022, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * 0.08);
+      for (let i = 0; i < 3; i++) {
+        const p0 = edges[i][0], p1 = edges[i][1];
+        const dir = vNorm(vSub(p1, p0));
+        const side = vCross(dir, normal);
+        const sideV = [side[0] * wEdge, side[1] * wEdge, side[2] * wEdge];
+        emitSegmentRibbon(p0, normal, sideV, p1, normal, sideV, r, g, bl, al, 0.001);
+      }
+      emitterStyle = prevStyle;
     }
 
     function emitRing(center, normal, right, fwd, rIn, rOut, segs, r, g, b, a) {
@@ -572,12 +768,14 @@
       pos,
       col,
       reset,
+      setStyle,
       pushVert,
       tri,
       quad,
       emitSegmentRibbon,
       emitDisk,
       emitRing,
+      emitStyledTri,
       emitClickFeedback,
       getCount() {
         return count;
@@ -591,6 +789,10 @@
     hexToRgb01,
     loadStored,
     saveStored,
+    normalizeStyle,
+    getGlobalStyle,
+    setGlobalStyle,
+    loadStoredStyle,
     vDot,
     vCross,
     vNorm,

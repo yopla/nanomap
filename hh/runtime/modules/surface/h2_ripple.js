@@ -40,8 +40,8 @@
   }
 
   window.createH2Ripple = function createH2Ripple(renderer, initialCfg) {
-    const stored = loadStoredParams();
     const cfg = initialCfg && typeof initialCfg === "object" ? initialCfg : {};
+    const stored = cfg.userMode ? {} : loadStoredParams();
     const params = Object.assign({}, DEFAULT_PARAMS, cfg, stored);
     params.enabled = Boolean(cfg.enabled);
     params.dragEmit = params.dragEmit !== false;

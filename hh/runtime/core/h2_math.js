@@ -99,9 +99,16 @@
   };
 
   H2Math.rayFromNdc = function (ndcX, ndcY, camera) {
-    const eye = camera.position.slice();
-    const forward = camera.getLookDirection();
-    const upRef = [0, 1, 0];
+    const pose = camera && typeof camera.getEffectivePose === "function"
+      ? camera.getEffectivePose()
+      : {
+          position: camera.position.slice(),
+          direction: camera.getLookDirection(),
+          up: [0, 1, 0]
+        };
+    const eye = pose.position.slice();
+    const forward = pose.direction;
+    const upRef = pose.up || [0, 1, 0];
     const right = H2Math.vec3Normalize(H2Math.vec3Cross(forward, upRef));
     const up = H2Math.vec3Cross(right, forward);
     const tanHalfFov = Math.tan(H2Math.degToRad(camera.fov) * 0.5);

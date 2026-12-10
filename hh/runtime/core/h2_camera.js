@@ -44,12 +44,16 @@
 
     const camera = {
       isMobile,
+      centerPosition: centerPosition.slice(0, 3),
       position: centerPosition.slice(0, 3),
       viewMode: "center",
       orbitDistance: 0.0,
       targetOrbitDistance: 0.0,
       pivot: centerPosition.slice(0, 3),
       targetPivot: centerPosition.slice(0, 3),
+      rigOffset: [0.0, 0.0, 0.0],
+      rigRollDeg: 0.0,
+      linkUpackEye: false,
       yawDeg: Number(defaults.yawDeg) || 0.0,
       pitchDeg: window.H2Math.clamp(Number(defaults.pitchDeg) || 0.0, -85.0, 85.0),
       targetYawDeg: Number(defaults.yawDeg) || 0.0,
@@ -61,7 +65,88 @@
       sensitivity: isMobile ? 2.5 : (Number(defaults.sensitivity) || 1.0),
       invertDrag: Boolean(defaults.invertDrag),
       aspect: 1.0,
+      swayPos: [0.0, 0.0, 0.0],
+      swayYawDeg: 0.0,
+      swayPitchDeg: 0.0,
+      swayRollDeg: 0.0,
+      resetRig() {
+        camera.rigOffset[0] = 0.0;
+        camera.rigOffset[1] = 0.0;
+        camera.rigOffset[2] = 0.0;
+        camera.rigRollDeg = 0.0;
+      },
+      getRenderEye() {
+        if (camera.linkUpackEye && camera.viewMode !== "top") {
+          return [
+            camera.position[0] + (camera.swayPos[0] || 0.0),
+            camera.position[1] + (camera.swayPos[1] || 0.0),
+            camera.position[2] + (camera.swayPos[2] || 0.0)
+          ];
+        }
+        return centerPosition.slice(0, 3);
+      },
+      resetSway() {
+        camera.swayPos[0] = 0.0;
+        camera.swayPos[1] = 0.0;
+        camera.swayPos[2] = 0.0;
+        camera.swayYawDeg = 0.0;
+        camera.swayPitchDeg = 0.0;
+        camera.swayRollDeg = 0.0;
+      },
+      getEffectivePose() {
+        const px = camera.position[0] + (camera.swayPos[0] || 0.0);
+        const py = camera.position[1] + (camera.swayPos[1] || 0.0);
+        const pz = camera.position[2] + (camera.swayPos[2] || 0.0);
+        const effYaw = camera.yawDeg + (camera.swayYawDeg || 0.0);
+        const effPitch = window.H2Math.clamp(camera.pitchDeg + (camera.swayPitchDeg || 0.0), -88.0, 88.0);
+        const y = window.H2Math.degToRad(effYaw);
+        const p = window.H2Math.degToRad(effPitch);
+        const dx = -Math.sin(y) * Math.cos(p);
+        const dy = Math.sin(p);
+        const dz = -Math.cos(y) * Math.cos(p);
+        const rollDeg = (camera.viewMode === "top" ? 0.0 : (Number(camera.rigRollDeg) || 0.0)) + (Number(camera.swayRollDeg) || 0.0);
+        let ux = 0.0;
+        let uy = 1.0;
+        let uz = 0.0;
+        if (Math.abs(rollDeg) > 1e-5) {
+          // Base up/right orthogonale autour de direction = cross(dir, worldUp)
+          let rx = -dz;
+          let ry = 0.0;
+          let rz = dx;
+          let rLen = Math.hypot(rx, ry, rz);
+          if (rLen < 1e-5) {
+            rx = 1.0;
+            ry = 0.0;
+            rz = 0.0;
+            rLen = 1.0;
+          }
+          rx /= rLen;
+          ry /= rLen;
+          rz /= rLen;
+          const u0x = ry * dz - rz * dy;
+          const u0y = rz * dx - rx * dz;
+          const u0z = rx * dy - ry * dx;
+          const rr = window.H2Math.degToRad(rollDeg);
+          const cr = Math.cos(rr);
+          const sr = Math.sin(rr);
+          ux = cr * u0x + sr * rx;
+          uy = cr * u0y + sr * ry;
+          uz = cr * u0z + sr * rz;
+          const uLen = Math.hypot(ux, uy, uz) || 1.0;
+          ux /= uLen;
+          uy /= uLen;
+          uz /= uLen;
+        }
+        return {
+          position: [px, py, pz],
+          direction: [dx, dy, dz],
+          up: [ux, uy, uz]
+        };
+      },
       isInputBlocked() {
+        return false;
+      },
+      isWheelBlocked() {
         return false;
       },
       isActionMode() {
@@ -105,6 +190,35 @@
         camera.targetFov = window.H2Math.clamp(TOP_DEFAULT_FOV, camera.fovMin, camera.fovMax);
         if (typeof onCameraChange === "function") onCameraChange(camera);
       },
+      focusPoint(worldPos, opts) {
+        if (!Array.isArray(worldPos) || worldPos.length < 3) return false;
+        const o = opts || {};
+        if (camera.viewMode === "top") {
+          camera.viewMode = "center";
+          camera.targetOrbitDistance = 0.0;
+          camera.targetPivot[0] = centerPosition[0];
+          camera.targetPivot[1] = centerPosition[1];
+          camera.targetPivot[2] = centerPosition[2];
+        }
+        const eyeX = camera.targetPivot[0] + (camera.rigOffset[0] || 0.0);
+        const eyeY = camera.targetPivot[1] + (camera.rigOffset[1] || 0.0);
+        const eyeZ = camera.targetPivot[2] + (camera.rigOffset[2] || 0.0);
+        const dx = worldPos[0] - eyeX;
+        const dy = worldPos[1] - eyeY;
+        const dz = worldPos[2] - eyeZ;
+        const horiz = Math.hypot(dx, dz);
+        if (horiz < 1e-6 && Math.abs(dy) < 1e-6) return false;
+        const desiredYawDeg = Math.atan2(-dx, -dz) * (180.0 / Math.PI);
+        const desiredPitchDeg = Math.atan2(dy, horiz) * (180.0 / Math.PI);
+        const deltaYaw = ((((desiredYawDeg - camera.yawDeg) % 360.0) + 540.0) % 360.0) - 180.0;
+        camera.targetYawDeg = camera.yawDeg + deltaYaw;
+        camera.targetPitchDeg = window.H2Math.clamp(desiredPitchDeg, -85.0, 85.0);
+        if (typeof o.fov === "number" && Number.isFinite(o.fov)) {
+          camera.targetFov = window.H2Math.clamp(o.fov, camera.fovMin, camera.fovMax);
+        }
+        if (typeof onCameraChange === "function") onCameraChange(camera);
+        return true;
+      },
       reset() {
         camera.viewMode = "center";
         camera.targetOrbitDistance = 0.0;
@@ -131,9 +245,9 @@
           camera.position[1] = camera.pivot[1] - dir[1] * camera.orbitDistance;
           camera.position[2] = camera.pivot[2] - dir[2] * camera.orbitDistance;
         } else {
-          camera.position[0] = camera.pivot[0];
-          camera.position[1] = camera.pivot[1];
-          camera.position[2] = camera.pivot[2];
+          camera.position[0] = camera.pivot[0] + (camera.rigOffset[0] || 0.0);
+          camera.position[1] = camera.pivot[1] + (camera.rigOffset[1] || 0.0);
+          camera.position[2] = camera.pivot[2] + (camera.rigOffset[2] || 0.0);
         }
       }
     };
@@ -209,6 +323,7 @@
 
     // --- Molette souris & pinch trackpad ---
     canvas.addEventListener("wheel", (e) => {
+      if (typeof camera.isWheelBlocked === "function" && camera.isWheelBlocked(e)) return;
       e.preventDefault();
       const delta = e.deltaY * (e.ctrlKey ? 0.45 : 0.08);
       camera.targetFov = window.H2Math.clamp(camera.targetFov + delta, camera.fovMin, camera.fovMax);

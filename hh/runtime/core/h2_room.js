@@ -35,6 +35,47 @@
     { name: "TOP_JAR", x: 0, y: 0, w: 2624, h: 1600 }
   ];
 
+  const VUETOP_MASTER_WIDTH = 6864;
+  const VUETOP_MASTER_HEIGHT = 5568;
+  const VUETOP_WALL_RECTS = [
+    { name: "FRONT", x: 2384, y: 0, w: 2400, h: 1472, rot: 0 },
+    { name: "BACK", x: 2384, y: 4096, w: 2400, h: 1472, rot: 180 },
+    { name: "COUR", x: 4784, y: 1472, w: 1072, h: 2624, rot: 90 },
+    { name: "JAR", x: 1600, y: 1472, w: 784, h: 2624, rot: 270 },
+    { name: "SOL", x: 2384, y: 1472, w: 2400, h: 2368, rot: 0 },
+    { name: "TOP_COUR", x: 5856, y: 1472, w: 1008, h: 2624, rot: 90 },
+    { name: "TOP_JAR", x: 0, y: 1472, w: 1600, h: 2624, rot: 270 }
+  ];
+
+  function getWallLayoutConfig(layout) {
+    if (layout === "scene2d") {
+      return {
+        rects: SCENE2D_WALL_RECTS,
+        masterW: SCENE2D_MASTER_WIDTH,
+        masterH: SCENE2D_MASTER_HEIGHT
+      };
+    }
+    if (layout === "vuetop") {
+      return {
+        rects: VUETOP_WALL_RECTS,
+        masterW: VUETOP_MASTER_WIDTH,
+        masterH: VUETOP_MASTER_HEIGHT
+      };
+    }
+    return {
+      rects: UPACK_WALL_RECTS,
+      masterW: UPACK_MASTER_WIDTH,
+      masterH: UPACK_MASTER_HEIGHT
+    };
+  }
+
+  function getRotatedQuadPoints(quadPts, rotDeg) {
+    if (rotDeg === 90) return [quadPts[3], quadPts[0], quadPts[1], quadPts[2]];
+    if (rotDeg === 180) return [quadPts[2], quadPts[3], quadPts[0], quadPts[1]];
+    if (rotDeg === 270) return [quadPts[1], quadPts[2], quadPts[3], quadPts[0]];
+    return quadPts;
+  }
+
   function getEquirectJarBackYawOffset(eyePos, roomCfg) {
     const room = Object.assign({ scale: 0.001, width: 2400.0, depth: 2624.0 }, roomCfg || {});
     const w2 = (room.width * 0.5) * room.scale;
@@ -274,6 +315,11 @@
     SCENE2D_MASTER_WIDTH,
     SCENE2D_MASTER_HEIGHT,
     SCENE2D_WALL_RECTS,
+    VUETOP_MASTER_WIDTH,
+    VUETOP_MASTER_HEIGHT,
+    VUETOP_WALL_RECTS,
+    getWallLayoutConfig,
+    getRotatedQuadPoints,
     getEquirectJarBackYawOffset,
     getSkySeamJarBackYawDeg,
     createFallbackCanvas,

@@ -418,6 +418,11 @@
 
       window.addEventListener("keydown", (e) => {
         if (!e || e.key !== "Escape") return;
+        const target = e.target;
+        if (target && (target.isContentEditable || target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) {
+          if (typeof target.blur === "function") target.blur();
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();

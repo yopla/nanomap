@@ -195,6 +195,7 @@
 
     const skyPipeline = makePipeline(skyShaderModule, "vsSky", "fsSky", false, "less");
     const wallPipeline = makePipeline(shaderModule, "vsMain", "fsMain", true, "less");
+    const solidMeshPipeline = makePipeline(shaderModule, "vsMain", "fsMain", true, "less-equal");
     const overlayPipeline = makePipeline(shaderModule, "vsMain", "fsMain", false, "less-equal");
     const dynPipeline = device.createRenderPipeline({
       layout: "auto",
@@ -320,6 +321,13 @@
       addressModeV: "clamp-to-edge"
     });
 
+    const solidSampler = device.createSampler({
+      magFilter: "linear",
+      minFilter: "linear",
+      addressModeU: "repeat",
+      addressModeV: "repeat"
+    });
+
     const sky = skyCfg || {};
     const skyCenter = Array.isArray(sky.center) ? sky.center.slice(0, 3) : [0.0, 0.6, 0.0];
     const skyBaseYawDeg = typeof sky.yawDeg === "number" ? sky.yawDeg : 0.0;
@@ -347,6 +355,283 @@
     const overlayDrawers = [];
     const dynamicMeshes = new Map();
     const dynamicQuads = new Map();
+    const solidMeshes = new Map();
+    const cameraPlanes = new Map();
+    let camPlanesFreshThisTurn = false;
+
+    function destroyCameraPlaneEntry(entry) {
+      if (!entry) return;
+      if (entry.colorTex) entry.colorTex.destroy();
+      if (entry.depthTex) entry.depthTex.destroy();
+      if (entry.posBuf) entry.posBuf.destroy();
+      if (entry.uvBuf) entry.uvBuf.destroy();
+      if (entry.uniformBuf) entry.uniformBuf.destroy();
+    }
+
+    function setCameraPlane(slotId, desc) {
+      if (!slotId) return;
+      camPlanesFreshThisTurn = false;
+      let entry = cameraPlanes.get(slotId);
+      if (!desc || desc.enabled === false || !desc.positions || !desc.uvs) {
+        if (entry) {
+          destroyCameraPlaneEntry(entry);
+          cameraPlanes.delete(slotId);
+        }
+        return;
+      }
+
+      const aspect = window.H2Math.clamp(Number(desc.aspect) || 1.6, 0.25, 4.0);
+      const fov = window.H2Math.clamp(Number(desc.fov) || 52.0, 10.0, 150.0);
+      const near = Math.max(0.01, Number(desc.near) || 0.05);
+      const far = Math.max(near + 1.0, Number(desc.far) || 150.0);
+      const maxTex = (device.limits && device.limits.maxTextureDimension2D) || 4096;
+      const texW = Math.min(maxTex, Math.max(64, Math.min(2048, Math.round(Number(desc.resolution) || 512))));
+      const texH = Math.min(maxTex, Math.max(64, Math.min(2048, Math.round(texW / aspect))));
+      const alpha = typeof desc.alpha === "number" ? Math.max(0, Math.min(1, desc.alpha)) : 1.0;
+      const count = 6;
+      const needPosBytes = count * 12;
+      const needUvBytes = count * 8;
+
+      if (!entry) {
+        const uniformBuf = device.createBuffer({
+          size: 80,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+        });
+        entry = {
+          id: slotId,
+          enabled: true,
+          position: [0, 0.6, 0],
+          direction: [0, 0, -1],
+          up: [0, 1, 0],
+          fov,
+          aspect,
+          near,
+          far,
+          alpha,
+          texW: 0,
+          texH: 0,
+          colorTex: null,
+          colorView: null,
+          depthTex: null,
+          depthView: null,
+          posBuf: null,
+          uvBuf: null,
+          uniformBuf,
+          uniformData: new Float32Array(20),
+          opaqueBindGroup: null,
+          alphaBindGroup: null,
+          excludeMeshSlots: new Set(),
+          excludeQuadSlots: new Set(),
+          ignoreOtherCameraPlanes: false
+        };
+        cameraPlanes.set(slotId, entry);
+      }
+
+      entry.enabled = true;
+      entry.position = Array.isArray(desc.position) ? desc.position.slice(0, 3) : [0, 0.6, 0];
+      entry.direction = Array.isArray(desc.direction) ? desc.direction.slice(0, 3) : [0, 0, -1];
+      entry.up = Array.isArray(desc.up) ? desc.up.slice(0, 3) : [0, 1, 0];
+      entry.fov = fov;
+      entry.aspect = aspect;
+      entry.near = near;
+      entry.far = far;
+      entry.alpha = alpha;
+      entry.ignoreOtherCameraPlanes = Boolean(desc.ignoreOtherCameraPlanes);
+      entry.excludeMeshSlots = new Set(Array.isArray(desc.excludeMeshSlots) ? desc.excludeMeshSlots : []);
+      entry.excludeQuadSlots = new Set(Array.isArray(desc.excludeQuadSlots) ? desc.excludeQuadSlots : []);
+
+      if (!entry.posBuf) {
+        entry.posBuf = device.createBuffer({
+          size: needPosBytes,
+          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+        });
+      }
+      if (!entry.uvBuf) {
+        entry.uvBuf = device.createBuffer({
+          size: needUvBytes,
+          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+        });
+      }
+      device.queue.writeBuffer(entry.posBuf, 0, desc.positions.subarray(0, count * 3));
+      device.queue.writeBuffer(entry.uvBuf, 0, desc.uvs.subarray(0, count * 2));
+
+      if (!entry.colorTex || entry.texW !== texW || entry.texH !== texH) {
+        if (entry.colorTex) entry.colorTex.destroy();
+        if (entry.depthTex) entry.depthTex.destroy();
+        entry.texW = texW;
+        entry.texH = texH;
+        entry.colorTex = device.createTexture({
+          size: [texW, texH, 1],
+          format,
+          usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING
+        });
+        entry.colorView = entry.colorTex.createView();
+        entry.depthTex = device.createTexture({
+          size: [texW, texH, 1],
+          format: "depth24plus",
+          usage: GPUTextureUsage.RENDER_ATTACHMENT
+        });
+        entry.depthView = entry.depthTex.createView();
+        entry.opaqueBindGroup = device.createBindGroup({
+          layout: solidMeshPipeline.getBindGroupLayout(0),
+          entries: [
+            { binding: 0, resource: { buffer: entry.uniformBuf } },
+            { binding: 1, resource: sampler },
+            { binding: 2, resource: entry.colorView }
+          ]
+        });
+        entry.alphaBindGroup = device.createBindGroup({
+          layout: overlayPipeline.getBindGroupLayout(0),
+          entries: [
+            { binding: 0, resource: { buffer: entry.uniformBuf } },
+            { binding: 1, resource: sampler },
+            { binding: 2, resource: entry.colorView }
+          ]
+        });
+      }
+    }
+
+    function encodeCameraPlanes(pass, opaquePass, excludeCtx) {
+      let bound = false;
+      const targetPipeline = opaquePass ? solidMeshPipeline : overlayPipeline;
+      for (const [slotId, entry] of cameraPlanes.entries()) {
+        if (!entry.enabled || entry.alpha <= 0.001) continue;
+        const isOpaque = entry.alpha >= 0.99;
+        if (isOpaque !== opaquePass) continue;
+        if (excludeCtx && (excludeCtx.ignoreAllCameraPlanes || excludeCtx.cameraPlaneId === slotId)) continue;
+        const bg = opaquePass ? entry.opaqueBindGroup : entry.alphaBindGroup;
+        if (!bg || !entry.posBuf || !entry.uvBuf) continue;
+        if (!bound) {
+          pass.setPipeline(targetPipeline);
+          bound = true;
+        }
+        pass.setBindGroup(0, bg);
+        pass.setVertexBuffer(0, entry.posBuf);
+        pass.setVertexBuffer(1, entry.uvBuf);
+        pass.draw(6);
+      }
+    }
+
+    function setSolidMesh(slotId, positions, uvs, vertexCount, sourceCanvas, alpha, modelMatrix) {
+      if (!slotId) return;
+      const count = Math.max(0, vertexCount | 0);
+      const a = typeof alpha === "number" ? Math.max(0, Math.min(1, alpha)) : 1.0;
+      let entry = solidMeshes.get(slotId);
+      if (count <= 0 || !positions || !uvs || !sourceCanvas || a <= 0.001) {
+        if (entry) {
+          entry.vertexCount = 0;
+          entry.alpha = 0;
+        }
+        return;
+      }
+      const w = Math.max(1, sourceCanvas.width || 1);
+      const h = Math.max(1, sourceCanvas.height || 1);
+      const needPosBytes = count * 12;
+      const needUvBytes = count * 8;
+      if (!entry) {
+        const uniformBuf = device.createBuffer({
+          size: 80,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+        });
+        entry = {
+          vertexCount: 0,
+          alpha: a,
+          capPosBytes: 0,
+          capUvBytes: 0,
+          posBuf: null,
+          uvBuf: null,
+          texW: 0,
+          texH: 0,
+          texture: null,
+          uniformBuf,
+          uniformData: new Float32Array(20),
+          bindGroup: null,
+          sourceRef: null,
+          texVersion: -1,
+          posRef: null,
+          posVersion: -1,
+          uvRef: null,
+          uvVersion: -1,
+          modelMatrix: null
+        };
+        solidMeshes.set(slotId, entry);
+      }
+      entry.alpha = a;
+      entry.modelMatrix = modelMatrix || null;
+      const pVer = typeof positions._h2Version === "number" ? positions._h2Version : null;
+      const uVer = typeof uvs._h2Version === "number" ? uvs._h2Version : null;
+      const needPosWrite = !entry.posBuf || entry.capPosBytes < needPosBytes || entry.posRef !== positions || pVer === null || entry.posVersion !== pVer;
+      const needUvWrite = !entry.uvBuf || entry.capUvBytes < needUvBytes || entry.uvRef !== uvs || uVer === null || entry.uvVersion !== uVer;
+
+      if (!entry.posBuf || entry.capPosBytes < needPosBytes) {
+        if (entry.posBuf) entry.posBuf.destroy();
+        entry.posBuf = device.createBuffer({
+          size: Math.max(96, needPosBytes),
+          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+        });
+        entry.capPosBytes = Math.max(96, needPosBytes);
+      }
+      if (!entry.uvBuf || entry.capUvBytes < needUvBytes) {
+        if (entry.uvBuf) entry.uvBuf.destroy();
+        entry.uvBuf = device.createBuffer({
+          size: Math.max(64, needUvBytes),
+          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+        });
+        entry.capUvBytes = Math.max(64, needUvBytes);
+      }
+      if (needPosWrite) {
+        device.queue.writeBuffer(entry.posBuf, 0, positions.subarray(0, count * 3));
+        entry.posRef = positions;
+        entry.posVersion = pVer === null ? -1 : pVer;
+      }
+      if (needUvWrite) {
+        device.queue.writeBuffer(entry.uvBuf, 0, uvs.subarray(0, count * 2));
+        entry.uvRef = uvs;
+        entry.uvVersion = uVer === null ? -1 : uVer;
+      }
+      const srcVer = typeof sourceCanvas._h2Version === "number" ? sourceCanvas._h2Version : null;
+      const needTexUpload = !entry.texture || entry.texW !== w || entry.texH !== h || entry.sourceRef !== sourceCanvas || srcVer === null || entry.texVersion !== srcVer;
+      if (!entry.texture || entry.texW !== w || entry.texH !== h) {
+        if (entry.texture) entry.texture.destroy();
+        entry.texture = createTextureFromCanvasOrBitmap(sourceCanvas, w, h);
+        entry.texW = w;
+        entry.texH = h;
+        entry.bindGroup = device.createBindGroup({
+          layout: solidMeshPipeline.getBindGroupLayout(0),
+          entries: [
+            { binding: 0, resource: { buffer: entry.uniformBuf } },
+            { binding: 1, resource: solidSampler },
+            { binding: 2, resource: entry.texture.createView() }
+          ]
+        });
+        entry.sourceRef = sourceCanvas;
+        entry.texVersion = srcVer === null ? -1 : srcVer;
+      } else if (needTexUpload) {
+        device.queue.copyExternalImageToTexture(
+          { source: sourceCanvas },
+          { texture: entry.texture },
+          [w, h]
+        );
+        entry.sourceRef = sourceCanvas;
+        entry.texVersion = srcVer === null ? -1 : srcVer;
+      }
+      entry.vertexCount = count;
+    }
+
+    function encodeSolidMeshes(pass) {
+      let bound = false;
+      for (const entry of solidMeshes.values()) {
+        if (entry.vertexCount <= 0 || entry.alpha <= 0.001 || !entry.bindGroup) continue;
+        if (!bound) {
+          pass.setPipeline(solidMeshPipeline);
+          bound = true;
+        }
+        pass.setBindGroup(0, entry.bindGroup);
+        pass.setVertexBuffer(0, entry.posBuf);
+        pass.setVertexBuffer(1, entry.uvBuf);
+        pass.draw(entry.vertexCount);
+      }
+    }
 
     function hasActiveDynamicQuadLayer(layer) {
       for (const entry of dynamicQuads.values()) {
@@ -388,6 +673,8 @@
           texW: 0,
           texH: 0,
           texture: null,
+          sourceRef: null,
+          texVersion: -1,
           uniformBuf,
           uniformData: new Float32Array(20),
           bindGroup: null
@@ -414,6 +701,8 @@
       }
       device.queue.writeBuffer(entry.posBuf, 0, positions.subarray(0, count * 3));
       device.queue.writeBuffer(entry.uvBuf, 0, uvs.subarray(0, count * 2));
+      const srcVer = typeof sourceCanvas._h2Version === "number" ? sourceCanvas._h2Version : null;
+      const needTexUpload = !entry.sourceRef || entry.sourceRef !== sourceCanvas || srcVer === null || entry.texVersion !== srcVer;
       if (!entry.texture || entry.texW !== w || entry.texH !== h) {
         if (entry.texture) entry.texture.destroy();
         entry.texture = createTextureFromCanvasOrBitmap(sourceCanvas, w, h);
@@ -427,20 +716,51 @@
             { binding: 2, resource: entry.texture.createView() }
           ]
         });
-      } else {
+        entry.sourceRef = sourceCanvas;
+        entry.texVersion = srcVer === null ? -1 : srcVer;
+      } else if (needTexUpload) {
         device.queue.copyExternalImageToTexture(
           { source: sourceCanvas },
           { texture: entry.texture },
           [w, h]
         );
+        entry.sourceRef = sourceCanvas;
+        entry.texVersion = srcVer === null ? -1 : srcVer;
       }
       entry.vertexCount = count;
     }
 
-    function encodeDynamicQuads(pass, layer) {
+    function removeSlot(slotId) {
+      if (!slotId) return;
+      const dm = dynamicMeshes.get(slotId);
+      if (dm) {
+        if (dm.posBuf) dm.posBuf.destroy();
+        if (dm.colBuf) dm.colBuf.destroy();
+        dynamicMeshes.delete(slotId);
+      }
+      const dq = dynamicQuads.get(slotId);
+      if (dq) {
+        if (dq.posBuf) dq.posBuf.destroy();
+        if (dq.uvBuf) dq.uvBuf.destroy();
+        if (dq.texture) dq.texture.destroy();
+        if (dq.uniformBuf) dq.uniformBuf.destroy();
+        dynamicQuads.delete(slotId);
+      }
+      const sm = solidMeshes.get(slotId);
+      if (sm) {
+        if (sm.posBuf) sm.posBuf.destroy();
+        if (sm.uvBuf) sm.uvBuf.destroy();
+        if (sm.texture) sm.texture.destroy();
+        if (sm.uniformBuf) sm.uniformBuf.destroy();
+        solidMeshes.delete(slotId);
+      }
+    }
+
+    function encodeDynamicQuads(pass, layer, excludeQuadSlots) {
       let bound = false;
-      for (const entry of dynamicQuads.values()) {
+      for (const [slotId, entry] of dynamicQuads.entries()) {
         if (entry.layer !== layer || entry.vertexCount <= 0 || entry.alpha <= 0.001 || !entry.bindGroup) continue;
+        if (excludeQuadSlots && excludeQuadSlots.has(slotId)) continue;
         if (!bound) {
           pass.setPipeline(overlayPipeline);
           bound = true;
@@ -1023,12 +1343,28 @@
         entry.uniformData[16] = entry.alpha;
         device.queue.writeBuffer(entry.uniformBuf, 0, entry.uniformData);
       }
+
+      for (const entry of solidMeshes.values()) {
+        if (entry.vertexCount <= 0 || entry.alpha <= 0.001) continue;
+        const m = entry.modelMatrix ? window.H2Math.mat4Multiply(mvp, entry.modelMatrix) : mvp;
+        entry.uniformData.set(m, 0);
+        entry.uniformData[16] = entry.alpha;
+        device.queue.writeBuffer(entry.uniformBuf, 0, entry.uniformData);
+      }
+
+      for (const entry of cameraPlanes.values()) {
+        if (!entry.enabled || entry.alpha <= 0.001) continue;
+        entry.uniformData.set(mvp, 0);
+        entry.uniformData[16] = entry.alpha;
+        device.queue.writeBuffer(entry.uniformBuf, 0, entry.uniformData);
+      }
     }
 
-    function encodeDynamicLayer(pass, layer, bindGroup) {
+    function encodeDynamicLayer(pass, layer, bindGroup, excludeMeshSlots) {
       let bound = false;
-      for (const entry of dynamicMeshes.values()) {
+      for (const [slotId, entry] of dynamicMeshes.entries()) {
         if (entry.layer !== layer || entry.vertexCount <= 0) continue;
+        if (excludeMeshSlots && excludeMeshSlots.has(slotId)) continue;
         if (!bound) {
           pass.setPipeline(dynPipeline);
           pass.setBindGroup(0, bindGroup);
@@ -1040,7 +1376,9 @@
       }
     }
 
-    function encodeSceneDraws(pass) {
+    function encodeSceneDraws(pass, excludeCtx) {
+      const exMeshes = excludeCtx ? excludeCtx.meshSlots : null;
+      const exQuads = excludeCtx ? excludeCtx.quadSlots : null;
       if (state.showSkySphere && state.skyAlpha > 0.001) {
         pass.setPipeline(skyPipeline);
         pass.setBindGroup(0, skyEntry.bindGroup);
@@ -1049,8 +1387,9 @@
         pass.draw(skyEntry.vertexCount);
       }
 
-      encodeDynamicLayer(pass, "sky", dynSkyBindGroup);
-      encodeDynamicQuads(pass, "sky");
+      encodeDynamicLayer(pass, "sky", dynSkyBindGroup, exMeshes);
+      encodeDynamicQuads(pass, "sky", exQuads);
+      encodeSolidMeshes(pass);
 
       if (state.wallAlpha > 0.001) {
         pass.setPipeline(wallPipeline);
@@ -1099,13 +1438,67 @@
         }
       }
 
-      encodeDynamicLayer(pass, "scene", dynSceneBindGroup);
-      encodeDynamicQuads(pass, "scene");
+      encodeCameraPlanes(pass, true, excludeCtx);
+      encodeDynamicLayer(pass, "scene", dynSceneBindGroup, exMeshes);
+      encodeDynamicQuads(pass, "scene", exQuads);
+      encodeCameraPlanes(pass, false, excludeCtx);
+    }
+
+    function renderCameraPlanes(force) {
+      if (!force && camPlanesFreshThisTurn) return;
+      if (cameraPlanes.size === 0) return;
+      for (const [slotId, entry] of cameraPlanes.entries()) {
+        if (!entry.enabled || entry.alpha <= 0.001 || !entry.colorView || !entry.depthView) continue;
+        const proj = window.H2Math.mat4PerspectiveZeroToOne(
+          window.H2Math.degToRad(entry.fov),
+          entry.aspect,
+          entry.near,
+          entry.far
+        );
+        targetTmp[0] = entry.position[0] + entry.direction[0];
+        targetTmp[1] = entry.position[1] + entry.direction[1];
+        targetTmp[2] = entry.position[2] + entry.direction[2];
+        const view = window.H2Math.mat4LookAt(entry.position, targetTmp, entry.up);
+        const mvp = window.H2Math.mat4Multiply(proj, view);
+        writeSceneUniforms(mvp);
+
+        const encoder = device.createCommandEncoder();
+        const pass = encoder.beginRenderPass({
+          colorAttachments: [
+            {
+              view: entry.colorView,
+              clearValue: { r: 0.043, g: 0.055, b: 0.078, a: 1.0 },
+              loadOp: "clear",
+              storeOp: "store"
+            }
+          ],
+          depthStencilAttachment: {
+            view: entry.depthView,
+            depthClearValue: 1.0,
+            depthLoadOp: "clear",
+            depthStoreOp: "store"
+          }
+        });
+        pass.setViewport(0, 0, entry.texW, entry.texH, 0, 1);
+        pass.setScissorRect(0, 0, entry.texW, entry.texH);
+        encodeSceneDraws(pass, {
+          cameraPlaneId: slotId,
+          ignoreAllCameraPlanes: entry.ignoreOtherCameraPlanes,
+          meshSlots: entry.excludeMeshSlots,
+          quadSlots: entry.excludeQuadSlots
+        });
+        pass.end();
+        device.queue.submit([encoder.finish()]);
+      }
+      camPlanesFreshThisTurn = true;
+      Promise.resolve().then(() => { camPlanesFreshThisTurn = false; });
     }
 
     function render(camera) {
       const aspect = ensureSize();
       camera.aspect = aspect;
+
+      renderCameraPlanes(false);
 
       const proj = window.H2Math.mat4PerspectiveZeroToOne(
         window.H2Math.degToRad(camera.fov),
@@ -1113,11 +1506,13 @@
         0.05,
         150.0
       );
-      const dir = camera.getLookDirection();
-      targetTmp[0] = camera.position[0] + dir[0];
-      targetTmp[1] = camera.position[1] + dir[1];
-      targetTmp[2] = camera.position[2] + dir[2];
-      const view = window.H2Math.mat4LookAt(camera.position, targetTmp, upRef);
+      const pose = typeof camera.getEffectivePose === "function"
+        ? camera.getEffectivePose()
+        : { position: camera.position, direction: camera.getLookDirection(), up: upRef };
+      targetTmp[0] = pose.position[0] + pose.direction[0];
+      targetTmp[1] = pose.position[1] + pose.direction[1];
+      targetTmp[2] = pose.position[2] + pose.direction[2];
+      const view = window.H2Math.mat4LookAt(pose.position, targetTmp, pose.up);
       const mvp = window.H2Math.mat4Multiply(proj, view);
 
       writeSceneUniforms(mvp);
@@ -1302,6 +1697,7 @@
 
       const layout = (options && options.layout) || "upack";
       ensureUpackResources(outW, outH);
+      renderCameraPlanes(false);
       const colorView = upackColorTex.createView();
       const depthView = upackDepthTex.createView();
 
@@ -1373,10 +1769,10 @@
         );
         device.queue.submit([encoder.finish()]);
       } else {
-        const isScene2d = layout === "scene2d";
-        const rects = isScene2d ? window.H2Room.SCENE2D_WALL_RECTS : window.H2Room.UPACK_WALL_RECTS;
-        const masterW = isScene2d ? window.H2Room.SCENE2D_MASTER_WIDTH : window.H2Room.UPACK_MASTER_WIDTH;
-        const masterH = isScene2d ? window.H2Room.SCENE2D_MASTER_HEIGHT : window.H2Room.UPACK_MASTER_HEIGHT;
+        const layoutCfg = window.H2Room.getWallLayoutConfig(layout);
+        const rects = layoutCfg.rects;
+        const masterW = layoutCfg.masterW;
+        const masterH = layoutCfg.masterH;
         const sx = outW / masterW;
         const sy = outH / masterH;
 
@@ -1389,7 +1785,8 @@
           const rw = Math.max(1, x1 - x0);
           const rh = Math.max(1, y1 - y0);
 
-          const camM = window.H2Math.computeWallOffAxisMvp(eyePos, walls[i].quadPoints, 0.05, 150.0, true);
+          const quadPts = window.H2Room.getRotatedQuadPoints(walls[i].quadPoints, r.rot || 0);
+          const camM = window.H2Math.computeWallOffAxisMvp(eyePos, quadPts, 0.05, 150.0, true);
           writeSceneUniforms(camM.mvp);
 
           const encoder = device.createCommandEncoder();
@@ -1459,6 +1856,36 @@
       ctx2d.putImageData(upackImgData, 0, 0);
     }
 
+    function dispose() {
+      for (const slotId of Array.from(dynamicMeshes.keys())) removeSlot(slotId);
+      for (const slotId of Array.from(dynamicQuads.keys())) removeSlot(slotId);
+      for (const slotId of Array.from(solidMeshes.keys())) removeSlot(slotId);
+      for (const slotId of Array.from(cameraPlanes.keys())) setCameraPlane(slotId, null);
+      try {
+        if (skyFluidTex && typeof skyFluidTex.destroy === "function") skyFluidTex.destroy();
+        if (packedVideoTex && typeof packedVideoTex.destroy === "function") packedVideoTex.destroy();
+        for (let i = 0; i < packedWallUvBufs.length; i++) {
+          if (packedWallUvBufs[i] && typeof packedWallUvBufs[i].destroy === "function") packedWallUvBufs[i].destroy();
+        }
+        packedWallUvBufs = [];
+        if (depthTexture && typeof depthTexture.destroy === "function") depthTexture.destroy();
+        if (upackColorTex && typeof upackColorTex.destroy === "function") upackColorTex.destroy();
+        if (upackDepthTex && typeof upackDepthTex.destroy === "function") upackDepthTex.destroy();
+        if (upackReadBuf && typeof upackReadBuf.destroy === "function") upackReadBuf.destroy();
+        if (cubeColorTex && typeof cubeColorTex.destroy === "function") cubeColorTex.destroy();
+        if (cubeDepthTex && typeof cubeDepthTex.destroy === "function") cubeDepthTex.destroy();
+        if (device && typeof device.destroy === "function") device.destroy();
+      } catch (_) {}
+      packedVideoTex = null;
+      depthTexture = null;
+      upackColorTex = null;
+      upackDepthTex = null;
+      upackReadBuf = null;
+      cubeColorTex = null;
+      cubeDepthTex = null;
+      overlayDrawers.length = 0;
+    }
+
     return {
       engineId: "webgpu",
       engineLabel: "WebGPU",
@@ -1474,6 +1901,10 @@
       setSkyRipples,
       setDynamicMesh,
       setDynamicTexturedQuad,
+      setSolidMesh,
+      removeSlot,
+      setCameraPlane,
+      dispose,
       render,
       renderUpackToCanvas,
       renderExportToCanvas: renderUpackToCanvas,

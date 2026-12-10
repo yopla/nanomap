@@ -22,7 +22,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.2.3"
+    "version": "v0.2.34"
   },
   "interaction": {
     "actionModeDefault": false,
@@ -30,6 +30,22 @@
     "longPressMs": 450
   },
   "interactions": [],
+  "mesh3d": {
+    "autoRotate": true,
+    "enabled": false,
+    "modelName": "",
+    "modelPath": "",
+    "modelUrl": "",
+    "normalize": true,
+    "opacity": 1.0,
+    "posX": 0.0,
+    "posY": 0.0,
+    "posZ": 0.0,
+    "replaceWalls": false,
+    "rotSpeed": 18.0,
+    "rotYDeg": 0.0,
+    "scale": 1.0
+  },
   "room": {
     "cropFrontBack": true,
     "depth": 2624.0,
@@ -56,5 +72,24 @@
     "yawDeg": 0.0
   },
   "title": "L'Hybride — H2",
+  "userShell": {
+    "alienBubbleMode": "custom",
+    "autoFpsThreshold": 22,
+    "customToggles": [],
+    "greetingText": "salut !",
+    "secretFpsMenuClicks": 5,
+    "showAlienButton": true,
+    "showGab7Murs": true,
+    "showGoTitre": true,
+    "showGoVideo": true,
+    "showSettingsHelp": false,
+    "showVideoLoader": true,
+    "upackVideo": {
+      "defaultTestUrl": "https://drive.google.com/file/d/17AzswlNzjxG5qjTfp0ejKJ_E1loH_vB9/view?usp=sharing",
+      "hdUrl": "https://drive.google.com/file/d/14gsaO17nxzsv4gizzYUI_dMiDHE8OuVJ/view?usp=drive_link",
+      "sdUrl": "https://drive.google.com/file/d/1IPxM_s-soUCJPCJ1J3XyJHdniXUERGFa/view?usp=sharing",
+      "ultraLowUrl": "https://drive.google.com/file/d/1k9lh2Y3-Mn1rqGfpTdXzEasBGKBIDcDx/view?usp=drive_link"
+    }
+  },
   "version": 1
 }

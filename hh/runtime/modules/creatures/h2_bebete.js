@@ -43,6 +43,7 @@
     variation: 0.35,
     color: "#46f0a8",
     clickMode: "libre", // "libre" | "proche" | "autonome"
+    renderStyle: "inherit", // "inherit" | "fill" | "cutout" | "doodle"
     showClickFeedback: true,
     persistFeedback: false
   };
@@ -1406,14 +1407,14 @@
   function createUnifiedBebeteSystem(renderer, walls, collider, initialCfg) {
     const storageKey = "h2_bebete_params_v2";
     const slotId = "bebete";
-    const stored = loadStored(storageKey);
+    const cfg = initialCfg && typeof initialCfg === "object" ? initialCfg : {};
+    const stored = cfg.userMode ? null : loadStored(storageKey);
     if (stored && stored._defaultsVer !== 3) {
       delete stored.count;
       delete stored.avoidOthers;
       delete stored.clickMode;
       delete stored.variation;
     }
-    const cfg = initialCfg && typeof initialCfg === "object" ? initialCfg : {};
     const params = Object.assign({}, DEFAULT_UNIFIED_PARAMS, cfg, stored);
 
     params.enabled = Boolean(cfg.enabled);
@@ -1446,6 +1447,7 @@
       ? params.color.trim()
       : DEFAULT_UNIFIED_PARAMS.color;
     params.clickMode = (params.clickMode === "proche" || params.clickMode === "autonome") ? params.clickMode : "libre";
+    params.renderStyle = (params.renderStyle === "fill" || params.renderStyle === "cutout" || params.renderStyle === "doodle") ? params.renderStyle : "inherit";
     params.showClickFeedback = params.showClickFeedback !== false;
     params.persistFeedback = Boolean(params.persistFeedback);
     const comp = String(params.compensation || "simple");
@@ -1502,7 +1504,10 @@
     ensureWalkerCount(params.count);
 
     function flushEmpty(layerOverride) {
-      if (renderer && typeof renderer.setDynamicMesh === "function") {
+      if (!renderer) return;
+      if (typeof renderer.removeSlot === "function") {
+        renderer.removeSlot(slotId);
+      } else if (typeof renderer.setDynamicMesh === "function") {
         renderer.setDynamicMesh(slotId, null, null, 0, layerOverride || currentLayer());
       }
     }
@@ -1521,10 +1526,17 @@
       if (clickAnchor.active) {
         clickAnchor.age += dt;
       }
+      if (clickAnchor.forceTimer > 0) {
+        clickAnchor.forceTimer = Math.max(0, clickAnchor.forceTimer - dt);
+      }
+      const stepParams = (clickAnchor.forceTimer > 0 && params.clickMode === "autonome")
+        ? Object.assign({}, params, { clickMode: "proche" })
+        : params;
 
       emitter.reset();
+      if (typeof emitter.setStyle === "function") emitter.setStyle(params.renderStyle || "inherit");
       for (let i = 0; i < walkers.length; i++) {
-        const k = walkers[i].step(dt, params, clickAnchor, walkers);
+        const k = walkers[i].step(dt, stepParams, clickAnchor, walkers);
         if (i === 0) {
           lastHeadScaleK = k;
           const scfg = getSkyConfig();
@@ -1542,14 +1554,16 @@
       }
     }
 
-    function pointToTarget(clientX, clientY, canvas, camera) {
-      if (!params.enabled || params.clickMode === "autonome") return;
-      const ray = G.rayFromClient(clientX, clientY, canvas, camera);
-      if (!ray) return;
-
+    function applyRayTarget(origin, rawDir, opts) {
+      if (!params.enabled || !rawDir) return;
+      const o = opts || {};
+      const dir = (o.mode === "repousser") ? [-rawDir[0], -rawDir[1], -rawDir[2]] : rawDir;
       const scfg = getSkyConfig();
+      if (o.force && params.clickMode === "autonome") {
+        clickAnchor.forceTimer = 2.6;
+      }
       if (isSkyMode()) {
-        const localDir = worldDirToSkyLocal(ray.dir, scfg.yawDeg);
+        const localDir = worldDirToSkyLocal(dir, scfg.yawDeg);
         clickAnchor.active = true;
         clickAnchor.age = 0.0;
         clickAnchor.u = localDir.slice();
@@ -1567,7 +1581,7 @@
           walkers[i].w.clickTargetDir = localDir.slice();
         }
       } else {
-        const hit = rayRoomDistance(ray.origin, ray.dir, planes);
+        const hit = rayRoomDistance(origin, dir, planes);
         if (hit.hit) {
           const pt = clampInsidePlanes(hit.point, planes);
           clickAnchor.active = true;
@@ -1583,6 +1597,29 @@
           }
         }
       }
+    }
+
+    function pointToTarget(clientX, clientY, canvas, camera) {
+      if (!params.enabled || params.clickMode === "autonome") return;
+      const ray = G.rayFromClient(clientX, clientY, canvas, camera);
+      if (!ray) return;
+      applyRayTarget(ray.origin, ray.dir, null);
+    }
+
+    function setWorldTarget(pos3D, opts) {
+      if (!params.enabled) return;
+      const o = opts || {};
+      const origin = [0, 0.6, 0];
+      let dir = o.dir3D;
+      if (!dir && Array.isArray(pos3D)) {
+        const dx = pos3D[0] - origin[0];
+        const dy = pos3D[1] - origin[1];
+        const dz = pos3D[2] - origin[2];
+        const len = Math.hypot(dx, dy, dz) || 1.0;
+        dir = [dx / len, dy / len, dz / len];
+      }
+      if (!dir) return;
+      applyRayTarget(origin, dir, o);
     }
 
     function persist() {
@@ -1658,6 +1695,9 @@
           }
         } else if (key === "showClickFeedback") {
           params.showClickFeedback = Boolean(value);
+        } else if (key === "renderStyle") {
+          const rs = String(value || "inherit");
+          params.renderStyle = (rs === "fill" || rs === "cutout" || rs === "doodle") ? rs : "inherit";
         } else if (key === "persistFeedback") {
           params.persistFeedback = Boolean(value);
         } else if (key === "compensation") {
@@ -1692,6 +1732,7 @@
         persist();
       },
       step,
+      setWorldTarget,
       onPointerDown(clientX, clientY, canvas, camera) {
         pointToTarget(clientX, clientY, canvas, camera);
       },

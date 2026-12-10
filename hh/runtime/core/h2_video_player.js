@@ -107,13 +107,57 @@
     return "";
   }
 
-  function resolveVideoUrl(rawUrl, proxyBaseUrl) {
+  const PREFS_STORAGE_KEY = "h2_studio_web_prefs_v1";
+
+  function readInitialUseGdriveProxy() {
+    try {
+      if (typeof localStorage === "undefined") return true;
+      const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+      if (!raw) return true;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.useGdriveProxy === "boolean") {
+        return parsed.useGdriveProxy;
+      }
+    } catch (_) {}
+    return true;
+  }
+
+  let useGdriveProxy = readInitialUseGdriveProxy();
+
+  function isGdriveProxyEnabled() {
+    return useGdriveProxy;
+  }
+
+  function setGdriveProxyEnabled(enabled) {
+    useGdriveProxy = enabled !== false;
+  }
+
+  function buildDirectGoogleDriveUrl(driveId) {
+    return (
+      "https://drive.usercontent.google.com/download?id=" +
+      encodeURIComponent(driveId) +
+      "&export=download&confirm=t"
+    );
+  }
+
+  function resolveVideoUrl(rawUrl, proxyBaseUrl, opts) {
     const trimmed = String(rawUrl || "").trim();
     if (!trimmed) {
       return { error: "empty", message: "Collez un lien vidéo ou Google Drive." };
     }
     const driveId = extractGoogleDriveId(trimmed);
     if (driveId) {
+      const useProxy = (opts && typeof opts.useProxy === "boolean")
+        ? opts.useProxy
+        : useGdriveProxy;
+      if (!useProxy) {
+        return {
+          url: buildDirectGoogleDriveUrl(driveId),
+          isDrive: true,
+          driveId,
+          directDrive: true
+        };
+      }
       const proxy = String(proxyBaseUrl || "").trim();
       if (!proxy) {
         return {
@@ -126,12 +170,12 @@
       const finalUrl = cleanProxy.includes("{id}")
         ? cleanProxy.replace("{id}", encodeURIComponent(driveId))
         : cleanProxy + "/?id=" + encodeURIComponent(driveId);
-      return { url: finalUrl, isDrive: true, driveId };
+      return { url: finalUrl, isDrive: true, driveId, directDrive: false };
     }
     if (!/^https?:\/\//i.test(trimmed)) {
       return { error: "invalid_url", message: "URL invalide (doit commencer par http:// ou https://)." };
     }
-    return { url: trimmed, isDrive: false, driveId: "" };
+    return { url: trimmed, isDrive: false, driveId: "", directDrive: false };
   }
 
   window.H2VideoPlayer = {
@@ -139,6 +183,9 @@
     formatTime,
     createVideoThumb,
     extractGoogleDriveId,
+    buildDirectGoogleDriveUrl,
+    isGdriveProxyEnabled,
+    setGdriveProxyEnabled,
     resolveVideoUrl,
     isMobileOrLowPower: detectLowPowerDevice
   };

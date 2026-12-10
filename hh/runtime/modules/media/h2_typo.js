@@ -9,8 +9,8 @@
   const TARGET_ANIM_FPS = 30;
   const FRAME_INTERVAL = 1.0 / TARGET_ANIM_FPS;
 
-  const TITLE_TEXT = "DINOSCOPIQUE !";
-  const SUBTITLE_TEXT = "La farandole des dinosaures";
+  const DEFAULT_TITLE_TEXT = "DINOSCOPIQUE !";
+  const DEFAULT_SUBTITLE_TEXT = "La farandole des dinosaures";
 
   const FONT_PRESETS = {
     fredoka: {
@@ -70,6 +70,9 @@
 
   const DEFAULT_PARAMS = {
     enabled: false,
+    userOneShotOnGo: true,
+    titleText: DEFAULT_TITLE_TEXT,
+    subtitleText: DEFAULT_SUBTITLE_TEXT,
     fontId: "fredoka",
     duration: 4.0,
     wall: "all4", // "front" | "back" | "cour" | "jar" | "all4"
@@ -325,13 +328,17 @@
   }
 
   window.createH2Typo = function createH2Typo(renderer, roomCfg, initialCfg) {
-    const stored = loadStored();
+    const isUserMode = Boolean(initialCfg && initialCfg.userMode);
+    const stored = isUserMode ? null : loadStored();
     const merged = Object.assign({}, DEFAULT_PARAMS, initialCfg || {}, stored || {});
     const defaultWalls = makeDefaultWallLayouts();
     const rawWalls = (merged.walls && typeof merged.walls === "object") ? merged.walls : {};
 
     const params = {
-      enabled: Boolean(initialCfg && initialCfg.userMode ? false : merged.enabled),
+      enabled: Boolean(isUserMode ? (initialCfg && initialCfg.enabled) : merged.enabled),
+      userOneShotOnGo: merged.userOneShotOnGo !== false,
+      titleText: typeof merged.titleText === "string" ? merged.titleText : DEFAULT_TITLE_TEXT,
+      subtitleText: typeof merged.subtitleText === "string" ? merged.subtitleText : DEFAULT_SUBTITLE_TEXT,
       fontId: normalizeFontId(merged.fontId),
       duration: clamp(Number(merged.duration) || DEFAULT_PARAMS.duration, 1.5, 20.0),
       wall: normalizeWall(merged.wall),
@@ -357,13 +364,25 @@
 
     const wallCanvases = {};
     const wallCtxs = {};
-    for (let i = 0; i < VERTICAL_WALLS.length; i++) {
-      const side = VERTICAL_WALLS[i];
+    function ensureWallCanvas(side) {
+      if (wallCanvases[side] && wallCtxs[side]) return wallCtxs[side];
+      if (typeof document === "undefined") return null;
       const c = document.createElement("canvas");
       c.width = backingW;
       c.height = backingH;
       wallCanvases[side] = c;
       wallCtxs[side] = c.getContext("2d");
+      return wallCtxs[side];
+    }
+
+    function releaseWallCanvas(side) {
+      const c = wallCanvases[side];
+      if (c) {
+        c.width = 0;
+        c.height = 0;
+      }
+      delete wallCanvases[side];
+      delete wallCtxs[side];
     }
 
     let loopElapsed = 0.0;
@@ -378,34 +397,44 @@
     };
     const geomDirty = { front: true, back: true, cour: true, jar: true };
     const metricsCache = new Map();
-    const TITLE_CHARS = Array.from(TITLE_TEXT);
-    const SUB_WORDS = SUBTITLE_TEXT.split(" ");
+    let titleChars = [];
+    let subWords = [];
 
     function invalidateMetrics() {
       metricsCache.clear();
     }
+
+    function rebuildTextTokens() {
+      const t = typeof params.titleText === "string" ? params.titleText : DEFAULT_TITLE_TEXT;
+      const s = typeof params.subtitleText === "string" ? params.subtitleText : "";
+      titleChars = Array.from(t);
+      subWords = s.trim() ? s.trim().split(/\s+/) : [];
+      invalidateMetrics();
+    }
+
+    rebuildTextTokens();
 
     function getFontMetrics(ctx, preset) {
       let cached = metricsCache.get(preset.id);
       if (cached) return cached;
       const titleFont = `${preset.titleWeight} ${preset.titleSize}px ${preset.family}`;
       ctx.font = titleFont;
-      const charWidths = new Array(TITLE_CHARS.length);
+      const charWidths = new Array(titleChars.length);
       let totalW = 0;
-      for (let i = 0; i < TITLE_CHARS.length; i++) {
-        const w = ctx.measureText(TITLE_CHARS[i]).width;
+      for (let i = 0; i < titleChars.length; i++) {
+        const w = ctx.measureText(titleChars[i]).width;
         charWidths[i] = w;
-        totalW += w + (i < TITLE_CHARS.length - 1 ? preset.titleSpacing : 0);
+        totalW += w + (i < titleChars.length - 1 ? preset.titleSpacing : 0);
       }
       const fitScale = totalW > CANVAS_W * 0.88 ? (CANVAS_W * 0.88) / totalW : 1.0;
 
       const subFont = `${preset.subWeight} ${preset.subSize}px ${preset.family}`;
       ctx.font = subFont;
       const spaceW = ctx.measureText(" ").width * 1.15;
-      const wordWidths = SUB_WORDS.map((w) => ctx.measureText(w).width);
+      const wordWidths = subWords.map((w) => ctx.measureText(w).width);
       let subTotalW = 0;
-      for (let i = 0; i < SUB_WORDS.length; i++) {
-        subTotalW += wordWidths[i] + (i < SUB_WORDS.length - 1 ? spaceW : 0);
+      for (let i = 0; i < subWords.length; i++) {
+        subTotalW += wordWidths[i] + (i < subWords.length - 1 ? spaceW : 0);
       }
       const subFit = subTotalW > CANVAS_W * 0.84 ? (CANVAS_W * 0.84) / subTotalW : 1.0;
 
@@ -441,11 +470,17 @@
     }
 
     function clearWallSlot(side) {
-      if (!slotWasActive[side]) return;
-      slotWasActive[side] = false;
-      if (renderer && typeof renderer.setDynamicTexturedQuad === "function") {
-        renderer.setDynamicTexturedQuad(slotForWall(side), null, null, 0, null, 0, "scene");
+      if (slotWasActive[side]) {
+        slotWasActive[side] = false;
+        if (renderer) {
+          if (typeof renderer.removeSlot === "function") {
+            renderer.removeSlot(slotForWall(side));
+          } else if (typeof renderer.setDynamicTexturedQuad === "function") {
+            renderer.setDynamicTexturedQuad(slotForWall(side), null, null, 0, null, 0, "scene");
+          }
+        }
       }
+      releaseWallCanvas(side);
     }
 
     function clearAllSlots() {
@@ -502,7 +537,7 @@
     }
 
     function renderFrameAt(side, timeSec, isOneShot, fontId) {
-      const ctx = wallCtxs[side];
+      const ctx = ensureWallCanvas(side);
       if (!ctx) return 0;
       ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
       ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
@@ -551,14 +586,14 @@
       baseGrad.addColorStop(0.52, rgbStr(rgb.r, rgb.g, rgb.b));
       baseGrad.addColorStop(1, botColor);
 
-      for (let i = 0; i < TITLE_CHARS.length; i++) {
-        const ch = TITLE_CHARS[i];
+      for (let i = 0; i < titleChars.length; i++) {
+        const ch = titleChars[i];
         const cw = m.charWidths[i] * m.fitScale;
         const cx = cursorX + cw * 0.5;
         cursorX += cw + preset.titleSpacing * m.fitScale;
         if (ch === " ") continue;
 
-        const frac = TITLE_CHARS.length > 1 ? i / (TITLE_CHARS.length - 1) : 0;
+        const frac = titleChars.length > 1 ? i / (titleChars.length - 1) : 0;
         const inStart = frac * 0.14;
         const inProg = clamp((u - inStart) / 0.15, 0, 1);
         const outStart = 0.70 + frac * 0.12;
@@ -648,13 +683,13 @@
       const subY = CANVAS_H * 0.685;
       let subX = CANVAS_W * 0.5 - (m.subTotalW * m.subFit) * 0.5;
 
-      for (let i = 0; i < SUB_WORDS.length; i++) {
-        const wText = SUB_WORDS[i];
+      for (let i = 0; i < subWords.length; i++) {
+        const wText = subWords[i];
         const ww = m.wordWidths[i] * m.subFit;
         const wx = subX + ww * 0.5;
         subX += ww + m.spaceW * m.subFit;
 
-        const frac = SUB_WORDS.length > 1 ? i / (SUB_WORDS.length - 1) : 0;
+        const frac = subWords.length > 1 ? i / (subWords.length - 1) : 0;
         const wIn = clamp((u - (0.14 + frac * 0.10)) / 0.16, 0, 1);
         const wOut = clamp((u - (0.72 + frac * 0.08)) / 0.15, 0, 1);
         const wAlpha = clamp(easeOutCubic(wIn) * (1.0 - easeInCubic(wOut)), 0, 1);
@@ -805,6 +840,17 @@
       if (!patch || typeof patch !== "object") return;
       const wasEnabled = params.enabled;
       if ("enabled" in patch) params.enabled = Boolean(patch.enabled);
+      if ("userOneShotOnGo" in patch) params.userOneShotOnGo = Boolean(patch.userOneShotOnGo);
+      let textChanged = false;
+      if ("titleText" in patch && typeof patch.titleText === "string") {
+        params.titleText = patch.titleText;
+        textChanged = true;
+      }
+      if ("subtitleText" in patch && typeof patch.subtitleText === "string") {
+        params.subtitleText = patch.subtitleText;
+        textChanged = true;
+      }
+      if (textChanged) rebuildTextTokens();
       if ("fontId" in patch) params.fontId = normalizeFontId(patch.fontId);
       if ("duration" in patch) {
         params.duration = clamp(Number(patch.duration) || DEFAULT_PARAMS.duration, 1.5, 20.0);
@@ -882,12 +928,16 @@
     function reset() {
       const keepEnabled = params.enabled;
       params.fontId = DEFAULT_PARAMS.fontId;
+      params.userOneShotOnGo = DEFAULT_PARAMS.userOneShotOnGo;
+      params.titleText = DEFAULT_TITLE_TEXT;
+      params.subtitleText = DEFAULT_SUBTITLE_TEXT;
       params.duration = DEFAULT_PARAMS.duration;
       params.wall = DEFAULT_PARAMS.wall;
       params.opacity = DEFAULT_PARAMS.opacity;
       params.color = DEFAULT_PARAMS.color;
       params.enabled = keepEnabled;
       params.walls = makeDefaultWallLayouts();
+      rebuildTextTokens();
       for (let i = 0; i < VERTICAL_WALLS.length; i++) geomDirty[VERTICAL_WALLS[i]] = true;
       loopElapsed = 0.0;
       saveStored(params);
@@ -897,6 +947,9 @@
     function exportPreset() {
       return {
         version: 1,
+        userOneShotOnGo: params.userOneShotOnGo !== false,
+        titleText: params.titleText,
+        subtitleText: params.subtitleText,
         fontId: params.fontId,
         duration: Number(params.duration.toFixed(2)),
         opacity: Number(params.opacity.toFixed(2)),
@@ -914,6 +967,9 @@
     function importPreset(data) {
       if (!data || typeof data !== "object") return false;
       const patch = {};
+      if ("userOneShotOnGo" in data) patch.userOneShotOnGo = Boolean(data.userOneShotOnGo);
+      if ("titleText" in data && typeof data.titleText === "string") patch.titleText = data.titleText;
+      if ("subtitleText" in data && typeof data.subtitleText === "string") patch.subtitleText = data.subtitleText;
       if ("fontId" in data) patch.fontId = data.fontId;
       if ("duration" in data) patch.duration = data.duration;
       if ("opacity" in data) patch.opacity = data.opacity;
