@@ -11,7 +11,7 @@
     { time: 105.6, label: "3. Ar Verjelenn" },
     { time: 158.6, label: "4. Ar Bennerezh" },
     { time: 212.0, label: "5. Les Anges (Gloria)" },
-    { time: 269.6, label: "6. Compère Guilleri" }
+    { time: 295.2, label: "6. Compère Guilleri" }
   ];
 
   const CHOIR_LIGHT_PRESETS = {

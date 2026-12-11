@@ -682,8 +682,10 @@
     pushDisc(cx, clothY + 0.002 * s, cz, 0.212 * s, 0.212 * s * 0.60, 22, 2, true);
 
     const surfY = clothY + 0.002 * s;
+    const wareParts = [];
 
     // 2. THÉIÈRE SAUGE-TURQUOISE AVEC BEC, ANSE & DESSOUS-DE-PLAT
+    const tpStart = pos.length;
     const tpX = cx - 0.058 * s;
     const tpZ = cz - 0.018 * s;
     // Dessous-de-plat en noyer
@@ -725,6 +727,7 @@
       [tpX - 0.082 * s, potBaseY + 0.046 * s, tpZ],
       [tpX - 0.048 * s, potBaseY + 0.024 * s, tpZ]
     ], [0.007 * s, 0.0075 * s, 0.007 * s, 0.007 * s], 8, 3);
+    wareParts.push({ kind: "teapot", startFloat: tpStart, endFloat: pos.length, x: tpX, y: surfY, z: tpZ, hop: 0.042, tilt: 0.22, phase: 0.0 });
 
     // 3. QUATRE TASSES PASTEL SUR SOUCOUPES AVEC THÉ AMBRÉ CHAUD
     const cups = [
@@ -734,6 +737,7 @@
       { ox: 0.180, oz: 0.022, mat: 9, rot: -0.6 }
     ];
     for (let i = 0; i < cups.length; i++) {
+      const cupStart = pos.length;
       const cp = cups[i];
       const uX = cx + cp.ox * s;
       const uZ = cz + cp.oz * s;
@@ -764,9 +768,11 @@
         [uX + cosC * 0.017 * s, cY + 0.009 * s, uZ + sinC * 0.017 * s]
       ], [0.0035 * s, 0.0035 * s, 0.0035 * s, 0.0035 * s], 6, cp.mat);
       steamSources.push([uX, cY + 0.033 * s, uZ]);
+      wareParts.push({ kind: "cup", startFloat: cupStart, endFloat: pos.length, x: uX, y: surfY, z: uZ, hop: 0.034, tilt: 0.19, phase: (i + 1) * 0.85 });
     }
 
     // 4. POT À LAIT PORCELAINE (GAUCHE)
+    const mkStart = pos.length;
     const mkX = cx - 0.172 * s;
     const mkZ = cz - 0.034 * s;
     pushLathe(mkX, surfY, mkZ, [
@@ -782,8 +788,10 @@
       [mkX - 0.026 * s, surfY + 0.014 * s, mkZ],
       [mkX - 0.018 * s, surfY + 0.012 * s, mkZ]
     ], [0.0035 * s, 0.0035 * s, 0.0035 * s, 0.0035 * s], 6, 4);
+    wareParts.push({ kind: "milk_jug", startFloat: mkStart, endFloat: pos.length, x: mkX, y: surfY, z: mkZ, hop: 0.026, tilt: 0.15, phase: 2.1 });
 
     // 5. BOÎTE À THÉ FESTIVE ROUGE & OR (FOND GAUCHE)
+    const tinStart = pos.length;
     const tinX = cx - 0.128 * s;
     const tinZ = cz - 0.088 * s;
     pushLathe(tinX, surfY, tinZ, [
@@ -795,8 +803,10 @@
       [0.028 * s, 0.066 * s],
       [0.004 * s, 0.070 * s]
     ], 14, 11, 1, 1);
+    wareParts.push({ kind: "tea_tin", startFloat: tinStart, endFloat: pos.length, x: tinX, y: surfY, z: tinZ, hop: 0.020, tilt: 0.10, phase: 3.0 });
 
     // 6. SUCRIER PORCELAINE & COUVERCLE CORAIL (FOND DROITE)
+    const sugStart = pos.length;
     const sugX = cx + 0.045 * s;
     const sugZ = cz - 0.074 * s;
     pushLathe(sugX, surfY, sugZ, [
@@ -814,8 +824,10 @@
       [0.008 * s, 0.049 * s],
       [0.001 * s, 0.052 * s]
     ], 8, 11, 1, 1);
+    wareParts.push({ kind: "sugar_bowl", startFloat: sugStart, endFloat: pos.length, x: sugX, y: surfY, z: sugZ, hop: 0.024, tilt: 0.14, phase: 1.4 });
 
     // 7. ASSIETTE DE BISCUITS & MACARONS PASTEL (DROITE)
+    const plStart = pos.length;
     const plX = cx + 0.126 * s;
     const plZ = cz - 0.018 * s;
     pushLathe(plX, surfY, plZ, [
@@ -844,6 +856,7 @@
         [0.001 * s, tr.h * 1.05 * s]
       ], 10, tr.mat, 1, 1);
     }
+    wareParts.push({ kind: "biscuit_plate", startFloat: plStart, endFloat: pos.length, x: plX, y: surfY, z: plZ, hop: 0.018, tilt: 0.09, phase: 2.5 });
 
     const posArr = new Float32Array(pos);
     const uvArr = new Float32Array(uv);
@@ -855,6 +868,7 @@
       uvs: uvArr,
       vertexCount: (posArr.length / 3) | 0,
       steamSources,
+      wareParts,
       center: [cx, floorY + 0.12 * s, cz],
       scale: s,
       rxTbl,
@@ -5720,6 +5734,139 @@
         return;
       }
 
+      if (variant === "eclipse_morph") {
+        const ringY = 0.72;
+        const ringZ = -1.08;
+        const morph = smoothstep(0.0, 14.0, t);
+        const pulse = 0.82 + 0.18 * Math.sin(t * 3.1);
+        const colCyan = [0.22, 0.74, 0.97];
+
+        // 1. Roue externe modulée développant des festons/engrenages gothiques façon Elfman (36 * 6 = 216 sommets)
+        const outerSegs = 36;
+        const outerSpin = t * (0.35 + morph * 0.25) * speedScale;
+        const aOuter = clamp((0.72 + morph * 0.12) * intensity * pulse, 0.0, 0.94);
+        for (let s = 0; s < outerSegs; s++) {
+          if (vCursor + 6 > maxVerts) break;
+          const a0 = (s / outerSegs) * Math.PI * 2.0 + outerSpin;
+          const a1 = ((s + 1) / outerSegs) * Math.PI * 2.0 + outerSpin;
+          const modIn0 = morph * 0.032 * Math.sin(a0 * 6.0 - t * 1.6);
+          const modIn1 = morph * 0.032 * Math.sin(a1 * 6.0 - t * 1.6);
+          const radIn0 = 0.50 + modIn0;
+          const radIn1 = 0.50 + modIn1;
+          const tooth0 = morph * (0.09 * Math.sin(a0 * 12.0 + t * 2.2) + 0.04 * Math.cos(a0 * 6.0 - t * 1.4));
+          const tooth1 = morph * (0.09 * Math.sin(a1 * 12.0 + t * 2.2) + 0.04 * Math.cos(a1 * 6.0 - t * 1.4));
+          const radOut0 = 0.62 + morph * 0.06 + tooth0;
+          const radOut1 = 0.62 + morph * 0.06 + tooth1;
+          const m0 = 0.5 + 0.5 * Math.sin(a0 * 2.0 + t * 1.7);
+          const cShift = morph * (0.35 + 0.35 * Math.cos(a0 * 3.0 - t * 1.2));
+          const rc = lerp(lerp(colA[0], colB[0], m0), colCyan[0], cShift);
+          const gc = lerp(lerp(colA[1], colB[1], m0), colCyan[1], cShift);
+          const bc = lerp(lerp(colA[2], colB[2], m0), colCyan[2], cShift);
+          const ix0 = Math.cos(a0) * radIn0, iy0 = ringY + Math.sin(a0) * radIn0;
+          const ix1 = Math.cos(a1) * radIn1, iy1 = ringY + Math.sin(a1) * radIn1;
+          const ox0 = Math.cos(a0) * radOut0, oy0 = ringY + Math.sin(a0) * radOut0;
+          const ox1 = Math.cos(a1) * radOut1, oy1 = ringY + Math.sin(a1) * radOut1;
+          pushVert(ix0, iy0, ringZ, lerp(rc, 1.0, boostTint), lerp(gc, 1.0, boostTint), lerp(bc, 1.0, boostTint), aOuter);
+          pushVert(ox0, oy0, ringZ, rc, gc, bc, 0.0);
+          pushVert(ox1, oy1, ringZ, rc, gc, bc, 0.0);
+          pushVert(ix0, iy0, ringZ, lerp(rc, 1.0, boostTint), lerp(gc, 1.0, boostTint), lerp(bc, 1.0, boostTint), aOuter);
+          pushVert(ox1, oy1, ringZ, rc, gc, bc, 0.0);
+          pushVert(ix1, iy1, ringZ, lerp(rc, 1.0, boostTint), lerp(gc, 1.0, boostTint), lerp(bc, 1.0, boostTint), aOuter);
+        }
+
+        // 2. Seconde roue concentrique contre-rotative façon mécanisme d'horloge (28 * 6 = 168 sommets)
+        const innerSegs = 28;
+        const innerSpin = -t * 0.62 * speedScale;
+        const aInner = clamp((0.25 + 0.75 * morph) * 0.68 * intensity * pulse, 0.0, 0.90);
+        if (aInner > 0.02) {
+          for (let s = 0; s < innerSegs; s++) {
+            if (vCursor + 6 > maxVerts) break;
+            const a0 = (s / innerSegs) * Math.PI * 2.0 + innerSpin;
+            const a1 = ((s + 1) / innerSegs) * Math.PI * 2.0 + innerSpin;
+            const rI0 = 0.25 + 0.03 * Math.sin(a0 * 7.0 + t * 2.5);
+            const rI1 = 0.25 + 0.03 * Math.sin(a1 * 7.0 + t * 2.5);
+            const rO0 = 0.35 + morph * 0.055 * Math.cos(a0 * 7.0 + t * 2.5);
+            const rO1 = 0.35 + morph * 0.055 * Math.cos(a1 * 7.0 + t * 2.5);
+            const m0 = 0.5 + 0.5 * Math.cos(a0 * 3.0 - t * 2.1);
+            const rc = lerp(colB[0], colCyan[0], m0 * morph);
+            const gc = lerp(colB[1], colCyan[1], m0 * morph);
+            const bc = lerp(colB[2], colCyan[2], m0 * morph);
+            pushVert(Math.cos(a0) * rI0, ringY + Math.sin(a0) * rI0, ringZ + 0.015, rc, gc, bc, aInner);
+            pushVert(Math.cos(a0) * rO0, ringY + Math.sin(a0) * rO0, ringZ + 0.015, rc, gc, bc, aInner * 0.2);
+            pushVert(Math.cos(a1) * rO1, ringY + Math.sin(a1) * rO1, ringZ + 0.015, rc, gc, bc, aInner * 0.2);
+            pushVert(Math.cos(a0) * rI0, ringY + Math.sin(a0) * rI0, ringZ + 0.015, rc, gc, bc, aInner);
+            pushVert(Math.cos(a1) * rO1, ringY + Math.sin(a1) * rO1, ringZ + 0.015, rc, gc, bc, aInner * 0.2);
+            pushVert(Math.cos(a1) * rI1, ringY + Math.sin(a1) * rI1, ringZ + 0.015, rc, gc, bc, aInner);
+          }
+        }
+
+        // 3. 12 rayons-spirales modulés qui se vrillent et respirent (12 * 12 = 144 sommets)
+        const bladeCount = 12;
+        for (let b = 0; b < bladeCount; b++) {
+          if (vCursor + 12 > maxVerts) break;
+          const angBase = (b / bladeCount) * Math.PI * 2.0 + t * (0.22 + morph * 0.24) * speedScale;
+          const twist = morph * 0.42 * Math.sin(t * 1.8 + b * 0.9);
+          const angTip = angBase + twist;
+          const ca0 = Math.cos(angBase), sa0 = Math.sin(angBase);
+          const tx0 = -sa0, ty0 = ca0;
+          const ca1 = Math.cos(angTip), sa1 = Math.sin(angTip);
+          const tx1 = -sa1, ty1 = ca1;
+          const rStart = 0.54;
+          const rEnd = 1.04 + morph * 0.14 * Math.sin(t * 2.4 + b);
+          const w0 = 0.025 + morph * 0.012;
+          const w1 = 0.095 + morph * 0.035;
+          const rc = b % 3 === 0 ? colA[0] : (b % 3 === 1 ? colB[0] : colCyan[0]);
+          const gc = b % 3 === 0 ? colA[1] : (b % 3 === 1 ? colB[1] : colCyan[1]);
+          const bc = b % 3 === 0 ? colA[2] : (b % 3 === 1 ? colB[2] : colCyan[2]);
+          const ab = clamp(0.34 * intensity * pulse, 0.0, 0.58);
+          const p0L = [ca0 * rStart - tx0 * w0, ringY + sa0 * rStart - ty0 * w0, ringZ + 0.02];
+          const p0R = [ca0 * rStart + tx0 * w0, ringY + sa0 * rStart + ty0 * w0, ringZ + 0.02];
+          const p1R = [ca1 * rEnd + tx1 * w1, ringY + sa1 * rEnd + ty1 * w1, ringZ + 0.14];
+          const p1L = [ca1 * rEnd - tx1 * w1, ringY + sa1 * rEnd - ty1 * w1, ringZ + 0.14];
+          pushVert(p0L[0], p0L[1], p0L[2], rc, gc, bc, ab);
+          pushVert(p0R[0], p0R[1], p0R[2], rc, gc, bc, ab);
+          pushVert(p1R[0], p1R[1], p1R[2], rc, gc, bc, 0.0);
+          pushVert(p0L[0], p0L[1], p0L[2], rc, gc, bc, ab);
+          pushVert(p1R[0], p1R[1], p1R[2], rc, gc, bc, 0.0);
+          pushVert(p1L[0], p1L[1], p1L[2], rc, gc, bc, 0.0);
+          pushVert(p0L[0] * 0.90, lerp(ringY, p0L[1], 0.90), ringZ + 0.01, rc, gc, bc, ab * 0.52);
+          pushVert(p0R[0] * 0.90, lerp(ringY, p0R[1], 0.90), ringZ + 0.01, rc, gc, bc, ab * 0.52);
+          pushVert(p0R[0], p0R[1], p0R[2], rc, gc, bc, ab);
+          pushVert(p0L[0] * 0.90, lerp(ringY, p0L[1], 0.90), ringZ + 0.01, rc, gc, bc, ab * 0.52);
+          pushVert(p0R[0], p0R[1], p0R[2], rc, gc, bc, ab);
+          pushVert(p0L[0], p0L[1], p0L[2], rc, gc, bc, ab);
+        }
+
+        // 4. Poussières orbitales autour de la roue transformée (<= 100 * 6 = 600 sommets)
+        const moteCount = Math.min(count, 100);
+        for (let i = 0; i < moteCount; i++) {
+          if (vCursor + 6 > maxVerts) break;
+          const s = FX_SEEDS[i];
+          const orbAng = s.angle0 + t * (0.45 + s.speed * 0.65) * speedScale;
+          const orbR = 0.28 + (i % 9) * 0.095 + Math.sin(t * 2.2 + s.phase) * 0.06;
+          const px = Math.cos(orbAng) * orbR;
+          const py = clamp(ringY + Math.sin(orbAng) * orbR * 0.82, yMin, yMin + heightSpan);
+          const pz = ringZ + 0.08 + ((i % 5) - 2) * 0.06;
+          const dx = camPos[0] - px;
+          const dz = camPos[2] - pz;
+          const dLen = Math.hypot(dx, dz) || 1.0;
+          const rx = dz / dLen;
+          const rz = -dx / dLen;
+          const tw = 0.48 + 0.52 * Math.sin(t * 4.4 + s.phase);
+          const a = clamp(s.alpha * intensity * tw, 0.0, 0.95);
+          const sz = s.size * (0.9 + morph * 0.25);
+          const rc = i % 3 === 0 ? colA[0] : (i % 3 === 1 ? colB[0] : colCyan[0]);
+          const gc = i % 3 === 0 ? colA[1] : (i % 3 === 1 ? colB[1] : colCyan[1]);
+          const bc = i % 3 === 0 ? colA[2] : (i % 3 === 1 ? colB[2] : colCyan[2]);
+          const pts = [[0, sz * 1.4], [sz * 0.85, 0], [0, -sz * 1.4], [0, sz * 1.4], [0, -sz * 1.4], [-sz * 0.85, 0]];
+          for (let k = 0; k < 6; k++) {
+            pushVert(px + rx * pts[k][0], py + pts[k][1], pz + rz * pts[k][0], lerp(rc, 1.0, boostTint), lerp(gc, 1.0, boostTint), lerp(bc, 1.0, boostTint), a);
+          }
+        }
+        renderer.setDynamicMesh(FX_SLOT_ID, fxPositions, fxColors, vCursor, "scene");
+        return;
+      }
+
       if (variant === "cathedral_rays") {
         const rCfg = config.room || {};
         const rScale = Number(rCfg.scale) || 0.001;
@@ -5923,7 +6070,10 @@
       }
 
       // Animation "danse avec la table" quand choir_dance est en style "table_dance" (ou withTable)
+      // + rebond rythmique de la vaisselle (tasses, théière, etc.) pendant la danse, le ménage ou le chant
       const dance = transitionState && transitionState.dance && transitionState.dance.active ? transitionState.dance : null;
+      const cleanup = transitionState && transitionState.cleanup && transitionState.cleanup.active ? transitionState.cleanup : null;
+      const wave = transitionState && transitionState.wave && transitionState.wave.active ? transitionState.wave : null;
       const isTableDance = Boolean(dance && (String(dance.style || "") === "table_dance" || dance.withTable));
       let dOffX = 0.0;
       let dHopY = 0.0;
@@ -5932,37 +6082,111 @@
       let dRoll = 0.0;
       let activeTablePositions = teaGeomCache.positions;
       teaDancingNow = false;
+
+      let tableEnv = 0.0;
       if (isTableDance) {
         const u = clamp(Number(dance.progress) || 0.0, 0.0, 1.0);
         const sm = (x) => {
           const c = clamp(x, 0.0, 1.0);
           return c * c * c * (c * (c * 6.0 - 15.0) + 10.0);
         };
-        const env = sm(u / 0.14) * (1.0 - sm((u - 0.86) / 0.14));
-        if (env > 1e-4) {
+        tableEnv = sm(u / 0.14) * (1.0 - sm((u - 0.86) / 0.14));
+        if (tableEnv > 1e-4) {
           const cycles = Math.max(0.5, Number(dance.cycles) || 4.0);
           const amp = clamp(Number(dance.amplitude !== undefined ? dance.amplitude : 1.0), 0.1, 2.0);
           const dir = Number(dance.direction !== undefined ? dance.direction : 1) >= 0 ? 1 : -1;
           const ph = u * Math.PI * 2.0 * cycles;
-          dHopY = Math.pow(Math.abs(Math.sin(ph)), 1.4) * 0.068 * amp * env;
-          dOffX = Math.sin(ph * 0.5) * 0.095 * amp * env * dir;
-          dOffZ = Math.cos(ph * 0.5) * 0.055 * amp * env;
-          dYaw = Math.sin(ph * 0.5) * 0.38 * amp * env * dir;
-          dRoll = Math.sin(ph) * 0.14 * amp * env;
+          dHopY = Math.pow(Math.abs(Math.sin(ph)), 1.4) * 0.068 * amp * tableEnv;
+          dOffX = Math.sin(ph * 0.5) * 0.095 * amp * tableEnv * dir;
+          dOffZ = Math.cos(ph * 0.5) * 0.055 * amp * tableEnv;
+          dYaw = Math.sin(ph * 0.5) * 0.38 * amp * tableEnv * dir;
+          dRoll = Math.sin(ph) * 0.14 * amp * tableEnv;
           teaDancingNow = true;
+        }
+      }
 
-          const srcPos = teaGeomCache.positions;
-          if (!teaAnimPositions || teaAnimPositions.length !== srcPos.length) {
-            teaAnimPositions = new Float32Array(srcPos.length);
+      // Énergie de rebond de la vaisselle sur la table (tasses, théière, sucrier...)
+      let wareEnergy = 0.0;
+      let warePhaseBase = teaSteamClock * Math.PI * (100.0 / 60.0);
+      if (dance) {
+        const u = clamp(Number(dance.progress) || 0.0, 0.0, 1.0);
+        const env = clamp(Math.min(u / 0.08, (1.0 - u) / 0.08), 0.0, 1.0);
+        const amp = clamp(Number(dance.amplitude !== undefined ? dance.amplitude : 1.0), 0.2, 2.0);
+        wareEnergy = Math.max(wareEnergy, env * amp);
+        const cycles = Math.max(1.0, Number(dance.cycles) || 4.0);
+        warePhaseBase = u * Math.PI * 2.0 * cycles * 2.0;
+      }
+      if (cleanup) {
+        const u = clamp(Number(cleanup.progress) || 0.0, 0.0, 1.0);
+        const env = clamp(Math.min(u / 0.05, (1.0 - u) / 0.08), 0.0, 1.0);
+        wareEnergy = Math.max(wareEnergy, (cleanup.finaleDance ? 1.15 : 0.72) * env);
+      }
+      if (wave) {
+        const u = clamp(Number(wave.progress) || 0.0, 0.0, 1.0);
+        const env = clamp(Math.min(u / 0.08, (1.0 - u) / 0.08), 0.0, 1.0);
+        wareEnergy = Math.max(wareEnergy, 0.78 * env);
+      }
+      if (wareEnergy < 0.05 && timelinePlaying) {
+        const ae = getAudioEngine();
+        const vs = ae && typeof ae.getVoiceStates === "function" ? ae.getVoiceStates() : null;
+        const cs = ae && typeof ae.getCarillonState === "function" ? ae.getCarillonState() : null;
+        let activeSum = 0.0;
+        if (Array.isArray(vs)) {
+          for (let i = 0; i < vs.length; i++) {
+            if (vs[i] && vs[i].singing) activeSum += Number(vs[i].intensity) || 0.5;
           }
+        }
+        if (cs && cs.active && cs.playing) activeSum += 0.6;
+        if (activeSum > 0.2) {
+          wareEnergy = Math.max(wareEnergy, clamp(activeSum * 0.22, 0.0, 0.85));
+        }
+      }
+
+      const wareParts = teaGeomCache.wareParts;
+      const doTableMotion = isTableDance && tableEnv > 1e-4;
+      const doWareBounce = Boolean(wareParts && wareParts.length && wareEnergy > 1e-3);
+      if (doTableMotion || doWareBounce) {
+        const srcPos = teaGeomCache.positions;
+        if (!teaAnimPositions || teaAnimPositions.length !== srcPos.length) {
+          teaAnimPositions = new Float32Array(srcPos.length);
+        }
+        teaAnimPositions.set(srcPos);
+
+        if (doWareBounce) {
+          for (let p = 0; p < wareParts.length; p++) {
+            const wp = wareParts[p];
+            const ph = warePhaseBase + wp.phase;
+            const hop = Math.pow(Math.abs(Math.sin(ph)), 1.3) * wp.hop * tblScale * wareEnergy;
+            const roll = Math.sin(ph * 0.5) * wp.tilt * Math.min(1.3, wareEnergy);
+            const yaw = Math.cos(ph * 0.5) * wp.tilt * 0.7 * Math.min(1.3, wareEnergy);
+            const cr = Math.cos(roll);
+            const sr = Math.sin(roll);
+            const cyw = Math.cos(yaw);
+            const syw = Math.sin(yaw);
+            for (let k = wp.startFloat; k < wp.endFloat; k += 3) {
+              const lx = srcPos[k] - wp.x;
+              const ly = srcPos[k + 1] - wp.y;
+              const lz = srcPos[k + 2] - wp.z;
+              const rx = lx * cr - ly * sr;
+              const ry = lx * sr + ly * cr;
+              const wx = rx * cyw + lz * syw;
+              const wz = -rx * syw + lz * cyw;
+              teaAnimPositions[k] = wp.x + wx;
+              teaAnimPositions[k + 1] = wp.y + ry + hop;
+              teaAnimPositions[k + 2] = wp.z + wz;
+            }
+          }
+        }
+
+        if (doTableMotion) {
           const cy = Math.cos(dYaw);
           const sy = Math.sin(dYaw);
           const cr = Math.cos(dRoll);
           const sr = Math.sin(dRoll);
           for (let k = 0; k < srcPos.length; k += 3) {
-            const lx = srcPos[k] - tblX;
-            const ly = srcPos[k + 1] - floorY;
-            const lz = srcPos[k + 2] - tblZ;
+            const lx = teaAnimPositions[k] - tblX;
+            const ly = teaAnimPositions[k + 1] - floorY;
+            const lz = teaAnimPositions[k + 2] - tblZ;
             // Inclinaison rythmique (roll) puis pivot yaw autour de la base de la table
             const rx = lx * cr - ly * sr;
             const ry = lx * sr + ly * cr;
@@ -5972,10 +6196,11 @@
             teaAnimPositions[k + 1] = floorY + ry + dHopY;
             teaAnimPositions[k + 2] = tblZ + wz + dOffZ;
           }
-          teaMeshVersion++;
-          teaAnimPositions._h2Version = teaMeshVersion;
-          activeTablePositions = teaAnimPositions;
         }
+
+        teaMeshVersion++;
+        teaAnimPositions._h2Version = teaMeshVersion;
+        activeTablePositions = teaAnimPositions;
       }
       teaDanceOffset[0] = dOffX;
       teaDanceOffset[1] = dHopY;
