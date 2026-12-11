@@ -3367,18 +3367,61 @@
     ctx.globalAlpha *= smoothstep(0.0, 0.25, strength);
 
     if (propType === "broom") {
-      // Balai en bois & paille qui balaie rythmiquement devant le dino
+      // Balai en bois & paille — passe en mode "sabre laser Star Wars" avant le retour aux chaises
+      const saber = clamp(anim && anim.cleanupSaber !== undefined ? Number(anim.cleanupSaber) : 0.0, 0.0, 1.0);
       const sweep = Math.sin(phase * 5.2) * 0.42;
+      const fig8X = Math.sin(phase * 6.4) * 34.0 * saber;
+      const fig8Y = Math.sin(phase * 12.8) * 18.0 * saber;
+      const bx = lerp(292, 266, saber) + fig8X;
+      const by = lerp(392, 326, saber) + fig8Y;
+      const jediSpin = phase * 11.4 + Math.sin(phase * 5.2) * 1.45;
+      const rotAngle = saber > 0.02 ? lerp(0.28 + sweep, jediSpin, smoothstep(0.0, 0.55, saber)) : (0.28 + sweep);
+
       ctx.save();
-      ctx.translate(292, 392);
-      ctx.rotate(0.28 + sweep);
+      ctx.translate(bx, by);
+
+      // Traînées lumineuses circulaires façon sabre laser en moulinet Star Wars
+      if (saber > 0.05) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let k = 0; k < 3; k++) {
+          const arcStart = rotAngle - 0.15 - k * 0.55;
+          const arcEnd = arcStart - 1.15;
+          const rad = 82 + k * 14;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, arcEnd, arcStart);
+          ctx.strokeStyle = k === 0
+            ? `rgba(125, 211, 252, ${(0.55 * saber).toFixed(3)})`
+            : (k === 1
+              ? `rgba(56, 189, 248, ${(0.36 * saber).toFixed(3)})`
+              : `rgba(254, 240, 138, ${(0.28 * saber).toFixed(3)})`);
+          ctx.lineWidth = (18 - k * 4.5) * saber;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      ctx.rotate(rotAngle);
+
+      // Halo plasma sabre laser le long du manche en mode Star Wars
+      if (saber > 0.05) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = `rgba(56, 189, 248, ${(0.42 * saber).toFixed(3)})`;
+        ctx.fillRect(-13, -74, 26, 148);
+        ctx.fillStyle = `rgba(224, 242, 254, ${(0.68 * saber).toFixed(3)})`;
+        ctx.fillRect(-6, -68, 12, 136);
+        ctx.restore();
+      }
+
       // Manche en bois chaud
       cutoutPoly(ctx, [
         [-4.5, -56], [4.5, -56], [3.5, 62], [-3.5, 62]
       ], "#b4783e", { dx: 1.5, dy: 2.5 });
       fillPoly(ctx, [
         [-2.0, -52], [1.8, -52], [1.4, 58], [-1.5, 58]
-      ], "#e6b47a");
+      ], saber > 0.25 ? "#e0f2fe" : "#e6b47a");
       // Ligature rouge
       cutoutPoly(ctx, [
         [-11, 56], [11, 56], [14, 70], [-14, 70]
@@ -3390,11 +3433,16 @@
       fillPoly(ctx, [
         [-9, 71], [9, 71], [17, 101], [5, 99], [0, 104], [-7, 99], [-16, 101]
       ], "#fde047");
-      // Petites poussières / étoiles balayées
+      // Petites poussières / étincelles plasma balayées
       const spk = 0.5 + 0.5 * Math.sin(phase * 8.4);
-      if (spk > 0.25) {
-        drawPaperStar(ctx, 26 * (sweep >= 0 ? 1 : -1), 112, 8.5 * spk, phase * 3.0, "#fef08a");
-        drawPaperStar(ctx, 38 * (sweep >= 0 ? -1 : 1), 104, 6.0 * (1.2 - spk), -phase * 2.4, "#e0f2fe");
+      if (spk > 0.25 || saber > 0.15) {
+        const starMul = 1.0 + saber * 0.9;
+        drawPaperStar(ctx, 26 * (sweep >= 0 ? 1 : -1), 112, 8.5 * Math.max(spk, saber) * starMul, phase * 3.0, "#fef08a");
+        drawPaperStar(ctx, 38 * (sweep >= 0 ? -1 : 1), 104, 6.0 * (1.2 - spk * 0.5) * starMul, -phase * 2.4, "#7dd3fc");
+        if (saber > 0.15) {
+          drawPaperStar(ctx, -18, -68, 11.0 * saber, phase * 9.0, "#bae6fd");
+          drawPaperStar(ctx, 22, -46, 8.5 * saber, -phase * 7.5, "#fef08a");
+        }
       }
       ctx.restore();
     } else if (propType === "duster") {
@@ -5944,6 +5992,128 @@
         return;
       }
 
+      if (variant === "shooting_stars") {
+        // Pluie d'étoiles filantes diagonales avec traînées lumineuses dans le ciel de la salle
+        const starCount = clamp(Math.round(count / 4), 10, 24);
+        const tailSegs = 5;
+        for (let i = 0; i < starCount; i++) {
+          if (vCursor + 36 > maxVerts) break;
+          const s = FX_SEEDS[i];
+          const cycleDur = (1.35 + (i % 7) * 0.26) / Math.max(0.35, speedScale);
+          const localC = ((t + s.phase * 1.9 + i * 0.43) % cycleDur + cycleDur) % cycleDur;
+          const activeFrac = 0.64;
+          const u = localC / (cycleDur * activeFrac);
+          if (u > 1.0) continue;
+
+          // Trajectoire en arc dans la moitié supérieure de la pièce (autour et au-dessus de la chorale)
+          const dirSign = (i % 3 === 0) ? -1.0 : 1.0;
+          const baseAz = -1.35 + ((i * 0.6180339) % 1.0) * 2.70;
+          const az0 = baseAz - dirSign * 0.68;
+          const az1 = baseAz + dirSign * 0.68;
+          const az = lerp(az0, az1, u);
+          const radius = 1.25 + (i % 4) * 0.18;
+          const y0 = 1.18 + (i % 5) * 0.11;
+          const y1 = 0.48 + (i % 4) * 0.12;
+          const px = Math.sin(az) * radius;
+          const pz = -Math.cos(az) * radius;
+          const py = lerp(y0, y1, u) + Math.sin(u * Math.PI) * 0.08;
+
+          const uPrev = Math.max(0.0, u - 0.16);
+          const azPrev = lerp(az0, az1, uPrev);
+          const tx = Math.sin(azPrev) * radius - px;
+          const tz = -Math.cos(azPrev) * radius - pz;
+          const ty = (lerp(y0, y1, uPrev) + Math.sin(uPrev * Math.PI) * 0.08) - py;
+          const tLen = Math.hypot(tx, ty, tz) || 0.001;
+          const ux = tx / tLen;
+          const uy = ty / tLen;
+          const uz = tz / tLen;
+
+          // Vecteur perpendiculaire face caméra pour épaissir la traînée
+          const vx = camPos[0] - px;
+          const vy = camPos[1] - py;
+          const vz = camPos[2] - pz;
+          let sx = uy * vz - uz * vy;
+          let sy = uz * vx - ux * vz;
+          let sz = ux * vy - uy * vx;
+          const sLen = Math.hypot(sx, sy, sz) || 1.0;
+          sx /= sLen; sy /= sLen; sz /= sLen;
+
+          const env = Math.sin(u * Math.PI);
+          const headAlpha = clamp(env * intensity * 1.15, 0.0, 1.0);
+          const coreCol = (i % 2 === 0) ? colA : colB;
+          const tailLen = 0.42 + (i % 3) * 0.11;
+          const baseHalfW = 0.015 + (i % 3) * 0.004;
+
+          // Traînée cométaire en 5 segments dégradés
+          for (let seg = 0; seg < tailSegs; seg++) {
+            const f0 = seg / tailSegs;
+            const f1 = (seg + 1) / tailSegs;
+            const p0x = px + ux * tailLen * f0;
+            const p0y = py + uy * tailLen * f0;
+            const p0z = pz + uz * tailLen * f0;
+            const p1x = px + ux * tailLen * f1;
+            const p1y = py + uy * tailLen * f1;
+            const p1z = pz + uz * tailLen * f1;
+            const w0 = baseHalfW * (1.0 - f0 * 0.85);
+            const w1 = baseHalfW * (1.0 - f1 * 0.92);
+            const a0 = headAlpha * Math.pow(1.0 - f0, 1.55) * 0.88;
+            const a1 = headAlpha * Math.pow(1.0 - f1, 1.55) * 0.88;
+            const r0 = lerp(1.0, coreCol[0], f0);
+            const g0 = lerp(1.0, coreCol[1], f0);
+            const b0 = lerp(1.0, coreCol[2], f0);
+            const r1 = lerp(1.0, coreCol[0], f1);
+            const g1 = lerp(1.0, coreCol[1], f1);
+            const b1 = lerp(1.0, coreCol[2], f1);
+
+            pushVert(p0x + sx * w0, p0y + sy * w0, p0z + sz * w0, r0, g0, b0, a0);
+            pushVert(p0x - sx * w0, p0y - sy * w0, p0z - sz * w0, r0, g0, b0, a0);
+            pushVert(p1x + sx * w1, p1y + sy * w1, p1z + sz * w1, r1, g1, b1, a1);
+
+            pushVert(p0x - sx * w0, p0y - sy * w0, p0z - sz * w0, r0, g0, b0, a0);
+            pushVert(p1x - sx * w1, p1y - sy * w1, p1z - sz * w1, r1, g1, b1, a1);
+            pushVert(p1x + sx * w1, p1y + sy * w1, p1z + sz * w1, r1, g1, b1, a1);
+          }
+
+          // Étoile brillante en tête (losange blanc-or)
+          const dx = camPos[0] - px;
+          const dz = camPos[2] - pz;
+          const dLen = Math.hypot(dx, dz) || 1.0;
+          const rx = dz / dLen;
+          const rz = -dx / dLen;
+          const headSz = 0.032 + (i % 3) * 0.008;
+          const hPts = [[0, headSz], [headSz, 0], [0, -headSz], [0, headSz], [0, -headSz], [-headSz, 0]];
+          for (let k = 0; k < 6; k++) {
+            pushVert(px + rx * hPts[k][0], py + hPts[k][1], pz + rz * hPts[k][0], 1.0, 0.99, 0.92, headAlpha);
+          }
+        }
+
+        // Poussière d'étoiles scintillantes en arrière-plan
+        const dustCount = Math.min(48, Math.floor((maxVerts - vCursor) / 6));
+        for (let i = 0; i < dustCount; i++) {
+          const s = FX_SEEDS[i + 24];
+          const px = s.x0 * 1.15;
+          const py = 0.45 + (s.y0 % 1.05);
+          const pz = s.z0 * 1.15;
+          const dx = camPos[0] - px;
+          const dz = camPos[2] - pz;
+          const dLen = Math.hypot(dx, dz) || 1.0;
+          const rx = dz / dLen;
+          const rz = -dx / dLen;
+          const tw = Math.pow(0.5 + 0.5 * Math.sin(t * (3.2 + s.freq) + s.phase), 2.0);
+          const a = clamp(s.alpha * intensity * (0.15 + 0.85 * tw), 0.0, 0.9);
+          const sz = s.size * (0.55 + 0.65 * tw);
+          const rc = i % 2 === 0 ? colA[0] : colB[0];
+          const gc = i % 2 === 0 ? colA[1] : colB[1];
+          const bc = i % 2 === 0 ? colA[2] : colB[2];
+          const pts = [[0, sz * 1.3], [sz * 0.85, 0], [0, -sz * 1.3], [0, sz * 1.3], [0, -sz * 1.3], [-sz * 0.85, 0]];
+          for (let k = 0; k < 6; k++) {
+            pushVert(px + rx * pts[k][0], py + pts[k][1], pz + rz * pts[k][0], lerp(rc, 1.0, 0.4), lerp(gc, 1.0, 0.4), lerp(bc, 1.0, 0.4), a);
+          }
+        }
+        renderer.setDynamicMesh(FX_SLOT_ID, fxPositions, fxColors, vCursor, "scene");
+        return;
+      }
+
       const goldTone = [1.0, 0.88, 0.42];
       const ivoryTone = [1.0, 0.98, 0.92];
 
@@ -7289,6 +7459,7 @@
         let nextCleanupProp = null;
         let nextCleanupPhase = 0.0;
         let nextCleanupStrength = 0.0;
+        let nextCleanupSaber = 0.0;
 
         if (sw && sw.progress > 0.0) {
           const p = clamp(Number(sw.progress) || 0.0, 0.0, 1.0);
@@ -7489,6 +7660,13 @@
           const inEnv = fadeIn > 0.01 ? smoothstep(0.0, fadeIn, age) : 1.0;
           const outEnv = fadeOut > 0.01 ? (1.0 - smoothstep(Math.max(0.0, dur - fadeOut), dur, age)) : 1.0;
           const cEnv = clamp(inEnv * outEnv, 0.0, 1.0);
+          // Mode "balai Star Wars" dans les dernières secondes juste avant le retour aux chaises
+          const saberEnd = Math.max(0.0, dur - fadeOut + 0.45);
+          const saberStart = Math.max(0.0, dur - fadeOut - 6.8);
+          const saberRaw = cleanup.finaleDance
+            ? smoothstep(saberStart, saberStart + 0.85, age) * (1.0 - smoothstep(Math.max(saberStart + 1.0, saberEnd - 0.9), saberEnd, age))
+            : 0.0;
+          const saberEnv = clamp(saberRaw * cEnv, 0.0, 1.0);
           if (cEnv > 1e-4) {
             const lt = (Number(cleanup.localTime) || 0.0) * (Number(cleanup.speed) || 1.0);
             if (cleanerBySeat.has(i)) {
@@ -7500,9 +7678,17 @@
               let ty = seatP[1];
               let tz = seatP[2];
               if (prop === "broom") {
-                tx = -0.34 + 0.36 * Math.sin(lt * 0.44);
-                tz = -0.02 + 0.26 * Math.cos(lt * 0.58);
-                ty = floorY + 0.03 + Math.abs(Math.sin(lt * 4.2)) * 0.032;
+                const baseTx = -0.34 + 0.36 * Math.sin(lt * 0.44);
+                const baseTz = -0.02 + 0.26 * Math.cos(lt * 0.58);
+                const baseTy = floorY + 0.03 + Math.abs(Math.sin(lt * 4.2)) * 0.032;
+                // Fentes et sauts dynamiques Jedi au centre-devant pendant le moulinet Star Wars
+                const jediTx = -0.06 + 0.26 * Math.sin(lt * 3.2);
+                const jediTz = 0.08 + 0.14 * Math.cos(lt * 4.4);
+                const jediTy = floorY + 0.04 + Math.pow(Math.abs(Math.sin(lt * 5.4)), 1.3) * 0.085;
+                tx = lerp(baseTx, jediTx, saberEnv);
+                tz = lerp(baseTz, jediTz, saberEnv);
+                ty = lerp(baseTy, jediTy, saberEnv);
+                nextCleanupSaber = saberEnv;
               } else if (prop === "duster") {
                 tx = 0.06 + 0.42 * Math.sin(lt * 0.38 + 1.1);
                 tz = -0.24 + 0.22 * Math.sin(lt * 0.68);
@@ -7517,8 +7703,8 @@
                 lerp(seatP[1], ty, cEnv),
                 lerp(seatP[2], tz, cEnv)
               ];
-              nextTilt += Math.sin(lt * 5.2 + i) * 11.0 * cEnv;
-              nextTurnYaw += Math.cos(lt * 0.44 + i) * 18.0 * cEnv;
+              nextTilt += (Math.sin(lt * 5.2 + i) * 11.0 + (prop === "broom" ? Math.sin(lt * 9.6) * 14.0 * saberEnv : 0.0)) * cEnv;
+              nextTurnYaw += (Math.cos(lt * 0.44 + i) * 18.0 + (prop === "broom" ? Math.sin(lt * 4.8) * 28.0 * saberEnv : 0.0)) * cEnv;
               nextTransMotion = Math.max(nextTransMotion, cEnv * 0.92);
               nextCleanupProp = prop;
               nextCleanupPhase = lt;
@@ -7562,7 +7748,8 @@
           ));
         const nextBackView = Math.abs(nextTurnYaw) > 90.0;
         const cleanupChanged = (slot.anim.cleanupProp || null) !== nextCleanupProp ||
-          Math.abs((slot.anim.cleanupStrength || 0.0) - nextCleanupStrength) > 1e-4;
+          Math.abs((slot.anim.cleanupStrength || 0.0) - nextCleanupStrength) > 1e-4 ||
+          Math.abs((slot.anim.cleanupSaber || 0.0) - nextCleanupSaber) > 1e-4;
         if (Math.abs(slot.swapAlpha - nextAlpha) > 1e-4 || posChanged || waveChanged ||
             cleanupChanged || nextCleanupStrength > 0.05 ||
             Math.abs((slot.swapTiltDeg || 0.0) - nextTilt) > 1e-3 ||
@@ -7584,6 +7771,7 @@
         slot.anim.cleanupProp = nextCleanupProp;
         slot.anim.cleanupPhase = nextCleanupPhase;
         slot.anim.cleanupStrength = nextCleanupStrength;
+        slot.anim.cleanupSaber = nextCleanupSaber;
       }
 
       const cSwap = transitionState && transitionState.carillonSwap ? transitionState.carillonSwap : null;
