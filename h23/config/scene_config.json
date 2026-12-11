@@ -130,7 +130,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.2.150"
+    "version": "v0.2.151"
   },
   "fishSchool": {
     "enabled": false
@@ -13463,7 +13463,7 @@
         "label": "Transition · Grand Retour des Bonnets de Noël",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 207.4,
+        "start": 211.4,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -13510,7 +13510,7 @@
         "label": "Décor · Onde Monastère de Noël",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 207.2,
+        "start": 211.2,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -13544,7 +13544,7 @@
         "label": "Transition · Révérence Monastique (Vague)",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 207.8,
+        "start": 211.8,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -13582,7 +13582,7 @@
         "label": "Alien · Appel Sacré Orovela",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 210.0,
+        "start": 214.0,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -13627,7 +13627,7 @@
         "label": "Transition · Neige 360° (Retour Noël)",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 207.2,
+        "start": 211.2,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -13666,7 +13666,7 @@
         "label": "Diplo · Bani Monastère Sol2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 212.0,
+        "start": 216.0,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -13711,7 +13711,7 @@
         "label": "Tricéra · Frottement Basiani I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 212.0,
+        "start": 216.0,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -13756,7 +13756,7 @@
         "label": "T-Rex · Les Anges Couplet I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 212.0,
+        "start": 216.0,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -13801,7 +13801,7 @@
         "label": "Stégo · Tuilage Quinte Sacrée",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 212.0,
+        "start": 216.0,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -13846,7 +13846,7 @@
         "label": "Para · Tierce Géorgienne Couplet I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 212.0,
+        "start": 216.0,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -13891,7 +13891,7 @@
         "label": "Alien · Volutes Célestes I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 212.0,
+        "start": 216.0,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -13936,7 +13936,7 @@
         "label": "Ptéro · Écho Modal Sacré I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 212.0,
+        "start": 216.0,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -13981,7 +13981,7 @@
         "label": "Diplo · Bourdon Cathédrale Sol2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 220.0,
+        "start": 224.0,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14026,7 +14026,7 @@
         "label": "Tricéra · Secondes Tsmindao II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 220.0,
+        "start": 224.0,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14071,7 +14071,7 @@
         "label": "T-Rex · Les Anges Couplet II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 220.0,
+        "start": 224.0,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14116,7 +14116,7 @@
         "label": "Stégo · Contrepoint Kakhétien II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 220.0,
+        "start": 224.0,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14161,7 +14161,7 @@
         "label": "Para · Envolée Vocale II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 220.0,
+        "start": 224.0,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14206,7 +14206,7 @@
         "label": "Alien · Écho Céleste Sol5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 220.0,
+        "start": 224.0,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14251,7 +14251,7 @@
         "label": "Ptéro · Soutien Grave & Quinte II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 220.0,
+        "start": 224.0,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14296,7 +14296,7 @@
         "label": "Diplo · Bani Gloria Sol2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 228.0,
+        "start": 232.0,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14342,7 +14342,7 @@
         "label": "Tricéra · Ostinato Dansé Gloria I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 228.0,
+        "start": 232.0,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14388,7 +14388,7 @@
         "label": "T-Rex · Gloria Cascade I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 228.0,
+        "start": 232.0,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14434,7 +14434,7 @@
         "label": "Stégo · Canon Gloria Tierce",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 228.0,
+        "start": 232.0,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14480,7 +14480,7 @@
         "label": "Para · Réponse Chakrulo",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 228.0,
+        "start": 232.0,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14526,7 +14526,7 @@
         "label": "Alien · Krimanchuli Gloria I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 228.0,
+        "start": 232.0,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14572,7 +14572,7 @@
         "label": "Ptéro · Pulsation Folk Motives I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 228.0,
+        "start": 232.0,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14618,7 +14618,7 @@
         "label": "Diplo · Cadence Bani Sol-Ré-Sol",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 234.4,
+        "start": 238.4,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14664,7 +14664,7 @@
         "label": "Tricéra · Chœur In Excelsis",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 234.4,
+        "start": 238.4,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14710,7 +14710,7 @@
         "label": "T-Rex · In Excelsis Deo I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 234.4,
+        "start": 238.4,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14756,7 +14756,7 @@
         "label": "Stégo · Frottement Cadentiel I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 234.4,
+        "start": 238.4,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14802,7 +14802,7 @@
         "label": "Para · Contre-Chant Excelsis",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 234.4,
+        "start": 238.4,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14848,7 +14848,7 @@
         "label": "Alien · Fusée In Excelsis",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 234.4,
+        "start": 238.4,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14894,7 +14894,7 @@
         "label": "Ptéro · Basse Dansée Excelsis",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 234.4,
+        "start": 238.4,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14940,7 +14940,7 @@
         "label": "Diplo · Galop Gourien & Pivot Mi2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 240.8,
+        "start": 244.8,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -14986,7 +14986,7 @@
         "label": "Tricéra · Réponse Galop Gauche",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 240.8,
+        "start": 244.8,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15032,7 +15032,7 @@
         "label": "T-Rex · Appel Tshkenosnuri",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 240.8,
+        "start": 244.8,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15078,7 +15078,7 @@
         "label": "Stégo · Hocket Gourien",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 240.8,
+        "start": 244.8,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15124,7 +15124,7 @@
         "label": "Para · Réponse Galop Droite",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 240.8,
+        "start": 244.8,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15170,7 +15170,7 @@
         "label": "Alien · Trémolo Velouté (4m00)",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 240.8,
+        "start": 244.8,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15221,7 +15221,7 @@
         "label": "Ptéro · Tambour Doli Vocal",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 240.8,
+        "start": 244.8,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15267,7 +15267,7 @@
         "label": "Décor · Onde Modulation La Majeur",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 272.8,
+        "start": 276.8,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15301,7 +15301,7 @@
         "label": "Diplo · Bani Modulation La2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 272.8,
+        "start": 276.8,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15347,7 +15347,7 @@
         "label": "Tricéra · Chœur La Majeur",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 272.8,
+        "start": 276.8,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15393,7 +15393,7 @@
         "label": "T-Rex · Les Anges en La Majeur",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 272.8,
+        "start": 276.8,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15439,7 +15439,7 @@
         "label": "Stégo · Quintes La Majeur",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 272.8,
+        "start": 276.8,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15485,7 +15485,7 @@
         "label": "Para · Tierce Haute La Majeur",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 272.8,
+        "start": 276.8,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15531,7 +15531,7 @@
         "label": "Alien · Trémolo Ondoyant",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 272.8,
+        "start": 276.8,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15582,7 +15582,7 @@
         "label": "Ptéro · Galop Rythmique La",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 272.8,
+        "start": 276.8,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15628,7 +15628,7 @@
         "label": "Diplo · Bani Gloria Royal La2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 279.2,
+        "start": 283.2,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15674,7 +15674,7 @@
         "label": "Tricéra · Gloria Contrepoint La",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 279.2,
+        "start": 283.2,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15720,7 +15720,7 @@
         "label": "T-Rex · Grand Gloria La Majeur",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 279.2,
+        "start": 283.2,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15766,7 +15766,7 @@
         "label": "Stégo · Canon Gloria La Majeur",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 279.2,
+        "start": 283.2,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15812,7 +15812,7 @@
         "label": "Para · Éclat Gloria La Majeur",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 279.2,
+        "start": 283.2,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15858,7 +15858,7 @@
         "label": "Alien · Éclat Suraigu Scintillant",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 279.2,
+        "start": 283.2,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15909,7 +15909,7 @@
         "label": "Ptéro · Carillon Vocal La",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 279.2,
+        "start": 283.2,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15955,7 +15955,7 @@
         "label": "Décor · Rayon Final Cathédrale",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 289.2,
+        "start": 293.2,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -15989,7 +15989,7 @@
         "label": "Diplo · Bani Cathédrale La2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 285.6,
+        "start": 289.6,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -16035,7 +16035,7 @@
         "label": "Tricéra · Frottement & Quinte La3",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 285.6,
+        "start": 289.6,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -16081,7 +16081,7 @@
         "label": "T-Rex · In Excelsis De-o Final",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 285.6,
+        "start": 289.6,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -16127,7 +16127,7 @@
         "label": "Stégo · Seconde Géorgienne Résolue",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 285.6,
+        "start": 289.6,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -16173,7 +16173,7 @@
         "label": "Para · Tierce & Octave Sacrée La4",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 285.6,
+        "start": 289.6,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -16219,7 +16219,7 @@
         "label": "Alien · Apothéose Douce Trémolo",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 285.6,
+        "start": 289.6,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -16270,7 +16270,7 @@
         "label": "Ptéro · Fondamentale Cathédrale Mi3",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 285.6,
+        "start": 289.6,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -16442,24 +16442,24 @@
         },
         "triggerParams": {
           "activeSingerBrightness": 0.96,
-          "ambientDim": 0.86,
-          "beamAlpha": 0.24,
+          "ambientDim": 0.42,
+          "beamAlpha": 0.12,
           "carillonIdleBrightness": 0.4,
-          "decorWashAlpha": 0.3,
+          "decorWashAlpha": 0.14,
           "decorWashColor": "#4338ca",
           "decorWashColorAlt": "#38bdf8",
-          "decorWashPattern": "cathedral",
+          "decorWashPattern": "floor_rim",
           "dimColor": "#06081a",
-          "dramaticPulse": 0.7,
+          "dramaticPulse": 0.25,
           "fadeIn": 1.1,
           "flicker": 0.55,
           "focusCarillon": false,
           "focusMode": "fx",
           "focusSingers": null,
-          "fxBoost": 1.72,
+          "fxBoost": 1.15,
           "idleSingerBrightness": 0.34,
           "persistAfter": true,
-          "poolAlpha": 0.46,
+          "poolAlpha": 0.26,
           "preset": "dramatic_storm",
           "spotColor": "#38bdf8",
           "spotColorAlt": "#f43f5e"
@@ -17675,7 +17675,7 @@
         "label": "Éclairage FX · Tempête de Neige Monastique",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 207.2,
+        "start": 211.2,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -17729,7 +17729,7 @@
         "label": "Lumières · Clair-Obscur Monastique · Les Anges",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 212.0,
+        "start": 216.0,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -17783,7 +17783,7 @@
         "label": "Éclairage FX · Voiles Célestes du Gloria",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 228.0,
+        "start": 232.0,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -17837,7 +17837,7 @@
         "label": "Éclairage Dramatique · Éclipse & Tension Chorale",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 240.8,
+        "start": 244.8,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -17891,7 +17891,7 @@
         "label": "Décor · Modulation Cathédrale La Majeur",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 272.8,
+        "start": 276.8,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -17945,7 +17945,7 @@
         "label": "Lumières · Apothéose Finale · Chœur & Vitraux",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 281.6,
+        "start": 285.6,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -18058,10 +18058,11 @@
         "triggerParams": {
           "color": "#38bdf8",
           "colorAlt": "#c084fc",
-          "count": 130.0,
-          "fadeIn": 0.6,
-          "fadeOut": 0.8,
-          "intensity": 1.2,
+          "count": 68.0,
+          "fadeIn": 0.9,
+          "fadeOut": 1.2,
+          "groundHug": 1.0,
+          "intensity": 0.72,
           "speed": 0.95,
           "variant": "lightning_storm"
         },
@@ -18479,7 +18480,7 @@
         "label": "FX · Braises d'Encens (Les Anges)",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 216.0,
+        "start": 220.0,
         "track": 9.0,
         "transitionIn": {
           "duration": 1.0,
@@ -18519,7 +18520,7 @@
         "label": "FX · Aurore Céleste (Gloria)",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 228.0,
+        "start": 232.0,
         "track": 9.0,
         "transitionIn": {
           "duration": 1.0,
@@ -18559,7 +18560,7 @@
         "label": "FX · Halo d'Éclipse & Rayons Radiaux",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 240.8,
+        "start": 244.8,
         "track": 9.0,
         "transitionIn": {
           "duration": 1.0,
@@ -18599,7 +18600,7 @@
         "label": "FX · Vitraux & Rayons Cathédrale 360°",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 272.8,
+        "start": 276.8,
         "track": 9.0,
         "transitionIn": {
           "duration": 1.0,
@@ -18791,7 +18792,7 @@
         "label": "Danse · Balancement Céleste du Gloria (Les Anges)",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 228.0,
+        "start": 232.0,
         "track": 10.0,
         "transitionIn": {
           "duration": 1.0,
@@ -18829,7 +18830,7 @@
         "label": "Danse · Élévation Finale en Couronne (Cathédrale)",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 272.8,
+        "start": 276.8,
         "track": 10.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19080,7 +19081,7 @@
         "label": "Pivot · 3/4 Face Ouverture Gloria (Les Anges)",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 216.0,
+        "start": 220.0,
         "track": 10.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19197,7 +19198,7 @@
         "label": "T-Rex · Guilleri Anacrouse (Do4)",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 295.2,
+        "start": 299.2,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19243,7 +19244,7 @@
         "label": "Carillon · Guilleri Appel Fa Majeur",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 295.2,
+        "start": 299.2,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19284,7 +19285,7 @@
         "label": "Diplodocus · Guilleri Couplet 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 296.4,
+        "start": 300.4,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19331,7 +19332,7 @@
         "label": "Tricératops · Guilleri Couplet 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 296.4,
+        "start": 300.4,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19377,7 +19378,7 @@
         "label": "T-Rex · Guilleri Couplet 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 296.4,
+        "start": 300.4,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19423,7 +19424,7 @@
         "label": "Stégosaure · Guilleri Couplet 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 296.4,
+        "start": 300.4,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19469,7 +19470,7 @@
         "label": "Para · Guilleri Couplet 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 296.4,
+        "start": 300.4,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19514,7 +19515,7 @@
         "label": "Alien · Guilleri Couplet 1 Trémolo",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 296.4,
+        "start": 300.4,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19560,7 +19561,7 @@
         "label": "Ptérodactyle · Guilleri Couplet 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 296.4,
+        "start": 300.4,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19606,7 +19607,7 @@
         "label": "Diplodocus · Guilleri Refrain 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 306.0,
+        "start": 310.0,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19652,7 +19653,7 @@
         "label": "Tricératops · Guilleri Refrain 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 306.0,
+        "start": 310.0,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19696,7 +19697,7 @@
         "label": "T-Rex · Guilleri Refrain 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 306.0,
+        "start": 310.0,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19741,7 +19742,7 @@
         "label": "Stégosaure · Guilleri Refrain 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 306.0,
+        "start": 310.0,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19784,7 +19785,7 @@
         "label": "Para · Guilleri Refrain 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 306.0,
+        "start": 310.0,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19826,7 +19827,7 @@
         "label": "Alien · Guilleri Refrain 1 Trémolo",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 306.0,
+        "start": 310.0,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19869,7 +19870,7 @@
         "label": "Ptérodactyle · Guilleri Refrain 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 306.0,
+        "start": 310.0,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19911,7 +19912,7 @@
         "label": "Carillon Polyphonique · Couplet 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 296.4,
+        "start": 300.4,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19952,7 +19953,7 @@
         "label": "Carillon Polyphonique · Refrain 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 306.0,
+        "start": 310.0,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -19993,7 +19994,7 @@
         "label": "Lumière · Guilleri 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 296.4,
+        "start": 300.4,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20046,7 +20047,7 @@
         "label": "Diplodocus · Guilleri Couplet 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 315.6,
+        "start": 319.6,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20091,7 +20092,7 @@
         "label": "Tricératops · Guilleri Couplet 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 315.6,
+        "start": 319.6,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20134,7 +20135,7 @@
         "label": "T-Rex · Guilleri Couplet 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 315.6,
+        "start": 319.6,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20177,7 +20178,7 @@
         "label": "Stégosaure · Guilleri Couplet 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 315.6,
+        "start": 319.6,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20219,7 +20220,7 @@
         "label": "Para · Guilleri Couplet 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 315.6,
+        "start": 319.6,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20261,7 +20262,7 @@
         "label": "Alien · Guilleri Couplet 2 Trémolo",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 315.6,
+        "start": 319.6,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20303,7 +20304,7 @@
         "label": "Ptérodactyle · Guilleri Couplet 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 315.6,
+        "start": 319.6,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20345,7 +20346,7 @@
         "label": "Diplodocus · Guilleri Refrain 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 325.2,
+        "start": 329.2,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20388,7 +20389,7 @@
         "label": "Tricératops · Guilleri Refrain 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 325.2,
+        "start": 329.2,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20431,7 +20432,7 @@
         "label": "T-Rex · Guilleri Refrain 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 325.2,
+        "start": 329.2,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20475,7 +20476,7 @@
         "label": "Stégosaure · Guilleri Refrain 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 325.2,
+        "start": 329.2,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20518,7 +20519,7 @@
         "label": "Para · Guilleri Refrain 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 325.2,
+        "start": 329.2,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20561,7 +20562,7 @@
         "label": "Alien · Guilleri Refrain 2 Trémolo",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 325.2,
+        "start": 329.2,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20604,7 +20605,7 @@
         "label": "Ptérodactyle · Guilleri Refrain 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 325.2,
+        "start": 329.2,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20647,7 +20648,7 @@
         "label": "Carillon Polyphonique · Couplet 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 315.6,
+        "start": 319.6,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20688,7 +20689,7 @@
         "label": "Carillon Polyphonique · Refrain 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 325.2,
+        "start": 329.2,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20729,7 +20730,7 @@
         "label": "Lumière · Guilleri 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 315.6,
+        "start": 319.6,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20782,7 +20783,7 @@
         "label": "Diplodocus · Guilleri Canon Bourdon Fa",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 334.8,
+        "start": 338.8,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20828,7 +20829,7 @@
         "label": "Tricératops · Guilleri Canon Socle Fa",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 334.8,
+        "start": 338.8,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20874,7 +20875,7 @@
         "label": "T-Rex · Guilleri Canon Voix 1",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 334.8,
+        "start": 338.8,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20920,7 +20921,7 @@
         "label": "Stégosaure · Guilleri Canon Voix 3",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 334.8,
+        "start": 338.8,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -20966,7 +20967,7 @@
         "label": "Para · Guilleri Canon Voix 2",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 334.8,
+        "start": 338.8,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21012,7 +21013,7 @@
         "label": "Alien · Guilleri Canon Voix 4 (Éclat)",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 334.8,
+        "start": 338.8,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21063,7 +21064,7 @@
         "label": "Ptérodactyle · Guilleri Canon Pulse",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 334.8,
+        "start": 338.8,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21109,7 +21110,7 @@
         "label": "Diplodocus · Guilleri Refrain 3",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 344.4,
+        "start": 348.4,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21152,7 +21153,7 @@
         "label": "Tricératops · Guilleri Refrain 3",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 344.4,
+        "start": 348.4,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21195,7 +21196,7 @@
         "label": "T-Rex · Guilleri Refrain 3",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 344.4,
+        "start": 348.4,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21238,7 +21239,7 @@
         "label": "Stégosaure · Guilleri Refrain 3",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 344.4,
+        "start": 348.4,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21280,7 +21281,7 @@
         "label": "Para · Guilleri Refrain 3",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 344.4,
+        "start": 348.4,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21322,7 +21323,7 @@
         "label": "Alien · Guilleri Refrain 3 Trémolo",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 344.4,
+        "start": 348.4,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21364,7 +21365,7 @@
         "label": "Ptérodactyle · Guilleri Refrain 3",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 344.4,
+        "start": 348.4,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21407,7 +21408,7 @@
         "label": "Carillon Polyphonique · Couplet 3",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 334.8,
+        "start": 338.8,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21448,7 +21449,7 @@
         "label": "Carillon Polyphonique · Refrain 3",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 344.4,
+        "start": 348.4,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21489,7 +21490,7 @@
         "label": "Lumière · Guilleri 3",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 334.8,
+        "start": 338.8,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21542,7 +21543,7 @@
         "label": "Diplodocus · Guilleri Swing Walking Bass",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 354.0,
+        "start": 358.0,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21588,7 +21589,7 @@
         "label": "Tricératops · Guilleri Swing Riff",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 354.0,
+        "start": 358.0,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21634,7 +21635,7 @@
         "label": "T-Rex · Guilleri Swing Mélodie",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 354.0,
+        "start": 358.0,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21680,7 +21681,7 @@
         "label": "Stégosaure · Guilleri Swing Alto",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 354.0,
+        "start": 358.0,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21726,7 +21727,7 @@
         "label": "Para · Guilleri Swing Harmonie",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 354.0,
+        "start": 358.0,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21772,7 +21773,7 @@
         "label": "Alien · Guilleri Swing Scat Trémolo",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 354.0,
+        "start": 358.0,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21823,7 +21824,7 @@
         "label": "Ptérodactyle · Guilleri Swing Groove",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 354.0,
+        "start": 358.0,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21869,7 +21870,7 @@
         "label": "Diplodocus · Guilleri Refrain 4",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 363.6,
+        "start": 367.6,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21914,7 +21915,7 @@
         "label": "Tricératops · Guilleri Refrain 4",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 363.6,
+        "start": 367.6,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -21959,7 +21960,7 @@
         "label": "T-Rex · Guilleri Refrain 4",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 363.6,
+        "start": 367.6,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22005,7 +22006,7 @@
         "label": "Stégosaure · Guilleri Refrain 4",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 363.6,
+        "start": 367.6,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22050,7 +22051,7 @@
         "label": "Para · Guilleri Refrain 4",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 363.6,
+        "start": 367.6,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22093,7 +22094,7 @@
         "label": "Alien · Guilleri Refrain 4 Trémolo",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 363.6,
+        "start": 367.6,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22139,7 +22140,7 @@
         "label": "Ptérodactyle · Guilleri Refrain 4",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 363.6,
+        "start": 367.6,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22182,7 +22183,7 @@
         "label": "Carillon Polyphonique · Couplet 4",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 354.0,
+        "start": 358.0,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22223,7 +22224,7 @@
         "label": "Carillon Polyphonique · Refrain 4",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 363.6,
+        "start": 367.6,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22264,7 +22265,7 @@
         "label": "Lumière · Guilleri 4",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 354.0,
+        "start": 358.0,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22317,7 +22318,7 @@
         "label": "Diplodocus · Guilleri Couplet 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 373.2,
+        "start": 377.2,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22361,7 +22362,7 @@
         "label": "Tricératops · Guilleri Couplet 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 373.2,
+        "start": 377.2,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22404,7 +22405,7 @@
         "label": "T-Rex · Guilleri Couplet 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 373.2,
+        "start": 377.2,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22448,7 +22449,7 @@
         "label": "Stégosaure · Guilleri Couplet 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 373.2,
+        "start": 377.2,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22491,7 +22492,7 @@
         "label": "Para · Guilleri Couplet 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 373.2,
+        "start": 377.2,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22534,7 +22535,7 @@
         "label": "Alien · Guilleri Couplet 5 Trémolo",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 373.2,
+        "start": 377.2,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22577,7 +22578,7 @@
         "label": "Ptérodactyle · Guilleri Couplet 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 373.2,
+        "start": 377.2,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22621,7 +22622,7 @@
         "label": "Diplodocus · Guilleri Refrain 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 382.8,
+        "start": 386.8,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22665,7 +22666,7 @@
         "label": "Tricératops · Guilleri Refrain 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 382.8,
+        "start": 386.8,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22708,7 +22709,7 @@
         "label": "T-Rex · Guilleri Refrain 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 382.8,
+        "start": 386.8,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22751,7 +22752,7 @@
         "label": "Stégosaure · Guilleri Refrain 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 382.8,
+        "start": 386.8,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22793,7 +22794,7 @@
         "label": "Para · Guilleri Refrain 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 382.8,
+        "start": 386.8,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22835,7 +22836,7 @@
         "label": "Alien · Guilleri Refrain 5 Trémolo",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 382.8,
+        "start": 386.8,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22877,7 +22878,7 @@
         "label": "Ptérodactyle · Guilleri Refrain 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 382.8,
+        "start": 386.8,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22920,7 +22921,7 @@
         "label": "Carillon Polyphonique · Couplet 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 373.2,
+        "start": 377.2,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -22961,7 +22962,7 @@
         "label": "Carillon Polyphonique · Refrain 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 382.8,
+        "start": 386.8,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23002,7 +23003,7 @@
         "label": "Lumière · Guilleri 5",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 373.2,
+        "start": 377.2,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23055,7 +23056,7 @@
         "label": "Diplodocus · Guilleri Couplet 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 392.4,
+        "start": 396.4,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23100,7 +23101,7 @@
         "label": "Tricératops · Guilleri Couplet 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 392.4,
+        "start": 396.4,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23145,7 +23146,7 @@
         "label": "T-Rex · Guilleri Couplet 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 392.4,
+        "start": 396.4,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23190,7 +23191,7 @@
         "label": "Stégosaure · Guilleri Couplet 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 392.4,
+        "start": 396.4,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23234,7 +23235,7 @@
         "label": "Para · Guilleri Couplet 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 392.4,
+        "start": 396.4,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23278,7 +23279,7 @@
         "label": "Alien · Guilleri Couplet 6 Trémolo",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 392.4,
+        "start": 396.4,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23324,7 +23325,7 @@
         "label": "Ptérodactyle · Guilleri Couplet 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 392.4,
+        "start": 396.4,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23369,7 +23370,7 @@
         "label": "Diplodocus · Guilleri Refrain 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 402.0,
+        "start": 406.0,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23414,7 +23415,7 @@
         "label": "Tricératops · Guilleri Refrain 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 402.0,
+        "start": 406.0,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23459,7 +23460,7 @@
         "label": "T-Rex · Guilleri Refrain 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 402.0,
+        "start": 406.0,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23504,7 +23505,7 @@
         "label": "Stégosaure · Guilleri Refrain 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 402.0,
+        "start": 406.0,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23548,7 +23549,7 @@
         "label": "Para · Guilleri Refrain 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 402.0,
+        "start": 406.0,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23592,7 +23593,7 @@
         "label": "Alien · Guilleri Final Étincelant",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 402.0,
+        "start": 406.0,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23636,7 +23637,7 @@
         "label": "Ptérodactyle · Guilleri Refrain 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 402.0,
+        "start": 406.0,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23681,7 +23682,7 @@
         "label": "Carillon Polyphonique · Couplet 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 392.4,
+        "start": 396.4,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23722,7 +23723,7 @@
         "label": "Carillon Polyphonique · Refrain 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 402.0,
+        "start": 406.0,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23763,7 +23764,7 @@
         "label": "Lumière · Guilleri 6",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 392.4,
+        "start": 396.4,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23816,7 +23817,7 @@
         "label": "Pause Calme · Transition Boucle",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 411.6,
+        "start": 415.6,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23869,7 +23870,7 @@
         "label": "FX · Guilleri Confettis Folie",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 296.4,
+        "start": 300.4,
         "track": 9.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23909,7 +23910,7 @@
         "label": "FX · Bulles & Étincelles Ménage",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 354.0,
+        "start": 358.0,
         "track": 9.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23949,7 +23950,7 @@
         "label": "Pivot · Guilleri Joie",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 298.8,
+        "start": 302.8,
         "track": 10.0,
         "transitionIn": {
           "duration": 1.0,
@@ -23988,7 +23989,7 @@
         "label": "Vague · Guilleri Chœur",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 316.8,
+        "start": 320.8,
         "track": 10.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24024,7 +24025,7 @@
         "label": "Danse · Guilleri Canon Cascade",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 334.8,
+        "start": 338.8,
         "track": 10.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24062,7 +24063,7 @@
         "label": "Danse Swing + Début Ménage Salle",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 354.0,
+        "start": 358.0,
         "track": 10.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24098,7 +24099,7 @@
             "fadeIn": 2.0,
             "fadeOut": 0.0,
             "speed": 1.0,
-            "tOrigin": 354.0
+            "tOrigin": 358.0
           },
           "cycles": 7.0,
           "direction": 1.0,
@@ -24120,7 +24121,7 @@
         "label": "Ménage Salle · Balai, Plumeau, Éponge",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 373.2,
+        "start": 377.2,
         "track": 10.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24155,7 +24156,7 @@
           "fadeOut": 2.6,
           "finaleDance": true,
           "speed": 1.0,
-          "tOrigin": 354.0
+          "tOrigin": 358.0
         },
         "triggerType": "choir_cleanup"
       },
@@ -24171,7 +24172,7 @@
         "label": "Diplo · Bourdon Mystère Prolongé I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 247.2,
+        "start": 251.2,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24217,7 +24218,7 @@
         "label": "Tricé · Mystère Prolongé I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 247.2,
+        "start": 251.2,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24263,7 +24264,7 @@
         "label": "T-Rex · Hocket Mystère Prolongé I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 247.2,
+        "start": 251.2,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24309,7 +24310,7 @@
         "label": "Stégo · Echo Mystère I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 247.2,
+        "start": 251.2,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24355,7 +24356,7 @@
         "label": "Para · Voile Mystère I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 247.2,
+        "start": 251.2,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24401,7 +24402,7 @@
         "label": "Alien · Trémolo Mystère Prolongé I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 247.2,
+        "start": 251.2,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24452,7 +24453,7 @@
         "label": "Ptéro · Tambour Doli Mystère I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 247.2,
+        "start": 251.2,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24498,7 +24499,7 @@
         "label": "Carillon · Éclipse Mystérieuse I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 247.2,
+        "start": 251.2,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24539,7 +24540,7 @@
         "label": "Diplo · Bourdon Mystère Prolongé II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 253.6,
+        "start": 257.6,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24585,7 +24586,7 @@
         "label": "Tricé · Tension Mystère II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 253.6,
+        "start": 257.6,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24631,7 +24632,7 @@
         "label": "T-Rex · Appel Mystère II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 253.6,
+        "start": 257.6,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24677,7 +24678,7 @@
         "label": "Stégo · Mystère Augmenté II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 253.6,
+        "start": 257.6,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24723,7 +24724,7 @@
         "label": "Para · Écho Mystère II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 253.6,
+        "start": 257.6,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24769,7 +24770,7 @@
         "label": "Alien · Trémolo Mystère Prolongé II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 253.6,
+        "start": 257.6,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24820,7 +24821,7 @@
         "label": "Ptéro · Tambour Mystère II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 253.6,
+        "start": 257.6,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24866,7 +24867,7 @@
         "label": "Carillon · Éclipse Mystérieuse II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 253.6,
+        "start": 257.6,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24907,7 +24908,7 @@
         "label": "Diplo · Oom-Pah Gothique Elfman I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 260.0,
+        "start": 264.0,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24953,7 +24954,7 @@
         "label": "Tricé · Contretemps Elfman I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 260.0,
+        "start": 264.0,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -24999,7 +25000,7 @@
         "label": "T-Rex · Thème Fantastique Elfman I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 260.0,
+        "start": 264.0,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25045,7 +25046,7 @@
         "label": "Stégo · Doublure Chromatique Elfman I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 260.0,
+        "start": 264.0,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25091,7 +25092,7 @@
         "label": "Para · Boîte à Musique Elfman I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 260.0,
+        "start": 264.0,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25137,7 +25138,7 @@
         "label": "Alien · Fantôme Elfman I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 260.0,
+        "start": 264.0,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25188,7 +25189,7 @@
         "label": "Ptéro · Pizzicato Gothique Elfman I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 260.0,
+        "start": 264.0,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25234,7 +25235,7 @@
         "label": "Carillon · Célesta Boîte à Musique Elfman I",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 260.0,
+        "start": 264.0,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25275,7 +25276,7 @@
         "label": "Diplo · Marche Elfman II & Pivot La",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 266.4,
+        "start": 270.4,
         "track": 0.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25321,7 +25322,7 @@
         "label": "Tricé · Galop Gothique Elfman II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 266.4,
+        "start": 270.4,
         "track": 1.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25367,7 +25368,7 @@
         "label": "T-Rex · Cabriole Elfman II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 266.4,
+        "start": 270.4,
         "track": 2.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25413,7 +25414,7 @@
         "label": "Stégo · Valse Sombre Elfman II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 266.4,
+        "start": 270.4,
         "track": 3.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25459,7 +25460,7 @@
         "label": "Para · Spirale Célesta Elfman II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 266.4,
+        "start": 270.4,
         "track": 4.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25505,7 +25506,7 @@
         "label": "Alien · Trémolo Gothique Elfman II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 266.4,
+        "start": 270.4,
         "track": 5.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25556,7 +25557,7 @@
         "label": "Ptéro · Tambour Elfman II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 266.4,
+        "start": 270.4,
         "track": 6.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25602,7 +25603,7 @@
         "label": "Carillon · Célesta Elfman II",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 266.4,
+        "start": 270.4,
         "track": 7.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25643,7 +25644,7 @@
         "label": "Éclairage · Mystère Prolongé",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 247.2,
+        "start": 251.2,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25697,7 +25698,7 @@
         "label": "Éclairage · Cabaret Gothique Elfman",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 260.0,
+        "start": 264.0,
         "track": 8.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25751,7 +25752,7 @@
         "label": "FX · Roue Lumineuse Modulée & Transformée (Elfman)",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 247.2,
+        "start": 251.2,
         "track": 9.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25791,7 +25792,7 @@
         "label": "Pivot · Mystère Envoûtant",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 247.2,
+        "start": 251.2,
         "track": 10.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25830,7 +25831,7 @@
         "label": "Danse · Balancement Gothique Elfman",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 260.0,
+        "start": 264.0,
         "track": 10.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25868,7 +25869,7 @@
         "label": "FX · Étoiles Filantes du Final",
         "mediaOffset": 0.0,
         "speed": 1.0,
-        "start": 401.4,
+        "start": 405.4,
         "track": 9.0,
         "transitionIn": {
           "duration": 1.0,
@@ -25895,6 +25896,103 @@
           "variant": "shooting_stars"
         },
         "triggerType": "choir_fx"
+      },
+      {
+        "color": "#f59e0b",
+        "disabled": false,
+        "duration": 4.0,
+        "effectId": "",
+        "entryId": "",
+        "freezeFrame": 0.0,
+        "id": "mclip_314_fakeout_light",
+        "kind": "trigger",
+        "label": "Lumières · Pause Plateau (Faux Changement)",
+        "mediaOffset": 0.0,
+        "speed": 1.0,
+        "start": 207.2,
+        "track": 8.0,
+        "transitionIn": {
+          "duration": 1.0,
+          "invert": false,
+          "maskSource": "auto_b",
+          "softness": 0.22,
+          "type": "none"
+        },
+        "transitionOut": {
+          "duration": 1.0,
+          "invert": false,
+          "maskSource": "auto_a",
+          "softness": 0.22,
+          "type": "none"
+        },
+        "triggerParams": {
+          "ambientDim": 0.0,
+          "fadeIn": 0.35,
+          "fadeOut": 0.45,
+          "focusMode": "choir",
+          "preset": "daylight"
+        },
+        "triggerType": "choir_light"
+      },
+      {
+        "color": "#f59e0b",
+        "disabled": false,
+        "duration": 4.0,
+        "effectId": "",
+        "entryId": "",
+        "freezeFrame": 0.0,
+        "id": "mclip_314_fakeout",
+        "kind": "trigger",
+        "label": "Trans 4→5 · Faux Changement Plateau & Toux",
+        "mediaOffset": 0.0,
+        "speed": 1.0,
+        "start": 207.2,
+        "track": 10.0,
+        "transitionIn": {
+          "duration": 1.0,
+          "invert": false,
+          "maskSource": "auto_b",
+          "softness": 0.22,
+          "type": "none"
+        },
+        "transitionOut": {
+          "duration": 1.0,
+          "invert": false,
+          "maskSource": "auto_a",
+          "softness": 0.22,
+          "type": "none"
+        },
+        "triggerParams": {
+          "coughs": [
+            {
+              "gain": 0.5,
+              "offset": 0.45,
+              "seat": 0.0,
+              "style": "deep_double"
+            },
+            {
+              "gain": 0.45,
+              "offset": 1.45,
+              "seat": 2.0,
+              "style": "dry_triple"
+            },
+            {
+              "gain": 0.48,
+              "offset": 2.45,
+              "seat": 4.0,
+              "style": "deep_double"
+            }
+          ],
+          "exitDir": 1.0,
+          "moveCarillon": true,
+          "moveTeaTable": true,
+          "movers": [
+            1.0,
+            3.0,
+            5.0
+          ]
+        },
+        "triggerType": "choir_fakeout"
       }
     ],
     "pairTransitions": [],

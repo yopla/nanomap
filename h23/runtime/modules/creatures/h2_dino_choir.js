@@ -5664,6 +5664,7 @@
       }
 
       if (variant === "lightning_storm") {
+        const groundHug = clamp(Number(fxState.groundHug) || 0.0, 0.0, 1.0);
         const rCfg = config.room || {};
         const rScale = Number(rCfg.scale) || 0.001;
         const peakX = (Number(rCfg.peakX) || 252) * rScale * 0.25;
@@ -5674,16 +5675,19 @@
           const flashGate = Math.pow(0.5 + 0.5 * Math.sin(t * (7.5 + b * 2.3) + b * 1.9), 4.0);
           const flashWave = 0.25 + 0.75 * flashGate;
           const ang = -Math.PI * 0.82 + (b / (boltCount - 1)) * Math.PI * 0.64 + Math.sin(Math.floor(t * 6.0) + b * 3.1) * 0.14;
-          const endX = Math.cos(ang) * 1.02;
-          const endZ = -0.15 + Math.sin(ang) * 1.02;
-          const startX = peakX + Math.cos(ang) * 0.10;
-          const startZ = -0.22 + Math.sin(ang) * 0.10;
-          const startY = peakY;
-          const endY = 0.08 + (b % 2) * 0.10;
+          const boltRad = lerp(1.02, 0.72, groundHug);
+          const endX = Math.cos(ang) * boltRad;
+          const endZ = lerp(-0.15, -0.30, groundHug) + Math.sin(ang) * boltRad;
+          const startOff = lerp(0.10, 0.06, groundHug);
+          const startX = lerp(peakX, 0.0, groundHug) + Math.cos(ang) * startOff;
+          const startZ = lerp(-0.22, -0.34, groundHug) + Math.sin(ang) * startOff;
+          const startY = lerp(peakY, 0.34, groundHug);
+          const endY = lerp(0.08 + (b % 2) * 0.10, 0.03 + (b % 2) * 0.04, groundHug);
+          const jitterAmp = lerp(1.0, 0.60, groundHug);
           let prevX = startX, prevY = startY, prevZ = startZ;
           for (let sg = 1; sg <= segs; sg++) {
             const f = sg / segs;
-            const jitterEnv = Math.sin(f * Math.PI);
+            const jitterEnv = Math.sin(f * Math.PI) * jitterAmp;
             const jSeed = Math.sin(t * 18.0 + sg * 4.7 + b * 11.3);
             const kSeed = Math.cos(t * 15.0 + sg * 6.1 + b * 7.9);
             const nx = lerp(startX, endX, f) + jSeed * 0.11 * jitterEnv;
@@ -5694,10 +5698,10 @@
             const dLen = Math.hypot(dxC, dzC) || 1.0;
             const rx = dzC / dLen;
             const rz = -dxC / dLen;
-            const wCore = 0.008 * (1.15 - f * 0.45);
-            const wGlow = wCore * 3.0;
-            const aCore = clamp(0.92 * intensity * flashWave, 0.0, 1.0);
-            const aGlow = clamp(0.36 * intensity * flashWave, 0.0, 0.65);
+            const wCore = lerp(0.008, 0.0055, groundHug) * (1.15 - f * 0.45);
+            const wGlow = wCore * lerp(3.0, 2.4, groundHug);
+            const aCore = clamp(lerp(0.92, 0.78, groundHug) * intensity * flashWave, 0.0, 1.0);
+            const aGlow = clamp(lerp(0.36, 0.28, groundHug) * intensity * flashWave, 0.0, 0.65);
 
             // Halo externe coloré
             pushVert(prevX - rx * wGlow, prevY, prevZ - rz * wGlow, colA[0], colA[1], colA[2], aGlow);
@@ -5718,14 +5722,17 @@
             prevX = nx; prevY = ny; prevZ = nz;
           }
         }
-        const sparkCount = Math.min(count, 130);
+        const sparkCap = Math.round(lerp(130, 56, groundHug));
+        const sparkCount = Math.min(count, sparkCap);
+        const sparkYSpan = lerp(1.28, 0.34, groundHug);
+        const sparkYBase = lerp(0.08, 0.03, groundHug);
         for (let i = 0; i < sparkCount; i++) {
           const s = FX_SEEDS[i];
           const orbAng = s.angle0 + t * s.speed * 2.8 * speedScale;
-          const r = s.radius + Math.sin(t * 4.5 + s.phase) * 0.16;
+          const r = s.radius * lerp(1.0, 0.72, groundHug) + Math.sin(t * 4.5 + s.phase) * lerp(0.16, 0.08, groundHug);
           const px = Math.cos(orbAng) * r;
-          const pz = -0.18 + Math.sin(orbAng) * r;
-          const py = 0.08 + (((s.y0 + t * s.speed * 0.8) % 1.28 + 1.28) % 1.28);
+          const pz = lerp(-0.18, -0.30, groundHug) + Math.sin(orbAng) * r;
+          const py = sparkYBase + (((s.y0 + t * s.speed * 0.8) % sparkYSpan + sparkYSpan) % sparkYSpan);
           const dx = camPos[0] - px;
           const dz = camPos[2] - pz;
           const dLen = Math.hypot(dx, dz) || 1.0;
@@ -5733,7 +5740,7 @@
           const rz = -dx / dLen;
           const flick = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 14.0 + s.phase), 2.0);
           const a = clamp(s.alpha * intensity * flick, 0.0, 1.0);
-          const sz = s.size * 0.95;
+          const sz = s.size * lerp(0.95, 0.78, groundHug);
           const rc = i % 2 === 0 ? colA[0] : colB[0];
           const gc = i % 2 === 0 ? colA[1] : colB[1];
           const bc = i % 2 === 0 ? colA[2] : colB[2];
@@ -6319,6 +6326,17 @@
       }
     }
 
+    function computeFakeoutCurves(progressVal) {
+      const u = clamp(Number(progressVal) || 0.0, 0.0, 1.0);
+      const outProg = smoothstep(0.0, 0.42, u);
+      const retProg = smoothstep(0.58, 0.94, u);
+      const moveEnv = clamp(outProg * (1.0 - retProg), 0.0, 1.0);
+      const pauseU = clamp((u - 0.42) / 0.16, 0.0, 1.0);
+      const pauseWobble = Math.sin(pauseU * Math.PI);
+      const stepDist = clamp(u / 0.42, 0.0, 1.0) + clamp((u - 0.58) / 0.36, 0.0, 1.0);
+      return { u, moveEnv, pauseWobble, stepDist };
+    }
+
     function updateTeaTable(camPos, alpha, anchors, allowDynMesh) {
       if (!renderer || params.teaTableEnabled === false) {
         clearTeaTableSlots();
@@ -6347,6 +6365,8 @@
       const dance = transitionState && transitionState.dance && transitionState.dance.active ? transitionState.dance : null;
       const cleanup = transitionState && transitionState.cleanup && transitionState.cleanup.active ? transitionState.cleanup : null;
       const wave = transitionState && transitionState.wave && transitionState.wave.active ? transitionState.wave : null;
+      const fakeout = transitionState && transitionState.fakeout && transitionState.fakeout.active && transitionState.fakeout.moveTeaTable !== false ? transitionState.fakeout : null;
+      const fakeoutCurve = fakeout ? computeFakeoutCurves(fakeout.progress) : null;
       const isTableDance = Boolean(dance && (String(dance.style || "") === "table_dance" || dance.withTable));
       let dOffX = 0.0;
       let dHopY = 0.0;
@@ -6377,6 +6397,16 @@
           teaDancingNow = true;
         }
       }
+      if (fakeoutCurve && fakeoutCurve.moveEnv > 1e-4) {
+        const fEnv = fakeoutCurve.moveEnv;
+        const exitDir = Number(fakeout.exitDir !== undefined ? fakeout.exitDir : 1) >= 0 ? 1 : -1;
+        const hopPhase = fakeoutCurve.stepDist * Math.PI * 5.0;
+        dOffX += exitDir * 0.24 * fEnv;
+        dOffZ += -0.10 * fEnv;
+        dHopY += Math.abs(Math.sin(hopPhase)) * 0.026 * (1.0 - fakeoutCurve.pauseWobble * 0.8) * fEnv;
+        dYaw += exitDir * 0.34 * fEnv + fakeoutCurve.pauseWobble * Math.sin(fakeoutCurve.u * Math.PI * 16.0) * 0.09;
+        dRoll += exitDir * 0.07 * Math.sin(hopPhase) * fEnv;
+      }
 
       // Énergie de rebond de la vaisselle sur la table (tasses, théière, sucrier...)
       let wareEnergy = 0.0;
@@ -6388,6 +6418,9 @@
         wareEnergy = Math.max(wareEnergy, env * amp);
         const cycles = Math.max(1.0, Number(dance.cycles) || 4.0);
         warePhaseBase = u * Math.PI * 2.0 * cycles * 2.0;
+      }
+      if (fakeoutCurve && fakeoutCurve.moveEnv > 1e-4) {
+        wareEnergy = Math.max(wareEnergy, fakeoutCurve.moveEnv * 0.65);
       }
       if (cleanup) {
         const u = clamp(Number(cleanup.progress) || 0.0, 0.0, 1.0);
@@ -6416,7 +6449,7 @@
       }
 
       const wareParts = teaGeomCache.wareParts;
-      const doTableMotion = isTableDance && tableEnv > 1e-4;
+      const doTableMotion = (isTableDance && tableEnv > 1e-4) || Boolean(fakeoutCurve && fakeoutCurve.moveEnv > 1e-4);
       const doWareBounce = Boolean(wareParts && wareParts.length && wareEnergy > 1e-3);
       if (doTableMotion || doWareBounce) {
         const srcPos = teaGeomCache.positions;
@@ -6967,6 +7000,24 @@
               const gW = lerp(dRgbA[1], dRgbB[1], m0);
               const bW = lerp(dRgbA[2], dRgbB[2], m0);
               const aH = clamp(decorA * (0.72 + 0.28 * Math.sin(t * 1.8 + s + wIdx)), 0.0, 0.56);
+              pushQuad(wallPt(wIdx, u0, yBot), wallPt(wIdx, u1, yBot), wallPt(wIdx, u1, yMid), wallPt(wIdx, u0, yMid), rW, gW, bW, 0.0, 0.0, aH, aH);
+              pushQuad(wallPt(wIdx, u0, yMid), wallPt(wIdx, u1, yMid), wallPt(wIdx, u1, hTop), wallPt(wIdx, u0, hTop), rW, gW, bW, aH, aH, 0.0, 0.0);
+            }
+          }
+        } else if (pat === "floor_rim") {
+          for (let wIdx = 0; wIdx < 4; wIdx++) {
+            const hTop = Math.min(wallHeight(wIdx), 0.36);
+            const yBot = 0.04;
+            const yMid = lerp(yBot, hTop, 0.44);
+            const segs = 4;
+            for (let s = 0; s < segs; s++) {
+              const u0 = 0.02 + (s / segs) * 0.96;
+              const u1 = 0.02 + ((s + 1) / segs) * 0.96;
+              const m0 = 0.5 + 0.5 * Math.sin(t * 1.6 + wIdx * 1.3 + u0 * 3.14);
+              const rW = lerp(dRgbA[0], dRgbB[0], m0);
+              const gW = lerp(dRgbA[1], dRgbB[1], m0);
+              const bW = lerp(dRgbA[2], dRgbB[2], m0);
+              const aH = clamp(decorA * 0.72 * (0.75 + 0.25 * Math.sin(t * 2.1 + s + wIdx)), 0.0, 0.42);
               pushQuad(wallPt(wIdx, u0, yBot), wallPt(wIdx, u1, yBot), wallPt(wIdx, u1, yMid), wallPt(wIdx, u0, yMid), rW, gW, bW, 0.0, 0.0, aH, aH);
               pushQuad(wallPt(wIdx, u0, yMid), wallPt(wIdx, u1, yMid), wallPt(wIdx, u1, hTop), wallPt(wIdx, u0, hTop), rW, gW, bW, aH, aH, 0.0, 0.0);
             }
@@ -7544,6 +7595,13 @@
       const dance = transitionState && transitionState.dance && transitionState.dance.active ? transitionState.dance : null;
       const turn = transitionState && transitionState.turn && transitionState.turn.active ? transitionState.turn : null;
       const cleanup = transitionState && transitionState.cleanup && transitionState.cleanup.active ? transitionState.cleanup : null;
+      const fakeout = transitionState && transitionState.fakeout && transitionState.fakeout.active ? transitionState.fakeout : null;
+      const fakeoutCurve = fakeout ? computeFakeoutCurves(fakeout.progress) : null;
+      const fakeoutMovers = new Set(
+        fakeout && Array.isArray(fakeout.movers) && fakeout.movers.length
+          ? fakeout.movers.map((v) => Math.round(Number(v)))
+          : [1, 3, 5]
+      );
       const cleanerBySeat = new Map();
       if (cleanup && Array.isArray(cleanup.cleaners)) {
         for (let k = 0; k < cleanup.cleaners.length; k++) {
@@ -7854,6 +7912,27 @@
           }
         }
 
+        if (fakeoutCurve && fakeoutCurve.moveEnv > 1e-4 && fakeoutMovers.has(i) && (!sw || sw.progress <= 0.0 || sw.progress >= 1.0)) {
+          const anch = anchors[i] || { pos: [0, 0, -0.9], seatPos: [0, 0.22, -0.9] };
+          const seatP = anch.seatPos || anch.pos || [0, 0.22, -0.9];
+          const floorY = anch.pos ? (Number(anch.pos[1]) || 0.0) : 0.0;
+          const exitDir = Number(fakeout.exitDir !== undefined ? fakeout.exitDir : 1) >= 0 ? 1 : -1;
+          const dirSeat = (i < 3 ? -1 : 1) * exitDir;
+          const cornerExit = getRoomCornerPos(dirSeat, floorY, 0.04);
+          const fEnv = fakeoutCurve.moveEnv;
+          const travel = fEnv * 0.42;
+          const hopY = Math.abs(Math.sin(fakeoutCurve.stepDist * Math.PI * 5.0 + i * 0.6)) * 0.032 * (1.0 - fakeoutCurve.pauseWobble * 0.8) * fEnv;
+          nextWorldPos = [
+            lerp(seatP[0], cornerExit[0], travel),
+            lerp(seatP[1], cornerExit[1], travel) + hopY,
+            lerp(seatP[2], cornerExit[2], travel)
+          ];
+          const walkSign = fakeoutCurve.u < 0.5 ? 1.0 : -0.85;
+          nextTilt += dirSeat * 10.0 * fEnv * walkSign + fakeoutCurve.pauseWobble * dirSeat * 6.0;
+          nextTurnYaw += dirSeat * 22.0 * fEnv + fakeoutCurve.pauseWobble * Math.sin(fakeoutCurve.u * Math.PI * 16.0) * 14.0;
+          nextTransMotion = Math.max(nextTransMotion, fEnv * 0.85);
+        }
+
         if (nextLight && nextLight.soloStrength > 0.005) {
           const fw = nextLight.singerFocusWeights ? nextLight.singerFocusWeights[i] : 1.0;
           if (fw > 0.5) {
@@ -7958,6 +8037,22 @@
           nextCarSp = toSp;
           nextCarPos = null;
         }
+      } else if (fakeoutCurve && fakeoutCurve.moveEnv > 1e-4 && fakeout.moveCarillon !== false) {
+        const place = computeCarillonPlacement(anchors);
+        const restPos = place.playerAnchor.seatPos;
+        const exitDir = Number(fakeout.exitDir !== undefined ? fakeout.exitDir : 1) >= 0 ? 1 : -1;
+        const cornerExit = getRoomCornerPos(exitDir, place.floorY, 0.04);
+        const fEnv = fakeoutCurve.moveEnv;
+        const travel = fEnv * 0.38;
+        const hopY = Math.abs(Math.sin(fakeoutCurve.stepDist * Math.PI * 5.0)) * 0.034 * (1.0 - fakeoutCurve.pauseWobble * 0.8) * fEnv;
+        nextCarPos = [
+          lerp(restPos[0], cornerExit[0], travel),
+          lerp(restPos[1], cornerExit[1], travel) + hopY,
+          lerp(restPos[2], cornerExit[2], travel)
+        ];
+        const walkSign = fakeoutCurve.u < 0.5 ? 1.0 : -0.85;
+        nextCarTilt = exitDir * 9.5 * fEnv * walkSign + fakeoutCurve.pauseWobble * exitDir * 5.0;
+        nextCarMotion = Math.max(nextCarMotion, fEnv * 0.85);
       }
 
       if (carillonPlayer.species.id !== nextCarSp.id) {
@@ -8671,6 +8766,7 @@
       const fxCfg = transitionState && transitionState.fx ? transitionState.fx : null;
       const danceCfg = transitionState && transitionState.dance ? transitionState.dance : null;
       const turnCfg = transitionState && transitionState.turn ? transitionState.turn : null;
+      const fakeoutCfg = transitionState && transitionState.fakeout ? transitionState.fakeout : null;
       const lightCfg = getEffectiveStageLighting();
       return {
         enabled: Boolean(params.enabled),
@@ -8764,8 +8860,9 @@
           active: true,
           variant: String(fxCfg.variant || "embers"),
           intensity: Number(fxCfg.intensity) || 0.0,
-          count: clamp(Math.round(Number(fxCfg.count) || 150), 12, FX_MAX_COUNT)
-        } : { active: false, variant: "embers", intensity: 0.0, count: 0 },
+          count: clamp(Math.round(Number(fxCfg.count) || 150), 12, FX_MAX_COUNT),
+          groundHug: clamp(Number(fxCfg.groundHug) || 0.0, 0.0, 1.0)
+        } : { active: false, variant: "embers", intensity: 0.0, count: 0, groundHug: 0.0 },
         dance: danceCfg && danceCfg.active ? {
           active: true,
           style: String(danceCfg.style || "waltz_sway"),
@@ -8776,6 +8873,10 @@
           mode: String(turnCfg.mode || "three_quarter_front"),
           progress: Number(turnCfg.progress) || 0.0
         } : { active: false, mode: "three_quarter_front", progress: 0.0 },
+        fakeout: fakeoutCfg && fakeoutCfg.active ? {
+          active: true,
+          progress: Number(fakeoutCfg.progress) || 0.0
+        } : { active: false, progress: 0.0 },
         slots: dinoSlots.map((s) => {
           const rigKey = s.species.id + "_" + s.species.facing + (isLowPower ? "_lp" : "");
           const rig = speciesPuppetRigCache.get(rigKey);

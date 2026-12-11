@@ -10,8 +10,8 @@
     { time: 52.8, label: "2. Deck the Halls" },
     { time: 105.6, label: "3. Ar Verjelenn" },
     { time: 158.6, label: "4. Ar Bennerezh" },
-    { time: 212.0, label: "5. Les Anges (Gloria)" },
-    { time: 295.2, label: "6. Compère Guilleri" }
+    { time: 216.0, label: "5. Les Anges (Gloria)" },
+    { time: 299.2, label: "6. Compère Guilleri" }
   ];
 
   const CHOIR_LIGHT_PRESETS = {
@@ -520,6 +520,8 @@
     let bebeteSimTime = -1;
     let bebeteSimSig = "";
     const bebeteFiredTriggers = new Set();
+    const firedFakeoutCoughs = new Set();
+    let lastFakeoutEvalTime = -1;
 
     // UI elements (optional, created only when DOM body exists and clips are present)
     let startOverlayEl = null;
@@ -581,7 +583,7 @@
             tt === "choir_snow" || tt === "choir_gust" || tt === "choir_spindle" ||
             tt === "choir_fx" || tt === "choir_dance" || tt === "choir_turn" ||
             tt === "choir_swap" || tt === "choir_wave" || tt === "choir_spin" ||
-            tt === "choir_cleanup"
+            tt === "choir_cleanup" || tt === "choir_fakeout"
           ) {
             transitionList.push(c);
           } else if (tt === "choir_hats") hatList.push(c);
@@ -822,8 +824,94 @@
       }
       const playingNow = Boolean(isPlaying && !isScrub);
       const states = ae.syncTimelineScore(scoreClips, t, playingNow);
+      let mergedStates = Array.isArray(states) ? states.slice() : null;
+      let hasFakeoutCough = false;
+
+      if (!playingNow || lastFakeoutEvalTime < 0 || t < lastFakeoutEvalTime - 0.05 || t > lastFakeoutEvalTime + 1.0) {
+        firedFakeoutCoughs.clear();
+      }
+      lastFakeoutEvalTime = playingNow ? t : -1;
+
+      if (playingNow) {
+        for (let i = 0; i < triggerTransitionClipsCache.length; i++) {
+          const c = triggerTransitionClipsCache[i];
+          if (!c || c.triggerType !== "choir_fakeout" || !tracks[c.track] || tracks[c.track].muted || c.disabled) continue;
+          const dur = Math.max(0.2, Number(c.duration) || 4.0);
+          if (t < c.start || t > c.start + dur) continue;
+          const tp = c.triggerParams && typeof c.triggerParams === "object" ? c.triggerParams : {};
+          const coughs = Array.isArray(tp.coughs) ? tp.coughs : [];
+          const rel = t - c.start;
+          for (let k = 0; k < coughs.length; k++) {
+            const cg = coughs[k];
+            if (!cg || typeof cg !== "object") continue;
+            const off = Math.max(0.0, Number(cg.offset) || 0.0);
+            const seat = clamp(Math.round(Number(cg.seat) || 0), 0, 7);
+            const style = cg.style === "dry_triple" ? "dry_triple" : "deep_double";
+            const gain = clamp(Number(cg.gain !== undefined ? cg.gain : 0.48), 0.1, 1.0);
+            const key = String(c.id || ("fk_" + i)) + ":" + k;
+            if (rel >= off && rel <= off + 0.65 && !firedFakeoutCoughs.has(key)) {
+              firedFakeoutCoughs.add(key);
+              if (typeof ae.playCough === "function") {
+                const pan = clamp(((seat - 3) / 3) * 0.55, -0.7, 0.7);
+                ae.playCough({ voiceIndex: seat, style, pan, gain });
+              }
+            }
+            const pulses = style === "dry_triple"
+              ? [[0.0, 0.14], [0.17, 0.32], [0.36, 0.63]]
+              : [[0.0, 0.17], [0.22, 0.53]];
+            const cRel = rel - off;
+            if (cRel >= 0.0 && cRel <= pulses[pulses.length - 1][1]) {
+              for (let pIdx = 0; pIdx < pulses.length; pIdx++) {
+                const p0 = pulses[pIdx][0];
+                const p1 = pulses[pIdx][1];
+                if (cRel >= p0 && cRel <= p1) {
+                  const pulseP = clamp((cRel - p0) / Math.max(0.01, p1 - p0), 0.0, 1.0);
+                  const mouth = (style === "dry_triple" ? 0.70 : 0.84) * Math.sin(pulseP * Math.PI) + 0.22;
+                  if (!mergedStates) mergedStates = new Array(8).fill(null);
+                  while (mergedStates.length <= seat) mergedStates.push(null);
+                  if (!mergedStates[seat] || !mergedStates[seat].active) {
+                    mergedStates[seat] = {
+                      dinoIdx: seat,
+                      active: true,
+                      playing: true,
+                      intensity: clamp(mouth * 0.95, 0.25, 1.1),
+                      dynLevel: 0.92,
+                      dynamic: "f",
+                      articulation: "staccato",
+                      mood: "playful",
+                      phraseProgress: pulseP,
+                      interval: 0,
+                      accentAmt: 0.95,
+                      vibratoDepth: 0.12,
+                      afterRest: true,
+                      midi: seat <= 1 ? 45 : 64,
+                      pitchNorm: seat <= 1 ? 0.22 : 0.62,
+                      vowel: style === "deep_double" ? "O" : "A",
+                      animStyle: "cough",
+                      ornament: "none",
+                      role: seat <= 1 ? "bani" : "mtkmeli",
+                      noteProgress: pulseP,
+                      beatPhase: pulseP,
+                      triggerId: c.id || "fakeout_cough",
+                      noteIdx: k * 4 + pIdx,
+                      noteKey: "fakeout_cough_" + key + "_" + pIdx,
+                      noteDurSec: p1 - p0,
+                      mouthAmp: mouth,
+                      swing: 0.0,
+                      label: ""
+                    };
+                    hasFakeoutCough = true;
+                  }
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+
       if (dinoChoir && typeof dinoChoir.setTimelineVoiceStates === "function") {
-        dinoChoir.setTimelineVoiceStates(playingNow && scoreClips.length > 0 ? states : null, playingNow);
+        dinoChoir.setTimelineVoiceStates(playingNow && (scoreClips.length > 0 || hasFakeoutCough) ? mergedStates : null, playingNow);
       }
       if (typeof ae.syncTimelineCarillon === "function") {
         const carState = ae.syncTimelineCarillon(carillonClips, t, playingNow);
@@ -988,6 +1076,7 @@
       let wave = null;
       let spin = null;
       let cleanup = null;
+      let fakeout = null;
       const hats = {};
       const swaps = {};
 
@@ -1082,6 +1171,7 @@
                 color: String(tp.color || "#ffbe5c"),
                 colorAlt: String(tp.colorAlt || "#fde047"),
                 speed: Number(tp.speed !== undefined ? tp.speed : 0.65),
+                groundHug: clamp(Number(tp.groundHug) || 0.0, 0.0, 1.0),
                 localTime: age
               };
             }
@@ -1117,6 +1207,22 @@
                 age: t - c.start,
                 duration: dur,
                 finaleDance: Boolean(cu.finaleDance)
+              };
+            }
+          }
+        } else if (c.triggerType === "choir_fakeout") {
+          if (t >= c.start && t <= c.start + dur) {
+            const prog = clamp((t - c.start) / dur, 0.0, 1.0);
+            if (!fakeout) {
+              fakeout = {
+                active: true,
+                progress: prog,
+                exitDir: Number(tp.exitDir !== undefined ? tp.exitDir : 1),
+                movers: Array.isArray(tp.movers) ? tp.movers.slice() : [1, 3, 5],
+                moveCarillon: tp.moveCarillon !== false,
+                moveTeaTable: tp.moveTeaTable !== false,
+                localTime: t - c.start,
+                duration: dur
               };
             }
           }
@@ -1281,6 +1387,7 @@
         wave: wave || { active: false, progress: 0.0 },
         spin: spin || { active: false, progress: 0.0 },
         cleanup: cleanup || { active: false, progress: 0.0 },
+        fakeout: fakeout || { active: false, progress: 0.0 },
         lighting: evaluateChoirLightState(t)
       });
     }
@@ -1601,6 +1708,8 @@
       introBreathFired = false;
       introCough1Fired = false;
       introCough2Fired = false;
+      firedFakeoutCoughs.clear();
+      lastFakeoutEvalTime = -1;
     }
 
     function buildIntroCoughVoiceStates(elapsed) {
