@@ -130,7 +130,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.2.151"
+    "version": "v0.2.153"
   },
   "fishSchool": {
     "enabled": false

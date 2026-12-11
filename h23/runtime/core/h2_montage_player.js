@@ -1879,9 +1879,14 @@
       subEl.className = "h2-user-start-sub";
       subEl.textContent = "🔊 Cliquer pour ouvrir le son";
 
+      const hintEl = document.createElement("span");
+      hintEl.className = "h2-user-start-hint";
+      hintEl.textContent = "Déplacez-vous";
+
       cardBtn.appendChild(iconEl);
       cardBtn.appendChild(titleEl);
       cardBtn.appendChild(subEl);
+      cardBtn.appendChild(hintEl);
 
       cardBtn.addEventListener("click", launchFromStartOverlay);
       startOverlayEl.appendChild(cardBtn);

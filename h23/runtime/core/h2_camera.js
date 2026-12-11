@@ -35,7 +35,10 @@
       fovMax: 132.0,
       sensitivity: 1.0,
       invertDrag: false,
-      invertDragMode: null
+      invertDragMode: null,
+      portraitFov: null,
+      portraitPitchDeg: null,
+      portraitPosition: null
     }, camCfg || {});
     let _invertDragMode = normalizeInvertDragMode(defaults.invertDragMode, defaults.invertDrag);
 
@@ -47,8 +50,8 @@
     const TOP_DEFAULT_FOV = 68.0;
     const fovMin = Math.max(8.0, Math.min(15.0, Number(defaults.fovMin) || 15.0));
     const fovMax = 132.0;
-    let initFov = window.H2Math.clamp(Number(defaults.fov) || 75.0, fovMin, fovMax);
-    if (isMobile) {
+
+    function isPortraitViewport() {
       let rectW = 0;
       let rectH = 0;
       try {
@@ -62,10 +65,39 @@
           rectH = Number(window.innerHeight) || 0;
         }
       } catch (_) {}
-      if (rectW > 0 && rectH > rectW * 1.15) {
-        initFov = window.H2Math.clamp(Math.max(initFov, 102.0), fovMin, fovMax);
-      }
+      return rectW > 0 && rectH > rectW * 1.15;
     }
+
+    function resolveInitialFraming() {
+      const basePos = [
+        Number(centerPosition[0]) || 0.0,
+        Number(centerPosition[1]) || 0.0,
+        Number(centerPosition[2]) || 0.0
+      ];
+      let position = basePos;
+      let pitchDeg = window.H2Math.clamp(Number(defaults.pitchDeg) || 0.0, -85.0, 85.0);
+      let fov = window.H2Math.clamp(Number(defaults.fov) || 75.0, fovMin, fovMax);
+      if (isPortraitViewport()) {
+        if (defaults.portraitFov !== null && Number.isFinite(Number(defaults.portraitFov))) {
+          fov = window.H2Math.clamp(Number(defaults.portraitFov), fovMin, fovMax);
+        } else if (isMobile) {
+          fov = window.H2Math.clamp(Math.max(fov, 102.0), fovMin, fovMax);
+        }
+        if (defaults.portraitPitchDeg !== null && Number.isFinite(Number(defaults.portraitPitchDeg))) {
+          pitchDeg = window.H2Math.clamp(Number(defaults.portraitPitchDeg), -85.0, 85.0);
+        }
+        if (Array.isArray(defaults.portraitPosition) && defaults.portraitPosition.length >= 3) {
+          position = [
+            Number(defaults.portraitPosition[0]) || 0.0,
+            Number(defaults.portraitPosition[1]) || 0.0,
+            Number(defaults.portraitPosition[2]) || 0.0
+          ];
+        }
+      }
+      return { position, pitchDeg, fov };
+    }
+
+    const initFraming = resolveInitialFraming();
     let roomBounds = null;
 
     function computeRoomRoofY(x, bounds) {
@@ -103,12 +135,12 @@
     const camera = {
       isMobile,
       centerPosition: centerPosition.slice(0, 3),
-      position: centerPosition.slice(0, 3),
+      position: initFraming.position.slice(0, 3),
       viewMode: "center",
       orbitDistance: 0.0,
       targetOrbitDistance: 0.0,
-      pivot: centerPosition.slice(0, 3),
-      targetPivot: centerPosition.slice(0, 3),
+      pivot: initFraming.position.slice(0, 3),
+      targetPivot: initFraming.position.slice(0, 3),
       rigOffset: [0.0, 0.0, 0.0],
       rigRollDeg: 0.0,
       altOffset: [0.0, 0.0, 0.0],
@@ -118,13 +150,13 @@
       getDefaultAltPivot: null,
       linkUpackEye: false,
       yawDeg: Number(defaults.yawDeg) || 0.0,
-      pitchDeg: window.H2Math.clamp(Number(defaults.pitchDeg) || 0.0, -85.0, 85.0),
+      pitchDeg: initFraming.pitchDeg,
       targetYawDeg: Number(defaults.yawDeg) || 0.0,
-      targetPitchDeg: window.H2Math.clamp(Number(defaults.pitchDeg) || 0.0, -85.0, 85.0),
+      targetPitchDeg: initFraming.pitchDeg,
       fovMin,
       fovMax,
-      fov: initFov,
-      targetFov: initFov,
+      fov: initFraming.fov,
+      targetFov: initFraming.fov,
       sensitivity: isMobile ? 2.5 : (Number(defaults.sensitivity) || 1.0),
       get invertDragMode() {
         return _invertDragMode;
@@ -384,17 +416,18 @@
         return true;
       },
       reset() {
+        const framing = resolveInitialFraming();
         camera.viewMode = "center";
         camera.targetOrbitDistance = 0.0;
-        camera.targetPivot[0] = centerPosition[0];
-        camera.targetPivot[1] = centerPosition[1];
-        camera.targetPivot[2] = centerPosition[2];
+        camera.targetPivot[0] = framing.position[0];
+        camera.targetPivot[1] = framing.position[1];
+        camera.targetPivot[2] = framing.position[2];
         camera.targetAltOffset[0] = 0.0;
         camera.targetAltOffset[1] = 0.0;
         camera.targetAltOffset[2] = 0.0;
         camera.targetYawDeg = Number(defaults.yawDeg) || 0.0;
-        camera.targetPitchDeg = window.H2Math.clamp(Number(defaults.pitchDeg) || 0.0, -85.0, 85.0);
-        camera.targetFov = window.H2Math.clamp(Number(defaults.fov) || 75.0, camera.fovMin, camera.fovMax);
+        camera.targetPitchDeg = framing.pitchDeg;
+        camera.targetFov = framing.fov;
         if (typeof onCameraChange === "function") onCameraChange(camera);
       },
       update(dt) {
