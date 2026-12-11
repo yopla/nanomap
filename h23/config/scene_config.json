@@ -6,15 +6,15 @@
     "enabled": false
   },
   "camera": {
-    "fov": 86.0,
+    "fov": 68.0,
     "fovMax": 132.0,
     "fovMin": 15.0,
     "invertDrag": false,
     "invertDragMode": "none",
-    "pitchDeg": -6.0,
+    "pitchDeg": -8.0,
     "position": [
       0.0,
-      0.620000004768372,
+      0.579999983310699,
       1.12000000476837
     ],
     "sensitivity": 0.95,
@@ -130,7 +130,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.2.153"
+    "version": "v0.2.156"
   },
   "fishSchool": {
     "enabled": false
