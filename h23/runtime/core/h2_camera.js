@@ -68,7 +68,7 @@
       return rectW > 0 && rectH > rectW * 1.15;
     }
 
-    function resolveInitialFraming() {
+    function resolveFramingForOrientation(portrait) {
       const basePos = [
         Number(centerPosition[0]) || 0.0,
         Number(centerPosition[1]) || 0.0,
@@ -77,7 +77,7 @@
       let position = basePos;
       let pitchDeg = window.H2Math.clamp(Number(defaults.pitchDeg) || 0.0, -85.0, 85.0);
       let fov = window.H2Math.clamp(Number(defaults.fov) || 75.0, fovMin, fovMax);
-      if (isPortraitViewport()) {
+      if (portrait) {
         if (defaults.portraitFov !== null && Number.isFinite(Number(defaults.portraitFov))) {
           fov = window.H2Math.clamp(Number(defaults.portraitFov), fovMin, fovMax);
         } else if (isMobile) {
@@ -97,7 +97,31 @@
       return { position, pitchDeg, fov };
     }
 
-    const initFraming = resolveInitialFraming();
+    function resolveInitialFraming() {
+      return resolveFramingForOrientation(isPortraitViewport());
+    }
+
+    let lastPortrait = isPortraitViewport();
+    const initFraming = resolveFramingForOrientation(lastPortrait);
+
+    function syncOrientationFraming(forcedPortrait) {
+      const nextPortrait = typeof forcedPortrait === "boolean" ? forcedPortrait : isPortraitViewport();
+      if (nextPortrait === lastPortrait) return;
+      const prevFraming = resolveFramingForOrientation(lastPortrait);
+      const nextFraming = resolveFramingForOrientation(nextPortrait);
+      lastPortrait = nextPortrait;
+      if (camera.viewMode === "top") return;
+      camera.targetFov = window.H2Math.clamp(camera.targetFov + (nextFraming.fov - prevFraming.fov), camera.fovMin, camera.fovMax);
+      camera.targetPitchDeg = window.H2Math.clamp(camera.targetPitchDeg + (nextFraming.pitchDeg - prevFraming.pitchDeg), -85.0, 85.0);
+      camera.targetPivot[0] += nextFraming.position[0] - prevFraming.position[0];
+      camera.targetPivot[1] += nextFraming.position[1] - prevFraming.position[1];
+      camera.targetPivot[2] += nextFraming.position[2] - prevFraming.position[2];
+      if (roomBounds) {
+        const curTarget = getTargetEye();
+        setClampedTargetEye(curTarget[0], curTarget[1], curTarget[2]);
+      }
+      if (typeof onCameraChange === "function") onCameraChange(camera);
+    }
     let roomBounds = null;
 
     function computeRoomRoofY(x, bounds) {
@@ -188,6 +212,11 @@
         camera.targetAltOffset[0] = 0.0;
         camera.targetAltOffset[1] = 0.0;
         camera.targetAltOffset[2] = 0.0;
+        const baseFov = resolveFramingForOrientation(lastPortrait).fov;
+        if (camera.targetFov > baseFov) {
+          camera.targetFov = baseFov;
+          if (immediate) camera.fov = baseFov;
+        }
         if (immediate) {
           camera.altOffset[0] = 0.0;
           camera.altOffset[1] = 0.0;
@@ -416,7 +445,8 @@
         return true;
       },
       reset() {
-        const framing = resolveInitialFraming();
+        lastPortrait = isPortraitViewport();
+        const framing = resolveFramingForOrientation(lastPortrait);
         camera.viewMode = "center";
         camera.targetOrbitDistance = 0.0;
         camera.targetPivot[0] = framing.position[0];
@@ -431,6 +461,14 @@
         if (typeof onCameraChange === "function") onCameraChange(camera);
       },
       update(dt) {
+        const curAspect = Number(camera.aspect);
+        if (Number.isFinite(curAspect) && curAspect > 0.05) {
+          if (!lastPortrait && curAspect < 0.869) {
+            syncOrientationFraming(true);
+          } else if (lastPortrait && curAspect > 1.05) {
+            syncOrientationFraming(false);
+          }
+        }
         processAltWalkKeyboard(dt);
         const t = window.H2Math.clamp(dt * 14.0, 0.0, 1.0);
         camera.yawDeg = window.H2Math.lerp(camera.yawDeg, camera.targetYawDeg, t);
@@ -458,8 +496,13 @@
     };
 
     function applyDragDelta(dx, dy) {
-      const h = Math.max(canvas.clientHeight || window.innerHeight || 600, 220);
-      const degPerPx = (camera.fov / h) * camera.sensitivity;
+      const h = Math.max(canvas.clientHeight || (typeof window !== "undefined" ? window.innerHeight : 0) || 600, 220);
+      let refPx = h;
+      if (isMobile) {
+        const w = Math.max(canvas.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 0) || 600, 220);
+        refPx = Math.max(Math.hypot(w, h) * 0.78, 420);
+      }
+      const degPerPx = (camera.fov / refPx) * camera.sensitivity;
       const mode = camera.invertDragMode;
       const dirX = (mode === "both" || mode === "x") ? -1.0 : 1.0;
       const dirY = (mode === "both" || mode === "y") ? -1.0 : 1.0;
@@ -670,13 +713,54 @@
 
     function applyAltDolly(dollyMeters) {
       if (!Number.isFinite(dollyMeters) || Math.abs(dollyMeters) < 1e-8) return;
+      const baseFov = resolveFramingForOrientation(lastPortrait).fov;
+      const maxOverflowFov = Math.min(camera.fovMax, 112.0);
+      let remainingMeters = dollyMeters;
+      if (remainingMeters > 0 && camera.targetFov > baseFov + 0.25) {
+        const excessDeg = camera.targetFov - baseFov;
+        const maxTightenMeters = excessDeg / 42.0;
+        if (remainingMeters <= maxTightenMeters) {
+          camera.targetFov = window.H2Math.clamp(camera.targetFov - remainingMeters * 42.0, baseFov, camera.fovMax);
+          if (typeof onCameraChange === "function") onCameraChange(camera);
+          return;
+        }
+        camera.targetFov = baseFov;
+        remainingMeters -= maxTightenMeters;
+      }
       const dir = getTargetLookDir();
-      const eye = getTargetEye();
-      setClampedTargetEye(
-        eye[0] + dir[0] * dollyMeters,
-        eye[1] + dir[1] * dollyMeters,
-        eye[2] + dir[2] * dollyMeters
-      );
+      const eyeBefore = getTargetEye();
+      const rawX = eyeBefore[0] + dir[0] * remainingMeters;
+      const rawY = eyeBefore[1] + dir[1] * remainingMeters;
+      const rawZ = eyeBefore[2] + dir[2] * remainingMeters;
+      if (remainingMeters < 0 && roomBounds) {
+        const clampedRaw = clampPointToRoom([rawX, rawY, rawZ]);
+        const clampErr = Math.hypot(clampedRaw[0] - rawX, clampedRaw[1] - rawY, clampedRaw[2] - rawZ);
+        if (clampErr > 1e-4) {
+          let lo = 0.0;
+          let hi = 1.0;
+          for (let it = 0; it < 8; it++) {
+            const mid = (lo + hi) * 0.5;
+            const tx = eyeBefore[0] + dir[0] * remainingMeters * mid;
+            const ty = eyeBefore[1] + dir[1] * remainingMeters * mid;
+            const tz = eyeBefore[2] + dir[2] * remainingMeters * mid;
+            const tc = clampPointToRoom([tx, ty, tz]);
+            const tErr = Math.hypot(tc[0] - tx, tc[1] - ty, tc[2] - tz);
+            if (tErr <= 1e-4) lo = mid;
+            else hi = mid;
+          }
+          setClampedTargetEye(
+            eyeBefore[0] + dir[0] * remainingMeters * lo,
+            eyeBefore[1] + dir[1] * remainingMeters * lo,
+            eyeBefore[2] + dir[2] * remainingMeters * lo
+          );
+          const blocked = Math.abs(remainingMeters) * (1.0 - lo);
+          camera.targetFov = window.H2Math.clamp(camera.targetFov + blocked * 42.0, camera.fovMin, maxOverflowFov);
+        } else {
+          setClampedTargetEye(rawX, rawY, rawZ);
+        }
+      } else {
+        setClampedTargetEye(rawX, rawY, rawZ);
+      }
       if (typeof onCameraChange === "function") onCameraChange(camera);
     }
 
@@ -940,6 +1024,14 @@
       mouseDragMode = "rotate";
       setAltHeld(false);
       camera.cancelDrag();
+    });
+
+    window.addEventListener("resize", () => syncOrientationFraming());
+    window.addEventListener("orientationchange", () => {
+      syncOrientationFraming();
+      if (typeof setTimeout === "function") {
+        setTimeout(() => syncOrientationFraming(), 180);
+      }
     });
 
     if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
