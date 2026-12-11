@@ -329,16 +329,19 @@
     })();
     const parsedCache = new Map();
     const activeVoices = new Set();
+    const fadingVoices = new Set();
     const firedNotes = new Set();
     const firedCarillonNotes = new Set();
 
     let ac = null;
     let masterGain = null;
+    let autoHeadroomGain = null;
     let dryGain = null;
     let vocalWarmth = null;
     let wetGain = null;
     let convolver = null;
     let compressor = null;
+    let limiter = null;
     let glottalWaves = null;
     let breathNoiseBuffer = null;
 
@@ -358,12 +361,16 @@
       midis: [],
       pitchNorm: 0.5,
       barIndex: 0,
+      barIndices: [],
       malletHand: 0,
       intensity: 0.0,
       dynamic: "mf",
       dynLevel: 0.72,
       articulation: "staccato",
       mood: "joyful",
+      interval: 0,
+      accentAmt: 0.0,
+      vibratoDepth: 0.25,
       noteProgress: 0.0,
       strikeAge: 0.0,
       noteDurSec: 0.0,
@@ -435,9 +442,9 @@
       const pan = clamp((nx * listenerRight[0] + ny * listenerRight[1] + nz * listenerRight[2]) * 0.92, -0.95, 0.95);
       const fwdDot = nx * listenerFwd[0] + ny * listenerFwd[1] + nz * listenerFwd[2];
       const refDist = 0.95;
-      const proxGain = clamp(Math.pow(refDist / Math.max(0.32, dist), 0.72), 0.45, 1.75);
+      const proxGain = clamp(Math.pow(refDist / Math.max(0.32, dist), 0.72), 0.45, 1.30);
       const frontFactor = 0.84 + 0.16 * clamp((fwdDot + 1.0) * 0.5, 0.0, 1.0);
-      const gain = clamp(proxGain * frontFactor, 0.42, 1.75);
+      const gain = clamp(proxGain * frontFactor, 0.42, 1.32);
       return { pan, gain };
     }
 
@@ -672,23 +679,35 @@
           }
           masterGain = ac.createGain();
           masterGain.gain.value = muted ? 0.0 : masterVolume;
+          autoHeadroomGain = ac.createGain();
+          autoHeadroomGain.gain.value = 1.0;
+          autoHeadroomGain.connect(masterGain);
 
           if (typeof ac.createDynamicsCompressor === "function") {
             compressor = ac.createDynamicsCompressor();
-            compressor.threshold.value = -14;
-            compressor.knee.value = 18;
+            compressor.threshold.value = -15;
+            compressor.knee.value = 20;
             compressor.ratio.value = 4;
-            compressor.attack.value = 0.005;
-            compressor.release.value = 0.18;
+            compressor.attack.value = 0.004;
+            compressor.release.value = 0.16;
+
+            limiter = ac.createDynamicsCompressor();
+            limiter.threshold.value = -2.0;
+            limiter.knee.value = 2;
+            limiter.ratio.value = 20;
+            limiter.attack.value = 0.001;
+            limiter.release.value = 0.06;
+
             masterGain.connect(compressor);
-            compressor.connect(ac.destination);
+            compressor.connect(limiter);
+            limiter.connect(ac.destination);
           } else {
             masterGain.connect(ac.destination);
           }
 
           dryGain = ac.createGain();
           dryGain.gain.value = 1.0 - reverbMix * 0.45;
-          dryGain.connect(masterGain);
+          dryGain.connect(autoHeadroomGain);
 
           if (typeof ac.createBiquadFilter === "function") {
             vocalWarmth = ac.createBiquadFilter();
@@ -698,9 +717,14 @@
             const bassShelf = ac.createBiquadFilter();
             bassShelf.type = "lowshelf";
             bassShelf.frequency.value = 155;
-            if (bassShelf.gain) bassShelf.gain.value = 4.5;
+            if (bassShelf.gain) bassShelf.gain.value = 2.8;
+            const subRumbleHp = ac.createBiquadFilter();
+            subRumbleHp.type = "highpass";
+            subRumbleHp.frequency.value = 40;
+            subRumbleHp.Q.value = 0.7;
             vocalWarmth.connect(bassShelf);
-            bassShelf.connect(dryGain);
+            bassShelf.connect(subRumbleHp);
+            subRumbleHp.connect(dryGain);
           }
 
           if (isLowPower) {
@@ -719,7 +743,7 @@
               echoLp.connect(echoFb);
               echoFb.connect(echoDelay);
               echoLp.connect(wetGain);
-              wetGain.connect(masterGain);
+              wetGain.connect(autoHeadroomGain);
             }
           } else if (typeof ac.createConvolver === "function") {
             const ir = buildChapelImpulseBuffer(ac);
@@ -729,7 +753,7 @@
               wetGain = ac.createGain();
               wetGain.gain.value = reverbMix;
               convolver.connect(wetGain);
-              wetGain.connect(masterGain);
+              wetGain.connect(autoHeadroomGain);
             }
           }
         }
@@ -804,7 +828,26 @@
     }
 
     const MAX_LOWPOWER_VOICES = 12;
+    const MAX_DESKTOP_VOICES = 20;
+    const MAX_LOWPOWER_CARILLON_VOICES = 5;
+    const MAX_DESKTOP_CARILLON_VOICES = 8;
     const LOOKAHEAD_SEC = 0.12;
+
+    function midiToCarillonBar(midi) {
+      return clamp(Math.round(((Number(midi) - 67.0) / 24.0) * 7.0), 0, 7);
+    }
+
+    function updateAutoHeadroom(now) {
+      if (!autoHeadroomGain || !autoHeadroomGain.gain) return;
+      const cnt = activeVoices.size;
+      const target = cnt <= 6 ? 1.0 : clamp(1.0 / Math.pow(cnt / 6.0, 0.45), 0.46, 1.0);
+      const t = Number.isFinite(now) ? now : (ac ? (Number(ac.currentTime) || 0) : 0);
+      if (typeof autoHeadroomGain.gain.setTargetAtTime === "function") {
+        autoHeadroomGain.gain.setTargetAtTime(target, t, 0.045);
+      } else {
+        autoHeadroomGain.gain.value = target;
+      }
+    }
 
     function releaseVoiceHandle(handle) {
       if (!handle || handle.released) return;
@@ -816,6 +859,7 @@
         } catch (_) {}
       }
       activeVoices.delete(handle);
+      fadingVoices.delete(handle);
     }
 
     function stopVoiceHandle(handle) {
@@ -830,17 +874,27 @@
     }
 
     function fadeOutAndReleaseVoice(handle, now) {
-      if (!handle || handle.released) return;
+      if (!handle || handle.released || handle.fadingOut) return;
       const gTarget = handle.envGain || handle.spatialGainNode;
       if (gTarget && gTarget.gain && typeof gTarget.gain.setTargetAtTime === "function") {
-        handle.released = true;
+        handle.fadingOut = true;
         activeVoices.delete(handle);
-        const stopAt = now + 0.045;
+        fadingVoices.add(handle);
+        const stopAt = now + 0.065;
+        handle.stopAt = stopAt;
         try {
-          if (typeof gTarget.gain.cancelScheduledValues === "function") {
-            gTarget.gain.cancelScheduledValues(now);
+          if (typeof gTarget.gain.cancelAndHoldAtTime === "function") {
+            gTarget.gain.cancelAndHoldAtTime(now);
+          } else {
+            const cur = clamp(Number(gTarget.gain.value) || 0.1, 0.0001, 1.5);
+            if (typeof gTarget.gain.cancelScheduledValues === "function") {
+              gTarget.gain.cancelScheduledValues(now);
+            }
+            if (typeof gTarget.gain.setValueAtTime === "function") {
+              gTarget.gain.setValueAtTime(cur, now);
+            }
           }
-          gTarget.gain.setTargetAtTime(0.0001, now, 0.012);
+          gTarget.gain.setTargetAtTime(0.0001, now, 0.014);
         } catch (_) {}
         for (let i = 0; i < handle.nodes.length; i++) {
           const nd = handle.nodes[i];
@@ -860,34 +914,88 @@
           expired.push(h);
         }
       });
+      fadingVoices.forEach((h) => {
+        if (h && typeof h.stopAt === "number" && h.stopAt < now - 0.10) {
+          expired.push(h);
+        }
+      });
       for (let i = 0; i < expired.length; i++) {
         releaseVoiceHandle(expired[i]);
       }
-    }
-
-    function enforceLowPowerPolyphony(ctxAc, now) {
-      if (!isLowPower) return;
-      sweepExpiredVoices(now);
-      while (activeVoices.size >= MAX_LOWPOWER_VOICES) {
-        const oldest = activeVoices.values().next().value;
-        if (!oldest) break;
-        fadeOutAndReleaseVoice(oldest, now);
+      if (expired.length > 0) {
+        updateAutoHeadroom(now);
       }
     }
 
+    function pickStealCandidate(now, onlyCarillon) {
+      let best = null;
+      let bestStop = Infinity;
+      let fallback = null;
+      let fallbackStop = Infinity;
+      activeVoices.forEach((h) => {
+        if (!h || h.released || h.fadingOut) return;
+        if (onlyCarillon && !h.isCarillon) return;
+        const st = typeof h.stopAt === "number" ? h.stopAt : Infinity;
+        if (st < fallbackStop) {
+          fallbackStop = st;
+          fallback = h;
+        }
+        const isBrandNew = typeof h.startAt === "number" && h.startAt > now - 0.03;
+        if (!isBrandNew && st < bestStop) {
+          bestStop = st;
+          best = h;
+        }
+      });
+      return best || fallback;
+    }
+
+    function enforcePolyphonyLimit(ctxAc, now, isCarillonIncoming) {
+      sweepExpiredVoices(now);
+      const maxVoices = isLowPower ? MAX_LOWPOWER_VOICES : MAX_DESKTOP_VOICES;
+      const maxCarillon = isLowPower ? MAX_LOWPOWER_CARILLON_VOICES : MAX_DESKTOP_CARILLON_VOICES;
+
+      if (isCarillonIncoming) {
+        let carCount = 0;
+        activeVoices.forEach((h) => {
+          if (h && !h.released && !h.fadingOut && h.isCarillon) carCount++;
+        });
+        while (carCount >= maxCarillon) {
+          const victim = pickStealCandidate(now, true);
+          if (!victim) break;
+          fadeOutAndReleaseVoice(victim, now);
+          carCount--;
+        }
+      }
+
+      while (activeVoices.size >= maxVoices) {
+        const victim = pickStealCandidate(now, false) || activeVoices.values().next().value;
+        if (!victim) break;
+        fadeOutAndReleaseVoice(victim, now);
+      }
+      updateAutoHeadroom(now);
+    }
+
     function stopAll() {
-      const copy = Array.from(activeVoices);
+      const copy = Array.from(activeVoices).concat(Array.from(fadingVoices));
       for (let i = 0; i < copy.length; i++) {
         stopVoiceHandle(copy[i]);
       }
       activeVoices.clear();
+      fadingVoices.clear();
       firedNotes.clear();
       firedCarillonNotes.clear();
+      if (autoHeadroomGain && autoHeadroomGain.gain) {
+        const t = ac ? (Number(ac.currentTime) || 0) : 0;
+        if (typeof autoHeadroomGain.gain.cancelScheduledValues === "function") {
+          try { autoHeadroomGain.gain.cancelScheduledValues(t); } catch (_) {}
+        }
+        autoHeadroomGain.gain.value = 1.0;
+      }
     }
 
     function playSingleTone(ctxAc, destNode, midi, durSec, opt) {
       const baseNow = Number(ctxAc.currentTime) || 0;
-      enforceLowPowerPolyphony(ctxAc, baseNow);
+      enforcePolyphonyLimit(ctxAc, baseNow, false);
       const startOffset = Math.max(0, Number(opt.startOffsetSec) || 0);
       const now = baseNow + startOffset;
       const rawDur = Math.max(0.08, Number(durSec) || 0.35);
@@ -1224,7 +1332,7 @@
         const shaper = ctxAc.createWaveShaper();
         const drive = anyRoar ? (isRohar ? 1.85 : 1.65) : (1.0 + dinoGrit * 1.45);
         shaper.curve = getShaperCurve(drive, !anyRoar);
-        shaper.oversample = "2x";
+        shaper.oversample = "none";
         shaper.connect(postShaperNode);
         roarInputNode = shaper;
         nodesToClean.push(shaper);
@@ -1415,6 +1523,7 @@
 
       const handle = {
         nodes: nodesToClean,
+        startAt: now,
         stopAt: stopTime,
         voiceIndex: vIdx,
         isCarillon: false,
@@ -1423,9 +1532,11 @@
         spatialGainNode,
         lastPan: initPan,
         lastGain: initSpatialGain,
+        fadingOut: false,
         released: false
       };
       activeVoices.add(handle);
+      updateAutoHeadroom(baseNow);
       if (typeof oscMain.onended !== "undefined") {
         oscMain.onended = () => releaseVoiceHandle(handle);
       }
@@ -1735,13 +1846,13 @@
 
     function playSingleCarillonTone(ctxAc, destNode, midi, durSec, opt) {
       const baseNow = Number(ctxAc.currentTime) || 0;
-      enforceLowPowerPolyphony(ctxAc, baseNow);
+      enforcePolyphonyLimit(ctxAc, baseNow, true);
       const startOffset = Math.max(0, Number(opt.startOffsetSec) || 0);
       const now = baseNow + startOffset;
       const rawDur = Math.max(0.12, Number(durSec) || 0.45);
       const ringDur = isLowPower
         ? Math.min(1.1, Math.max(0.35, rawDur * 1.25))
-        : Math.min(2.1, Math.max(0.45, rawDur * 1.55));
+        : Math.min(1.65, Math.max(0.42, rawDur * 1.35));
       const dynKey = String(opt.dynamic || "mf").toLowerCase();
       const dynLevel = clamp(opt.dynLevel !== undefined ? Number(opt.dynLevel) : (DYNAMIC_LEVELS[dynKey] || 0.72), 0.12, 1.35);
       const dynScale = clamp(dynLevel / 0.72, 0.25, 1.55);
@@ -1805,6 +1916,7 @@
 
       const handle = {
         nodes: nodesToClean,
+        startAt: now,
         stopAt: maxStop,
         voiceIndex: -1,
         isCarillon: true,
@@ -1813,9 +1925,11 @@
         spatialGainNode,
         lastPan: initCarPan,
         lastGain: initCarGain,
+        fadingOut: false,
         released: false
       };
       activeVoices.add(handle);
+      updateAutoHeadroom(baseNow);
       if (primaryOsc && typeof primaryOsc.onended !== "undefined") {
         primaryOsc.onended = () => releaseVoiceHandle(handle);
       }
@@ -1882,12 +1996,16 @@
       carillonState.midis = [];
       carillonState.pitchNorm = 0.5;
       carillonState.barIndex = 0;
+      carillonState.barIndices = [];
       carillonState.malletHand = 0;
       carillonState.intensity = 0.0;
       carillonState.dynamic = "mf";
       carillonState.dynLevel = 0.72;
       carillonState.articulation = "staccato";
       carillonState.mood = "joyful";
+      carillonState.interval = 0;
+      carillonState.accentAmt = 0.0;
+      carillonState.vibratoDepth = 0.25;
       carillonState.noteProgress = 0.0;
       carillonState.strikeAge = 0.0;
       carillonState.noteDurSec = 0.0;
@@ -2311,18 +2429,30 @@
         const articulation = activeEv.articulation || ARTICULATION_ALIASES[String(tp.articulation || "").toLowerCase()] || "staccato";
         const mood = String(tp.mood || "joyful").toLowerCase();
 
+        const barIndices = [];
+        for (let mIdx = 0; mIdx < activeEv.midis.length; mIdx++) {
+          const b = midiToCarillonBar(activeEv.midis[mIdx]);
+          if (!barIndices.includes(b)) barIndices.push(b);
+        }
+        const accentBase = effDynKey === "sfz" ? 1.10 : (articulation === "marcato" ? 0.90 : 0.70);
+        const accentAmt = clamp(accentBase + (activeEv.isSwungOffbeat ? 0.18 * swingAmt : 0.0), 0.45, 1.2);
+
         carillonState.active = true;
         carillonState.playing = playing;
         carillonState.midi = avgMidi;
         carillonState.midis = activeEv.midis.slice();
         carillonState.pitchNorm = clamp((avgMidi - 60.0) / 36.0, 0.0, 1.0);
-        carillonState.barIndex = clamp(Math.round(((avgMidi - 67.0) / 24.0) * 7.0), 0, 7);
+        carillonState.barIndex = midiToCarillonBar(avgMidi);
+        carillonState.barIndices = barIndices;
         carillonState.malletHand = activeEv.idx % 2;
         carillonState.intensity = clamp(dynNow * (1.0 - prog * 0.25), 0.18, 1.35);
         carillonState.dynamic = effDynKey;
         carillonState.dynLevel = dynNow;
         carillonState.articulation = articulation;
         carillonState.mood = mood;
+        carillonState.interval = activeEv.interval || 0;
+        carillonState.accentAmt = accentAmt;
+        carillonState.vibratoDepth = 0.25;
         carillonState.noteProgress = prog;
         carillonState.strikeAge = localInNote;
         carillonState.noteDurSec = activeEv.durSec;

@@ -1345,6 +1345,10 @@
       roarEnv: 0.0,
       gestureEnergy: 0.0,
       motionPause: 0.0,
+      carillonBarSmooth: 3.5,
+      carillonStrikePulse: 0.0,
+      carillonLastHand: 0,
+      carillonChord: false,
       smoothPins: null,
       settledRest: false,
       redrawAccum: (idx % 2) * (1.0 / 60.0),
@@ -1385,22 +1389,33 @@
     anim.smoothVibrato = lerp(anim.smoothVibrato, vibTarget, smoothFactor(safeDt, 10.0));
     anim.smoothInterval = lerp(anim.smoothInterval, 0.0, smoothFactor(safeDt, 5.5));
 
+    const isCarillon = Boolean(voice && voice.isCarillon);
+
     // Contrôle sélectif de la gesticulation & pauses expressives de mouvement
     const cyc = Math.sin((anim.singClock || 0.0) * 0.72 + idx * 1.85);
     let targetGesture = 0.0;
     let targetPause = 0.0;
     if (active) {
-      const heldNote = noteDur >= 0.65 && noteProg > 0.22 ? smoothstep(0.22, 0.48, noteProg) : 0.0;
-      const calmStyle = (artTag === "whisper" || artTag === "legato" || artTag === "tenuto" || artTag === "fermata" || moodTag === "lament" || moodTag === "whisper" || dynamicTag === "pp" || dynamicTag === "ppp") ? 0.72 : 0.0;
-      const dynTrig = smoothstep(0.68, 1.12, dynLevel);
-      const accTrig = (artTag === "marcato" || artTag === "accent" || dynamicTag === "sfz" || dynamicTag === "fp" || accentTarget > 0.45 || absIntervalSemis >= 5) ? 0.90 : 0.0;
-      const punct = smoothstep(0.62, 0.95, cyc) * (dynamicTag === "pp" || dynamicTag === "ppp" ? 0.15 : 0.68) * (1.0 - calmStyle * 0.78) * (1.0 - heldNote * 0.75);
-      const baseCalm = (artTag === "whisper" || artTag === "lament" || moodTag === "lament" || moodTag === "whisper") ? 0.06 : 0.16;
-      targetGesture = clamp(Math.max(baseCalm, dynTrig * 0.95, accTrig, punct), 0.0, 1.0);
+      if (isCarillon) {
+        targetGesture = clamp(0.58 + dynLevel * 0.42, 0.58, 1.0);
+        targetPause = 0.0;
+      } else {
+        const heldNote = noteDur >= 0.65 && noteProg > 0.22 ? smoothstep(0.22, 0.48, noteProg) : 0.0;
+        const calmStyle = (artTag === "whisper" || artTag === "legato" || artTag === "tenuto" || artTag === "fermata" || moodTag === "lament" || moodTag === "whisper" || dynamicTag === "pp" || dynamicTag === "ppp") ? 0.72 : 0.0;
+        const dynTrig = smoothstep(0.68, 1.12, dynLevel);
+        const accTrig = (artTag === "marcato" || artTag === "accent" || dynamicTag === "sfz" || dynamicTag === "fp" || accentTarget > 0.45 || absIntervalSemis >= 5) ? 0.90 : 0.0;
+        const punct = smoothstep(0.62, 0.95, cyc) * (dynamicTag === "pp" || dynamicTag === "ppp" ? 0.15 : 0.68) * (1.0 - calmStyle * 0.78) * (1.0 - heldNote * 0.75);
+        const baseCalm = (artTag === "whisper" || artTag === "lament" || moodTag === "lament" || moodTag === "whisper") ? 0.06 : 0.16;
+        targetGesture = clamp(Math.max(baseCalm, dynTrig * 0.95, accTrig, punct), 0.0, 1.0);
 
-      const restWindow = smoothstep(-0.15, -0.65, cyc) * 0.75;
-      const peakRelease = smoothstep(0.35, 0.75, Math.max(targetGesture, anim.gestureEnergy || 0.0));
-      targetPause = clamp(Math.max(heldNote * 0.88, calmStyle, restWindow) * (1.0 - peakRelease * 0.92), 0.0, 0.96);
+        const restWindow = smoothstep(-0.15, -0.65, cyc) * 0.75;
+        const peakRelease = smoothstep(0.35, 0.75, Math.max(targetGesture, anim.gestureEnergy || 0.0));
+        targetPause = clamp(Math.max(heldNote * 0.88, calmStyle, restWindow) * (1.0 - peakRelease * 0.92), 0.0, 0.96);
+      }
+    }
+    if (isCarillon && active) {
+      const targetBar = clamp(Number(voice.barIndex !== undefined ? voice.barIndex : 3.5), 0.0, 7.0);
+      anim.carillonBarSmooth = lerp(anim.carillonBarSmooth !== undefined ? anim.carillonBarSmooth : 3.5, targetBar, smoothFactor(safeDt, 14.0));
     }
     const gestRate = active ? (targetGesture > (anim.gestureEnergy || 0.0) ? 6.5 : 3.2) : 6.8;
     anim.gestureEnergy = lerp(anim.gestureEnergy || 0.0, targetGesture, smoothFactor(safeDt, gestRate));
@@ -1437,6 +1452,16 @@
       else if (isRoar) atkScale *= 2.15;
       else if (artTag === "marcato" || artTag === "accent" || dynamicTag === "sfz" || dynamicTag === "fp") atkScale *= 1.65;
 
+      if (isCarillon) {
+        atkScale = Math.max(atkScale, 0.72);
+        anim.carillonStrikePulse = clamp(0.65 + dynLevel * 0.42, 0.60, 1.15);
+        anim.carillonLastHand = (Number(voice.malletHand) || 0) % 2;
+        anim.carillonChord = Boolean(
+          (Array.isArray(voice.barIndices) && voice.barIndices.length >= 2) ||
+          (Array.isArray(voice.midis) && voice.midis.length >= 2)
+        );
+      }
+
       const gestAtkMul = lerp(0.28, 1.15, targetGesture);
       anim.onsetVel += (2.0 + intensity * 1.4) * atkScale * gestAtkMul;
       anim.squashVel += (1.5 + intensity * 0.9) * atkScale * gestAtkMul;
@@ -1444,6 +1469,12 @@
       if (Math.abs(rawInterval) > 0.05) {
         anim.smoothInterval = clamp(anim.smoothInterval + rawInterval * 0.85, -1.0, 1.0);
       }
+    }
+    anim.carillonStrikePulse = (anim.carillonStrikePulse || 0.0) * Math.exp(-safeDt * 6.2);
+    if (anim.carillonStrikePulse < 0.008) anim.carillonStrikePulse = 0.0;
+    if (!active && (anim.singEnv || 0.0) <= 0.004 && anim.carillonStrikePulse === 0.0) {
+      anim.carillonBarSmooth = lerp(anim.carillonBarSmooth !== undefined ? anim.carillonBarSmooth : 3.5, 3.5, smoothFactor(safeDt, 8.0));
+      if (Math.abs((anim.carillonBarSmooth || 3.5) - 3.5) < 0.02) anim.carillonBarSmooth = 3.5;
     }
     anim.prevActive = active;
     anim.prevVowel = vowel;
@@ -1461,6 +1492,7 @@
       anim.smoothDyn > 0.004 ||
       (anim.gestureEnergy || 0.0) > 0.004 ||
       (anim.motionPause || 0.0) > 0.004 ||
+      (anim.carillonStrikePulse || 0.0) > 0.008 ||
       anim.mouthOpen > 0.008 ||
       Math.abs(anim.onsetKick) > 0.004 ||
       Math.abs(anim.onsetVel) > 0.01 ||
@@ -1505,6 +1537,10 @@
       anim.smoothPitch = 0.5;
       anim.gestureEnergy = 0.0;
       anim.motionPause = 0.0;
+      anim.carillonBarSmooth = 3.5;
+      anim.carillonStrikePulse = 0.0;
+      anim.carillonLastHand = 0;
+      anim.carillonChord = false;
       return;
     }
 
@@ -3299,10 +3335,21 @@
   function drawCarillonMallets(ctx, sp, anim, carillonVoice) {
     const active = Boolean(carillonVoice && carillonVoice.active);
     const barIdx = active ? clamp(Number(carillonVoice.barIndex) || 0, 0, 7) : 3;
+    const rawBarList = active && Array.isArray(carillonVoice && carillonVoice.barIndices) && carillonVoice.barIndices.length > 0
+      ? carillonVoice.barIndices
+      : [barIdx];
+    const barMin = clamp(Math.min(...rawBarList), 0, 7);
+    const barMax = clamp(Math.max(...rawBarList), 0, 7);
+    const isChord = active && (
+      rawBarList.length >= 2 ||
+      (Array.isArray(carillonVoice && carillonVoice.midis) && carillonVoice.midis.length >= 2) ||
+      Boolean(anim && anim.carillonChord)
+    );
     const hand = active ? (Number(carillonVoice.malletHand) || 0) % 2 : 0;
     const prog = active ? clamp(Number(carillonVoice.noteProgress) || 0.0, 0.0, 1.0) : 1.0;
     const env = clamp(anim ? anim.singEnv : 0.0, 0.0, 1.0);
     const kick = clamp(anim ? (anim.onsetKick || 0.0) : 0.0, 0.0, 1.5);
+    const strikeImp = clamp(anim ? (anim.carillonStrikePulse || 0.0) : 0.0, 0.0, 1.15);
     const dir = sp.facing === -1 ? -1 : 1;
 
     ctx.save();
@@ -3312,18 +3359,22 @@
       ctx.translate(-256, 0);
     }
 
-    const reachOffset = (barIdx - 3.5) * 4.2;
-    const strikeCurve = active ? Math.sin(Math.min(1.0, prog * 2.1) * Math.PI) : 0.0;
+    const baseStrikeCurve = active ? Math.max(Math.sin(Math.min(1.0, prog * 1.85) * Math.PI), strikeImp * 0.92) : 0.0;
 
     for (let m = 0; m < 2; m++) {
-      const isStriking = active && m === hand;
+      const mBar = isChord ? (m === 0 ? barMin : barMax) : barIdx;
+      const reachOffset = (mBar - 3.5) * 5.2;
+      const isStriking = active && (isChord || m === hand);
+      const chordPhase = isChord ? (m === 0 ? baseStrikeCurve : Math.sin(Math.min(1.0, Math.max(0.0, (prog - 0.05) * 1.85)) * Math.PI)) : baseStrikeCurve;
+      const strikeCurve = isStriking ? Math.max(chordPhase, strikeImp * (m === hand ? 0.92 : 0.72)) : 0.0;
+
       const baseX = m === 0 ? 298 : 272;
       const baseY = m === 0 ? 402 : 422;
       const restAngle = m === 0 ? -0.38 : -0.16;
       const strikeLift = isStriking
-        ? (-0.42 + strikeCurve * 0.68 + kick * 0.14)
-        : (active ? -0.18 * env * Math.sin((anim.singClock || 0) * 3.0 + m) : 0.0);
-      const len = 84 + (isStriking ? Math.abs(reachOffset) * 0.65 : 0);
+        ? (-0.48 + strikeCurve * 0.82 + kick * 0.16 + reachOffset * 0.008)
+        : (active ? (-0.22 - 0.14 * env * Math.sin((anim.singClock || 0) * 3.8 + m) + strikeImp * 0.08) : 0.0);
+      const len = 84 + (isStriking ? Math.abs(reachOffset) * 0.75 + strikeCurve * 6.0 : 0);
 
       ctx.save();
       ctx.translate(baseX, baseY);
@@ -3340,10 +3391,10 @@
       fillPoly(ctx, ovalPts(len + 2, -2, 5, 4, 8, 0), "#fff7ed");
 
       // Étoile d'impact dorée au moment de la frappe
-      if (isStriking && strikeCurve > 0.25) {
+      if (isStriking && strikeCurve > 0.22) {
         ctx.save();
-        ctx.globalAlpha = clamp((strikeCurve - 0.2) * 1.15, 0.0, 0.95);
-        drawPaperStar(ctx, len + 18, -4, 14 * strikeCurve, (anim.singClock || 0) * 3.5 * dir, "#fde047");
+        ctx.globalAlpha = clamp((strikeCurve - 0.18) * 1.15, 0.0, 0.95);
+        drawPaperStar(ctx, len + 18, -4, 15 * strikeCurve, (anim.singClock || 0) * 3.5 * dir + m, "#fde047");
         ctx.restore();
       }
       ctx.restore();
@@ -3991,9 +4042,9 @@
                 ctx.drawImage(shadowCanvas, Math.cos(ang) * rimR, Math.sin(ang) * rimR, CANVAS_W, CANVAS_H);
               }
             } else {
-              ctx.globalAlpha = clamp((0.36 + dynH * 0.21) * auraFade, 0.0, 0.56);
-              for (let a = 0; a < 6; a++) {
-                const ang = (a / 6) * Math.PI * 2 + sc * 1.4;
+              ctx.globalAlpha = clamp((0.41 + dynH * 0.23) * auraFade, 0.0, 0.58);
+              for (let a = 0; a < 4; a++) {
+                const ang = (a / 4) * Math.PI * 2 + sc * 1.4;
                 ctx.drawImage(shadowCanvas, Math.cos(ang) * rimR, Math.sin(ang) * rimR, CANVAS_W, CANVAS_H);
               }
             }
@@ -4242,6 +4293,9 @@
     const grooveFreq = lerp(2.8, 1.9, aLeg * 0.7 + mLament * 0.3) + aStacc * 1.7;
     const marcBoost = 1.0 + aMarc * 0.55 + (anim.smoothAccent || 0.0) * 0.30;
     const tremJitter = aTrem > 0.05 ? Math.sin(sc * 16.0 + idx) * 1.8 * aTrem * motionEnv * (0.2 + 0.8 * gestEnergy) * (1.0 - pauseAmt * 0.7) : 0.0;
+    const isCarillon = Boolean(voice && voice.isCarillon);
+    const barNorm = isCarillon ? (((anim.carillonBarSmooth !== undefined ? anim.carillonBarSmooth : (Number(voice.barIndex) || 3.5)) - 3.5) / 3.5) : 0.0;
+    const strikeImp = isCarillon ? clamp(anim.carillonStrikePulse || 0.0, 0.0, 1.15) : 0.0;
 
     return restPins.map((p) => {
       if (p.locked) {
@@ -4277,15 +4331,28 @@
           dx = dir * Math.sin(sc * grooveFreq + idx) * (3.2 + aMarc * 2.5) * oscStr;
           dy = (-2.8 * Math.abs(Math.sin(sc * grooveFreq + idx)) - kick * 2.5 * marcBoost) * oscStr;
           scale = 1 + (0.018 * Math.sin(sc * 1.45 + idx) * poseStr) + (0.032 + mHeroic * 0.024) * Math.sin(sc * 3.2 + idx) * oscStr;
+          if (isCarillon) {
+            dx += barNorm * 9.0 * poseStr;
+            dy += strikeImp * 5.5 * poseStr;
+          }
         } else if (p.id === "head") {
           dx = dir * (4 * poseStr + (Math.sin(sc * grooveFreq + idx) * (4.8 + aLeg * 2.5) + kick * 4 * marcBoost) * oscStr) + tremJitter;
           dy = (-9 - pitchNorm * 9 - iJump * 8 + mLament * 9 - mHeroic * 6) * poseStr - (kick * 4.5 * marcBoost) * oscStr;
           rotDeg = dir * (-7 - pitchNorm * 7 + mLament * 9 - mHeroic * 7) * poseStr + dir * Math.sin(sc * 2.8 + idx) * 4.2 * oscStr;
           scale = 1 + (0.03 + anim.mouthOpen * 0.05) * poseStr;
+          if (isCarillon) {
+            dx += barNorm * 13.0 * poseStr;
+            dy += strikeImp * 8.5 * poseStr;
+            rotDeg += dir * (strikeImp * 8.0 - pitchNorm * 6.0) * poseStr;
+          }
         } else if (p.id === "tail") {
           dx = -dir * (4 * poseStr + Math.cos(sc * (3.2 + aStacc * 2.0) + idx) * 5 * oscStr);
           dy = (Math.sin(sc * (3.2 + aStacc * 2.0) + idx) * (8 - mLament * 4)) * oscStr + mLament * 8 * poseStr;
           rotDeg = -dir * Math.sin(sc * (3.2 + aStacc * 2.0) + idx) * (8 - mLament * 3) * oscStr;
+          if (isCarillon) {
+            dx -= barNorm * 6.0 * poseStr;
+            rotDeg -= dir * strikeImp * 5.0 * poseStr;
+          }
         } else if (p.id === "foot") {
           dy = -Math.abs(Math.sin(sc * (Math.PI * 1.4 + aStacc * 2.0) + idx)) * (3.5 + aStacc * 3 + aMarc * 2.5) * (1 - mLament * 0.6) * oscStr;
         }
@@ -4294,27 +4361,53 @@
           dx = dir * (Math.sin(sc * grooveFreq + idx) * (3.8 + aLeg * 2.5) + kick * 3 * marcBoost) * oscStr;
           dy = (-2.4 * Math.abs(Math.sin(sc * grooveFreq + idx))) * oscStr + (-mHeroic * 4.5 + mLament * 4.5) * poseStr;
           scale = 1 + (0.018 * Math.sin(sc * 1.45 + idx) * poseStr) + (0.032 + mHeroic * 0.024) * Math.sin(sc * 3.2 + idx) * oscStr;
+          if (isCarillon) {
+            dx += barNorm * 9.0 * poseStr;
+            dy += strikeImp * 5.5 * poseStr;
+          }
         } else if (p.id === "neck" || p.id === "neckLow") {
           dx = dir * (Math.sin(sc * grooveFreq + idx * 0.9) * (7.0 + aLeg * 4.0) + kick * 4.5 * marcBoost) * oscStr;
           dy = (-5 - pitchNorm * 5 - iJump * 7 + mLament * 7) * poseStr;
           rotDeg = dir * Math.sin(sc * grooveFreq + idx) * (4.2 + aLeg * 2.5) * oscStr;
+          if (isCarillon) {
+            dx += barNorm * 10.0 * poseStr;
+            dy += strikeImp * 6.0 * poseStr;
+          }
         } else if (p.id === "neckHigh") {
           dx = dir * (Math.sin(sc * grooveFreq + idx * 0.9 - 0.7) * (10 + aLeg * 5) + kick * 5.5 * marcBoost) * oscStr + tremJitter * 0.6;
           dy = (-7 - pitchNorm * 8 - iJump * 11 + mLament * 10) * poseStr;
           rotDeg = dir * Math.sin(sc * grooveFreq + idx - 0.7) * (5 + aLeg * 3) * oscStr;
+          if (isCarillon) {
+            dx += barNorm * 12.0 * poseStr;
+            dy += strikeImp * 7.5 * poseStr;
+          }
         } else if (p.id === "head") {
           dx = dir * (Math.sin(sc * grooveFreq + idx * 0.9 - 0.5) * (9 + aLeg * 4.5) + kick * 5.5 * marcBoost) * oscStr + tremJitter;
           dy = (-9 - pitchNorm * 12 - iJump * 14 + mLament * 12 - mHeroic * 8) * poseStr - (kick * 6 * marcBoost) * oscStr;
           rotDeg = dir * (-6 - pitchNorm * 9 + mLament * 11 - mHeroic * 8) * poseStr + dir * Math.sin(sc * 2.8 + idx) * 4.8 * oscStr;
           scale = 1 + (0.03 + anim.mouthOpen * 0.06) * poseStr;
+          if (isCarillon) {
+            dx += barNorm * 13.0 * poseStr;
+            dy += strikeImp * 8.5 * poseStr;
+            rotDeg += dir * (strikeImp * 8.0 - pitchNorm * 6.0) * poseStr;
+          }
         } else if (p.id === "tail") {
           dx = -dir * (5 * poseStr + Math.cos(sc * (3.2 + aStacc * 1.8) + idx) * 7 * oscStr);
           dy = (Math.sin(sc * (3.2 + aStacc * 1.8) + idx) * (10 - mLament * 5)) * oscStr + mLament * 10 * poseStr;
           rotDeg = -dir * Math.sin(sc * (3.2 + aStacc * 1.8) + idx) * (9 - mLament * 4) * oscStr;
+          if (isCarillon) {
+            dx -= barNorm * 6.5 * poseStr;
+            rotDeg -= dir * strikeImp * 5.5 * poseStr;
+          }
         } else if (p.id === "arm") {
           dx = dir * (4.5 * (1 - mLament * 0.5) * poseStr + Math.cos(sc * (3.8 + aStacc * 1.6) + idx) * (6.5 + mHeroic * 4) * oscStr);
           dy = (-8 - mHeroic * 8 + mLament * 12) * poseStr + Math.sin(sc * (3.8 + aStacc * 1.6) + idx) * (8 + aStacc * 3) * oscStr;
           rotDeg = dir * Math.sin(sc * (3.8 + aStacc * 1.6) + idx) * (9 + mHeroic * 4) * oscStr;
+          if (isCarillon) {
+            dx += dir * (barNorm * 8.0 + strikeImp * 7.0) * poseStr;
+            dy += (-10.0 + strikeImp * 20.0) * poseStr;
+            rotDeg += dir * (-12.0 + strikeImp * 26.0) * poseStr;
+          }
         } else if (p.id === "foot") {
           dy = -Math.abs(Math.sin(sc * (Math.PI * 1.4 + aStacc * 2.0) + idx)) * (4 + aStacc * 3.5 + aMarc * 3) * (1 - mLament * 0.65) * oscStr;
         }
@@ -4456,6 +4549,7 @@
     let fxColors = null;
     let stageDimPositions = null;
     let stageDimColors = null;
+    let stageDimKey = "";
     let stageLightsPositions = null;
     let stageLightsColors = null;
     let camSwayActive = false;
@@ -4619,11 +4713,17 @@
       };
     }
 
-    function buildCarillonPlayerQuad(anchor, camPos, scaleVal, swapWorldPos, swapTiltDeg, outPositions) {
+    function buildCarillonPlayerQuad(anchor, camPos, scaleVal, swapWorldPos, swapTiltDeg, outPositions, anim) {
       const posScale = anchor.scale || (0.86 * scaleVal);
       const isSwapping = Array.isArray(swapWorldPos);
       const pitchTilt = clamp(Number(params.billboardPitchTilt) ?? 0.25, 0.0, 1.0);
-      const sp = isSwapping ? swapWorldPos : (anchor.seatPos || [0.44, 0.04, -0.64]);
+      const rawSp = isSwapping ? swapWorldPos : (anchor.seatPos || [0.44, 0.04, -0.64]);
+      const animActive = Boolean(!isSwapping && anim && ((anim.singEnv || 0.0) > 0.004 || (anim.carillonStrikePulse || 0.0) > 0.008));
+      const strikeP = animActive ? clamp(anim.carillonStrikePulse || 0.0, 0.0, 1.15) : 0.0;
+      const barSmooth = animActive ? clamp(anim.carillonBarSmooth !== undefined ? anim.carillonBarSmooth : 3.5, 0.0, 7.0) : 3.5;
+      const barNorm = (barSmooth - 3.5) / 3.5;
+
+      const sp = animActive ? [rawSp[0], rawSp[1] + 0.011 * posScale * strikeP, rawSp[2]] : rawSp;
       const dx = camPos[0] - sp[0];
       const dy = camPos[1] - sp[1];
       const dz = camPos[2] - sp[2];
@@ -4647,7 +4747,8 @@
         camUp[2] * pitchTilt
       ]);
 
-      const tiltRad = ((swapTiltDeg || 0.0) * Math.PI) / 180.0;
+      const strikeTiltDeg = animActive ? (barNorm * 4.5 + ((anim.carillonLastHand || 0) % 2 === 0 ? 1 : -1) * strikeP * 3.5) : 0.0;
+      const tiltRad = (((swapTiltDeg || 0.0) + strikeTiltDeg) * Math.PI) / 180.0;
       const ct = Math.cos(tiltRad);
       const st = Math.sin(tiltRad);
       const right = [
@@ -4661,12 +4762,13 @@
         baseUp[2] * ct - baseRight[2] * st
       ];
 
+      const latShift = animActive ? (barNorm * 0.020 * posScale) : 0.0;
       const halfW = 0.165 * posScale;
       const totalH = 0.40 * posScale;
       const halfH = totalH * 0.5;
-      const bx = sp[0];
+      const bx = sp[0] + baseRight[0] * latShift;
       const by = sp[1] - 0.025 * posScale;
-      const bz = sp[2];
+      const bz = sp[2] + baseRight[2] * latShift;
       const cx = bx + up[0] * halfH;
       const cy = by + up[1] * halfH;
       const cz = bz + up[2] * halfH;
@@ -4726,7 +4828,7 @@
       };
     }
 
-    function updateCarillon(camPos, alpha, anchors, forceDraw, lightState) {
+    function prepareCarillonFrame(camPos, alpha, anchors, lightState, allowDynMesh) {
       if (!renderer || !params.carillonEnabled) {
         clearCarillonSlots();
         return null;
@@ -4754,15 +4856,6 @@
         );
       }
 
-      const quad = buildCarillonPlayerQuad(place.playerAnchor, camPos, place.scale, carillonPlayer.swapWorldPos, carillonPlayer.swapTiltDeg, carillonPlayer.quadPositions);
-      carillonPlayer.corners = quad.corners;
-      carillonPlayer.center = quad.center;
-      carillonPlayer.right = quad.right;
-      carillonPlayer.up = quad.up;
-      carillonPlayer.normal = quad.normal;
-      carillonPlayer.halfW = quad.halfW;
-      carillonPlayer.halfH = quad.halfH;
-
       const cvs = resolveCarillonVoiceState();
       const cvsKey = cvs.active ? String(cvs.noteKey || ((cvs.triggerId || "") + ":" + (cvs.noteIdx ?? ""))) : "";
       const wasSettled = Boolean(carillonPlayer.anim.settledRest);
@@ -4772,14 +4865,29 @@
 
       updateAnimState(carillonPlayer.anim, cvs, lastStepDt, 8);
 
+      const quad = buildCarillonPlayerQuad(place.playerAnchor, camPos, place.scale, carillonPlayer.swapWorldPos, carillonPlayer.swapTiltDeg, carillonPlayer.quadPositions, carillonPlayer.anim);
+      carillonPlayer.corners = quad.corners;
+      carillonPlayer.center = quad.center;
+      carillonPlayer.right = quad.right;
+      carillonPlayer.up = quad.up;
+      carillonPlayer.normal = quad.normal;
+      carillonPlayer.halfW = quad.halfW;
+      carillonPlayer.halfH = quad.halfH;
+
       for (let b = 0; b < 8; b++) {
         barGlows[b] *= Math.exp(-lastStepDt * 4.2);
         if (barGlows[b] < 0.01) barGlows[b] = 0.0;
       }
       if (cvs.active && cvsKey && cvsKey !== lastCarillonNoteKey) {
         lastCarillonNoteKey = cvsKey;
-        const bIdx = clamp(Math.round(Number(cvs.barIndex) || 0), 0, 7);
-        barGlows[bIdx] = clamp(0.68 + (Number(cvs.intensity) || 0.7) * 0.45, 0.55, 1.2);
+        const glowVal = clamp(0.68 + (Number(cvs.intensity) || 0.7) * 0.45, 0.55, 1.2);
+        const bars = Array.isArray(cvs.barIndices) && cvs.barIndices.length > 0
+          ? cvs.barIndices
+          : [clamp(Math.round(Number(cvs.barIndex) || 0), 0, 7)];
+        for (let k = 0; k < bars.length; k++) {
+          const bIdx = clamp(Math.round(Number(bars[k]) || 0), 0, 7);
+          barGlows[bIdx] = glowVal;
+        }
       } else if (!cvs.active) {
         lastCarillonNoteKey = "";
       }
@@ -4792,6 +4900,7 @@
         carillonPlayer.anim.smoothDyn === 0.0 &&
         (carillonPlayer.anim.gestureEnergy || 0.0) === 0.0 &&
         (carillonPlayer.anim.motionPause || 0.0) === 0.0 &&
+        (carillonPlayer.anim.carillonStrikePulse || 0.0) <= 0.008 &&
         carillonPlayer.anim.mouthOpen === 0.0 &&
         carillonPlayer.anim.eyeHappy === 0.0 &&
         carillonPlayer.anim.moodJoy <= 0.008 &&
@@ -4841,26 +4950,20 @@
       cAnim.pendingPuppetDt = (cAnim.pendingPuppetDt || 0.0) + lastStepDt;
       cAnim.redrawAccum = (cAnim.redrawAccum || 0.0) + lastStepDt;
       const wantsCadenceDraw = !isAtRestNow && cAnim.redrawAccum >= redrawInterval;
-      const priorityDraw = Boolean(forceDraw || voiceChanged || (isAtRestNow && !wasSettled));
+      const priorityDraw = Boolean(voiceChanged || (isAtRestNow && !wasSettled));
       const optionalDraw = Boolean(cAnim.forceNextDraw || wantsCadenceDraw);
-      const canDrawWithBudget = Boolean(forceDraw) || currentFrameRedrawBudgetLeft > 0;
-      const needsRedraw = (priorityDraw || optionalDraw) && canDrawWithBudget;
-      if (needsRedraw) {
-        const drawDt = clamp(cAnim.pendingPuppetDt || lastStepDt, 0.001, 0.1);
-        renderDinoFrame(carillonPlayer.canvas, 8, carillonPlayer.species, cAnim, cvs, params, carillonPlayer.shadowCanvas, drawDt, carillonStageLightCtx, renderQuality);
-        carillonPlayer.canvas._h2Version = (carillonPlayer.canvas._h2Version || 1) + 1;
-        cAnim.settledRest = isAtRestNow;
-        cAnim.pendingPuppetDt = 0.0;
-        cAnim.redrawAccum = 0.0;
-        cAnim.forceNextDraw = false;
-        if (!forceDraw) {
-          currentFrameRedrawBudgetLeft = Math.max(0, currentFrameRedrawBudgetLeft - 1);
-        }
-      } else if (!forceDraw && (priorityDraw || optionalDraw)) {
-        cAnim.forceNextDraw = true;
-      }
+      const redrawCandidate = (priorityDraw || optionalDraw) ? {
+        idx: 8,
+        isCarillon: true,
+        slot: carillonPlayer,
+        vs: cvs,
+        lightCtx: carillonStageLightCtx,
+        isAtRestNow,
+        priorityDraw,
+        freshStrike: Boolean(cvs.active && voiceChanged)
+      } : null;
 
-      if (typeof renderer.setDynamicMesh === "function") {
+      if (allowDynMesh !== false && typeof renderer.setDynamicMesh === "function") {
         const effShadow = clamp(Number(params.shadowOpacity ?? 0.68), 0.0, 1.0) * alpha;
         if (params.shadowEnabled !== false && effShadow > 0.005) {
           const nextCarShKey = `${place.standX.toFixed(4)}|${place.floorY.toFixed(4)}|${place.standZ.toFixed(4)}|${place.yawRad.toFixed(4)}|${place.scale.toFixed(4)}|${quad.center[0].toFixed(4)}|${quad.center[1].toFixed(4)}|${quad.center[2].toFixed(4)}|${effShadow.toFixed(3)}`;
@@ -4973,7 +5076,7 @@
         }
       }
 
-      return { slotId: CARILLON_PLAYER_SLOT_ID, idx: 8, slot: carillonPlayer, quad, anchor: place.playerAnchor };
+      return { slotId: CARILLON_PLAYER_SLOT_ID, idx: 8, slot: carillonPlayer, quad, anchor: place.playerAnchor, redrawCandidate };
     }
 
     function computeChairAnchors() {
@@ -6317,60 +6420,64 @@
       const doWareBounce = Boolean(wareParts && wareParts.length && wareEnergy > 1e-3);
       if (doTableMotion || doWareBounce) {
         const srcPos = teaGeomCache.positions;
-        if (!teaAnimPositions || teaAnimPositions.length !== srcPos.length) {
-          teaAnimPositions = new Float32Array(srcPos.length);
-        }
-        teaAnimPositions.set(srcPos);
+        if (allowDynMesh === false && teaAnimPositions && teaAnimPositions.length === srcPos.length) {
+          activeTablePositions = teaAnimPositions;
+        } else {
+          if (!teaAnimPositions || teaAnimPositions.length !== srcPos.length) {
+            teaAnimPositions = new Float32Array(srcPos.length);
+          }
+          teaAnimPositions.set(srcPos);
 
-        if (doWareBounce) {
-          for (let p = 0; p < wareParts.length; p++) {
-            const wp = wareParts[p];
-            const ph = warePhaseBase + wp.phase;
-            const hop = Math.pow(Math.abs(Math.sin(ph)), 1.3) * wp.hop * tblScale * wareEnergy;
-            const roll = Math.sin(ph * 0.5) * wp.tilt * Math.min(1.3, wareEnergy);
-            const yaw = Math.cos(ph * 0.5) * wp.tilt * 0.7 * Math.min(1.3, wareEnergy);
-            const cr = Math.cos(roll);
-            const sr = Math.sin(roll);
-            const cyw = Math.cos(yaw);
-            const syw = Math.sin(yaw);
-            for (let k = wp.startFloat; k < wp.endFloat; k += 3) {
-              const lx = srcPos[k] - wp.x;
-              const ly = srcPos[k + 1] - wp.y;
-              const lz = srcPos[k + 2] - wp.z;
-              const rx = lx * cr - ly * sr;
-              const ry = lx * sr + ly * cr;
-              const wx = rx * cyw + lz * syw;
-              const wz = -rx * syw + lz * cyw;
-              teaAnimPositions[k] = wp.x + wx;
-              teaAnimPositions[k + 1] = wp.y + ry + hop;
-              teaAnimPositions[k + 2] = wp.z + wz;
+          if (doWareBounce) {
+            for (let p = 0; p < wareParts.length; p++) {
+              const wp = wareParts[p];
+              const ph = warePhaseBase + wp.phase;
+              const hop = Math.pow(Math.abs(Math.sin(ph)), 1.3) * wp.hop * tblScale * wareEnergy;
+              const roll = Math.sin(ph * 0.5) * wp.tilt * Math.min(1.3, wareEnergy);
+              const yaw = Math.cos(ph * 0.5) * wp.tilt * 0.7 * Math.min(1.3, wareEnergy);
+              const cr = Math.cos(roll);
+              const sr = Math.sin(roll);
+              const cyw = Math.cos(yaw);
+              const syw = Math.sin(yaw);
+              for (let k = wp.startFloat; k < wp.endFloat; k += 3) {
+                const lx = srcPos[k] - wp.x;
+                const ly = srcPos[k + 1] - wp.y;
+                const lz = srcPos[k + 2] - wp.z;
+                const rx = lx * cr - ly * sr;
+                const ry = lx * sr + ly * cr;
+                const wx = rx * cyw + lz * syw;
+                const wz = -rx * syw + lz * cyw;
+                teaAnimPositions[k] = wp.x + wx;
+                teaAnimPositions[k + 1] = wp.y + ry + hop;
+                teaAnimPositions[k + 2] = wp.z + wz;
+              }
             }
           }
-        }
 
-        if (doTableMotion) {
-          const cy = Math.cos(dYaw);
-          const sy = Math.sin(dYaw);
-          const cr = Math.cos(dRoll);
-          const sr = Math.sin(dRoll);
-          for (let k = 0; k < srcPos.length; k += 3) {
-            const lx = teaAnimPositions[k] - tblX;
-            const ly = teaAnimPositions[k + 1] - floorY;
-            const lz = teaAnimPositions[k + 2] - tblZ;
-            // Inclinaison rythmique (roll) puis pivot yaw autour de la base de la table
-            const rx = lx * cr - ly * sr;
-            const ry = lx * sr + ly * cr;
-            const wx = rx * cy + lz * sy;
-            const wz = -rx * sy + lz * cy;
-            teaAnimPositions[k] = tblX + wx + dOffX;
-            teaAnimPositions[k + 1] = floorY + ry + dHopY;
-            teaAnimPositions[k + 2] = tblZ + wz + dOffZ;
+          if (doTableMotion) {
+            const cy = Math.cos(dYaw);
+            const sy = Math.sin(dYaw);
+            const cr = Math.cos(dRoll);
+            const sr = Math.sin(dRoll);
+            for (let k = 0; k < srcPos.length; k += 3) {
+              const lx = teaAnimPositions[k] - tblX;
+              const ly = teaAnimPositions[k + 1] - floorY;
+              const lz = teaAnimPositions[k + 2] - tblZ;
+              // Inclinaison rythmique (roll) puis pivot yaw autour de la base de la table
+              const rx = lx * cr - ly * sr;
+              const ry = lx * sr + ly * cr;
+              const wx = rx * cy + lz * sy;
+              const wz = -rx * sy + lz * cy;
+              teaAnimPositions[k] = tblX + wx + dOffX;
+              teaAnimPositions[k + 1] = floorY + ry + dHopY;
+              teaAnimPositions[k + 2] = tblZ + wz + dOffZ;
+            }
           }
-        }
 
-        teaMeshVersion++;
-        teaAnimPositions._h2Version = teaMeshVersion;
-        activeTablePositions = teaAnimPositions;
+          teaMeshVersion++;
+          teaAnimPositions._h2Version = teaMeshVersion;
+          activeTablePositions = teaAnimPositions;
+        }
       }
       teaDanceOffset[0] = dOffX;
       teaDanceOffset[1] = dHopY;
@@ -6585,6 +6692,7 @@
           }
           stageDimPresent = false;
         }
+        stageDimKey = "";
         return;
       }
 
@@ -6598,16 +6706,16 @@
           }
         }
         stageDimPresent = true;
+        stageDimKey = "";
       }
 
-      const lonSegs = 24;
-      const latSegs = 14;
+      const lonSegs = 16;
+      const latSegs = 10;
       const neededVerts = lonSegs * latSegs * 6;
       if (!stageDimPositions || stageDimPositions.length < neededVerts * 3) {
         stageDimPositions = new Float32Array(neededVerts * 3);
         stageDimColors = new Float32Array(neededVerts * 4);
       }
-      const rgb = hexToRgb01(lightState.dimColor);
       // Rayon adapté au FOV/aspect courant pour ne jamais être coupé par le near plane (0.05)
       // au dézoom max (132°), tout en restant devant la table à thé (~0.42 m) et les chaises.
       const fovDeg = clamp(Number(camera && camera.fov) || 86.0, 15.0, 145.0);
@@ -6620,6 +6728,12 @@
       const cx = camPos[0] || 0.0;
       const cy = camPos[1] || 0.6;
       const cz = camPos[2] || 0.0;
+      const nextDimKey = `${cx.toFixed(3)}|${cy.toFixed(3)}|${cz.toFixed(3)}|${radius.toFixed(3)}|${lightState.dimColor}|${effDim.toFixed(3)}`;
+      if (stageDimKey === nextDimKey) {
+        return;
+      }
+      stageDimKey = nextDimKey;
+      const rgb = hexToRgb01(lightState.dimColor);
       let vCursor = 0;
 
       const pushVert = (px, py, pz) => {
@@ -7117,9 +7231,10 @@
 
       updateStageDimMesh(camPos, lightState, alpha);
       currentFrameRedrawBudgetLeft = maxRedrawsPerFrame;
+      const doDynMeshTick = Boolean(forceDraw || !isLowPower || dynMeshAccum >= 0.048);
 
       const items = [];
-      const optionalCandidates = [];
+      const redrawCandidates = [];
       for (let i = 0; i < n; i++) {
         const slot = dinoSlots[i];
         const quad = buildBillboardQuad(anchors[i], camPos, i, slot.swapWorldPos, slot.swapTiltDeg, slot.profileIdx, slot.waveOffset, slot.quadPositions, slot.turnYawDeg || 0.0, slot.species);
@@ -7206,35 +7321,60 @@
         slot.anim.pendingPuppetDt = (slot.anim.pendingPuppetDt || 0.0) + lastStepDt;
         slot.anim.redrawAccum = (slot.anim.redrawAccum || 0.0) + lastStepDt;
         const wantsCadenceDraw = !isAtRestNow && slot.anim.redrawAccum >= redrawInterval;
-        const priorityDraw = Boolean(forceDraw || voiceChanged || (isAtRestNow && !wasSettled));
-        if (priorityDraw && (forceDraw || currentFrameRedrawBudgetLeft > 0)) {
-          const drawDt = clamp(slot.anim.pendingPuppetDt || lastStepDt, 0.001, 0.1);
-          renderDinoFrame(slot.canvas, i, slot.species, slot.anim, vs, params, slot.shadowCanvas, drawDt, singerLightCtx, renderQuality);
-          slot.canvas._h2Version = (slot.canvas._h2Version || 1) + 1;
-          slot.anim.settledRest = isAtRestNow;
-          slot.anim.pendingPuppetDt = 0.0;
-          slot.anim.redrawAccum = 0.0;
-          slot.anim.forceNextDraw = false;
-          if (!forceDraw) {
-            currentFrameRedrawBudgetLeft = Math.max(0, currentFrameRedrawBudgetLeft - 1);
-          }
-        } else if (priorityDraw || slot.anim.forceNextDraw || wantsCadenceDraw) {
-          if (priorityDraw) slot.anim.forceNextDraw = true;
-          optionalCandidates.push({ idx: i, slot, vs, singerLightCtx, isAtRestNow });
+        const priorityDraw = Boolean(voiceChanged || (isAtRestNow && !wasSettled));
+        if (forceDraw || priorityDraw || slot.anim.forceNextDraw || wantsCadenceDraw) {
+          redrawCandidates.push({
+            idx: i,
+            isCarillon: false,
+            slot,
+            vs,
+            lightCtx: singerLightCtx,
+            isAtRestNow,
+            priorityDraw,
+            freshStrike: false
+          });
         }
 
         items.push({ idx: i, slot, quad, anchor: anchors[i] });
       }
 
-      if (optionalCandidates.length > 0) {
-        if (optionalCandidates.length > 1) {
-          optionalCandidates.sort((a, b) => (b.slot.anim.redrawAccum || 0.0) - (a.slot.anim.redrawAccum || 0.0));
+      const carillonPrep = prepareCarillonFrame(camPos, alpha, anchors, lightState, doDynMeshTick);
+      const carillonItem = carillonPrep ? {
+        slotId: carillonPrep.slotId,
+        idx: carillonPrep.idx,
+        slot: carillonPrep.slot,
+        quad: carillonPrep.quad,
+        anchor: carillonPrep.anchor
+      } : null;
+      if (carillonPrep && (forceDraw || carillonPrep.redrawCandidate)) {
+        redrawCandidates.push(carillonPrep.redrawCandidate || {
+          idx: 8,
+          isCarillon: true,
+          slot: carillonPlayer,
+          vs: resolveCarillonVoiceState(),
+          lightCtx: null,
+          isAtRestNow: false,
+          priorityDraw: true,
+          freshStrike: false
+        });
+      }
+
+      if (redrawCandidates.length > 0) {
+        if (!forceDraw && redrawCandidates.length > maxRedrawsPerFrame) {
+          redrawCandidates.sort((a, b) => {
+            const sa = (a.slot.anim.redrawAccum || 0.0) + (a.freshStrike ? 0.220 : (a.priorityDraw ? 0.020 : 0.0));
+            const sb = (b.slot.anim.redrawAccum || 0.0) + (b.freshStrike ? 0.220 : (b.priorityDraw ? 0.020 : 0.0));
+            return sb - sa;
+          });
         }
-        for (let c = 0; c < optionalCandidates.length; c++) {
-          if (!forceDraw && currentFrameRedrawBudgetLeft <= 0) break;
-          const m = optionalCandidates[c];
+        for (let c = 0; c < redrawCandidates.length; c++) {
+          const m = redrawCandidates[c];
+          if (!forceDraw && currentFrameRedrawBudgetLeft <= 0) {
+            if (m.priorityDraw) m.slot.anim.forceNextDraw = true;
+            continue;
+          }
           const drawDt = clamp(m.slot.anim.pendingPuppetDt || lastStepDt, 0.001, 0.1);
-          renderDinoFrame(m.slot.canvas, m.idx, m.slot.species, m.slot.anim, m.vs, params, m.slot.shadowCanvas, drawDt, m.singerLightCtx, renderQuality);
+          renderDinoFrame(m.slot.canvas, m.idx, m.slot.species, m.slot.anim, m.vs, params, m.slot.shadowCanvas, drawDt, m.lightCtx, renderQuality);
           m.slot.canvas._h2Version = (m.slot.canvas._h2Version || 1) + 1;
           m.slot.anim.settledRest = m.isAtRestNow;
           m.slot.anim.pendingPuppetDt = 0.0;
@@ -7246,7 +7386,6 @@
         }
       }
 
-      const doDynMeshTick = Boolean(forceDraw || !isLowPower || dynMeshAccum >= 0.048);
       if (doDynMeshTick && typeof renderer.setDynamicMesh === "function") {
         const effShadow = clamp(Number(params.shadowOpacity ?? 0.68), 0.0, 1.0) * alpha;
         if (params.shadowEnabled !== false && effShadow > 0.005 && items.length > 0) {
@@ -7331,7 +7470,6 @@
         updateChoirFxMesh(camPos, transitionState && transitionState.fx, lightState, alpha);
       }
       updateTeaTable(camPos, alpha, anchors, doDynMeshTick);
-      const carillonItem = updateCarillon(camPos, alpha, anchors, forceDraw, lightState);
       if (doDynMeshTick) {
         updateStageLightsMesh(camPos, lightState, alpha, items, anchors, carillonItem);
         dynMeshAccum = 0.0;
@@ -7750,6 +7888,8 @@
         const cleanupChanged = (slot.anim.cleanupProp || null) !== nextCleanupProp ||
           Math.abs((slot.anim.cleanupStrength || 0.0) - nextCleanupStrength) > 1e-4 ||
           Math.abs((slot.anim.cleanupSaber || 0.0) - nextCleanupSaber) > 1e-4;
+        const propPresenceChanged = Boolean(slot.anim.cleanupProp) !== Boolean(nextCleanupProp);
+        const discreteFlip = propPresenceChanged || Boolean(slot.anim.backView) !== nextBackView;
         if (Math.abs(slot.swapAlpha - nextAlpha) > 1e-4 || posChanged || waveChanged ||
             cleanupChanged || nextCleanupStrength > 0.05 ||
             Math.abs((slot.swapTiltDeg || 0.0) - nextTilt) > 1e-3 ||
@@ -7757,7 +7897,9 @@
             Boolean(slot.anim.backView) !== nextBackView ||
             Math.abs((slot.anim.transitionMotion || 0.0) - nextTransMotion) > 1e-4) {
           slot.anim.settledRest = false;
-          slot.anim.forceNextDraw = true;
+          if (discreteFlip) {
+            slot.anim.forceNextDraw = true;
+          }
           anyDirty = true;
         }
         slot.profileIdx = nextProfileIdx;
@@ -7836,7 +7978,6 @@
           Math.abs((carillonPlayer.swapTiltDeg || 0.0) - nextCarTilt) > 1e-3 ||
           Math.abs((carillonPlayer.anim.transitionMotion || 0.0) - nextCarMotion) > 1e-4) {
         carillonPlayer.anim.settledRest = false;
-        carillonPlayer.anim.forceNextDraw = true;
         anyDirty = true;
       }
       carillonPlayer.swapAlpha = 1.0;
@@ -7912,6 +8053,10 @@
           a.gestureEnergy = 0.0;
           a.motionPause = 0.0;
           a.transitionMotion = 0.0;
+          a.carillonBarSmooth = 3.5;
+          a.carillonStrikePulse = 0.0;
+          a.carillonLastHand = 0;
+          a.carillonChord = false;
           a.smoothPins = null;
           a.settledRest = false;
           a.forceNextDraw = true;
@@ -8598,6 +8743,10 @@
             singEnv: carillonPlayer.anim.singEnv,
             singClock: carillonPlayer.anim.singClock,
             onsetKick: carillonPlayer.anim.onsetKick,
+            carillonBarSmooth: carillonPlayer.anim.carillonBarSmooth,
+            carillonStrikePulse: carillonPlayer.anim.carillonStrikePulse,
+            carillonLastHand: carillonPlayer.anim.carillonLastHand,
+            carillonChord: Boolean(carillonPlayer.anim.carillonChord),
             settledRest: Boolean(carillonPlayer.anim.settledRest)
           } : null
         },
