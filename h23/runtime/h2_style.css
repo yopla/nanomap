@@ -8688,7 +8688,7 @@ body.has-user-start-overlay #fullscreen-btn {
 }
 
 #h2-user-start-overlay .h2-user-start-card {
-  width: min(320px, calc(100vw - 40px));
+  width: min(350px, calc(100vw - 40px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8741,7 +8741,14 @@ body.has-user-start-overlay #fullscreen-btn {
   color: rgba(226, 232, 240, 0.88);
 }
 
+#h2-user-start-overlay .h2-user-start-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 #h2-user-start-overlay .h2-user-start-hint {
   font-size: 12.5px;
+  line-height: 1.35;
   color: rgba(226, 232, 240, 0.78);
 }

@@ -1877,16 +1877,26 @@
 
       const subEl = document.createElement("span");
       subEl.className = "h2-user-start-sub";
-      subEl.textContent = "🔊 Cliquer pour ouvrir le son";
+      subEl.textContent = "🔊 Mettez le son";
 
-      const hintEl = document.createElement("span");
-      hintEl.className = "h2-user-start-hint";
-      hintEl.textContent = "Déplacez-vous";
+      const hintsEl = document.createElement("span");
+      hintsEl.className = "h2-user-start-hints";
+
+      const hintRotateEl = document.createElement("span");
+      hintRotateEl.className = "h2-user-start-hint";
+      hintRotateEl.textContent = "Cliquer ou toucher pour tourner";
+
+      const hintMoveEl = document.createElement("span");
+      hintMoveEl.className = "h2-user-start-hint";
+      hintMoveEl.textContent = "Clic droit / zoom ou 2 doigts pour se déplacer";
+
+      hintsEl.appendChild(hintRotateEl);
+      hintsEl.appendChild(hintMoveEl);
 
       cardBtn.appendChild(iconEl);
       cardBtn.appendChild(titleEl);
       cardBtn.appendChild(subEl);
-      cardBtn.appendChild(hintEl);
+      cardBtn.appendChild(hintsEl);
 
       cardBtn.addEventListener("click", launchFromStartOverlay);
       startOverlayEl.appendChild(cardBtn);
