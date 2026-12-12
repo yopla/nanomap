@@ -348,7 +348,7 @@
         twoFingerPendingTarget = null;
         if (canvas && canvas.classList) {
           canvas.classList.remove("is-dragging");
-          if (!altKeyDown) canvas.classList.remove("is-alt-walk");
+          if (!altKeyDown && !ctrlKeyDown) canvas.classList.remove("is-alt-walk");
         }
         syncAltHud();
       },
@@ -536,6 +536,7 @@
     let altDragMoved = false;
     let pendingAltTarget = null;
     let altKeyDown = false;
+    let ctrlKeyDown = false;
     let altHoverLabel = "";
     let twoFingerAltActive = false;
     let twoFingerStartMidX = 0;
@@ -615,11 +616,30 @@
       if (!next) {
         altWalkKeys.clear();
         altHoverLabel = "";
-        if (canvas && canvas.classList) canvas.classList.remove("is-alt-walk");
+        if (canvas && canvas.classList && !ctrlKeyDown) canvas.classList.remove("is-alt-walk");
       } else if (canvas && canvas.classList && camera.viewMode !== "top") {
         canvas.classList.add("is-alt-walk");
       }
       syncAltHud();
+    }
+
+    function setCtrlHeld(flag) {
+      const next = Boolean(flag);
+      if (ctrlKeyDown === next) return;
+      ctrlKeyDown = next;
+      const inAction = typeof camera.isActionMode === "function" && camera.isActionMode();
+      if (next) {
+        if (canvas && canvas.classList && !inAction && camera.viewMode !== "top") {
+          canvas.classList.add("is-alt-walk");
+        }
+      } else {
+        if (mouseDragging && mouseDragButton === 0 && mouseDragMode === "alt_pan_xy") {
+          mouseDragMode = "rotate";
+        }
+        if (canvas && canvas.classList && !altKeyDown && !twoFingerAltActive && !(mouseDragging && mouseDragMode === "alt_pan_xy" && mouseDragButton === 2)) {
+          canvas.classList.remove("is-alt-walk");
+        }
+      }
     }
 
     function processAltWalkKeyboard(dt) {
@@ -859,10 +879,11 @@
         return;
       }
       const inAction = typeof camera.isActionMode === "function" && camera.isActionMode();
-      if (!inAction && e.button === 2 && camera.viewMode !== "top") {
+      const isRightEquivalent = (e.button === 2) || (e.button === 0 && Boolean(e.ctrlKey || ctrlKeyDown));
+      if (!inAction && isRightEquivalent && camera.viewMode !== "top") {
         e.preventDefault();
         mouseDragging = true;
-        mouseDragButton = 2;
+        mouseDragButton = e.button;
         mouseDragMode = "alt_pan_xy";
         pendingAltTarget = null;
         lastMouseX = e.clientX;
@@ -873,9 +894,9 @@
         }
         return;
       }
-      const expectedBtn = inAction ? 2 : 0;
-      if (e.button !== expectedBtn) return;
-      if (e.button === 2) e.preventDefault();
+      const isExpectedRotate = inAction ? isRightEquivalent : (e.button === 0);
+      if (!isExpectedRotate) return;
+      if (isRightEquivalent) e.preventDefault();
       mouseDragging = true;
       mouseDragButton = e.button;
       mouseDragMode = "rotate";
@@ -901,6 +922,20 @@
       ) {
         camera.cancelDrag();
         return;
+      }
+      if (mouseDragButton === 0 && camera.viewMode !== "top" && (mouseDragMode === "alt_pan_xy" || mouseDragMode === "rotate")) {
+        const inActionNow = typeof camera.isActionMode === "function" && camera.isActionMode();
+        if (!inActionNow && typeof e.ctrlKey === "boolean") {
+          const ctrlNow = Boolean(e.ctrlKey || ctrlKeyDown);
+          const nextMode = ctrlNow ? "alt_pan_xy" : "rotate";
+          if (mouseDragMode !== nextMode) {
+            mouseDragMode = nextMode;
+            if (canvas && canvas.classList) {
+              if (ctrlNow) canvas.classList.add("is-alt-walk");
+              else if (!altKeyDown) canvas.classList.remove("is-alt-walk");
+            }
+          }
+        }
       }
       const dx = e.clientX - lastMouseX;
       const dy = e.clientY - lastMouseY;
@@ -986,6 +1021,13 @@
     });
 
     window.addEventListener("keydown", (e) => {
+      if (e.code === "ControlLeft" || e.code === "ControlRight" || e.key === "Control") {
+        setCtrlHeld(true);
+        return;
+      }
+      if (typeof e.ctrlKey === "boolean" && e.ctrlKey !== ctrlKeyDown) {
+        setCtrlHeld(e.ctrlKey);
+      }
       if (e.code === "AltLeft" || e.code === "AltRight" || e.key === "Alt") {
         setAltHeld(true);
         return;
@@ -1009,6 +1051,13 @@
     });
 
     window.addEventListener("keyup", (e) => {
+      if (e.code === "ControlLeft" || e.code === "ControlRight" || e.key === "Control") {
+        setCtrlHeld(false);
+        return;
+      }
+      if (typeof e.ctrlKey === "boolean" && !e.ctrlKey && ctrlKeyDown) {
+        setCtrlHeld(false);
+      }
       if (e.code === "AltLeft" || e.code === "AltRight" || e.key === "Alt") {
         setAltHeld(false);
         return;
@@ -1023,6 +1072,7 @@
       pendingAltTarget = null;
       mouseDragMode = "rotate";
       setAltHeld(false);
+      setCtrlHeld(false);
       camera.cancelDrag();
     });
 
@@ -1039,6 +1089,7 @@
         if (document.hidden) {
           pendingAltTarget = null;
           setAltHeld(false);
+          setCtrlHeld(false);
           camera.cancelDrag();
         }
       });
@@ -1120,7 +1171,7 @@
       if (!twoFingerAltActive) return;
       twoFingerAltActive = false;
       altHoverLabel = "";
-      if (canvas && canvas.classList && !altKeyDown) {
+      if (canvas && canvas.classList && !altKeyDown && !ctrlKeyDown) {
         canvas.classList.remove("is-alt-walk");
       }
       if (!twoFingerMoved) {

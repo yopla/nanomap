@@ -1584,7 +1584,7 @@
       canvas.addEventListener("mousedown", (ev) => {
         if (isOverlayBlocked && isOverlayBlocked()) return;
         if (isShiftManipActive && isShiftManipActive(ev)) return;
-        if (ev.altKey || ev.button === 1 || ev.button === 2) return;
+        if (ev.altKey || ev.ctrlKey || ev.button === 1 || ev.button === 2) return;
         const forceLp = Boolean(isLongPressTarget && isLongPressTarget(ev.clientX, ev.clientY));
         if (isActionActive() && !forceLp) {
           if (ev.button !== 0) return;
