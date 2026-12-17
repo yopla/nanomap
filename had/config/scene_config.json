@@ -1,0 +1,216 @@
+{
+  "asset3d": {
+    "enabled": false
+  },
+  "bebete": {
+    "enabled": false
+  },
+  "brumePatch360": {
+    "enabled": false
+  },
+  "camPlane": {
+    "enabled": false
+  },
+  "camera": {
+    "fov": 102.0,
+    "fovMax": 132.0,
+    "fovMin": 15.0,
+    "invertDrag": false,
+    "invertDragMode": "none",
+    "lockEyeToCenter": false,
+    "pitchDeg": -2.4,
+    "position": [
+      0.0,
+      0.600000023841858,
+      0.0
+    ],
+    "sensitivity": 1.0,
+    "yawDeg": -6.1
+  },
+  "cousinTentacle": {
+    "enabled": false
+  },
+  "dinoChoir": {
+    "enabled": false
+  },
+  "export": {
+    "engine": "webgpu",
+    "gdriveProxyUrl": "https://h2-gdrive-proxy.free-ml-test01.workers.dev/",
+    "includeFileFallback": false,
+    "showFps": false,
+    "userMode": true,
+    "version": "v0.2.231"
+  },
+  "firemoji360": {
+    "audioEnabled": true,
+    "autoFollowCamera": true,
+    "budget": {
+      "deadzonePx": 15.0,
+      "followSyncIntervalMs": 1000,
+      "globalCreditsMax": 115,
+      "globalRechargeAmount": 3,
+      "globalRechargeSec": 2.0,
+      "playerSpeed": 280.0,
+      "rulesRateLimitMs": 250,
+      "sleepAfkMin": 5.0,
+      "sleepBackgroundSec": 60,
+      "syncRemoteAvatars": true,
+      "userCreditsMax": 15,
+      "userRechargeAmount": 1,
+      "userRechargeSec": 2.5,
+      "webGhostTimeoutMin": 6.0
+    },
+    "compensation": "exact",
+    "enabled": true,
+    "firebase": {
+      "apiKey": "AIzaSyBd3nLoE3IhCfvW0sidAeyuWpTzFEGetf8",
+      "databaseURL": "https://adscft-8a5ee-default-rtdb.europe-west1.firebasedatabase.app",
+      "projectId": "adscft-8a5ee"
+    },
+    "hostMode": false,
+    "localDemoBots": 4.0,
+    "radius": 6.85,
+    "renderStyle": "inherit",
+    "showEuBot": true,
+    "showHud": true,
+    "showNames": false,
+    "size": 1.0,
+    "skinMode": "lizard",
+    "speed": 1.0,
+    "swingScale": "pelog_selisir"
+  },
+  "fishSchool": {
+    "enabled": false
+  },
+  "fur": {
+    "enabled": false
+  },
+  "gaussianSplat": {
+    "enabled": false,
+    "flipYZ": true,
+    "maxSplats": 120000.0,
+    "opacity": 1.0,
+    "posX": 0.0,
+    "posY": 0.8,
+    "posZ": 0.0,
+    "rotY": 0.0,
+    "scale": 1.0,
+    "splatName": "",
+    "splatPath": "",
+    "splatSize": 1.0,
+    "visible": true
+  },
+  "imageGraph": {
+    "enabled": false
+  },
+  "interaction": {
+    "actionModeDefault": false,
+    "longPressCancelPx": 12.0,
+    "longPressMs": 450
+  },
+  "interactions": [],
+  "kani": {
+    "enabled": false
+  },
+  "mesh3d": {
+    "enabled": false
+  },
+  "oceanKraken": {
+    "enabled": false
+  },
+  "paint": {
+    "enabled": false
+  },
+  "physCutout": {
+    "enabled": false
+  },
+  "poulpe": {
+    "enabled": false
+  },
+  "publicSim": {
+    "enabled": false
+  },
+  "renderStyle": "fill",
+  "ripple360": {
+    "enabled": false
+  },
+  "room": {
+    "cropFrontBack": true,
+    "depth": 2624.0,
+    "gabaritStyle": "WIRE_GREEN",
+    "heightCour": 1072.0,
+    "heightFrontBack": 1472.0,
+    "heightJar": 784.0,
+    "overlayAlpha": 0.22,
+    "overlayPack": "wire_green",
+    "peakX": 252.0,
+    "peakY": 1452.0,
+    "ridgeMode": "front",
+    "scale": 0.001,
+    "showRoof": true,
+    "solDepth": 2368.0,
+    "upackFromSky": false,
+    "upackImageUrl": "",
+    "wallAlpha": 0.12,
+    "width": 2400.0
+  },
+  "sauteur": {
+    "enabled": false
+  },
+  "scenario": {
+    "description": "Écosystème multijoueur procédural FireMoji (familles C · F · G · H) sur la Sphère 360° avec compensation perspective sélectionnable, synthèse audio Gamelan, synchronisation Firebase RTDB (adscft) et mode Hôte N&B.",
+    "id": "firemoji_360",
+    "locked": false,
+    "name": "FireMoji 360° (BioGen)",
+    "schemaVersion": 1.0
+  },
+  "skySphere": {
+    "alpha": 0.35,
+    "radius": 7.0,
+    "seamJarBack": false,
+    "texturePath": "",
+    "visible": true,
+    "yawDeg": 0.0
+  },
+  "spinWarp360": {
+    "enabled": false,
+    "useCloudBw": false
+  },
+  "title": "L'Hybride — FireMoji 360°",
+  "tuyau3d": {
+    "enabled": false
+  },
+  "typo": {
+    "enabled": false,
+    "userOneShotOnGo": false
+  },
+  "userShell": {
+    "alienBubbleMode": "hidden",
+    "autoFpsThreshold": 22.0,
+    "customToggles": [],
+    "greetingText": "FireMoji 360°",
+    "secretFpsMenuClicks": 5.0,
+    "showAlienButton": false,
+    "showGab7Murs": true,
+    "showGoTitre": false,
+    "showGoVideo": false,
+    "showSettingsHelp": true,
+    "showVideoLoader": false,
+    "upackVideo": {
+      "defaultTestUrl": "https://drive.google.com/file/d/17AzswlNzjxG5qjTfp0ejKJ_E1loH_vB9/view?usp=sharing",
+      "hdUrl": "https://drive.google.com/file/d/14gsaO17nxzsv4gizzYUI_dMiDHE8OuVJ/view?usp=drive_link",
+      "sdUrl": "https://drive.google.com/file/d/1IPxM_s-soUCJPCJ1J3XyJHdniXUERGFa/view?usp=sharing",
+      "ultraLowUrl": "https://drive.google.com/file/d/1k9lh2Y3-Mn1rqGfpTdXzEasBGKBIDcDx/view?usp=drive_link"
+    }
+  },
+  "version": 1,
+  "videoGraph": {
+    "enabled": false
+  },
+  "walker": {
+    "enabled": false
+  },
+  "walkingSquare": {
+    "enabled": false
+  }
+}
