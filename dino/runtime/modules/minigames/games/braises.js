@@ -1335,6 +1335,32 @@
     }
     ctx.restore();
 
+    // Pastille Record & Nom du champion (Firebase, 5 car. max)
+    const hsVal = Math.max(0, Math.floor(Number(s.highScore) || 0));
+    if (hsVal > 0) {
+      const hsName = String(s.highScoreName || "").trim().slice(0, 5).toUpperCase();
+      const recText = hsName ? ("👑 " + hsVal + " · " + hsName) : ("👑 " + hsVal);
+      const rw = Math.max(122, Math.min(204, 62 + recText.length * 7.6));
+      const rh = 24;
+      const rx = x;
+      const ry = y + h + 7;
+      ctx.save();
+      ctx.translate(rx + rw * 0.5, ry + rh * 0.5);
+      ctx.rotate(0.01);
+      drawPaperCutTag(ctx, -rw * 0.5, -rh * 0.5, rw, rh);
+      ctx.fillStyle = "rgba(42, 36, 79, 0.86)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(246, 222, 120, 0.55)";
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      ctx.fillStyle = "#f6de78";
+      ctx.font = "800 11.5px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(recText, 0, 0.5);
+      ctx.restore();
+    }
+
     // Gentle on-screen gesture cue before first press
     if (!s.hasPressed && s.time < 7) {
       const fade = s.time < 5.5 ? 1 : clamp((7 - s.time) / 1.5, 0, 1);

@@ -427,9 +427,19 @@
       "#h2-mp-stick-knob{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:rgba(56,242,200,0.78);box-shadow:0 0 12px rgba(56,242,200,0.75);}",
       "#h2-mp-stick-hud.is-reverse #h2-mp-stick-knob{background:rgba(251,146,60,0.88);box-shadow:0 0 12px rgba(251,146,60,0.85);}",
       "#h2-mp-stick-hud.is-boost #h2-mp-stick-knob{background:#7ef2d4;box-shadow:0 0 16px rgba(56,242,200,0.95);}",
+      "#h2-mp-reverse-badge{position:fixed;left:calc(14px + env(safe-area-inset-left, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));width:46px;height:46px;z-index:36;display:none;align-items:center;justify-content:center;pointer-events:none;user-select:none;isolation:isolate;background:transparent;opacity:0.34;transform:rotate(-2deg);filter:drop-shadow(0 2px 0 rgba(7,9,22,0.52));transition:opacity 0.16s ease,transform 0.16s cubic-bezier(0.22,1.32,0.36,1),filter 0.16s ease;}",
+      "#h2-mp-reverse-badge::before{content:'';position:absolute;inset:0;z-index:-1;background-color:rgba(42,36,79,0.58);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-round,polygon(22% 4%,54% 0.5%,83% 10%,97% 36%,94% 69%,76% 94%,44% 99%,15% 87%,2% 58%,6% 26%));}",
+      "#h2-mp-reverse-badge::after{content:'';position:absolute;inset:0;z-index:-2;background:var(--h2p-rim,rgba(240,223,170,0.42));clip-path:var(--h2p-cut-round,polygon(22% 4%,54% 0.5%,83% 10%,97% 36%,94% 69%,76% 94%,44% 99%,15% 87%,2% 58%,6% 26%));transform:scale(1.045) rotate(1deg);}",
+      "#h2-mp-reverse-badge svg{width:29px;height:29px;display:block;overflow:visible;}",
+      "#h2-mp-reverse-badge.is-reverse{opacity:0.88;transform:rotate(-2deg) scale(1.08);filter:drop-shadow(0 0 12px rgba(251,146,60,0.55)) drop-shadow(0 2px 0 rgba(7,9,22,0.68));}",
+      "#h2-mp-reverse-badge.is-reverse::before{background-color:rgba(154,52,18,0.72);}",
+      "#h2-mp-reverse-badge.is-reverse::after{background:rgba(251,146,60,0.86);}",
+      "body.h2-mp-return-pill-open #h2-mp-reverse-badge{display:none !important;}",
       "#h2-mp-return-pill{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) rotate(-0.8deg);z-index:48;display:none;align-items:center;gap:8px;background:transparent;border:none;isolation:isolate;color:var(--h2p-accent-ink,#1e1938);border-radius:0;padding:9px 18px;font:800 13px/1.2 system-ui,-apple-system,sans-serif;filter:var(--h2p-shadow-sm,drop-shadow(0 3px 0 rgba(7,9,22,0.76)));cursor:pointer;}",
       "#h2-mp-return-pill::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:var(--h2p-accent,#f6de78);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-btn,polygon(6% 4%,49% 0.5%,94% 5%,99.5% 47%,93% 95%,52% 99%,5% 93%,0.5% 49%));}",
       "body.h2-mp-return-pill-open #h2-toast{bottom:calc(74px + env(safe-area-inset-bottom, 0px));}",
+      "body.h2-big-ui #h2-mp-reverse-badge{width:60px;height:60px;left:calc(16px + env(safe-area-inset-left, 0px));bottom:calc(18px + env(safe-area-inset-bottom, 0px));}",
+      "body.h2-big-ui #h2-mp-reverse-badge svg{width:38px;height:38px;}",
       "body.h2-big-ui #h2-mp-alien-menu{min-width:220px;gap:9px;}",
       "body.h2-big-ui .h2-mp-sec-lbl{font-size:13.5px;}",
       "body.h2-big-ui .h2-mp-btn{padding:12px 16px;font-size:16.5px;gap:9px;}",
@@ -713,6 +723,7 @@
     let settingsSlotEl = null;
     let stickHudEl = null;
     let stickKnobEl = null;
+    let reverseBadgeEl = null;
     const stickHudState = { visible: false, ringSize: 0, x: -9999, y: -9999, kx: -9999, ky: -9999, rev: false, boost: false };
     let returnPillEl = null;
     let archiAutoApplied = false;
@@ -881,6 +892,25 @@
         stickHudEl.appendChild(stickKnobEl);
         document.body.appendChild(stickHudEl);
       }
+      if (!reverseBadgeEl) {
+        reverseBadgeEl = document.createElement("div");
+        reverseBadgeEl.id = "h2-mp-reverse-badge";
+        reverseBadgeEl.setAttribute("aria-hidden", "true");
+        reverseBadgeEl.innerHTML = [
+          '<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">',
+          '  <!-- Face extrudée 3D (ombre arrière) -->',
+          '  <path d="M11 22 L19.5 14.5 L19.5 18.8 C25 18.6 28.5 21.4 29.2 26.8 C26.6 23.8 23.4 22.8 19.5 23.0 L19.5 27.6 Z" fill="#1e1938" opacity="0.88" transform="translate(2.1,2.6)"/>',
+          '  <!-- Face principale biseautée (marche arrière 3D) -->',
+          '  <path d="M9.8 20.6 L18.6 12.6 L18.6 17.2 C24.6 17.0 28.4 20.0 29.0 25.8 C26.2 22.4 22.8 21.4 18.6 21.6 L18.6 26.4 Z" fill="var(--h2p-accent,#f6de78)" stroke="var(--h2p-ink,#f6eed9)" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>',
+          '  <!-- Reflet arête supérieure 3D -->',
+          '  <path d="M12.2 19.8 L17.6 14.8 M19.6 18.2 C23.4 18.3 25.8 19.6 27.2 22.2" stroke="#fff8d6" stroke-width="1.1" stroke-linecap="round" opacity="0.82"/>',
+          '  <!-- Base de profondeur 3D sous la tige -->',
+          '  <path d="M19.5 22.8 L19.5 26.4 L18.6 26.4 L18.6 21.6 Z" fill="rgba(180,120,40,0.62)"/>',
+          '</svg>'
+        ].join("");
+        document.body.appendChild(reverseBadgeEl);
+      }
+      updateReverseBadgeUi();
 
       if (!returnPillEl) {
         returnPillEl = document.createElement("button");
@@ -1120,8 +1150,32 @@
       if (radVal) radVal.textContent = Math.round(params.stickRadiusPx) + " px";
     }
 
+    let reverseBadgeLastVis = null;
+    let reverseBadgeLastRev = null;
+    function updateReverseBadgeUi() {
+      if (!reverseBadgeEl) return;
+      const shouldShow = Boolean(params.enabled && params.flightMode === "fps_stick_alt");
+      if (reverseBadgeLastVis !== shouldShow) {
+        reverseBadgeLastVis = shouldShow;
+        reverseBadgeEl.style.display = shouldShow ? "flex" : "none";
+      }
+      if (!shouldShow) {
+        if (reverseBadgeLastRev) {
+          reverseBadgeLastRev = false;
+          if (reverseBadgeEl.classList) reverseBadgeEl.classList.remove("is-reverse");
+        }
+        return;
+      }
+      const revNow = Boolean(isReverseActive());
+      if (reverseBadgeLastRev !== revNow) {
+        reverseBadgeLastRev = revNow;
+        if (reverseBadgeEl.classList) reverseBadgeEl.classList.toggle("is-reverse", revNow);
+      }
+    }
+
     function syncAlienMenuUi() {
       if (typeof document === "undefined") return;
+      updateReverseBadgeUi();
       if (document.body && document.body.classList) {
         document.body.classList.toggle("h2-mp-user-minimal", Boolean(userMode && params.enabled));
       }
@@ -1573,6 +1627,7 @@
     }
 
     function showStickHud(x, y, dx, dy) {
+      updateReverseBadgeUi();
       if (!stickHudEl || !stickKnobEl) return;
       const isStickMode = params.flightMode === "fps_stick_alt";
       const now = typeof performance !== "undefined" ? performance.now() : Date.now();

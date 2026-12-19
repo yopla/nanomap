@@ -431,9 +431,15 @@
       img.src = cleanUrl;
       return true;
     }
+    let baseUpackWallCanvases = null;
+    let decorSwitchApi = null;
     function applySlicedUpackWalls(img) {
       const wallCanvases = window.H2Room.sliceUpackImageToWalls(img);
       if (!Array.isArray(wallCanvases) || wallCanvases.length === 0) return false;
+      baseUpackWallCanvases = wallCanvases;
+      if (decorSwitchApi && typeof decorSwitchApi.isAltActive === "function" && decorSwitchApi.isAltActive()) {
+        return true;
+      }
       if (videoPlayerApiRef && typeof videoPlayerApiRef.clearChannelVideo === "function") {
         videoPlayerApiRef.clearChannelVideo("packed");
       }
@@ -1390,6 +1396,402 @@
         })
       : null;
 
+    decorSwitchApi = (
+      config.firemoji360 &&
+      config.firemoji360.decorSwitch &&
+      config.firemoji360.decorSwitch.enabled &&
+      (
+        (Array.isArray(config.firemoji360.decorSwitch.worlds) && config.firemoji360.decorSwitch.worlds.length > 0) ||
+        Boolean(config.firemoji360.decorSwitch.altImageUrl)
+      )
+    )
+      ? (function initDecorSwitchController() {
+          const dsCfg = config.firemoji360.decorSwitch;
+          const transDur = Math.max(0.25, Math.min(6.0, Number(dsCfg.transitionDurationSec) || 1.6));
+          const transSoft = Math.max(0.02, Math.min(0.8, Number(dsCfg.transitionSoftness) || 0.22));
+          const worlds = [];
+          const LUMA_TRANSITION_POOL = ["luma_b", "luma_a", "luma_noise", "luma_radial", "luma_h", "luma_v"];
+          let lastLumaType = "";
+          let activeLumaType = "luma_noise";
+          let activeLumaInvert = false;
+
+          if (Array.isArray(dsCfg.worlds) && dsCfg.worlds.length > 0) {
+            for (let i = 0; i < dsCfg.worlds.length; i++) {
+              const w = dsCfg.worlds[i];
+              if (!w || typeof w !== "object") continue;
+              const isBase = Boolean(w.isBase) || (!w.imageUrl && i === 0);
+              worlds.push({
+                id: String(w.id || (isBase ? "base" : ("world_" + i))),
+                label: String(w.label || (isBase ? "Salle d'origine" : ("Monde " + i))),
+                accent: String(w.accent || (isBase ? "#58b882" : "#c084fc")),
+                isBase,
+                imageUrl: isBase ? "" : String(w.imageUrl || "").trim(),
+                layout: String(w.layout || "auto").toLowerCase(),
+                seamJarBack: w.seamJarBack !== undefined ? Boolean(w.seamJarBack) : true,
+                yawDeg: Number.isFinite(Number(w.yawDeg)) ? Number(w.yawDeg) : null
+              });
+            }
+          } else if (dsCfg.altImageUrl) {
+            worlds.push({ id: "base", label: "Salle d'origine", accent: "#58b882", isBase: true, imageUrl: "", layout: "upack", seamJarBack: true, yawDeg: null });
+            worlds.push({
+              id: "alt",
+              label: String(dsCfg.altLabel || "Nouveau monde"),
+              accent: "#c084fc",
+              isBase: false,
+              imageUrl: String(dsCfg.altImageUrl || "").trim(),
+              layout: String(dsCfg.altLayout || "auto").toLowerCase(),
+              seamJarBack: dsCfg.seamJarBack !== undefined ? Boolean(dsCfg.seamJarBack) : true,
+              yawDeg: Number.isFinite(Number(dsCfg.yawDeg)) ? Number(dsCfg.yawDeg) : null
+            });
+          }
+
+          const worldWalls = new Array(worlds.length).fill(null);
+          const worldLoading = new Array(worlds.length).fill(false);
+          let pendingWorldIdx = -1;
+          let activeIndex = 0;
+          let transEngine = null;
+          let transState = {
+            active: false,
+            elapsed: 0,
+            lastRenderElapsed: -1,
+            fromWalls: null,
+            toWalls: null,
+            targetIdx: 0
+          };
+          let modalEl = null;
+          let modalOpen = false;
+          let escListener = null;
+
+          function getWallsForWorld(idx) {
+            const w = worlds[idx];
+            if (!w) return null;
+            return w.isBase ? baseUpackWallCanvases : worldWalls[idx];
+          }
+
+          function applyWallCanvases(list) {
+            if (!Array.isArray(list) || typeof renderer.setWallTextureSource !== "function") return;
+            for (let i = 0; i < list.length; i++) {
+              if (list[i]) renderer.setWallTextureSource(i, list[i]);
+            }
+            syncMushroomsTextureSilently();
+          }
+
+          function ensureTransEngine() {
+            if (!transEngine && typeof window.createH2MontageTransitions === "function") {
+              try { transEngine = window.createH2MontageTransitions(); } catch (_) { transEngine = null; }
+            }
+            return transEngine;
+          }
+
+          function buildWallsFromImg(img, worldSpec) {
+            if (!img || !window.H2Room) return null;
+            const layoutMode = worldSpec ? worldSpec.layout : "auto";
+            const useUpack = layoutMode === "upack" || (layoutMode === "auto" && img.naturalHeight >= img.naturalWidth * 0.95);
+            if (useUpack && typeof window.H2Room.sliceUpackImageToWalls === "function") {
+              return window.H2Room.sliceUpackImageToWalls(img);
+            }
+            if (typeof window.H2Room.bakeEquirectToWalls === "function") {
+              const eye = (config.camera && Array.isArray(config.camera.position)) ? config.camera.position : [0.0, 0.6, 0.0];
+              const maxDim = Math.max(256, Math.min(1280, Math.round(Number(config.room && config.room.skyBakeMaxDim) || (isMobileClient ? 768 : 1024))));
+              const bakeOpts = {
+                maxWallDim: maxDim,
+                seamJarBack: worldSpec ? (worldSpec.seamJarBack !== false) : true,
+                roomCfg: config.room
+              };
+              if (worldSpec && typeof worldSpec.yawDeg === "number" && Number.isFinite(worldSpec.yawDeg)) {
+                bakeOpts.yawOffsetRad = (worldSpec.yawDeg * Math.PI) / 180.0;
+              }
+              return window.H2Room.bakeEquirectToWalls(img, walls, eye, bakeOpts);
+            }
+            return null;
+          }
+
+          function loadWorld(idx) {
+            const w = worlds[idx];
+            if (!w || w.isBase || !w.imageUrl || worldWalls[idx] || worldLoading[idx]) return;
+            worldLoading[idx] = true;
+            const img = new Image();
+            img.decoding = "async";
+            img.crossOrigin = "anonymous";
+            img.onload = () => {
+              worldLoading[idx] = false;
+              try {
+                worldWalls[idx] = buildWallsFromImg(img, w);
+              } catch (_) {
+                worldWalls[idx] = null;
+              }
+              if (pendingWorldIdx === idx && worldWalls[idx]) {
+                pendingWorldIdx = -1;
+                startWorldTransition(idx);
+              }
+            };
+            img.onerror = () => {
+              worldLoading[idx] = false;
+              if (pendingWorldIdx === idx) pendingWorldIdx = -1;
+              if (typeof showToast === "function") showToast("Décor introuvable (" + w.imageUrl + ")");
+            };
+            img.src = w.imageUrl;
+          }
+
+          function preload() {
+            for (let i = 0; i < worlds.length; i++) {
+              if (!worlds[i].isBase) loadWorld(i);
+            }
+          }
+
+          function startWorldTransition(targetIdx) {
+            const wTarget = worlds[targetIdx];
+            if (!wTarget) return false;
+            const fromWalls = getWallsForWorld(activeIndex) || baseUpackWallCanvases;
+            const toWalls = getWallsForWorld(targetIdx);
+            if (!Array.isArray(fromWalls) || !Array.isArray(toWalls)) {
+              if (Array.isArray(toWalls)) {
+                activeIndex = targetIdx;
+                applyWallCanvases(toWalls);
+                syncModalActiveButtons();
+              }
+              return false;
+            }
+            const eng = ensureTransEngine();
+            if (!eng || typeof eng.renderPackedWalls !== "function") {
+              activeIndex = targetIdx;
+              applyWallCanvases(toWalls);
+              syncModalActiveButtons();
+              return true;
+            }
+            const pool = LUMA_TRANSITION_POOL.filter((t) => t !== lastLumaType);
+            activeLumaType = pool[Math.floor(Math.random() * pool.length)] || "luma_noise";
+            lastLumaType = activeLumaType;
+            activeLumaInvert = Math.random() < 0.5;
+            transState = {
+              active: true,
+              elapsed: 0,
+              lastRenderElapsed: -1,
+              fromWalls,
+              toWalls,
+              targetIdx
+            };
+            activeIndex = targetIdx;
+            syncModalActiveButtons();
+            if (typeof showToast === "function") {
+              showToast("Transition nuages → " + wTarget.label);
+            }
+            return true;
+          }
+
+          function selectWorld(idxOrId) {
+            let targetIdx = -1;
+            if (typeof idxOrId === "number" && Number.isFinite(idxOrId)) {
+              targetIdx = Math.floor(idxOrId);
+            } else if (typeof idxOrId === "string") {
+              targetIdx = worlds.findIndex((w) => w.id === idxOrId);
+            }
+            if (targetIdx < 0 || targetIdx >= worlds.length) return false;
+            closeModal();
+            if (transState.active) return false;
+            if (targetIdx === activeIndex) return false;
+            const targetWalls = getWallsForWorld(targetIdx);
+            if (!targetWalls) {
+              pendingWorldIdx = targetIdx;
+              loadWorld(targetIdx);
+              if (typeof showToast === "function") showToast("Chargement de « " + worlds[targetIdx].label + " »…");
+              return false;
+            }
+            return startWorldTransition(targetIdx);
+          }
+
+          function toggle() {
+            if (worlds.length < 2) return false;
+            return selectWorld((activeIndex + 1) % worlds.length);
+          }
+
+          function injectModalStyles() {
+            if (typeof document === "undefined" || !document.head) return;
+            if (document.getElementById("h2-decor-switch-styles")) return;
+            const st = document.createElement("style");
+            st.id = "h2-decor-switch-styles";
+            st.textContent = [
+              "#h2-decor-switch-modal{position:fixed;inset:0;z-index:2850;display:none;align-items:center;justify-content:center;background:rgba(6,10,24,0.68);backdrop-filter:blur(6px);padding:16px;}",
+              "@media (pointer: coarse){#h2-decor-switch-modal{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(6,10,24,0.84);}}",
+              "#h2-decor-switch-modal.open{display:flex;}",
+              ".h2-ds-card{position:relative;isolation:isolate;width:min(350px,92vw);background:transparent;border:none;border-radius:0;padding:24px 20px 20px;color:var(--h2p-ink,#f6eed9);font-family:system-ui,-apple-system,sans-serif;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;filter:var(--h2p-shadow,drop-shadow(0 6px 0 rgba(7,9,22,0.78)) drop-shadow(0 16px 28px rgba(4,6,16,0.52)));}",
+              ".h2-ds-card::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:var(--h2p-bg,#2a244f);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-panel,polygon(2.2% 3.5%,31% 0.6%,68% 1.8%,97.6% 0.8%,99.4% 28%,98.2% 72%,99.1% 96.4%,64% 98.8%,29% 97.4%,1.6% 99%,0.5% 66%,1.4% 29%));}",
+              ".h2-ds-card::after{content:'';position:absolute;top:-7px;left:50%;transform:translateX(-50%) rotate(2.5deg);width:48px;height:14px;background:var(--h2p-tape,rgba(235,214,173,0.68));clip-path:var(--h2p-cut-tape,polygon(4% 12%,18% 4%,52% 9%,85% 2%,96% 16%,94% 52%,99% 86%,80% 94%,44% 90%,12% 97%,2% 84%,5% 48%));pointer-events:none;z-index:2;}",
+              ".h2-ds-title{font-size:19px;font-weight:800;letter-spacing:-0.01em;color:var(--h2p-accent,#f6de78);margin:0;}",
+              ".h2-ds-sub{font-size:14px;font-weight:700;color:var(--h2p-muted,#c9bfdf);margin:0 0 2px;}",
+              ".h2-ds-list{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px;}",
+              ".h2-ds-btn{position:relative;isolation:isolate;appearance:none;background:transparent;border:none;border-radius:0;padding:11px 14px;font:800 13.5px system-ui,-apple-system,sans-serif;color:var(--h2p-ink,#f6eed9);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;filter:var(--h2p-shadow-sm,drop-shadow(0 3px 0 rgba(7,9,22,0.72)));transition:transform 0.14s cubic-bezier(0.22,1.32,0.36,1),color 0.14s ease;}",
+              ".h2-ds-btn::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:var(--h2p-btn-bg,#3b336b);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-btn,polygon(6% 4%,49% 0.5%,94% 5%,99.5% 47%,93% 95%,52% 99%,5% 93%,0.5% 49%));transition:background-color 0.14s ease;}",
+              ".h2-ds-btn:hover{transform:translateY(-1px) rotate(-0.6deg);}",
+              ".h2-ds-btn:hover::before{background-color:var(--h2p-btn-hover,#4b4182);}",
+              ".h2-ds-btn.is-active{color:var(--h2p-accent-ink,#1e1938);}",
+              ".h2-ds-btn.is-active::before{background-color:var(--h2p-accent,#f6de78);}",
+              ".h2-ds-btn-left{display:flex;align-items:center;gap:10px;}",
+              ".h2-ds-dot{width:13px;height:13px;border-radius:50%;border:2px solid rgba(15,10,30,0.45);flex-shrink:0;}",
+              ".h2-ds-check{font-size:13px;font-weight:900;opacity:0;}",
+              ".h2-ds-btn.is-active .h2-ds-check{opacity:1;}",
+              ".h2-ds-btn-cancel{justify-content:center;color:var(--h2p-muted,#c9bfdf);margin-top:4px;}"
+            ].join("\n");
+            document.head.appendChild(st);
+          }
+
+          function syncModalActiveButtons() {
+            if (!modalEl) return;
+            const btns = modalEl.querySelectorAll("[data-ds-world-idx]");
+            for (let i = 0; i < btns.length; i++) {
+              const idx = Number(btns[i].getAttribute("data-ds-world-idx"));
+              if (btns[i].classList) btns[i].classList.toggle("is-active", idx === activeIndex);
+            }
+          }
+
+          function ensureModal() {
+            if (modalEl || typeof document === "undefined" || !document.body) return modalEl;
+            injectModalStyles();
+            modalEl = document.createElement("div");
+            modalEl.id = "h2-decor-switch-modal";
+            modalEl.setAttribute("role", "dialog");
+            modalEl.setAttribute("aria-modal", "true");
+            const btnsHtml = worlds.map((w, idx) => (
+              '<button type="button" class="h2-ds-btn" data-ds-world-idx="' + idx + '">' +
+              '  <span class="h2-ds-btn-left">' +
+              '    <span class="h2-ds-dot" style="background:' + w.accent + ';"></span>' +
+              '    <span>' + w.label.replace(/</g, "&lt;") + '</span>' +
+              '  </span>' +
+              '  <span class="h2-ds-check">✓</span>' +
+              '</button>'
+            )).join("");
+            modalEl.innerHTML = [
+              '<div class="h2-ds-card">',
+              '  <div class="h2-ds-title">Décor</div>',
+              '  <p class="h2-ds-sub">Choisis un monde</p>',
+              '  <div class="h2-ds-list">' + btnsHtml + '</div>',
+              '  <button type="button" class="h2-ds-btn h2-ds-btn-cancel" data-ds-action="cancel">Annuler</button>',
+              '</div>'
+            ].join("");
+            const wBtns = modalEl.querySelectorAll("[data-ds-world-idx]");
+            for (let i = 0; i < wBtns.length; i++) {
+              wBtns[i].addEventListener("click", (ev) => {
+                if (ev && ev.stopPropagation) ev.stopPropagation();
+                selectWorld(Number(wBtns[i].getAttribute("data-ds-world-idx")));
+              });
+            }
+            const cancelBtn = modalEl.querySelector('[data-ds-action="cancel"]');
+            if (cancelBtn) {
+              cancelBtn.addEventListener("click", (ev) => {
+                if (ev && ev.stopPropagation) ev.stopPropagation();
+                closeModal();
+              });
+            }
+            modalEl.addEventListener("click", (ev) => {
+              if (ev && ev.target === modalEl) closeModal();
+            });
+            document.body.appendChild(modalEl);
+            syncModalActiveButtons();
+            return modalEl;
+          }
+
+          function openModal() {
+            if (transState.active) return false;
+            ensureModal();
+            syncModalActiveButtons();
+            if (modalEl && modalEl.classList) modalEl.classList.add("open");
+            modalOpen = true;
+            preload();
+            if (typeof window !== "undefined" && typeof window.addEventListener === "function" && !escListener) {
+              escListener = (ev) => {
+                if (ev && ev.key === "Escape" && modalOpen) {
+                  ev.preventDefault();
+                  closeModal();
+                }
+              };
+              window.addEventListener("keydown", escListener, true);
+            }
+            return true;
+          }
+
+          function closeModal() {
+            modalOpen = false;
+            if (modalEl && modalEl.classList) modalEl.classList.remove("open");
+            if (typeof window !== "undefined" && typeof window.removeEventListener === "function" && escListener) {
+              window.removeEventListener("keydown", escListener, true);
+              escListener = null;
+            }
+          }
+
+          function step(dt) {
+            if (!transState.active) return;
+            transState.elapsed += Math.max(0.004, Number(dt) || 0.016);
+            const rawP = Math.max(0, Math.min(1, transState.elapsed / transDur));
+            if (rawP >= 1.0) {
+              applyWallCanvases(transState.toWalls);
+              transState.active = false;
+              transState.fromWalls = null;
+              transState.toWalls = null;
+              return;
+            }
+            const minStep = isMobileClient ? 0.042 : 0.016;
+            if (transState.lastRenderElapsed >= 0 && (transState.elapsed - transState.lastRenderElapsed) < minStep) {
+              return;
+            }
+            transState.lastRenderElapsed = transState.elapsed;
+            const eased = rawP * rawP * (3 - 2 * rawP);
+            const eng = ensureTransEngine();
+            if (!eng) {
+              applyWallCanvases(transState.toWalls);
+              transState.active = false;
+              return;
+            }
+            const tOpts = {
+              mode: "luma",
+              progress: eased,
+              softness: transSoft,
+              strength: 0.75,
+              invert: activeLumaInvert,
+              sourceA: { wallCanvases: transState.fromWalls },
+              sourceB: { wallCanvases: transState.toWalls },
+              expectA: true,
+              expectB: true
+            };
+            if (activeLumaType === "luma_b") {
+              tOpts.maskFrom = 1;
+            } else if (activeLumaType === "luma_a") {
+              tOpts.maskFrom = 2;
+            } else {
+              const maskId = activeLumaType === "luma_radial"
+                ? "grad_radial"
+                : (activeLumaType === "luma_h"
+                  ? "grad_h"
+                  : (activeLumaType === "luma_v" ? "grad_v" : "grad_noise"));
+              const maskSrc = typeof eng.getProceduralMask === "function" ? eng.getProceduralMask(maskId) : null;
+              tOpts.maskFrom = 0;
+              tOpts.maskDesc = maskSrc ? { flatSource: maskSrc } : null;
+            }
+            const out = eng.renderPackedWalls(tOpts);
+            if (Array.isArray(out)) applyWallCanvases(out);
+          }
+
+          setTimeout(() => { preload(); }, 1800);
+
+          return {
+            openModal,
+            closeModal,
+            selectWorld,
+            toggle,
+            preload,
+            step,
+            isAltActive: () => activeIndex !== 0,
+            getState: () => ({
+              activeIndex,
+              activeWorldId: worlds[activeIndex] ? worlds[activeIndex].id : "base",
+              activeAlt: activeIndex !== 0,
+              worldsCount: worlds.length,
+              transitioning: transState.active,
+              modalOpen
+            })
+          };
+        })()
+      : null;
+
     const upackExportApi = typeof window.initH2UpackExport === "function"
       ? window.initH2UpackExport({
           renderer,
@@ -1528,6 +1930,7 @@
         }
       }
       if (choirPortalApi) choirPortalApi.step(safeDt);
+      if (decorSwitchApi) decorSwitchApi.step(safeDt);
       renderer.render(camera);
     }
 
@@ -1570,6 +1973,7 @@
       firemoji360: firemoji360Api,
       mouchePterodactyle: mouchePterodactyleApi,
       choirPortal: choirPortalApi,
+      decorSwitch: decorSwitchApi,
       typo: typoApi,
       visuals: visualsApi,
       visualsStudio: null,

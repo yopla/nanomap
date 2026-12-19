@@ -1163,6 +1163,7 @@
           capColBytes: 0,
           posBuf: null,
           colBuf: null,
+          priority: 0,
           shader: "default",
           biolumTime: 0.0,
           biolumParams: new Float32Array([1.25, 1.4, 0.38, 1.0]),
@@ -1174,6 +1175,7 @@
       }
       entry.layer = targetLayer;
       const opts = meshOpts && typeof meshOpts === "object" ? meshOpts : null;
+      entry.priority = opts && Number.isFinite(Number(opts.priority)) ? Number(opts.priority) : 0;
       const reqShader = opts && (opts.shader === "biolum" || opts.shader === "biolum_add") ? opts.shader : "default";
       entry.shader = reqShader;
       if (reqShader !== "default") {
@@ -1928,10 +1930,12 @@
       }
     }
 
-    function encodeDynamicLayer(pass, layer, bindGroup, excludeMeshSlots) {
+    function encodeDynamicLayer(pass, layer, bindGroup, excludeMeshSlots, passMode) {
       let curPipe = null;
       for (const [slotId, entry] of dynamicMeshes.entries()) {
         if (entry.layer !== layer || entry.vertexCount <= 0) continue;
+        if (passMode === "bg" && (entry.priority || 0) > 0) continue;
+        if (passMode === "fg" && (entry.priority || 0) <= 0) continue;
         if (excludeMeshSlots && excludeMeshSlots.has(slotId)) continue;
         if (entry.shader === "biolum" || entry.shader === "biolum_add") {
           const wantPipe = entry.shader === "biolum_add" ? biolumAddPipeline : biolumPipeline;
@@ -2045,8 +2049,9 @@
       }
 
       encodeCameraPlanes(pass, true, excludeCtx);
-      encodeDynamicLayer(pass, "scene", dynSceneBindGroup, exMeshes);
+      encodeDynamicLayer(pass, "scene", dynSceneBindGroup, exMeshes, "bg");
       encodeDynamicQuads(pass, "scene", exQuads);
+      encodeDynamicLayer(pass, "scene", dynSceneBindGroup, exMeshes, "fg");
       encodeCameraPlanes(pass, false, excludeCtx);
     }
 

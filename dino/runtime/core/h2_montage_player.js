@@ -1865,8 +1865,8 @@
       syncPlayerBarUi(true);
     }
 
-    function buildStartOverlayIfNeeded() {
-      if (disableStartOverlay) return;
+    function buildStartOverlayIfNeeded(force) {
+      if (disableStartOverlay && !force) return;
       if (startOverlayEl || typeof document === "undefined" || !document.body || typeof document.createElement !== "function") {
         return;
       }
@@ -2101,6 +2101,16 @@
       restoreMontageState(config.montage);
     }
 
+    function showStartOverlay() {
+      firstGestureStartDone = false;
+      buildStartOverlayIfNeeded(true);
+      setStartOverlayVisible(true);
+    }
+
+    function hideStartOverlay() {
+      setStartOverlayVisible(false);
+    }
+
     return {
       open: function () {},
       close: function () {},
@@ -2121,6 +2131,8 @@
       isIntroCoughActive: () => introCoughActive,
       setBarVisible,
       isBarVisible,
+      showStartOverlay,
+      hideStartOverlay,
       isDrivingBebete
     };
   };

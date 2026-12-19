@@ -574,7 +574,14 @@
         '    <div class="h2-mga-card-sub" data-role="endSub"></div>',
         '    <div class="h2-mga-stats">',
         '      <div class="h2-mga-stat"><div class="h2-mga-stat-val" data-role="endScore">0</div><div class="h2-mga-stat-lbl">Score</div></div>',
-        '      <div class="h2-mga-stat"><div class="h2-mga-stat-val" data-role="endBest">0</div><div class="h2-mga-stat-lbl">Record</div></div>',
+        '      <div class="h2-mga-stat"><div class="h2-mga-stat-val" data-role="endBest">0</div><div class="h2-mga-stat-lbl" data-role="endBestLbl">Record</div></div>',
+        '    </div>',
+        '    <div class="h2-mga-record-wrap" data-role="recordWrap" style="display:none;flex-direction:column;gap:6px;margin:2px 0 8px;padding:8px 10px;background:rgba(29,24,57,0.72);border:1.5px solid rgba(246,222,120,0.55);border-radius:10px;align-items:center;">',
+        '      <div style="font:800 11.5px system-ui,-apple-system,sans-serif;color:#f6de78;letter-spacing:0.02em;">👑 Nouveau record ! Ton nom (5 car. max)</div>',
+        '      <div style="display:flex;gap:6px;align-items:center;justify-content:center;width:100%;">',
+        '        <input type="text" maxlength="5" autocomplete="off" spellcheck="false" data-role="recordNameInput" placeholder="DINO" style="width:110px;text-align:center;text-transform:uppercase;font:800 15px system-ui,-apple-system,sans-serif;letter-spacing:0.12em;padding:5px 8px;border-radius:8px;border:1.5px solid rgba(246,222,120,0.68);background:#1b1636;color:#f6eed9;outline:none;" />',
+        '        <button type="button" data-role="recordSaveBtn" style="padding:6px 12px;border-radius:8px;border:none;background:#f6de78;color:#1e1938;font:800 13px system-ui,-apple-system,sans-serif;cursor:pointer;">OK</button>',
+        '      </div>',
         '    </div>',
         '    <div class="h2-mga-actions">',
         '      <button class="h2-mga-btn-primary" type="button" data-role="replayBtn">' + mgaDoodleIcon("restart") + '<span>Rejouer</span></button>',
@@ -601,9 +608,161 @@
       const endSub = root.querySelector('[data-role="endSub"]');
       const endScoreEl = root.querySelector('[data-role="endScore"]');
       const endBestEl = root.querySelector('[data-role="endBest"]');
+      const endBestLblEl = root.querySelector('[data-role="endBestLbl"]');
+      const recordWrapEl = root.querySelector('[data-role="recordWrap"]');
+      const recordNameInput = root.querySelector('[data-role="recordNameInput"]');
+      const recordSaveBtn = root.querySelector('[data-role="recordSaveBtn"]');
       const replayBtn = root.querySelector('[data-role="replayBtn"]');
       const returnBtn = root.querySelector('[data-role="returnBtn"]');
       const returnLabelEl = root.querySelector('[data-role="returnLabel"]');
+
+      const useFirebaseHighScore = Boolean(spec.firebaseHighScore);
+      const hsMetaKey = "h2_mg_highscore_meta_v1_" + spec.id;
+      const lastPlayerNameKey = "h2_mg_player_name_v1";
+      const fbHsPath = "minigames/" + spec.id + "/highScore";
+      let fbHsRef = null;
+      let fbHsHandler = null;
+      let pendingRecordScore = 0;
+
+      function sanitizeChampionName(raw) {
+        let s = String(raw || "").trim().toUpperCase();
+        if (typeof s.normalize === "function") {
+          s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+        return s.replace(/[^A-Z0-9 _-]/g, "").trim().slice(0, 5);
+      }
+
+      function loadLocalHsMeta() {
+        try {
+          if (typeof localStorage === "undefined") return { score: 0, name: "" };
+          const raw = localStorage.getItem(hsMetaKey);
+          if (!raw) return { score: 0, name: "" };
+          const parsed = JSON.parse(raw);
+          return {
+            score: Math.max(0, Math.floor(Number(parsed && parsed.score) || 0)),
+            name: sanitizeChampionName(parsed && parsed.name)
+          };
+        } catch (_) {
+          return { score: 0, name: "" };
+        }
+      }
+
+      function saveLocalHsMeta(score, name) {
+        try {
+          if (typeof localStorage === "undefined") return;
+          localStorage.setItem(hsMetaKey, JSON.stringify({
+            score: Math.max(0, Math.floor(Number(score) || 0)),
+            name: sanitizeChampionName(name),
+            updatedAt: Date.now()
+          }));
+        } catch (_) {}
+      }
+
+      function loadLastPlayerName() {
+        try {
+          if (typeof localStorage === "undefined") return "";
+          return sanitizeChampionName(localStorage.getItem(lastPlayerNameKey) || "");
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function saveLastPlayerName(name) {
+        try {
+          if (typeof localStorage === "undefined") return;
+          const clean = sanitizeChampionName(name);
+          if (clean) localStorage.setItem(lastPlayerNameKey, clean);
+        } catch (_) {}
+      }
+
+      function getFiremojiFirebaseDb() {
+        try {
+          const reg = typeof window !== "undefined" ? window.H2Registry : null;
+          if (!reg || typeof reg.get !== "function") return null;
+          const entry = reg.get("firemoji360");
+          const api = entry && entry.api ? entry.api : entry;
+          if (api && typeof api.getFirebaseDatabase === "function") {
+            return api.getFirebaseDatabase() || null;
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      const hsRecord = useFirebaseHighScore ? loadLocalHsMeta() : { score: 0, name: "" };
+
+      function syncHsToGameState() {
+        if (!useFirebaseHighScore) return;
+        if (state.gameState && typeof state.gameState === "object") {
+          state.gameState.highScore = hsRecord.score;
+          state.gameState.highScoreName = hsRecord.name;
+        }
+        if (endBestEl) endBestEl.textContent = String(hsRecord.score);
+        if (endBestLblEl) {
+          endBestLblEl.textContent = hsRecord.name ? ("Record · " + hsRecord.name) : "Record";
+        }
+      }
+
+      function writeHighScoreToFirebase(score, name) {
+        if (!useFirebaseHighScore) return;
+        const cleanScore = Math.max(0, Math.floor(Number(score) || 0));
+        const cleanName = sanitizeChampionName(name);
+        if (cleanScore < hsRecord.score) return;
+        hsRecord.score = cleanScore;
+        hsRecord.name = cleanName || hsRecord.name;
+        saveLocalHsMeta(hsRecord.score, hsRecord.name);
+        syncHsToGameState();
+        const db = getFiremojiFirebaseDb();
+        if (db && typeof db.ref === "function") {
+          try {
+            db.ref(fbHsPath).set({
+              score: hsRecord.score,
+              name: hsRecord.name,
+              updatedAt: Date.now()
+            }).catch(() => {});
+          } catch (_) {}
+        }
+      }
+
+      function attachFirebaseHighScoreListener() {
+        if (!useFirebaseHighScore || fbHsRef) return;
+        const db = getFiremojiFirebaseDb();
+        if (!db || typeof db.ref !== "function") return;
+        try {
+          fbHsRef = db.ref(fbHsPath);
+          fbHsHandler = (snap) => {
+            if (!snap || typeof snap.val !== "function") return;
+            const val = snap.val();
+            if (!val || typeof val !== "object") return;
+            const rScore = Math.max(0, Math.floor(Number(val.score) || 0));
+            const rName = sanitizeChampionName(val.name);
+            if (rScore > hsRecord.score || (rScore === hsRecord.score && rName && !hsRecord.name)) {
+              hsRecord.score = rScore;
+              hsRecord.name = rName;
+              saveLocalHsMeta(hsRecord.score, hsRecord.name);
+              syncHsToGameState();
+            }
+          };
+          fbHsRef.on("value", fbHsHandler);
+        } catch (_) {
+          fbHsRef = null;
+          fbHsHandler = null;
+        }
+      }
+
+      function commitRecordNameFromInput() {
+        if (!useFirebaseHighScore || pendingRecordScore <= 0 || !recordNameInput) return;
+        const chosen = sanitizeChampionName(recordNameInput.value);
+        if (chosen) {
+          saveLastPlayerName(chosen);
+          writeHighScoreToFirebase(pendingRecordScore, chosen);
+        }
+        pendingRecordScore = 0;
+        if (recordWrapEl) recordWrapEl.style.display = "none";
+      }
+
+      if (useFirebaseHighScore) {
+        attachFirebaseHighScoreListener();
+      }
 
       titlePill.textContent = (spec.icon ? spec.icon + " " : "") + (spec.shortTitle || spec.label || spec.id);
       if (spec.hideTitlePill && titlePill) titlePill.style.display = "none";
@@ -789,9 +948,13 @@
         const bonus = state.won ? Math.round(100 + Math.min(90, rem) * 5) : Math.round(state.progress * 50);
         const finalScore = Math.max(state.score, bonus);
         state.score = finalScore;
-        const best = (hostApi && typeof hostApi.saveBestScore === "function")
+        const prevBest = useFirebaseHighScore
+          ? Math.max(hsRecord.score, (hostApi && typeof hostApi.getBestScore === "function") ? (Number(hostApi.getBestScore()) || 0) : 0)
+          : 0;
+        const bestLocal = (hostApi && typeof hostApi.saveBestScore === "function")
           ? hostApi.saveBestScore(finalScore)
           : finalScore;
+        const best = useFirebaseHighScore ? Math.max(bestLocal, prevBest) : bestLocal;
 
         if (AudioMod) {
           if (state.won && typeof AudioMod.playWin === "function") AudioMod.playWin();
@@ -803,6 +966,28 @@
         endSub.textContent = state.endMsg;
         endScoreEl.textContent = String(finalScore);
         endBestEl.textContent = String(best);
+
+        if (useFirebaseHighScore) {
+          attachFirebaseHighScoreListener();
+          if (finalScore > prevBest && finalScore > 0) {
+            const defaultName = loadLastPlayerName() || hsRecord.name || "";
+            pendingRecordScore = finalScore;
+            writeHighScoreToFirebase(finalScore, defaultName);
+            if (recordNameInput) {
+              recordNameInput.value = defaultName;
+              setTimeout(() => {
+                if (!unmounted && recordNameInput && typeof recordNameInput.focus === "function") {
+                  try { recordNameInput.focus(); } catch (_) {}
+                }
+              }, 80);
+            }
+            if (recordWrapEl) recordWrapEl.style.display = "flex";
+          } else {
+            pendingRecordScore = 0;
+            if (recordWrapEl) recordWrapEl.style.display = "none";
+          }
+          syncHsToGameState();
+        }
         endOverlay.classList.add("is-open");
         updateHudUi();
       }
@@ -817,6 +1002,8 @@
         state.endMsg = "";
         state.hudTimerOverride = hasMicrogames ? { visible: true, ratio: 1 } : null;
         state.duration = (isNoTimer || hasMicrogames) ? 0 : Math.max(8, (Number(spec.durationSec) || 40) * timeMult);
+        pendingRecordScore = 0;
+        if (recordWrapEl) recordWrapEl.style.display = "none";
         endOverlay.classList.remove("is-open");
         safeTop = measureSafeTop();
 
@@ -855,6 +1042,10 @@
           }
         } else {
           state.gameState = { W: viewW, H: viewH, safeTop };
+        }
+        if (useFirebaseHighScore) {
+          attachFirebaseHighScoreListener();
+          syncHsToGameState();
         }
         resetInputTransients();
         updateHudUi();
@@ -1085,12 +1276,28 @@
       };
 
       function exitToH2() {
+        commitRecordNameFromInput();
         if (hostApi && typeof hostApi.exit === "function") {
           hostApi.exit({
             won: state.won,
             score: state.score
           });
         }
+      }
+
+      if (recordSaveBtn) {
+        recordSaveBtn.addEventListener("click", (e) => {
+          if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+          commitRecordNameFromInput();
+        });
+      }
+      if (recordNameInput) {
+        recordNameInput.addEventListener("keydown", (e) => {
+          if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+          if (e && e.key === "Enter") {
+            commitRecordNameFromInput();
+          }
+        });
       }
 
       audioBtn.addEventListener("click", () => {
@@ -1108,6 +1315,7 @@
         exitToH2();
       });
       replayBtn.addEventListener("click", () => {
+        commitRecordNameFromInput();
         if (AudioMod) AudioMod.unlock();
         startRun();
       });
@@ -1146,6 +1354,12 @@
 
       return function unmount() {
         unmounted = true;
+        commitRecordNameFromInput();
+        if (fbHsRef && fbHsHandler && typeof fbHsRef.off === "function") {
+          try { fbHsRef.off("value", fbHsHandler); } catch (_) {}
+        }
+        fbHsRef = null;
+        fbHsHandler = null;
         if (rafId && typeof cancelAnimationFrame === "function") cancelAnimationFrame(rafId);
         canvas.removeEventListener("touchstart", onTouchStart);
         window.removeEventListener("touchmove", onTouchMove);

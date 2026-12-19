@@ -22,7 +22,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.3.426"
+    "version": "v0.3.437"
   },
   "firemoji360": {
     "audioEnabled": true,
@@ -73,11 +73,64 @@
       "standoff": 0.5,
       "subtitle": "Tap : entrer en chorale",
       "tendency": 0.65,
-      "title": "Chorale Alien",
+      "title": "Chorale",
       "upright": true
     },
     "compactAlienMenu": true,
     "compensation": "simple",
+    "decorSwitch": {
+      "enabled": true,
+      "grounded": true,
+      "palette": [
+        "#c084fc",
+        "#1e1036",
+        "#fef08a"
+      ],
+      "pos": [
+        -0.88,
+        0.19,
+        -1.04
+      ],
+      "restNormal": [
+        0.68,
+        0.0,
+        0.73
+      ],
+      "size": 0.2,
+      "spriteId": "switch_decor_alien",
+      "standoff": 0.5,
+      "subtitle": "Tap : changer de monde",
+      "tendency": 0.65,
+      "title": "Décor",
+      "transitionDurationSec": 1.6,
+      "transitionSoftness": 0.22,
+      "transitionType": "luma_noise",
+      "upright": true,
+      "worlds": [
+        {
+          "accent": "#58b882",
+          "id": "base",
+          "isBase": true,
+          "label": "Salle d'origine"
+        },
+        {
+          "accent": "#c084fc",
+          "id": "planete_v1",
+          "imageUrl": "assets/planete_v1_nuit_corail.webp",
+          "label": "Nuit Corail",
+          "layout": "equirect",
+          "seamJarBack": true
+        },
+        {
+          "accent": "#f6de78",
+          "id": "planete_v4",
+          "imageUrl": "assets/planete_v4_archipel_citron.webp",
+          "label": "Archipel Citron",
+          "layout": "equirect",
+          "seamJarBack": true
+        }
+      ]
+    },
     "dragSteer": true,
     "enabled": true,
     "firebase": {
@@ -309,7 +362,7 @@
     "visible": false,
     "yawDeg": 0.0
   },
-  "title": "Evolve 2 — Lézard · Poulpe · Ptéro · Amibe",
+  "title": "dinoscopique-biosurface",
   "typo": {
     "enabled": false,
     "userOneShotOnGo": false

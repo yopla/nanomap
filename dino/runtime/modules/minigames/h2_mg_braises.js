@@ -24,6 +24,7 @@
   "sceneBackdrop": true,
   "hideTitlePill": true,
   "hideAudioBtn": true,
+  "firebaseHighScore": true,
   "returnLabel": "Retour",
   "defaultPlacement": {
     "wall": "JAR",

@@ -344,7 +344,7 @@
     ctx.restore();
 
     // Cartouche vectoriel 4 angles sans angle droit au-dessus des antennes
-    const label = String((spSpec && spSpec.title) || "Chorale Alien").trim();
+    const label = String((spSpec && spSpec.title) || "Chorale").trim();
     if (label) {
       const pillW = Math.min(cw - 20, 168);
       const pillH = 26;
@@ -383,27 +383,49 @@
       "#" + MODAL_ID + "{position:fixed;inset:0;z-index:2850;display:none;align-items:center;justify-content:center;background:rgba(6,10,24,0.68);backdrop-filter:blur(6px);padding:16px;}",
       "@media (pointer: coarse){#" + MODAL_ID + "{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(6,10,24,0.84);}}",
       "#" + MODAL_ID + ".open{display:flex;}",
-      ".h2-cp-card{width:min(380px,92vw);background:linear-gradient(165deg,#172544,#0f172a);border:1.5px solid rgba(125,211,252,0.52);border-radius:20px;padding:22px 20px 18px;box-shadow:0 20px 48px rgba(0,0,0,0.52),0 0 0 1px rgba(255,255,255,0.06) inset;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;}",
-      ".h2-cp-portrait{width:96px;height:96px;display:block;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(125,211,252,0.28),rgba(12,30,61,0.05) 70%);}",
-      ".h2-cp-title{font-size:19px;font-weight:800;letter-spacing:-0.01em;color:#e0f2fe;margin:0;}",
-      ".h2-cp-msg{font-size:15.5px;font-weight:700;color:#bae6fd;margin:4px 0 2px;line-height:1.38;}",
-      ".h2-cp-actions{display:flex;gap:10px;width:100%;margin-top:8px;}",
-      ".h2-cp-btn{flex:1;padding:11px 14px;border-radius:12px;border:none;font:700 14px system-ui,-apple-system,sans-serif;cursor:pointer;transition:transform 0.12s ease,opacity 0.15s ease,background 0.15s ease;}",
-      ".h2-cp-btn:active{transform:scale(0.97);}",
+      ".h2-cp-card{position:relative;isolation:isolate;width:min(380px,92vw);background:transparent;border:none;border-radius:0;padding:24px 20px 20px;color:var(--h2p-ink,#f6eed9);font-family:system-ui,-apple-system,sans-serif;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;filter:var(--h2p-shadow,drop-shadow(0 6px 0 rgba(7,9,22,0.78)) drop-shadow(0 16px 28px rgba(4,6,16,0.52)));}",
+      ".h2-cp-card::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:var(--h2p-bg,#2a244f);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-panel,polygon(2.2% 3.5%,31% 0.6%,68% 1.8%,97.6% 0.8%,99.4% 28%,98.2% 72%,99.1% 96.4%,64% 98.8%,29% 97.4%,1.6% 99%,0.5% 66%,1.4% 29%));}",
+      ".h2-cp-card::after{content:'';position:absolute;top:-7px;left:50%;transform:translateX(-50%) rotate(-3deg);width:48px;height:14px;background:var(--h2p-tape,rgba(235,214,173,0.68));clip-path:var(--h2p-cut-tape,polygon(4% 12%,18% 4%,52% 9%,85% 2%,96% 16%,94% 52%,99% 86%,80% 94%,44% 90%,12% 97%,2% 84%,5% 48%));pointer-events:none;z-index:2;}",
+      ".h2-cp-portrait{width:96px;height:96px;display:block;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(246,222,120,0.22),rgba(29,24,57,0.12) 70%);}",
+      ".h2-cp-title{font-size:19px;font-weight:800;letter-spacing:-0.01em;color:var(--h2p-accent,#f6de78);margin:0;}",
+      ".h2-cp-msg{font-size:14.5px;font-weight:700;color:var(--h2p-ink,#f6eed9);margin:2px 0 2px;line-height:1.38;}",
+      ".h2-cp-actions{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px;}",
+      ".h2-cp-actions-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}",
+      ".h2-cp-btn{position:relative;isolation:isolate;appearance:none;background:transparent;border:none;border-radius:0;padding:11px 14px;font:800 13.5px system-ui,-apple-system,sans-serif;cursor:pointer;filter:var(--h2p-shadow-sm,drop-shadow(0 3px 0 rgba(7,9,22,0.72)));transition:transform 0.14s cubic-bezier(0.22,1.32,0.36,1),opacity 0.15s ease,color 0.14s ease;}",
+      ".h2-cp-btn::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-btn,polygon(6% 4%,49% 0.5%,94% 5%,99.5% 47%,93% 95%,52% 99%,5% 93%,0.5% 49%));transition:background-color 0.14s ease;}",
+      ".h2-cp-btn:hover{transform:translateY(-1px) rotate(-0.8deg);}",
+      ".h2-cp-btn:active{transform:scale(0.96);}",
       ".h2-cp-btn:disabled{opacity:0.65;cursor:wait;}",
-      ".h2-cp-btn-cancel{background:rgba(148,163,184,0.18);color:#e2e8f0;border:1px solid rgba(148,163,184,0.34);}",
-      ".h2-cp-btn-ok{background:linear-gradient(135deg,#38bdf8,#5ef2d6);color:#082f49;box-shadow:0 4px 16px rgba(56,189,248,0.35);}",
+      ".h2-cp-btn-cancel{color:var(--h2p-muted,#c9bfdf);width:100%;}",
+      ".h2-cp-btn-cancel::before{background-color:var(--h2p-btn-bg,#3b336b);}",
+      ".h2-cp-btn-cancel:hover{color:var(--h2p-ink,#f6eed9);}",
+      ".h2-cp-btn-cancel:hover::before{background-color:var(--h2p-btn-hover,#4b4182);}",
+      ".h2-cp-btn-walk{color:var(--h2p-accent-ink,#1e1938);}",
+      ".h2-cp-btn-walk::before{background-color:var(--h2p-accent,#f6de78);}",
+      ".h2-cp-btn-walk:hover::before{background-color:#fae68e;}",
+      ".h2-cp-btn-sit{color:#11231b;}",
+      ".h2-cp-btn-sit::before{background-color:var(--h2p-mint,#58b882);}",
+      ".h2-cp-btn-sit:hover::before{background-color:#6fd098;}",
       "@keyframes h2CpAlienWave{0%{transform:scale(0.92);opacity:0.95;}100%{transform:scale(2.35);opacity:0;}}",
       "body.h2-cp-modal-open #alien-action-btn,body.h2-cp-modal-open #h2-fm-alien-btn{z-index:2860 !important;filter:none !important;pointer-events:auto;}",
       "body.h2-cp-modal-open #alien-action-bubble{z-index:2865 !important;}",
       "body.h2-cp-modal-open #alien-action-btn::before,body.h2-cp-modal-open #alien-action-btn::after,body.h2-cp-modal-open #h2-fm-alien-btn::after{content:'';position:absolute;inset:-2px;border-radius:50%;border:2.5px solid #f6de78;box-shadow:0 0 12px rgba(246,222,120,0.65);pointer-events:none;z-index:-1;animation:h2CpAlienWave 1.6s cubic-bezier(0.18,0.62,0.32,1) infinite;}",
       "body.h2-cp-modal-open #alien-action-btn::after{animation-delay:0.8s;border-color:#7dd3fc;box-shadow:0 0 12px rgba(125,211,252,0.65);}",
       "#" + VEIL_ID + "{position:fixed;inset:0;z-index:2800;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 48%,rgba(224,242,254,0.92),rgba(12,30,61,0.96) 62%,rgba(4,9,22,0.98));}",
-      "#" + ALIEN_MENU_ID + "{display:none;flex-direction:column;gap:8px;padding:10px;min-width:210px;font-family:system-ui,-apple-system,sans-serif;order:-1;border-bottom:1px solid rgba(125,211,252,0.28);margin-bottom:6px;}",
+      "#" + ALIEN_MENU_ID + "{display:none;flex-direction:column;gap:8px;padding:6px 4px 10px;min-width:178px;font-family:system-ui,-apple-system,sans-serif;order:-1;border-bottom:2px dashed rgba(240,223,170,0.24);margin-bottom:6px;}",
       "#alien-action-bubble." + BUBBLE_CLASS + " #" + ALIEN_MENU_ID + "{display:flex !important;}",
-      ".h2-cp-alien-title{font-size:13px;font-weight:800;color:#bae6fd;text-align:center;margin-bottom:2px;}",
-      ".h2-cp-alien-btn{padding:10px 12px;border-radius:11px;border:1px solid rgba(125,211,252,0.38);background:rgba(15,23,42,0.72);color:#e0f2fe;font:700 13px system-ui,-apple-system,sans-serif;cursor:pointer;text-align:center;}",
-      ".h2-cp-alien-btn-exit{background:linear-gradient(135deg,#fb923c,#f43f5e);color:#fff;border-color:rgba(255,255,255,0.28);}"
+      "#alien-action-bubble." + BUBBLE_CLASS + ".h2-cp-seated #" + ALIEN_MENU_ID + "{border-bottom:none;margin-bottom:0;padding-bottom:4px;}",
+      "#alien-action-bubble." + BUBBLE_CLASS + ".h2-cp-seated > .alien-bubble-word{display:none !important;}",
+      ".h2-cp-alien-title{font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--h2p-accent,#f6de78);text-align:center;margin-bottom:2px;}",
+      ".h2-cp-alien-btn{position:relative;isolation:isolate;appearance:none;border:none;border-radius:0;background:transparent;padding:9px 14px;color:var(--h2p-ink,#f6eed9);font:800 13px system-ui,-apple-system,sans-serif;cursor:pointer;text-align:center;filter:var(--h2p-shadow-sm,drop-shadow(0 2px 0 rgba(7,9,22,0.72)));transition:transform 0.14s cubic-bezier(0.22,1.32,0.36,1),color 0.14s ease;}",
+      ".h2-cp-alien-btn::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:var(--h2p-btn-bg,#3b336b);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-btn,polygon(6% 4%,49% 0.5%,94% 5%,99.5% 47%,93% 95%,52% 99%,5% 93%,0.5% 49%));transition:background-color 0.14s ease;}",
+      ".h2-cp-alien-btn:hover{transform:translateY(-1px) rotate(-0.8deg);}",
+      ".h2-cp-alien-btn-exit{color:#fff;}",
+      ".h2-cp-alien-btn-exit::before{background-color:#d95b54;}",
+      ".h2-cp-alien-btn-exit:hover::before{background-color:#e86e67;}",
+      "body.h2-big-ui #" + ALIEN_MENU_ID + "{min-width:216px;gap:10px;}",
+      "body.h2-big-ui .h2-cp-alien-title{font-size:14.5px;}",
+      "body.h2-big-ui .h2-cp-alien-btn{padding:12px 16px;font-size:16px;}"
     ].join("\n");
     document.head.appendChild(st);
   }
@@ -450,12 +472,13 @@
       modelUrl: "assets/models/chaise_dott.glb",
       autoPlay: true,
       keepFirebaseAlive: true,
-      title: "Chorale Dinos & Alien",
+      title: "Chorale",
       greetingText: "Gaumarjos ! Écoute la chorale des dinos & de l'Alien !",
       subtitle: "6 dinos, l'Alien soliste, 7 chaises 3D et la polyphonie Carol géorgienne."
     }, rawPortalCfg);
 
     let inChoir = false;
+    let choirEntryMode = "walk"; // "walk" (balade) | "sit" (s'asseoir)
     let preloadPromise = null;
     let preloaded = false;
     let choirCfg = null;
@@ -468,9 +491,11 @@
 
     let savedEvolveCam = null;
     let savedArchiState = null;
+    let savedCamFlags = null;
 
     let modalEl = null;
-    let okBtnEl = null;
+    let walkBtnEl = null;
+    let sitBtnEl = null;
     let veilEl = null;
     let alienMenuEl = null;
     let modalOpen = false;
@@ -678,8 +703,8 @@
         alienMenuEl = document.getElementById(ALIEN_MENU_ID) || document.createElement("div");
         alienMenuEl.id = ALIEN_MENU_ID;
         alienMenuEl.innerHTML = [
-          '<div class="h2-cp-alien-title">🎶 Chorale Dinos & Alien</div>',
-          '<button type="button" class="h2-cp-alien-btn h2-cp-alien-btn-exit" data-cp-role="exit">🚪 Quitter la chorale</button>'
+          '<div class="h2-cp-alien-title">Chorale</div>',
+          '<button type="button" class="h2-cp-alien-btn h2-cp-alien-btn-exit" data-cp-role="exit">Quitter</button>'
         ].join("");
         const exitBtn = alienMenuEl.querySelector('[data-cp-role="exit"]');
         if (exitBtn) {
@@ -699,14 +724,53 @@
       return alienMenuEl;
     }
 
-    function setAlienMenuActive(active) {
+    function setAlienMenuActive(active, isSeated) {
       if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
       const bubble = document.getElementById("alien-action-bubble");
       if (active) {
         ensureAlienMenu();
-        if (bubble && bubble.classList) bubble.classList.add(BUBBLE_CLASS);
+        if (bubble && bubble.classList) {
+          bubble.classList.add(BUBBLE_CLASS);
+          bubble.classList.toggle("h2-cp-seated", Boolean(isSeated));
+        }
       } else {
-        if (bubble && bubble.classList) bubble.classList.remove(BUBBLE_CLASS);
+        if (bubble && bubble.classList) {
+          bubble.classList.remove(BUBBLE_CLASS);
+          bubble.classList.remove("h2-cp-seated");
+        }
+      }
+    }
+
+    function setConfirmBtnsState(loading, activeMode) {
+      if (walkBtnEl) {
+        walkBtnEl.disabled = Boolean(loading);
+        walkBtnEl.textContent = (loading && activeMode === "walk") ? "Chargement…" : "Balade";
+      }
+      if (sitBtnEl) {
+        sitBtnEl.disabled = Boolean(loading);
+        sitBtnEl.textContent = (loading && activeMode === "sit") ? "Chargement…" : "S'asseoir";
+      }
+    }
+
+    async function handleConfirmChoice(mode) {
+      const targetMode = mode === "sit" ? "sit" : "walk";
+      if (window.H2AudioEngine && typeof window.H2AudioEngine.ensureRunning === "function") {
+        try { window.H2AudioEngine.ensureRunning(); } catch (_) {}
+      }
+      if (!preloaded) {
+        setConfirmBtnsState(true, targetMode);
+      }
+      try {
+        await preload();
+        if (window.H2AudioEngine && typeof window.H2AudioEngine.ensureRunning === "function") {
+          try { window.H2AudioEngine.ensureRunning(); } catch (_) {}
+        }
+        choirEntryMode = targetMode;
+        closeConfirmModal();
+        startTransition("enter");
+      } catch (err) {
+        setConfirmBtnsState(false, null);
+        showToast("Impossible de charger la chorale (" + (err && err.message ? err.message : "réseau") + ")");
       }
     }
 
@@ -720,10 +784,14 @@
       modalEl.innerHTML = [
         '<div class="h2-cp-card">',
         '  <canvas class="h2-cp-portrait" width="96" height="96"></canvas>',
-        '  <p class="h2-cp-msg">clic pour ajuster le son</p>',
+        '  <div class="h2-cp-title">Chorale</div>',
+        '  <p class="h2-cp-msg">Comment veux-tu entrer dans la chorale ?</p>',
         '  <div class="h2-cp-actions">',
+        '    <div class="h2-cp-actions-row">',
+        '      <button type="button" class="h2-cp-btn h2-cp-btn-walk" data-cp-action="walk">Balade</button>',
+        '      <button type="button" class="h2-cp-btn h2-cp-btn-sit" data-cp-action="sit">S\'asseoir</button>',
+        '    </div>',
         '    <button type="button" class="h2-cp-btn h2-cp-btn-cancel" data-cp-action="cancel">Annuler</button>',
-        '    <button type="button" class="h2-cp-btn h2-cp-btn-ok" data-cp-action="ok">OK</button>',
         '  </div>',
         '</div>'
       ].join("");
@@ -733,37 +801,24 @@
         if (c2d) drawAlienPortrait(c2d, 48, 48, 38);
       }
       const cancelBtn = modalEl.querySelector('[data-cp-action="cancel"]');
-      okBtnEl = modalEl.querySelector('[data-cp-action="ok"]');
+      walkBtnEl = modalEl.querySelector('[data-cp-action="walk"]');
+      sitBtnEl = modalEl.querySelector('[data-cp-action="sit"]');
       if (cancelBtn) {
         cancelBtn.addEventListener("click", (ev) => {
           if (ev && ev.stopPropagation) ev.stopPropagation();
           closeConfirmModal();
         });
       }
-      if (okBtnEl) {
-        okBtnEl.addEventListener("click", async (ev) => {
+      if (walkBtnEl) {
+        walkBtnEl.addEventListener("click", (ev) => {
           if (ev && ev.stopPropagation) ev.stopPropagation();
-          if (window.H2AudioEngine && typeof window.H2AudioEngine.ensureRunning === "function") {
-            try { window.H2AudioEngine.ensureRunning(); } catch (_) {}
-          }
-          if (!preloaded) {
-            okBtnEl.disabled = true;
-            okBtnEl.textContent = "Chargement…";
-          }
-          try {
-            await preload();
-            if (window.H2AudioEngine && typeof window.H2AudioEngine.ensureRunning === "function") {
-              try { window.H2AudioEngine.ensureRunning(); } catch (_) {}
-            }
-            closeConfirmModal();
-            startTransition("enter");
-          } catch (err) {
-            if (okBtnEl) {
-              okBtnEl.disabled = false;
-              okBtnEl.textContent = "OK";
-            }
-            showToast("Impossible de charger la chorale (" + (err && err.message ? err.message : "réseau") + ")");
-          }
+          handleConfirmChoice("walk");
+        });
+      }
+      if (sitBtnEl) {
+        sitBtnEl.addEventListener("click", (ev) => {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          handleConfirmChoice("sit");
         });
       }
       modalEl.addEventListener("click", (ev) => {
@@ -780,10 +835,7 @@
       if (typeof document !== "undefined" && document.body && document.body.classList) {
         document.body.classList.add("h2-cp-modal-open");
       }
-      if (okBtnEl) {
-        okBtnEl.disabled = false;
-        okBtnEl.textContent = "OK";
-      }
+      setConfirmBtnsState(false, null);
       modalOpen = true;
       // Préchargement silencieux pendant que l'utilisateur lit la modale
       preload().catch(() => {});
@@ -820,11 +872,33 @@
           savedArchiState = archiComplement.getState();
           if (typeof archiComplement.setAll === "function") archiComplement.setAll(false, { silent: true });
         }
+        const isSeated = choirEntryMode === "sit";
         if (firemoji) {
-          if (typeof firemoji.setPortalChoirMode === "function") {
-            firemoji.setPortalChoirMode(true, { mesh3d: portalMesh3d });
-          } else if (typeof firemoji.setPortalSuspended === "function") {
-            firemoji.setPortalSuspended(true);
+          if (isSeated) {
+            if (typeof firemoji.setPortalSuspended === "function") {
+              firemoji.setPortalSuspended(true);
+            }
+          } else {
+            if (typeof firemoji.setPortalChoirMode === "function") {
+              firemoji.setPortalChoirMode(true, { mesh3d: portalMesh3d });
+            } else if (typeof firemoji.setPortalSuspended === "function") {
+              firemoji.setPortalSuspended(true);
+            }
+          }
+        }
+        if (isSeated && camera) {
+          savedCamFlags = {
+            lockEyeToCenter: Boolean(camera.lockEyeToCenter),
+            sensitivity: Number(camera.sensitivity) || 1.0,
+            activeCameraMode: camera.activeCameraMode || "center"
+          };
+          camera.lockEyeToCenter = false;
+          const choirSens = choirCfg && choirCfg.camera && Number.isFinite(Number(choirCfg.camera.sensitivity))
+            ? Number(choirCfg.camera.sensitivity)
+            : 0.95;
+          camera.sensitivity = choirSens;
+          if (typeof camera.setCameraModeKey === "function") {
+            camera.setCameraModeKey("free");
           }
         }
         if (portalMesh3d) {
@@ -847,7 +921,12 @@
         if (portalMontage && typeof portalMontage.setBarVisible === "function") {
           portalMontage.setBarVisible(true);
         }
-        if (portalCfg.autoPlay !== false && portalMontage) {
+        if (isSeated && portalMontage) {
+          if (typeof portalMontage.pause === "function") portalMontage.pause();
+          if (typeof portalMontage.setPlayheadTime === "function") portalMontage.setPlayheadTime(0);
+          if (typeof portalMontage.showStartOverlay === "function") portalMontage.showStartOverlay();
+        } else if (portalCfg.autoPlay !== false && portalMontage) {
+          if (typeof portalMontage.hideStartOverlay === "function") portalMontage.hideStartOverlay();
           if (typeof portalMontage.playWithIntroCough === "function") {
             portalMontage.playWithIntroCough();
           } else {
@@ -856,8 +935,8 @@
           }
         }
         inChoir = true;
-        setAlienMenuActive(true);
-        const exactEnterDst = (firemoji && typeof firemoji.computePortalTargetCamPose === "function")
+        setAlienMenuActive(true, isSeated);
+        const exactEnterDst = (!isSeated && firemoji && typeof firemoji.computePortalTargetCamPose === "function")
           ? firemoji.computePortalTargetCamPose()
           : null;
         const dst = exactEnterDst || getChoirTargetCamPose();
@@ -867,9 +946,11 @@
         transition.targetYawDeg = dst.yawDeg;
         transition.targetPitchDeg = dst.pitchDeg;
         transition.targetFov = dst.fov;
-        transition.targetUsesPoseOverride = Boolean(exactEnterDst && exactEnterDst.usesPoseOverride);
+        transition.targetUsesPoseOverride = Boolean(!isSeated && exactEnterDst && exactEnterDst.usesPoseOverride);
       } else {
+        const wasSeated = choirEntryMode === "sit";
         if (portalMontage) {
+          if (typeof portalMontage.hideStartOverlay === "function") portalMontage.hideStartOverlay();
           if (typeof portalMontage.pause === "function") portalMontage.pause();
           if (typeof portalMontage.setPlayheadTime === "function") portalMontage.setPlayheadTime(0);
           if (typeof portalMontage.setBarVisible === "function") portalMontage.setBarVisible(false);
@@ -893,17 +974,31 @@
         if (camera && typeof camera.resetSway === "function") {
           try { camera.resetSway(); } catch (_) {}
         }
+        if (savedCamFlags && camera) {
+          camera.lockEyeToCenter = savedCamFlags.lockEyeToCenter;
+          camera.sensitivity = savedCamFlags.sensitivity;
+          if (typeof camera.setCameraModeKey === "function" && savedCamFlags.activeCameraMode) {
+            camera.setCameraModeKey(savedCamFlags.activeCameraMode);
+          }
+          savedCamFlags = null;
+        }
         inChoir = false;
-        setAlienMenuActive(false);
+        setAlienMenuActive(false, false);
         if (archiComplement && savedArchiState && typeof archiComplement.setState === "function") {
           archiComplement.setState(savedArchiState, { silent: true });
           savedArchiState = null;
         }
         if (firemoji) {
-          if (typeof firemoji.setPortalChoirMode === "function") {
-            firemoji.setPortalChoirMode(false);
-          } else if (typeof firemoji.setPortalSuspended === "function") {
-            firemoji.setPortalSuspended(false);
+          if (wasSeated) {
+            if (typeof firemoji.setPortalSuspended === "function") {
+              firemoji.setPortalSuspended(false);
+            }
+          } else {
+            if (typeof firemoji.setPortalChoirMode === "function") {
+              firemoji.setPortalChoirMode(false);
+            } else if (typeof firemoji.setPortalSuspended === "function") {
+              firemoji.setPortalSuspended(false);
+            }
           }
         }
         const exactExitDst = (firemoji && typeof firemoji.computePortalTargetCamPose === "function")
@@ -961,8 +1056,9 @@
       return true;
     }
 
-    function enterChoir() {
+    function enterChoir(mode) {
       if (inChoir || transition.active) return Promise.resolve(false);
+      choirEntryMode = mode === "sit" ? "sit" : "walk";
       return preload().then(() => startTransition("enter"));
     }
 
@@ -1119,7 +1215,7 @@
           }
         }
         transition.underlyingOverride = null;
-        if (transition.dir === "enter" && portalCfg.autoPlay !== false && portalMontage) {
+        if (transition.dir === "enter" && choirEntryMode !== "sit" && portalCfg.autoPlay !== false && portalMontage) {
           const alreadyPlaying = typeof portalMontage.isPlaying === "function" && portalMontage.isPlaying();
           if (!alreadyPlaying) {
             if (typeof portalMontage.playWithIntroCough === "function") {
@@ -1152,6 +1248,7 @@
       onPointerDown,
       getState: () => ({
         inChoir,
+        entryMode: choirEntryMode,
         transitioning: transition.active,
         transitionDir: transition.dir,
         preloaded,
@@ -1163,7 +1260,7 @@
         ownsMesh3d,
         ownsDinoChoir,
         ownsMontage,
-        keepAvatarInChoir: true
+        keepAvatarInChoir: choirEntryMode !== "sit"
       })
     };
   }

@@ -224,6 +224,7 @@
     miniGameId: "accordCarillon",
     spriteMiniGames: null,
     choirPortal: null,
+    decorSwitch: null,
     morphDuration: 3.0,
     pteroFlightMode: "fps_stick_alt",
     pteroViewMode: "tps",
@@ -1592,6 +1593,7 @@
     params.miniGameId = typeof params.miniGameId === "string" && params.miniGameId ? params.miniGameId : "accordCarillon";
     params.spriteMiniGames = normalizeSpriteMiniGames(cfg.spriteMiniGames ?? params.spriteMiniGames);
     params.choirPortal = (cfg.choirPortal && typeof cfg.choirPortal === "object") ? Object.assign({}, cfg.choirPortal) : null;
+    params.decorSwitch = (cfg.decorSwitch && typeof cfg.decorSwitch === "object") ? Object.assign({}, cfg.decorSwitch) : null;
     params.morphDuration = clamp(Number(params.morphDuration) || 3.0, 0.45, 6.0);
     const pfm = String(params.pteroFlightMode || "fps_stick_alt");
     params.pteroFlightMode = (pfm === "glide_steer" || pfm === "look_tap_fly" || pfm === "auto_roam" || pfm === "center") ? pfm : "fps_stick_alt";
@@ -3091,7 +3093,7 @@
         mp.setParam("flightMode", "fps_stick_alt");
         mp.setParam("viewMode", "tps");
         mp.setParam("speedTier", "normal");
-        mp.setParam("showSprites", Boolean(params.showSprites));
+        mp.setParam("showSprites", Boolean(params.showSprites && !portalChoirMode && !portalSuspended));
         mp.setParam("miniGameId", params.miniGameId || "accordCarillon");
         syncSpriteMiniGamesToMouchePtero(mp);
         if (tr) {
@@ -7985,13 +7987,278 @@
       openPaperCutoutModal({ fromSprite: true });
     }
 
+    function drawDecorSwitchAlienSpriteCanvas(ctx, w, h, spSpec, _animTime, isFocused) {
+      if (!ctx) return;
+      const cw = Math.max(64, Number(w) || 256);
+      const ch = Math.max(64, Number(h) || 256);
+      const activeAlt = Boolean(
+        typeof window !== "undefined" &&
+        window.H2Studio &&
+        window.H2Studio.decorSwitch &&
+        typeof window.H2Studio.decorSwitch.getState === "function" &&
+        window.H2Studio.decorSwitch.getState().activeAlt
+      );
+      const bodyCol = activeAlt ? "#5ef2d6" : "#c084fc";
+      const bellyCol = activeAlt ? "#fde047" : "#f472b6";
+      const outlineCol = "#221036";
+      const accentOrb = activeAlt ? "#c084fc" : "#fef08a";
+      const cx = cw * 0.5;
+
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.save();
+
+      // Ombre douce ancrée au sol
+      ctx.save();
+      ctx.fillStyle = "rgba(14, 8, 28, 0.42)";
+      ctx.beginPath();
+      if (typeof ctx.ellipse === "function") ctx.ellipse(cx, ch - 12, cw * 0.24, ch * 0.045, 0, 0, Math.PI * 2);
+      else ctx.arc(cx, ch - 12, cw * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Halo nuage papier découpé derrière l'alien
+      ctx.save();
+      ctx.globalAlpha = isFocused ? 0.42 : 0.24;
+      ctx.fillStyle = bodyCol;
+      ctx.beginPath();
+      ctx.arc(cx - 28, ch * 0.56, 36, 0, Math.PI * 2);
+      ctx.arc(cx + 26, ch * 0.54, 34, 0, Math.PI * 2);
+      ctx.arc(cx, ch * 0.48, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Petite planète à anneau flottante (symbole du switch décor)
+      const px = cx + 56;
+      const py = ch * 0.40;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(-0.32);
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      if (typeof ctx.ellipse === "function") ctx.ellipse(0, 0, 22, 7.5, 0, 0, Math.PI * 2);
+      else ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = bellyCol;
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Deux antennes spirales recourbées avec petites billes lumineuses
+      ctx.save();
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 20, ch * 0.36);
+      ctx.quadraticCurveTo(cx - 48, ch * 0.22, cx - 34, ch * 0.16);
+      ctx.moveTo(cx + 20, ch * 0.36);
+      ctx.quadraticCurveTo(cx + 48, ch * 0.22, cx + 34, ch * 0.16);
+      ctx.stroke();
+      ctx.strokeStyle = bodyCol;
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+      ctx.fillStyle = accentOrb;
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cx - 34, ch * 0.16, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + 34, ch * 0.16, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Petites jambes en papier découpé
+      ctx.save();
+      ctx.fillStyle = bodyCol;
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 22, ch * 0.80);
+      ctx.lineTo(cx - 28, ch - 14);
+      ctx.lineTo(cx - 10, ch - 14);
+      ctx.lineTo(cx - 6, ch * 0.80);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 6, ch * 0.80);
+      ctx.lineTo(cx + 10, ch - 14);
+      ctx.lineTo(cx + 28, ch - 14);
+      ctx.lineTo(cx + 22, ch * 0.80);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Corps triangulaire/poire en papier découpé (forme distincte de l'alien bleu rond)
+      ctx.save();
+      ctx.fillStyle = bodyCol;
+      ctx.strokeStyle = isFocused ? "#fef08a" : outlineCol;
+      ctx.lineWidth = isFocused ? 4.2 : 3.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, ch * 0.25);
+      ctx.lineTo(cx + 46, ch * 0.44);
+      ctx.lineTo(cx + 50, ch * 0.72);
+      ctx.lineTo(cx + 32, ch * 0.84);
+      ctx.lineTo(cx - 32, ch * 0.84);
+      ctx.lineTo(cx - 50, ch * 0.72);
+      ctx.lineTo(cx - 46, ch * 0.44);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Ventre pastel contrasté
+      ctx.fillStyle = bellyCol;
+      ctx.beginPath();
+      ctx.moveTo(cx - 24, ch * 0.64);
+      ctx.lineTo(cx + 24, ch * 0.64);
+      ctx.lineTo(cx + 18, ch * 0.81);
+      ctx.lineTo(cx - 18, ch * 0.81);
+      ctx.closePath();
+      ctx.fill();
+
+      // 3 yeux ronds en triangle (signature alien switch décor)
+      const eyes = [
+        [cx, ch * 0.39, 9.5],
+        [cx - 21, ch * 0.50, 8.2],
+        [cx + 21, ch * 0.50, 8.2]
+      ];
+      for (let i = 0; i < eyes.length; i++) {
+        const [ex, ey, er] = eyes[i];
+        ctx.fillStyle = "#fff8eb";
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(ex, ey, er, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = outlineCol;
+        ctx.beginPath();
+        ctx.arc(ex + 1.2, ey + 0.8, er * 0.46, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(ex - 1.5, ey - 1.8, er * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Petit sourire espiègle
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, ch * 0.61);
+      ctx.quadraticCurveTo(cx, ch * 0.67, cx + 12, ch * 0.61);
+      ctx.stroke();
+
+      // Bras gauche tenant un nuage de transition luma
+      ctx.strokeStyle = bodyCol;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(cx - 42, ch * 0.62);
+      ctx.lineTo(cx - 64, ch * 0.56);
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.arc(cx - 72, ch * 0.55, 8.5, 0, Math.PI * 2);
+      ctx.arc(cx - 63, ch * 0.50, 7.5, 0, Math.PI * 2);
+      ctx.arc(cx - 56, ch * 0.57, 7.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Cartouche vectoriel 4 angles sans angle droit en haut
+      const label = String((spSpec && spSpec.title) || "Décor").trim();
+      if (label && typeof window !== "undefined" && window.H2VectorTag && typeof window.H2VectorTag.draw === "function") {
+        window.H2VectorTag.draw(ctx, cx, 18, Math.min(cw - 20, 148), 26, label, {
+          isFocused,
+          bgColor: "rgba(24, 14, 48, 0.88)",
+          borderColor: isFocused ? "#fef08a" : bodyCol,
+          textColor: isFocused ? "#fef08a" : "#f8fafc",
+          fontSize: 11.2,
+          lineWidth: isFocused ? 2.4 : 1.9,
+          tilt: 0.018
+        });
+      }
+      ctx.restore();
+    }
+
+    function renderDecorSwitchSpriteCanvas(ctx, w, h, sprite, phase, isFocused) {
+      drawDecorSwitchAlienSpriteCanvas(ctx, w, h, sprite, phase, isFocused);
+    }
+
+    function triggerDecorSwitchSprite() {
+      const ds = (typeof window !== "undefined" && window.H2Studio) ? window.H2Studio.decorSwitch : null;
+      if (!ds) return;
+      if (typeof ds.openModal === "function") {
+        ds.openModal();
+      } else if (typeof ds.toggle === "function") {
+        ds.toggle();
+      }
+    }
+
+    function buildDecorSwitchSpriteSpec() {
+      const ds = params.decorSwitch;
+      if (!ds || !ds.enabled) return null;
+      const spriteId = typeof ds.spriteId === "string" && ds.spriteId.trim() ? ds.spriteId.trim() : "switch_decor_alien";
+      return {
+        id: spriteId,
+        title: ds.title || "Décor",
+        subtitle: ds.subtitle || "Tap : changer de monde",
+        icon: "🛸",
+        kind: "interaction",
+        actionType: "decor_switch",
+        immediateModal: true,
+        clickable: true,
+        pos: Array.isArray(ds.pos) && ds.pos.length >= 3 ? ds.pos.slice(0, 3).map(Number) : [-0.88, 0.19, -1.04],
+        restNormal: Array.isArray(ds.restNormal) && ds.restNormal.length >= 3 ? ds.restNormal.slice(0, 3).map(Number) : [0.68, 0.0, 0.73],
+        size: Number.isFinite(Number(ds.size)) ? Number(ds.size) : 0.20,
+        tendency: Number.isFinite(Number(ds.tendency)) ? Number(ds.tendency) : 0.65,
+        standoff: Number.isFinite(Number(ds.standoff)) ? Number(ds.standoff) : 0.50,
+        upright: ds.upright !== false,
+        grounded: ds.grounded !== false,
+        palette: Array.isArray(ds.palette) && ds.palette.length > 0 ? ds.palette.slice() : ["#c084fc", "#1e1036", "#fef08a"],
+        customRenderCanvas: renderDecorSwitchSpriteCanvas,
+        onTrigger: triggerDecorSwitchSprite
+      };
+    }
+
+    function ensureDecorSwitchSprite() {
+      const spec = buildDecorSwitchSpriteSpec();
+      if (!spec) return;
+      const existing = fmSprites.find((s) => s.id === spec.id);
+      if (existing) {
+        Object.assign(existing, spec);
+        existing.canvas = null;
+        existing.version = (existing.version || 0) + 1;
+      } else {
+        fmSprites.push(Object.assign({}, spec, {
+          slotId: FM_SPRITE_SLOT_PREFIX + spec.id,
+          canvas: null,
+          phase: fmSprites.length * 1.37,
+          pulse: 0.0,
+          version: 1
+        }));
+      }
+    }
+
     function buildChoirPortalSpriteSpec() {
       const cp = params.choirPortal;
       if (!cp || !cp.enabled) return null;
       const spriteId = typeof cp.spriteId === "string" && cp.spriteId.trim() ? cp.spriteId.trim() : "portail_chorale_alien";
       return {
         id: spriteId,
-        title: cp.title || "Chorale Alien",
+        title: cp.title || "Chorale",
         subtitle: cp.subtitle || "Tap : entrer en chorale",
         icon: "👽",
         kind: "interaction",
@@ -8060,6 +8327,10 @@
       if (cpSpec) {
         mp.addSprite(cpSpec);
       }
+      const dsSpec = buildDecorSwitchSpriteSpec();
+      if (dsSpec) {
+        mp.addSprite(dsSpec);
+      }
       if (typeof mp.removeSprite === "function" && Array.isArray(params.hiddenSpriteIds)) {
         for (let i = 0; i < params.hiddenSpriteIds.length; i++) {
           mp.removeSprite(params.hiddenSpriteIds[i]);
@@ -8069,6 +8340,7 @@
 
     applySpriteMiniGamesToFmSprites();
     ensureChoirPortalSprite();
+    ensureDecorSwitchSprite();
 
     const spriteFocus = {
       active: false,
@@ -13799,7 +14071,6 @@
           '  <div class="h2-fm-cam-title">Vue Poulpe Marcheur</div>',
           '  <button type="button" class="h2-fm-cam-btn" data-fm-oc-preset="drone_tps_drag">' + fmDoodleIcon("octopus") + ' Suivre</button>',
           '  <button type="button" class="h2-fm-cam-btn" data-fm-oc-preset="drone_drag">' + fmDoodleIcon("drag") + ' Glisser</button>',
-          '  <button type="button" class="h2-fm-cam-btn" data-fm-oc-preset="center">' + fmDoodleIcon("target") + ' Caméra centrale</button>',
           '  <div style="display:flex;flex-direction:column;gap:3px;margin-top:3px;">',
           '    <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;"><label for="h2-fm-oc-scale-slider">Taille Poulpe</label><span id="h2-fm-oc-scale-val">1.00x</span></div>',
           '    <input id="h2-fm-oc-scale-slider" type="range" min="0.35" max="2.50" step="0.05" value="1.00" />',
@@ -16123,6 +16394,11 @@
         }
         syncCameraAfterPortalSwap();
         lastActivityMs = Date.now();
+        mpSpritesSyncDirty = true;
+        const mpRestore = getMouchePteroApi();
+        if (mpRestore && typeof mpRestore.setParam === "function") {
+          mpRestore.setParam("showSprites", Boolean(params.showSprites));
+        }
         if (domActionBar) domActionBar.style.display = "";
         if (domAlienBtn) domAlienBtn.style.display = "";
         if (domOverlay) domOverlay.style.display = "";
@@ -16143,6 +16419,7 @@
         const mp = getMouchePteroApi();
         if (mp) {
           if (typeof mp.setPersistentSprites === "function") mp.setPersistentSprites(false);
+          if (typeof mp.setParam === "function") mp.setParam("showSprites", false);
           if (typeof mp.setEnabled === "function") mp.setEnabled(false);
         }
         if (renderer && typeof renderer.setDynamicMesh === "function") {
@@ -16166,6 +16443,11 @@
         lastActivityMs = lastPortalHeartbeatMs;
       } else {
         lastActivityMs = Date.now();
+        mpSpritesSyncDirty = true;
+        const mpRestore = getMouchePteroApi();
+        if (mpRestore && typeof mpRestore.setParam === "function") {
+          mpRestore.setParam("showSprites", Boolean(params.showSprites));
+        }
         if (domActionBar) domActionBar.style.display = "";
         if (domAlienBtn) domAlienBtn.style.display = "";
         if (domOverlay) domOverlay.style.display = "";
@@ -16673,7 +16955,9 @@
           visibleEntities.push(c);
         }
       }
-      if (visibleEntities.length > 20) {
+      // Tri des autres créatures du plus loin au plus près, et localPlayer EN DERNIER
+      // pour que le Poulpe/Lézard/Amibe du joueur passe toujours au premier plan des bots.
+      if (visibleEntities.length > 1) {
         const others = [];
         let hasLocal = false;
         for (let i = 0; i < visibleEntities.length; i++) {
@@ -16681,10 +16965,14 @@
           if (c === localPlayer) hasLocal = true;
           else others.push(c);
         }
-        others.sort((a, b) => (a._camDist || 0) - (b._camDist || 0));
+        if (others.length > 19) {
+          others.sort((a, b) => (a._camDist || 0) - (b._camDist || 0));
+          others.length = 19;
+        }
+        others.sort((a, b) => (b._camDist || 0) - (a._camDist || 0));
         visibleEntities.length = 0;
-        if (hasLocal) visibleEntities.push(localPlayer);
         for (let i = 0; i < others.length; i++) visibleEntities.push(others[i]);
+        if (hasLocal) visibleEntities.push(localPlayer);
       }
       const renderedFrames = [];
       for (let i = 0; i < visibleEntities.length; i++) {
@@ -16749,7 +17037,14 @@
       }
 
       if (renderer && typeof renderer.setDynamicMesh === "function") {
-        renderer.setDynamicMesh(SLOT_ID, emitter.pos, emitter.col, emitter.getCount(), activeLayer);
+        renderer.setDynamicMesh(
+          SLOT_ID,
+          emitter.pos,
+          emitter.col,
+          emitter.getCount(),
+          activeLayer,
+          activeLayer === "scene" ? { priority: 10 } : undefined
+        );
       }
 
       updateOverlayTags(renderedFrames);
@@ -17801,6 +18096,10 @@
           params.choirPortal = (value && typeof value === "object") ? Object.assign({}, value) : null;
           ensureChoirPortalSprite();
           mpSpritesSyncDirty = true;
+        } else if (key === "decorSwitch") {
+          params.decorSwitch = (value && typeof value === "object") ? Object.assign({}, value) : null;
+          ensureDecorSwitchSprite();
+          mpSpritesSyncDirty = true;
         } else if (key === "morphDuration") {
           params.morphDuration = clamp(Number(value) || 3.0, 0.45, 6.0);
         } else if (key === "pteroFlightMode") {
@@ -17885,6 +18184,7 @@
       isPortalSuspended: () => portalSuspended,
       setPortalChoirMode,
       isPortalChoirMode: () => portalChoirMode,
+      getFirebaseDatabase: () => fbDb || null,
       setPortalTransitionLock,
       computePortalTargetCamPose,
       triggerFmSpriteById(id) {
