@@ -16407,6 +16407,8 @@
         syncCameraAfterPortalSwap();
         lastActivityMs = Date.now();
         mpSpritesSyncDirty = true;
+        lastMpPersistFlag = null;
+        lastMpPortalChoirApplied = null;
         const mpRestore = getMouchePteroApi();
         if (mpRestore && typeof mpRestore.setParam === "function") {
           mpRestore.setParam("showSprites", Boolean(params.showSprites));
@@ -16467,6 +16469,8 @@
       } else {
         lastActivityMs = Date.now();
         mpSpritesSyncDirty = true;
+        lastMpPersistFlag = null;
+        lastMpPortalChoirApplied = null;
         const mpRestore = getMouchePteroApi();
         if (mpRestore && typeof mpRestore.setParam === "function") {
           mpRestore.setParam("showSprites", Boolean(params.showSprites));

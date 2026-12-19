@@ -22,7 +22,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.3.447"
+    "version": "v0.3.449"
   },
   "firemoji360": {
     "audioEnabled": true,
@@ -270,7 +270,7 @@
   "gaussianSplat": {
     "enabled": false,
     "flipYZ": true,
-    "maxSplats": 120000,
+    "maxSplats": 120000.0,
     "opacity": 1.0,
     "posX": 0.0,
     "posY": 0.8,
@@ -351,7 +351,7 @@
     "id": "evolve2",
     "locked": false,
     "name": "Evolve 2 · Lézard · Poulpe · Ptéro · Amibe",
-    "schemaVersion": 1,
+    "schemaVersion": 1.0,
     "seed": 42.0
   },
   "skySphere": {
