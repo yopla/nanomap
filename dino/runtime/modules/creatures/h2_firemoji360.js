@@ -8106,42 +8106,26 @@
     function drawFmSpritePaperTag(ctx, cx, cy, w, h, label, opts) {
       const o = opts || {};
       const isFocused = Boolean(o.isFocused);
-      const fontSize = Number(o.fontSize) || 13.5;
+      const fontSize = Number(o.fontSize) || 12.5;
       const tilt = Number(o.tilt) || -0.02;
-      const drawTagPath = (lx, ly, lw, lh) => {
-        ctx.beginPath();
-        ctx.moveTo(lx + lw * 0.06, ly + lh * 0.09);
-        ctx.lineTo(lx + lw * 0.52, ly + lh * 0.01);
-        ctx.lineTo(lx + lw * 0.94, ly + lh * 0.10);
-        ctx.lineTo(lx + lw * 0.99, ly + lh * 0.54);
-        ctx.lineTo(lx + lw * 0.92, ly + lh * 0.92);
-        ctx.lineTo(lx + lw * 0.46, ly + lh * 0.99);
-        ctx.lineTo(lx + lw * 0.05, ly + lh * 0.90);
-        ctx.lineTo(lx + lw * 0.01, ly + lh * 0.47);
-        ctx.closePath();
-      };
+      if (typeof window !== "undefined" && window.H2VectorTag && typeof window.H2VectorTag.draw === "function") {
+        window.H2VectorTag.draw(ctx, cx, cy, w, h, label, {
+          isFocused,
+          fontSize,
+          tilt,
+          bgColor: isFocused ? "#3b336b" : "#221e42",
+          borderColor: isFocused ? "#f6de78" : "rgba(240, 223, 170, 0.68)",
+          textColor: isFocused ? "#f6de78" : "#f6eed9"
+        });
+        return;
+      }
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(tilt);
-
-      // Ombre papier décalée
-      drawTagPath(-w * 0.5, -h * 0.5 + 3, w, h);
-      ctx.fillStyle = "rgba(7, 9, 22, 0.76)";
-      ctx.fill();
-
-      // Carton nuit découpé aux ciseaux
-      drawTagPath(-w * 0.5, -h * 0.5, w, h);
       ctx.fillStyle = isFocused ? "#3b336b" : "#2a244f";
+      ctx.beginPath();
+      ctx.rect(-w * 0.5, -h * 0.5, w, h);
       ctx.fill();
-      ctx.strokeStyle = isFocused ? "#f6de78" : "rgba(240, 223, 170, 0.5)";
-      ctx.lineWidth = isFocused ? 2.4 : 1.7;
-      ctx.stroke();
-
-      ctx.fillStyle = isFocused ? "#f6de78" : "#f6eed9";
-      ctx.font = "800 " + fontSize + "px system-ui, -apple-system, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(label, 0, 0.5);
       ctx.restore();
     }
 

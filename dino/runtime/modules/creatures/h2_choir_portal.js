@@ -343,29 +343,34 @@
     ctx.fillText("♫", cw * 0.20, ch * 0.34);
     ctx.restore();
 
-    // Cartouche discret et lisible au-dessus des antennes (rien sous les pieds pour garder l'ancrage au sol)
+    // Cartouche vectoriel 4 angles sans angle droit au-dessus des antennes
     const label = String((spSpec && spSpec.title) || "Chorale Alien").trim();
     if (label) {
-      const pillW = Math.min(cw - 24, 148);
-      const pillH = 24;
-      const px = (cw - pillW) * 0.5;
-      const py = 4;
-      ctx.save();
-      ctx.fillStyle = "rgba(9, 14, 26, 0.78)";
-      ctx.strokeStyle = isFocused ? "#ffffff" : sp.body;
-      ctx.lineWidth = isFocused ? 2.4 : 1.8;
-      ctx.beginPath();
-      if (typeof ctx.roundRect === "function") ctx.roundRect(px, py, pillW, pillH, 12);
-      else ctx.rect(px, py, pillW, pillH);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "700 14px system-ui, -apple-system, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(label, cw * 0.5, py + pillH * 0.5 + 0.5);
-      ctx.restore();
+      const pillW = Math.min(cw - 20, 168);
+      const pillH = 26;
+      const py = 5;
+      if (typeof window !== "undefined" && window.H2VectorTag && typeof window.H2VectorTag.draw === "function") {
+        window.H2VectorTag.draw(ctx, cw * 0.5, py + pillH * 0.5, pillW, pillH, label, {
+          isFocused,
+          bgColor: "rgba(9, 14, 26, 0.84)",
+          borderColor: isFocused ? "#ffffff" : sp.body,
+          textColor: isFocused ? "#f6de78" : "#f8fafc",
+          fontSize: 11.2,
+          lineWidth: isFocused ? 2.4 : 1.9,
+          tilt: -0.018
+        });
+      } else {
+        const px = (cw - pillW) * 0.5;
+        ctx.save();
+        ctx.fillStyle = "rgba(9, 14, 26, 0.78)";
+        ctx.strokeStyle = isFocused ? "#ffffff" : sp.body;
+        ctx.lineWidth = isFocused ? 2.4 : 1.8;
+        ctx.beginPath();
+        ctx.rect(px, py, pillW, pillH);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
     }
   }
 

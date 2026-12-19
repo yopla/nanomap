@@ -306,33 +306,32 @@
       }
       ctx.restore();
 
-      // Cartouche titre lisible en bas du sprite
+      // Cartouche vectoriel 4 angles sans angle droit en bas du sprite
       if (sp.title) {
         const pillW = 224;
         const pillH = sp.subtitle ? 48 : 32;
-        const px = cx - pillW * 0.5;
         const py = S - pillH - 10;
-        ctx.fillStyle = "rgba(9, 14, 26, 0.84)";
-        ctx.strokeStyle = colMain;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        if (typeof ctx.roundRect === "function") {
-          ctx.roundRect(px, py, pillW, pillH, 14);
+        if (typeof window !== "undefined" && window.H2VectorTag && typeof window.H2VectorTag.draw === "function") {
+          window.H2VectorTag.draw(ctx, cx, py + pillH * 0.5, pillW, pillH, sp.title, {
+            isFocused,
+            subtitle: sp.subtitle || "",
+            subtitleColor: colAcc,
+            bgColor: "rgba(9, 14, 26, 0.88)",
+            borderColor: isFocused ? "#ffffff" : colMain,
+            textColor: "#f8fafc",
+            fontSize: sp.subtitle ? 12.5 : 13.0,
+            lineWidth: isFocused ? 2.4 : 2.0,
+            tilt: -0.015
+          });
         } else {
+          const px = cx - pillW * 0.5;
+          ctx.fillStyle = "rgba(9, 14, 26, 0.84)";
+          ctx.strokeStyle = colMain;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
           ctx.rect(px, py, pillW, pillH);
-        }
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 17px system-ui, -apple-system, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(sp.title, cx, sp.subtitle ? (py + 17) : (py + pillH * 0.5));
-        if (sp.subtitle) {
-          ctx.fillStyle = colAcc;
-          ctx.font = "600 12.5px system-ui, -apple-system, sans-serif";
-          ctx.fillText(sp.subtitle, cx, py + 35);
+          ctx.fill();
+          ctx.stroke();
         }
       }
     } else {

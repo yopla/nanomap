@@ -263,4 +263,190 @@
       return { mvp: H2Math.mat4Multiply(proj, view), view, proj };
     });
   };
+
+  // --- Texte vectoriel & cadre 4 angles sans angle droit (sprites interactifs) ---
+  const H2_VECTOR_GLYPHS = {
+    A: [[0, 1, 0.5, 0, 1, 1], [0.18, 0.64, 0.82, 0.64]],
+    B: [[0, 1, 0, 0, 0.72, 0, 0.9, 0.16, 0.9, 0.34, 0.72, 0.48, 0, 0.48], [0.72, 0.48, 0.95, 0.62, 0.95, 0.84, 0.72, 1, 0, 1]],
+    C: [[0.92, 0.18, 0.72, 0, 0.28, 0, 0.06, 0.24, 0.06, 0.76, 0.28, 1, 0.72, 1, 0.92, 0.82]],
+    D: [[0, 1, 0, 0, 0.62, 0, 0.94, 0.24, 0.94, 0.76, 0.62, 1, 0, 1]],
+    E: [[0.9, 0, 0.05, 0, 0.05, 1, 0.9, 1], [0.05, 0.49, 0.72, 0.49]],
+    F: [[0.9, 0, 0.05, 0, 0.05, 1], [0.05, 0.49, 0.72, 0.49]],
+    G: [[0.92, 0.18, 0.72, 0, 0.26, 0, 0.06, 0.24, 0.06, 0.76, 0.26, 1, 0.76, 1, 0.94, 0.82, 0.94, 0.54, 0.54, 0.54]],
+    H: [[0.06, 0, 0.06, 1], [0.94, 0, 0.94, 1], [0.06, 0.5, 0.94, 0.5]],
+    I: [[0.2, 0, 0.8, 0], [0.5, 0, 0.5, 1], [0.2, 1, 0.8, 1]],
+    J: [[0.25, 0, 0.88, 0], [0.68, 0, 0.68, 0.82, 0.48, 1, 0.22, 1, 0.06, 0.82]],
+    K: [[0.06, 0, 0.06, 1], [0.94, 0, 0.06, 0.56], [0.36, 0.42, 0.96, 1]],
+    L: [[0.08, 0, 0.08, 1, 0.92, 1]],
+    M: [[0.04, 1, 0.04, 0, 0.5, 0.56, 0.96, 0, 0.96, 1]],
+    N: [[0.06, 1, 0.06, 0, 0.94, 1, 0.94, 0]],
+    O: [[0.26, 0, 0.74, 0, 0.95, 0.24, 0.95, 0.76, 0.74, 1, 0.26, 1, 0.05, 0.76, 0.05, 0.24, 0.26, 0]],
+    P: [[0.06, 1, 0.06, 0, 0.72, 0, 0.94, 0.16, 0.94, 0.38, 0.72, 0.54, 0.06, 0.54]],
+    Q: [[0.26, 0, 0.74, 0, 0.95, 0.24, 0.95, 0.74, 0.74, 0.98, 0.26, 0.98, 0.05, 0.74, 0.05, 0.24, 0.26, 0], [0.58, 0.68, 0.98, 1.04]],
+    R: [[0.06, 1, 0.06, 0, 0.72, 0, 0.94, 0.16, 0.94, 0.36, 0.72, 0.52, 0.06, 0.52], [0.54, 0.52, 0.95, 1]],
+    S: [[0.9, 0.16, 0.72, 0, 0.26, 0, 0.06, 0.16, 0.06, 0.34, 0.26, 0.48, 0.74, 0.52, 0.94, 0.66, 0.94, 0.84, 0.72, 1, 0.26, 1, 0.06, 0.84]],
+    T: [[0.02, 0, 0.98, 0], [0.5, 0, 0.5, 1]],
+    U: [[0.06, 0, 0.06, 0.76, 0.28, 1, 0.72, 1, 0.94, 0.76, 0.94, 0]],
+    V: [[0.04, 0, 0.5, 1, 0.96, 0]],
+    W: [[0.02, 0, 0.22, 1, 0.5, 0.44, 0.78, 1, 0.98, 0]],
+    X: [[0.06, 0, 0.94, 1], [0.94, 0, 0.06, 1]],
+    Y: [[0.06, 0, 0.5, 0.52, 0.94, 0], [0.5, 0.52, 0.5, 1]],
+    Z: [[0.06, 0, 0.94, 0, 0.06, 1, 0.94, 1]],
+    0: [[0.28, 0, 0.72, 0, 0.92, 0.24, 0.92, 0.76, 0.72, 1, 0.28, 1, 0.08, 0.76, 0.08, 0.24, 0.28, 0], [0.16, 0.82, 0.84, 0.18]],
+    1: [[0.26, 0.22, 0.54, 0, 0.54, 1], [0.22, 1, 0.86, 1]],
+    2: [[0.1, 0.22, 0.28, 0, 0.72, 0, 0.92, 0.18, 0.92, 0.36, 0.08, 1, 0.94, 1]],
+    3: [[0.12, 0.14, 0.3, 0, 0.72, 0, 0.92, 0.18, 0.92, 0.36, 0.72, 0.48, 0.38, 0.48], [0.72, 0.48, 0.94, 0.64, 0.94, 0.84, 0.72, 1, 0.28, 1, 0.1, 0.86]],
+    4: [[0.72, 1, 0.72, 0, 0.06, 0.68, 0.96, 0.68]],
+    5: [[0.9, 0, 0.12, 0, 0.1, 0.46, 0.72, 0.46, 0.94, 0.62, 0.94, 0.84, 0.72, 1, 0.24, 1, 0.08, 0.86]],
+    6: [[0.86, 0.14, 0.68, 0, 0.3, 0, 0.08, 0.26, 0.08, 0.78, 0.3, 1, 0.72, 1, 0.92, 0.82, 0.92, 0.62, 0.72, 0.46, 0.08, 0.46]],
+    7: [[0.06, 0, 0.94, 0, 0.36, 1]],
+    8: [[0.3, 0.48, 0.12, 0.34, 0.12, 0.16, 0.3, 0, 0.7, 0, 0.88, 0.16, 0.88, 0.34, 0.7, 0.48, 0.3, 0.48, 0.08, 0.66, 0.08, 0.84, 0.3, 1, 0.7, 1, 0.92, 0.84, 0.92, 0.66, 0.7, 0.48]],
+    9: [[0.92, 0.52, 0.28, 0.52, 0.08, 0.36, 0.08, 0.16, 0.28, 0, 0.72, 0, 0.92, 0.2, 0.92, 0.76, 0.7, 1, 0.28, 1, 0.14, 0.88]],
+    "-": [[0.18, 0.52, 0.82, 0.52]],
+    ":": [[0.5, 0.28, 0.5, 0.36], [0.5, 0.70, 0.5, 0.78]],
+    ".": [[0.5, 0.88, 0.5, 0.96]],
+    "'": [[0.52, 0.04, 0.44, 0.30]],
+    "!": [[0.5, 0, 0.5, 0.68], [0.5, 0.88, 0.5, 0.96]],
+    "?": [[0.16, 0.22, 0.34, 0, 0.72, 0, 0.9, 0.18, 0.9, 0.36, 0.52, 0.56, 0.52, 0.72], [0.52, 0.90, 0.52, 0.98]],
+    "/": [[0.84, 0, 0.16, 1]],
+    "+": [[0.16, 0.5, 0.84, 0.5], [0.5, 0.18, 0.5, 0.82]],
+    "&": [[0.88, 1, 0.18, 0.34, 0.24, 0.08, 0.48, 0, 0.7, 0.08, 0.7, 0.28, 0.14, 0.68, 0.18, 0.92, 0.48, 1, 0.9, 0.56]]
+  };
+
+  function normalizeVectorText(raw) {
+    let s = String(raw || "").trim().toUpperCase();
+    if (typeof s.normalize === "function") {
+      s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+    return s;
+  }
+
+  function buildFramePoints(lx, ly, lw, lh) {
+    const skX = Math.max(5.5, Math.min(lw * 0.16, lh * 0.34));
+    const dy = lh * 0.085;
+    // 4 angles stricts, aucun angle droit (parallélogramme incliné)
+    return [
+      [lx + skX * 1.15, ly + dy],
+      [lx + lw - skX * 0.25, ly - dy],
+      [lx + lw - skX * 1.15, ly + lh - dy],
+      [lx + skX * 0.25, ly + lh + dy]
+    ];
+  }
+
+  function traceFramePath(ctx, lx, ly, lw, lh) {
+    const pts = buildFramePoints(lx, ly, lw, lh);
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    ctx.lineTo(pts[1][0], pts[1][1]);
+    ctx.lineTo(pts[2][0], pts[2][1]);
+    ctx.lineTo(pts[3][0], pts[3][1]);
+    ctx.closePath();
+    return pts;
+  }
+
+  function drawVectorText(ctx, text, cx, cy, maxWidth, fontHeight, color, lineWidthOpt) {
+    const str = normalizeVectorText(text);
+    if (!str || !ctx || typeof ctx.beginPath !== "function" || typeof ctx.stroke !== "function") return 0;
+    const baseH = Math.max(5, Number(fontHeight) || 10);
+    const charRatio = 0.66;
+    const trackRatio = 0.26;
+    const spaceRatio = 0.56;
+    let units = 0;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (i > 0) units += trackRatio;
+      units += (ch === " " ? spaceRatio : (ch === "I" || ch === ":" || ch === "." || ch === "'" || ch === "!" ? 0.38 : charRatio));
+    }
+    if (units <= 0) return 0;
+    const maxW = Math.max(12, Number(maxWidth) || 999);
+    const h = Math.min(baseH, maxW / units);
+    const totalW = units * h;
+    let x = cx - totalW * 0.5;
+    const y = cy - h * 0.5;
+
+    ctx.save();
+    ctx.strokeStyle = color || "#f8fafc";
+    ctx.lineWidth = Math.max(1.15, Number(lineWidthOpt) || (h * 0.165));
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (i > 0) x += trackRatio * h;
+      if (ch === " ") { x += spaceRatio * h; continue; }
+      const isNarrow = (ch === "I" || ch === ":" || ch === "." || ch === "'" || ch === "!");
+      const cw = (isNarrow ? 0.38 : charRatio) * h;
+      const g = H2_VECTOR_GLYPHS[ch];
+      if (g) {
+        for (let si = 0; si < g.length; si++) {
+          const pl = g[si];
+          for (let pi = 0; pi < pl.length; pi += 2) {
+            const gx = x + pl[pi] * cw;
+            const gy = y + pl[pi + 1] * h;
+            if (pi === 0) ctx.moveTo(gx, gy);
+            else ctx.lineTo(gx, gy);
+          }
+        }
+      }
+      x += cw;
+    }
+    ctx.stroke();
+    ctx.restore();
+    return h;
+  }
+
+  window.H2VectorTag = {
+    buildFramePoints,
+    traceFramePath,
+    drawVectorText,
+    draw(ctx, cx, cy, w, h, label, opts) {
+      if (!ctx) return;
+      const o = opts || {};
+      const isFocused = Boolean(o.isFocused);
+      const tilt = Number.isFinite(Number(o.tilt)) ? Number(o.tilt) : 0;
+      const bgColor = o.bgColor || (isFocused ? "#3b336b" : "rgba(11, 16, 34, 0.88)");
+      const borderColor = o.borderColor || (isFocused ? "#f6de78" : "rgba(240, 223, 170, 0.72)");
+      const shadowColor = o.shadowColor || "rgba(7, 9, 22, 0.72)";
+      const textColor = o.textColor || (isFocused ? "#f6de78" : "#f6eed9");
+      const subText = o.subtitle ? String(o.subtitle).trim() : "";
+      const subColor = o.subtitleColor || "#bae6fd";
+      const lineW = Number(o.lineWidth) || (isFocused ? 2.4 : 1.8);
+      const fontSize = Number(o.fontSize) || (subText ? Math.min(13, h * 0.30) : Math.min(13, h * 0.44));
+      const padX = Math.max(12, Math.min(w * 0.14, h * 0.56));
+      const innerW = Math.max(24, w - padX * 2);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (tilt) ctx.rotate(tilt);
+
+      // Ombre plate décalée (4 angles, sans angle droit)
+      traceFramePath(ctx, -w * 0.5 + 2.0, -h * 0.5 + 3.0, w, h);
+      ctx.fillStyle = shadowColor;
+      ctx.fill();
+
+      // Cadre principal 4 angles sans angle droit
+      traceFramePath(ctx, -w * 0.5, -h * 0.5, w, h);
+      ctx.fillStyle = bgColor;
+      ctx.fill();
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = lineW;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+
+      // Filet interne discret pour renforcer le rendu vectoriel
+      traceFramePath(ctx, -w * 0.5 + 3.5, -h * 0.5 + 3.2, Math.max(12, w - 7.0), Math.max(8, h - 6.4));
+      ctx.strokeStyle = isFocused ? "rgba(255, 255, 255, 0.38)" : "rgba(255, 255, 255, 0.16)";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      // Texte vectoriel (titre + sous-titre optionnel)
+      if (subText) {
+        drawVectorText(ctx, label, 0, -h * 0.17, innerW, fontSize, textColor, Math.max(1.3, fontSize * 0.175));
+        drawVectorText(ctx, subText, 0, h * 0.21, innerW * 0.94, Math.max(6.2, fontSize * 0.66), subColor, Math.max(1.05, fontSize * 0.115));
+      } else {
+        drawVectorText(ctx, label, 0, 0.2, innerW, fontSize, textColor, Math.max(1.35, fontSize * 0.175));
+      }
+      ctx.restore();
+    }
+  };
 })();
