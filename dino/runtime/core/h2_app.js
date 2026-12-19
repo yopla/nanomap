@@ -234,6 +234,7 @@
     if (camera && typeof camera.setRoomBounds === "function") {
       camera.setRoomBounds(config.room);
     }
+    const isMobileClient = Boolean(camera && camera.isMobile);
 
     const fullscreenApi = window.initH2Fullscreen(showToast);
     const skyCoordsApi = typeof window.initH2SkyCoordsHud === "function"
@@ -1446,7 +1447,57 @@
           }
 
           const worldWalls = new Array(worlds.length).fill(null);
+          const worldWallsLow = new Array(worlds.length).fill(null);
+          const worldImages = new Array(worlds.length).fill(null);
+          let baseWallsLowCache = null;
+          let baseWallsLowSrc = null;
           const worldLoading = new Array(worlds.length).fill(false);
+          const transWallMaxDim = isMobileClient ? 192 : 640;
+
+          function downscaleWallList(list, maxDim) {
+            if (!Array.isArray(list) || typeof document === "undefined") return list;
+            const out = new Array(list.length);
+            for (let i = 0; i < list.length; i++) {
+              const src = list[i];
+              if (!src) { out[i] = null; continue; }
+              const sw = src.width || src.naturalWidth || 0;
+              const sh = src.height || src.naturalHeight || 0;
+              if (sw <= 0 || sh <= 0 || Math.max(sw, sh) <= maxDim) {
+                src._h2Static = true;
+                out[i] = src;
+                continue;
+              }
+              const r = maxDim / Math.max(sw, sh);
+              const tw = Math.max(32, Math.round(sw * r));
+              const th = Math.max(32, Math.round(sh * r));
+              const c = document.createElement("canvas");
+              c.width = tw;
+              c.height = th;
+              c._h2Static = true;
+              const ctx = c.getContext ? c.getContext("2d") : null;
+              if (ctx && typeof ctx.drawImage === "function") {
+                ctx.drawImage(src, 0, 0, tw, th);
+              }
+              out[i] = c;
+            }
+            return out;
+          }
+
+          function getLowWallsForWorld(idx) {
+            const w = worlds[idx];
+            if (!w) return null;
+            if (w.isBase) {
+              if (baseUpackWallCanvases && baseWallsLowSrc !== baseUpackWallCanvases) {
+                baseWallsLowSrc = baseUpackWallCanvases;
+                baseWallsLowCache = downscaleWallList(baseUpackWallCanvases, transWallMaxDim);
+              }
+              return baseWallsLowCache;
+            }
+            if (!worldWallsLow[idx] && worldWalls[idx]) {
+              worldWallsLow[idx] = downscaleWallList(worldWalls[idx], transWallMaxDim);
+            }
+            return worldWallsLow[idx];
+          }
           let pendingWorldIdx = -1;
           let activeIndex = 0;
           let transEngine = null;
@@ -1468,12 +1519,12 @@
             return w.isBase ? baseUpackWallCanvases : worldWalls[idx];
           }
 
-          function applyWallCanvases(list) {
+          function applyWallCanvases(list, skipMushrooms) {
             if (!Array.isArray(list) || typeof renderer.setWallTextureSource !== "function") return;
             for (let i = 0; i < list.length; i++) {
               if (list[i]) renderer.setWallTextureSource(i, list[i]);
             }
-            syncMushroomsTextureSilently();
+            if (!skipMushrooms) syncMushroomsTextureSilently();
           }
 
           function ensureTransEngine() {
@@ -1506,23 +1557,26 @@
             return null;
           }
 
-          function loadWorld(idx) {
+          function prefetchWorldImage(idx) {
             const w = worlds[idx];
-            if (!w || w.isBase || !w.imageUrl || worldWalls[idx] || worldLoading[idx]) return;
+            if (!w || w.isBase || !w.imageUrl || worldWalls[idx] || worldImages[idx] || worldLoading[idx]) return;
             worldLoading[idx] = true;
             const img = new Image();
             img.decoding = "async";
             img.crossOrigin = "anonymous";
             img.onload = () => {
               worldLoading[idx] = false;
-              try {
-                worldWalls[idx] = buildWallsFromImg(img, w);
-              } catch (_) {
-                worldWalls[idx] = null;
-              }
-              if (pendingWorldIdx === idx && worldWalls[idx]) {
+              worldImages[idx] = img;
+              if (pendingWorldIdx === idx) {
                 pendingWorldIdx = -1;
-                startWorldTransition(idx);
+                try {
+                  worldWalls[idx] = buildWallsFromImg(img, w);
+                } catch (_) {
+                  worldWalls[idx] = null;
+                }
+                if (worldWalls[idx]) {
+                  startWorldTransition(idx);
+                }
               }
             };
             img.onerror = () => {
@@ -1535,7 +1589,7 @@
 
           function preload() {
             for (let i = 0; i < worlds.length; i++) {
-              if (!worlds[i].isBase) loadWorld(i);
+              if (!worlds[i].isBase) prefetchWorldImage(i);
             }
           }
 
@@ -1567,8 +1621,10 @@
               active: true,
               elapsed: 0,
               lastRenderElapsed: -1,
-              fromWalls,
-              toWalls,
+              wallCursor: 0,
+              fromWalls: getLowWallsForWorld(activeIndex) || fromWalls,
+              toWalls: toWalls,
+              toWallsLow: getLowWallsForWorld(targetIdx) || toWalls,
               targetIdx
             };
             activeIndex = targetIdx;
@@ -1590,10 +1646,18 @@
             closeModal();
             if (transState.active) return false;
             if (targetIdx === activeIndex) return false;
-            const targetWalls = getWallsForWorld(targetIdx);
+            let targetWalls = getWallsForWorld(targetIdx);
+            if (!targetWalls && worldImages[targetIdx]) {
+              try {
+                worldWalls[targetIdx] = buildWallsFromImg(worldImages[targetIdx], worlds[targetIdx]);
+              } catch (_) {
+                worldWalls[targetIdx] = null;
+              }
+              targetWalls = getWallsForWorld(targetIdx);
+            }
             if (!targetWalls) {
               pendingWorldIdx = targetIdx;
-              loadWorld(targetIdx);
+              prefetchWorldImage(targetIdx);
               if (typeof showToast === "function") showToast("Chargement de « " + worlds[targetIdx].label + " »…");
               return false;
             }
@@ -1727,9 +1791,10 @@
               transState.active = false;
               transState.fromWalls = null;
               transState.toWalls = null;
+              transState.toWallsLow = null;
               return;
             }
-            const minStep = isMobileClient ? 0.042 : 0.016;
+            const minStep = isMobileClient ? 0.032 : 0.020;
             if (transState.lastRenderElapsed >= 0 && (transState.elapsed - transState.lastRenderElapsed) < minStep) {
               return;
             }
@@ -1741,14 +1806,20 @@
               transState.active = false;
               return;
             }
+            const batchIndices = isMobileClient
+              ? [transState.wallCursor % 7, (transState.wallCursor + 1) % 7]
+              : [0, 1, 2, 3, 4, 5, 6];
+            if (isMobileClient) transState.wallCursor = (transState.wallCursor + 2) % 7;
             const tOpts = {
               mode: "luma",
               progress: eased,
               softness: transSoft,
               strength: 0.75,
               invert: activeLumaInvert,
+              maxWallDim: transWallMaxDim,
+              wallIndices: batchIndices,
               sourceA: { wallCanvases: transState.fromWalls },
-              sourceB: { wallCanvases: transState.toWalls },
+              sourceB: { wallCanvases: transState.toWallsLow || transState.toWalls },
               expectA: true,
               expectB: true
             };
@@ -1767,10 +1838,16 @@
               tOpts.maskDesc = maskSrc ? { flatSource: maskSrc } : null;
             }
             const out = eng.renderPackedWalls(tOpts);
-            if (Array.isArray(out)) applyWallCanvases(out);
+            if (Array.isArray(out) && typeof renderer.setWallTextureSource === "function") {
+              for (let bi = 0; bi < batchIndices.length; bi++) {
+                const wi = batchIndices[bi];
+                if (out[wi]) renderer.setWallTextureSource(wi, out[wi]);
+              }
+            }
           }
 
-          setTimeout(() => { preload(); }, 1800);
+          // Ne pas pré-baker les décors au démarrage : évite le freeze/lag juste après le lancement.
+          // Les images sont préchargées en réseau à l'ouverture de la modale, et bakées à la demande.
 
           return {
             openModal,
@@ -4516,7 +4593,6 @@
     let rafId = 0;
     let isDisposed = false;
     let backdropRenderedSizeKey = "";
-    const isMobileClient = Boolean(camera && camera.isMobile);
 
     function disposeRuntime() {
       if (isDisposed) return;

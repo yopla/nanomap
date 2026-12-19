@@ -8492,8 +8492,11 @@
         const sp = fmSprites[i];
         if (!sp.clickable || !isFmSpriteVisible(sp)) continue;
         const oc = vSub(sp.pos, ray.origin);
+        const camDist = Math.hypot(oc[0], oc[1], oc[2]);
+        const minClickDist = Math.max(0.40, sp.size * 2.1);
+        if (camDist < minClickDist) continue;
         const t = vDot(oc, ray.dir);
-        if (t <= 0.08 || t > 5.0) continue;
+        if (t < minClickDist || t > 5.0) continue;
         const hitPt = vAddScaled(ray.origin, ray.dir, t);
         const dist = Math.hypot(hitPt[0] - sp.pos[0], hitPt[1] - sp.pos[1], hitPt[2] - sp.pos[2]);
         const hitR = sp.size * (IS_MOBILE ? 1.45 : 1.18);
@@ -8711,7 +8714,16 @@
         qp[9] = p0[0]; qp[10] = p0[1]; qp[11] = p0[2];
         qp[12] = p2[0]; qp[13] = p2[1]; qp[14] = p2[2];
         qp[15] = p3[0]; qp[16] = p3[1]; qp[17] = p3[2];
-        renderer.setDynamicTexturedQuad(sp.slotId, qp, FM_SPRITE_QUAD_UV, 6, sp.canvas, sp.clickable ? 0.98 : 0.85, "scene");
+        const camDistFm = Math.hypot(sp.pos[0] - eye[0], sp.pos[1] - eye[1], sp.pos[2] - eye[2]);
+        const fadeStartFm = Math.max(0.55, sp.size * 3.0);
+        const fadeEndFm = Math.max(0.24, sp.size * 1.25);
+        const isFocusedFm = Boolean(spriteFocus.active && spriteFocus.spriteId === sp.id);
+        const proxAlphaFm = isFocusedFm ? 1.0 : clamp((camDistFm - fadeEndFm) / Math.max(0.05, fadeStartFm - fadeEndFm), 0.0, 1.0);
+        if (proxAlphaFm < 0.02) {
+          renderer.setDynamicTexturedQuad(sp.slotId, null, null, 0, null, 0, "scene");
+          continue;
+        }
+        renderer.setDynamicTexturedQuad(sp.slotId, qp, FM_SPRITE_QUAD_UV, 6, sp.canvas, (sp.clickable ? 0.98 : 0.85) * proxAlphaFm, "scene");
       }
       // Anneaux 3D lors des clics sur sprites
       for (let i = fmSpriteBursts.length - 1; i >= 0; i--) {
@@ -10725,7 +10737,7 @@
 
     function updateCameraLockFlags() {
       if (!activeCamera) return;
-      const locked = Boolean(params.enabled && params.cameraMode !== "free");
+      const locked = Boolean(params.enabled && !portalSuspended && params.cameraMode !== "free");
       activeCamera._firemojiCenterLock = locked;
       activeCamera.lockEyeToCenter = locked;
     }
@@ -16428,6 +16440,17 @@
         }
         clearFmSpritesFromRenderer();
         clearDronePoseOverride();
+        if (activeCamera) {
+          activeCamera._firemojiCenterLock = false;
+          activeCamera.lockEyeToCenter = false;
+        }
+        activePointers.clear();
+        ptrDragSteerActive = false;
+        ptrDragSteerMoved = false;
+        ptrDragged = false;
+        ptrPinched = false;
+        tacheCamDrag.active = false;
+        tacheCamDrag.pointerId = -1;
         if (domActionBar) domActionBar.style.display = "none";
         if (domAlienBtn) domAlienBtn.style.display = "none";
         if (domOverlay) domOverlay.style.display = "none";
@@ -16459,6 +16482,7 @@
           activateMouchePteroForLocal();
         }
         portalSavedPteroDelegated = false;
+        updateCameraLockFlags();
       }
     }
 
@@ -17053,7 +17077,7 @@
 
     // --- Interaction Clic / Tap directe sur la Sphère 360° ---
     function handleWorldTap(clientX, clientY, canvasOpt, cameraOpt) {
-      if (!params.enabled || isSleeping) return false;
+      if (!params.enabled || isSleeping || portalSuspended) return false;
       unlockSwingAudioOnGesture();
       if (params.showSprites) {
         const sprRay = rayFromClient(clientX, clientY, canvasOpt || activeCanvas, cameraOpt || activeCamera);
@@ -17458,7 +17482,7 @@
     }
 
     function onCanvasPointerDown(e) {
-      if (!params.enabled || isSleeping || isDelegatedToMouchePtero()) return;
+      if (!params.enabled || isSleeping || portalSuspended || isDelegatedToMouchePtero()) return;
       if (e.pointerType === "mouse" && (e.button === 2 || (e.button === 0 && e.ctrlKey))) {
         if (isFlatTopdownActive() && !e.shiftKey && !isStudioToolBlockingTap()) {
           tacheCamDrag.active = true;
@@ -17520,6 +17544,7 @@
     }
 
     function onCanvasPointerMove(e) {
+      if (portalSuspended) return;
       if (tacheCamDrag.active && e.pointerId === tacheCamDrag.pointerId) {
         if (isFlatTopdownActive()) {
           applyTacheOrbitDrag(e.clientX - tacheCamDrag.lastX, e.clientY - tacheCamDrag.lastY);
@@ -17639,7 +17664,7 @@
     }
 
     function onCanvasWheel(e) {
-      if (!params.enabled) return;
+      if (!params.enabled || portalSuspended) return;
       if (isFlatTopdownActive() && e && Number.isFinite(e.deltaY)) {
         const wheelStep = e.ctrlKey ? 0.0045 : 0.0014;
         tacheUserZoomMul = clamp(tacheUserZoomMul * Math.exp(e.deltaY * wheelStep), 0.52, 2.40);

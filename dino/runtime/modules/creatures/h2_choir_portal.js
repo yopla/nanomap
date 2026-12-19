@@ -889,10 +889,20 @@
         if (isSeated && camera) {
           savedCamFlags = {
             lockEyeToCenter: Boolean(camera.lockEyeToCenter),
+            firemojiCenterLock: Boolean(camera._firemojiCenterLock),
             sensitivity: Number(camera.sensitivity) || 1.0,
+            invertDrag: Boolean(camera.invertDrag),
+            invertDragMode: camera.invertDragMode || "none",
             activeCameraMode: camera.activeCameraMode || "center"
           };
           camera.lockEyeToCenter = false;
+          camera._firemojiCenterLock = false;
+          camera.invertDrag = Boolean(choirCfg && choirCfg.camera && choirCfg.camera.invertDrag);
+          if (typeof camera.setInvertDragMode === "function") {
+            camera.setInvertDragMode(camera.invertDrag ? "both" : "none");
+          } else {
+            camera.invertDragMode = camera.invertDrag ? "both" : "none";
+          }
           const choirSens = choirCfg && choirCfg.camera && Number.isFinite(Number(choirCfg.camera.sensitivity))
             ? Number(choirCfg.camera.sensitivity)
             : 0.95;
@@ -976,7 +986,14 @@
         }
         if (savedCamFlags && camera) {
           camera.lockEyeToCenter = savedCamFlags.lockEyeToCenter;
+          camera._firemojiCenterLock = savedCamFlags.firemojiCenterLock;
           camera.sensitivity = savedCamFlags.sensitivity;
+          camera.invertDrag = savedCamFlags.invertDrag;
+          if (typeof camera.setInvertDragMode === "function") {
+            camera.setInvertDragMode(savedCamFlags.invertDragMode);
+          } else {
+            camera.invertDragMode = savedCamFlags.invertDragMode;
+          }
           if (typeof camera.setCameraModeKey === "function" && savedCamFlags.activeCameraMode) {
             camera.setCameraModeKey(savedCamFlags.activeCameraMode);
           }

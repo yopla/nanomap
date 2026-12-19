@@ -466,25 +466,38 @@
       gl.uniform3f(baker.uEye, eye[0], eye[1], eye[2]);
       gl.uniform1f(baker.uYawOff, yawOff);
 
-      const outCanvases = [];
+      let reqMaxW = 64;
+      let reqMaxH = 64;
+      const dims = new Array(walls.length);
       for (let wi = 0; wi < walls.length; wi++) {
-        const wall = walls[wi];
         const rect = UPACK_WALL_RECTS[wi] || { w: 2400, h: 1472 };
         const scale = maxDim / Math.max(rect.w, rect.h);
         const cw = Math.max(32, Math.round(rect.w * scale));
         const ch = Math.max(32, Math.round(rect.h * scale));
+        dims[wi] = { cw, ch };
+        if (cw > reqMaxW) reqMaxW = cw;
+        if (ch > reqMaxH) reqMaxH = ch;
+      }
+      if (baker.glCanvas.width < reqMaxW || baker.glCanvas.height < reqMaxH) {
+        baker.glCanvas.width = Math.max(baker.glCanvas.width, reqMaxW);
+        baker.glCanvas.height = Math.max(baker.glCanvas.height, reqMaxH);
+      }
+      const glH = baker.glCanvas.height;
+
+      const outCanvases = [];
+      for (let wi = 0; wi < walls.length; wi++) {
+        const wall = walls[wi];
+        const cw = dims[wi].cw;
+        const ch = dims[wi].ch;
         const c = document.createElement("canvas");
         c.width = cw;
         c.height = ch;
+        c._h2Static = true;
         const ctx = c.getContext("2d");
         const qp = wall && wall.quadPoints;
         if (!ctx || !qp || qp.length < 4) {
           outCanvases.push(c);
           continue;
-        }
-        if (baker.glCanvas.width !== cw || baker.glCanvas.height !== ch) {
-          baker.glCanvas.width = cw;
-          baker.glCanvas.height = ch;
         }
         gl.viewport(0, 0, cw, ch);
         gl.uniform2f(baker.uSize, cw, ch);
@@ -493,7 +506,7 @@
         gl.uniform3f(baker.uBR, qp[2][0], qp[2][1], qp[2][2]);
         gl.uniform3f(baker.uBL, qp[3][0], qp[3][1], qp[3][2]);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-        ctx.drawImage(baker.glCanvas, 0, 0, cw, ch);
+        ctx.drawImage(baker.glCanvas, 0, Math.max(0, glH - ch), cw, ch, 0, 0, cw, ch);
         outCanvases.push(c);
       }
       return outCanvases;

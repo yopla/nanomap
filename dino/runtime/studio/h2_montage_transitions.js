@@ -125,6 +125,7 @@
       const canvas = document.createElement("canvas");
       canvas.width = PROC_MASK_W;
       canvas.height = PROC_MASK_H;
+      canvas._h2Static = true;
       const ctx = canvas.getContext("2d");
       if (!ctx) return canvas;
 
@@ -508,11 +509,12 @@
 
       const isVid = isVideoElement(src);
       const isCanv = isCanvasElement(src);
+      const staticCanvas = isCanv && Boolean(src._h2Static);
       const dims = getSourceDims(src);
       const vidTime = isVid ? (Number.isFinite(src.currentTime) ? src.currentTime : -1) : -1;
 
       const dimsChanged = entry.width !== dims.w || entry.height !== dims.h;
-      const needUpload = !entry.hasUploaded || forceDynamic || isCanv || dimsChanged || (isVid && entry.videoTime !== vidTime);
+      const needUpload = !entry.hasUploaded || forceDynamic || (isCanv && !staticCanvas) || dimsChanged || (isVid && entry.videoTime !== vidTime);
 
       gl.bindTexture(gl.TEXTURE_2D, entry.tex);
       if (needUpload) {
@@ -541,9 +543,14 @@
       }
     }
 
-    function renderGlPass(targetW, targetH, params) {
+    function renderGlPass(targetW, targetH, params, growOnly) {
       if (!glReady || !glState) return false;
-      if (glCanvas.width !== targetW || glCanvas.height !== targetH) {
+      if (growOnly) {
+        if (glCanvas.width < targetW || glCanvas.height < targetH) {
+          glCanvas.width = Math.max(glCanvas.width, targetW);
+          glCanvas.height = Math.max(glCanvas.height, targetH);
+        }
+      } else if (glCanvas.width !== targetW || glCanvas.height !== targetH) {
         glCanvas.width = targetW;
         glCanvas.height = targetH;
       }
@@ -823,16 +830,22 @@
         ? lib.PACKED_WALL_RECTS
         : (Array.isArray(room.UPACK_WALL_RECTS) ? room.UPACK_WALL_RECTS : []);
 
-      for (let i = 0; i < 7; i++) {
+      const effMaxWallDim = Math.max(128, Math.min(MAX_WALL_DIM, Math.round(Number(opts && opts.maxWallDim) || MAX_WALL_DIM)));
+      const wallIndices = (opts && Array.isArray(opts.wallIndices) && opts.wallIndices.length > 0)
+        ? opts.wallIndices
+        : [0, 1, 2, 3, 4, 5, 6];
+      for (let wi = 0; wi < wallIndices.length; wi++) {
+        const i = wallIndices[wi] | 0;
+        if (i < 0 || i >= 7) continue;
         const inA = resolvePackedWallInput(opts && opts.sourceA, i, rects, masterW, masterH);
         const inB = resolvePackedWallInput(opts && opts.sourceB, i, rects, masterW, masterH);
         const inMask = resolvePackedWallInput(opts && opts.maskDesc, i, rects, masterW, masterH);
 
-        let w = Math.max(inA.w, inB.w, 256);
-        let h = Math.max(inA.h, inB.h, 256);
+        let w = Math.max(inA.w, inB.w, 64);
+        let h = Math.max(inA.h, inB.h, 64);
         const maxSide = Math.max(w, h);
-        if (maxSide > MAX_WALL_DIM) {
-          const ratio = MAX_WALL_DIM / maxSide;
+        if (maxSide > effMaxWallDim) {
+          const ratio = effMaxWallDim / maxSide;
           w = Math.max(64, Math.round(w * ratio));
           h = Math.max(64, Math.round(h * ratio));
         }
@@ -867,9 +880,9 @@
           rectMask: inMask.rect
         };
 
-        if (glReady && renderGlPass(w, h, params) && outCtx) {
+        if (glReady && renderGlPass(w, h, params, true) && outCtx) {
           outCtx.globalCompositeOperation = "copy";
-          outCtx.drawImage(glCanvas, 0, 0, w, h);
+          outCtx.drawImage(glCanvas, 0, Math.max(0, glCanvas.height - h), w, h, 0, 0, w, h);
           outCtx.globalCompositeOperation = "source-over";
         } else {
           renderFallback2D(outCanvas, outCtx, w, h, params);

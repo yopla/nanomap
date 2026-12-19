@@ -164,6 +164,12 @@
       "@fragment",
       "fn fsDyn(in: VsOut) -> @location(0) vec4<f32> {",
       "  return in.color;",
+      "}",
+      "",
+      "@fragment",
+      "fn fsDynOpaqueDepth(in: VsOut) -> @location(0) vec4<f32> {",
+      "  if (in.color.a < 0.85) { discard; }",
+      "  return vec4<f32>(0.0);",
       "}"
     ].join("\n");
 
@@ -459,8 +465,16 @@
     const solidMeshFrontCullPipeline = makePipeline(shaderModule, "vsMain", "fsMain", true, "less-equal", "front", solidMeshPipelineLayout);
     const solidMeshBackCullPipeline = makePipeline(shaderModule, "vsMain", "fsMain", true, "less-equal", "back", solidMeshPipelineLayout);
     const overlayPipeline = makePipeline(shaderModule, "vsMain", "fsMain", false, "less-equal", "none");
+    const dynBindGroupLayout = device.createBindGroupLayout({
+      entries: [
+        { binding: 0, visibility: GPUShaderStage.VERTEX, buffer: { type: "uniform" } }
+      ]
+    });
+    const dynPipelineLayout = device.createPipelineLayout({
+      bindGroupLayouts: [dynBindGroupLayout]
+    });
     const dynPipeline = device.createRenderPipeline({
-      layout: "auto",
+      layout: dynPipelineLayout,
       vertex: {
         module: dynShaderModule,
         entryPoint: "vsDyn",
@@ -494,6 +508,43 @@
       },
       depthStencil: {
         depthWriteEnabled: false,
+        depthCompare: "less",
+        format: "depth24plus"
+      }
+    });
+
+    const dynOpaqueDepthPipeline = device.createRenderPipeline({
+      layout: dynPipelineLayout,
+      vertex: {
+        module: dynShaderModule,
+        entryPoint: "vsDyn",
+        buffers: [
+          {
+            arrayStride: 12,
+            attributes: [{ shaderLocation: 0, offset: 0, format: "float32x3" }]
+          },
+          {
+            arrayStride: 16,
+            attributes: [{ shaderLocation: 1, offset: 0, format: "float32x4" }]
+          }
+        ]
+      },
+      fragment: {
+        module: dynShaderModule,
+        entryPoint: "fsDynOpaqueDepth",
+        targets: [
+          {
+            format,
+            writeMask: 0
+          }
+        ]
+      },
+      primitive: {
+        topology: "triangle-list",
+        cullMode: "none"
+      },
+      depthStencil: {
+        depthWriteEnabled: true,
         depthCompare: "less",
         format: "depth24plus"
       }
@@ -612,11 +663,11 @@
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
     });
     const dynSceneBindGroup = device.createBindGroup({
-      layout: dynPipeline.getBindGroupLayout(0),
+      layout: dynBindGroupLayout,
       entries: [{ binding: 0, resource: { buffer: dynSceneUniformBuffer } }]
     });
     const dynSkyBindGroup = device.createBindGroup({
-      layout: dynPipeline.getBindGroupLayout(0),
+      layout: dynBindGroupLayout,
       entries: [{ binding: 0, resource: { buffer: dynSkyUniformBuffer } }]
     });
 
@@ -1954,6 +2005,12 @@
         pass.setVertexBuffer(0, entry.posBuf);
         pass.setVertexBuffer(1, entry.colBuf);
         pass.draw(entry.vertexCount);
+        if (passMode === "fg" && entry.shader === "default") {
+          pass.setPipeline(dynOpaqueDepthPipeline);
+          pass.setBindGroup(0, bindGroup);
+          pass.draw(entry.vertexCount);
+          curPipe = dynOpaqueDepthPipeline;
+        }
       }
     }
 
@@ -2050,8 +2107,8 @@
 
       encodeCameraPlanes(pass, true, excludeCtx);
       encodeDynamicLayer(pass, "scene", dynSceneBindGroup, exMeshes, "bg");
-      encodeDynamicQuads(pass, "scene", exQuads);
       encodeDynamicLayer(pass, "scene", dynSceneBindGroup, exMeshes, "fg");
+      encodeDynamicQuads(pass, "scene", exQuads);
       encodeCameraPlanes(pass, false, excludeCtx);
     }
 

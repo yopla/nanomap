@@ -1325,8 +1325,11 @@
         const denom = G.vDot(ray.dir, n);
         if (Math.abs(denom) < 1e-5) continue;
         const diff = G.vSub(sp.pos, ray.origin);
+        const camDist = Math.hypot(diff[0], diff[1], diff[2]);
+        const minClickDist = Math.max(0.40, sp.size * 2.1);
+        if (camDist < minClickDist) continue;
         const t = G.vDot(diff, n) / denom;
-        if (t <= 0.04 || t >= bestT) continue;
+        if (t < minClickDist || t >= bestT) continue;
         const hitPt = G.vAddScaled(ray.origin, ray.dir, t);
         const distFromCenter = Math.hypot(hitPt[0] - sp.pos[0], hitPt[1] - sp.pos[1], hitPt[2] - sp.pos[2]);
         // Rayon de clic généreux sur mobile même sur des sprites compacts
@@ -2358,6 +2361,14 @@
         pb[15] = p3x; pb[16] = p3y; pb[17] = p3z;
 
         const isFocused = transition.active && transition.spriteId === sp.id;
+        const camDist = Math.hypot(sp.pos[0] - eye[0], sp.pos[1] - eye[1], sp.pos[2] - eye[2]);
+        const fadeStart = Math.max(0.55, sp.size * 3.0);
+        const fadeEnd = Math.max(0.24, sp.size * 1.25);
+        const proxAlpha = isFocused ? 1.0 : clamp((camDist - fadeEnd) / Math.max(0.05, fadeStart - fadeEnd), 0.0, 1.0);
+        if (proxAlpha < 0.02) {
+          renderer.setDynamicTexturedQuad(sp.slotId, null, null, 0, null, 0, "scene");
+          continue;
+        }
         // Dessiner la texture 2D une seule fois (ou à cadence animFps pour les sprites animés visibles)
         if (!sp._canvas || sp._lastFocused !== isFocused) {
           sp._lastFocused = isFocused;
@@ -2387,7 +2398,7 @@
           SHARED_QUAD_UV,
           6,
           sp._canvas,
-          sp.clickable ? 0.98 : 0.82,
+          (sp.clickable ? 0.98 : 0.82) * proxAlpha,
           "scene"
         );
       }

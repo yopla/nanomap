@@ -482,6 +482,35 @@
     const dynColLoc = gl.getAttribLocation(dynProgram, "aColor");
     const dynMvpLoc = gl.getUniformLocation(dynProgram, "uMvp");
 
+    const dynDepthFsSource = isWebGL2
+      ? [
+          "#version 300 es",
+          "precision highp float;",
+          "in vec4 vColor;",
+          "out vec4 outColor;",
+          "void main() {",
+          "  if (vColor.a < 0.85) discard;",
+          "  outColor = vec4(0.0);",
+          "}"
+        ].join("\n")
+      : [
+          "#ifdef GL_FRAGMENT_PRECISION_HIGH",
+          "precision highp float;",
+          "#else",
+          "precision mediump float;",
+          "#endif",
+          "varying vec4 vColor;",
+          "void main() {",
+          "  if (vColor.a < 0.85) discard;",
+          "  gl_FragColor = vec4(0.0);",
+          "}"
+        ].join("\n");
+    const dynOpaqueDepthProgram = createProgram(gl, dynVsSource, dynDepthFsSource);
+    const dynDepthPosLoc = gl.getAttribLocation(dynOpaqueDepthProgram, "aPosition");
+    const dynDepthColLoc = gl.getAttribLocation(dynOpaqueDepthProgram, "aColor");
+    const dynDepthMvpLoc = gl.getUniformLocation(dynOpaqueDepthProgram, "uMvp");
+    const canUseDynVaoForDepth = dynDepthPosLoc === dynPosLoc && dynDepthColLoc === dynColLoc;
+
     const biolumVsSource = isWebGL2
       ? [
           "#version 300 es",
@@ -1185,6 +1214,27 @@
           gl.vertexAttribPointer(cLoc, 4, gl.FLOAT, false, 0, 0);
         }
         gl.drawArrays(gl.TRIANGLES, 0, entry.vertexCount);
+        if (passMode === "fg" && !isBiolum) {
+          gl.colorMask(false, false, false, false);
+          gl.depthMask(true);
+          gl.useProgram(dynOpaqueDepthProgram);
+          gl.uniformMatrix4fv(dynDepthMvpLoc, false, mvpMat);
+          if (entry.vao && canUseDynVaoForDepth) {
+            gl.bindVertexArray(entry.vao);
+          } else {
+            if (isWebGL2) gl.bindVertexArray(null);
+            gl.bindBuffer(gl.ARRAY_BUFFER, entry.posBuf);
+            gl.enableVertexAttribArray(dynDepthPosLoc);
+            gl.vertexAttribPointer(dynDepthPosLoc, 3, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, entry.colBuf);
+            gl.enableVertexAttribArray(dynDepthColLoc);
+            gl.vertexAttribPointer(dynDepthColLoc, 4, gl.FLOAT, false, 0, 0);
+          }
+          gl.drawArrays(gl.TRIANGLES, 0, entry.vertexCount);
+          gl.colorMask(true, true, true, true);
+          gl.depthMask(false);
+          activeProg = dynOpaqueDepthProgram;
+        }
       }
       if (isAddBlend) {
         gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -1689,8 +1739,8 @@
 
       drawCameraPlanes(mvp, true, excludeCtx);
       drawDynamicLayer("scene", mvp, exMeshes, sceneCamPos, "bg");
-      drawDynamicQuads("scene", mvp, exQuads);
       drawDynamicLayer("scene", mvp, exMeshes, sceneCamPos, "fg");
+      drawDynamicQuads("scene", mvp, exQuads);
       drawCameraPlanes(mvp, false, excludeCtx);
 
       gl.depthMask(true);
