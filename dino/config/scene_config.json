@@ -1,0 +1,337 @@
+{
+  "camera": {
+    "fov": 58.0,
+    "fovMax": 132.0,
+    "fovMin": 15.0,
+    "invertDrag": false,
+    "invertDragMode": "none",
+    "lockEyeToCenter": false,
+    "pitchDeg": -2.0,
+    "portraitFov": 68.0,
+    "position": [
+      0.0,
+      0.600000023841858,
+      0.0
+    ],
+    "sensitivity": 1.0,
+    "yawDeg": 0.0
+  },
+  "export": {
+    "engine": "webgpu",
+    "gdriveProxyUrl": "https://h2-gdrive-proxy.free-ml-test01.workers.dev/",
+    "includeFileFallback": false,
+    "showFps": false,
+    "userMode": true,
+    "version": "v0.3.423"
+  },
+  "firemoji360": {
+    "audioEnabled": true,
+    "autoFollowCamera": true,
+    "avoidColliders": false,
+    "avoidOthers": true,
+    "budget": {
+      "botFillTarget": 0,
+      "deadzonePx": 15.0,
+      "followSyncIntervalMs": 1000,
+      "globalBudgetEnabled": false,
+      "playerSpeed": 280.0,
+      "rulesRateLimitMs": 250,
+      "sleepAfkMin": 5.0,
+      "sleepBackgroundSec": 60,
+      "syncRemoteAvatars": true,
+      "userCreditsMax": 15,
+      "userRechargeAmount": 1,
+      "userRechargeSec": 2.5,
+      "webGhostTimeoutMin": 6.0
+    },
+    "cameraMode": "drone",
+    "choirPortal": {
+      "autoPlay": true,
+      "enabled": true,
+      "grounded": true,
+      "keepFirebaseAlive": true,
+      "modelUrl": "assets/models/chaise_dott.glb",
+      "palette": [
+        "#a8d5ea",
+        "#0c1e3d",
+        "#e0f2fe"
+      ],
+      "pos": [
+        0.88,
+        0.19,
+        -1.04
+      ],
+      "restNormal": [
+        -0.68,
+        0.0,
+        0.73
+      ],
+      "scenarioId": "chorale_dinos_carol_georgien",
+      "scenarioUrl": "assets/scenarios/chorale_dinos_carol_georgien.h2.json",
+      "size": 0.2,
+      "spriteId": "portail_chorale_alien",
+      "standoff": 0.5,
+      "subtitle": "Tap : entrer en chorale",
+      "tendency": 0.65,
+      "title": "Chorale Alien",
+      "upright": true
+    },
+    "compactAlienMenu": true,
+    "compensation": "simple",
+    "dragSteer": true,
+    "enabled": true,
+    "firebase": {
+      "apiKey": "AIzaSyBd3nLoE3IhCfvW0sidAeyuWpTzFEGetf8",
+      "databaseURL": "https://adscft-8a5ee-default-rtdb.europe-west1.firebasedatabase.app",
+      "projectId": "adscft-8a5ee"
+    },
+    "firebaseEnabled": true,
+    "hiddenSpriteIds": [
+      "totem_echo",
+      "luciole_alcove"
+    ],
+    "hostMode": false,
+    "hybridOctopus": true,
+    "hybridPaper": false,
+    "hybridPtero": true,
+    "hybridTache": true,
+    "localDemoBots": 4.0,
+    "miniGameId": "braises",
+    "morphDuration": 2.4,
+    "octopusScale": 1.0,
+    "paperCamMode": "topdown",
+    "paperDiceRequiresUnlock": false,
+    "paperMotionMode": "paper",
+    "paperScale": 1.0,
+    "paperShapeSource": "rng",
+    "pteroFlightMode": "fps_stick_alt",
+    "pteroInvertPitch": false,
+    "pteroScale": 0.72,
+    "pteroSpeedTier": "normal",
+    "pteroViewMode": "tps",
+    "pteroWallCushion": true,
+    "radius": 6.85,
+    "randomDiceForm": true,
+    "renderStyle": "inherit",
+    "showEuBot": true,
+    "showHud": true,
+    "showNames": false,
+    "showSprites": true,
+    "size": 1.0,
+    "skinMode": "lizard",
+    "speed": 1.0,
+    "spriteMiniGames": [
+      {
+        "gameId": "braises",
+        "grounded": true,
+        "icon": "🔥",
+        "palette": [
+          "#fb923c",
+          "#431407",
+          "#fde68a"
+        ],
+        "pos": [
+          0.0,
+          0.15,
+          -0.55
+        ],
+        "restNormal": [
+          0.0,
+          0.42,
+          0.91
+        ],
+        "size": 0.16,
+        "spriteId": "portail_minijeu",
+        "standoff": 0.46,
+        "style": "campfire_braises",
+        "subtitle": "Tap : souffler les lucioles",
+        "tendency": 1.0,
+        "title": "Braises",
+        "upright": true
+      },
+      {
+        "gameId": "constellationsDino",
+        "icon": "🌙",
+        "moonFlip": true,
+        "palette": [
+          "#fef08a",
+          "#0c1e3d",
+          "#bae6fd"
+        ],
+        "pos": [
+          0.25,
+          1.21,
+          -1.16
+        ],
+        "restNormal": [
+          0.0,
+          -0.26,
+          0.96
+        ],
+        "size": 0.155,
+        "spriteId": "lune_constellations_front",
+        "standoff": 0.44,
+        "style": "moon_constellations",
+        "subtitle": "Tap : relier les étoiles",
+        "tendency": 0.72,
+        "title": "Constellations"
+      },
+      {
+        "gameId": "constellationsDino",
+        "icon": "🌙",
+        "moonFlip": false,
+        "palette": [
+          "#fef08a",
+          "#0c1e3d",
+          "#bae6fd"
+        ],
+        "pos": [
+          0.25,
+          1.21,
+          1.16
+        ],
+        "restNormal": [
+          0.0,
+          -0.26,
+          -0.96
+        ],
+        "size": 0.155,
+        "spriteId": "lune_constellations_back",
+        "standoff": 0.44,
+        "style": "moon_constellations",
+        "subtitle": "Tap : relier les étoiles",
+        "tendency": 0.72,
+        "title": "Constellations"
+      }
+    ],
+    "support": "scene",
+    "swingScale": "pelog_selisir",
+    "tacheCamMode": "topdown",
+    "tacheHideDragArchi": true,
+    "tacheScale": 1.0,
+    "tacheShapeMode": "amibe",
+    "walkOnArchi": false,
+    "walkOnMeshes": false,
+    "walkOnRelief": false
+  },
+  "gaussianSplat": {
+    "enabled": false,
+    "flipYZ": true,
+    "maxSplats": 120000.0,
+    "opacity": 1.0,
+    "posX": 0.0,
+    "posY": 0.8,
+    "posZ": 0.0,
+    "rotY": 0.0,
+    "scale": 1.0,
+    "splatName": "",
+    "splatPath": "",
+    "splatSize": 1.0,
+    "visible": true
+  },
+  "interaction": {
+    "actionModeDefault": false,
+    "longPressCancelPx": 12.0,
+    "longPressMs": 450
+  },
+  "interactions": [],
+  "mesh3d": {
+    "autoRotate": true,
+    "brightness": 1.0,
+    "enabled": false,
+    "inkColor": "#1e1326",
+    "inkEnabled": true,
+    "inkWidth": 0.0035,
+    "modelName": "",
+    "modelPath": "",
+    "modelUrl": "",
+    "normalize": true,
+    "opacity": 1.0,
+    "posX": 0.0,
+    "posY": 0.0,
+    "posZ": -0.88,
+    "replaceWalls": false,
+    "rotSpeed": 18.0,
+    "rotYDeg": 0.0,
+    "scale": 1.0,
+    "unshaded": false,
+    "usageMode": "object"
+  },
+  "renderStyle": "fill",
+  "room": {
+    "archiComplement": {
+      "audio": true,
+      "baes": false,
+      "bench": true,
+      "benchMask": true,
+      "opacity": 1.0,
+      "reliefAccent": 0.48,
+      "reliefWalls": true,
+      "showEdges": false,
+      "style": "decor",
+      "trusses": true
+    },
+    "cropFrontBack": true,
+    "depth": 2624.0,
+    "gabaritStyle": "WIRE_GREEN",
+    "heightCour": 1072.0,
+    "heightFrontBack": 1472.0,
+    "heightJar": 784.0,
+    "overlayAlpha": 0.0,
+    "overlayPack": "wire_green",
+    "peakX": 252.0,
+    "peakY": 1452.0,
+    "ridgeMode": "front",
+    "scale": 0.001,
+    "showRoof": true,
+    "skyBakeMaxDim": 1024.0,
+    "solDepth": 2368.0,
+    "upackFromSky": false,
+    "upackImageUrl": "assets/chorale_dinos_upack.webp",
+    "upackPreviewUrl": "assets/chorale_dinos_upack_low.webp",
+    "wallAlpha": 1.0,
+    "width": 2400.0
+  },
+  "scenario": {
+    "description": "Évolution sur relief architectural détaillé : Lézard, Poulpe marcheur, Ptéromouche et Amibe au dé 🎲 — édite la forme de l'Amibe (RNG, découpe, ver ou amibe) directement depuis son menu Alien.",
+    "icon": "🧬🦎🐙🦅🫧",
+    "id": "evolve2",
+    "locked": false,
+    "name": "Evolve 2 · Lézard · Poulpe · Ptéro · Amibe",
+    "schemaVersion": 1.0,
+    "seed": 42.0
+  },
+  "skySphere": {
+    "alpha": 0.0,
+    "radius": 7.0,
+    "seamJarBack": false,
+    "texturePath": "res://textures/GAB0_360/Dinosaurs_doing_magical_gardening_202608181036_6.png",
+    "visible": false,
+    "yawDeg": 0.0
+  },
+  "title": "Evolve 2 — Lézard · Poulpe · Ptéro · Amibe",
+  "typo": {
+    "enabled": false,
+    "userOneShotOnGo": false
+  },
+  "userShell": {
+    "alienBubbleMode": "custom",
+    "autoFpsThreshold": 22.0,
+    "customToggles": [],
+    "greetingText": "Evolve 2 : lance le dé 🎲 et édite la forme de l'Amibe directement depuis son menu Alien !",
+    "secretFpsMenuClicks": 5.0,
+    "showAlienButton": true,
+    "showGab7Murs": false,
+    "showGoTitre": false,
+    "showGoVideo": false,
+    "showSettingsHelp": true,
+    "showVideoLoader": false,
+    "upackVideo": {
+      "defaultTestUrl": "https://drive.google.com/file/d/17AzswlNzjxG5qjTfp0ejKJ_E1loH_vB9/view?usp=sharing",
+      "hdUrl": "https://drive.google.com/file/d/14gsaO17nxzsv4gizzYUI_dMiDHE8OuVJ/view?usp=drive_link",
+      "sdUrl": "https://drive.google.com/file/d/1IPxM_s-soUCJPCJ1J3XyJHdniXUERGFa/view?usp=sharing",
+      "ultraLowUrl": "https://drive.google.com/file/d/1k9lh2Y3-Mn1rqGfpTdXzEasBGKBIDcDx/view?usp=drive_link"
+    }
+  },
+  "version": 1
+}
