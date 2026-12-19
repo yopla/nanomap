@@ -365,6 +365,19 @@
       if (window.DinoAlienVisuals) {
         window.DinoAlienVisuals.drawDino(ctx, s.W - 72, s.H - 64, { scale: 0.72, color: "#7dd3fc", mood: "happy", flipX: true, time: s.time });
       }
+
+      // Indication discrète en bas de l'écran
+      ctx.save();
+      const hintPulse = 0.72 + 0.18 * Math.sin(s.time * 1.8);
+      ctx.globalAlpha = hintPulse;
+      ctx.font = '700 16px "Fredoka", system-ui, -apple-system, sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.shadowColor = "rgba(8, 10, 28, 0.85)";
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillText("Dessine les traits", s.W * 0.5, s.H - 22);
+      ctx.restore();
     }
   });
 })();
