@@ -17863,10 +17863,10 @@
         persistStudioParams();
       },
       isCameraEyeLocked() {
-        return Boolean(params.enabled && params.cameraMode !== "free");
+        return Boolean(params.enabled && !portalSuspended && params.cameraMode !== "free");
       },
       isDragSteerActive() {
-        return Boolean(params.enabled && params.dragSteer);
+        return Boolean(params.enabled && !portalSuspended && params.dragSteer);
       },
       setDragSteer(on) {
         setDragSteerInternal(on, false);

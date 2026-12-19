@@ -890,6 +890,10 @@
           savedCamFlags = {
             lockEyeToCenter: Boolean(camera.lockEyeToCenter),
             firemojiCenterLock: Boolean(camera._firemojiCenterLock),
+            zoomFovOnly: Boolean(camera.zoomFovOnly),
+            viewMode: camera.viewMode || "center",
+            resolveAltTarget: camera.resolveAltTarget,
+            getDefaultAltPivot: camera.getDefaultAltPivot,
             sensitivity: Number(camera.sensitivity) || 1.0,
             invertDrag: Boolean(camera.invertDrag),
             invertDragMode: camera.invertDragMode || "none",
@@ -897,6 +901,22 @@
           };
           camera.lockEyeToCenter = false;
           camera._firemojiCenterLock = false;
+          camera.zoomFovOnly = false;
+          if (camera.viewMode === "top") camera.viewMode = "center";
+          camera.resolveAltTarget = (clientX, clientY, canvasEl) => (
+            portalDinoChoir &&
+            (typeof portalDinoChoir.isEnabled !== "function" || portalDinoChoir.isEnabled()) &&
+            typeof portalDinoChoir.getAltWalkTarget === "function"
+              ? portalDinoChoir.getAltWalkTarget(clientX, clientY, canvasEl, camera)
+              : null
+          );
+          camera.getDefaultAltPivot = () => (
+            portalDinoChoir &&
+            (typeof portalDinoChoir.isEnabled !== "function" || portalDinoChoir.isEnabled()) &&
+            typeof portalDinoChoir.getDefaultOrbitPivot === "function"
+              ? portalDinoChoir.getDefaultOrbitPivot()
+              : null
+          );
           camera.invertDrag = Boolean(choirCfg && choirCfg.camera && choirCfg.camera.invertDrag);
           if (typeof camera.setInvertDragMode === "function") {
             camera.setInvertDragMode(camera.invertDrag ? "both" : "none");
@@ -987,6 +1007,10 @@
         if (savedCamFlags && camera) {
           camera.lockEyeToCenter = savedCamFlags.lockEyeToCenter;
           camera._firemojiCenterLock = savedCamFlags.firemojiCenterLock;
+          camera.zoomFovOnly = savedCamFlags.zoomFovOnly;
+          if (savedCamFlags.viewMode) camera.viewMode = savedCamFlags.viewMode;
+          camera.resolveAltTarget = savedCamFlags.resolveAltTarget;
+          camera.getDefaultAltPivot = savedCamFlags.getDefaultAltPivot;
           camera.sensitivity = savedCamFlags.sensitivity;
           camera.invertDrag = savedCamFlags.invertDrag;
           if (typeof camera.setInvertDragMode === "function") {
