@@ -1465,7 +1465,9 @@
       "body.h2-big-ui #h2-fm-toast{font-size:16px;padding:11px 22px;}",
       "body.h2-big-ui .h2-fm-paper-card{width:580px;gap:13px;}",
       "body.h2-big-ui #h2-fm-paper-modal .h2-fm-cam-btn{padding:12px 15px;font-size:16px;}",
-      "@media (pointer:coarse){#h2-fm-modal,#h2-fm-paper-modal,#h2-fm-sleep{backdrop-filter:none;-webkit-backdrop-filter:none;}.h2-fm-round-btn,.h2-fm-energy-pill,#h2-fm-alien-btn,#h2-fm-alien-cam.is-floating{filter:drop-shadow(0 3px 0 rgba(7,9,22,0.72));}}"
+      "@media (pointer:coarse){#h2-fm-modal,#h2-fm-paper-modal,#h2-fm-sleep{backdrop-filter:none;-webkit-backdrop-filter:none;}.h2-fm-round-btn,.h2-fm-energy-pill,#h2-fm-alien-btn,#h2-fm-alien-cam.is-floating{filter:drop-shadow(0 3px 0 rgba(7,9,22,0.72));}}",
+      "#h2-fm-lz-stick{position:fixed;left:0;top:0;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;border:2px solid rgba(246,222,120,0.62);background:radial-gradient(circle,rgba(92,214,97,0.16),rgba(20,17,38,0.28));pointer-events:none;z-index:2590;display:none;will-change:transform;}",
+      "#h2-fm-lz-stick-knob{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(246,222,120,0.88);border:2px solid rgba(27,22,48,0.85);box-shadow:0 2px 8px rgba(7,9,22,0.55);will-change:transform;}"
     ].join("");
     document.head.appendChild(st);
   }
@@ -8960,8 +8962,47 @@
       let wantsMove = false;
       let desiredDir = lz.forward.slice();
       let goalDist = 0.0;
+      let stickDriven = false;
+      let stickSpeedMul = 1.0;
 
-      if (!isSwinging && lz.hasGoal) {
+      if (
+        c.isPlayer &&
+        !isSwinging &&
+        !isTacheEntity &&
+        !isOctopusEntity &&
+        !isPaperEntity &&
+        lizardStick.active &&
+        lizardStick.mag > 0.05
+      ) {
+        lz.hasGoal = false;
+        const camPoseStick = activeCamera && typeof activeCamera.getEffectivePose === "function"
+          ? activeCamera.getEffectivePose()
+          : null;
+        const camDirStick = (camPoseStick && Array.isArray(camPoseStick.direction) && camPoseStick.direction.length >= 3)
+          ? camPoseStick.direction
+          : lz.forward;
+        const fwdProj = projectToPlane(camDirStick, lz.normal);
+        const fwdLen = Math.hypot(fwdProj[0], fwdProj[1], fwdProj[2]);
+        const fwdBasis = fwdLen > 1e-4
+          ? [fwdProj[0] / fwdLen, fwdProj[1] / fwdLen, fwdProj[2] / fwdLen]
+          : lz.forward.slice();
+        const rightBasis = vNorm(vCross(fwdBasis, lz.normal));
+        const sx = lizardStick.nx;
+        const sy = lizardStick.ny;
+        const rawDir = [
+          fwdBasis[0] * sy + rightBasis[0] * sx,
+          fwdBasis[1] * sy + rightBasis[1] * sx,
+          fwdBasis[2] * sy + rightBasis[2] * sx
+        ];
+        const rawLen = Math.hypot(rawDir[0], rawDir[1], rawDir[2]);
+        if (rawLen > 1e-5) {
+          desiredDir = [rawDir[0] / rawLen, rawDir[1] / rawLen, rawDir[2] / rawLen];
+          wantsMove = true;
+          stickDriven = true;
+          stickSpeedMul = 0.28 + 0.72 * clamp(lizardStick.mag, 0.0, 1.0);
+          goalDist = 1.5;
+        }
+      } else if (!isSwinging && lz.hasGoal) {
         if (isSky) {
           goalDist = Math.acos(clamp(vDot(lz.u, lz.clickGoalU), -1.0, 1.0)) * scfg.walkRadius;
           const goalPos3 = uToSkyPos(lz.clickGoalU, scfg);
@@ -9151,10 +9192,12 @@
       const sinAng = vDot(vCross(lz.forward, desiredDir), lz.normal);
       const cosAng = clamp(vDot(lz.forward, desiredDir), -1.0, 1.0);
       const angDiff = Math.atan2(sinAng, cosAng);
-      const nearGoal = wantsMove && goalDist < Math.max(0.28 * effScale, minTurnRadius * 2.5);
-      const minAlign = nearGoal ? 0.22 : 0.55;
+      const nearGoal = wantsMove && !stickDriven && goalDist < Math.max(0.28 * effScale, minTurnRadius * 2.5);
+      const minAlign = stickDriven ? 0.32 : (nearGoal ? 0.22 : 0.55);
       const alignFactor = clamp(minAlign + (1.0 - minAlign) * Math.max(0.0, (cosAng + 1.0) * 0.5), minAlign, 1.0);
-      const targetLin = wantsMove ? Math.min(maxSpdM, Math.max(0.10 * effScale, goalDist * 2.2)) * alignFactor : 0.0;
+      const targetLin = wantsMove
+        ? (stickDriven ? (maxSpdM * stickSpeedMul) : Math.min(maxSpdM, Math.max(0.10 * effScale, goalDist * 2.2))) * alignFactor
+        : 0.0;
       lz.linSpeed += (targetLin - lz.linSpeed) * Math.min(1.0, dt * 11.0);
       if (!wantsMove && lz.linSpeed < 0.004) lz.linSpeed = 0.0;
 
@@ -10174,6 +10217,77 @@
     let ptrLastDragSyncMs = 0;
     let ptrLastPinchEndMs = 0;
     let ptrPreDragTarget = null;
+    const lizardStick = {
+      active: false,
+      startX: 0,
+      startY: 0,
+      dx: 0,
+      dy: 0,
+      nx: 0,
+      ny: 0,
+      mag: 0,
+      moved: false
+    };
+    let domLzStick = null;
+    let domLzStickKnob = null;
+    let lzStickHudVisible = false;
+
+    function isLizardFollowStickMode() {
+      return Boolean(
+        params.enabled &&
+        !portalSuspended &&
+        params.cameraMode === "drone_tps" &&
+        !isPteroForm(localPlayer) &&
+        !isTacheForm(localPlayer) &&
+        !isPaperForm(localPlayer) &&
+        !isOctopusForm(localPlayer)
+      );
+    }
+
+    function ensureLizardStickHud() {
+      if (domLzStick || typeof document === "undefined" || !document.body) return domLzStick;
+      domLzStick = document.createElement("div");
+      domLzStick.id = "h2-fm-lz-stick";
+      domLzStickKnob = document.createElement("div");
+      domLzStickKnob.id = "h2-fm-lz-stick-knob";
+      domLzStick.appendChild(domLzStickKnob);
+      document.body.appendChild(domLzStick);
+      return domLzStick;
+    }
+
+    function updateLizardStickHud() {
+      if (!lizardStick.active || !lizardStick.moved) {
+        if (domLzStick && lzStickHudVisible) {
+          domLzStick.style.display = "none";
+          lzStickHudVisible = false;
+        }
+        return;
+      }
+      ensureLizardStickHud();
+      if (!domLzStick || !domLzStickKnob) return;
+      if (!lzStickHudVisible) {
+        domLzStick.style.display = "block";
+        lzStickHudVisible = true;
+      }
+      domLzStick.style.transform = "translate3d(" + lizardStick.startX.toFixed(1) + "px," + lizardStick.startY.toFixed(1) + "px,0)";
+      const kx = lizardStick.nx * 30.0;
+      const ky = -lizardStick.ny * 30.0;
+      domLzStickKnob.style.transform = "translate3d(" + kx.toFixed(1) + "px," + ky.toFixed(1) + "px,0)";
+    }
+
+    function resetLizardStick() {
+      lizardStick.active = false;
+      lizardStick.dx = 0;
+      lizardStick.dy = 0;
+      lizardStick.nx = 0;
+      lizardStick.ny = 0;
+      lizardStick.mag = 0;
+      lizardStick.moved = false;
+      if (domLzStick && lzStickHudVisible) {
+        domLzStick.style.display = "none";
+        lzStickHudVisible = false;
+      }
+    }
 
     // DOM Elements
     let domOverlay = null;
@@ -10772,6 +10886,7 @@
     }
 
     function setCameraModeInternal(nextMode, showFeedback) {
+      resetLizardStick();
       const prevMode = params.cameraMode;
       const mode = (nextMode === "free" || nextMode === "drone" || nextMode === "drone_tps" || nextMode === "drone_crea" || nextMode === "drone_look") ? nextMode : "center";
       const smooth = Boolean(showFeedback);
@@ -14082,7 +14197,7 @@
           '<div id="h2-fm-alien-octopus" style="display:none;flex-direction:column;gap:5px;">',
           '  <div class="h2-fm-cam-title">Vue Poulpe Marcheur</div>',
           '  <button type="button" class="h2-fm-cam-btn" data-fm-oc-preset="drone_tps_drag">' + fmDoodleIcon("octopus") + ' Suivre</button>',
-          '  <button type="button" class="h2-fm-cam-btn" data-fm-oc-preset="drone_drag">' + fmDoodleIcon("drag") + ' Glisser</button>',
+          '  <button type="button" class="h2-fm-cam-btn" data-fm-oc-preset="center">' + fmDoodleIcon("target") + ' Caméra centrale</button>',
           '  <div style="display:flex;flex-direction:column;gap:3px;margin-top:3px;">',
           '    <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;"><label for="h2-fm-oc-scale-slider">Taille Poulpe</label><span id="h2-fm-oc-scale-val">1.00x</span></div>',
           '    <input id="h2-fm-oc-scale-slider" type="range" min="0.35" max="2.50" step="0.05" value="1.00" />',
@@ -16451,6 +16566,7 @@
         ptrDragSteerMoved = false;
         ptrDragged = false;
         ptrPinched = false;
+        resetLizardStick();
         tacheCamDrag.active = false;
         tacheCamDrag.pointerId = -1;
         if (domActionBar) domActionBar.style.display = "none";
@@ -17524,6 +17640,21 @@
           ptrDragSteerActive = true;
           ptrDragSteerStartedOnSelf = false;
           ptrDragSteerStartedOnOther = false;
+        } else if (isLizardFollowStickMode() && (tNow - ptrLastPinchEndMs) > 220) {
+          if (activeCamera && typeof activeCamera.cancelDrag === "function") activeCamera.cancelDrag();
+          const hit = hitTestPointerTargets(e.clientX, e.clientY, boundCanvas, activeCamera);
+          lizardStick.active = true;
+          lizardStick.startX = e.clientX;
+          lizardStick.startY = e.clientY;
+          lizardStick.dx = 0;
+          lizardStick.dy = 0;
+          lizardStick.nx = 0;
+          lizardStick.ny = 0;
+          lizardStick.mag = 0;
+          lizardStick.moved = false;
+          ptrDragSteerActive = true;
+          ptrDragSteerStartedOnSelf = hit.hitSelf;
+          ptrDragSteerStartedOnOther = hit.hitOther;
         } else if (params.dragSteer && (tNow - ptrLastPinchEndMs) > 220) {
           if (activeCamera && typeof activeCamera.cancelDrag === "function") activeCamera.cancelDrag();
           const hit = hitTestPointerTargets(e.clientX, e.clientY, boundCanvas, activeCamera);
@@ -17535,6 +17666,7 @@
         ptrPinched = true;
         ptrDragSteerActive = false;
         ptrDragSteerMoved = false;
+        resetLizardStick();
         isCameraCentered = false;
         focusNeedsResetToClose = true;
         const ptrArr = Array.from(activePointers.values());
@@ -17564,6 +17696,7 @@
         ptrPinched = true;
         ptrDragSteerActive = false;
         ptrDragSteerMoved = false;
+        resetLizardStick();
         isCameraCentered = false;
         focusNeedsResetToClose = true;
         if (activePointers.size >= 2 && isFlatTopdownActive()) {
@@ -17589,6 +17722,37 @@
         if (pteroDrag.active) {
           pteroDrag.dx = e.clientX - pteroDrag.startX;
           pteroDrag.dy = e.clientY - pteroDrag.startY;
+          return;
+        }
+        if (lizardStick.active) {
+          const dx = e.clientX - lizardStick.startX;
+          const dy = e.clientY - lizardStick.startY;
+          lizardStick.dx = dx;
+          lizardStick.dy = dy;
+          const maxR = 54.0;
+          const deadR = 6.0;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 7) {
+            lizardStick.moved = true;
+            ptrDragSteerMoved = true;
+          }
+          if (dist > deadR) {
+            const clamped = Math.min(dist, maxR);
+            const normMag = (clamped - deadR) / (maxR - deadR);
+            lizardStick.nx = (dx / dist) * normMag;
+            lizardStick.ny = (-dy / dist) * normMag;
+            lizardStick.mag = normMag;
+          } else {
+            lizardStick.nx = 0;
+            lizardStick.ny = 0;
+            lizardStick.mag = 0;
+          }
+          updateLizardStickHud();
+          lastActivityMs = Date.now();
+          if (lizardStick.moved && (tNow - ptrLastDragSyncMs) >= 250) {
+            ptrLastDragSyncMs = tNow;
+            syncLocalPlayerToFirebase(false);
+          }
           return;
         }
         if (ptrDragSteerMoved && (tNow - ptrLastDragSteerMs) >= 24) {
@@ -17628,9 +17792,12 @@
         const startedSelf = ptrDragSteerStartedOnSelf;
         const startedOther = ptrDragSteerStartedOnOther;
         const wasPteroDrag = pteroDrag.active;
+        const wasLizardStick = lizardStick.active;
+        const wasLizardStickMoved = lizardStick.moved;
         pteroDrag.active = false;
         pteroDrag.dx = 0;
         pteroDrag.dy = 0;
+        resetLizardStick();
         ptrPinched = false;
         ptrDragged = false;
         ptrDragSteerActive = false;
@@ -17644,13 +17811,18 @@
         }
         if ((tNow - ptrLastPinchEndMs) <= 220) return;
         if (wasSteer) {
-          if (!wasSteerMoved && elapsed < 900 && !isStudioToolBlockingTap() && !e.shiftKey) {
+          if (wasLizardStick && wasLizardStickMoved) {
+            if (localPlayer && localPlayer.lizard) localPlayer.lizard.hasGoal = false;
+            syncLocalPlayerToFirebase(false);
+          } else if (!wasSteerMoved && elapsed < 900 && !isStudioToolBlockingTap() && !e.shiftKey) {
             if (wasPteroDrag) {
               handleWorldTap(e.clientX, e.clientY, boundCanvas, activeCamera);
             } else if (startedSelf) {
               triggerOwnSwing();
             } else if (startedOther) {
               handleWorldTap(e.clientX, e.clientY, boundCanvas, activeCamera);
+            } else if (wasLizardStick) {
+              if (params.showSprites) handleWorldTap(e.clientX, e.clientY, boundCanvas, activeCamera);
             } else {
               if (!params.showSprites || !handleWorldTap(e.clientX, e.clientY, boundCanvas, activeCamera)) {
                 steerLocalPlayerToScreen(e.clientX, e.clientY, boundCanvas, activeCamera, true);
