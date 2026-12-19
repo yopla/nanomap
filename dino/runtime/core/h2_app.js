@@ -1512,6 +1512,41 @@
           let modalEl = null;
           let modalOpen = false;
           let escListener = null;
+          let loadingBadgeEl = null;
+
+          function ensureLoadingBadge() {
+            if (loadingBadgeEl || typeof document === "undefined" || !document.body) return loadingBadgeEl;
+            injectModalStyles();
+            loadingBadgeEl = document.createElement("div");
+            loadingBadgeEl.id = "h2-decor-loading";
+            loadingBadgeEl.setAttribute("role", "status");
+            loadingBadgeEl.setAttribute("aria-live", "polite");
+            loadingBadgeEl.innerHTML = '<div class="h2-ds-loading-pill"><span class="h2-ds-spinner"></span><span class="h2-ds-loading-text">Chargement…</span></div>';
+            document.body.appendChild(loadingBadgeEl);
+            return loadingBadgeEl;
+          }
+
+          function showLoadingBadge(label) {
+            const el = ensureLoadingBadge();
+            if (!el) return;
+            const txt = el.querySelector(".h2-ds-loading-text");
+            if (txt) txt.textContent = label ? ("Chargement · " + label + "…") : "Chargement…";
+            if (el.classList) el.classList.add("open");
+          }
+
+          function hideLoadingBadge() {
+            if (loadingBadgeEl && loadingBadgeEl.classList) {
+              loadingBadgeEl.classList.remove("open");
+            }
+          }
+
+          function runAfterPaint(fn) {
+            if (typeof requestAnimationFrame === "function") {
+              requestAnimationFrame(() => setTimeout(fn, 16));
+            } else {
+              setTimeout(fn, 16);
+            }
+          }
 
           function getWallsForWorld(idx) {
             const w = worlds[idx];
@@ -1569,19 +1604,26 @@
               worldImages[idx] = img;
               if (pendingWorldIdx === idx) {
                 pendingWorldIdx = -1;
-                try {
-                  worldWalls[idx] = buildWallsFromImg(img, w);
-                } catch (_) {
-                  worldWalls[idx] = null;
-                }
-                if (worldWalls[idx]) {
-                  startWorldTransition(idx);
-                }
+                showLoadingBadge(w.label);
+                runAfterPaint(() => {
+                  try {
+                    worldWalls[idx] = buildWallsFromImg(img, w);
+                  } catch (_) {
+                    worldWalls[idx] = null;
+                  }
+                  hideLoadingBadge();
+                  if (worldWalls[idx]) {
+                    startWorldTransition(idx);
+                  }
+                });
               }
             };
             img.onerror = () => {
               worldLoading[idx] = false;
-              if (pendingWorldIdx === idx) pendingWorldIdx = -1;
+              if (pendingWorldIdx === idx) {
+                pendingWorldIdx = -1;
+                hideLoadingBadge();
+              }
               if (typeof showToast === "function") showToast("Décor introuvable (" + w.imageUrl + ")");
             };
             img.src = w.imageUrl;
@@ -1648,17 +1690,25 @@
             if (targetIdx === activeIndex) return false;
             let targetWalls = getWallsForWorld(targetIdx);
             if (!targetWalls && worldImages[targetIdx]) {
-              try {
-                worldWalls[targetIdx] = buildWallsFromImg(worldImages[targetIdx], worlds[targetIdx]);
-              } catch (_) {
-                worldWalls[targetIdx] = null;
-              }
-              targetWalls = getWallsForWorld(targetIdx);
+              const targetWorld = worlds[targetIdx];
+              showLoadingBadge(targetWorld ? targetWorld.label : "");
+              runAfterPaint(() => {
+                try {
+                  worldWalls[targetIdx] = buildWallsFromImg(worldImages[targetIdx], targetWorld);
+                } catch (_) {
+                  worldWalls[targetIdx] = null;
+                }
+                hideLoadingBadge();
+                if (getWallsForWorld(targetIdx)) {
+                  startWorldTransition(targetIdx);
+                }
+              });
+              return true;
             }
             if (!targetWalls) {
               pendingWorldIdx = targetIdx;
+              showLoadingBadge(worlds[targetIdx].label);
               prefetchWorldImage(targetIdx);
-              if (typeof showToast === "function") showToast("Chargement de « " + worlds[targetIdx].label + " »…");
               return false;
             }
             return startWorldTransition(targetIdx);
@@ -1694,7 +1744,13 @@
               ".h2-ds-dot{width:13px;height:13px;border-radius:50%;border:2px solid rgba(15,10,30,0.45);flex-shrink:0;}",
               ".h2-ds-check{font-size:13px;font-weight:900;opacity:0;}",
               ".h2-ds-btn.is-active .h2-ds-check{opacity:1;}",
-              ".h2-ds-btn-cancel{justify-content:center;color:var(--h2p-muted,#c9bfdf);margin-top:4px;}"
+              ".h2-ds-btn-cancel{justify-content:center;color:var(--h2p-muted,#c9bfdf);margin-top:4px;}",
+              "#h2-decor-loading{position:fixed;inset:0;z-index:2900;display:none;align-items:center;justify-content:center;pointer-events:none;padding:16px;}",
+              "#h2-decor-loading.open{display:flex;}",
+              ".h2-ds-loading-pill{position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;padding:12px 20px;color:var(--h2p-ink,#f6eed9);font:800 14px system-ui,-apple-system,sans-serif;letter-spacing:0.01em;filter:var(--h2p-shadow-sm,drop-shadow(0 4px 0 rgba(7,9,22,0.78)));}",
+              ".h2-ds-loading-pill::before{content:'';position:absolute;inset:0;z-index:-1;background-color:var(--h2p-bg,#2a244f);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-btn,polygon(6% 4%,49% 0.5%,94% 5%,99.5% 47%,93% 95%,52% 99%,5% 93%,0.5% 49%));}",
+              ".h2-ds-spinner{width:14px;height:14px;border-radius:50%;border:2.5px solid rgba(246,222,120,0.28);border-top-color:var(--h2p-accent,#f6de78);animation:h2-ds-spin 0.7s linear infinite;flex-shrink:0;}",
+              "@keyframes h2-ds-spin{to{transform:rotate(360deg);}}"
             ].join("\n");
             document.head.appendChild(st);
           }
@@ -4619,6 +4675,20 @@
       disposeRuntime();
     });
 
+    let bootLoaderDismissed = false;
+    function dismissBootLoader() {
+      if (bootLoaderDismissed) return;
+      bootLoaderDismissed = true;
+      const el = typeof document !== "undefined" ? document.getElementById("h2-boot-loader") : null;
+      if (!el) return;
+      if (el.classList) el.classList.add("is-done");
+      setTimeout(() => {
+        try { if (el.parentNode) el.parentNode.removeChild(el); } catch (_) {}
+        const st = typeof document !== "undefined" ? document.getElementById("h2-boot-loader-style") : null;
+        try { if (st && st.parentNode) st.parentNode.removeChild(st); } catch (_) {}
+      }, 320);
+    }
+
     function frame(now) {
       if (isDisposed) return;
       rafId = requestAnimationFrame(frame);
@@ -4653,7 +4723,9 @@
         if (skyCoordsApi && typeof skyCoordsApi.tick === "function") {
           skyCoordsApi.tick(now);
         }
+        if (!bootLoaderDismissed) dismissBootLoader();
       } catch (err) {
+        if (!bootLoaderDismissed) dismissBootLoader();
         if (now - lastFrameErrAt > 2000) {
           lastFrameErrAt = now;
           console.error("[H2Studio] Erreur dans la boucle frame():", err);
@@ -4666,6 +4738,11 @@
   function start() {
     boot().catch((err) => {
       console.error("[H2Studio] Erreur au démarrage:", err);
+      const bl = document.getElementById("h2-boot-loader");
+      if (bl) {
+        bl.classList.add("is-done");
+        setTimeout(() => { try { if (bl.parentNode) bl.parentNode.removeChild(bl); } catch (_) {} }, 320);
+      }
       const msg = err && err.message ? err.message : String(err);
       showToast("Erreur démarrage : " + msg);
       const badge = document.getElementById("h2-fps-badge");

@@ -14788,7 +14788,7 @@
       if (!domSleep) {
         domSleep = document.createElement("div");
         domSleep.id = "h2-fm-sleep";
-        domSleep.innerHTML = '<div class="h2-fm-sleep-card"><h3 style="margin:0 0 8px;">💤 FireMoji 360° en veille</h3><p class="h2-fm-sleep-msg" style="margin:0 0 14px;font-size:13px;opacity:0.85;"></p><button id="h2-fm-wake-btn" class="h2-fm-mini-btn primary" type="button">⚡ Reprendre la session</button></div>';
+        domSleep.innerHTML = '<div class="h2-fm-sleep-card"><h3 style="margin:0 0 8px;">💤 Mise en veille</h3><p class="h2-fm-sleep-msg" style="margin:0 0 14px;font-size:13px;opacity:0.85;"></p><button id="h2-fm-wake-btn" class="h2-fm-mini-btn primary" type="button">⚡ Reprendre la session</button></div>';
         document.body.appendChild(domSleep);
         domSleep.querySelector("#h2-fm-wake-btn").addEventListener("click", wakeFromSleep);
       }
