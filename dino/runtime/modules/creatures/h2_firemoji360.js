@@ -11010,7 +11010,7 @@
     }
 
     function isFreeLookCenterCamMode() {
-      return isOctopusCenterCamMode() || isTacheCenterCamMode() || isTadpoleCenterCamMode();
+      return isOctopusCenterCamMode() || isTadpoleCenterCamMode();
     }
 
     function isTacheStickTopdownMode() {
@@ -18824,7 +18824,7 @@
         ripples.push({ x: targetX, y: targetY, radius: isInitialPress ? 5 : 3.5, alpha: isInitialPress ? 0.92 : 0.58 });
       }
 
-      if (params.cameraMode === "center" && params.autoFollowCamera !== false) {
+      if ((params.cameraMode === "center" || isTacheCenterCamMode()) && params.autoFollowCamera !== false) {
         isCameraCentered = true;
       }
       if (isInitialPress || (tNow - ptrLastDragSyncMs) >= 250) {
