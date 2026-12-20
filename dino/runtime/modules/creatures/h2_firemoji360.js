@@ -12591,17 +12591,28 @@
                 const hitNorm = gazeHit.normal ? gazeHit.normal.slice() : planes[hitWallIdx].normal.slice();
                 const scfgG = getSkyConfig();
                 const wpG = surfacePointToXY(hitPt, [0, 0, -1], scfgG, false);
+                const prevGoal = lz.clickGoalPos;
+                const goalMoved = !prevGoal || Math.hypot(hitPt[0] - prevGoal[0], hitPt[1] - prevGoal[1], hitPt[2] - prevGoal[2]) > 0.025;
                 localPlayer.targetX = wrapX(wpG.x);
                 localPlayer.targetY = clampY(wpG.y);
                 lz.clickGoalPos = hitPt;
                 lz.clickGoalNormal = hitNorm;
                 lz.clickGoalWallIdx = hitWallIdx;
                 lz.hasGoal = true;
-                lz.goalStallTime = 0.0;
+                // Ne jamais laisser goalElapsed (14s) paralyser le suivi continu du regard :
+                // réinitialiser le chrono de trajet quand le regard bouge (ou lors d'un réarmement)
+                if (goalMoved || (lz.goalElapsed || 0.0) > 10.0) {
+                  lz.goalElapsed = 0.0;
+                  lz.goalStallTime = 0.0;
+                  lz.goalBestDist = Infinity;
+                }
                 lz.lastTargetX = localPlayer.targetX;
                 lz.lastTargetY = localPlayer.targetY;
               } else {
                 lz.hasGoal = false;
+                lz.goalElapsed = 0.0;
+                lz.goalStallTime = 0.0;
+                lz.goalBestDist = Infinity;
               }
             }
           } else if (isCameraCentered && params.autoFollowCamera !== false && !(isFreeLookCenterCamMode() && activePointers.size > 0)) {
