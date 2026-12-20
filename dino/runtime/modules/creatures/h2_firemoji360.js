@@ -9660,6 +9660,7 @@
           ? activeCamera.getEffectivePose()
           : null;
         let fwdBasis;
+        let rightBasisOverride = null;
         if (isTacheEntity && isTacheStickTopdownMode()) {
           // En vue dessus orthogonale, camDir pointe selon -lz.normal : projeter tacheCamUp (ou cam.up) donne le haut écran
           const upRef = (tacheCamUp && Math.hypot(tacheCamUp[0], tacheCamUp[1], tacheCamUp[2]) > 1e-4)
@@ -9668,6 +9669,28 @@
           const upProj = projectToPlane(upRef, lz.normal);
           const upLen = Math.hypot(upProj[0], upProj[1], upProj[2]);
           fwdBasis = upLen > 1e-4 ? [upProj[0] / upLen, upProj[1] / upLen, upProj[2] / upLen] : lz.forward.slice();
+        } else if (!isTacheEntity && !isOctopusEntity && isLizardCenterStickMode()) {
+          // En Caméra centrale + stick : utiliser directement l'axe droite écran projeté sur le mur/sol/plafond
+          // puis fwdBasis = lz.normal × rightBasis pour une correspondance haut/bas/gauche/droite exacte sur les 7 murs
+          const camDirC = (camPoseStick && Array.isArray(camPoseStick.direction) && camPoseStick.direction.length >= 3)
+            ? vNorm(camPoseStick.direction)
+            : lz.forward;
+          const camUpC = (camPoseStick && Array.isArray(camPoseStick.up) && camPoseStick.up.length >= 3)
+            ? vNorm(camPoseStick.up)
+            : [0, 1, 0];
+          let camRightC = vCross(camDirC, camUpC);
+          const crLen = Math.hypot(camRightC[0], camRightC[1], camRightC[2]);
+          camRightC = crLen > 1e-4 ? [camRightC[0] / crLen, camRightC[1] / crLen, camRightC[2] / crLen] : [1, 0, 0];
+          const rProj = projectToPlane(camRightC, lz.normal);
+          const rLen = Math.hypot(rProj[0], rProj[1], rProj[2]);
+          if (rLen > 1e-4) {
+            rightBasisOverride = [rProj[0] / rLen, rProj[1] / rLen, rProj[2] / rLen];
+            fwdBasis = vNorm(vCross(lz.normal, rightBasisOverride));
+          } else {
+            const upProjC = projectToPlane(camUpC, lz.normal);
+            const upLenC = Math.hypot(upProjC[0], upProjC[1], upProjC[2]);
+            fwdBasis = upLenC > 1e-4 ? [upProjC[0] / upLenC, upProjC[1] / upLenC, upProjC[2] / upLenC] : lz.forward.slice();
+          }
         } else {
           const camDirStick = (isOctopusEntity && Array.isArray(ocTpsCamFwd))
             ? (Math.abs(tpsOrbitYaw) > 1e-4
@@ -9678,18 +9701,11 @@
               : lz.forward);
           const fwdProj = projectToPlane(camDirStick, lz.normal);
           const fwdLen = Math.hypot(fwdProj[0], fwdProj[1], fwdProj[2]);
-          if (isLizardCenterStickMode() && fwdLen <= 0.18) {
-            const upRefC = (camPoseStick && Array.isArray(camPoseStick.up) && camPoseStick.up.length >= 3) ? camPoseStick.up : [0, 1, 0];
-            const upProjC = projectToPlane(upRefC, lz.normal);
-            const upLenC = Math.hypot(upProjC[0], upProjC[1], upProjC[2]);
-            fwdBasis = upLenC > 1e-4 ? [upProjC[0] / upLenC, upProjC[1] / upLenC, upProjC[2] / upLenC] : lz.forward.slice();
-          } else {
-            fwdBasis = fwdLen > 1e-4
-              ? [fwdProj[0] / fwdLen, fwdProj[1] / fwdLen, fwdProj[2] / fwdLen]
-              : lz.forward.slice();
-          }
+          fwdBasis = fwdLen > 1e-4
+            ? [fwdProj[0] / fwdLen, fwdProj[1] / fwdLen, fwdProj[2] / fwdLen]
+            : lz.forward.slice();
         }
-        const rightBasis = vNorm(vCross(fwdBasis, lz.normal));
+        const rightBasis = rightBasisOverride || vNorm(vCross(fwdBasis, lz.normal));
         const sx = lizardStick.nx;
         const sy = lizardStick.ny;
         const rawDir = [
@@ -9896,7 +9912,8 @@
       const cosAng = clamp(vDot(lz.forward, desiredDir), -1.0, 1.0);
       const angDiff = Math.atan2(sinAng, cosAng);
       const nearGoal = wantsMove && !stickDriven && goalDist < Math.max(0.28 * effScale, minTurnRadius * 2.5);
-      const minAlign = ((isOctopusEntity || isTacheEntity) && stickDriven) ? 0.08 : (stickDriven ? 0.32 : (nearGoal ? 0.22 : 0.55));
+      const centerStickLiz = !isTacheEntity && !isOctopusEntity && isLizardCenterStickMode() && stickDriven;
+      const minAlign = (((isOctopusEntity || isTacheEntity) && stickDriven) || centerStickLiz) ? 0.12 : (stickDriven ? 0.32 : (nearGoal ? 0.22 : 0.55));
       const alignFactor = clamp(minAlign + (1.0 - minAlign) * Math.max(0.0, (cosAng + 1.0) * 0.5), minAlign, 1.0);
       const targetLin = wantsMove
         ? (stickDriven ? (maxSpdM * stickSpeedMul) : Math.min(maxSpdM, Math.max(0.10 * effScale, goalDist * 2.2))) * alignFactor
@@ -9908,11 +9925,13 @@
       let turnRate = c.isPlayer ? 6.5 : 4.8;
       if (isTacheEntity && stickDriven) {
         turnRate = Math.max(turnRate, 11.0);
+      } else if (centerStickLiz) {
+        turnRate = Math.max(turnRate, 10.0);
       } else if (isOctopusEntity && stickDriven) {
         turnRate = Math.max(turnRate, 8.5);
       }
       if (otherRepelDir) turnRate = Math.max(turnRate, 5.2 + Math.min(otherMaxProx, 1.5) * 2.2);
-      if (minTurnRadius > 1e-4 && !((isOctopusEntity || isTacheEntity) && stickDriven)) {
+      if (minTurnRadius > 1e-4 && !(((isOctopusEntity || isTacheEntity) && stickDriven) || centerStickLiz)) {
         const urgent = colliderTriggered || otherMaxProx > 0.75;
         let effMinR = urgent ? minTurnRadius * 0.68 : minTurnRadius;
         if (nearGoal) {
@@ -12552,8 +12571,8 @@
           clearDronePoseOverride();
           applyBakedWallsState(useBakedInCenter);
           refreshCameraEyeAlignment();
-          if (tacheActive && !isSleeping && !portalChoirMode) {
-            // Amibe en caméra centrale : caméra 100% libre, l'amibe rampe vers le centre de la vue (avec petite zone morte)
+          if ((tacheActive || tadpoleActive) && !isSleeping && !portalChoirMode) {
+            // Amibe / Têtard en caméra centrale : caméra 100% libre, la créature rampe vers le centre de la vue (avec petite zone morte)
             const poseGaze = typeof activeCamera.getEffectivePose === "function"
               ? activeCamera.getEffectivePose()
               : {
