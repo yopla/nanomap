@@ -9648,7 +9648,7 @@
         !isPaperEntity &&
         !isTadpoleEntity &&
         (
-          (!isTacheEntity && !isOctopusEntity && isLizardFollowStickMode()) ||
+          (!isTacheEntity && !isOctopusEntity && (isLizardFollowStickMode() || isLizardCenterStickMode())) ||
           (isOctopusEntity && isOctopusStickTpsMode()) ||
           (isTacheEntity && isTacheStickTopdownMode())
         ) &&
@@ -9678,9 +9678,16 @@
               : lz.forward);
           const fwdProj = projectToPlane(camDirStick, lz.normal);
           const fwdLen = Math.hypot(fwdProj[0], fwdProj[1], fwdProj[2]);
-          fwdBasis = fwdLen > 1e-4
-            ? [fwdProj[0] / fwdLen, fwdProj[1] / fwdLen, fwdProj[2] / fwdLen]
-            : lz.forward.slice();
+          if (isLizardCenterStickMode() && fwdLen <= 0.18) {
+            const upRefC = (camPoseStick && Array.isArray(camPoseStick.up) && camPoseStick.up.length >= 3) ? camPoseStick.up : [0, 1, 0];
+            const upProjC = projectToPlane(upRefC, lz.normal);
+            const upLenC = Math.hypot(upProjC[0], upProjC[1], upProjC[2]);
+            fwdBasis = upLenC > 1e-4 ? [upProjC[0] / upLenC, upProjC[1] / upLenC, upProjC[2] / upLenC] : lz.forward.slice();
+          } else {
+            fwdBasis = fwdLen > 1e-4
+              ? [fwdProj[0] / fwdLen, fwdProj[1] / fwdLen, fwdProj[2] / fwdLen]
+              : lz.forward.slice();
+          }
         }
         const rightBasis = vNorm(vCross(fwdBasis, lz.normal));
         const sx = lizardStick.nx;
@@ -11025,8 +11032,22 @@
       );
     }
 
+    function isLizardCenterStickMode() {
+      return Boolean(
+        params.enabled &&
+        !portalSuspended &&
+        params.cameraMode === "center" &&
+        Boolean(params.dragSteer) &&
+        !isPteroForm(localPlayer) &&
+        !isTacheForm(localPlayer) &&
+        !isPaperForm(localPlayer) &&
+        !isTadpoleForm(localPlayer) &&
+        !isOctopusForm(localPlayer)
+      );
+    }
+
     function isAnyDirectionalStickMode() {
-      return isAnyStickTpsMode() || isTacheStickTopdownMode();
+      return isAnyStickTpsMode() || isTacheStickTopdownMode() || isLizardCenterStickMode();
     }
 
     function ensureLizardStickHud() {
@@ -11624,7 +11645,8 @@
         const active =
           (pk === "drone_drag" && params.cameraMode === "drone" && Boolean(params.dragSteer)) ||
           (pk === "drone" && params.cameraMode === "drone" && !params.dragSteer) ||
-          (pk === "drone_tps_drag" && params.cameraMode === "drone_tps" && Boolean(params.dragSteer));
+          (pk === "drone_tps_drag" && params.cameraMode === "drone_tps" && Boolean(params.dragSteer)) ||
+          (pk === "center_stick" && params.cameraMode === "center" && Boolean(params.dragSteer));
         pb.classList.toggle("active", active);
       }
       const btns = domAlienCam.querySelectorAll("[data-fm-cam]");
@@ -11665,6 +11687,9 @@
         setDragSteerInternal(false, false);
       } else if (presetKey === "stick_tps" || presetKey === "drone_tps_drag") {
         setCameraModeInternal("drone_tps", sm);
+        setDragSteerInternal(true, false);
+      } else if (presetKey === "center_stick") {
+        setCameraModeInternal("center", sm);
         setDragSteerInternal(true, false);
       }
       syncAlienCamUi();
@@ -15291,6 +15316,7 @@
           '<div id="h2-fm-alien-simple">',
           '  <button type="button" class="h2-fm-cam-btn" data-fm-preset="drone_drag">' + fmDoodleIcon("drag") + ' Glisser</button>',
           '  <button type="button" class="h2-fm-cam-btn" data-fm-preset="drone_tps_drag">' + fmDoodleIcon("lizard") + ' Suivre</button>',
+          '  <button type="button" class="h2-fm-cam-btn" data-fm-preset="center_stick">' + fmDoodleIcon("target") + ' Cam centrale + stick</button>',
           '</div>',
           '<div id="h2-fm-alien-advanced">',
           '  <div class="h2-fm-cam-title">Caméra</div>',
@@ -15395,8 +15421,8 @@
           '</div>',
           '<div id="h2-fm-alien-tadpole" style="display:none;flex-direction:column;gap:5px;">',
           '  <div class="h2-fm-cam-title">Vue Têtard Doodle</div>',
-          '  <button type="button" class="h2-fm-cam-btn" data-fm-tp-cam="topdown">' + fmDoodleIcon("topdown") + ' Vue dessus</button>',
           '  <button type="button" class="h2-fm-cam-btn" data-fm-tp-cam="center">' + fmDoodleIcon("target") + ' Caméra centrale</button>',
+          '  <button type="button" class="h2-fm-cam-btn" data-fm-tp-cam="topdown">' + fmDoodleIcon("topdown") + ' Vue dessus</button>',
           '  <div style="display:flex;flex-direction:column;gap:3px;margin-top:3px;">',
           '    <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;"><label for="h2-fm-tp-scale-slider">Taille Têtard</label><span id="h2-fm-tp-scale-val">1.00x</span></div>',
           '    <input id="h2-fm-tp-scale-slider" type="range" min="0.35" max="2.50" step="0.05" value="1.00" />',
