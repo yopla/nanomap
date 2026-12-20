@@ -1429,15 +1429,21 @@
           lastMidX = mid.x;
           lastMidY = mid.y;
         } else if (!(typeof camera.isInputBlocked === "function" && camera.isInputBlocked())) {
-          if (dist > 4 && lastPinchDist > 4) {
-            const ratio = lastPinchDist / dist;
-            camera.targetFov = window.H2Math.clamp(camera.targetFov * ratio, camera.fovMin, camera.fovMax);
+          if (camera._externalTwoFingerMove) {
             lastPinchDist = dist;
-            if (typeof onCameraChange === "function") onCameraChange(camera);
+            lastMidX = mid.x;
+            lastMidY = mid.y;
+          } else {
+            if (dist > 4 && lastPinchDist > 4) {
+              const ratio = lastPinchDist / dist;
+              camera.targetFov = window.H2Math.clamp(camera.targetFov * ratio, camera.fovMin, camera.fovMax);
+              lastPinchDist = dist;
+              if (typeof onCameraChange === "function") onCameraChange(camera);
+            }
+            applyDragDelta(mid.x - lastMidX, mid.y - lastMidY);
+            lastMidX = mid.x;
+            lastMidY = mid.y;
           }
-          applyDragDelta(mid.x - lastMidX, mid.y - lastMidY);
-          lastMidX = mid.x;
-          lastMidY = mid.y;
         }
       }
       e.preventDefault();

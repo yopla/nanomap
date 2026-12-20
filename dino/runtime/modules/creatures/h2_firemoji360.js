@@ -11010,7 +11010,7 @@
     }
 
     function isFreeLookCenterCamMode() {
-      return isOctopusCenterCamMode() || isTadpoleCenterCamMode();
+      return isOctopusCenterCamMode() || isTacheCenterCamMode() || isTadpoleCenterCamMode();
     }
 
     function isTacheStickTopdownMode() {
@@ -11715,6 +11715,7 @@
       const locked = Boolean(params.enabled && !portalSuspended && params.cameraMode !== "free");
       activeCamera._firemojiCenterLock = locked;
       activeCamera.lockEyeToCenter = locked;
+      activeCamera._externalTwoFingerMove = Boolean(isOctopusCenterCamMode());
     }
 
     function clearDronePoseOverride() {
@@ -11742,6 +11743,7 @@
     }
 
     function syncCameraSmoothModeKey() {
+      if (activeCamera) activeCamera._externalTwoFingerMove = Boolean(isOctopusCenterCamMode());
       if (!activeCamera || typeof activeCamera.setCameraModeKey !== "function") return;
       const k = resolveCameraSmoothModeKey();
       if (activeCamera.activeCameraMode !== k) {
@@ -12524,7 +12526,40 @@
           clearDronePoseOverride();
           applyBakedWallsState(useBakedInCenter);
           refreshCameraEyeAlignment();
-          if (isCameraCentered && params.autoFollowCamera !== false && !(isFreeLookCenterCamMode() && activePointers.size > 0)) {
+          if (tacheActive && !isSleeping && !portalChoirMode) {
+            // Amibe en caméra centrale : caméra 100% libre, l'amibe rampe vers le centre de la vue (avec petite zone morte)
+            const poseGaze = typeof activeCamera.getEffectivePose === "function"
+              ? activeCamera.getEffectivePose()
+              : {
+                  position: activeCamera.position ? activeCamera.position.slice(0, 3) : [0, 0.6, 0],
+                  direction: typeof activeCamera.getLookDirection === "function" ? activeCamera.getLookDirection() : [0, 0, -1]
+                };
+            const gazeEye = poseGaze && Array.isArray(poseGaze.position) ? poseGaze.position : [0, 0.6, 0];
+            const gazeDir = vNorm((poseGaze && Array.isArray(poseGaze.direction)) ? poseGaze.direction : [0, 0, -1]);
+            const gazeHit = raycastActiveScene(gazeEye, gazeDir, 25.0, false, false);
+            if (gazeHit && gazeHit.hit) {
+              const hitPt = gazeHit.kind === "mesh" ? gazeHit.point.slice() : clampInsidePlanes(gazeHit.point, planes);
+              const curRef = (flatEnt && Array.isArray(flatEnt.smoothCenter)) ? flatEnt.smoothCenter : lz.pos;
+              const dGaze = Math.hypot(hitPt[0] - curRef[0], hitPt[1] - curRef[1], hitPt[2] - curRef[2]);
+              if (dGaze > 0.035) {
+                const hitWallIdx = clamp(gazeHit.wallIdx | 0, 0, Math.max(0, planes.length - 1));
+                const hitNorm = gazeHit.normal ? gazeHit.normal.slice() : planes[hitWallIdx].normal.slice();
+                const scfgG = getSkyConfig();
+                const wpG = surfacePointToXY(hitPt, [0, 0, -1], scfgG, false);
+                localPlayer.targetX = wrapX(wpG.x);
+                localPlayer.targetY = clampY(wpG.y);
+                lz.clickGoalPos = hitPt;
+                lz.clickGoalNormal = hitNorm;
+                lz.clickGoalWallIdx = hitWallIdx;
+                lz.hasGoal = true;
+                lz.goalStallTime = 0.0;
+                lz.lastTargetX = localPlayer.targetX;
+                lz.lastTargetY = localPlayer.targetY;
+              } else {
+                lz.hasGoal = false;
+              }
+            }
+          } else if (isCameraCentered && params.autoFollowCamera !== false && !(isFreeLookCenterCamMode() && activePointers.size > 0)) {
             aimCameraAtPoint(flatEnt.smoothCenter, null, false, dt);
           }
           return;
@@ -18824,7 +18859,7 @@
         ripples.push({ x: targetX, y: targetY, radius: isInitialPress ? 5 : 3.5, alpha: isInitialPress ? 0.92 : 0.58 });
       }
 
-      if ((params.cameraMode === "center" || isTacheCenterCamMode()) && params.autoFollowCamera !== false) {
+      if (params.cameraMode === "center" && params.autoFollowCamera !== false) {
         isCameraCentered = true;
       }
       if (isInitialPress || (tNow - ptrLastDragSyncMs) >= 250) {
@@ -18946,6 +18981,51 @@
       }
     }
 
+    function applyOctoCenterTwoFingerMove(dDist, dMidY) {
+      if (!activeCamera || !isOctopusCenterCamMode()) return;
+      const scfg = getSkyConfig();
+      const baseEye = Array.isArray(scfg.skyCenter) ? scfg.skyCenter : [0.0, 0.6, 0.0];
+      const curOff = Array.isArray(activeCamera.targetAltOffset) ? activeCamera.targetAltOffset : [0.0, 0.0, 0.0];
+      const h = Math.max((boundCanvas && boundCanvas.clientHeight) || (typeof window !== "undefined" ? window.innerHeight : 0) || 600, 220);
+      const fwd = typeof activeCamera.getLookDirection === "function" ? vNorm(activeCamera.getLookDirection()) : [0.0, 0.0, -1.0];
+      const dollyStep = Number.isFinite(dDist) ? (dDist / h) * 2.8 : 0.0;
+      const liftStep = Number.isFinite(dMidY) ? (-dMidY / h) * 2.2 : 0.0;
+      const rawEye = [
+        baseEye[0] + (curOff[0] || 0.0) + fwd[0] * dollyStep,
+        baseEye[1] + (curOff[1] || 0.0) + fwd[1] * dollyStep + liftStep,
+        baseEye[2] + (curOff[2] || 0.0) + fwd[2] * dollyStep
+      ];
+      const clamped = clampPointInsideRoom(rawEye, 0.16);
+      const nextOff = [
+        clamped[0] - baseEye[0],
+        clamped[1] - baseEye[1],
+        clamped[2] - baseEye[2]
+      ];
+      if (Array.isArray(activeCamera.targetAltOffset)) {
+        activeCamera.targetAltOffset[0] = nextOff[0];
+        activeCamera.targetAltOffset[1] = nextOff[1];
+        activeCamera.targetAltOffset[2] = nextOff[2];
+      } else {
+        activeCamera.targetAltOffset = nextOff;
+      }
+      if (!Array.isArray(activeCamera.altOffset)) {
+        activeCamera.altOffset = nextOff.slice();
+      }
+      if (Array.isArray(activeCamera.pivot)) {
+        activeCamera.pivot[0] = baseEye[0];
+        activeCamera.pivot[1] = baseEye[1];
+        activeCamera.pivot[2] = baseEye[2];
+      }
+      if (Array.isArray(activeCamera.targetPivot)) {
+        activeCamera.targetPivot[0] = baseEye[0];
+        activeCamera.targetPivot[1] = baseEye[1];
+        activeCamera.targetPivot[2] = baseEye[2];
+      }
+      activeCamera.orbitDistance = 0.0;
+      activeCamera.targetOrbitDistance = 0.0;
+      lastActivityMs = Date.now();
+    }
+
     function onCanvasPointerMove(e) {
       if (portalSuspended) return;
       if (tacheCamDrag.active && e.pointerId === tacheCamDrag.pointerId) {
@@ -18991,6 +19071,17 @@
           const midX = 0.5 * (ptrArr[0].x + ptrArr[1].x);
           const midY = 0.5 * (ptrArr[0].y + ptrArr[1].y);
           applyTpsOrbitDrag(midX - tachePinchMidX, midY - tachePinchMidY);
+          tachePinchMidX = midX;
+          tachePinchMidY = midY;
+        } else if (activePointers.size >= 2 && isOctopusCenterCamMode()) {
+          const ptrArr = Array.from(activePointers.values());
+          const dist = Math.hypot(ptrArr[1].x - ptrArr[0].x, ptrArr[1].y - ptrArr[0].y);
+          const midX = 0.5 * (ptrArr[0].x + ptrArr[1].x);
+          const midY = 0.5 * (ptrArr[0].y + ptrArr[1].y);
+          if (tachePinchDist > 4 && dist > 4) {
+            applyOctoCenterTwoFingerMove(dist - tachePinchDist, midY - tachePinchMidY);
+          }
+          tachePinchDist = dist;
           tachePinchMidX = midX;
           tachePinchMidY = midY;
         }
@@ -19301,6 +19392,7 @@
       setCamera(camera, canvas) {
         if (activeCamera && activeCamera !== camera) {
           activeCamera._firemojiCenterLock = false;
+          activeCamera._externalTwoFingerMove = false;
           activeCamera._poseOverride = null;
         }
         activeCamera = camera;
@@ -19837,7 +19929,10 @@
         const mpDest = getMouchePteroApi();
         if (mpDest && typeof mpDest.setPersistentSprites === "function") mpDest.setPersistentSprites(false);
         deactivateMouchePteroForLocal(false);
-        if (activeCamera) activeCamera._firemojiCenterLock = false;
+        if (activeCamera) {
+          activeCamera._firemojiCenterLock = false;
+          activeCamera._externalTwoFingerMove = false;
+        }
         clearFmSpritesFromRenderer();
         applyBakedWallsState(false);
         unbindLifecycleListeners();
