@@ -427,19 +427,23 @@
       "#h2-mp-stick-knob{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:rgba(56,242,200,0.78);box-shadow:0 0 12px rgba(56,242,200,0.75);}",
       "#h2-mp-stick-hud.is-reverse #h2-mp-stick-knob{background:rgba(251,146,60,0.88);box-shadow:0 0 12px rgba(251,146,60,0.85);}",
       "#h2-mp-stick-hud.is-boost #h2-mp-stick-knob{background:#7ef2d4;box-shadow:0 0 16px rgba(56,242,200,0.95);}",
-      "#h2-mp-reverse-badge{position:fixed;left:calc(14px + env(safe-area-inset-left, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));width:46px;height:46px;z-index:36;display:none;align-items:center;justify-content:center;pointer-events:none;user-select:none;isolation:isolate;background:transparent;opacity:0.34;transform:rotate(-2deg);filter:drop-shadow(0 2px 0 rgba(7,9,22,0.52));transition:opacity 0.16s ease,transform 0.16s cubic-bezier(0.22,1.32,0.36,1),filter 0.16s ease;}",
-      "#h2-mp-reverse-badge::before{content:'';position:absolute;inset:0;z-index:-1;background-color:rgba(42,36,79,0.58);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-round,polygon(22% 4%,54% 0.5%,83% 10%,97% 36%,94% 69%,76% 94%,44% 99%,15% 87%,2% 58%,6% 26%));}",
-      "#h2-mp-reverse-badge::after{content:'';position:absolute;inset:0;z-index:-2;background:var(--h2p-rim,rgba(240,223,170,0.42));clip-path:var(--h2p-cut-round,polygon(22% 4%,54% 0.5%,83% 10%,97% 36%,94% 69%,76% 94%,44% 99%,15% 87%,2% 58%,6% 26%));transform:scale(1.045) rotate(1deg);}",
-      "#h2-mp-reverse-badge svg{width:29px;height:29px;display:block;overflow:visible;}",
-      "#h2-mp-reverse-badge.is-reverse{opacity:0.88;transform:rotate(-2deg) scale(1.08);filter:drop-shadow(0 0 12px rgba(251,146,60,0.55)) drop-shadow(0 2px 0 rgba(7,9,22,0.68));}",
+      "#h2-mp-reverse-badge{position:fixed;left:calc(14px + env(safe-area-inset-left, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));width:140px;height:46px;padding:0 12px;box-sizing:border-box;z-index:36;display:none;align-items:center;justify-content:center;gap:8px;pointer-events:none;user-select:none;isolation:isolate;background:transparent;opacity:0.42;transform:rotate(-0.4deg);filter:drop-shadow(0 2px 0 rgba(7,9,22,0.52));transition:opacity 0.16s ease,transform 0.16s cubic-bezier(0.22,1.32,0.36,1),filter 0.16s ease;}",
+      "#h2-mp-reverse-badge::before{content:'';position:absolute;inset:0;z-index:-1;background-color:rgba(42,36,79,0.58);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-toast,polygon(3.5% 9%,34% 1.5%,71% 5%,97% 2.5%,99.2% 52%,95.5% 94%,64% 98%,28% 93%,2.2% 97%,0.4% 48%));}",
+      "#h2-mp-reverse-badge::after{content:'';position:absolute;inset:0;z-index:-2;background:var(--h2p-rim,rgba(240,223,170,0.42));clip-path:var(--h2p-cut-toast,polygon(3.5% 9%,34% 1.5%,71% 5%,97% 2.5%,99.2% 52%,95.5% 94%,64% 98%,28% 93%,2.2% 97%,0.4% 48%));transform:scale(1.012,1.05) rotate(0.3deg);}",
+      "#h2-mp-reverse-badge svg{width:29px;height:29px;display:block;overflow:visible;flex-shrink:0;}",
+      "#h2-mp-reverse-badge .h2-mp-rev-lbl{font:800 13px/1 system-ui,-apple-system,sans-serif;letter-spacing:0.04em;text-transform:uppercase;color:var(--h2p-accent,#f6de78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}",
+      "#h2-mp-reverse-badge.is-compact .h2-mp-rev-lbl{display:none;}",
+      "#h2-mp-reverse-badge.is-reverse{opacity:0.88;transform:rotate(-0.4deg) scale(1.02);filter:drop-shadow(0 0 12px rgba(251,146,60,0.55)) drop-shadow(0 2px 0 rgba(7,9,22,0.68));}",
       "#h2-mp-reverse-badge.is-reverse::before{background-color:rgba(154,52,18,0.72);}",
       "#h2-mp-reverse-badge.is-reverse::after{background:rgba(251,146,60,0.86);}",
+      "#h2-mp-reverse-badge.is-reverse .h2-mp-rev-lbl{color:#fff3d6;}",
       "body.h2-mp-return-pill-open #h2-mp-reverse-badge{display:none !important;}",
       "#h2-mp-return-pill{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) rotate(-0.8deg);z-index:48;display:none;align-items:center;gap:8px;background:transparent;border:none;isolation:isolate;color:var(--h2p-accent-ink,#1e1938);border-radius:0;padding:9px 18px;font:800 13px/1.2 system-ui,-apple-system,sans-serif;filter:var(--h2p-shadow-sm,drop-shadow(0 3px 0 rgba(7,9,22,0.76)));cursor:pointer;}",
       "#h2-mp-return-pill::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:var(--h2p-accent,#f6de78);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-btn,polygon(6% 4%,49% 0.5%,94% 5%,99.5% 47%,93% 95%,52% 99%,5% 93%,0.5% 49%));}",
       "body.h2-mp-return-pill-open #h2-toast{bottom:calc(74px + env(safe-area-inset-bottom, 0px));}",
-      "body.h2-big-ui #h2-mp-reverse-badge{width:60px;height:60px;left:calc(16px + env(safe-area-inset-left, 0px));bottom:calc(18px + env(safe-area-inset-bottom, 0px));}",
-      "body.h2-big-ui #h2-mp-reverse-badge svg{width:38px;height:38px;}",
+      "body.h2-big-ui #h2-mp-reverse-badge{height:64px;left:calc(16px + env(safe-area-inset-left, 0px));bottom:calc(18px + env(safe-area-inset-bottom, 0px));}",
+      "body.h2-big-ui #h2-mp-reverse-badge svg{width:34px;height:34px;}",
+      "body.h2-big-ui #h2-mp-reverse-badge .h2-mp-rev-lbl{font-size:16px;}",
       "body.h2-big-ui #h2-mp-alien-menu{min-width:220px;gap:9px;}",
       "body.h2-big-ui .h2-mp-sec-lbl{font-size:13.5px;}",
       "body.h2-big-ui .h2-mp-btn{padding:12px 16px;font-size:16.5px;gap:9px;}",
@@ -680,7 +684,13 @@
         : null;
       const bottom = rect && rect.height > 0 ? rect.bottom : (typeof window !== "undefined" ? window.innerHeight : 800);
       const height = rect && rect.height > 0 ? rect.height : bottom;
-      const zoneH = Math.max(46, height * 0.10);
+      let zoneH = Math.max(46, height * 0.10);
+      if (reverseBadgeEl && reverseBadgeLastVis && typeof reverseBadgeEl.getBoundingClientRect === "function") {
+        const br = reverseBadgeEl.getBoundingClientRect();
+        if (br && br.height > 0) {
+          zoneH = Math.max(zoneH, (bottom - br.top) + 6);
+        }
+      }
       return clientY >= (bottom - zoneH);
     }
 
@@ -906,7 +916,8 @@
           '  <path d="M12.2 19.8 L17.6 14.8 M19.6 18.2 C23.4 18.3 25.8 19.6 27.2 22.2" stroke="#fff8d6" stroke-width="1.1" stroke-linecap="round" opacity="0.82"/>',
           '  <!-- Base de profondeur 3D sous la tige -->',
           '  <path d="M19.5 22.8 L19.5 26.4 L18.6 26.4 L18.6 21.6 Z" fill="rgba(180,120,40,0.62)"/>',
-          '</svg>'
+          '</svg>',
+          '<span class="h2-mp-rev-lbl">Arrière</span>'
         ].join("");
         document.body.appendChild(reverseBadgeEl);
       }
@@ -1152,20 +1163,58 @@
 
     let reverseBadgeLastVis = null;
     let reverseBadgeLastRev = null;
+    let reverseBadgeLastWidth = -1;
+    let reverseBadgeLastLayoutMs = 0;
+    function updateReverseBadgeLayout(force) {
+      if (!reverseBadgeEl || typeof document === "undefined") return;
+      if (!reverseBadgeLastVis) return;
+      const nowMs = Date.now();
+      if (!force && (nowMs - reverseBadgeLastLayoutMs) < 250) return;
+      reverseBadgeLastLayoutMs = nowMs;
+      const vw = (typeof window !== "undefined" && Number(window.innerWidth)) || 390;
+      const isBig = Boolean(document.body && document.body.classList && document.body.classList.contains("h2-big-ui"));
+      const pad = isBig ? 16 : 14;
+      const gap = isBig ? 12 : 10;
+      const minW = isBig ? 64 : 46;
+      let rightEdge = vw - pad;
+      const actionBar = typeof document.getElementById === "function" ? document.getElementById("h2-fm-action-bar") : null;
+      if (actionBar && typeof actionBar.getBoundingClientRect === "function") {
+        const br = actionBar.getBoundingClientRect();
+        if (br && br.width > 1 && br.height > 1) {
+          rightEdge = Math.min(vw - pad, br.left - gap);
+        }
+      }
+      let leftEdge = pad;
+      if (typeof reverseBadgeEl.getBoundingClientRect === "function") {
+        const rbr = reverseBadgeEl.getBoundingClientRect();
+        if (rbr && Number.isFinite(rbr.left) && rbr.left >= 0) {
+          leftEdge = rbr.left > 0 ? rbr.left : pad;
+        }
+      }
+      const availW = Math.max(minW, Math.floor(rightEdge - leftEdge));
+      if (availW !== reverseBadgeLastWidth) {
+        reverseBadgeLastWidth = availW;
+        if (reverseBadgeEl.style) reverseBadgeEl.style.width = availW + "px";
+        if (reverseBadgeEl.classList) reverseBadgeEl.classList.toggle("is-compact", availW < 115);
+      }
+    }
     function updateReverseBadgeUi() {
       if (!reverseBadgeEl) return;
       const shouldShow = Boolean(params.enabled && params.flightMode === "fps_stick_alt");
-      if (reverseBadgeLastVis !== shouldShow) {
+      const visChanged = reverseBadgeLastVis !== shouldShow;
+      if (visChanged) {
         reverseBadgeLastVis = shouldShow;
         reverseBadgeEl.style.display = shouldShow ? "flex" : "none";
       }
       if (!shouldShow) {
+        reverseBadgeLastWidth = -1;
         if (reverseBadgeLastRev) {
           reverseBadgeLastRev = false;
           if (reverseBadgeEl.classList) reverseBadgeEl.classList.remove("is-reverse");
         }
         return;
       }
+      updateReverseBadgeLayout(visChanged);
       const revNow = Boolean(isReverseActive());
       if (reverseBadgeLastRev !== revNow) {
         reverseBadgeLastRev = revNow;
@@ -1891,6 +1940,8 @@
       window.addEventListener("pointercancel", onWindowPointerUp);
       window.addEventListener("keydown", onKeyDown);
       window.addEventListener("keyup", onKeyUp);
+      window.addEventListener("resize", () => updateReverseBadgeLayout(true));
+      window.addEventListener("orientationchange", () => updateReverseBadgeLayout(true));
       window.addEventListener("blur", () => {
         pressedKeys.clear();
         activeTouchPoints.clear();

@@ -203,8 +203,10 @@
     hybridTache: false,
     hybridOctopus: false,
     hybridPaper: false,
+    hybridTadpole: false,
     paperDiceRequiresUnlock: false,
     tacheHideDragArchi: false,
+    tacheTopdownStick: true,
     walkOnRelief: false,
     walkOnArchi: false,
     walkOnMeshes: false,
@@ -213,6 +215,8 @@
     tacheScale: 1.0,
     tacheShapeMode: "amibe", // "amibe" | "rng" | "cutout" | "worm"
     octopusScale: 1.0,
+    tadpoleCamMode: "topdown", // "topdown" | "center"
+    tadpoleScale: 1.0,
     paperCamMode: "topdown", // "topdown" | "center"
     paperScale: 1.0,
     paperMotionMode: "paper", // "paper" | "worm"
@@ -1276,6 +1280,13 @@
       '<path d="M6.3 12.8 C5.5 7.4 10.5 4.4 15.1 6.2 C18.1 7.4 21.8 6.4 22.8 10.2 C23.8 14.1 21 15.2 19.9 18.4 C18.8 21.9 14.6 24.3 11.2 22.1 C8.1 20.2 7.1 17.6 6.3 12.8 Z" fill="currentColor" fill-opacity="0.2"/>' +
       '<circle cx="12.4" cy="12.6" r="1.5" fill="currentColor" stroke="none" opacity="0.72"/>' +
       '<circle cx="22.1" cy="21.4" r="2.1" fill="currentColor" fill-opacity="0.22" stroke-width="1.8"/>',
+    tadpole:
+      '<path d="M10.2 10.5 C10.0 6.5 18.0 6.4 18.2 10.5 C18.4 14.6 10.4 14.7 10.2 10.5 Z" fill="currentColor" fill-opacity="0.18"/>' +
+      '<circle cx="12.7" cy="9.9" r="1.15" fill="currentColor" stroke="none"/>' +
+      '<circle cx="15.8" cy="9.8" r="1.15" fill="currentColor" stroke="none"/>' +
+      '<path d="M14.2 13.7 C12.4 17.2 16.4 19.6 14.0 23.6" stroke-width="2.1"/>' +
+      '<path d="M10.3 9.4 L6.4 7.6 L4.6 9.8 M10.2 11.3 L5.8 11.8 L4.4 14.4 M10.8 12.8 L7.4 15.4 L6.5 18.2"/>' +
+      '<path d="M18.1 9.4 L22.0 7.6 L23.8 9.8 M18.2 11.3 L22.6 11.8 L24.0 14.4 M17.6 12.8 L21.0 15.4 L21.9 18.2"/>',
     paper:
       '<path d="M6.4 5.2 Q13.8 3.6 21.4 5.8 Q22.8 13.8 20.9 22.9 Q13.4 24.4 6.2 22.2 Q4.8 13.8 6.4 5.2 Z" fill="currentColor" fill-opacity="0.16"/>' +
       '<path d="M9.4 10.9 Q13.8 9.9 18.1 11.1" opacity="0.65" stroke-width="1.85"/>' +
@@ -1416,7 +1427,7 @@
       "#h2-fm-alien-cam:not(.is-compact) #h2-fm-alien-simple{display:none;}",
       "#h2-fm-alien-cam.is-compact #h2-fm-alien-advanced{display:none;}",
       "body.h2-user-secret-unlocked #h2-fm-alien-cam.is-compact #h2-fm-alien-advanced{display:flex;margin-top:6px;padding-top:8px;border-top:2px dashed rgba(240,223,170,0.24);}",
-      "body:not(.h2-user-secret-unlocked) #alien-action-bubble.h2-fm-alien-compact-bubble > :not(#h2-fm-alien-cam):not(#h2-choir-portal-alien-menu){display:none !important;}",
+      "body:not(.h2-user-secret-unlocked) #alien-action-bubble.h2-fm-alien-compact-bubble > :not(#h2-fm-alien-cam):not(#h2-choir-portal-alien-menu):not(#h2-alien-update-btn){display:none !important;}",
       ".h2-fm-cam-title{font:800 10px system-ui,sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:var(--h2p-muted,#c9bfdf);padding:0 4px 2px;}",
       ".h2-fm-cam-btn{position:relative;appearance:none;border:none;background:transparent;isolation:isolate;color:var(--h2p-ink,#f6eed9);border-radius:0;padding:7px 11px;font:700 12px system-ui,sans-serif;text-align:left;cursor:pointer;display:flex;align-items:center;gap:6px;filter:var(--h2p-shadow-sm,drop-shadow(0 2px 0 rgba(7,9,22,0.72)));transition:transform 0.14s cubic-bezier(0.22,1.32,0.36,1),color 0.14s ease;}",
       ".h2-fm-cam-btn::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:var(--h2p-btn-bg,#3b336b);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-btn,polygon(6% 4%,49% 0.5%,94% 5%,99.5% 47%,93% 95%,52% 99%,5% 93%,0.5% 49%));transition:background-color 0.14s ease;}",
@@ -1553,8 +1564,10 @@
     params.hybridTache = Boolean(params.hybridTache);
     params.hybridOctopus = Boolean(params.hybridOctopus);
     params.hybridPaper = Boolean(params.hybridPaper);
+    params.hybridTadpole = Boolean(params.hybridTadpole);
     params.paperDiceRequiresUnlock = Boolean(params.paperDiceRequiresUnlock);
     params.tacheHideDragArchi = Boolean(params.tacheHideDragArchi);
+    params.tacheTopdownStick = params.tacheTopdownStick !== false;
     params.walkOnRelief = Boolean(params.walkOnRelief);
     params.walkOnArchi = cfg.walkOnArchi !== undefined
       ? Boolean(cfg.walkOnArchi)
@@ -1573,6 +1586,8 @@
     const tsmRaw = String(params.tacheShapeMode || "amibe");
     params.tacheShapeMode = (tsmRaw === "rng" || tsmRaw === "cutout" || tsmRaw === "worm") ? tsmRaw : "amibe";
     params.octopusScale = clamp(Number(params.octopusScale) || 1.0, 0.35, 2.5);
+    params.tadpoleCamMode = String(params.tadpoleCamMode || "topdown") === "center" ? "center" : "topdown";
+    params.tadpoleScale = clamp(Number(params.tadpoleScale) || 1.0, 0.35, 2.5);
     params.paperCamMode = String(params.paperCamMode || "topdown") === "center" ? "center" : "topdown";
     params.paperScale = clamp(Number(params.paperScale) || 1.0, 0.35, 2.5);
     params.paperMotionMode = String(params.paperMotionMode || "paper") === "worm" ? "worm" : "paper";
@@ -2862,6 +2877,11 @@
       "Papyrus", "Tangram", "Brutix", "Feuillet", "Facetta", "Cartonx"
     ];
     const PAPER_FB_PREFIX = "✂️";
+    const TADPOLE_NAMES = [
+      "Tétardix", "Gribouill", "Hexapat", "Doodlix", "Frétillo", "Pattouille",
+      "Zigouig", "Bulleto", "Larvex", "Croquix", "Moustiq", "Clopino"
+    ];
+    const TADPOLE_FB_PREFIX = "🪲";
     const TACHE_TOPDOWN_DISTS = [0.40, 0.62, 0.94];
     const TACHE_TOPDOWN_FOVS = [58.0, 70.0, 86.0];
     const TACHE_CENTER_FOVS = [26.0, 46.0, 78.0];
@@ -2873,6 +2893,10 @@
 
     function getPaperCamScaleK() {
       return clamp(Math.sqrt(clamp(Number(params.paperScale) || 1.0, 0.35, 2.5)), 0.65, 1.55);
+    }
+
+    function getTadpoleCamScaleK() {
+      return clamp(Math.sqrt(clamp(Number(params.tadpoleScale) || 1.0, 0.35, 2.5)), 0.65, 1.55);
     }
 
     function isHybridPteroActive() {
@@ -2891,8 +2915,12 @@
       return Boolean(params.hybridPaper && params.skinMode === "lizard" && !isLizardSky());
     }
 
+    function isHybridTadpoleActive() {
+      return Boolean(params.hybridTadpole && params.skinMode === "lizard" && !isLizardSky());
+    }
+
     function isAnyHybridActive() {
-      return Boolean(isHybridPteroActive() || isHybridTacheActive() || isHybridOctopusActive() || isHybridPaperActive());
+      return Boolean(isHybridPteroActive() || isHybridTacheActive() || isHybridOctopusActive() || isHybridPaperActive() || isHybridTadpoleActive());
     }
 
     function isPteroForm(c) {
@@ -2909,6 +2937,10 @@
 
     function isPaperForm(c) {
       return Boolean(isHybridPaperActive() && c && c.form === "paper");
+    }
+
+    function isTadpoleForm(c) {
+      return Boolean(isHybridTadpoleActive() && c && c.form === "tadpole");
     }
 
     function isTachePaperMode(c) {
@@ -2931,11 +2963,16 @@
       return typeof emoji === "string" && emoji.indexOf(PAPER_FB_PREFIX) === 0;
     }
 
+    function isTadpoleFirebaseEmoji(emoji) {
+      return typeof emoji === "string" && emoji.indexOf(TADPOLE_FB_PREFIX) === 0;
+    }
+
     function normalizeEntityForm(form) {
       if (form === "ptero" && isHybridPteroActive()) return "ptero";
       if (form === "tache" && isHybridTacheActive()) return "tache";
       if (form === "octopus" && isHybridOctopusActive()) return "octopus";
       if (form === "paper" && isHybridPaperActive()) return "paper";
+      if (form === "tadpole" && isHybridTadpoleActive()) return "tadpole";
       return "lizard";
     }
 
@@ -2947,7 +2984,8 @@
       const hasP = isHybridPteroActive();
       const hasT = isHybridTacheActive();
       const hasPa = isHybridPaperActive();
-      if (!hasO && !hasPa) {
+      const hasTp = isHybridTadpoleActive();
+      if (!hasO && !hasPa && !hasTp) {
         if (hasP && hasT) {
           if (f === "lizard") return "ptero";
           if (f === "ptero") return "tache";
@@ -2961,9 +2999,20 @@
       return forms[(idx + 1) % forms.length] || "lizard";
     }
 
-    let hybridDiceUrn = [];
-    let hybridDiceUrnSig = "";
-    let hybridDiceUrnInit = false;
+    function createDiceUrnState() {
+      return { bag: [], sig: "", init: false };
+    }
+    const localPlayerDiceUrn = createDiceUrnState();
+
+    function getDiceUrnForEntity(entityOpt) {
+      if (entityOpt && entityOpt !== localPlayer) {
+        if (!entityOpt._diceUrn || typeof entityOpt._diceUrn !== "object") {
+          entityOpt._diceUrn = createDiceUrnState();
+        }
+        return entityOpt._diceUrn;
+      }
+      return localPlayerDiceUrn;
+    }
 
     function shuffleArrayInPlace(arr) {
       for (let i = arr.length - 1; i > 0; i--) {
@@ -2975,62 +3024,65 @@
       return arr;
     }
 
-    function resetHybridDiceUrn() {
-      hybridDiceUrn = [];
-      hybridDiceUrnSig = "";
-      hybridDiceUrnInit = false;
+    function resetHybridDiceUrn(entityOpt) {
+      const urn = getDiceUrnForEntity(entityOpt);
+      urn.bag = [];
+      urn.sig = "";
+      urn.init = false;
     }
 
-    function consumeFormFromHybridDiceUrn(form) {
-      if (!hybridDiceUrn.length) return;
-      const idx = hybridDiceUrn.indexOf(form);
-      if (idx >= 0) hybridDiceUrn.splice(idx, 1);
+    function consumeFormFromHybridDiceUrn(form, entityOpt) {
+      const urn = getDiceUrnForEntity(entityOpt);
+      if (!urn.bag.length) return;
+      const idx = urn.bag.indexOf(form);
+      if (idx >= 0) urn.bag.splice(idx, 1);
     }
 
-    function pickNextHybridForm(curForm) {
+    function pickNextHybridForm(curForm, entityOpt) {
       const f = normalizeEntityForm(curForm);
       if (params.randomDiceForm) {
         const allForms = getActiveHybridForms();
         if (allForms.length > 1) {
+          const urn = getDiceUrnForEntity(entityOpt);
           const sig = allForms.join("|");
-          if (sig !== hybridDiceUrnSig) {
-            hybridDiceUrn = [];
-            hybridDiceUrnSig = sig;
-            hybridDiceUrnInit = false;
+          if (sig !== urn.sig) {
+            urn.bag = [];
+            urn.sig = sig;
+            urn.init = false;
           }
           // Retirer toute forme devenue inactive
-          for (let i = hybridDiceUrn.length - 1; i >= 0; i--) {
-            if (allForms.indexOf(hybridDiceUrn[i]) < 0) hybridDiceUrn.splice(i, 1);
+          for (let i = urn.bag.length - 1; i >= 0; i--) {
+            if (allForms.indexOf(urn.bag[i]) < 0) urn.bag.splice(i, 1);
           }
           // Si l'urne est vide (ou ne contient que la forme courante), la remplir et éviter tout doublon consécutif au bord
-          const hasOtherInUrn = hybridDiceUrn.some((cand) => cand !== f);
+          const hasOtherInUrn = urn.bag.some((cand) => cand !== f);
           if (!hasOtherInUrn) {
-            if (!hybridDiceUrnInit) {
-              hybridDiceUrnInit = true;
-              hybridDiceUrn = shuffleArrayInPlace(allForms.filter((cand) => cand !== f));
+            if (!urn.init) {
+              urn.init = true;
+              urn.bag = shuffleArrayInPlace(allForms.filter((cand) => cand !== f));
             } else {
-              hybridDiceUrn = shuffleArrayInPlace(allForms.slice());
-              const topIdx = hybridDiceUrn.length - 1;
-              if (topIdx > 0 && hybridDiceUrn[topIdx] === f) {
+              urn.bag = shuffleArrayInPlace(allForms.slice());
+              const topIdx = urn.bag.length - 1;
+              if (topIdx > 0 && urn.bag[topIdx] === f) {
                 const swapIdx = Math.floor(Math.random() * topIdx);
-                const tmp = hybridDiceUrn[topIdx];
-                hybridDiceUrn[topIdx] = hybridDiceUrn[swapIdx];
-                hybridDiceUrn[swapIdx] = tmp;
+                const tmp = urn.bag[topIdx];
+                urn.bag[topIdx] = urn.bag[swapIdx];
+                urn.bag[swapIdx] = tmp;
               }
             }
-          } else if (hybridDiceUrn[hybridDiceUrn.length - 1] === f) {
-            const topIdx = hybridDiceUrn.length - 1;
+          } else if (urn.bag[urn.bag.length - 1] === f) {
+            const topIdx = urn.bag.length - 1;
             const others = [];
             for (let i = 0; i < topIdx; i++) {
-              if (hybridDiceUrn[i] !== f) others.push(i);
+              if (urn.bag[i] !== f) others.push(i);
             }
             const swapIdx = others[Math.floor(Math.random() * others.length)];
-            const tmp = hybridDiceUrn[topIdx];
-            hybridDiceUrn[topIdx] = hybridDiceUrn[swapIdx];
-            hybridDiceUrn[swapIdx] = tmp;
+            const tmp = urn.bag[topIdx];
+            urn.bag[topIdx] = urn.bag[swapIdx];
+            urn.bag[swapIdx] = tmp;
           }
-          if (hybridDiceUrn.length > 0) {
-            return hybridDiceUrn.pop();
+          if (urn.bag.length > 0) {
+            return urn.bag.pop();
           }
         }
       }
@@ -6344,6 +6396,547 @@
       }
     }
 
+    // =========================================================================
+    // TÊTARD DOODLE PLAT (6 pattes articulées IK 2-os + queue + visage doodle)
+    // =========================================================================
+    const TADPOLE_LEG_COUNT = 6;
+    const TADPOLE_LEG_DEFS = [
+      { pair: 0, tripod: 0, side: -1, hipAng: -0.78, restDist: 1.56, restFore: 0.56, upper: 0.62, lower: 0.64, bendSign: 1 },
+      { pair: 0, tripod: 1, side:  1, hipAng:  0.78, restDist: 1.56, restFore: 0.56, upper: 0.62, lower: 0.64, bendSign: 1 },
+      { pair: 1, tripod: 1, side: -1, hipAng: -1.52, restDist: 1.66, restFore: 0.02, upper: 0.64, lower: 0.66, bendSign: 1 },
+      { pair: 1, tripod: 0, side:  1, hipAng:  1.52, restDist: 1.66, restFore: 0.02, upper: 0.64, lower: 0.66, bendSign: 1 },
+      { pair: 2, tripod: 0, side: -1, hipAng: -2.26, restDist: 1.58, restFore: -0.58, upper: 0.62, lower: 0.66, bendSign: -1 },
+      { pair: 2, tripod: 1, side:  1, hipAng:  2.26, restDist: 1.58, restFore: -0.58, upper: 0.62, lower: 0.66, bendSign: -1 }
+    ];
+
+    function buildTadpoleTraits(seed, isEu) {
+      const rng = mulberry32((seed >>> 0) ^ 0x7ad901e);
+      const hue = isEu ? 212.0 : (rng() * 360.0);
+      const wireRgb = isEu ? [0.46, 0.86, 1.0] : hslToRgb01(hue, 92, 70);
+      const fillRgb = isEu ? [0.18, 0.52, 0.96] : hslToRgb01(hue, 84, 58);
+      const baseRadius = (0.068 + rng() * 0.015) * (isEu ? 1.10 : 1.0);
+      return {
+        hue,
+        wireRgb,
+        fillRgb,
+        baseRadius,
+        headAspect: 1.08 + rng() * 0.14,
+        tailLen: 1.75 + rng() * 0.55,
+        wobblePhase: rng() * Math.PI * 2.0,
+        sizeMult: isEu ? 1.08 : (0.90 + rng() * 0.24)
+      };
+    }
+
+    function getEffectiveTadpoleRadius(tp, popScaleOpt) {
+      const tr = tp.traits;
+      const tpScale = clamp(Number(params.tadpoleScale) || 1.0, 0.35, 2.5);
+      const pop = popScaleOpt !== undefined ? popScaleOpt : 1.0;
+      return tr.baseRadius * tr.sizeMult * getEffectiveSize(tp) * tpScale * pop;
+    }
+
+    function ensureTadpoleState(c, forceRebuild) {
+      const lz = ensureLizardState(c, false);
+      if (!c.tadpole || forceRebuild || c.tadpole.traitsSeed !== c.seed || c.tadpole.isEu !== Boolean(c.isLocalEuBot)) {
+        const traits = buildTadpoleTraits(c.seed, Boolean(c.isLocalEuBot));
+        const rng = mulberry32((c.seed >>> 0) ^ 0x6a1c5b);
+        let initU = projectToPlane(lz.forward || [0, 0, -1], lz.normal);
+        if (Math.hypot(initU[0], initU[1], initU[2]) < 1e-4) initU = buildAnyTangent(lz.normal);
+        const axisU = vNorm(initU);
+        const axisV = vNorm(vCross(axisU, lz.normal));
+        const fU = vDot(lz.forward || axisU, axisU);
+        const fV = vDot(lz.forward || axisU, axisV);
+        const fL = Math.hypot(fU, fV) || 1.0;
+        const fwdU = fU / fL;
+        const fwdV = fV / fL;
+        const rightU = fwdV;
+        const rightV = -fwdU;
+        const legs = [];
+        for (let i = 0; i < TADPOLE_LEG_COUNT; i++) {
+          const def = TADPOLE_LEG_DEFS[i];
+          const rU = (fwdU * def.restFore + rightU * (def.side * def.restDist)) * traits.baseRadius;
+          const rV = (fwdV * def.restFore + rightV * (def.side * def.restDist)) * traits.baseRadius;
+          legs.push({
+            def,
+            footU: rU,
+            footV: rV,
+            startU: rU,
+            startV: rV,
+            targetU: rU,
+            targetV: rV,
+            stepping: false,
+            stepT: 0.0,
+            stepDur: 0.14
+          });
+        }
+        c.tadpole = {
+          traitsSeed: c.seed,
+          isEu: Boolean(c.isLocalEuBot),
+          isMono: Boolean(c.monochrome),
+          traits,
+          phase: c.swimPhase || 0.0,
+          tailPhase: rng() * Math.PI * 2.0,
+          blinkTimer: 2.0 + rng() * 3.0,
+          blinkDur: 0.0,
+          axisU,
+          axisV,
+          prevNormal: lz.normal.slice(),
+          prevPos: lz.pos.slice(),
+          prevWallIdx: lz.wallIdx | 0,
+          velU: 0.0,
+          velV: 0.0,
+          smoothSwing: 0.0,
+          legs,
+          rawCenter: lz.pos.slice(),
+          rawNormal: lz.normal.slice(),
+          smoothCenter: lz.pos.slice(),
+          smoothNormal: lz.normal.slice(),
+          centerInit: false,
+          // Tampons de rendu pré-alloués (zéro GC par frame)
+          tmpRing: new Array(16),
+          tmpTail: new Array(7),
+          tmpSegA: [0, 0, 0],
+          tmpSegB: [0, 0, 0],
+          tmpP0: [0, 0, 0],
+          tmpP1: [0, 0, 0],
+          tmpP2: [0, 0, 0],
+          tmpP3: [0, 0, 0],
+          tmpC0: [0, 0, 0],
+          tmpC1: [0, 0, 0],
+          tmpC2: [0, 0, 0]
+        };
+      }
+      c.tadpole.isMono = Boolean(c.monochrome);
+      return c.tadpole;
+    }
+
+    function updateTadpoleEntity(c, dt, scfg) {
+      const lz = ensureLizardState(c, false);
+      const tp = ensureTadpoleState(c, false);
+      const safeDt = Math.min(Math.max(dt, 0.0), 0.08);
+      const R = getEffectiveTadpoleRadius(tp, 1.0);
+      const fwd = lz.forward || [0, 0, -1];
+
+      // 1. Transport parallèle du repère tangentiel (axisU, axisV)
+      let axU = rotMinVec(tp.axisU, tp.prevNormal, lz.normal);
+      axU = projectToPlane(axU, lz.normal);
+      if (Math.hypot(axU[0], axU[1], axU[2]) < 1e-4) axU = buildAnyTangent(lz.normal);
+      tp.axisU = vNorm(axU);
+      tp.axisV = vNorm(vCross(tp.axisU, lz.normal));
+
+      // Déplacement géodésique depuis la frame précédente
+      let dVec = vSub(lz.pos, tp.prevPos);
+      const moveChord = Math.hypot(dVec[0], dVec[1], dVec[2]);
+      let duMove = 0.0;
+      let dvMove = 0.0;
+      let resetFeet = false;
+      if (moveChord > 0.65) {
+        resetFeet = true;
+      } else if (moveChord > 1e-7) {
+        if (tp.prevWallIdx !== (lz.wallIdx | 0)) {
+          const midN = vNorm([
+            tp.prevNormal[0] + lz.normal[0],
+            tp.prevNormal[1] + lz.normal[1],
+            tp.prevNormal[2] + lz.normal[2]
+          ]);
+          if (Math.hypot(midN[0], midN[1], midN[2]) > 1e-4) {
+            dVec = rotMinVec(dVec, midN, lz.normal);
+          }
+        }
+        duMove = vDot(dVec, tp.axisU);
+        dvMove = vDot(dVec, tp.axisV);
+      }
+
+      const instVU = safeDt > 1e-4 ? duMove / safeDt : 0.0;
+      const instVV = safeDt > 1e-4 ? dvMove / safeDt : 0.0;
+      const aVel = 1.0 - Math.exp(-safeDt * 10.0);
+      tp.velU += (instVU - tp.velU) * aVel;
+      tp.velV += (instVV - tp.velV) * aVel;
+
+      const isSwinging = Boolean(c.swing);
+      const swingTarget = isSwinging ? clamp(c.swingEnv || 0.7, 0.0, 1.0) : 0.0;
+      tp.smoothSwing += (swingTarget - tp.smoothSwing) * (1.0 - Math.exp(-safeDt * 9.0));
+      const spdMag = Math.hypot(tp.velU, tp.velV);
+      tp.phase += safeDt * (1.8 + spdMag * 9.0 + tp.smoothSwing * 7.5);
+      tp.tailPhase += safeDt * (3.2 + spdMag * 18.0 + tp.smoothSwing * 14.0);
+
+      // Clignement périodique des yeux doodle
+      if (tp.blinkDur > 0.0) {
+        tp.blinkDur = Math.max(0.0, tp.blinkDur - safeDt);
+      } else {
+        tp.blinkTimer -= safeDt;
+        if (tp.blinkTimer <= 0.0) {
+          tp.blinkDur = 0.14;
+          tp.blinkTimer = 2.8 + ((Math.sin(tp.phase * 7.3 + (c.seed & 255)) * 0.5 + 0.5) * 2.8);
+        }
+      }
+
+      // 2. Démarche en trépied alterné pour les 6 pattes articulées
+      let fU = vDot(fwd, tp.axisU);
+      let fV = vDot(fwd, tp.axisV);
+      const fL = Math.hypot(fU, fV);
+      if (fL > 1e-4) {
+        fU /= fL;
+        fV /= fL;
+      } else {
+        fU = 1.0;
+        fV = 0.0;
+      }
+      const rU = fV;
+      const rV = -fU;
+
+      const legs = tp.legs;
+      let tripod0Busy = false;
+      let tripod1Busy = false;
+      for (let i = 0; i < TADPOLE_LEG_COUNT; i++) {
+        const leg = legs[i];
+        if (resetFeet) {
+          const restU = (fU * leg.def.restFore + rU * (leg.def.side * leg.def.restDist)) * R;
+          const restV = (fV * leg.def.restFore + rV * (leg.def.side * leg.def.restDist)) * R;
+          leg.footU = restU;
+          leg.footV = restV;
+          leg.startU = restU;
+          leg.startV = restV;
+          leg.targetU = restU;
+          leg.targetV = restV;
+          leg.stepping = false;
+          leg.stepT = 0.0;
+        } else {
+          leg.footU -= duMove;
+          leg.footV -= dvMove;
+          leg.startU -= duMove;
+          leg.startV -= dvMove;
+          leg.targetU -= duMove;
+          leg.targetV -= dvMove;
+          if (leg.stepping) {
+            if (leg.def.tripod === 0) tripod0Busy = true;
+            else tripod1Busy = true;
+          }
+        }
+      }
+
+      const stepThresh = Math.max(0.016, R * 0.56);
+      const strideLead = clamp(spdMag * 0.14, 0.0, R * 0.62);
+      const stepDurBase = isSwinging ? 0.085 : clamp(0.155 / Math.max(0.45, params.speed * (0.7 + spdMag * 2.4)), 0.065, 0.22);
+      const vDirLen = Math.hypot(tp.velU, tp.velV);
+      const leadDirU = vDirLen > 0.02 ? tp.velU / vDirLen : fU;
+      const leadDirV = vDirLen > 0.02 ? tp.velV / vDirLen : fV;
+
+      for (let i = 0; i < TADPOLE_LEG_COUNT; i++) {
+        const leg = legs[i];
+        const def = leg.def;
+        const restU = (fU * def.restFore + rU * (def.side * def.restDist)) * R;
+        const restV = (fV * def.restFore + rV * (def.side * def.restDist)) * R;
+        if (leg.stepping) {
+          leg.stepT += safeDt / Math.max(0.04, leg.stepDur);
+          if (leg.stepT >= 1.0) {
+            leg.footU = leg.targetU;
+            leg.footV = leg.targetV;
+            leg.stepping = false;
+            leg.stepT = 0.0;
+          } else {
+            const s = leg.stepT * leg.stepT * (3.0 - 2.0 * leg.stepT);
+            leg.footU = leg.startU + (leg.targetU - leg.startU) * s;
+            leg.footV = leg.startV + (leg.targetV - leg.startV) * s;
+          }
+        } else {
+          const errU = leg.footU - restU;
+          const errV = leg.footV - restV;
+          const distErr = Math.hypot(errU, errV);
+          const otherBusy = def.tripod === 0 ? tripod1Busy : tripod0Busy;
+          const swingKick = isSwinging && distErr > stepThresh * 0.25;
+          const urgent = distErr > stepThresh * 1.65;
+          const maxReach = (def.upper + def.lower) * R * 1.08;
+          if (urgent || distErr > maxReach || (distErr > stepThresh && !otherBusy) || swingKick) {
+            leg.stepping = true;
+            leg.stepT = 0.0;
+            leg.stepDur = stepDurBase;
+            leg.startU = leg.footU;
+            leg.startV = leg.footV;
+            const wiggle = isSwinging ? Math.sin(tp.phase * 3.0 + i * 1.1) * R * 0.34 : 0.0;
+            leg.targetU = restU + leadDirU * (strideLead + wiggle);
+            leg.targetV = restV + leadDirV * (strideLead + wiggle);
+            if (def.tripod === 0) tripod0Busy = true;
+            else tripod1Busy = true;
+          }
+        }
+      }
+
+      tp.prevNormal = lz.normal.slice();
+      tp.prevPos = lz.pos.slice();
+      tp.prevWallIdx = lz.wallIdx | 0;
+
+      // 3. Centre & normale lissés pour la caméra Top-Down / Centrale
+      tp.rawCenter[0] = lz.pos[0];
+      tp.rawCenter[1] = lz.pos[1];
+      tp.rawCenter[2] = lz.pos[2];
+      tp.rawNormal[0] = lz.normal[0];
+      tp.rawNormal[1] = lz.normal[1];
+      tp.rawNormal[2] = lz.normal[2];
+      if (!tp.centerInit || moveChord > 0.65) {
+        tp.smoothCenter = tp.rawCenter.slice();
+        tp.smoothNormal = tp.rawNormal.slice();
+        tp.centerInit = true;
+      } else {
+        const aC = 1.0 - Math.exp(-safeDt * 12.0);
+        tp.smoothCenter[0] += (tp.rawCenter[0] - tp.smoothCenter[0]) * aC;
+        tp.smoothCenter[1] += (tp.rawCenter[1] - tp.smoothCenter[1]) * aC;
+        tp.smoothCenter[2] += (tp.rawCenter[2] - tp.smoothCenter[2]) * aC;
+        const nMix = [
+          tp.smoothNormal[0] + (tp.rawNormal[0] - tp.smoothNormal[0]) * aC,
+          tp.smoothNormal[1] + (tp.rawNormal[1] - tp.smoothNormal[1]) * aC,
+          tp.smoothNormal[2] + (tp.rawNormal[2] - tp.smoothNormal[2]) * aC
+        ];
+        tp.smoothNormal = vNorm(nMix);
+      }
+    }
+
+    function drawTadpoleCreature3D(c, scfg, popScale, alphaMul, onlyWireForMorph, onlyFillForMorph) {
+      const lz = ensureLizardState(c, false);
+      const tp = ensureTadpoleState(c, false);
+      const tr = tp.traits;
+      const mono = Boolean(c.monochrome);
+      const wireCol = mono ? [0.96, 0.98, 1.0] : tr.wireRgb;
+      const fillCol = mono ? [0.78, 0.82, 0.88] : tr.fillRgb;
+
+      const R = getEffectiveTadpoleRadius(tp, popScale);
+      const isRemote = c !== localPlayer;
+      const headSegs = isRemote ? 10 : 14;
+      const tailSegs = isRemote ? 4 : 6;
+      const allowRoof = cfgAllowRoof();
+      const reliefOn = isReliefWalkActive();
+
+      const axU = tp.axisU;
+      const axV = tp.axisV;
+      const fwd = lz.forward || [0, 0, -1];
+      let fU = vDot(fwd, axU);
+      let fV = vDot(fwd, axV);
+      const fL = Math.hypot(fU, fV);
+      if (fL > 1e-4) {
+        fU /= fL;
+        fV /= fL;
+      } else {
+        fU = 1.0;
+        fV = 0.0;
+      }
+      const rU = fV;
+      const rV = -fU;
+
+      const fillLift = reliefOn ? 0.0052 : 0.0038;
+      const wireLift = reliefOn ? 0.0076 : 0.0058;
+      const wireHalfW = Math.max(0.0018, 0.026 * R);
+      const legHalfW = Math.max(0.0015, 0.021 * R);
+      const fillAlpha = 0.14 * alphaMul;
+      const wireAlpha = 0.96 * alphaMul;
+      const maxSpan = Math.max(0.24, R * 2.4);
+      const tmpP0 = tp.tmpP0;
+      const tmpP1 = tp.tmpP1;
+      const tmpP2 = tp.tmpP2;
+      const tmpP3 = tp.tmpP3;
+      const tmpC0 = tp.tmpC0;
+      const tmpC1 = tp.tmpC1;
+      const tmpC2 = tp.tmpC2;
+
+      function emitRibbon(pA, nA, pB, nB, hw, lift, colR, colG, colB, a) {
+        const dx = pB[0] - pA[0];
+        const dy = pB[1] - pA[1];
+        const dz = pB[2] - pA[2];
+        const len = Math.hypot(dx, dy, dz);
+        if (len < 1e-5 || (reliefOn && len > maxSpan)) return;
+        const nX = nA[0] + nB[0], nY = nA[1] + nB[1], nZ = nA[2] + nB[2];
+        const nL = Math.hypot(nX, nY, nZ) || 1.0;
+        const nx = nX / nL, ny = nY / nL, nz = nZ / nL;
+        const tx = dx / len, ty = dy / len, tz = dz / len;
+        let sx = ty * nz - tz * ny;
+        let sy = tz * nx - tx * nz;
+        let sz = tx * ny - ty * nx;
+        const sL = Math.hypot(sx, sy, sz);
+        if (sL < 1e-5) return;
+        const sc = hw / sL;
+        sx *= sc; sy *= sc; sz *= sc;
+        const ax = pA[0] + nA[0] * lift, ay = pA[1] + nA[1] * lift, az = pA[2] + nA[2] * lift;
+        const bx = pB[0] + nB[0] * lift, by = pB[1] + nB[1] * lift, bz = pB[2] + nB[2] * lift;
+        tmpP0[0] = ax - sx; tmpP0[1] = ay - sy; tmpP0[2] = az - sz;
+        tmpP1[0] = ax + sx; tmpP1[1] = ay + sy; tmpP1[2] = az + sz;
+        tmpP2[0] = bx + sx; tmpP2[1] = by + sy; tmpP2[2] = bz + sz;
+        tmpP3[0] = bx - sx; tmpP3[1] = by - sy; tmpP3[2] = bz - sz;
+        emitter.quad(tmpP0, tmpP1, tmpP2, tmpP3, colR, colG, colB, a);
+      }
+
+      function emitSubdivWire(uA, vA, uB, vB, hw, colR, colG, colB, a, steps) {
+        let prevPt = null;
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const pt = projectSurfaceUV(lz.pos, lz.normal, lz.wallIdx, axU, axV, uA + (uB - uA) * t, vA + (vB - vA) * t, allowRoof);
+          if (prevPt && (!reliefOn || (prevPt.hit && pt.hit))) {
+            emitRibbon(prevPt.pos, prevPt.normal, pt.pos, pt.normal, hw, wireLift, colR, colG, colB, a);
+          }
+          prevPt = pt;
+        }
+      }
+
+      function emitJointDot(uC, vC, rad, colR, colG, colB, a) {
+        const pt = projectSurfaceUV(lz.pos, lz.normal, lz.wallIdx, axU, axV, uC, vC, allowRoof);
+        if (reliefOn && !pt.hit) return;
+        const n = pt.normal;
+        const p = pt.pos;
+        const lift = wireLift + 0.0006;
+        const cx = p[0] + n[0] * lift, cy = p[1] + n[1] * lift, cz = p[2] + n[2] * lift;
+        const rx = axU[0] * rad, ry = axU[1] * rad, rz = axU[2] * rad;
+        const ux = axV[0] * rad, uy = axV[1] * rad, uz = axV[2] * rad;
+        tmpP0[0] = cx - rx - ux; tmpP0[1] = cy - ry - uy; tmpP0[2] = cz - rz - uz;
+        tmpP1[0] = cx + rx - ux; tmpP1[1] = cy + ry - uy; tmpP1[2] = cz + rz - uz;
+        tmpP2[0] = cx + rx + ux; tmpP2[1] = cy + ry + uy; tmpP2[2] = cz + rz + uz;
+        tmpP3[0] = cx - rx + ux; tmpP3[1] = cy - ry + uy; tmpP3[2] = cz - rz + uz;
+        emitter.quad(tmpP0, tmpP1, tmpP2, tmpP3, colR, colG, colB, a);
+      }
+
+      // 1. Tête/corps rond doodle avec léger wobble organique
+      const breath = 1.0 + Math.sin(tp.phase * 0.9) * 0.035 + tp.smoothSwing * 0.08;
+      const headLenR = R * tr.headAspect * breath;
+      const headWidR = R * breath;
+      const centerPt = projectSurfaceUV(lz.pos, lz.normal, lz.wallIdx, axU, axV, 0.0, 0.0, allowRoof);
+      const ring = tp.tmpRing;
+      for (let i = 0; i < headSegs; i++) {
+        const ang = (i * Math.PI * 2.0) / headSegs;
+        const wob = 1.0 + 0.045 * Math.sin(ang * 3.0 + tp.phase * 1.1 + tr.wobblePhase) + 0.025 * Math.cos(ang * 2.0 - tp.phase * 0.8);
+        const locF = Math.cos(ang) * headLenR * wob;
+        const locR = Math.sin(ang) * headWidR * wob;
+        const u = fU * locF + rU * locR;
+        const v = fV * locF + rV * locR;
+        ring[i] = projectSurfaceUV(lz.pos, lz.normal, lz.wallIdx, axU, axV, u, v, allowRoof);
+      }
+
+      if (!onlyWireForMorph) {
+        tmpC0[0] = centerPt.pos[0] + centerPt.normal[0] * fillLift;
+        tmpC0[1] = centerPt.pos[1] + centerPt.normal[1] * fillLift;
+        tmpC0[2] = centerPt.pos[2] + centerPt.normal[2] * fillLift;
+        for (let i = 0; i < headSegs; i++) {
+          const aPt = ring[i];
+          const bPt = ring[(i + 1) % headSegs];
+          if (reliefOn && (!aPt.hit || !bPt.hit || !centerPt.hit)) continue;
+          tmpC1[0] = aPt.pos[0] + aPt.normal[0] * fillLift;
+          tmpC1[1] = aPt.pos[1] + aPt.normal[1] * fillLift;
+          tmpC1[2] = aPt.pos[2] + aPt.normal[2] * fillLift;
+          tmpC2[0] = bPt.pos[0] + bPt.normal[0] * fillLift;
+          tmpC2[1] = bPt.pos[1] + bPt.normal[1] * fillLift;
+          tmpC2[2] = bPt.pos[2] + bPt.normal[2] * fillLift;
+          emitter.tri(tmpC0, tmpC1, tmpC2, fillCol[0], fillCol[1], fillCol[2], fillAlpha);
+        }
+      }
+      if (onlyFillForMorph) return;
+
+      // Contour filaire doodle de la tête
+      for (let i = 0; i < headSegs; i++) {
+        const aPt = ring[i];
+        const bPt = ring[(i + 1) % headSegs];
+        if (reliefOn && (!aPt.hit || !bPt.hit)) continue;
+        emitRibbon(aPt.pos, aPt.normal, bPt.pos, bPt.normal, wireHalfW, wireLift, wireCol[0], wireCol[1], wireCol[2], wireAlpha);
+      }
+
+      // 2. Queue de têtard ondulante en trait souple
+      const tailLenM = R * tr.tailLen;
+      const tailAmp = R * (0.28 + 0.16 * tp.smoothSwing);
+      for (let s = 0; s <= tailSegs; s++) {
+        const t = s / tailSegs;
+        const backDist = headLenR * 0.90 + t * tailLenM;
+        const wave = Math.sin(tp.tailPhase - t * 4.4) * tailAmp * Math.pow(t, 0.85);
+        const u = -fU * backDist + rU * wave;
+        const v = -fV * backDist + rV * wave;
+        tp.tmpTail[s] = projectSurfaceUV(lz.pos, lz.normal, lz.wallIdx, axU, axV, u, v, allowRoof);
+      }
+      for (let s = 0; s < tailSegs; s++) {
+        const tMid = (s + 0.5) / tailSegs;
+        const aPt = tp.tmpTail[s];
+        const bPt = tp.tmpTail[s + 1];
+        if (reliefOn && (!aPt.hit || !bPt.hit)) continue;
+        const hw = wireHalfW * (1.28 - 0.82 * tMid);
+        emitRibbon(aPt.pos, aPt.normal, bPt.pos, bPt.normal, hw, wireLift, wireCol[0], wireCol[1], wireCol[2], wireAlpha);
+      }
+
+      // 3. 6 pattes articulées IK 2-os planaires (hanche -> genou -> pied)
+      const legs = tp.legs;
+      const subdivSteps = isRemote ? 1 : 2;
+      for (let i = 0; i < TADPOLE_LEG_COUNT; i++) {
+        const leg = legs[i];
+        const def = leg.def;
+        const hipAng = def.hipAng;
+        const hipLocF = Math.cos(hipAng) * headLenR * 0.92;
+        const hipLocR = Math.sin(hipAng) * headWidR * 0.92;
+        const hU = fU * hipLocF + rU * hipLocR;
+        const hV = fV * hipLocF + rV * hipLocR;
+
+        const footU = leg.footU * popScale;
+        const footV = leg.footV * popScale;
+        const stepLiftArc = leg.stepping ? Math.sin(leg.stepT * Math.PI) * R * 0.16 : 0.0;
+        const fEffU = footU + fU * stepLiftArc * 0.3;
+        const fEffV = footV + fV * stepLiftArc * 0.3;
+
+        const L1 = def.upper * R * 1.15;
+        const L2 = def.lower * R * 1.15;
+        const dx = fEffU - hU;
+        const dy = fEffV - hV;
+        let d = Math.hypot(dx, dy);
+        const maxD = Math.max(1e-4, (L1 + L2) * 0.98);
+        const minD = Math.max(1e-4, Math.abs(L1 - L2) + 0.002);
+        d = clamp(d, minD, maxD);
+        const invRaw = Math.hypot(dx, dy) > 1e-5 ? (1.0 / Math.hypot(dx, dy)) : 0.0;
+        const ux = invRaw > 0 ? dx * invRaw : rU * def.side;
+        const uy = invRaw > 0 ? dy * invRaw : rV * def.side;
+        const cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2.0 * L1 * d), -1.0, 1.0);
+        const sinA = Math.sqrt(Math.max(0.0, 1.0 - cosA * cosA));
+        // Choisir la perpendiculaire qui plie le genou vers l'avant (paires 0/1) ou vers l'arrière (paire 2)
+        let px = -uy;
+        let py = ux;
+        const prefDirU = fU * def.bendSign;
+        const prefDirV = fV * def.bendSign;
+        if (px * prefDirU + py * prefDirV < 0.0) {
+          px = -px;
+          py = -py;
+        }
+        const kU = hU + (ux * cosA + px * sinA) * L1;
+        const kV = hV + (uy * cosA + py * sinA) * L1;
+        const tipU = hU + ux * d;
+        const tipV = hV + uy * d;
+
+        emitSubdivWire(hU, hV, kU, kV, legHalfW, wireCol[0], wireCol[1], wireCol[2], wireAlpha, subdivSteps);
+        emitSubdivWire(kU, kV, tipU, tipV, legHalfW * 0.86, wireCol[0], wireCol[1], wireCol[2], wireAlpha, subdivSteps);
+        emitJointDot(kU, kV, legHalfW * 1.45, wireCol[0], wireCol[1], wireCol[2], wireAlpha);
+        emitJointDot(tipU, tipV, legHalfW * 1.65, wireCol[0], wireCol[1], wireCol[2], wireAlpha);
+      }
+
+      // 4. Visage doodle : 2 yeux (clignement / joie swing) + petit sourire
+      const isBlinking = tp.blinkDur > 0.0;
+      const isHappy = tp.smoothSwing > 0.20;
+      const eyeFwd = headLenR * 0.36;
+      const eyeLat = headWidR * 0.36;
+      const eyeRad = R * 0.14;
+      for (let side = -1; side <= 1; side += 2) {
+        const eU = fU * eyeFwd + rU * (side * eyeLat);
+        const eV = fV * eyeFwd + rV * (side * eyeLat);
+        if (isHappy) {
+          // Arc de joie ^
+          emitSubdivWire(eU - rU * eyeRad * 0.9, eV - rV * eyeRad * 0.9, eU + fU * eyeRad * 0.7, eV + fV * eyeRad * 0.7, wireHalfW * 0.85, wireCol[0], wireCol[1], wireCol[2], wireAlpha, 1);
+          emitSubdivWire(eU + fU * eyeRad * 0.7, eV + fV * eyeRad * 0.7, eU + rU * eyeRad * 0.9, eV + rV * eyeRad * 0.9, wireHalfW * 0.85, wireCol[0], wireCol[1], wireCol[2], wireAlpha, 1);
+        } else if (isBlinking) {
+          emitSubdivWire(eU - rU * eyeRad * 0.9, eV - rV * eyeRad * 0.9, eU + rU * eyeRad * 0.9, eV + rV * eyeRad * 0.9, wireHalfW * 0.85, wireCol[0], wireCol[1], wireCol[2], wireAlpha, 1);
+        } else {
+          emitJointDot(eU, eV, eyeRad, wireCol[0], wireCol[1], wireCol[2], wireAlpha);
+        }
+      }
+      // Petit sourire doodle à l'avant du visage
+      const mouthFwd = headLenR * 0.62;
+      const mouthW = headWidR * 0.24;
+      const mouthDip = headLenR * (isHappy ? 0.14 : 0.08);
+      const mL_U = fU * mouthFwd - rU * mouthW;
+      const mL_V = fV * mouthFwd - rV * mouthW;
+      const mM_U = fU * (mouthFwd - mouthDip);
+      const mM_V = fV * (mouthFwd - mouthDip);
+      const mR_U = fU * mouthFwd + rU * mouthW;
+      const mR_V = fV * mouthFwd + rV * mouthW;
+      emitSubdivWire(mL_U, mL_V, mM_U, mM_V, wireHalfW * 0.72, wireCol[0], wireCol[1], wireCol[2], wireAlpha, 1);
+      emitSubdivWire(mM_U, mM_V, mR_U, mR_V, wireHalfW * 0.72, wireCol[0], wireCol[1], wireCol[2], wireAlpha, 1);
+    }
+
     function captureCreatureGeometry(c, form, scfg, scratchOpt) {
       const prevEm = emitter;
       emitter = morphSnapEmitter;
@@ -6359,6 +6952,8 @@
           drawOctopusCreature3D(c, scfg, 1.0, 1.0, true);
         } else if (form === "paper") {
           drawPaperCreature3D(c, scfg, 1.0, 1.0, true);
+        } else if (form === "tadpole") {
+          drawTadpoleCreature3D(c, scfg, 1.0, 1.0, true, false);
         } else {
           const fr = xyToSphereFrame(c.x, c.y, scfg);
           drawLizardCreature3D(c, fr, scfg, 1.0, 1.0);
@@ -6462,8 +7057,8 @@
       camMorphTransition.fromFov = preCamPoseOpt ? preCamPoseOpt.fov : (Number(activeCamera.fov) || 62.0);
       camMorphTransition.targetFov = toForm === "ptero"
         ? 78.0
-        : ((toForm === "tache" || toForm === "paper")
-          ? ((toForm === "paper" ? params.paperCamMode : params.tacheCamMode) === "center" ? TACHE_CENTER_FOVS[focusZoomLevel] : TACHE_TOPDOWN_FOVS[focusZoomLevel])
+        : ((toForm === "tache" || toForm === "paper" || toForm === "tadpole")
+          ? ((toForm === "paper" ? params.paperCamMode : (toForm === "tadpole" ? params.tadpoleCamMode : params.tacheCamMode)) === "center" ? TACHE_CENTER_FOVS[focusZoomLevel] : TACHE_TOPDOWN_FOVS[focusZoomLevel])
           : 58.0);
       const dstEye = Array.isArray(targetEyeOpt) ? targetEyeOpt : curEye;
       let side = vCross(curDir, [0, 1, 0]);
@@ -6560,6 +7155,7 @@
       if (isPteroForm(localPlayer)) return params.pteroFlightMode === "center";
       if (isTacheForm(localPlayer)) return params.tacheCamMode === "center";
       if (isPaperForm(localPlayer)) return params.paperCamMode === "center";
+      if (isTadpoleForm(localPlayer)) return params.tadpoleCamMode === "center";
       return params.cameraMode === "center";
     }
 
@@ -6706,6 +7302,12 @@
         anchorPos = ppFrom.smoothCenter ? ppFrom.smoothCenter.slice() : lzFrom.pos.slice();
         anchorNormal = ppFrom.smoothNormal ? ppFrom.smoothNormal.slice() : lzFrom.normal.slice();
         anchorFwd = lzFrom.forward ? lzFrom.forward.slice() : [0, 0, -1];
+      } else if (fromForm === "tadpole") {
+        const tpFrom = ensureTadpoleState(c, false);
+        const lzFrom = ensureLizardState(c, false);
+        anchorPos = tpFrom.smoothCenter ? tpFrom.smoothCenter.slice() : lzFrom.pos.slice();
+        anchorNormal = tpFrom.smoothNormal ? tpFrom.smoothNormal.slice() : lzFrom.normal.slice();
+        anchorFwd = lzFrom.forward ? lzFrom.forward.slice() : [0, 0, -1];
       } else if (fromForm === "octopus") {
         const ocFrom = ensureOctopusState(c, false);
         const lzFrom = ensureLizardState(c, false);
@@ -6768,6 +7370,7 @@
             clamp(anchorPos[1] + (anchorNormal[1] * 0.60 + inDir[1] * 0.40) * 0.24 + 0.05, 0.28, 1.04),
             anchorPos[2] + (anchorNormal[2] * 0.68 + inDir[2] * 0.32) * 0.32
           ], 0.24);
+          if (endP[2] > 0.88 && endP[1] < 0.36) endP[1] = 0.36;
           morphStartPos = startP;
           morphEndPos = endP;
           pt.pos = startP.slice();
@@ -6881,6 +7484,44 @@
         morphEndPos = ppNew.smoothCenter.slice();
         anchorPos = ppNew.smoothCenter.slice();
         anchorNormal = ppNew.smoothNormal.slice();
+      } else if (toForm === "tadpole") {
+        const flatModeTp = !isReliefWalkActive(false);
+        if (fromForm === "ptero") {
+          const landing = findLandingWallForPtero(c.ptero, flatModeTp, false);
+          morphStartPos = anchorPos.slice();
+          const wp = surfacePointToXY(landing.point, [0, 0, -1], scfg, false);
+          c.x = wrapX(wp.x);
+          c.y = clampY(wp.y);
+          c.targetX = c.x;
+          c.targetY = c.y;
+          const lz = ensureLizardState(c, false);
+          lz.pos = landing.point.slice();
+          lz.normal = landing.normal.slice();
+          lz.wallIdx = landing.wallIdx;
+          lz.hasGoal = false;
+          lz.linSpeed = 0.0;
+          rebuildLizardTrail(c, lz, scfg, true);
+        } else {
+          const lz = ensureLizardState(c, false);
+          if (flatModeTp) {
+            snapLzToNearestFlatWall(lz);
+          } else {
+            const snapR = snapPointToRelief(lz.pos, lz.normal, lz.forward, 0.45, 0.25, false);
+            if (snapR && snapR.hit) {
+              lz.pos = snapR.point.slice();
+              lz.normal = vNorm(snapR.normal);
+              lz.wallIdx = findNearestWallIdx(lz.pos);
+              lz.forward = vNorm(projectToPlane(lz.forward || buildAnyTangent(lz.normal), lz.normal));
+              lz.right = vNorm(vCross(lz.forward, lz.normal));
+            }
+          }
+        }
+        const tpNew = ensureTadpoleState(c, true);
+        updateTadpoleEntity(c, 0.016, scfg);
+        morphStartPos = morphStartPos || anchorPos.slice();
+        morphEndPos = tpNew.smoothCenter.slice();
+        anchorPos = tpNew.smoothCenter.slice();
+        anchorNormal = tpNew.smoothNormal.slice();
       } else if (toForm === "octopus") {
         const lz = ensureLizardState(c, false);
         if (fromForm === "ptero") {
@@ -6964,9 +7605,11 @@
           ? (c.tache && c.tache.traits ? c.tache.traits.wireRgb : [0.36, 0.94, 0.82])
           : (toForm === "paper"
             ? (c.paper && c.paper.traits ? c.paper.traits.edgeRgb : [0.98, 0.84, 0.24])
-            : (toForm === "octopus"
-              ? (c.octopus && c.octopus.traits ? c.octopus.traits.suckerRgb : [0.99, 0.86, 0.28])
-              : (c.lizard && c.lizard.traits ? c.lizard.traits.crestRgb : [0.98, 0.88, 0.45]))));
+            : (toForm === "tadpole"
+              ? (c.tadpole && c.tadpole.traits ? c.tadpole.traits.wireRgb : [0.55, 0.92, 0.68])
+              : (toForm === "octopus"
+                ? (c.octopus && c.octopus.traits ? c.octopus.traits.suckerRgb : [0.99, 0.86, 0.28])
+                : (c.lizard && c.lizard.traits ? c.lizard.traits.crestRgb : [0.98, 0.88, 0.45])))));
 
       c.morph = {
         active: true,
@@ -7023,6 +7666,20 @@
           if (activeCamera && typeof activeCamera.setCameraModeKey === "function") {
             activeCamera.setCameraModeKey("tache_topdown");
           }
+        } else if (toForm === "tadpole") {
+          params.tadpoleCamMode = "topdown";
+          params.dragSteer = true;
+          resetLizardStick();
+          focusZoomLevel = 1;
+          focusNeedsResetToClose = true;
+          lastFocusFov = -1.0;
+          tacheCamUp = null;
+          prevTacheCamDir = null;
+          resetTacheLoupeUserView(true);
+          tacheCamDist = TACHE_TOPDOWN_DISTS[1] * getTadpoleCamScaleK();
+          if (activeCamera && typeof activeCamera.setCameraModeKey === "function") {
+            activeCamera.setCameraModeKey("tache_topdown");
+          }
         } else if (toForm === "octopus") {
           params.cameraMode = "drone_tps";
           params.dragSteer = true;
@@ -7066,6 +7723,11 @@
           plannedEndEye = params.paperCamMode === "center"
             ? scfg.skyCenter.slice()
             : clampPointInsideRoom(vAddScaled(c.paper.smoothCenter, c.paper.smoothNormal, distPp), 0.10);
+        } else if (toForm === "tadpole" && c.tadpole) {
+          const distTp = TACHE_TOPDOWN_DISTS[focusZoomLevel] * getTadpoleCamScaleK();
+          plannedEndEye = params.tadpoleCamMode === "center"
+            ? scfg.skyCenter.slice()
+            : clampPointInsideRoom(vAddScaled(c.tadpole.smoothCenter, c.tadpole.smoothNormal, distTp), 0.10);
         } else {
           const poseEst = getDroneAnchorPose(scfg);
           const steadyEst = computeSteadyDronePose(scfg, params.cameraMode, poseEst);
@@ -7112,26 +7774,28 @@
         }
         return;
       }
-      // Raccord bit-à-bit amibe / papier : déléguer au rendu live dès settleU
-      if ((m.toForm === "tache" || m.toForm === "paper") && u >= settleU && Math.abs(inertiaK) < 1e-5) {
+      // Raccord bit-à-bit amibe / papier / têtard : déléguer au rendu live dès settleU
+      if ((m.toForm === "tache" || m.toForm === "paper" || m.toForm === "tadpole") && u >= settleU && Math.abs(inertiaK) < 1e-5) {
         const prevEm = emitter;
         emitter = outEm;
         try {
           if (m.toForm === "tache") drawTacheCreature3D(c, scfg, popScale, alphaMul, false, false);
+          else if (m.toForm === "tadpole") drawTadpoleCreature3D(c, scfg, popScale, alphaMul, false, false);
           else drawPaperCreature3D(c, scfg, popScale, alphaMul, false);
         } finally {
           emitter = prevEm;
         }
         return;
       }
-      // Fondu progressif de l'intérieur translucide de l'amibe entre u = 0.68 et settleU (évite le pop à u = 1.0)
-      if (m.toForm === "tache" && !isTachePaperMode(c) && u > 0.68) {
+      // Fondu progressif de l'intérieur translucide de l'amibe / du têtard entre u = 0.68 et settleU (évite le pop à u = 1.0)
+      if ((m.toForm === "tache" && !isTachePaperMode(c) || m.toForm === "tadpole") && u > 0.68) {
         const fillFade = smootherstep01(clamp((u - 0.68) / Math.max(0.05, settleU - 0.68), 0.0, 1.0));
         if (fillFade > 0.01) {
           const prevEm = emitter;
           emitter = outEm;
           try {
-            drawTacheCreature3D(c, scfg, popScale, alphaMul * fillFade, false, true);
+            if (m.toForm === "tadpole") drawTadpoleCreature3D(c, scfg, popScale, alphaMul * fillFade, false, true);
+            else drawTacheCreature3D(c, scfg, popScale, alphaMul * fillFade, false, true);
           } finally {
             emitter = prevEm;
           }
@@ -8878,6 +9542,13 @@
           cb(oc, opp.smoothCenter || (oc.lizard ? oc.lizard.pos : [0, 0.6, 0]), pRad, oi);
           continue;
         }
+        if (isTadpoleForm(oc) && oc.tadpole) {
+          const otp = oc.tadpole;
+          const tpSc = clamp(Number(paramsRef.tadpoleScale) || 1.0, 0.35, 2.5);
+          const tpRad = (otp.traits ? otp.traits.baseRadius * otp.traits.sizeMult : 0.075) * paramsRef.size * tpSc * 1.35;
+          cb(oc, otp.smoothCenter || (oc.lizard ? oc.lizard.pos : [0, 0.6, 0]), tpRad, oi);
+          continue;
+        }
         if (isOctopusForm(oc) && oc.octopus) {
           const ooc = oc.octopus;
           const oSc = clamp(Number(paramsRef.octopusScale) || 1.0, 0.35, 2.5);
@@ -8915,6 +9586,7 @@
       const isSky = isLizardSky();
       const isTacheEntity = isTacheForm(c);
       const isPaperEntity = isPaperForm(c);
+      const isTadpoleEntity = isTadpoleForm(c);
       const isOctopusEntity = isOctopusForm(c);
       const octoRelief = octopusUsesReliefWalk(c);
       const entityRelief = isReliefWalkActive(c);
@@ -8922,7 +9594,7 @@
       if (!isOctopusEntity && lz.edgeTurnRem) lz.edgeTurnRem = 0.0;
       if (lz.lastSyncedX !== undefined && wrapDist(lz.lastSyncedX, lz.lastSyncedY, c.x, c.y) > 45.0) {
         rebuildLizardTrail(c, lz, scfg);
-      } else if (!isSky && !isTacheEntity && !isOctopusEntity && !isPaperEntity && lz.trail && lz.trail.length > 0) {
+      } else if (!isSky && !isTacheEntity && !isOctopusEntity && !isPaperEntity && !isTadpoleEntity && lz.trail && lz.trail.length > 0) {
         const lastTr = lz.trail[lz.trail.length - 1];
         if (lastTr && lastTr.pos && Math.hypot(lz.pos[0] - lastTr.pos[0], lz.pos[1] - lastTr.pos[1], lz.pos[2] - lastTr.pos[2]) > 0.12) {
           rebuildLizardTrail(c, lz, scfg, true);
@@ -8954,7 +9626,7 @@
       const effSize = LIZARD_BASE_SCALE * tr.sizeMult * getEffectiveSize(c);
       const effScale = effSize * kHead;
       const bodyRadM = isSky ? Math.max(0.008, (scfg.walkRadius * Math.PI * 2.0) / WORLD_W) : 0.0022;
-      const maxSpdM = Math.max(0.10, 0.58 * params.speed * tr.speedMult * kHead * (c.isPlayer ? 1.08 : 0.92) * (isTacheEntity ? 0.72 : (isPaperEntity ? 0.78 : (isOctopusEntity ? 0.80 : 1.0))));
+      const maxSpdM = Math.max(0.10, 0.58 * params.speed * tr.speedMult * kHead * (c.isPlayer ? 1.08 : 0.92) * (isTacheEntity ? 0.72 : ((isPaperEntity || isTadpoleEntity) ? 0.78 : (isOctopusEntity ? 0.80 : 1.0))));
       const turnRadiusParam = clamp(Number.isFinite(Number(params.turnRadius)) ? Number(params.turnRadius) : 1.0, 0.2, 2.0);
       const minTurnRadius = turnRadiusParam * 0.22 * effScale;
       const arriveDist = Math.max(0.065 * effScale, minTurnRadius * 0.48);
@@ -8968,9 +9640,13 @@
       if (
         c.isPlayer &&
         !isSwinging &&
-        !isTacheEntity &&
-        !isOctopusEntity &&
         !isPaperEntity &&
+        !isTadpoleEntity &&
+        (
+          (!isTacheEntity && !isOctopusEntity && isLizardFollowStickMode()) ||
+          (isOctopusEntity && isOctopusStickTpsMode()) ||
+          (isTacheEntity && isTacheStickTopdownMode())
+        ) &&
         lizardStick.active &&
         lizardStick.mag > 0.05
       ) {
@@ -8978,14 +9654,29 @@
         const camPoseStick = activeCamera && typeof activeCamera.getEffectivePose === "function"
           ? activeCamera.getEffectivePose()
           : null;
-        const camDirStick = (camPoseStick && Array.isArray(camPoseStick.direction) && camPoseStick.direction.length >= 3)
-          ? camPoseStick.direction
-          : lz.forward;
-        const fwdProj = projectToPlane(camDirStick, lz.normal);
-        const fwdLen = Math.hypot(fwdProj[0], fwdProj[1], fwdProj[2]);
-        const fwdBasis = fwdLen > 1e-4
-          ? [fwdProj[0] / fwdLen, fwdProj[1] / fwdLen, fwdProj[2] / fwdLen]
-          : lz.forward.slice();
+        let fwdBasis;
+        if (isTacheEntity && isTacheStickTopdownMode()) {
+          // En vue dessus orthogonale, camDir pointe selon -lz.normal : projeter tacheCamUp (ou cam.up) donne le haut écran
+          const upRef = (tacheCamUp && Math.hypot(tacheCamUp[0], tacheCamUp[1], tacheCamUp[2]) > 1e-4)
+            ? tacheCamUp
+            : ((camPoseStick && Array.isArray(camPoseStick.up) && camPoseStick.up.length >= 3) ? camPoseStick.up : [0, 1, 0]);
+          const upProj = projectToPlane(upRef, lz.normal);
+          const upLen = Math.hypot(upProj[0], upProj[1], upProj[2]);
+          fwdBasis = upLen > 1e-4 ? [upProj[0] / upLen, upProj[1] / upLen, upProj[2] / upLen] : lz.forward.slice();
+        } else {
+          const camDirStick = (isOctopusEntity && Array.isArray(ocTpsCamFwd))
+            ? (Math.abs(tpsOrbitYaw) > 1e-4
+              ? projectToPlane(rotateAroundAxis(ocTpsCamFwd, lz.normal, tpsOrbitYaw), lz.normal)
+              : ocTpsCamFwd)
+            : ((camPoseStick && Array.isArray(camPoseStick.direction) && camPoseStick.direction.length >= 3)
+              ? camPoseStick.direction
+              : lz.forward);
+          const fwdProj = projectToPlane(camDirStick, lz.normal);
+          const fwdLen = Math.hypot(fwdProj[0], fwdProj[1], fwdProj[2]);
+          fwdBasis = fwdLen > 1e-4
+            ? [fwdProj[0] / fwdLen, fwdProj[1] / fwdLen, fwdProj[2] / fwdLen]
+            : lz.forward.slice();
+        }
         const rightBasis = vNorm(vCross(fwdBasis, lz.normal));
         const sx = lizardStick.nx;
         const sy = lizardStick.ny;
@@ -9193,7 +9884,7 @@
       const cosAng = clamp(vDot(lz.forward, desiredDir), -1.0, 1.0);
       const angDiff = Math.atan2(sinAng, cosAng);
       const nearGoal = wantsMove && !stickDriven && goalDist < Math.max(0.28 * effScale, minTurnRadius * 2.5);
-      const minAlign = stickDriven ? 0.32 : (nearGoal ? 0.22 : 0.55);
+      const minAlign = ((isOctopusEntity || isTacheEntity) && stickDriven) ? 0.08 : (stickDriven ? 0.32 : (nearGoal ? 0.22 : 0.55));
       const alignFactor = clamp(minAlign + (1.0 - minAlign) * Math.max(0.0, (cosAng + 1.0) * 0.5), minAlign, 1.0);
       const targetLin = wantsMove
         ? (stickDriven ? (maxSpdM * stickSpeedMul) : Math.min(maxSpdM, Math.max(0.10 * effScale, goalDist * 2.2))) * alignFactor
@@ -9203,8 +9894,13 @@
 
       // Virage doux autour de la normale (zéro écrasement de l'échine, sans orbite autour de la cible)
       let turnRate = c.isPlayer ? 6.5 : 4.8;
+      if (isTacheEntity && stickDriven) {
+        turnRate = Math.max(turnRate, 11.0);
+      } else if (isOctopusEntity && stickDriven) {
+        turnRate = Math.max(turnRate, 8.5);
+      }
       if (otherRepelDir) turnRate = Math.max(turnRate, 5.2 + Math.min(otherMaxProx, 1.5) * 2.2);
-      if (minTurnRadius > 1e-4) {
+      if (minTurnRadius > 1e-4 && !((isOctopusEntity || isTacheEntity) && stickDriven)) {
         const urgent = colliderTriggered || otherMaxProx > 0.75;
         let effMinR = urgent ? minTurnRadius * 0.68 : minTurnRadius;
         if (nearGoal) {
@@ -9380,7 +10076,7 @@
       lz.phase += dt * phaseRate;
       const effUndul = tr.undulation * Math.max(0.06 + 0.94 * lz.moveBlend, swingBoost * 1.45);
 
-      if (!isTacheEntity && !isOctopusEntity && !isPaperEntity) {
+      if (!isTacheEntity && !isOctopusEntity && !isPaperEntity && !isTadpoleEntity) {
         const lastTrail = lz.trail[lz.trail.length - 1];
         const minSpacing = Math.max(0.005, 0.010 * effScale);
         if (!lastTrail || (lz.distAccum - lastTrail.s) >= minSpacing) {
@@ -9417,7 +10113,7 @@
       c.angle = Math.atan2(vDot(fLocal, frOut.south), vDot(fLocal, frOut.east));
 
       // 4 pattes ancrées sur la surface (trot diagonal par paires, IK 2 os Al-Kashi)
-      if (isTacheEntity || isOctopusEntity) return;
+      if (isTacheEntity || isOctopusEntity || isTadpoleEntity) return;
       const stepDur = isSwinging ? 0.08 : clamp(0.14 / Math.max(0.35, params.speed * (0.55 + spdNorm * 0.85)), 0.06, 0.28);
       let pair0Busy = false;
       let pair1Busy = false;
@@ -10069,6 +10765,7 @@
       if (isHybridOctopusActive()) forms.push("octopus");
       if (isHybridPteroActive()) forms.push("ptero");
       if (isHybridTacheActive()) forms.push("tache");
+      if (isHybridTadpoleActive()) forms.push("tadpole");
       if (isPaperUnlockedForDice()) forms.push("paper");
       return forms;
     }
@@ -10086,6 +10783,7 @@
       const startForm = forms[Math.floor(Math.random() * forms.length)] || "lizard";
       localPlayer.form = startForm;
       localPlayer.morph = null;
+      resetHybridDiceUrn();
       if (startForm === "ptero") {
         const pt = ensurePteroState(localPlayer, true);
         pt.pos = pickRandomRoomFlightPoint(0.28);
@@ -10115,6 +10813,14 @@
         ensurePaperState(localPlayer, true);
         updatePaperEntity(localPlayer, 0.016, getSkyConfig());
         params.paperCamMode = params.paperCamMode === "center" ? "center" : "topdown";
+        params.dragSteer = true;
+      } else if (startForm === "tadpole") {
+        deactivateMouchePteroForLocal(false);
+        localPlayer.emoji = (TADPOLE_FB_PREFIX + String(localPlayer.genome.code || "C")).slice(0, 10);
+        ensureLizardState(localPlayer, true);
+        ensureTadpoleState(localPlayer, true);
+        updateTadpoleEntity(localPlayer, 0.016, getSkyConfig());
+        params.tadpoleCamMode = params.tadpoleCamMode === "center" ? "center" : "topdown";
         params.dragSteer = true;
       } else if (startForm === "octopus") {
         deactivateMouchePteroForLocal(false);
@@ -10177,6 +10883,11 @@
     let isSleeping = false;
     let lastActivityMs = Date.now();
     let hiddenSinceMs = 0;
+    let lastMiniGameInputMs = 0;
+    let lastMiniGameHeartbeatMs = 0;
+    let wasMiniGameOpen = false;
+    let lastDocMoveActivityMs = 0;
+    let lastGhostPurgeMs = 0;
 
     // Firebase RTDB
     let fbApp = null;
@@ -10191,9 +10902,13 @@
     let fbJoinNotifEnabled = true;
     let fbUsersRef = null;
     let fbMetaRef = null;
+    let fbInfoConnRef = null;
+    let fbInfoConnHandler = null;
     let fbInitializedUsers = false;
     let needsRemakeOnNextClick = false;
     let fbSlotId = null;
+    let fbOnDisconnectSlotId = null;
+    let fbUnloadedSlot = false;
     let fbClaimingSlot = false;
     let fbEvicted = false;
     let lastPteroSyncMs = 0;
@@ -10240,8 +10955,68 @@
         !isPteroForm(localPlayer) &&
         !isTacheForm(localPlayer) &&
         !isPaperForm(localPlayer) &&
+        !isTadpoleForm(localPlayer) &&
         !isOctopusForm(localPlayer)
       );
+    }
+
+    function isOctopusStickTpsMode() {
+      return Boolean(
+        params.enabled &&
+        !portalSuspended &&
+        params.cameraMode === "drone_tps" &&
+        isOctopusForm(localPlayer)
+      );
+    }
+
+    function isAnyStickTpsMode() {
+      return isLizardFollowStickMode() || isOctopusStickTpsMode();
+    }
+
+    function isOctopusCenterCamMode() {
+      return Boolean(
+        params.enabled &&
+        !portalSuspended &&
+        isOctopusForm(localPlayer) &&
+        params.cameraMode === "center"
+      );
+    }
+
+    function isTacheCenterCamMode() {
+      return Boolean(
+        params.enabled &&
+        !portalSuspended &&
+        isTacheForm(localPlayer) &&
+        params.tacheCamMode === "center"
+      );
+    }
+
+    function isTadpoleCenterCamMode() {
+      return Boolean(
+        params.enabled &&
+        !portalSuspended &&
+        isTadpoleForm(localPlayer) &&
+        params.tadpoleCamMode === "center"
+      );
+    }
+
+    function isFreeLookCenterCamMode() {
+      return isOctopusCenterCamMode() || isTacheCenterCamMode() || isTadpoleCenterCamMode();
+    }
+
+    function isTacheStickTopdownMode() {
+      return Boolean(
+        params.enabled &&
+        !portalSuspended &&
+        !isSleeping &&
+        isTacheForm(localPlayer) &&
+        params.tacheCamMode === "topdown" &&
+        params.tacheTopdownStick !== false
+      );
+    }
+
+    function isAnyDirectionalStickMode() {
+      return isAnyStickTpsMode() || isTacheStickTopdownMode();
     }
 
     function ensureLizardStickHud() {
@@ -10325,6 +11100,7 @@
       if (!activeCamera) return;
       const isTacheCenter = (isTacheForm(localPlayer) && params.tacheCamMode === "center")
         || (isPaperForm(localPlayer) && params.paperCamMode === "center")
+        || (isTadpoleForm(localPlayer) && params.tadpoleCamMode === "center")
         || (isPteroForm(localPlayer) && params.pteroFlightMode === "center");
       if (params.cameraMode !== "center" && !isTacheCenter) return;
       const scfg = getSkyConfig();
@@ -10350,11 +11126,62 @@
     let droneLookVel = [0, 0, 0];
     let droneAutoLookPos = null;
     let droneAutoLookVel = [0, 0, 0];
+    let ocTpsCamFwd = null;
+    let ocTpsPrevNormal = null;
+    let tpsOrbitYaw = 0.0;
+    let tpsOrbitPitch = 0.0;
+    let tpsOrbitTargetYaw = 0.0;
+    let tpsOrbitTargetPitch = 0.0;
+    let tpsPrevPoseFwd = null;
+    const tpsCamDrag = { active: false, pointerId: -1, lastX: 0, lastY: 0 };
+
+    function parallelTransportTangent(vec, fromNorm, toNorm) {
+      let out = vec ? vec.slice() : buildAnyTangent(toNorm);
+      if (fromNorm && toNorm) {
+        const d = clamp(vDot(fromNorm, toNorm), -1.0, 1.0);
+        if (d < 0.99999 && d > -0.9999) {
+          const axis = vCross(fromNorm, toNorm);
+          const aLen = Math.hypot(axis[0], axis[1], axis[2]);
+          if (aLen > 1e-5) {
+            out = rotateAroundAxis(out, [axis[0] / aLen, axis[1] / aLen, axis[2] / aLen], Math.acos(d));
+          }
+        }
+      }
+      const proj = projectToPlane(out, toNorm);
+      const pLen = Math.hypot(proj[0], proj[1], proj[2]);
+      return pLen > 1e-4 ? [proj[0] / pLen, proj[1] / pLen, proj[2] / pLen] : buildAnyTangent(toNorm);
+    }
+
+    function resetTpsUserOrbit(immediate) {
+      tpsOrbitTargetYaw = 0.0;
+      tpsOrbitTargetPitch = 0.0;
+      tpsPrevPoseFwd = null;
+      if (immediate) {
+        tpsOrbitYaw = 0.0;
+        tpsOrbitPitch = 0.0;
+        ocTpsCamFwd = null;
+        ocTpsPrevNormal = null;
+      }
+    }
+
+    function applyTpsOrbitDrag(dx, dy) {
+      const invMode = activeCamera && activeCamera.invertDragMode ? activeCamera.invertDragMode : "none";
+      const dirX = (invMode === "both" || invMode === "x") ? -1.0 : 1.0;
+      const dirY = (invMode === "both" || invMode === "y") ? -1.0 : 1.0;
+      const dYaw = dx * 0.0065 * dirX;
+      const dPitch = -dy * 0.0052 * dirY;
+      tpsOrbitTargetYaw += dYaw;
+      tpsOrbitTargetPitch = clamp(tpsOrbitTargetPitch + dPitch, -0.42, 0.85);
+      focusNeedsResetToClose = true;
+      lastActivityMs = Date.now();
+    }
+
     function resetDroneSmoothState() {
       droneEyeVel[0] = 0; droneEyeVel[1] = 0; droneEyeVel[2] = 0;
       droneLookVel[0] = 0; droneLookVel[1] = 0; droneLookVel[2] = 0;
       droneAutoLookPos = null;
       droneAutoLookVel[0] = 0; droneAutoLookVel[1] = 0; droneAutoLookVel[2] = 0;
+      resetTpsUserOrbit(true);
     }
     function smoothDampVec3(cur, vel, target, smoothTime, maxSpeed, dt) {
       const st = Math.max(0.04, smoothTime);
@@ -10416,7 +11243,8 @@
         !isSleeping &&
         !isDelegatedToMouchePtero() &&
         ((isTacheForm(localPlayer) && params.tacheCamMode === "topdown") ||
-         (isPaperForm(localPlayer) && params.paperCamMode === "topdown"))
+         (isPaperForm(localPlayer) && params.paperCamMode === "topdown") ||
+         (isTadpoleForm(localPlayer) && params.tadpoleCamMode === "topdown"))
       );
     }
 
@@ -10490,6 +11318,15 @@
         return {
           pos: pp.smoothCenter ? pp.smoothCenter.slice() : lz.pos.slice(),
           normal: pp.smoothNormal ? pp.smoothNormal.slice() : lz.normal.slice(),
+          fwd: lz.forward ? lz.forward.slice() : [0, 0, -1]
+        };
+      }
+      if (isTadpoleForm(localPlayer)) {
+        const tp = ensureTadpoleState(localPlayer, false);
+        const lz = ensureLizardState(localPlayer, false);
+        return {
+          pos: tp.smoothCenter ? tp.smoothCenter.slice() : lz.pos.slice(),
+          normal: tp.smoothNormal ? tp.smoothNormal.slice() : lz.normal.slice(),
           fwd: lz.forward ? lz.forward.slice() : [0, 0, -1]
         };
       }
@@ -10626,13 +11463,15 @@
       const isPteroNow = isPteroForm(localPlayer);
       const isTacheNow = !isPteroNow && isTacheForm(localPlayer);
       const isPaperNow = !isPteroNow && !isTacheNow && isPaperForm(localPlayer);
-      const isOctopusNow = !isPteroNow && !isTacheNow && !isPaperNow && isOctopusForm(localPlayer);
+      const isTadpoleNow = !isPteroNow && !isTacheNow && !isPaperNow && isTadpoleForm(localPlayer);
+      const isOctopusNow = !isPteroNow && !isTacheNow && !isPaperNow && !isTadpoleNow && isOctopusForm(localPlayer);
       const isCompact = Boolean(params.compactAlienMenu) && !isPteroNow && !delegatedMp;
       domAlienCam.style.display = delegatedMp ? "none" : "";
       domAlienCam.classList.toggle("is-compact", isCompact);
       domAlienCam.classList.toggle("is-ptero", isPteroNow);
       domAlienCam.classList.toggle("is-tache", isTacheNow);
       domAlienCam.classList.toggle("is-paper", isPaperNow);
+      domAlienCam.classList.toggle("is-tadpole", isTadpoleNow);
       domAlienCam.classList.toggle("is-octopus", isOctopusNow);
       const nativeBubble = typeof document.getElementById === "function"
         ? document.getElementById("alien-action-bubble")
@@ -10646,13 +11485,26 @@
       const pteroWrap = domAlienCam.querySelector("#h2-fm-alien-ptero");
       const tacheWrap = domAlienCam.querySelector("#h2-fm-alien-tache");
       const paperWrap = domAlienCam.querySelector("#h2-fm-alien-paper");
+      const tadpoleWrap = domAlienCam.querySelector("#h2-fm-alien-tadpole");
       const octopusWrap = domAlienCam.querySelector("#h2-fm-alien-octopus");
-      if (lizSimple) lizSimple.style.display = (isPteroNow || isTacheNow || isPaperNow || isOctopusNow) ? "none" : "";
-      if (lizAdv) lizAdv.style.display = (isPteroNow || isTacheNow || isPaperNow || isOctopusNow) ? "none" : "";
+      if (lizSimple) lizSimple.style.display = (isPteroNow || isTacheNow || isPaperNow || isTadpoleNow || isOctopusNow) ? "none" : "";
+      if (lizAdv) lizAdv.style.display = (isPteroNow || isTacheNow || isPaperNow || isTadpoleNow || isOctopusNow) ? "none" : "";
       if (pteroWrap) pteroWrap.style.display = isPteroNow ? "flex" : "none";
       if (tacheWrap) tacheWrap.style.display = isTacheNow ? "flex" : "none";
       if (paperWrap) paperWrap.style.display = isPaperNow ? "flex" : "none";
+      if (tadpoleWrap) tadpoleWrap.style.display = isTadpoleNow ? "flex" : "none";
       if (octopusWrap) octopusWrap.style.display = isOctopusNow ? "flex" : "none";
+      if (tadpoleWrap && isTadpoleNow) {
+        const tpCamBtns = tadpoleWrap.querySelectorAll("[data-fm-tp-cam]");
+        for (let i = 0; i < tpCamBtns.length; i++) {
+          tpCamBtns[i].classList.toggle("active", tpCamBtns[i].getAttribute("data-fm-tp-cam") === params.tadpoleCamMode);
+        }
+        const tpSl = tadpoleWrap.querySelector("#h2-fm-tp-scale-slider");
+        const tpSlVal = tadpoleWrap.querySelector("#h2-fm-tp-scale-val");
+        const tpScCur = clamp(Number(params.tadpoleScale) || 1.0, 0.35, 2.5);
+        if (tpSl) tpSl.value = String(tpScCur.toFixed(2));
+        if (tpSlVal) tpSlVal.textContent = tpScCur.toFixed(2) + "x";
+      }
       if (paperWrap && isPaperNow) {
         const ppCamBtns = paperWrap.querySelectorAll("[data-fm-pp-cam]");
         for (let i = 0; i < ppCamBtns.length; i++) {
@@ -10686,7 +11538,7 @@
           const active =
             (pk === "drone_drag" && params.cameraMode === "drone" && Boolean(params.dragSteer)) ||
             (pk === "drone" && params.cameraMode === "drone" && !params.dragSteer) ||
-            (pk === "drone_tps_drag" && params.cameraMode === "drone_tps" && Boolean(params.dragSteer)) ||
+            ((pk === "stick_tps" || pk === "drone_tps_drag") && params.cameraMode === "drone_tps" && Boolean(params.dragSteer)) ||
             (pk === "center" && params.cameraMode === "center");
           ocPreBtns[i].classList.toggle("active", active);
         }
@@ -10801,7 +11653,7 @@
       } else if (presetKey === "drone") {
         setCameraModeInternal("drone", sm);
         setDragSteerInternal(false, false);
-      } else if (presetKey === "drone_tps_drag") {
+      } else if (presetKey === "stick_tps" || presetKey === "drone_tps_drag") {
         setCameraModeInternal("drone_tps", sm);
         setDragSteerInternal(true, false);
       }
@@ -10869,6 +11721,9 @@
       }
       if (isPaperForm(localPlayer) && params.hybridPaper) {
         return params.paperCamMode === "center" ? "center" : "tache_topdown";
+      }
+      if (isTadpoleForm(localPlayer) && params.hybridTadpole) {
+        return params.tadpoleCamMode === "center" ? "center" : "tache_topdown";
       }
       const mode = params.cameraMode || "center";
       if (isOctopusForm(localPlayer) && (mode === "drone" || mode === "drone_tps" || mode === "drone_crea" || mode === "drone_look")) {
@@ -11084,6 +11939,7 @@
     }
 
     function setTacheCamModeInternal(nextMode, smoothTransition) {
+      resetLizardStick();
       const prevMode = params.tacheCamMode;
       const targetMode = String(nextMode || "topdown") === "center" ? "center" : "topdown";
       const smooth = Boolean(smoothTransition);
@@ -11112,7 +11968,7 @@
         tacheCamUp = null;
         prevTacheCamDir = null;
         isCameraCentered = true;
-        applyBakedWallsState(true);
+        applyBakedWallsState(false);
         refreshCameraEyeAlignment();
         aimCameraAtPoint(tc.smoothCenter, TACHE_CENTER_FOVS[focusZoomLevel], true, 0.016);
         if (prePose && activeCamera) {
@@ -11200,6 +12056,64 @@
       syncAlienCamUi();
     }
 
+    function setTadpoleCamModeInternal(nextMode, smoothTransition) {
+      resetLizardStick();
+      const prevMode = params.tadpoleCamMode;
+      const targetMode = String(nextMode || "topdown") === "center" ? "center" : "topdown";
+      const smooth = Boolean(smoothTransition);
+      const prePose = (smooth && prevMode !== targetMode) ? captureLiveCamState() : null;
+      if (prePose) {
+        alienCamTransition.active = false;
+        if (activeCamera && activeCamera._poseOverride && activeCamera._poseOverride._alienBlend) {
+          activeCamera._poseOverride = alienCamTransition.underlyingOverride || null;
+        }
+      }
+      params.tadpoleCamMode = targetMode;
+      focusZoomLevel = 1;
+      focusNeedsResetToClose = true;
+      lastFocusFov = -1.0;
+      resetTacheLoupeUserView(true);
+      tacheCamDist = TACHE_TOPDOWN_DISTS[1] * getTadpoleCamScaleK();
+      updateCameraLockFlags();
+      const tp = ensureTadpoleState(localPlayer, false);
+      if (params.tadpoleCamMode === "center") {
+        camMorphTransition.active = false;
+        clearDronePoseOverride();
+        droneEyePos = null;
+        tacheCamUp = null;
+        prevTacheCamDir = null;
+        isCameraCentered = true;
+        applyBakedWallsState(false);
+        refreshCameraEyeAlignment();
+        aimCameraAtPoint(tp.smoothCenter, TACHE_CENTER_FOVS[focusZoomLevel], true, 0.016);
+        if (prePose && activeCamera) {
+          activeCamera.yawDeg = activeCamera.targetYawDeg;
+          activeCamera.pitchDeg = activeCamera.targetPitchDeg;
+          activeCamera.fov = activeCamera.targetFov || TACHE_CENTER_FOVS[focusZoomLevel];
+          beginAlienCamTransition(prePose, 0.80);
+        }
+      } else {
+        applyBakedWallsState(true);
+        isCameraCentered = true;
+        if (prePose) {
+          droneEyePos = null;
+          droneTpsLook = null;
+          tacheCamUp = null;
+          prevTacheCamDir = null;
+        }
+        if (activeCamera) {
+          activeCamera.targetFov = TACHE_TOPDOWN_FOVS[focusZoomLevel];
+          if (prePose) activeCamera.fov = TACHE_TOPDOWN_FOVS[focusZoomLevel];
+        }
+        updateDroneCamera(0.016);
+        if (prePose) {
+          beginAlienCamTransition(prePose, 0.80);
+        }
+      }
+      syncCameraSmoothModeKey();
+      syncAlienCamUi();
+    }
+
     function updateDroneCamera(dt) {
       if (!activeCamera) return;
       syncCameraSmoothModeKey();
@@ -11207,7 +12121,8 @@
       const pteroActive = isPteroForm(localPlayer);
       const tacheActive = isTacheForm(localPlayer);
       const paperActive = isPaperForm(localPlayer);
-      if (!spriteFocus.active && !camMorphTransition.active && !pteroActive && !tacheActive && !paperActive && mode !== "drone" && mode !== "drone_tps" && mode !== "drone_crea" && mode !== "drone_look") return;
+      const tadpoleActive = isTadpoleForm(localPlayer);
+      if (!spriteFocus.active && !camMorphTransition.active && !pteroActive && !tacheActive && !paperActive && !tadpoleActive && mode !== "drone" && mode !== "drone_tps" && mode !== "drone_crea" && mode !== "drone_look") return;
 
       // 0a. Raccord caméra Bézier C² sans couture vers / depuis un Sprite 3D cliqué
       if (spriteFocus.active) {
@@ -11339,7 +12254,7 @@
               activeCamera.yawDeg = activeCamera.targetYawDeg = Number(spriteFocus.savedYawDeg) || 0.0;
               activeCamera.pitchDeg = activeCamera.targetPitchDeg = Number(spriteFocus.savedPitchDeg) || 0.0;
               refreshCameraEyeAlignment();
-            } else if (!isPteroForm(localPlayer) && !isTacheForm(localPlayer) && !isPaperForm(localPlayer)) {
+            } else if (!isPteroForm(localPlayer) && !isTacheForm(localPlayer) && !isPaperForm(localPlayer) && !isTadpoleForm(localPlayer)) {
               const scfgRet = getSkyConfig();
               const steady = computeSteadyDronePose(scfgRet, params.cameraMode, getDroneAnchorPose(scfgRet));
               droneEyePos = steady.eye.slice(0, 3);
@@ -11522,12 +12437,13 @@
         return;
       }
 
-      // 0c. Caméra La Tache / Coupage Papier : Top-Down orthogonale multi-plans ou Caméra Centrale zoomée
-      if (tacheActive || paperActive) {
-        const flatEnt = paperActive ? ensurePaperState(localPlayer, false) : ensureTacheState(localPlayer, false);
+      // 0c. Caméra La Tache / Coupage Papier / Têtard Doodle : Top-Down orthogonale multi-plans ou Caméra Centrale zoomée
+      if (tacheActive || paperActive || tadpoleActive) {
+        const flatEnt = paperActive ? ensurePaperState(localPlayer, false) : (tadpoleActive ? ensureTadpoleState(localPlayer, false) : ensureTacheState(localPlayer, false));
         const lz = ensureLizardState(localPlayer, false);
-        const camModeFlat = paperActive ? params.paperCamMode : params.tacheCamMode;
-        const camScaleK = paperActive ? getPaperCamScaleK() : getTacheCamScaleK();
+        const camModeFlat = paperActive ? params.paperCamMode : (tadpoleActive ? params.tadpoleCamMode : params.tacheCamMode);
+        const camScaleK = paperActive ? getPaperCamScaleK() : (tadpoleActive ? getTadpoleCamScaleK() : getTacheCamScaleK());
+        const useBakedInCenter = Boolean(paperActive);
         if (camModeFlat === "center") {
           if (camMorphTransition.active) {
             const lmTcC = localPlayer.morph && localPlayer.morph.active ? localPlayer.morph : null;
@@ -11590,15 +12506,15 @@
             if (!lmTcC && rawC >= 1.0) {
               camMorphTransition.active = false;
               clearDronePoseOverride();
-              applyBakedWallsState(true);
+              applyBakedWallsState(useBakedInCenter);
               refreshCameraEyeAlignment();
             }
             return;
           }
           clearDronePoseOverride();
-          applyBakedWallsState(true);
+          applyBakedWallsState(useBakedInCenter);
           refreshCameraEyeAlignment();
-          if (isCameraCentered && params.autoFollowCamera !== false) {
+          if (isCameraCentered && params.autoFollowCamera !== false && !(isFreeLookCenterCamMode() && activePointers.size > 0)) {
             aimCameraAtPoint(flatEnt.smoothCenter, null, false, dt);
           }
           return;
@@ -11894,7 +12810,7 @@
       }
       const smVal = (activeCamera && typeof activeCamera.getSmoothForMode === "function")
         ? activeCamera.getSmoothForMode(smoothModeKey)
-        : (isOctoCam ? 0.85 : 1.0);
+        : (isOctoCam ? 1.0 : 1.0);
       const smClamped = clamp(smVal, 0.0, 1.5);
       const posRate = 14.0 * Math.exp(-2.55 * smClamped) + (isTps ? 0.48 : (isCrea ? 0.42 : 0.38));
       const alpha = 1.0 - Math.exp(-Math.max(0.004, dt) * posRate);
@@ -12074,7 +12990,7 @@
           droneEyePos = targetEye.slice();
           droneEyeVel[0] = 0; droneEyeVel[1] = 0; droneEyeVel[2] = 0;
         } else if (isOctoCam) {
-          const smoothTimeEye = clamp(1.15 / Math.max(0.45, posRate), 0.28, 0.72);
+          const smoothTimeEye = clamp(1.15 / Math.max(0.45, posRate), 0.28, 1.25);
           smoothDampVec3(droneEyePos, droneEyeVel, targetEye, smoothTimeEye, 2.6 * scaleMul, safeCamDt);
         } else {
           droneEyePos[0] += (targetEye[0] - droneEyePos[0]) * alphaPosCrea;
@@ -12085,7 +13001,7 @@
           droneTpsLook = targetLook.slice();
           droneLookVel[0] = 0; droneLookVel[1] = 0; droneLookVel[2] = 0;
         } else if (isOctoCam) {
-          const smoothTimeLook = clamp(1.15 / Math.max(0.45, posRate), 0.28, 0.72) * 0.75;
+          const smoothTimeLook = clamp(1.15 / Math.max(0.45, posRate), 0.28, 1.25) * 0.75;
           smoothDampVec3(droneTpsLook, droneLookVel, targetLook, smoothTimeLook, 2.8 * scaleMul, safeCamDt);
         } else {
           droneTpsLook[0] += (targetLook[0] - droneTpsLook[0]) * alphaLookCrea;
@@ -12155,24 +13071,102 @@
         return;
       }
 
+      const isUserOrbitingTps = Boolean(isTps && (activePointers.size >= 2 || tpsCamDrag.active));
       const upOff = isTps ? (0.28 * scaleMul) : (0.48 * droneDistMult);
       const backOff = isTps ? (0.44 * scaleMul) : (0.34 * droneDistMult);
+      let camFwd = pose.fwd;
+      let effUp = upOff;
+      let effBack = backOff;
+      let tpsElev = 0.0;
+      let tpsBaseElev = 0.0;
+      if (isTps) {
+        if (!isUserOrbitingTps) {
+          const isMovingTps = Boolean((lizardStick.active && lizardStick.mag > 0.05) || (localPlayer && localPlayer.isMoving));
+          const pitchRetRate = isOctoCam ? (isMovingTps ? 0.95 : 0.25) : (isMovingTps ? 0.90 : 0.35);
+          const yawRetRate = isOctoCam ? (isMovingTps ? 0.65 : 0.20) : (isMovingTps ? 0.75 : 0.35);
+          tpsOrbitTargetPitch *= Math.exp(-safeCamDt * pitchRetRate);
+          tpsOrbitTargetYaw *= Math.exp(-safeCamDt * yawRetRate);
+          if (Math.abs(tpsOrbitTargetPitch) < 1e-4) tpsOrbitTargetPitch = 0.0;
+          if (Math.abs(tpsOrbitTargetYaw) < 1e-4) tpsOrbitTargetYaw = 0.0;
+        }
+        const aOrbTps = 1.0 - Math.exp(-safeCamDt * 12.0);
+        tpsOrbitYaw += (tpsOrbitTargetYaw - tpsOrbitYaw) * aOrbTps;
+        tpsOrbitPitch += (tpsOrbitTargetPitch - tpsOrbitPitch) * aOrbTps;
+        const dist = Math.hypot(backOff, upOff);
+        tpsBaseElev = Math.atan2(upOff, backOff);
+        tpsElev = clamp(tpsBaseElev + tpsOrbitPitch, 0.14, 1.42);
+        effUp = dist * Math.sin(tpsElev);
+        effBack = dist * Math.cos(tpsElev);
+        if (isOctoCam) {
+          if (!ocTpsCamFwd || !ocTpsPrevNormal) {
+            const p0 = projectToPlane(pose.fwd, pose.normal);
+            const p0Len = Math.hypot(p0[0], p0[1], p0[2]);
+            ocTpsCamFwd = p0Len > 1e-4 ? [p0[0] / p0Len, p0[1] / p0Len, p0[2] / p0Len] : buildAnyTangent(pose.normal);
+            ocTpsPrevNormal = pose.normal.slice();
+          } else {
+            ocTpsCamFwd = parallelTransportTangent(ocTpsCamFwd, ocTpsPrevNormal, pose.normal);
+            ocTpsPrevNormal = pose.normal.slice();
+          }
+          if (lizardStick.active && activePointers.size === 1 && lizardStick.ny > 0.45 && Math.abs(lizardStick.nx) > 0.20) {
+            const assistAng = -lizardStick.nx * (lizardStick.ny - 0.45) * 0.85 * safeCamDt;
+            const rotAssist = projectToPlane(rotateAroundAxis(ocTpsCamFwd, pose.normal, assistAng), pose.normal);
+            const raLen = Math.hypot(rotAssist[0], rotAssist[1], rotAssist[2]);
+            if (raLen > 1e-4) ocTpsCamFwd = [rotAssist[0] / raLen, rotAssist[1] / raLen, rotAssist[2] / raLen];
+          }
+          if (Math.abs(tpsOrbitYaw) > 1e-5) {
+            const orbOc = projectToPlane(rotateAroundAxis(ocTpsCamFwd, pose.normal, tpsOrbitYaw), pose.normal);
+            const oLenOc = Math.hypot(orbOc[0], orbOc[1], orbOc[2]);
+            camFwd = oLenOc > 1e-4 ? [orbOc[0] / oLenOc, orbOc[1] / oLenOc, orbOc[2] / oLenOc] : ocTpsCamFwd;
+          } else {
+            camFwd = ocTpsCamFwd;
+          }
+        } else {
+          if (tpsPrevPoseFwd && (Math.abs(tpsOrbitTargetYaw) > 1e-4 || Math.abs(tpsOrbitYaw) > 1e-4)) {
+            const prevProj = projectToPlane(tpsPrevPoseFwd, pose.normal);
+            const prevLen = Math.hypot(prevProj[0], prevProj[1], prevProj[2]);
+            const curProj = projectToPlane(pose.fwd, pose.normal);
+            const curLen = Math.hypot(curProj[0], curProj[1], curProj[2]);
+            if (prevLen > 1e-4 && curLen > 1e-4) {
+              const pN = [prevProj[0] / prevLen, prevProj[1] / prevLen, prevProj[2] / prevLen];
+              const cN = [curProj[0] / curLen, curProj[1] / curLen, curProj[2] / curLen];
+              const dLizardYaw = Math.atan2(vDot(vCross(pN, cN), pose.normal), clamp(vDot(pN, cN), -1.0, 1.0));
+              let nextTarget = tpsOrbitTargetYaw - dLizardYaw;
+              let nextCur = tpsOrbitYaw - dLizardYaw;
+              const diff = ((((nextTarget - nextCur) + Math.PI) % (Math.PI * 2.0)) + Math.PI * 2.0) % (Math.PI * 2.0) - Math.PI;
+              nextCur = ((((nextCur + Math.PI) % (Math.PI * 2.0)) + Math.PI * 2.0) % (Math.PI * 2.0)) - Math.PI;
+              nextTarget = nextCur + diff;
+              tpsOrbitYaw = nextCur;
+              tpsOrbitTargetYaw = nextTarget;
+            }
+          }
+          if (lizardStick.active && Math.abs(tpsOrbitTargetYaw) < 0.04) {
+            tpsOrbitTargetYaw = 0.0;
+          }
+          tpsPrevPoseFwd = pose.fwd.slice();
+          if (Math.abs(tpsOrbitYaw) > 1e-5) {
+            const orb = projectToPlane(rotateAroundAxis(pose.fwd, pose.normal, tpsOrbitYaw), pose.normal);
+            const oLen = Math.hypot(orb[0], orb[1], orb[2]);
+            camFwd = oLen > 1e-4 ? [orb[0] / oLen, orb[1] / oLen, orb[2] / oLen] : pose.fwd;
+          }
+        }
+      }
       const desiredRaw = [
-        pose.pos[0] + pose.normal[0] * upOff - pose.fwd[0] * backOff,
-        pose.pos[1] + pose.normal[1] * upOff - pose.fwd[1] * backOff,
-        pose.pos[2] + pose.normal[2] * upOff - pose.fwd[2] * backOff
+        pose.pos[0] + pose.normal[0] * effUp - camFwd[0] * effBack,
+        pose.pos[1] + pose.normal[1] * effUp - camFwd[1] * effBack,
+        pose.pos[2] + pose.normal[2] * effUp - camFwd[2] * effBack
       ];
       const targetEye = isSkyNow ? desiredRaw : clampPointInsideRoom(desiredRaw, isTps ? 0.16 : 0.22);
       if (!droneEyePos) {
         droneEyePos = targetEye.slice();
         droneEyeVel[0] = 0; droneEyeVel[1] = 0; droneEyeVel[2] = 0;
       } else if (isOctoCam) {
-        const smoothTimeEye = clamp(1.25 / Math.max(0.45, posRate), 0.30, 0.78);
+        const smoothTimeEye = isUserOrbitingTps ? 0.14 : clamp(1.25 / Math.max(0.45, posRate), 0.30, 1.35);
         smoothDampVec3(droneEyePos, droneEyeVel, targetEye, smoothTimeEye, 2.5 * scaleMul, safeCamDt);
       } else {
-        droneEyePos[0] += (targetEye[0] - droneEyePos[0]) * alpha;
-        droneEyePos[1] += (targetEye[1] - droneEyePos[1]) * alpha;
-        droneEyePos[2] += (targetEye[2] - droneEyePos[2]) * alpha;
+        const eyeAlpha = isUserOrbitingTps ? Math.max(alpha, 1.0 - Math.exp(-safeCamDt * 12.0)) : alpha;
+        droneEyePos[0] += (targetEye[0] - droneEyePos[0]) * eyeAlpha;
+        droneEyePos[1] += (targetEye[1] - droneEyePos[1]) * eyeAlpha;
+        droneEyePos[2] += (targetEye[2] - droneEyePos[2]) * eyeAlpha;
       }
       if (Array.isArray(activeCamera.position)) {
         activeCamera.position[0] = droneEyePos[0];
@@ -12193,22 +13187,26 @@
       activeCamera.targetOrbitDistance = 0.0;
 
       if (isTps) {
+        const lookAhead = isOctoCam
+          ? (0.16 * scaleMul)
+          : (0.34 * clamp(Math.cos(tpsElev) / Math.max(0.2, Math.cos(tpsBaseElev)), 0.15, 1.0) * scaleMul);
         const targetLook = [
-          pose.pos[0] + pose.fwd[0] * (0.34 * scaleMul) + pose.normal[0] * (0.06 * scaleMul),
-          pose.pos[1] + pose.fwd[1] * (0.34 * scaleMul) + pose.normal[1] * (0.06 * scaleMul),
-          pose.pos[2] + pose.fwd[2] * (0.34 * scaleMul) + pose.normal[2] * (0.06 * scaleMul)
+          pose.pos[0] + camFwd[0] * lookAhead + pose.normal[0] * (0.06 * scaleMul),
+          pose.pos[1] + camFwd[1] * lookAhead + pose.normal[1] * (0.06 * scaleMul),
+          pose.pos[2] + camFwd[2] * lookAhead + pose.normal[2] * (0.06 * scaleMul)
         ];
         const alphaOri = 1.0 - Math.exp(-Math.max(0.004, dt) * (posRate * 1.2));
         if (!droneTpsLook) {
           droneTpsLook = targetLook.slice();
           droneLookVel[0] = 0; droneLookVel[1] = 0; droneLookVel[2] = 0;
         } else if (isOctoCam) {
-          const smoothTimeLook = clamp(0.90 / Math.max(0.45, posRate), 0.22, 0.58);
+          const smoothTimeLook = isUserOrbitingTps ? 0.12 : clamp(0.90 / Math.max(0.45, posRate), 0.22, 0.95);
           smoothDampVec3(droneTpsLook, droneLookVel, targetLook, smoothTimeLook, 2.8 * scaleMul, safeCamDt);
         } else {
-          droneTpsLook[0] += (targetLook[0] - droneTpsLook[0]) * alphaOri;
-          droneTpsLook[1] += (targetLook[1] - droneTpsLook[1]) * alphaOri;
-          droneTpsLook[2] += (targetLook[2] - droneTpsLook[2]) * alphaOri;
+          const lookAlpha = isUserOrbitingTps ? Math.max(alphaOri, 1.0 - Math.exp(-safeCamDt * 14.0)) : alphaOri;
+          droneTpsLook[0] += (targetLook[0] - droneTpsLook[0]) * lookAlpha;
+          droneTpsLook[1] += (targetLook[1] - droneTpsLook[1]) * lookAlpha;
+          droneTpsLook[2] += (targetLook[2] - droneTpsLook[2]) * lookAlpha;
         }
         if (!droneTpsUp) {
           droneTpsUp = pose.normal.slice();
@@ -12254,7 +13252,7 @@
             droneAutoLookPos = lookPt.slice();
             droneAutoLookVel[0] = 0; droneAutoLookVel[1] = 0; droneAutoLookVel[2] = 0;
           } else {
-            const smoothTimeAutoLook = clamp(0.82 / Math.max(0.45, posRate), 0.20, 0.52);
+            const smoothTimeAutoLook = clamp(0.82 / Math.max(0.45, posRate), 0.20, 0.85);
             smoothDampVec3(droneAutoLookPos, droneAutoLookVel, lookPt, smoothTimeAutoLook, 3.0, safeCamDt);
           }
           aimCameraAtPoint(droneAutoLookPos, null, false, dt);
@@ -12506,6 +13504,11 @@
             ensurePaperState(b, true);
             updatePaperEntity(b, 0.016, getSkyConfig());
             b.name = PAPER_NAMES[i % PAPER_NAMES.length] + "_" + Math.floor(10 + Math.random() * 89);
+          } else if (b.form === "tadpole") {
+            ensureLizardState(b, true);
+            ensureTadpoleState(b, true);
+            updateTadpoleEntity(b, 0.016, getSkyConfig());
+            b.name = TADPOLE_NAMES[i % TADPOLE_NAMES.length] + "_" + Math.floor(10 + Math.random() * 89);
           } else if (b.form === "octopus") {
             ensureLizardState(b, true);
             ensureOctopusState(b, true);
@@ -12623,6 +13626,9 @@
         } else if (forcedFormOpt === "paper" && isHybridPaperActive()) {
           nextHybridForm = "paper";
           consumeFormFromHybridDiceUrn(nextHybridForm);
+        } else if (forcedFormOpt === "tadpole" && isHybridTadpoleActive()) {
+          nextHybridForm = "tadpole";
+          consumeFormFromHybridDiceUrn(nextHybridForm);
         } else if (forcedFormOpt === "lizard") {
           nextHybridForm = "lizard";
           consumeFormFromHybridDiceUrn(nextHybridForm);
@@ -12636,11 +13642,13 @@
           ? TACHE_NAMES
           : ((isHybridPaperActive() && nextHybridForm === "paper")
             ? PAPER_NAMES
-            : ((isHybridOctopusActive() && nextHybridForm === "octopus")
-              ? OCTOPUS_NAMES
-              : (params.skinMode === "lizard"
-                ? LIZARD_NAMES
-                : (NAMES_BY_TYPE[chosenType] || NAMES_BY_TYPE.C)))));
+            : ((isHybridTadpoleActive() && nextHybridForm === "tadpole")
+              ? TADPOLE_NAMES
+              : ((isHybridOctopusActive() && nextHybridForm === "octopus")
+                ? OCTOPUS_NAMES
+                : (params.skinMode === "lizard"
+                  ? LIZARD_NAMES
+                  : (NAMES_BY_TYPE[chosenType] || NAMES_BY_TYPE.C))))));
       const newName = pool[Math.floor(rng() * pool.length)] + "_" + Math.floor(10 + rng() * 89);
 
       if (!isInitialOrReset && isAnyHybridActive()) {
@@ -12652,7 +13660,9 @@
             ? (TACHE_FB_PREFIX + newGenome.code).slice(0, 10)
             : (nextHybridForm === "paper"
               ? (PAPER_FB_PREFIX + newGenome.code).slice(0, 10)
-              : (nextHybridForm === "octopus" ? (OCTOPUS_FB_PREFIX + newGenome.code).slice(0, 10) : newGenome.code)));
+              : (nextHybridForm === "tadpole"
+                ? (TADPOLE_FB_PREFIX + newGenome.code).slice(0, 10)
+                : (nextHybridForm === "octopus" ? (OCTOPUS_FB_PREFIX + newGenome.code).slice(0, 10) : newGenome.code))));
         localPlayer.name = newName;
         localPlayer.swimPhase = rng() * Math.PI * 2;
         localPlayer.pulsePhase = rng() * Math.PI * 2;
@@ -12890,7 +13900,7 @@
         const followSmoothKey = isOctoFollow ? ("octopus_" + params.cameraMode) : params.cameraMode;
         const smVal = (activeCamera && typeof activeCamera.getSmoothForMode === "function")
           ? activeCamera.getSmoothForMode(followSmoothKey)
-          : (isOctoFollow ? 0.85 : 1.0);
+          : (isOctoFollow ? 1.0 : 1.0);
         const followRate = 18.0 * Math.exp(-2.55 * clamp(smVal, 0.0, 1.5)) + 0.45;
         const followAlpha = 1.0 - Math.exp(-Math.max(0.004, Number(dt) || 0.016) * followRate);
         activeCamera.targetYawDeg = curTYaw + dTYaw * followAlpha;
@@ -12907,10 +13917,11 @@
       const curTargetFov = Number(activeCamera.targetFov ?? activeCamera.fov) || 68.0;
       const fovChangedManually = lastFocusFov > 0 && Math.abs(curTargetFov - lastFocusFov) > 4.0;
 
-      if (isTacheForm(localPlayer) || isPaperForm(localPlayer)) {
+      if (isTacheForm(localPlayer) || isPaperForm(localPlayer) || isTadpoleForm(localPlayer)) {
         const isPaperLoc = isPaperForm(localPlayer);
-        const flatLoc = isPaperLoc ? ensurePaperState(localPlayer, false) : ensureTacheState(localPlayer, false);
-        const camModeLoc = isPaperLoc ? params.paperCamMode : params.tacheCamMode;
+        const isTadpoleLoc = !isPaperLoc && isTadpoleForm(localPlayer);
+        const flatLoc = isPaperLoc ? ensurePaperState(localPlayer, false) : (isTadpoleLoc ? ensureTadpoleState(localPlayer, false) : ensureTacheState(localPlayer, false));
+        const camModeLoc = isPaperLoc ? params.paperCamMode : (isTadpoleLoc ? params.tadpoleCamMode : params.tacheCamMode);
         const scfgTc = getSkyConfig();
         const targetPtTc = flatLoc.smoothCenter ? flatLoc.smoothCenter.slice() : (localPlayer.lizard ? localPlayer.lizard.pos : [0, 0.6, 0]);
         if (camModeLoc === "center") {
@@ -12963,6 +13974,7 @@
         lastFocusFov = nextFov;
         isZoomedIn = focusZoomLevel === 0;
         isCameraCentered = (mode !== "drone_look");
+        if (mode === "drone_tps") resetTpsUserOrbit(false);
         activeCamera.targetFov = clamp(nextFov, activeCamera.fovMin || 15, activeCamera.fovMax || 132);
         return;
       }
@@ -12970,7 +13982,11 @@
       refreshCameraEyeAlignment();
       const scfg = getSkyConfig();
       let targetPt;
-      if (params.skinMode === "lizard" && !isLizardSky()) {
+      if (isOctopusForm(localPlayer)) {
+        const ocLoc = ensureOctopusState(localPlayer, false);
+        const lz = ensureLizardState(localPlayer, false);
+        targetPt = ocLoc.camPos || ocLoc.headPos || lz.pos;
+      } else if (params.skinMode === "lizard" && !isLizardSky()) {
         const lz = ensureLizardState(localPlayer, false);
         targetPt = (lz.spine && lz.spine[1]) ? lz.spine[1].pos : lz.pos;
       } else {
@@ -13018,6 +14034,7 @@
       const localIsPtero = isPteroForm(localPlayer);
       const localIsTache = isTacheForm(localPlayer);
       const localIsPaper = isPaperForm(localPlayer);
+      const localIsTadpole = isTadpoleForm(localPlayer);
       const localIsOctopus = isOctopusForm(localPlayer);
       const ptFields = localIsPtero ? encodePteroToFirebaseFields(localPlayer.ptero) : null;
       const fbEmoji = localIsPtero
@@ -13026,9 +14043,11 @@
           ? (TACHE_FB_PREFIX + String(localPlayer.genome.code || "C")).slice(0, 10)
           : (localIsPaper
             ? (PAPER_FB_PREFIX + String(localPlayer.genome.code || "C")).slice(0, 10)
-            : (localIsOctopus
-              ? (OCTOPUS_FB_PREFIX + String(localPlayer.genome.code || "C")).slice(0, 10)
-              : String(localPlayer.emoji || localPlayer.genome.code).slice(0, 10))));
+            : (localIsTadpole
+              ? (TADPOLE_FB_PREFIX + String(localPlayer.genome.code || "C")).slice(0, 10)
+              : (localIsOctopus
+                ? (OCTOPUS_FB_PREFIX + String(localPlayer.genome.code || "C")).slice(0, 10)
+                : String(localPlayer.emoji || localPlayer.genome.code).slice(0, 10)))));
       const payload = {
         ownerUid: fbUid,
         name: localPlayer.name.slice(0, 25),
@@ -13069,6 +14088,87 @@
       }
     }
 
+    function isAnyMiniGameOpen() {
+      try {
+        const host = (typeof window !== "undefined" && window.H2MiniGameHost) ? window.H2MiniGameHost : null;
+        return Boolean(host && typeof host.isAnyActive === "function" && host.isAnyActive());
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function notifyExternalActivity(fromMiniGame) {
+      const now = Date.now();
+      lastActivityMs = now;
+      if (fromMiniGame) {
+        lastMiniGameInputMs = now;
+      }
+    }
+
+    function sendFirebaseSlotHeartbeat() {
+      if (!fbConnected || !fbDb || !fbUid || fbSlotId === null || isSleeping) return;
+      const ts = (typeof window !== "undefined" && window.firebase && window.firebase.database && window.firebase.database.ServerValue)
+        ? window.firebase.database.ServerValue.TIMESTAMP
+        : Date.now();
+      const nowHb = Date.now();
+      lastFirebaseWriteMs = nowHb;
+      try {
+        const p = fbDb.ref("slots/" + fbSlotId).update({ updatedAt: ts, lastInputAt: ts });
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch (_) {}
+    }
+
+    function cancelSlotOnDisconnect(slotIdOpt) {
+      const target = slotIdOpt || fbOnDisconnectSlotId;
+      if (!fbDb || !isValidSlotId(target)) {
+        if (!slotIdOpt) fbOnDisconnectSlotId = null;
+        return;
+      }
+      try {
+        const od = fbDb.ref("slots/" + target).onDisconnect();
+        if (od && typeof od.cancel === "function") {
+          const p = od.cancel();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      } catch (_) {}
+      if (!slotIdOpt || fbOnDisconnectSlotId === target) {
+        fbOnDisconnectSlotId = null;
+      }
+    }
+
+    function armSlotOnDisconnect(slotId) {
+      if (!fbDb || !isValidSlotId(slotId)) return;
+      if (fbOnDisconnectSlotId && fbOnDisconnectSlotId !== slotId) {
+        cancelSlotOnDisconnect(fbOnDisconnectSlotId);
+      }
+      try {
+        const od = fbDb.ref("slots/" + slotId).onDisconnect();
+        if (od && typeof od.remove === "function") {
+          const p = od.remove();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+          fbOnDisconnectSlotId = slotId;
+        }
+      } catch (_) {}
+    }
+
+    function purgeStaleRemotePlayers(nowMs) {
+      const ghostMs = (Number(params.budget.webGhostTimeoutMin) || 6.0) * 60000.0;
+      if (ghostMs <= 0 || remotePlayers.size === 0) return 0;
+      let removed = 0;
+      for (const [slotId, rp] of Array.from(remotePlayers.entries())) {
+        if (!rp || slotId === FIREMOJI_HOST_SLOT_ID || rp.isBot) continue;
+        const snap = slotSnapshots.get(slotId);
+        const activityTs = (snap && Number(snap.lastInputAt || snap.updatedAt || 0)) || Number(rp.lastRemoteActivityMs || 0);
+        if (activityTs > 0 && (nowMs - activityTs) > ghostMs) {
+          spawnVanishEffect(rp);
+          remotePlayers.delete(slotId);
+          removed++;
+        }
+      }
+      if (removed > 0) scheduleFirebaseUiRefresh();
+      return removed;
+    }
+
     function syncLocalPlayerToFirebase(forceFull, markInput = true) {
       if (!fbConnected || !fbDb || !fbUid || isSleeping) return;
       if (fbSlotId === null) {
@@ -13077,13 +14177,8 @@
       }
       if (portalChoirMode) {
         if (forceFull === "heartbeat") {
-          const ts = (window.firebase && window.firebase.database && window.firebase.database.ServerValue)
-            ? window.firebase.database.ServerValue.TIMESTAMP
-            : Date.now();
-          const nowHb = Date.now();
-          lastActivityMs = nowHb;
-          lastFirebaseWriteMs = nowHb;
-          fbDb.ref("slots/" + fbSlotId).update({ updatedAt: ts, lastInputAt: ts }).catch(() => {});
+          lastActivityMs = Date.now();
+          sendFirebaseSlotHeartbeat();
         }
         return;
       }
@@ -13108,6 +14203,7 @@
       if (slotId === fbSlotId) {
         if (d.ownerUid && d.ownerUid !== fbUid) {
           const prevSlot = fbSlotId;
+          cancelSlotOnDisconnect(prevSlot);
           fbSlotId = null;
           fbEvicted = true;
           enterSleepMode("Ta créature a cédé sa place (#" + prevSlot + ") après inactivité — touche l'écran pour revenir !", { evicted: true, skipRemove: true });
@@ -13134,7 +14230,8 @@
       const remoteIsPtero = isHybridPteroActive() && isPteroFirebaseEmoji(d.emoji);
       const remoteIsTache = !remoteIsPtero && isHybridTacheActive() && isTacheFirebaseEmoji(d.emoji);
       const remoteIsPaper = !remoteIsPtero && !remoteIsTache && isHybridPaperActive() && isPaperFirebaseEmoji(d.emoji);
-      const remoteIsOctopus = !remoteIsPtero && !remoteIsTache && !remoteIsPaper && isHybridOctopusActive() && isOctopusFirebaseEmoji(d.emoji);
+      const remoteIsTadpole = !remoteIsPtero && !remoteIsTache && !remoteIsPaper && isHybridTadpoleActive() && isTadpoleFirebaseEmoji(d.emoji);
+      const remoteIsOctopus = !remoteIsPtero && !remoteIsTache && !remoteIsPaper && !remoteIsTadpole && isHybridOctopusActive() && isOctopusFirebaseEmoji(d.emoji);
       const remotePteroPose = remoteIsPtero ? decodePteroFromFirebaseFields(d) : null;
       const nextOwnerUid = String(d.ownerUid || "");
 
@@ -13153,6 +14250,7 @@
         rp.monochrome = Boolean(d.monochrome);
         rp.isBot = Boolean(d.is_bot);
         rp.online = d.online !== false;
+        rp.lastRemoteActivityMs = activityTs || nowMs;
         if (remoteIsPtero && remotePteroPose) {
           rp.form = "ptero";
           const rpt = ensurePteroState(rp, true);
@@ -13170,6 +14268,11 @@
           ensureLizardState(rp, true);
           ensurePaperState(rp, true);
           updatePaperEntity(rp, 0.016, getSkyConfig());
+        } else if (remoteIsTadpole) {
+          rp.form = "tadpole";
+          ensureLizardState(rp, true);
+          ensureTadpoleState(rp, true);
+          updateTadpoleEntity(rp, 0.016, getSkyConfig());
         } else if (remoteIsOctopus) {
           rp.form = "octopus";
           ensureLizardState(rp, true);
@@ -13187,8 +14290,9 @@
         rp.name = String(d.name || rp.name);
         rp.monochrome = Boolean(d.monochrome);
         rp.online = d.online !== false;
+        rp.lastRemoteActivityMs = activityTs || nowMs;
         const prevForm = normalizeEntityForm(rp.form);
-        const nextForm = remoteIsPtero ? "ptero" : (remoteIsTache ? "tache" : (remoteIsPaper ? "paper" : (remoteIsOctopus ? "octopus" : "lizard")));
+        const nextForm = remoteIsPtero ? "ptero" : (remoteIsTache ? "tache" : (remoteIsPaper ? "paper" : (remoteIsTadpole ? "tadpole" : (remoteIsOctopus ? "octopus" : "lizard"))));
         if (isAnyHybridActive() && prevForm !== nextForm) {
           rp.type = type;
           rp.genome = createRandomGenomeByType(type, mulberry32(seed));
@@ -13211,6 +14315,9 @@
             } else if (nextForm === "paper") {
               ensureLizardState(rp, true);
               ensurePaperState(rp, true);
+            } else if (nextForm === "tadpole") {
+              ensureLizardState(rp, true);
+              ensureTadpoleState(rp, true);
             } else if (nextForm === "octopus") {
               ensureLizardState(rp, true);
               ensureOctopusState(rp, true);
@@ -13276,6 +14383,7 @@
         if (params.hostMode && fbHostAuthenticated) {
           needsRemakeOnNextClick = true;
         } else if (fbInitializedUsers) {
+          cancelSlotOnDisconnect(slotId);
           fbSlotId = null;
           fbEvicted = true;
           enterSleepMode("La salle a été réinitialisée — touche l'écran pour revenir !", { evicted: true, skipRemove: true });
@@ -13293,6 +14401,14 @@
     function detachFirebaseListeners() {
       if (fbUsersRef) { try { fbUsersRef.off(); } catch (_) {} fbUsersRef = null; }
       if (fbMetaRef) { try { fbMetaRef.off(); } catch (_) {} fbMetaRef = null; }
+      if (fbInfoConnRef) {
+        try {
+          if (fbInfoConnHandler) fbInfoConnRef.off("value", fbInfoConnHandler);
+          else fbInfoConnRef.off();
+        } catch (_) {}
+        fbInfoConnRef = null;
+        fbInfoConnHandler = null;
+      }
       if (fbUiRefreshTimer) { clearTimeout(fbUiRefreshTimer); fbUiRefreshTimer = null; }
     }
 
@@ -13305,6 +14421,24 @@
           fbDb.ref("meta/swingWave").onDisconnect().remove();
         }
       } catch (_) {}
+      try {
+        fbInfoConnRef = fbDb.ref(".info/connected");
+        fbInfoConnHandler = (snap) => {
+          if (snap && snap.val() === true && fbConnected && !isSleeping) {
+            if (fbSlotId !== null) armSlotOnDisconnect(fbSlotId);
+            if (params.hostMode && fbHostAuthenticated) {
+              try {
+                fbDb.ref("meta/chatMode").onDisconnect().set(false);
+                fbDb.ref("meta/swingWave").onDisconnect().remove();
+              } catch (_) {}
+            }
+          }
+        };
+        fbInfoConnRef.on("value", fbInfoConnHandler);
+      } catch (_) {
+        fbInfoConnRef = null;
+        fbInfoConnHandler = null;
+      }
 
       fbMetaRef = fbDb.ref("meta");
       fbMetaRef.on("value", (snap) => {
@@ -13366,8 +14500,10 @@
       if (!fbConnected || !fbDb || !fbUid || isSleeping) return Promise.resolve(null);
       if (params.hostMode && fbHostAuthenticated) {
         fbSlotId = FIREMOJI_HOST_SLOT_ID;
+        fbUnloadedSlot = false;
         fbEvicted = false;
         fbClaimingSlot = false;
+        armSlotOnDisconnect(FIREMOJI_HOST_SLOT_ID);
         attachFirebaseListeners();
         lastFirebaseWriteMs = Date.now();
         fbDb.ref("slots/" + FIREMOJI_HOST_SLOT_ID).set(buildLocalSlotPayload(true, true)).catch(() => {});
@@ -13461,10 +14597,12 @@
             });
             if (res && res.committed) {
               fbSlotId = cand.id;
+              fbUnloadedSlot = false;
               fbEvicted = false;
               fbClaimingSlot = false;
               lastFirebaseWriteMs = Date.now();
               lastActivityMs = Date.now();
+              armSlotOnDisconnect(fbSlotId);
               attachFirebaseListeners();
               updateTopHudUi();
               showToast("Connecté #" + fbSlotId);
@@ -13544,10 +14682,12 @@
     function disconnectFirebase() {
       detachFirebaseListeners();
       if (fbSleepOfflineTimer) { clearTimeout(fbSleepOfflineTimer); fbSleepOfflineTimer = null; }
+      cancelSlotOnDisconnect(fbSlotId);
       if (fbDb && fbUid && fbSlotId !== null) {
         releaseOwnedSlotIfAny(fbSlotId);
       }
       fbSlotId = null;
+      fbUnloadedSlot = false;
       fbClaimingSlot = false;
       fbEvicted = false;
       fbConnected = false;
@@ -13625,7 +14765,9 @@
       detachFirebaseListeners();
       const skipRemove = Boolean(opts && opts.skipRemove);
       const prevSlot = fbSlotId;
+      cancelSlotOnDisconnect(prevSlot);
       fbSlotId = null;
+      fbUnloadedSlot = false;
       fbClaimingSlot = false;
       remotePlayers.clear();
       slotSnapshots.clear();
@@ -14196,11 +15338,20 @@
           '</div>',
           '<div id="h2-fm-alien-octopus" style="display:none;flex-direction:column;gap:5px;">',
           '  <div class="h2-fm-cam-title">Vue Poulpe Marcheur</div>',
-          '  <button type="button" class="h2-fm-cam-btn" data-fm-oc-preset="drone_tps_drag">' + fmDoodleIcon("octopus") + ' Suivre</button>',
+          '  <button type="button" class="h2-fm-cam-btn" data-fm-oc-preset="stick_tps">' + fmDoodleIcon("octopus") + ' Suivre</button>',
           '  <button type="button" class="h2-fm-cam-btn" data-fm-oc-preset="center">' + fmDoodleIcon("target") + ' Caméra centrale</button>',
           '  <div style="display:flex;flex-direction:column;gap:3px;margin-top:3px;">',
           '    <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;"><label for="h2-fm-oc-scale-slider">Taille Poulpe</label><span id="h2-fm-oc-scale-val">1.00x</span></div>',
           '    <input id="h2-fm-oc-scale-slider" type="range" min="0.35" max="2.50" step="0.05" value="1.00" />',
+          '  </div>',
+          '</div>',
+          '<div id="h2-fm-alien-tadpole" style="display:none;flex-direction:column;gap:5px;">',
+          '  <div class="h2-fm-cam-title">Vue Têtard Doodle</div>',
+          '  <button type="button" class="h2-fm-cam-btn" data-fm-tp-cam="topdown">' + fmDoodleIcon("topdown") + ' Vue dessus</button>',
+          '  <button type="button" class="h2-fm-cam-btn" data-fm-tp-cam="center">' + fmDoodleIcon("target") + ' Caméra centrale</button>',
+          '  <div style="display:flex;flex-direction:column;gap:3px;margin-top:3px;">',
+          '    <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;"><label for="h2-fm-tp-scale-slider">Taille Têtard</label><span id="h2-fm-tp-scale-val">1.00x</span></div>',
+          '    <input id="h2-fm-tp-scale-slider" type="range" min="0.35" max="2.50" step="0.05" value="1.00" />',
           '  </div>',
           '</div>'
         ].join("");
@@ -14578,6 +15729,30 @@
             ocSl.addEventListener("input", (ev) => {
               if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
               params.octopusScale = clamp(Number(ocSl.value) || 1.0, 0.35, 2.5);
+              syncAlienCamUi();
+              persistStudioParams();
+            });
+          }
+        }
+        const tadpoleWrap = domAlienCam.querySelector("#h2-fm-alien-tadpole");
+        if (tadpoleWrap) {
+          tadpoleWrap.addEventListener("click", (ev) => {
+            if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+            const btn = ev.target && typeof ev.target.closest === "function" ? ev.target.closest("button") : null;
+            if (!btn) return;
+            const tpCam = btn.getAttribute("data-fm-tp-cam");
+            if (tpCam) {
+              setTadpoleCamModeInternal(tpCam, true);
+              persistStudioParams();
+              closeAlienMenu();
+              return;
+            }
+          });
+          const tpSl = tadpoleWrap.querySelector("#h2-fm-tp-scale-slider");
+          if (tpSl) {
+            tpSl.addEventListener("input", (ev) => {
+              if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+              params.tadpoleScale = clamp(Number(tpSl.value) || 1.0, 0.35, 2.5);
               syncAlienCamUi();
               persistStudioParams();
             });
@@ -15478,6 +16653,17 @@
         orbitR = Math.max(0.064, R * 0.56);
         baseLift = Math.max(0.038, R * 0.30);
         starScale = Math.max(0.75, R * 5.6);
+      } else if (isTadpoleForm(c)) {
+        const lz = ensureLizardState(c, false);
+        const tp = ensureTadpoleState(c, false);
+        const R = getEffectiveTadpoleRadius(tp, popScale);
+        nrm = safeDir(tp.smoothNormal || lz.normal, [0, 1, 0]);
+        fwd = safeTangent(lz.forward || [0, 0, -1], nrm);
+        right = safeDir(vCross(fwd, nrm), buildAnyTangent(nrm));
+        headCenter = vAddScaled(tp.smoothCenter || lz.pos, fwd, R * 0.35);
+        orbitR = Math.max(0.062, R * 0.90);
+        baseLift = Math.max(0.036, R * 0.45);
+        starScale = Math.max(0.72, R * 8.6);
       } else {
         const lz = ensureLizardState(c, false);
         const spine = lz.spine;
@@ -15616,6 +16802,19 @@
           south: vNorm(vCross(pNorm, pRight)),
           scaleK: lzState && lzState.spine && lzState.spine[1] ? lzState.spine[1].scaleK : 1.0
         };
+      } else if (isLizScene && isTadpoleForm(c) && c.tadpole) {
+        const tpFr = c.tadpole;
+        const tpPos = tpFr.smoothCenter || (lzState ? lzState.pos : [0, 0.6, 0]);
+        const tpNorm = tpFr.smoothNormal || (lzState ? lzState.normal : [0, 1, 0]);
+        const tpRight = lzState ? lzState.right : buildAnyTangent(tpNorm);
+        fr = {
+          pos: tpPos,
+          worldPos: tpPos,
+          normal: tpNorm,
+          east: tpRight,
+          south: vNorm(vCross(tpNorm, tpRight)),
+          scaleK: lzState && lzState.spine && lzState.spine[1] ? lzState.spine[1].scaleK : 1.0
+        };
       } else if (isLizScene && lzState && lzState.spine && lzState.spine[1]) {
         const sp1 = lzState.spine[1];
         fr = {
@@ -15678,6 +16877,8 @@
           drawTacheCreature3D(c, scfg, popScale, alphaMul, false);
         } else if (isPaperForm(c)) {
           drawPaperCreature3D(c, scfg, popScale, alphaMul, false);
+        } else if (isTadpoleForm(c)) {
+          drawTadpoleCreature3D(c, scfg, popScale, alphaMul, false, false);
         } else if (isOctopusForm(c)) {
           drawOctopusCreature3D(c, scfg, popScale, alphaMul);
         } else {
@@ -16054,6 +17255,7 @@
       else if (isOctopusForm(c) && c.octopus && Array.isArray(c.octopus.headPos)) pt = c.octopus.headPos;
       else if (isTacheForm(c) && c.tache && Array.isArray(c.tache.smoothCenter)) pt = c.tache.smoothCenter;
       else if (isPaperForm(c) && c.paper && Array.isArray(c.paper.smoothCenter)) pt = c.paper.smoothCenter;
+      else if (isTadpoleForm(c) && c.tadpole && Array.isArray(c.tadpole.smoothCenter)) pt = c.tadpole.smoothCenter;
       else if (c.lizard && Array.isArray(c.lizard.pos)) pt = c.lizard.pos;
       if (!pt) {
         c._inFrustum = true;
@@ -16316,10 +17518,11 @@
         }
       }
 
-      if (isTacheForm(localPlayer) || isPaperForm(localPlayer)) {
+      if (isTacheForm(localPlayer) || isPaperForm(localPlayer) || isTadpoleForm(localPlayer)) {
         const isPap = isPaperForm(localPlayer);
-        const camModeFlat = isPap ? params.paperCamMode : params.tacheCamMode;
-        const scaleK = isPap ? getPaperCamScaleK() : getTacheCamScaleK();
+        const isTad = !isPap && isTadpoleForm(localPlayer);
+        const camModeFlat = isPap ? params.paperCamMode : (isTad ? params.tadpoleCamMode : params.tacheCamMode);
+        const scaleK = isPap ? getPaperCamScaleK() : (isTad ? getTadpoleCamScaleK() : getTacheCamScaleK());
         const anchor = getDroneAnchorPose(scfg);
         if (camModeFlat === "center") {
           const eye = scfg.skyCenter ? scfg.skyCenter.slice(0, 3) : [0, 0.6, 0];
@@ -16392,6 +17595,8 @@
         updateTacheEntity(localPlayer, 0.016, scfgNow);
       } else if (isPaperForm(localPlayer) && localPlayer.paper) {
         updatePaperEntity(localPlayer, 0.016, scfgNow);
+      } else if (isTadpoleForm(localPlayer) && localPlayer.tadpole) {
+        updateTadpoleEntity(localPlayer, 0.016, scfgNow);
       }
       computePortalTargetCamPose();
     }
@@ -16687,13 +17892,32 @@
       }
 
       // Maintien discret du slot Firebase en mode chorale (sans écraser la position salle principale)
+      const nowLoopMs = Date.now();
+      const mgOpen = isAnyMiniGameOpen();
+      if (mgOpen && !wasMiniGameOpen) {
+        notifyExternalActivity(true);
+        lastMiniGameHeartbeatMs = 0;
+      }
+      wasMiniGameOpen = mgOpen;
+
       if (portalChoirMode && fbConnected && fbDb && fbUid && fbSlotId !== null && !isSleeping) {
-        const nowChoirMs = Date.now();
-        lastActivityMs = nowChoirMs;
-        if (nowChoirMs - lastPortalHeartbeatMs >= 25000) {
-          lastPortalHeartbeatMs = nowChoirMs;
+        lastActivityMs = nowLoopMs;
+        if (nowLoopMs - lastPortalHeartbeatMs >= 25000) {
+          lastPortalHeartbeatMs = nowLoopMs;
           syncLocalPlayerToFirebase("heartbeat", true);
         }
+      } else if (mgOpen && fbConnected && fbDb && fbUid && fbSlotId !== null && !isSleeping && !(typeof document !== "undefined" && document.hidden)) {
+        const afkLimMs = Math.max(30000, (Number(params.budget.sleepAfkMin) || 5.0) * 60000);
+        if (nowLoopMs - Math.max(lastMiniGameInputMs, lastActivityMs) < afkLimMs && nowLoopMs - lastMiniGameHeartbeatMs >= 25000) {
+          lastMiniGameHeartbeatMs = nowLoopMs;
+          sendFirebaseSlotHeartbeat();
+        }
+      }
+
+      // Purge périodique locale des fantômes dépassant webGhostTimeoutMin
+      if (fbConnected && !isSleeping && nowLoopMs - lastGhostPurgeMs >= 15000) {
+        lastGhostPurgeMs = nowLoopMs;
+        purgeStaleRemotePlayers(nowLoopMs);
       }
 
       // Suivi d'une autre créature (désactivé en mode chorale)
@@ -16727,7 +17951,7 @@
         const b = demoBots[i];
         if (scfgBot && b.nextMorphAt && tNow >= b.nextMorphAt) {
           b.nextMorphAt = tNow + 18000 + Math.random() * 20000;
-          const nextF = pickNextHybridForm(b.form);
+          const nextF = pickNextHybridForm(b.form, b);
           const nSeed = Math.floor(Math.random() * 0xffffff);
           startCreatureMorph(b, nextF, scfgBot, { newSeed: nSeed });
         }
@@ -16744,7 +17968,7 @@
       if (!portalChoirMode && euBot) {
         if (scfgBot && euBot.nextMorphAt && tNow >= euBot.nextMorphAt) {
           euBot.nextMorphAt = tNow + 20000 + Math.random() * 18000;
-          const nextF = pickNextHybridForm(euBot.form);
+          const nextF = pickNextHybridForm(euBot.form, euBot);
           startCreatureMorph(euBot, nextF, scfgBot, { newSeed: Math.floor(Math.random() * 0xffffff) });
         } else if (euBot.nextSkinAt && tNow >= euBot.nextSkinAt) {
           rerollLocalEuBotSkin(euBot);
@@ -16883,6 +18107,15 @@
           }
         }
       }
+      if (isHybridTadpoleActive()) {
+        const scfgTpStep = getSkyConfig();
+        for (let i = 0; i < entities.length; i++) {
+          const ent = entities[i];
+          if (isTadpoleForm(ent) && ent._stepThisFrame) {
+            updateTadpoleEntity(ent, ent._stepDt, scfgTpStep);
+          }
+        }
+      }
       if (isHybridOctopusActive()) {
         const scfgOcStep = getSkyConfig();
         for (let i = 0; i < entities.length; i++) {
@@ -16896,9 +18129,9 @@
       // Suivi caméra selon le mode actif (ne pas interférer si délégué au module Mouche-Ptérodactyle ou en vol Street View portail)
       if (!isDelegatedToMouchePtero() && !portalTransitionLock) {
         unwrapAlienCamTransitionBeforeStep();
-        if (spriteFocus.active || camMorphTransition.active || isPteroForm(localPlayer) || isTacheForm(localPlayer) || isPaperForm(localPlayer) || params.cameraMode === "drone" || params.cameraMode === "drone_tps" || params.cameraMode === "drone_crea" || params.cameraMode === "drone_look") {
+        if (spriteFocus.active || camMorphTransition.active || isPteroForm(localPlayer) || isTacheForm(localPlayer) || isPaperForm(localPlayer) || isTadpoleForm(localPlayer) || params.cameraMode === "drone" || params.cameraMode === "drone_tps" || params.cameraMode === "drone_crea" || params.cameraMode === "drone_look") {
           updateDroneCamera(safeDt);
-        } else if (params.cameraMode === "center" && isCameraCentered && params.autoFollowCamera !== false && activeCamera) {
+        } else if (params.cameraMode === "center" && isCameraCentered && params.autoFollowCamera !== false && activeCamera && !(isFreeLookCenterCamMode() && activePointers.size > 0)) {
           const scfg = getSkyConfig();
           let followPt;
           if (isOctopusForm(localPlayer)) {
@@ -17268,15 +18501,18 @@
             ? p.tache.smoothCenter
             : ((isPaperForm(p) && p.paper)
               ? p.paper.smoothCenter
-              : ((p.lizard && p.lizard.spine && p.lizard.spine[1]) ? p.lizard.spine[1].pos : (p.lizard ? p.lizard.pos : null)));
+              : ((isTadpoleForm(p) && p.tadpole)
+                ? p.tadpole.smoothCenter
+                : ((p.lizard && p.lizard.spine && p.lizard.spine[1]) ? p.lizard.spine[1].pos : (p.lizard ? p.lizard.pos : null))));
           if (!pPos) continue;
           const d3 = Math.hypot(pPos[0] - sceneHitPt[0], pPos[1] - sceneHitPt[1], pPos[2] - sceneHitPt[2]);
           const tSc = clamp(Number(params.tacheScale) || 1.0, 0.35, 2.5);
           const pSc = clamp(Number(params.paperScale) || 1.0, 0.35, 2.5);
+          const tpSc = clamp(Number(params.tadpoleScale) || 1.0, 0.35, 2.5);
           const effSz = getEffectiveSize(p);
           const maxR = isTacheForm(p)
             ? Math.max(0.11, 0.17 * effSz * tSc)
-            : (isPaperForm(p) ? Math.max(0.11, 0.17 * effSz * pSc) : Math.max(0.11, 0.24 * LIZARD_BASE_SCALE * effSz));
+            : (isPaperForm(p) ? Math.max(0.11, 0.17 * effSz * pSc) : (isTadpoleForm(p) ? Math.max(0.11, 0.16 * effSz * tpSc) : Math.max(0.11, 0.24 * LIZARD_BASE_SCALE * effSz)));
           if (d3 < maxR && d3 < bestDist3D) {
             bestDist3D = d3;
             clickedCreature = p;
@@ -17287,16 +18523,20 @@
           ? localPlayer.tache.smoothCenter
           : ((isPaperForm(localPlayer) && localPlayer.paper)
             ? localPlayer.paper.smoothCenter
-            : ((lpLz && lpLz.spine && lpLz.spine[1]) ? lpLz.spine[1].pos : (lpLz ? lpLz.pos : null)));
+            : ((isTadpoleForm(localPlayer) && localPlayer.tadpole)
+              ? localPlayer.tadpole.smoothCenter
+              : ((lpLz && lpLz.spine && lpLz.spine[1]) ? lpLz.spine[1].pos : (lpLz ? lpLz.pos : null))));
         const tScSelf = clamp(Number(params.tacheScale) || 1.0, 0.35, 2.5);
         const pScSelf = clamp(Number(params.paperScale) || 1.0, 0.35, 2.5);
+        const tpScSelf = clamp(Number(params.tadpoleScale) || 1.0, 0.35, 2.5);
         const effSzSelf = getEffectiveSize(localPlayer);
         const selfHitR = isTacheForm(localPlayer)
           ? Math.max(0.11, 0.17 * effSzSelf * tScSelf)
-          : (isPaperForm(localPlayer) ? Math.max(0.11, 0.17 * effSzSelf * pScSelf) : Math.max(0.11, 0.22 * LIZARD_BASE_SCALE * effSzSelf));
+          : (isPaperForm(localPlayer) ? Math.max(0.11, 0.17 * effSzSelf * pScSelf) : (isTadpoleForm(localPlayer) ? Math.max(0.11, 0.16 * effSzSelf * tpScSelf) : Math.max(0.11, 0.22 * LIZARD_BASE_SCALE * effSzSelf)));
         if (lpPos) {
           const dSelf3 = Math.hypot(lpPos[0] - sceneHitPt[0], lpPos[1] - sceneHitPt[1], lpPos[2] - sceneHitPt[2]);
           if (dSelf3 < selfHitR && dSelf3 <= bestDist3D) {
+            if (isFreeLookCenterCamMode()) isCameraCentered = true;
             triggerOwnSwing();
             return true;
           }
@@ -17313,6 +18553,7 @@
 
         const distSelf = wrapDist(localPlayer.x, localPlayer.y, wp.x, wp.y);
         if (distSelf < (isLizMode ? 36.0 : 52.0) && distSelf <= bestDist) {
+          if (isFreeLookCenterCamMode()) isCameraCentered = true;
           triggerOwnSwing();
           return true;
         }
@@ -17363,6 +18604,7 @@
 
       const dz = Number(params.budget.deadzonePx) || 0;
       if (dz > 0 && wrapDist(localPlayer.targetX, localPlayer.targetY, targetX, targetY) < dz) {
+        if (isFreeLookCenterCamMode()) isCameraCentered = true;
         return true;
       }
       if (!consumeActionToken()) {
@@ -17453,7 +18695,9 @@
             ? op.tache.smoothCenter
             : ((isPaperForm(op) && op.paper)
               ? op.paper.smoothCenter
-              : ((op.lizard && op.lizard.spine && op.lizard.spine[1]) ? op.lizard.spine[1].pos : (op.lizard ? op.lizard.pos : null)));
+              : ((isTadpoleForm(op) && op.tadpole)
+                ? op.tadpole.smoothCenter
+                : ((op.lizard && op.lizard.spine && op.lizard.spine[1]) ? op.lizard.spine[1].pos : (op.lizard ? op.lizard.pos : null))));
           if (!pPos) continue;
           const d3 = Math.hypot(pPos[0] - sceneHitPt[0], pPos[1] - sceneHitPt[1], pPos[2] - sceneHitPt[2]);
           if (d3 < bestOther) { bestOther = d3; hitOther = true; }
@@ -17463,13 +18707,16 @@
           ? localPlayer.tache.smoothCenter
           : ((isPaperForm(localPlayer) && localPlayer.paper)
             ? localPlayer.paper.smoothCenter
-            : ((lpLz && lpLz.spine && lpLz.spine[1]) ? lpLz.spine[1].pos : (lpLz ? lpLz.pos : null)));
+            : ((isTadpoleForm(localPlayer) && localPlayer.tadpole)
+              ? localPlayer.tadpole.smoothCenter
+              : ((lpLz && lpLz.spine && lpLz.spine[1]) ? lpLz.spine[1].pos : (lpLz ? lpLz.pos : null))));
         const tScSelf = clamp(Number(params.tacheScale) || 1.0, 0.35, 2.5);
         const pScSelf = clamp(Number(params.paperScale) || 1.0, 0.35, 2.5);
+        const tpScSelf = clamp(Number(params.tadpoleScale) || 1.0, 0.35, 2.5);
         const effSzSelf = getEffectiveSize(localPlayer);
         const selfHitR = isTacheForm(localPlayer)
           ? Math.max(0.13, 0.17 * effSzSelf * tScSelf)
-          : (isPaperForm(localPlayer) ? Math.max(0.13, 0.17 * effSzSelf * pScSelf) : Math.max(0.13, 0.26 * LIZARD_BASE_SCALE * effSzSelf));
+          : (isPaperForm(localPlayer) ? Math.max(0.13, 0.17 * effSzSelf * pScSelf) : (isTadpoleForm(localPlayer) ? Math.max(0.13, 0.16 * effSzSelf * tpScSelf) : Math.max(0.13, 0.26 * LIZARD_BASE_SCALE * effSzSelf)));
         let hitSelf = false;
         if (lpPos) {
           const dSelf3 = Math.hypot(lpPos[0] - sceneHitPt[0], lpPos[1] - sceneHitPt[1], lpPos[2] - sceneHitPt[2]);
@@ -17604,11 +18851,12 @@
     function onCanvasPointerDown(e) {
       if (!params.enabled || isSleeping || portalSuspended || isDelegatedToMouchePtero()) return;
       if (e.pointerType === "mouse" && (e.button === 2 || (e.button === 0 && e.ctrlKey))) {
-        if (isFlatTopdownActive() && !e.shiftKey && !isStudioToolBlockingTap()) {
-          tacheCamDrag.active = true;
-          tacheCamDrag.pointerId = e.pointerId;
-          tacheCamDrag.lastX = e.clientX;
-          tacheCamDrag.lastY = e.clientY;
+        if ((isFlatTopdownActive() || isAnyStickTpsMode()) && !e.shiftKey && !isStudioToolBlockingTap()) {
+          const dragObj = isFlatTopdownActive() ? tacheCamDrag : tpsCamDrag;
+          dragObj.active = true;
+          dragObj.pointerId = e.pointerId;
+          dragObj.lastX = e.clientX;
+          dragObj.lastY = e.clientY;
           if (boundCanvas && typeof boundCanvas.setPointerCapture === "function") {
             try { boundCanvas.setPointerCapture(e.pointerId); } catch (_) {}
           }
@@ -17640,7 +18888,7 @@
           ptrDragSteerActive = true;
           ptrDragSteerStartedOnSelf = false;
           ptrDragSteerStartedOnOther = false;
-        } else if (isLizardFollowStickMode() && (tNow - ptrLastPinchEndMs) > 220) {
+        } else if (isAnyDirectionalStickMode() && (tNow - ptrLastPinchEndMs) > 220) {
           if (activeCamera && typeof activeCamera.cancelDrag === "function") activeCamera.cancelDrag();
           const hit = hitTestPointerTargets(e.clientX, e.clientY, boundCanvas, activeCamera);
           lizardStick.active = true;
@@ -17655,7 +18903,7 @@
           ptrDragSteerActive = true;
           ptrDragSteerStartedOnSelf = hit.hitSelf;
           ptrDragSteerStartedOnOther = hit.hitOther;
-        } else if (params.dragSteer && (tNow - ptrLastPinchEndMs) > 220) {
+        } else if (params.dragSteer && !isFreeLookCenterCamMode() && (tNow - ptrLastPinchEndMs) > 220) {
           if (activeCamera && typeof activeCamera.cancelDrag === "function") activeCamera.cancelDrag();
           const hit = hitTestPointerTargets(e.clientX, e.clientY, boundCanvas, activeCamera);
           ptrDragSteerActive = true;
@@ -17689,6 +18937,14 @@
         tacheCamDrag.lastY = e.clientY;
         return;
       }
+      if (tpsCamDrag.active && e.pointerId === tpsCamDrag.pointerId) {
+        if (isAnyStickTpsMode()) {
+          applyTpsOrbitDrag(e.clientX - tpsCamDrag.lastX, e.clientY - tpsCamDrag.lastY);
+        }
+        tpsCamDrag.lastX = e.clientX;
+        tpsCamDrag.lastY = e.clientY;
+        return;
+      }
       if (!activePointers.has(e.pointerId)) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       const tNow = nowPerf();
@@ -17709,6 +18965,13 @@
             applyTacheOrbitDrag(midX - tachePinchMidX, midY - tachePinchMidY);
           }
           tachePinchDist = dist;
+          tachePinchMidX = midX;
+          tachePinchMidY = midY;
+        } else if (activePointers.size >= 2 && isAnyStickTpsMode()) {
+          const ptrArr = Array.from(activePointers.values());
+          const midX = 0.5 * (ptrArr[0].x + ptrArr[1].x);
+          const midY = 0.5 * (ptrArr[0].y + ptrArr[1].y);
+          applyTpsOrbitDrag(midX - tachePinchMidX, midY - tachePinchMidY);
           tachePinchMidX = midX;
           tachePinchMidY = midY;
         }
@@ -17765,6 +19028,9 @@
         ptrDragged = true;
         isCameraCentered = false;
         focusNeedsResetToClose = true;
+        if (isFreeLookCenterCamMode() && alienCamTransition.active) {
+          alienCamTransition.active = false;
+        }
       }
       if (ptrDragged && isFlatTopdownActive()) {
         applyTacheOrbitDrag(e.clientX - ptrLastX, e.clientY - ptrLastY);
@@ -17777,6 +19043,19 @@
       if (tacheCamDrag.active && e.pointerId === tacheCamDrag.pointerId) {
         tacheCamDrag.active = false;
         tacheCamDrag.pointerId = -1;
+        return;
+      }
+      if (tpsCamDrag.active && e.pointerId === tpsCamDrag.pointerId) {
+        tpsCamDrag.active = false;
+        tpsCamDrag.pointerId = -1;
+        return;
+      }
+      if (tpsCamDrag.active && e.pointerId === tpsCamDrag.pointerId) {
+        if (isAnyStickTpsMode()) {
+          applyTpsOrbitDrag(e.clientX - tpsCamDrag.lastX, e.clientY - tpsCamDrag.lastY);
+        }
+        tpsCamDrag.lastX = e.clientX;
+        tpsCamDrag.lastY = e.clientY;
         return;
       }
       if (!activePointers.has(e.pointerId)) return;
@@ -17833,7 +19112,8 @@
           }
           return;
         }
-        if (!wasDrag && elapsed < 900 && !isStudioToolBlockingTap() && !e.shiftKey) {
+        const maxTapMs = isFreeLookCenterCamMode() ? 380 : 900;
+        if (!wasDrag && elapsed < maxTapMs && !isStudioToolBlockingTap() && !e.shiftKey) {
           handleWorldTap(e.clientX, e.clientY, boundCanvas, activeCamera);
         }
       }
@@ -17868,6 +19148,68 @@
     const onPteroKeyDown = (ev) => onPteroKey(ev, true);
     const onPteroKeyUp = (ev) => onPteroKey(ev, false);
 
+    const onDocMiniGameInput = () => {
+      if (!isAnyMiniGameOpen()) return;
+      notifyExternalActivity(true);
+    };
+    const onDocMiniGameMove = () => {
+      if (!isAnyMiniGameOpen()) return;
+      const now = Date.now();
+      if (now - lastDocMoveActivityMs < 1000) return;
+      lastDocMoveActivityMs = now;
+      notifyExternalActivity(true);
+    };
+    const handlePageUnload = () => {
+      if (!fbConnected || !fbDb || !fbUid || fbSlotId === null || isSleeping) return;
+      const sid = fbSlotId;
+      fbUnloadedSlot = true;
+      cancelSlotOnDisconnect(sid);
+      try {
+        const p = fbDb.ref("slots/" + sid).remove();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch (_) {}
+    };
+    const handlePageShow = (ev) => {
+      if (!fbUnloadedSlot || !(ev && ev.persisted)) return;
+      if (fbConnected && !isSleeping && fbDb) {
+        fbUnloadedSlot = false;
+        fbSlotId = null;
+        claimFirebaseSlot();
+      }
+    };
+    let lifecycleListenersBound = false;
+    function bindLifecycleListeners() {
+      if (lifecycleListenersBound) return;
+      lifecycleListenersBound = true;
+      if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+        document.addEventListener("pointerdown", onDocMiniGameInput, true);
+        document.addEventListener("touchstart", onDocMiniGameInput, true);
+        document.addEventListener("keydown", onDocMiniGameInput, true);
+        document.addEventListener("pointermove", onDocMiniGameMove, true);
+      }
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        window.addEventListener("pagehide", handlePageUnload);
+        window.addEventListener("beforeunload", handlePageUnload);
+        window.addEventListener("pageshow", handlePageShow);
+      }
+    }
+    function unbindLifecycleListeners() {
+      if (!lifecycleListenersBound) return;
+      lifecycleListenersBound = false;
+      if (typeof document !== "undefined" && typeof document.removeEventListener === "function") {
+        document.removeEventListener("pointerdown", onDocMiniGameInput, true);
+        document.removeEventListener("touchstart", onDocMiniGameInput, true);
+        document.removeEventListener("keydown", onDocMiniGameInput, true);
+        document.removeEventListener("pointermove", onDocMiniGameMove, true);
+      }
+      if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
+        window.removeEventListener("pagehide", handlePageUnload);
+        window.removeEventListener("beforeunload", handlePageUnload);
+        window.removeEventListener("pageshow", handlePageShow);
+      }
+    }
+    bindLifecycleListeners();
+
     function bindCanvasListeners(cvs) {
       if (!cvs || typeof cvs.addEventListener !== "function" || boundCanvas === cvs) return;
       unbindCanvasListeners();
@@ -17886,6 +19228,8 @@
     function unbindCanvasListeners() {
       tacheCamDrag.active = false;
       tacheCamDrag.pointerId = -1;
+      tpsCamDrag.active = false;
+      tpsCamDrag.pointerId = -1;
       tachePinchDist = 0.0;
       if (!boundCanvas || typeof boundCanvas.removeEventListener !== "function") return;
       boundCanvas.removeEventListener("pointerdown", onCanvasPointerDown);
@@ -17947,6 +19291,7 @@
         if (params.enabled) {
           if (isTacheForm(localPlayer)) setTacheCamModeInternal(params.tacheCamMode);
           else if (isPaperForm(localPlayer)) setPaperCamModeInternal(params.paperCamMode);
+          else if (isTadpoleForm(localPlayer)) setTadpoleCamModeInternal(params.tadpoleCamMode);
           else if (params.cameraMode === "center") refreshCameraEyeAlignment();
           else setCameraModeInternal(params.cameraMode, false);
         }
@@ -18011,6 +19356,9 @@
           } else if (isPaperForm(ent) && ent.paper) {
             ent.paper.centerInit = false;
             updatePaperEntity(ent, 0.016, scfgR);
+          } else if (isTadpoleForm(ent) && ent.tadpole) {
+            ent.tadpole.centerInit = false;
+            updateTadpoleEntity(ent, 0.016, scfgR);
           } else {
             rebuildLizardTrail(ent, lz, scfgR, true);
           }
@@ -18042,7 +19390,7 @@
         return Boolean(params.enabled && !portalSuspended && params.cameraMode !== "free");
       },
       isDragSteerActive() {
-        return Boolean(params.enabled && !portalSuspended && params.dragSteer);
+        return Boolean(params.enabled && !portalSuspended && params.dragSteer && !isFreeLookCenterCamMode());
       },
       setDragSteer(on) {
         setDragSteerInternal(on, false);
@@ -18054,6 +19402,7 @@
         if (params.enabled) {
           if (isTacheForm(localPlayer)) setTacheCamModeInternal(params.tacheCamMode);
           else if (isPaperForm(localPlayer)) setPaperCamModeInternal(params.paperCamMode);
+          else if (isTadpoleForm(localPlayer)) setTadpoleCamModeInternal(params.tadpoleCamMode);
           else if (params.cameraMode === "center") refreshCameraEyeAlignment();
           else setCameraModeInternal(params.cameraMode, false);
         } else {
@@ -18156,7 +19505,7 @@
             localPlayer.form = "lizard";
             localPlayer.morph = null;
           }
-          if (!params.hybridPtero && !params.hybridTache && !params.hybridOctopus && !params.hybridPaper) {
+          if (!params.hybridPtero && !params.hybridTache && !params.hybridOctopus && !params.hybridPaper && !params.hybridTadpole) {
             hybridInitialSpawnDone = false;
           } else if (params.hybridPtero && (!prevHybrid || !hybridInitialSpawnDone)) {
             applyRandomHybridInitialSpawn();
@@ -18170,7 +19519,7 @@
             localPlayer.form = "lizard";
             localPlayer.morph = null;
           }
-          if (!params.hybridPtero && !params.hybridTache && !params.hybridOctopus && !params.hybridPaper) {
+          if (!params.hybridPtero && !params.hybridTache && !params.hybridOctopus && !params.hybridPaper && !params.hybridTadpole) {
             hybridInitialSpawnDone = false;
           } else if (params.hybridTache && (!prevTache || !hybridInitialSpawnDone)) {
             applyRandomHybridInitialSpawn();
@@ -18184,7 +19533,7 @@
             localPlayer.form = "lizard";
             localPlayer.morph = null;
           }
-          if (!params.hybridPtero && !params.hybridTache && !params.hybridOctopus && !params.hybridPaper) {
+          if (!params.hybridPtero && !params.hybridTache && !params.hybridOctopus && !params.hybridPaper && !params.hybridTadpole) {
             hybridInitialSpawnDone = false;
           } else if (params.hybridOctopus && (!prevOc || !hybridInitialSpawnDone)) {
             applyRandomHybridInitialSpawn();
@@ -18199,9 +19548,23 @@
             localPlayer.form = "lizard";
             localPlayer.morph = null;
           }
-          if (!params.hybridPtero && !params.hybridTache && !params.hybridOctopus && !params.hybridPaper) {
+          if (!params.hybridPtero && !params.hybridTache && !params.hybridOctopus && !params.hybridPaper && !params.hybridTadpole) {
             hybridInitialSpawnDone = false;
           } else if (params.hybridPaper && (!prevPp || !hybridInitialSpawnDone)) {
+            applyRandomHybridInitialSpawn();
+          }
+          rebuildBots();
+          syncAlienCamUi();
+        } else if (key === "hybridTadpole") {
+          const prevTp = Boolean(params.hybridTadpole);
+          params.hybridTadpole = Boolean(value);
+          if (!params.hybridTadpole && localPlayer.form === "tadpole") {
+            localPlayer.form = "lizard";
+            localPlayer.morph = null;
+          }
+          if (!params.hybridPtero && !params.hybridTache && !params.hybridOctopus && !params.hybridPaper && !params.hybridTadpole) {
+            hybridInitialSpawnDone = false;
+          } else if (params.hybridTadpole && (!prevTp || !hybridInitialSpawnDone)) {
             applyRandomHybridInitialSpawn();
           }
           rebuildBots();
@@ -18220,6 +19583,7 @@
               ensureLizardState(localPlayer, true);
               if (fallback === "tache") ensureTacheState(localPlayer, true);
               else if (fallback === "octopus") ensureOctopusState(localPlayer, true);
+              else if (fallback === "tadpole") ensureTadpoleState(localPlayer, true);
               else if (fallback === "ptero") ensurePteroState(localPlayer, true);
               syncAlienCamUi();
             }
@@ -18230,6 +19594,10 @@
           if (params.tacheHideDragArchi && isTacheForm(localPlayer) && !params.dragSteer) {
             params.dragSteer = true;
           }
+          syncAlienCamUi();
+        } else if (key === "tacheTopdownStick") {
+          params.tacheTopdownStick = Boolean(value);
+          if (!params.tacheTopdownStick) resetLizardStick();
           syncAlienCamUi();
         } else if (key === "walkOnRelief") {
           const on = Boolean(value);
@@ -18259,6 +19627,11 @@
           syncAlienCamUi();
         } else if (key === "octopusScale") {
           params.octopusScale = clamp(Number(value) || 1.0, 0.35, 2.5);
+          syncAlienCamUi();
+        } else if (key === "tadpoleCamMode") {
+          setTadpoleCamModeInternal(String(value || "topdown"));
+        } else if (key === "tadpoleScale") {
+          params.tadpoleScale = clamp(Number(value) || 1.0, 0.35, 2.5);
           syncAlienCamUi();
         } else if (key === "paperCamMode") {
           setPaperCamModeInternal(String(value || "topdown"));
@@ -18360,6 +19733,9 @@
         if (isPaperForm(localPlayer) && localPlayer.paper && localPlayer.paper.smoothCenter) {
           return localPlayer.paper.smoothCenter.slice();
         }
+        if (isTadpoleForm(localPlayer) && localPlayer.tadpole && localPlayer.tadpole.smoothCenter) {
+          return localPlayer.tadpole.smoothCenter.slice();
+        }
         if (isOctopusForm(localPlayer) && localPlayer.octopus && localPlayer.octopus.headPos) {
           return localPlayer.octopus.headPos.slice();
         }
@@ -18379,6 +19755,7 @@
       morphToTache: () => rollNewRandomCreature(false, "tache"),
       morphToOctopus: () => rollNewRandomCreature(false, "octopus"),
       morphToPaper: () => rollNewRandomCreature(false, "paper"),
+      morphToTadpole: () => rollNewRandomCreature(false, "tadpole"),
       openPaperCutoutPad: (opts) => openPaperCutoutModal(opts),
       isPaperDiceUnlocked: () => isPaperUnlockedForDice(),
       setPortalSuspended,
@@ -18386,6 +19763,8 @@
       setPortalChoirMode,
       isPortalChoirMode: () => portalChoirMode,
       getFirebaseDatabase: () => fbDb || null,
+      getFirebaseUid: () => fbUid || "",
+      notifyActivity: (fromMiniGame) => notifyExternalActivity(Boolean(fromMiniGame)),
       setPortalTransitionLock,
       computePortalTargetCamPose,
       triggerFmSpriteById(id) {
@@ -18442,6 +19821,7 @@
         if (activeCamera) activeCamera._firemojiCenterLock = false;
         clearFmSpritesFromRenderer();
         applyBakedWallsState(false);
+        unbindLifecycleListeners();
         unbindCanvasListeners();
         disconnectFirebase();
         if (domOverlay) { domOverlay.remove(); domOverlay = null; }

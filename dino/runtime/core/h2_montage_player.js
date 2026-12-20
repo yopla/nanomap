@@ -1545,7 +1545,7 @@
     }
 
     function buildPlayerBarIfNeeded() {
-      if (uiBuilt || typeof document === "undefined" || !document.body || typeof document.createElement !== "function") {
+      if (uiBuilt || typeof document === "undefined" || !document || !document.body || typeof document.createElement !== "function") {
         return;
       }
       if (clips.length === 0) return;
@@ -1643,7 +1643,7 @@
         isCollapsed = !isCollapsed;
         barEl.classList.toggle("is-collapsed", isCollapsed);
         collapseBtnEl.textContent = isCollapsed ? "▴" : "▾";
-        if (document.body && document.body.classList) {
+        if (typeof document !== "undefined" && document && document.body && document.body.classList) {
           document.body.classList.toggle("user-montage-collapsed", isCollapsed);
         }
       });
@@ -1669,6 +1669,7 @@
       }
       if (
         typeof document !== "undefined" &&
+        document &&
         document.body &&
         document.body.classList &&
         typeof document.body.classList.toggle === "function"
@@ -1699,6 +1700,7 @@
       }
       if (
         typeof document !== "undefined" &&
+        document &&
         document.body &&
         document.body.classList &&
         typeof document.body.classList.toggle === "function"
@@ -1867,7 +1869,7 @@
 
     function buildStartOverlayIfNeeded(force) {
       if (disableStartOverlay && !force) return;
-      if (startOverlayEl || typeof document === "undefined" || !document.body || typeof document.createElement !== "function") {
+      if (startOverlayEl || typeof document === "undefined" || !document || !document.body || typeof document.createElement !== "function") {
         return;
       }
       if (clips.length === 0) return;

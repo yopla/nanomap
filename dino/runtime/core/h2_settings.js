@@ -17,7 +17,75 @@
     } catch (_) {}
   }
 
+  function stripBustParam() {
+    try {
+      if (typeof URL === "function" && typeof window !== "undefined" && window.history && typeof window.history.replaceState === "function") {
+        const u = new URL(window.location.href);
+        if (u.searchParams.has("_h2v")) {
+          u.searchParams.delete("_h2v");
+          const clean = u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash;
+          window.history.replaceState(null, "", clean);
+        }
+      }
+    } catch (_) {}
+  }
+
+  function clearBrowserCaches() {
+    try {
+      if (typeof window !== "undefined" && typeof window.caches !== "undefined" && window.caches && typeof window.caches.keys === "function") {
+        return window.caches.keys().then((keys) => {
+          return Promise.all(keys.map((k) => window.caches.delete(k)));
+        }).catch(() => {});
+      }
+    } catch (_) {}
+    return Promise.resolve();
+  }
+
+  function performFreshReload(bustToken, delayMs) {
+    try {
+      if (typeof localStorage !== "undefined") localStorage.clear();
+    } catch (_) {}
+    try {
+      if (typeof sessionStorage !== "undefined") sessionStorage.clear();
+    } catch (_) {}
+    const cacheClearPromise = clearBrowserCaches();
+    const doReload = () => {
+      try {
+        if (typeof localStorage !== "undefined") localStorage.clear();
+      } catch (_) {}
+      try {
+        if (typeof sessionStorage !== "undefined") sessionStorage.clear();
+      } catch (_) {}
+      try {
+        if (window.H2Studio && window.H2Studio.backNavigation) {
+          window.H2Studio.backNavigation.disableBackGuardForNavigation();
+        }
+      } catch (_) {}
+      try {
+        const proto = String((window.location && window.location.protocol) || "").toLowerCase();
+        if ((proto === "http:" || proto === "https:") && typeof URL === "function") {
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set("_h2v", String(bustToken || Date.now()));
+          window.location.replace(nextUrl.toString());
+          return;
+        }
+      } catch (_) {}
+      try {
+        window.location.reload();
+      } catch (_) {}
+    };
+    const wait = Number.isFinite(Number(delayMs)) ? Math.max(0, Number(delayMs)) : 0;
+    if (wait > 0) {
+      setTimeout(() => {
+        cacheClearPromise.then(doReload, doReload);
+      }, wait);
+    } else {
+      cacheClearPromise.then(doReload, doReload);
+    }
+  }
+
   window.initH2Settings = function initH2Settings(camera, renderer, fpsApi, showToast, fullscreenApi, skyCoordsApi) {
+    stripBustParam();
     const btnOpen = document.getElementById("settings-btn");
     const overlay = document.getElementById("settings-overlay");
     const btnClose = document.getElementById("settings-close-btn");
@@ -231,6 +299,15 @@
         }
       }
     }
+    if (prefs._octopusCamSmoothDefaultVer !== 2 && prefs.cameraSmoothByMode && typeof prefs.cameraSmoothByMode === "object") {
+      const octKeys = ["octopus_drone", "octopus_drone_tps", "octopus_drone_crea", "octopus_drone_look"];
+      for (let i = 0; i < octKeys.length; i++) {
+        const k = octKeys[i];
+        if (prefs.cameraSmoothByMode[k] === 0.85 || prefs.cameraSmoothByMode[k] === 1.25) {
+          delete prefs.cameraSmoothByMode[k];
+        }
+      }
+    }
     function normalizeInvertDragMode(mode, legacyInvert) {
       if (mode === "both" || mode === "x" || mode === "y" || mode === "none") return mode;
       return legacyInvert ? "both" : "none";
@@ -336,6 +413,7 @@
         _mobileSensDefaultVer: 2,
         _ridgeFrontDefaultVer: 1,
         _lizardCamSmoothDefaultVer: 1,
+        _octopusCamSmoothDefaultVer: 2,
         sensitivity: camera.sensitivity,
         cameraSmoothByMode: (camera && camera.smoothByMode && typeof camera.smoothByMode === "object")
           ? Object.assign({}, camera.smoothByMode)
@@ -394,11 +472,15 @@
             camLabel = "Tache (" + (fmp.tacheCamMode === "center" ? "Cam centrale" : "Top-Down") + ")";
           } else if (lp && lp.form === "paper" && fmp && fmp.hybridPaper) {
             camLabel = "Coupage papier (" + (fmp.paperCamMode === "center" ? "Cam centrale" : "Top-Down") + ")";
+          } else if (lp && lp.form === "tadpole" && fmp && fmp.hybridTadpole) {
+            if (fmp.tadpoleCamMode !== "center") effectiveModeKey = "tache_topdown";
+            camLabel = "Têtard Doodle (" + (fmp.tadpoleCamMode === "center" ? "Cam centrale" : "Top-Down") + ")";
           } else if (lp && lp.form === "octopus" && fmp && fmp.hybridOctopus) {
             if (baseModeKey === "drone" || baseModeKey === "drone_tps" || baseModeKey === "drone_crea" || baseModeKey === "drone_look") {
               effectiveModeKey = "octopus_" + baseModeKey;
             }
-            camLabel = "Poulpe marcheur (" + (CAM_MODE_LABELS[baseModeKey] || baseModeKey) + ")";
+            const ocModeLabel = baseModeKey === "drone_tps" ? "Suivre" : (CAM_MODE_LABELS[baseModeKey] || baseModeKey);
+            camLabel = "Poulpe marcheur (" + ocModeLabel + ")";
           }
         }
         const sm = typeof camera.getSmoothForMode === "function" ? camera.getSmoothForMode(effectiveModeKey) : (Number(camera.smooth) || 1.0);
@@ -533,6 +615,8 @@
           const lp = firemojiApiRef.getLocalPlayer();
           const fmp = typeof firemojiApiRef.getParams === "function" ? firemojiApiRef.getParams() : null;
           if (lp && lp.form === "tache" && fmp && fmp.hybridTache && fmp.tacheCamMode !== "center") {
+            modeKey = "tache_topdown";
+          } else if (lp && lp.form === "tadpole" && fmp && fmp.hybridTadpole && fmp.tadpoleCamMode !== "center") {
             modeKey = "tache_topdown";
           } else if (lp && lp.form === "octopus" && fmp && fmp.hybridOctopus &&
               (baseModeKey === "drone" || baseModeKey === "drone_tps" || baseModeKey === "drone_crea" || baseModeKey === "drone_look")) {
@@ -767,35 +851,220 @@
 
     if (clearCacheBtn) {
       clearCacheBtn.addEventListener("click", () => {
-        let cleared = false;
-        try {
-          if (typeof localStorage !== "undefined") {
-            localStorage.clear();
-            cleared = true;
-          }
-        } catch (_) {}
+        const hasStorage = typeof localStorage !== "undefined" || typeof sessionStorage !== "undefined";
+        const hasCachesApi = typeof window !== "undefined" && typeof window.caches !== "undefined" && Boolean(window.caches);
+        const cleared = hasStorage || hasCachesApi;
         if (typeof showToast === "function") {
           showToast(
             cleared
-              ? "Cache effacé (localStorage). Rechargement…"
+              ? "Cache effacé. Rechargement…"
               : "Impossible d'effacer le cache local."
           );
         }
         if (cleared) {
-          setTimeout(() => {
-            try {
-              if (typeof localStorage !== "undefined") localStorage.clear();
-            } catch (_) {}
-            try {
-              if (window.H2Studio && window.H2Studio.backNavigation) {
-                window.H2Studio.backNavigation.disableBackGuardForNavigation();
-              }
-              window.location.reload();
-            } catch (_) {}
-          }, 450);
+          performFreshReload(Date.now(), 350);
         }
       });
     }
+
+    // Détection non-bloquante des mises à jour en ligne (onglet resté ouvert / retour de veille mobile)
+    const liveUpdateApi = (function initLiveUpdateWatcher() {
+      const cfg = (typeof window !== "undefined" && window.__H2_CONFIG__ && typeof window.__H2_CONFIG__ === "object")
+        ? window.__H2_CONFIG__
+        : null;
+      const isUserMode = Boolean(cfg && cfg.export && cfg.export.userMode);
+      const currentVer = (cfg && cfg.export && typeof cfg.export.version === "string")
+        ? cfg.export.version.trim()
+        : "";
+      const CHECK_COOLDOWN_MS = 90000;
+      const POLL_INTERVAL_MS = 180000;
+      let detectedVer = "";
+      let dismissedVer = "";
+      let lastCheckAt = 0;
+      let inFlight = false;
+
+      function triggerUpdateReload(ver) {
+        if (typeof showToast === "function") {
+          showToast("Mise à jour vers " + (ver || "la nouvelle version") + "…");
+        }
+        performFreshReload(ver || Date.now(), 200);
+      }
+
+      function ensureSettingsUpdateBtn(ver) {
+        if (typeof document === "undefined" || typeof document.createElement !== "function") return null;
+        let btn = document.getElementById("h2-settings-update-btn");
+        if (!btn) {
+          btn = document.createElement("button");
+          btn.id = "h2-settings-update-btn";
+          btn.type = "button";
+          btn.className = "settings-btn-primary h2-update-action-btn";
+          btn.addEventListener("click", () => {
+            triggerUpdateReload(detectedVer || ver);
+          });
+          if (clearCacheBtn && clearCacheBtn.parentElement && typeof clearCacheBtn.insertAdjacentElement === "function") {
+            clearCacheBtn.insertAdjacentElement("beforebegin", btn);
+          } else {
+            const bodyEl = document.getElementById("settings-body");
+            if (bodyEl && typeof bodyEl.appendChild === "function") {
+              bodyEl.appendChild(btn);
+            }
+          }
+        }
+        btn.textContent = "↻ Mettre à jour (" + ver + ")";
+        btn.title = "Charger la nouvelle version " + ver;
+        return btn;
+      }
+
+      function ensureAlienUpdateBtn(ver) {
+        if (typeof document === "undefined" || typeof document.createElement !== "function") return null;
+        const bubble = document.getElementById("alien-action-bubble");
+        if (!bubble) return null;
+        let btn = document.getElementById("h2-alien-update-btn");
+        if (!btn) {
+          btn = document.createElement("button");
+          btn.id = "h2-alien-update-btn";
+          btn.type = "button";
+          btn.className = "h2-update-action-btn";
+          btn.addEventListener("click", (ev) => {
+            if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+            triggerUpdateReload(detectedVer || ver);
+          });
+          if (typeof bubble.insertBefore === "function" && bubble.firstChild) {
+            bubble.insertBefore(btn, bubble.firstChild);
+          } else if (typeof bubble.appendChild === "function") {
+            bubble.appendChild(btn);
+          }
+        }
+        btn.textContent = "↻ Mise à jour (" + ver + ")";
+        btn.title = "Recharger pour passer à la version " + ver;
+        return btn;
+      }
+
+      function hideUpdateBanner() {
+        if (typeof document === "undefined") return;
+        const el = document.getElementById("h2-update-banner");
+        if (el && el.classList) {
+          el.classList.remove("open");
+        }
+      }
+
+      function showUpdateBanner(ver) {
+        if (typeof document === "undefined" || !document.body || typeof document.createElement !== "function") return null;
+        let banner = document.getElementById("h2-update-banner");
+        if (!banner) {
+          banner = document.createElement("div");
+          banner.id = "h2-update-banner";
+          banner.setAttribute("role", "status");
+          banner.setAttribute("aria-live", "polite");
+          banner.innerHTML = [
+            '<span class="h2-ub-text"></span>',
+            '<div class="h2-ub-actions">',
+            '  <button id="h2-update-banner-reload" class="h2-ub-btn h2-ub-btn-primary" type="button">Recharger</button>',
+            '  <button id="h2-update-banner-later" class="h2-ub-btn h2-ub-btn-later" type="button">Plus tard</button>',
+            '</div>'
+          ].join("");
+          document.body.appendChild(banner);
+          const reloadBtn = banner.querySelector("#h2-update-banner-reload");
+          const laterBtn = banner.querySelector("#h2-update-banner-later");
+          if (reloadBtn) {
+            reloadBtn.addEventListener("click", () => {
+              triggerUpdateReload(detectedVer || ver);
+            });
+          }
+          if (laterBtn) {
+            laterBtn.addEventListener("click", () => {
+              dismissedVer = detectedVer || ver;
+              hideUpdateBanner();
+              if (typeof showToast === "function") {
+                showToast("Mise à jour disponible dans Paramètres ou le menu Alien.");
+              }
+            });
+          }
+        }
+        const txt = banner.querySelector(".h2-ub-text");
+        if (txt) {
+          txt.textContent = "Nouvelle version disponible (" + ver + ")";
+        }
+        if (banner.classList) banner.classList.add("open");
+        return banner;
+      }
+
+      function notifyUpdateAvailable(remoteVer) {
+        const cleanVer = typeof remoteVer === "string" ? remoteVer.trim() : "";
+        if (!cleanVer || (currentVer && cleanVer === currentVer)) return false;
+        detectedVer = cleanVer;
+        if (typeof document !== "undefined" && document.body && document.body.classList) {
+          document.body.classList.add("h2-update-available");
+        }
+        ensureSettingsUpdateBtn(cleanVer);
+        ensureAlienUpdateBtn(cleanVer);
+        if (dismissedVer !== cleanVer) {
+          showUpdateBanner(cleanVer);
+        }
+        return true;
+      }
+
+      function checkForUpdate(force) {
+        if (!isUserMode || !currentVer || inFlight) return Promise.resolve(false);
+        const proto = String((typeof window !== "undefined" && window.location && window.location.protocol) || "").toLowerCase();
+        if ((proto !== "http:" && proto !== "https:") || typeof fetch !== "function") {
+          return Promise.resolve(false);
+        }
+        if (!force && typeof document !== "undefined" && document.visibilityState === "hidden") {
+          return Promise.resolve(false);
+        }
+        const now = Date.now();
+        if (!force && lastCheckAt > 0 && (now - lastCheckAt) < CHECK_COOLDOWN_MS) {
+          return Promise.resolve(false);
+        }
+        lastCheckAt = now;
+        inFlight = true;
+        return fetch("version.json?t=" + now, { cache: "no-store" })
+          .then((resp) => (resp && resp.ok ? resp.json() : null))
+          .then((data) => {
+            inFlight = false;
+            const remoteVer = data && typeof data.version === "string" ? data.version.trim() : "";
+            if (remoteVer && remoteVer !== currentVer) {
+              return notifyUpdateAvailable(remoteVer);
+            }
+            return false;
+          })
+          .catch(() => {
+            inFlight = false;
+            return false;
+          });
+      }
+
+      if (isUserMode && currentVer && typeof window !== "undefined" && typeof document !== "undefined") {
+        if (typeof document.addEventListener === "function") {
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") {
+              checkForUpdate(false);
+            }
+          });
+        }
+        if (typeof window.addEventListener === "function") {
+          window.addEventListener("pageshow", (ev) => {
+            if (ev && ev.persisted) {
+              checkForUpdate(true);
+            }
+          });
+        }
+        if (typeof setInterval === "function") {
+          setInterval(() => {
+            if (document.visibilityState === "visible") {
+              checkForUpdate(false);
+            }
+          }, POLL_INTERVAL_MS);
+        }
+      }
+
+      return {
+        checkForUpdate,
+        notifyUpdateAvailable,
+        getDetectedVersion: () => detectedVer
+      };
+    })();
 
     syncUi();
     return {
@@ -808,7 +1077,9 @@
       bindFiremoji,
       bindArchiComplement,
       setBigUi: (on) => { applyBigUi(on); savePrefsNow(); syncUi(); },
-      isBigUi: () => bigUiEnabled
+      isBigUi: () => bigUiEnabled,
+      checkForUpdate: liveUpdateApi.checkForUpdate,
+      notifyUpdateAvailable: liveUpdateApi.notifyUpdateAvailable
     };
   };
 

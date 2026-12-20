@@ -16,10 +16,34 @@
       return window.__H2_CONFIG__;
     }
     try {
-      const resp = await fetch("config/scene_config.json");
+      const resp = await fetch("config/scene_config.json", { cache: "no-store" });
       if (resp.ok) return await resp.json();
     } catch (_) {}
     return { room: {}, camera: {}, export: { engine: "webgl2", showFps: false }, interactions: [] };
+  }
+
+  function getExportVersion(config) {
+    try {
+      const v = (config && config.export && typeof config.export.version === "string"
+        ? config.export.version
+        : (window.__H2_CONFIG__ && window.__H2_CONFIG__.export && typeof window.__H2_CONFIG__.export.version === "string"
+          ? window.__H2_CONFIG__.export.version
+          : ""));
+      return v.trim();
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function withExportVersion(url, config) {
+    const clean = typeof url === "string" ? url.trim() : "";
+    if (!clean) return "";
+    if (/^(data:|blob:|https?:\/\/|\/\/)/i.test(clean) || /[?&]v=/.test(clean)) {
+      return clean;
+    }
+    const ver = getExportVersion(config);
+    if (!ver) return clean;
+    return clean + (clean.indexOf("?") >= 0 ? "&" : "?") + "v=" + encodeURIComponent(ver);
   }
 
   function needsEmbeddedAssetFallback() {
@@ -63,7 +87,7 @@
           renderer.setWallTextureSource(idx, img);
         }
       };
-      img.src = src;
+      img.src = withExportVersion(src, config);
     });
     function applyDefaultTextures() {
       for (let i = 0; i < defaultWallImages.length; i++) {
@@ -76,7 +100,7 @@
     return applyDefaultTextures;
   }
 
-  function loadSkyTexture(onLoaded) {
+  function loadSkyTexture(onLoaded, config) {
     const hasManifestSky = Boolean(
       window.__H2_ASSETS_MANIFEST__ &&
       Object.prototype.hasOwnProperty.call(window.__H2_ASSETS_MANIFEST__, "skyPath")
@@ -99,10 +123,10 @@
     img.onerror = () => {
       if (!retried && src !== "assets/sky_360.webp" && !src.startsWith("data:")) {
         retried = true;
-        img.src = "assets/sky_360.webp";
+        img.src = withExportVersion("assets/sky_360.webp", config);
       }
     };
-    img.src = src;
+    img.src = withExportVersion(src, config);
     return function getDefaultSkyImage() {
       return defaultSkyImage;
     };
@@ -395,7 +419,7 @@
       if (firemoji360Api && typeof firemoji360Api.onSkyImageReady === "function") {
         firemoji360Api.onSkyImageReady(img);
       }
-    });
+    }, config);
     let pendingUpackBake = Boolean(config.room && config.room.upackFromSky === true && !(config.room && config.room.upackImageUrl));
     let videoPlayerApiRef = null;
     let mushroomsApiRef = null;
@@ -429,7 +453,7 @@
           firemoji360Api.onSkyImageReady(img);
         }
       };
-      img.src = cleanUrl;
+      img.src = withExportVersion(cleanUrl, config);
       return true;
     }
     let baseUpackWallCanvases = null;
@@ -469,7 +493,7 @@
           if (tok !== upackLoadToken || hdLoaded) return;
           applySlicedUpackWalls(lowImg);
         };
-        lowImg.src = cleanPreview;
+        lowImg.src = withExportVersion(cleanPreview, config);
       }
       const img = new Image();
       img.decoding = "async";
@@ -479,7 +503,7 @@
         hdLoaded = true;
         applySlicedUpackWalls(img);
       };
-      img.src = cleanUrl;
+      img.src = withExportVersion(cleanUrl, config);
       return true;
     }
     if (config.skySphere && typeof config.skySphere.skyImageUrl === "string" && config.skySphere.skyImageUrl.trim()) {
@@ -1626,7 +1650,7 @@
               }
               if (typeof showToast === "function") showToast("Décor introuvable (" + w.imageUrl + ")");
             };
-            img.src = w.imageUrl;
+            img.src = withExportVersion(w.imageUrl, config);
           }
 
           function preload() {

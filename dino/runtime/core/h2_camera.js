@@ -197,10 +197,10 @@
         drone_tps: 1.3,
         drone_crea: 1.3,
         drone_look: 1.3,
-        octopus_drone: 0.85,
-        octopus_drone_tps: 0.85,
-        octopus_drone_crea: 0.85,
-        octopus_drone_look: 0.85,
+        octopus_drone: 1.0,
+        octopus_drone_tps: 1.0,
+        octopus_drone_crea: 1.0,
+        octopus_drone_look: 1.0,
         tache_topdown: 0.75
       },
       getSmoothForMode(mode) {
@@ -222,10 +222,10 @@
             drone_tps: 1.3,
             drone_crea: 1.3,
             drone_look: 1.3,
-            octopus_drone: 0.85,
-            octopus_drone_tps: 0.85,
-            octopus_drone_crea: 0.85,
-            octopus_drone_look: 0.85,
+            octopus_drone: 1.0,
+            octopus_drone_tps: 1.0,
+            octopus_drone_crea: 1.0,
+            octopus_drone_look: 1.0,
             tache_topdown: 0.75
           };
         }

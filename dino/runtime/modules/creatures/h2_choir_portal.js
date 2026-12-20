@@ -430,7 +430,31 @@
     document.head.appendChild(st);
   }
 
-  function loadScriptOnce(relPath, checkGlobal) {
+  function getExportVersion(config) {
+    try {
+      const v = (config && config.export && typeof config.export.version === "string"
+        ? config.export.version
+        : (window.__H2_CONFIG__ && window.__H2_CONFIG__.export && typeof window.__H2_CONFIG__.export.version === "string"
+          ? window.__H2_CONFIG__.export.version
+          : ""));
+      return v.trim();
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function withExportVersion(url, config) {
+    const clean = typeof url === "string" ? url.trim() : "";
+    if (!clean) return "";
+    if (/^(data:|blob:|https?:\/\/|\/\/)/i.test(clean) || /[?&]v=/.test(clean)) {
+      return clean;
+    }
+    const ver = getExportVersion(config);
+    if (!ver) return clean;
+    return clean + (clean.indexOf("?") >= 0 ? "&" : "?") + "v=" + encodeURIComponent(ver);
+  }
+
+  function loadScriptOnce(relPath, checkGlobal, config) {
     if (typeof checkGlobal === "function" && checkGlobal()) {
       return Promise.resolve();
     }
@@ -441,7 +465,7 @@
     if (cache[relPath]) return cache[relPath];
     cache[relPath] = new Promise((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = "runtime/" + relPath;
+      s.src = withExportVersion("runtime/" + relPath, config);
       s.async = false;
       s.onload = () => resolve();
       s.onerror = () => {
@@ -591,7 +615,7 @@
       for (let i = 0; i < urls.length; i++) {
         try {
           if (typeof fetch !== "function") throw new Error("fetch indisponible");
-          const resp = await fetch(urls[i]);
+          const resp = await fetch(withExportVersion(urls[i], config), { cache: "no-store" });
           if (resp && resp.ok) {
             choirCfg = await resp.json();
             return choirCfg;
@@ -611,11 +635,11 @@
       preloadPromise = (async () => {
         const scenarioPromise = fetchChoirScenario();
         const scriptsPromise = (async () => {
-          await loadScriptOnce("engines/h2_audio_engine.js", () => Boolean(window.H2AudioEngine));
-          await loadScriptOnce("engines/h2_engine_puppet_mls.js", () => Boolean(window.H2PuppetMLS));
-          await loadScriptOnce("modules/space3d/h2_mesh3d.js", () => typeof window.createH2Mesh3D === "function");
-          await loadScriptOnce("modules/creatures/h2_dino_choir.js", () => typeof window.createH2DinoChoir === "function");
-          await loadScriptOnce("core/h2_montage_player.js", () => typeof window.initH2MontagePlayer === "function" || Boolean(portalMontage));
+          await loadScriptOnce("engines/h2_audio_engine.js", () => Boolean(window.H2AudioEngine), config);
+          await loadScriptOnce("engines/h2_engine_puppet_mls.js", () => Boolean(window.H2PuppetMLS), config);
+          await loadScriptOnce("modules/space3d/h2_mesh3d.js", () => typeof window.createH2Mesh3D === "function", config);
+          await loadScriptOnce("modules/creatures/h2_dino_choir.js", () => typeof window.createH2DinoChoir === "function", config);
+          await loadScriptOnce("core/h2_montage_player.js", () => typeof window.initH2MontagePlayer === "function" || Boolean(portalMontage), config);
         })();
 
         const [loadedCfg] = await Promise.all([scenarioPromise, scriptsPromise]);

@@ -22,7 +22,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.3.452"
+    "version": "v0.3.457"
   },
   "firemoji360": {
     "audioEnabled": true,
@@ -148,6 +148,7 @@
     "hybridPaper": false,
     "hybridPtero": true,
     "hybridTache": true,
+    "hybridTadpole": true,
     "localDemoBots": 4.0,
     "miniGameId": "braises",
     "morphDuration": 2.4,
@@ -263,6 +264,9 @@
     "tacheHideDragArchi": true,
     "tacheScale": 1.0,
     "tacheShapeMode": "amibe",
+    "tacheTopdownStick": true,
+    "tadpoleCamMode": "topdown",
+    "tadpoleScale": 1.0,
     "walkOnArchi": false,
     "walkOnMeshes": false,
     "walkOnRelief": false
@@ -346,11 +350,11 @@
     "width": 2400.0
   },
   "scenario": {
-    "description": "Évolution sur relief architectural détaillé : Lézard, Poulpe marcheur, Ptéromouche et Amibe au dé 🎲 — édite la forme de l'Amibe (RNG, découpe, ver ou amibe) directement depuis son menu Alien.",
-    "icon": "🧬🦎🐙🦅🫧",
+    "description": "Évolution sur relief architectural détaillé : Lézard, Poulpe marcheur, Ptéromouche, Amibe (stick en vue dessus) et Têtard Doodle à 6 pattes articulées au dé 🎲 (tirage en urne).",
+    "icon": "🧬🦎🐙🦅🫧🪲",
     "id": "evolve2",
     "locked": false,
-    "name": "Evolve 2 · Lézard · Poulpe · Ptéro · Amibe",
+    "name": "Evolve 2 · Lézard · Poulpe · Ptéro · Amibe · Têtard",
     "schemaVersion": 1.0,
     "seed": 42.0
   },

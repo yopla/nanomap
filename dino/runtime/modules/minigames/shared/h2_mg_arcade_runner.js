@@ -556,7 +556,13 @@
         '<div class="h2-mga-hud" data-role="hud">',
         '  <div class="h2-mga-group">',
         '    <div class="h2-mga-pill h2-mga-title" data-role="titlePill"></div>',
-        '    <div class="h2-mga-pill h2-mga-score" data-role="scorePill">' + mgaDoodleIcon("star") + '<span data-role="scoreVal">0</span></div>',
+        '    <div class="h2-mga-score-wrap">',
+        '      <button class="h2-mga-pill h2-mga-score" type="button" data-role="scorePill" title="Score" aria-label="Score" aria-expanded="false">' + mgaDoodleIcon("star") + '<span data-role="scoreVal">0</span></button>',
+        '      <div class="h2-mga-hs-pop" data-role="hsPopover" role="status" aria-live="polite">',
+        '        <span class="h2-mga-hs-crown" aria-hidden="true">👑</span>',
+        '        <span class="h2-mga-hs-text" data-role="hsPopText">Aucun record encore</span>',
+        '      </div>',
+        '    </div>',
         '  </div>',
         '  <div class="h2-mga-group">',
         '    <button class="h2-mga-btn h2-mga-icon-btn" type="button" data-role="audioBtn" title="Audio" aria-label="Audio">' + mgaDoodleIcon("audioOn") + '</button>',
@@ -588,6 +594,16 @@
         '      <button class="h2-mga-btn-secondary" type="button" data-role="returnBtn">' + mgaDoodleIcon("back") + '<span data-role="returnLabel">Retour</span></button>',
         '    </div>',
         '  </div>',
+        '</div>',
+        '<div class="h2-mga-overlay h2-mga-rules-overlay" data-role="rulesOverlay">',
+        '  <div class="h2-mga-card h2-mga-rules-card" role="dialog" aria-modal="true" aria-label="Règles du jeu">',
+        '    <div class="h2-mga-card-title" data-role="rulesTitle">Règles</div>',
+        '    <div class="h2-mga-card-sub" data-role="rulesSub"></div>',
+        '    <ul class="h2-mga-rules-list" data-role="rulesList"></ul>',
+        '    <div class="h2-mga-actions">',
+        '      <button class="h2-mga-btn-primary" type="button" data-role="rulesPlayBtn"><span data-role="rulesPlayLabel">Jouer</span></button>',
+        '    </div>',
+        '  </div>',
         '</div>'
       ].join("");
       containerEl.appendChild(root);
@@ -598,6 +614,8 @@
       const titlePill = root.querySelector('[data-role="titlePill"]');
       const scorePill = root.querySelector('[data-role="scorePill"]');
       const scoreValEl = root.querySelector('[data-role="scoreVal"]');
+      const hsPopover = root.querySelector('[data-role="hsPopover"]');
+      const hsPopText = root.querySelector('[data-role="hsPopText"]');
       const audioBtn = root.querySelector('[data-role="audioBtn"]');
       const restartBtn = root.querySelector('[data-role="restartBtn"]');
       const exitBtn = root.querySelector('[data-role="exitBtn"]');
@@ -615,6 +633,45 @@
       const replayBtn = root.querySelector('[data-role="replayBtn"]');
       const returnBtn = root.querySelector('[data-role="returnBtn"]');
       const returnLabelEl = root.querySelector('[data-role="returnLabel"]');
+      const rulesOverlay = root.querySelector('[data-role="rulesOverlay"]');
+      const rulesTitleEl = root.querySelector('[data-role="rulesTitle"]');
+      const rulesSubEl = root.querySelector('[data-role="rulesSub"]');
+      const rulesListEl = root.querySelector('[data-role="rulesList"]');
+      const rulesPlayBtn = root.querySelector('[data-role="rulesPlayBtn"]');
+      const rulesPlayLabelEl = root.querySelector('[data-role="rulesPlayLabel"]');
+
+      const hasRulesModal = Boolean(spec.rulesModal && typeof spec.rulesModal === "object");
+      let rulesDismissedOnce = false;
+      let hsPopTimer = null;
+
+      if (hasRulesModal) {
+        const rm = spec.rulesModal;
+        if (rulesTitleEl) rulesTitleEl.textContent = String(rm.title || spec.shortTitle || spec.label || spec.id);
+        if (rulesSubEl) {
+          rulesSubEl.textContent = String(rm.subtitle || "");
+          rulesSubEl.style.display = rm.subtitle ? "" : "none";
+        }
+        if (rulesPlayLabelEl) rulesPlayLabelEl.textContent = String(rm.playLabel || "Jouer");
+        else if (rulesPlayBtn) rulesPlayBtn.textContent = String(rm.playLabel || "Jouer");
+        if (rulesListEl && Array.isArray(rm.items) && typeof document !== "undefined" && typeof document.createElement === "function") {
+          rulesListEl.innerHTML = "";
+          for (let i = 0; i < rm.items.length; i++) {
+            const it = rm.items[i];
+            if (!it) continue;
+            const li = document.createElement("li");
+            li.className = "h2-mga-rules-item";
+            const ico = document.createElement("span");
+            ico.className = "h2-mga-rules-ico";
+            ico.textContent = String(it.icon || "•");
+            const txt = document.createElement("span");
+            txt.className = "h2-mga-rules-txt";
+            txt.textContent = String(typeof it === "string" ? it : (it.text || ""));
+            li.appendChild(ico);
+            li.appendChild(txt);
+            rulesListEl.appendChild(li);
+          }
+        }
+      }
 
       const useFirebaseHighScore = Boolean(spec.firebaseHighScore);
       const hsMetaKey = "h2_mg_highscore_meta_v1_" + spec.id;
@@ -675,12 +732,19 @@
         } catch (_) {}
       }
 
-      function getFiremojiFirebaseDb() {
+      function getFiremojiApi() {
         try {
           const reg = typeof window !== "undefined" ? window.H2Registry : null;
           if (!reg || typeof reg.get !== "function") return null;
           const entry = reg.get("firemoji360");
-          const api = entry && entry.api ? entry.api : entry;
+          return entry && entry.api ? entry.api : entry;
+        } catch (_) {}
+        return null;
+      }
+
+      function getFiremojiFirebaseDb() {
+        try {
+          const api = getFiremojiApi();
           if (api && typeof api.getFirebaseDatabase === "function") {
             return api.getFirebaseDatabase() || null;
           }
@@ -688,7 +752,43 @@
         return null;
       }
 
+      function getFiremojiFirebaseUid() {
+        try {
+          const api = getFiremojiApi();
+          if (api && typeof api.getFirebaseUid === "function") {
+            return String(api.getFirebaseUid() || "");
+          }
+        } catch (_) {}
+        return "";
+      }
+
       const hsRecord = useFirebaseHighScore ? loadLocalHsMeta() : { score: 0, name: "" };
+
+      function formatHsPopoverText() {
+        if (hsRecord.score > 0) {
+          return hsRecord.name ? ("Record : " + hsRecord.score + " · " + hsRecord.name) : ("Record : " + hsRecord.score);
+        }
+        return "Aucun record encore";
+      }
+
+      function setHsPopoverOpen(open) {
+        if (!hsPopover) return;
+        if (hsPopTimer) { clearTimeout(hsPopTimer); hsPopTimer = null; }
+        const show = Boolean(open && useFirebaseHighScore);
+        if (hsPopover.classList) {
+          hsPopover.classList.toggle("is-open", show);
+        }
+        if (scorePill && typeof scorePill.setAttribute === "function") {
+          scorePill.setAttribute("aria-expanded", show ? "true" : "false");
+        }
+        if (show) {
+          if (hsPopText) hsPopText.textContent = formatHsPopoverText();
+          hsPopTimer = setTimeout(() => {
+            hsPopTimer = null;
+            if (!unmounted) setHsPopoverOpen(false);
+          }, 4000);
+        }
+      }
 
       function syncHsToGameState() {
         if (!useFirebaseHighScore) return;
@@ -699,6 +799,9 @@
         if (endBestEl) endBestEl.textContent = String(hsRecord.score);
         if (endBestLblEl) {
           endBestLblEl.textContent = hsRecord.name ? ("Record · " + hsRecord.name) : "Record";
+        }
+        if (hsPopText) {
+          hsPopText.textContent = formatHsPopoverText();
         }
       }
 
@@ -714,11 +817,17 @@
         const db = getFiremojiFirebaseDb();
         if (db && typeof db.ref === "function") {
           try {
-            db.ref(fbHsPath).set({
+            const payload = {
               score: hsRecord.score,
               name: hsRecord.name,
-              updatedAt: Date.now()
-            }).catch(() => {});
+              updatedAt: (typeof window !== "undefined" && window.firebase && window.firebase.database && window.firebase.database.ServerValue)
+                ? window.firebase.database.ServerValue.TIMESTAMP
+                : Date.now()
+            };
+            const ownerUid = getFiremojiFirebaseUid();
+            if (ownerUid) payload.ownerUid = ownerUid;
+            const p = db.ref(fbHsPath).set(payload);
+            if (p && typeof p.catch === "function") p.catch(() => {});
           } catch (_) {}
         }
       }
@@ -735,7 +844,7 @@
             if (!val || typeof val !== "object") return;
             const rScore = Math.max(0, Math.floor(Number(val.score) || 0));
             const rName = sanitizeChampionName(val.name);
-            if (rScore > hsRecord.score || (rScore === hsRecord.score && rName && !hsRecord.name)) {
+            if (rScore > hsRecord.score || (rScore === hsRecord.score && rName && rName !== hsRecord.name)) {
               hsRecord.score = rScore;
               hsRecord.name = rName;
               saveLocalHsMeta(hsRecord.score, hsRecord.name);
@@ -761,6 +870,13 @@
       }
 
       if (useFirebaseHighScore) {
+        if (scorePill) {
+          if (scorePill.classList) scorePill.classList.add("is-interactive");
+          scorePill.title = "Voir le record";
+          if (typeof scorePill.setAttribute === "function") {
+            scorePill.setAttribute("aria-label", "Score et record");
+          }
+        }
         attachFirebaseHighScoreListener();
       }
 
@@ -792,6 +908,7 @@
         dinosSaved: 0,
         finished: false,
         won: false,
+        awaitingRules: false,
         endMsg: "",
         hudTimerOverride: hasMicrogames ? { visible: true, ratio: 1 } : null,
         gameState: null
@@ -992,7 +1109,16 @@
         updateHudUi();
       }
 
-      function startRun() {
+      function dismissRulesModal() {
+        if (!state.awaitingRules) return;
+        state.awaitingRules = false;
+        rulesDismissedOnce = true;
+        if (rulesOverlay && rulesOverlay.classList) rulesOverlay.classList.remove("is-open");
+        if (AudioMod && typeof AudioMod.unlock === "function") AudioMod.unlock();
+        resetInputTransients();
+      }
+
+      function startRun(opts) {
         state.elapsed = 0;
         state.progress = 0;
         state.score = 0;
@@ -1005,6 +1131,12 @@
         pendingRecordScore = 0;
         if (recordWrapEl) recordWrapEl.style.display = "none";
         endOverlay.classList.remove("is-open");
+        setHsPopoverOpen(false);
+        const shouldShowRules = Boolean(hasRulesModal && opts && opts.showRules && !rulesDismissedOnce);
+        state.awaitingRules = shouldShowRules;
+        if (rulesOverlay && rulesOverlay.classList) {
+          rulesOverlay.classList.toggle("is-open", shouldShowRules);
+        }
         safeTop = measureSafeTop();
 
         const meta = Object.assign(
@@ -1077,7 +1209,7 @@
           state.gameState.safeTop = safeTop;
         }
 
-        if (!state.finished && def) {
+        if (!state.finished && !state.awaitingRules && def) {
           if (!hasMicrogames) {
             state.elapsed += dt;
           }
@@ -1164,6 +1296,8 @@
 
       const onPointerDown = (e) => {
         if (AudioMod && typeof AudioMod.unlock === "function") AudioMod.unlock();
+        setHsPopoverOpen(false);
+        if (state.awaitingRules) return;
         if (e.pointerType === "touch") return;
         const p = canvasCoords(e.clientX, e.clientY);
         input.x = p.x;
@@ -1203,6 +1337,8 @@
       };
       const onTouchStart = (e) => {
         if (AudioMod && typeof AudioMod.unlock === "function") AudioMod.unlock();
+        setHsPopoverOpen(false);
+        if (state.awaitingRules) return;
         if (e.cancelable) e.preventDefault();
         const t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
         if (!t) return;
@@ -1219,7 +1355,7 @@
       };
       const isUiControlTarget = (ev) => Boolean(
         ev && ev.target && typeof ev.target.closest === "function" &&
-        ev.target.closest("button, a, input, select, textarea, [data-role='hud'], [data-role='endOverlay']")
+        ev.target.closest("button, a, input, select, textarea, [data-role='hud'], [data-role='endOverlay'], [data-role='rulesOverlay'], [data-role='hsPopover']")
       );
       const onTouchMove = (e) => {
         if (isUiControlTarget(e)) return;
@@ -1248,6 +1384,13 @@
       const onKeyDown = (e) => {
         if (AudioMod && typeof AudioMod.unlock === "function") AudioMod.unlock();
         const k = e.key;
+        if (state.awaitingRules) {
+          if (k === "Enter" || k === " ") {
+            if (e && typeof e.preventDefault === "function") e.preventDefault();
+            dismissRulesModal();
+          }
+          return;
+        }
         if (k === "ArrowLeft" || k === "q" || k === "Q" || k === "a" || k === "A") {
           if (!input.keys.left) input.justKeys.left = true;
           input.keys.left = true;
@@ -1300,6 +1443,23 @@
         });
       }
 
+      const onScorePillClick = (e) => {
+        if (!useFirebaseHighScore) return;
+        if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+        syncHsToGameState();
+        const isOpen = Boolean(hsPopover && hsPopover.classList && hsPopover.classList.contains("is-open"));
+        setHsPopoverOpen(!isOpen);
+      };
+      if (scorePill && useFirebaseHighScore) {
+        scorePill.addEventListener("click", onScorePillClick);
+      }
+      if (rulesPlayBtn) {
+        rulesPlayBtn.addEventListener("click", (e) => {
+          if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+          dismissRulesModal();
+        });
+      }
+
       audioBtn.addEventListener("click", () => {
         if (!AudioMod) return;
         AudioMod.unlock();
@@ -1308,7 +1468,7 @@
       });
       restartBtn.addEventListener("click", () => {
         if (AudioMod) AudioMod.unlock();
-        startRun();
+        startRun({ showRules: false });
       });
       exitBtn.addEventListener("click", (e) => {
         if (e && typeof e.stopPropagation === "function") e.stopPropagation();
@@ -1317,7 +1477,7 @@
       replayBtn.addEventListener("click", () => {
         commitRecordNameFromInput();
         if (AudioMod) AudioMod.unlock();
-        startRun();
+        startRun({ showRules: false });
       });
       returnBtn.addEventListener("click", exitToH2);
 
@@ -1347,14 +1507,18 @@
 
       resize();
       syncAudioBtn();
-      startRun();
+      startRun({ showRules: true });
       if (typeof requestAnimationFrame === "function") {
         rafId = requestAnimationFrame(loop);
       }
 
       return function unmount() {
         unmounted = true;
+        if (hsPopTimer) { clearTimeout(hsPopTimer); hsPopTimer = null; }
         commitRecordNameFromInput();
+        if (scorePill && useFirebaseHighScore) {
+          scorePill.removeEventListener("click", onScorePillClick);
+        }
         if (fbHsRef && fbHsHandler && typeof fbHsRef.off === "function") {
           try { fbHsRef.off("value", fbHsHandler); } catch (_) {}
         }
