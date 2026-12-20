@@ -10933,6 +10933,7 @@
     let ptrDragged = false;
     let ptrPinched = false;
     let ptrDragSteerActive = false;
+    let octoHoldFollowActive = false;
     let ptrDragSteerMoved = false;
     let ptrDragSteerStartedOnSelf = false;
     let ptrDragSteerStartedOnOther = false;
@@ -18180,12 +18181,32 @@
         }
       }
 
+      // Armer le suivi du doigt par appui maintenu en Caméra centrale Poulpe (~450 ms sans bouger)
+      if (
+        !octoHoldFollowActive &&
+        isOctopusCenterCamMode() &&
+        activePointers.size === 1 &&
+        !ptrDragged &&
+        !ptrPinched &&
+        !ptrDragSteerActive &&
+        ptrDownStart &&
+        (nowPerf() - ptrDownStart.time) >= 450 &&
+        !isStudioToolBlockingTap()
+      ) {
+        octoHoldFollowActive = true;
+        ptrDragSteerActive = true;
+        ptrDragSteerMoved = true;
+        isCameraCentered = true;
+        if (activeCamera && typeof activeCamera.cancelDrag === "function") activeCamera.cancelDrag();
+        steerLocalPlayerToScreen(ptrLastX, ptrLastY, boundCanvas, activeCamera, true);
+      }
+
       // Suivi caméra selon le mode actif (ne pas interférer si délégué au module Mouche-Ptérodactyle ou en vol Street View portail)
       if (!isDelegatedToMouchePtero() && !portalTransitionLock) {
         unwrapAlienCamTransitionBeforeStep();
         if (spriteFocus.active || camMorphTransition.active || isPteroForm(localPlayer) || isTacheForm(localPlayer) || isPaperForm(localPlayer) || isTadpoleForm(localPlayer) || params.cameraMode === "drone" || params.cameraMode === "drone_tps" || params.cameraMode === "drone_crea" || params.cameraMode === "drone_look") {
           updateDroneCamera(safeDt);
-        } else if (params.cameraMode === "center" && isCameraCentered && params.autoFollowCamera !== false && activeCamera && !(isFreeLookCenterCamMode() && activePointers.size > 0)) {
+        } else if (params.cameraMode === "center" && isCameraCentered && params.autoFollowCamera !== false && activeCamera && !(isFreeLookCenterCamMode() && activePointers.size > 0 && !octoHoldFollowActive)) {
           const scfg = getSkyConfig();
           let followPt;
           if (isOctopusForm(localPlayer)) {
@@ -18928,6 +18949,7 @@
         ptrDragged = false;
         ptrPinched = false;
         ptrDragSteerActive = false;
+        octoHoldFollowActive = false;
         ptrDragSteerMoved = false;
         ptrDragSteerStartedOnSelf = false;
         ptrDragSteerStartedOnOther = false;
@@ -18981,19 +19003,24 @@
       }
     }
 
-    function applyOctoCenterTwoFingerMove(dDist, dMidY) {
+    function applyOctoCenterTwoFingerMove(dDist, dMidX, dMidY) {
       if (!activeCamera || !isOctopusCenterCamMode()) return;
       const scfg = getSkyConfig();
       const baseEye = Array.isArray(scfg.skyCenter) ? scfg.skyCenter : [0.0, 0.6, 0.0];
       const curOff = Array.isArray(activeCamera.targetAltOffset) ? activeCamera.targetAltOffset : [0.0, 0.0, 0.0];
       const h = Math.max((boundCanvas && boundCanvas.clientHeight) || (typeof window !== "undefined" ? window.innerHeight : 0) || 600, 220);
       const fwd = typeof activeCamera.getLookDirection === "function" ? vNorm(activeCamera.getLookDirection()) : [0.0, 0.0, -1.0];
+      let right = vCross(fwd, [0.0, 1.0, 0.0]);
+      const rLen = Math.hypot(right[0], right[1], right[2]);
+      right = rLen > 1e-4 ? [right[0] / rLen, right[1] / rLen, right[2] / rLen] : [1.0, 0.0, 0.0];
       const dollyStep = Number.isFinite(dDist) ? (dDist / h) * 2.8 : 0.0;
-      const liftStep = Number.isFinite(dMidY) ? (-dMidY / h) * 2.2 : 0.0;
+      const panStep = Number.isFinite(dMidX) ? (-dMidX / h) * 2.4 : 0.0;
+      // Sens inversé type « attraper la scène » : glisser vers le bas monte la caméra (+Y), vers le haut la descend (-Y)
+      const liftStep = Number.isFinite(dMidY) ? (dMidY / h) * 2.2 : 0.0;
       const rawEye = [
-        baseEye[0] + (curOff[0] || 0.0) + fwd[0] * dollyStep,
-        baseEye[1] + (curOff[1] || 0.0) + fwd[1] * dollyStep + liftStep,
-        baseEye[2] + (curOff[2] || 0.0) + fwd[2] * dollyStep
+        baseEye[0] + (curOff[0] || 0.0) + fwd[0] * dollyStep + right[0] * panStep,
+        baseEye[1] + (curOff[1] || 0.0) + fwd[1] * dollyStep + right[1] * panStep + liftStep,
+        baseEye[2] + (curOff[2] || 0.0) + fwd[2] * dollyStep + right[2] * panStep
       ];
       const clamped = clampPointInsideRoom(rawEye, 0.16);
       const nextOff = [
@@ -19079,7 +19106,7 @@
           const midX = 0.5 * (ptrArr[0].x + ptrArr[1].x);
           const midY = 0.5 * (ptrArr[0].y + ptrArr[1].y);
           if (tachePinchDist > 4 && dist > 4) {
-            applyOctoCenterTwoFingerMove(dist - tachePinchDist, midY - tachePinchMidY);
+            applyOctoCenterTwoFingerMove(dist - tachePinchDist, midX - tachePinchMidX, midY - tachePinchMidY);
           }
           tachePinchDist = dist;
           tachePinchMidX = midX;
