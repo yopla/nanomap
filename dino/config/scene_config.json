@@ -22,7 +22,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.3.457"
+    "version": "v0.3.459"
   },
   "firemoji360": {
     "audioEnabled": true,
@@ -265,7 +265,7 @@
     "tacheScale": 1.0,
     "tacheShapeMode": "amibe",
     "tacheTopdownStick": true,
-    "tadpoleCamMode": "topdown",
+    "tadpoleCamMode": "center",
     "tadpoleScale": 1.0,
     "walkOnArchi": false,
     "walkOnMeshes": false,

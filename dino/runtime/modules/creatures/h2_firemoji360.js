@@ -215,7 +215,7 @@
     tacheScale: 1.0,
     tacheShapeMode: "amibe", // "amibe" | "rng" | "cutout" | "worm"
     octopusScale: 1.0,
-    tadpoleCamMode: "topdown", // "topdown" | "center"
+    tadpoleCamMode: "center", // "topdown" | "center"
     tadpoleScale: 1.0,
     paperCamMode: "topdown", // "topdown" | "center"
     paperScale: 1.0,
@@ -1586,7 +1586,7 @@
     const tsmRaw = String(params.tacheShapeMode || "amibe");
     params.tacheShapeMode = (tsmRaw === "rng" || tsmRaw === "cutout" || tsmRaw === "worm") ? tsmRaw : "amibe";
     params.octopusScale = clamp(Number(params.octopusScale) || 1.0, 0.35, 2.5);
-    params.tadpoleCamMode = String(params.tadpoleCamMode || "topdown") === "center" ? "center" : "topdown";
+    params.tadpoleCamMode = String(params.tadpoleCamMode || "center") === "topdown" ? "topdown" : "center";
     params.tadpoleScale = clamp(Number(params.tadpoleScale) || 1.0, 0.35, 2.5);
     params.paperCamMode = String(params.paperCamMode || "topdown") === "center" ? "center" : "topdown";
     params.paperScale = clamp(Number(params.paperScale) || 1.0, 0.35, 2.5);
@@ -2885,6 +2885,9 @@
     const TACHE_TOPDOWN_DISTS = [0.40, 0.62, 0.94];
     const TACHE_TOPDOWN_FOVS = [58.0, 70.0, 86.0];
     const TACHE_CENTER_FOVS = [26.0, 46.0, 78.0];
+    const TADPOLE_TOPDOWN_DISTS = [0.58, 0.98, 1.38];
+    const TADPOLE_TOPDOWN_FOVS = [68.0, 92.0, 108.0];
+    const TADPOLE_CENTER_FOVS = [44.0, 100.0, 118.0];
     const FM_SPRITE_SLOT_PREFIX = "h2_fm_sprite_";
 
     function getTacheCamScaleK() {
@@ -7057,9 +7060,11 @@
       camMorphTransition.fromFov = preCamPoseOpt ? preCamPoseOpt.fov : (Number(activeCamera.fov) || 62.0);
       camMorphTransition.targetFov = toForm === "ptero"
         ? 78.0
-        : ((toForm === "tache" || toForm === "paper" || toForm === "tadpole")
-          ? ((toForm === "paper" ? params.paperCamMode : (toForm === "tadpole" ? params.tadpoleCamMode : params.tacheCamMode)) === "center" ? TACHE_CENTER_FOVS[focusZoomLevel] : TACHE_TOPDOWN_FOVS[focusZoomLevel])
-          : 58.0);
+        : (toForm === "tadpole"
+          ? (params.tadpoleCamMode === "center" ? TADPOLE_CENTER_FOVS[focusZoomLevel] : TADPOLE_TOPDOWN_FOVS[focusZoomLevel])
+          : ((toForm === "tache" || toForm === "paper")
+            ? ((toForm === "paper" ? params.paperCamMode : params.tacheCamMode) === "center" ? TACHE_CENTER_FOVS[focusZoomLevel] : TACHE_TOPDOWN_FOVS[focusZoomLevel])
+            : 58.0));
       const dstEye = Array.isArray(targetEyeOpt) ? targetEyeOpt : curEye;
       let side = vCross(curDir, [0, 1, 0]);
       side = Math.hypot(side[0], side[1], side[2]) > 1e-4 ? vNorm(side) : [1, 0, 0];
@@ -7667,7 +7672,7 @@
             activeCamera.setCameraModeKey("tache_topdown");
           }
         } else if (toForm === "tadpole") {
-          params.tadpoleCamMode = "topdown";
+          params.tadpoleCamMode = "center";
           params.dragSteer = true;
           resetLizardStick();
           focusZoomLevel = 1;
@@ -7676,9 +7681,9 @@
           tacheCamUp = null;
           prevTacheCamDir = null;
           resetTacheLoupeUserView(true);
-          tacheCamDist = TACHE_TOPDOWN_DISTS[1] * getTadpoleCamScaleK();
+          tacheCamDist = TADPOLE_TOPDOWN_DISTS[1] * getTadpoleCamScaleK();
           if (activeCamera && typeof activeCamera.setCameraModeKey === "function") {
-            activeCamera.setCameraModeKey("tache_topdown");
+            activeCamera.setCameraModeKey("center");
           }
         } else if (toForm === "octopus") {
           params.cameraMode = "drone_tps";
@@ -7724,7 +7729,7 @@
             ? scfg.skyCenter.slice()
             : clampPointInsideRoom(vAddScaled(c.paper.smoothCenter, c.paper.smoothNormal, distPp), 0.10);
         } else if (toForm === "tadpole" && c.tadpole) {
-          const distTp = TACHE_TOPDOWN_DISTS[focusZoomLevel] * getTadpoleCamScaleK();
+          const distTp = TADPOLE_TOPDOWN_DISTS[focusZoomLevel] * getTadpoleCamScaleK();
           plannedEndEye = params.tadpoleCamMode === "center"
             ? scfg.skyCenter.slice()
             : clampPointInsideRoom(vAddScaled(c.tadpole.smoothCenter, c.tadpole.smoothNormal, distTp), 0.10);
@@ -10820,8 +10825,12 @@
         ensureLizardState(localPlayer, true);
         ensureTadpoleState(localPlayer, true);
         updateTadpoleEntity(localPlayer, 0.016, getSkyConfig());
-        params.tadpoleCamMode = params.tadpoleCamMode === "center" ? "center" : "topdown";
+        params.tadpoleCamMode = params.tadpoleCamMode === "topdown" ? "topdown" : "center";
         params.dragSteer = true;
+        if (params.tadpoleCamMode === "center" && activeCamera) {
+          activeCamera.fov = TADPOLE_CENTER_FOVS[1];
+          activeCamera.targetFov = TADPOLE_CENTER_FOVS[1];
+        }
       } else if (startForm === "octopus") {
         deactivateMouchePteroForLocal(false);
         localPlayer.emoji = (OCTOPUS_FB_PREFIX + String(localPlayer.genome.code || "C")).slice(0, 10);
@@ -12059,7 +12068,7 @@
     function setTadpoleCamModeInternal(nextMode, smoothTransition) {
       resetLizardStick();
       const prevMode = params.tadpoleCamMode;
-      const targetMode = String(nextMode || "topdown") === "center" ? "center" : "topdown";
+      const targetMode = String(nextMode || "center") === "topdown" ? "topdown" : "center";
       const smooth = Boolean(smoothTransition);
       const prePose = (smooth && prevMode !== targetMode) ? captureLiveCamState() : null;
       if (prePose) {
@@ -12073,7 +12082,7 @@
       focusNeedsResetToClose = true;
       lastFocusFov = -1.0;
       resetTacheLoupeUserView(true);
-      tacheCamDist = TACHE_TOPDOWN_DISTS[1] * getTadpoleCamScaleK();
+      tacheCamDist = TADPOLE_TOPDOWN_DISTS[1] * getTadpoleCamScaleK();
       updateCameraLockFlags();
       const tp = ensureTadpoleState(localPlayer, false);
       if (params.tadpoleCamMode === "center") {
@@ -12085,11 +12094,11 @@
         isCameraCentered = true;
         applyBakedWallsState(false);
         refreshCameraEyeAlignment();
-        aimCameraAtPoint(tp.smoothCenter, TACHE_CENTER_FOVS[focusZoomLevel], true, 0.016);
+        aimCameraAtPoint(tp.smoothCenter, TADPOLE_CENTER_FOVS[focusZoomLevel], true, 0.016);
         if (prePose && activeCamera) {
           activeCamera.yawDeg = activeCamera.targetYawDeg;
           activeCamera.pitchDeg = activeCamera.targetPitchDeg;
-          activeCamera.fov = activeCamera.targetFov || TACHE_CENTER_FOVS[focusZoomLevel];
+          activeCamera.fov = activeCamera.targetFov || TADPOLE_CENTER_FOVS[focusZoomLevel];
           beginAlienCamTransition(prePose, 0.80);
         }
       } else {
@@ -12102,8 +12111,8 @@
           prevTacheCamDir = null;
         }
         if (activeCamera) {
-          activeCamera.targetFov = TACHE_TOPDOWN_FOVS[focusZoomLevel];
-          if (prePose) activeCamera.fov = TACHE_TOPDOWN_FOVS[focusZoomLevel];
+          activeCamera.targetFov = TADPOLE_TOPDOWN_FOVS[focusZoomLevel];
+          if (prePose) activeCamera.fov = TADPOLE_TOPDOWN_FOVS[focusZoomLevel];
         }
         updateDroneCamera(0.016);
         if (prePose) {
@@ -12477,7 +12486,8 @@
               camMorphTransition.fromLook[2] * invC + swarmLookC[2] * uC
             ];
             droneTpsUp = slerpUnitVec3(camMorphTransition.fromUp, [0, 1, 0], uC);
-            const targetFovC = TACHE_CENTER_FOVS[focusZoomLevel] || TACHE_CENTER_FOVS[1];
+            const centerFovArr = tadpoleActive ? TADPOLE_CENTER_FOVS : TACHE_CENTER_FOVS;
+            const targetFovC = centerFovArr[focusZoomLevel] || centerFovArr[1];
             const fC = camMorphTransition.fromFov * invC + targetFovC * uC;
             activeCamera.fov = fC;
             activeCamera.targetFov = fC;
@@ -12520,10 +12530,12 @@
           return;
         }
         applyBakedWallsState(true);
-        const baseDist = (TACHE_TOPDOWN_DISTS[focusZoomLevel] || TACHE_TOPDOWN_DISTS[1]) * camScaleK;
-        const baseFov = TACHE_TOPDOWN_FOVS[focusZoomLevel] || TACHE_TOPDOWN_FOVS[1];
-        const targetDist = clamp(baseDist * tacheUserZoomMul, 0.24 * camScaleK, 1.85 * camScaleK);
-        const targetFov = clamp(baseFov * Math.pow(tacheUserZoomMul, 0.35), 34.0, 104.0);
+        const tdDistArr = tadpoleActive ? TADPOLE_TOPDOWN_DISTS : TACHE_TOPDOWN_DISTS;
+        const tdFovArr = tadpoleActive ? TADPOLE_TOPDOWN_FOVS : TACHE_TOPDOWN_FOVS;
+        const baseDist = (tdDistArr[focusZoomLevel] || tdDistArr[1]) * camScaleK;
+        const baseFov = tdFovArr[focusZoomLevel] || tdFovArr[1];
+        const targetDist = clamp(baseDist * tacheUserZoomMul, 0.24 * camScaleK, (tadpoleActive ? 2.15 : 1.85) * camScaleK);
+        const targetFov = clamp(baseFov * Math.pow(tacheUserZoomMul, 0.35), 34.0, tadpoleActive ? 122.0 : 104.0);
         const aZoom = 1.0 - Math.exp(-Math.max(0.004, dt) * 8.0);
         const aOrb = 1.0 - Math.exp(-Math.max(0.004, dt) * 10.0);
         tacheCamDist += (targetDist - tacheCamDist) * aZoom;
@@ -13936,7 +13948,7 @@
             focusZoomLevel = (focusZoomLevel + 1) % 3;
           }
           focusNeedsResetToClose = false;
-          const nextFovTc = TACHE_CENTER_FOVS[focusZoomLevel];
+          const nextFovTc = (isTadpoleLoc ? TADPOLE_CENTER_FOVS : TACHE_CENTER_FOVS)[focusZoomLevel];
           lastFocusFov = nextFovTc;
           isZoomedIn = focusZoomLevel === 0;
           isCameraCentered = true;
@@ -13950,7 +13962,7 @@
           }
           focusNeedsResetToClose = false;
           resetTacheLoupeUserView(false);
-          const nextFovTc = TACHE_TOPDOWN_FOVS[focusZoomLevel];
+          const nextFovTc = (isTadpoleLoc ? TADPOLE_TOPDOWN_FOVS : TACHE_TOPDOWN_FOVS)[focusZoomLevel];
           lastFocusFov = nextFovTc;
           isZoomedIn = focusZoomLevel === 0;
           isCameraCentered = true;
@@ -16229,6 +16241,10 @@
         domOverlay.style.display = "block";
       }
       syncAlienCamUi();
+      const mpHud = getMouchePteroApi();
+      if (mpHud && typeof mpHud.refreshReverseBadgeLayout === "function") {
+        mpHud.refreshReverseBadgeLayout();
+      }
     }
 
     // --- Primitives de rendu 3D tangentiel haute-fidélité ---
@@ -17527,11 +17543,14 @@
         if (camModeFlat === "center") {
           const eye = scfg.skyCenter ? scfg.skyCenter.slice(0, 3) : [0, 0.6, 0];
           const dir = vSub(anchor.pos, eye);
-          return finishPose(eye, dir, [0, 1, 0], activeCamera ? activeCamera.fov : 62.0, false);
+          const fovFallback = isTad ? TADPOLE_CENTER_FOVS[1] : 62.0;
+          return finishPose(eye, dir, [0, 1, 0], activeCamera ? activeCamera.fov : fovFallback, false);
         }
-        const zoomArr = (typeof TACHE_TOPDOWN_DISTS !== "undefined" && Array.isArray(TACHE_TOPDOWN_DISTS))
-          ? TACHE_TOPDOWN_DISTS
-          : [0.68, 0.96, 1.32];
+        const zoomArr = isTad
+          ? TADPOLE_TOPDOWN_DISTS
+          : ((typeof TACHE_TOPDOWN_DISTS !== "undefined" && Array.isArray(TACHE_TOPDOWN_DISTS))
+            ? TACHE_TOPDOWN_DISTS
+            : [0.68, 0.96, 1.32]);
         const dist = (zoomArr[clamp(focusZoomLevel, 0, zoomArr.length - 1)] || zoomArr[1] || 0.96) * scaleK;
         const n = vNorm(anchor.normal || [0, 1, 0]);
         const eye = clampPointInsideRoom(vAddScaled(anchor.pos, n, dist), 0.16);
@@ -19629,7 +19648,7 @@
           params.octopusScale = clamp(Number(value) || 1.0, 0.35, 2.5);
           syncAlienCamUi();
         } else if (key === "tadpoleCamMode") {
-          setTadpoleCamModeInternal(String(value || "topdown"));
+          setTadpoleCamModeInternal(String(value || "center"));
         } else if (key === "tadpoleScale") {
           params.tadpoleScale = clamp(Number(value) || 1.0, 0.35, 2.5);
           syncAlienCamUi();

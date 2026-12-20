@@ -909,13 +909,13 @@
         reverseBadgeEl.innerHTML = [
           '<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">',
           '  <!-- Face extrudée 3D (ombre arrière) -->',
-          '  <path d="M11 22 L19.5 14.5 L19.5 18.8 C25 18.6 28.5 21.4 29.2 26.8 C26.6 23.8 23.4 22.8 19.5 23.0 L19.5 27.6 Z" fill="#1e1938" opacity="0.88" transform="translate(2.1,2.6)"/>',
-          '  <!-- Face principale biseautée (marche arrière 3D) -->',
-          '  <path d="M9.8 20.6 L18.6 12.6 L18.6 17.2 C24.6 17.0 28.4 20.0 29.0 25.8 C26.2 22.4 22.8 21.4 18.6 21.6 L18.6 26.4 Z" fill="var(--h2p-accent,#f6de78)" stroke="var(--h2p-ink,#f6eed9)" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>',
-          '  <!-- Reflet arête supérieure 3D -->',
-          '  <path d="M12.2 19.8 L17.6 14.8 M19.6 18.2 C23.4 18.3 25.8 19.6 27.2 22.2" stroke="#fff8d6" stroke-width="1.1" stroke-linecap="round" opacity="0.82"/>',
-          '  <!-- Base de profondeur 3D sous la tige -->',
-          '  <path d="M19.5 22.8 L19.5 26.4 L18.6 26.4 L18.6 21.6 Z" fill="rgba(180,120,40,0.62)"/>',
+          '  <path d="M14.8 6.5 L21.2 6.5 L21.2 18.5 L27.6 18.5 L18 29.8 L8.4 18.5 L14.8 18.5 Z" fill="#1e1938" opacity="0.88" transform="translate(2.0,2.4)"/>',
+          '  <!-- Tranche droite de profondeur 3D -->',
+          '  <path d="M21.2 6.5 L22.2 7.6 L22.2 19.3 L21.2 18.5 Z" fill="rgba(180,120,40,0.62)"/>',
+          '  <!-- Face principale biseautée (flèche arrière vers le bas en 2D) -->',
+          '  <path d="M14.8 6.5 L21.2 6.5 L21.2 18.5 L27.6 18.5 L18 29.8 L8.4 18.5 L14.8 18.5 Z" fill="var(--h2p-accent,#f6de78)" stroke="var(--h2p-ink,#f6eed9)" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>',
+          '  <!-- Reflet arête supérieure / gauche 3D -->',
+          '  <path d="M16.2 8.2 L19.8 8.2 M16.2 8.2 L16.2 19.4 M10.9 19.8 L17.3 27.3" stroke="#fff8d6" stroke-width="1.15" stroke-linecap="round" opacity="0.82"/>',
           '</svg>',
           '<span class="h2-mp-rev-lbl">Arrière</span>'
         ].join("");
@@ -1165,6 +1165,22 @@
     let reverseBadgeLastRev = null;
     let reverseBadgeLastWidth = -1;
     let reverseBadgeLastLayoutMs = 0;
+    let reverseBadgeRetryScheduled = false;
+    function scheduleReverseBadgeLayoutRetry() {
+      if (reverseBadgeRetryScheduled) return;
+      reverseBadgeRetryScheduled = true;
+      const runRetry = () => {
+        reverseBadgeRetryScheduled = false;
+        if (reverseBadgeLastVis) updateReverseBadgeLayout(true);
+      };
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(runRetry);
+      } else if (typeof setTimeout === "function") {
+        setTimeout(runRetry, 32);
+      } else {
+        reverseBadgeRetryScheduled = false;
+      }
+    }
     function updateReverseBadgeLayout(force) {
       if (!reverseBadgeEl || typeof document === "undefined") return;
       if (!reverseBadgeLastVis) return;
@@ -1176,13 +1192,23 @@
       const pad = isBig ? 16 : 14;
       const gap = isBig ? 12 : 10;
       const minW = isBig ? 64 : 46;
+      let actionBarReady = false;
       let rightEdge = vw - pad;
       const actionBar = typeof document.getElementById === "function" ? document.getElementById("h2-fm-action-bar") : null;
       if (actionBar && typeof actionBar.getBoundingClientRect === "function") {
         const br = actionBar.getBoundingClientRect();
         if (br && br.width > 1 && br.height > 1) {
           rightEdge = Math.min(vw - pad, br.left - gap);
+          actionBarReady = true;
         }
+      }
+      if (!actionBarReady) {
+        // Tant que la barre d'action du bas n'est pas encore montée/mesurée, réserver sa place
+        // pour éviter tout chevauchement au premier chargement si le joueur démarre en Ptéromouche.
+        const fallbackBarW = isBig ? 168 : 136;
+        rightEdge = Math.min(rightEdge, vw - pad - fallbackBarW - gap);
+        reverseBadgeLastLayoutMs = 0;
+        scheduleReverseBadgeLayoutRetry();
       }
       let leftEdge = pad;
       if (typeof reverseBadgeEl.getBoundingClientRect === "function") {
@@ -3182,6 +3208,7 @@
         viewMode: params.viewMode
       }),
       setDronePose,
+      refreshReverseBadgeLayout: () => updateReverseBadgeLayout(true),
       setPersistentSprites,
       getSprites: () => sprites.map((s) => ({
         id: s.id,
