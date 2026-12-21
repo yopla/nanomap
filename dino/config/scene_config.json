@@ -22,7 +22,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.3.465"
+    "version": "v0.3.468"
   },
   "firemoji360": {
     "audioEnabled": true,
@@ -122,10 +122,10 @@
           "seamJarBack": true
         },
         {
-          "accent": "#f6de78",
-          "id": "planete_v4",
-          "imageUrl": "assets/planete_v4_archipel_citron.webp",
-          "label": "Archipel Citron",
+          "accent": "#a78bfa",
+          "id": "glacier_lavande",
+          "imageUrl": "assets/planete_glacier_lavande.webp",
+          "label": "Glacier Lavande",
           "layout": "equirect",
           "seamJarBack": true
         }

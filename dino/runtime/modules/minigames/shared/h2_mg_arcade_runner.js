@@ -602,6 +602,7 @@
         '    <ul class="h2-mga-rules-list" data-role="rulesList"></ul>',
         '    <div class="h2-mga-actions">',
         '      <button class="h2-mga-btn-primary" type="button" data-role="rulesPlayBtn"><span data-role="rulesPlayLabel">Jouer</span></button>',
+        '      <button class="h2-mga-btn-secondary" type="button" data-role="rulesExitBtn">' + mgaDoodleIcon("back") + '<span data-role="rulesExitLabel">Sortir</span></button>',
         '    </div>',
         '  </div>',
         '</div>'
@@ -639,6 +640,8 @@
       const rulesListEl = root.querySelector('[data-role="rulesList"]');
       const rulesPlayBtn = root.querySelector('[data-role="rulesPlayBtn"]');
       const rulesPlayLabelEl = root.querySelector('[data-role="rulesPlayLabel"]');
+      const rulesExitBtn = root.querySelector('[data-role="rulesExitBtn"]');
+      const rulesExitLabelEl = root.querySelector('[data-role="rulesExitLabel"]');
 
       const hasRulesModal = Boolean(spec.rulesModal && typeof spec.rulesModal === "object");
       let rulesDismissedOnce = false;
@@ -653,6 +656,7 @@
         }
         if (rulesPlayLabelEl) rulesPlayLabelEl.textContent = String(rm.playLabel || "Jouer");
         else if (rulesPlayBtn) rulesPlayBtn.textContent = String(rm.playLabel || "Jouer");
+        if (rulesExitLabelEl) rulesExitLabelEl.textContent = String(rm.exitLabel || "Sortir");
         if (rulesListEl && Array.isArray(rm.items) && typeof document !== "undefined" && typeof document.createElement === "function") {
           rulesListEl.innerHTML = "";
           for (let i = 0; i < rm.items.length; i++) {
@@ -1457,6 +1461,12 @@
         rulesPlayBtn.addEventListener("click", (e) => {
           if (e && typeof e.stopPropagation === "function") e.stopPropagation();
           dismissRulesModal();
+        });
+      }
+      if (rulesExitBtn) {
+        rulesExitBtn.addEventListener("click", (e) => {
+          if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+          exitToH2();
         });
       }
 

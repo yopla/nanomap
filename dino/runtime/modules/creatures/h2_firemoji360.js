@@ -9634,7 +9634,14 @@
       const maxSpdM = Math.max(0.10, 0.58 * params.speed * tr.speedMult * kHead * (c.isPlayer ? 1.08 : 0.92) * (isTacheEntity ? 0.72 : ((isPaperEntity || isTadpoleEntity) ? 0.78 : (isOctopusEntity ? 0.80 : 1.0))));
       const turnRadiusParam = clamp(Number.isFinite(Number(params.turnRadius)) ? Number(params.turnRadius) : 1.0, 0.2, 2.0);
       const minTurnRadius = turnRadiusParam * 0.22 * effScale;
-      const arriveDist = Math.max(0.065 * effScale, minTurnRadius * 0.48);
+      const isGazeFollowEntity = Boolean(
+        c === localPlayer &&
+        !isSky &&
+        (isTacheCenterCamMode() || isTadpoleCenterCamMode())
+      );
+      const arriveDist = isGazeFollowEntity
+        ? 0.032
+        : Math.max(0.065 * effScale, minTurnRadius * 0.48);
 
       let wantsMove = false;
       let desiredDir = lz.forward.slice();
@@ -9692,7 +9699,7 @@
             fwdBasis = upLenC > 1e-4 ? [upProjC[0] / upLenC, upProjC[1] / upLenC, upProjC[2] / upLenC] : lz.forward.slice();
           }
         } else {
-          const camDirStick = (isOctopusEntity && Array.isArray(ocTpsCamFwd))
+          const camDirStick = ((isOctopusEntity || (!isTacheEntity && isLizardFollowStickMode())) && Array.isArray(ocTpsCamFwd))
             ? (Math.abs(tpsOrbitYaw) > 1e-4
               ? projectToPlane(rotateAroundAxis(ocTpsCamFwd, lz.normal, tpsOrbitYaw), lz.normal)
               : ocTpsCamFwd)
@@ -9799,7 +9806,7 @@
           } else {
             lz.goalStallTime = (lz.goalStallTime || 0.0) + dt;
           }
-          if (lz.goalStallTime > 2.2 || lz.goalElapsed > 14.0) {
+          if (!isGazeFollowEntity && (lz.goalStallTime > 2.2 || lz.goalElapsed > 14.0)) {
             lz.hasGoal = false;
             wantsMove = false;
           }
@@ -9809,7 +9816,8 @@
       }
 
       // Évitement entre bébêtes (répulsion douce + dépassement latéral, comme h2_bebete.js)
-      const avoidOthersActive = Boolean(params.avoidOthers && Array.isArray(allEntities) && allEntities.length > 1 && allEntities.length <= FIREMOJI_AVOID_OTHERS_MAX_ENTITIES);
+      // En suivi du centre de la vue (Amibe / Têtard), laisser la créature rejoindre le centre sans se faire repousser par un bot
+      const avoidOthersActive = Boolean(!isGazeFollowEntity && params.avoidOthers && Array.isArray(allEntities) && allEntities.length > 1 && allEntities.length <= FIREMOJI_AVOID_OTHERS_MAX_ENTITIES);
       const selfAvoidRadius = 0.115 * effScale;
       let otherRepelDir = null;
       let otherMaxProx = 0.0;
@@ -9897,7 +9905,7 @@
       }
 
       // Si la cible est occupée par une autre bébête ou un collider et qu'on ne progresse plus, s'arrêter proprement
-      if (wantsMove && goalDist < Math.max(0.32 * effScale, selfAvoidRadius * 3.2) && (otherMaxProx > 0.65 || colliderTriggered) && (lz.goalStallTime || 0.0) > 0.75) {
+      if (wantsMove && !isGazeFollowEntity && goalDist < Math.max(0.32 * effScale, selfAvoidRadius * 3.2) && (otherMaxProx > 0.65 || colliderTriggered) && (lz.goalStallTime || 0.0) > 0.75) {
         lz.hasGoal = false;
         wantsMove = false;
       }
@@ -9931,7 +9939,7 @@
         turnRate = Math.max(turnRate, 8.5);
       }
       if (otherRepelDir) turnRate = Math.max(turnRate, 5.2 + Math.min(otherMaxProx, 1.5) * 2.2);
-      if (minTurnRadius > 1e-4 && !(((isOctopusEntity || isTacheEntity) && stickDriven) || centerStickLiz)) {
+      if (minTurnRadius > 1e-4 && !(((isOctopusEntity || isTacheEntity) && stickDriven) || centerStickLiz || isGazeFollowEntity)) {
         const urgent = colliderTriggered || otherMaxProx > 0.75;
         let effMinR = urgent ? minTurnRadius * 0.68 : minTurnRadius;
         if (nearGoal) {
@@ -12081,7 +12089,7 @@
         tacheCamUp = null;
         prevTacheCamDir = null;
         isCameraCentered = true;
-        applyBakedWallsState(true);
+        applyBakedWallsState(false);
         refreshCameraEyeAlignment();
         aimCameraAtPoint(pp.smoothCenter, TACHE_CENTER_FOVS[focusZoomLevel], true, 0.016);
         if (prePose && activeCamera) {
@@ -12499,7 +12507,7 @@
         const lz = ensureLizardState(localPlayer, false);
         const camModeFlat = paperActive ? params.paperCamMode : (tadpoleActive ? params.tadpoleCamMode : params.tacheCamMode);
         const camScaleK = paperActive ? getPaperCamScaleK() : (tadpoleActive ? getTadpoleCamScaleK() : getTacheCamScaleK());
-        const useBakedInCenter = Boolean(paperActive);
+        const useBakedInCenter = false;
         if (camModeFlat === "center") {
           if (camMorphTransition.active) {
             const lmTcC = localPlayer.morph && localPlayer.morph.active ? localPlayer.morph : null;
@@ -12599,13 +12607,9 @@
                 lz.clickGoalNormal = hitNorm;
                 lz.clickGoalWallIdx = hitWallIdx;
                 lz.hasGoal = true;
-                // Ne jamais laisser goalElapsed (14s) paralyser le suivi continu du regard :
-                // réinitialiser le chrono de trajet quand le regard bouge (ou lors d'un réarmement)
-                if (goalMoved || (lz.goalElapsed || 0.0) > 10.0) {
-                  lz.goalElapsed = 0.0;
-                  lz.goalStallTime = 0.0;
-                  lz.goalBestDist = Infinity;
-                }
+                lz.goalElapsed = 0.0;
+                lz.goalStallTime = 0.0;
+                if (goalMoved) lz.goalBestDist = Infinity;
                 lz.lastTargetX = localPlayer.targetX;
                 lz.lastTargetY = localPlayer.targetY;
               } else {
@@ -13200,7 +13204,7 @@
         tpsElev = clamp(tpsBaseElev + tpsOrbitPitch, 0.14, 1.42);
         effUp = dist * Math.sin(tpsElev);
         effBack = dist * Math.cos(tpsElev);
-        if (isOctoCam) {
+        if (isOctoCam || isLizardFollowStickMode()) {
           if (!ocTpsCamFwd || !ocTpsPrevNormal) {
             const p0 = projectToPlane(pose.fwd, pose.normal);
             const p0Len = Math.hypot(p0[0], p0[1], p0[2]);
@@ -13215,6 +13219,21 @@
             const rotAssist = projectToPlane(rotateAroundAxis(ocTpsCamFwd, pose.normal, assistAng), pose.normal);
             const raLen = Math.hypot(rotAssist[0], rotAssist[1], rotAssist[2]);
             if (raLen > 1e-4) ocTpsCamFwd = [rotAssist[0] / raLen, rotAssist[1] / raLen, rotAssist[2] / raLen];
+          } else if (!isOctoCam && !lizardStick.active && !isUserOrbitingTps) {
+            // Lézard TPS au repos : ramener doucement l'axe caméra derrière le lézard (sans perturber le stick arrière)
+            const pf = projectToPlane(pose.fwd, pose.normal);
+            const pfLen = Math.hypot(pf[0], pf[1], pf[2]);
+            if (pfLen > 1e-4) {
+              const pfN = [pf[0] / pfLen, pf[1] / pfLen, pf[2] / pfLen];
+              const retA = 1.0 - Math.exp(-safeCamDt * 0.85);
+              const bl = projectToPlane([
+                ocTpsCamFwd[0] + (pfN[0] - ocTpsCamFwd[0]) * retA,
+                ocTpsCamFwd[1] + (pfN[1] - ocTpsCamFwd[1]) * retA,
+                ocTpsCamFwd[2] + (pfN[2] - ocTpsCamFwd[2]) * retA
+              ], pose.normal);
+              const blLen = Math.hypot(bl[0], bl[1], bl[2]);
+              if (blLen > 1e-4) ocTpsCamFwd = [bl[0] / blLen, bl[1] / blLen, bl[2] / blLen];
+            }
           }
           if (Math.abs(tpsOrbitYaw) > 1e-5) {
             const orbOc = projectToPlane(rotateAroundAxis(ocTpsCamFwd, pose.normal, tpsOrbitYaw), pose.normal);
@@ -13262,7 +13281,7 @@
       if (!droneEyePos) {
         droneEyePos = targetEye.slice();
         droneEyeVel[0] = 0; droneEyeVel[1] = 0; droneEyeVel[2] = 0;
-      } else if (isOctoCam) {
+      } else if (isOctoCam || (isTps && isLizardFollowStickMode())) {
         const smoothTimeEye = isUserOrbitingTps ? 0.14 : clamp(1.25 / Math.max(0.45, posRate), 0.30, 1.35);
         smoothDampVec3(droneEyePos, droneEyeVel, targetEye, smoothTimeEye, 2.5 * scaleMul, safeCamDt);
       } else {

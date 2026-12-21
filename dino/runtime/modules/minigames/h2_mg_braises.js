@@ -27,15 +27,15 @@
   "firebaseHighScore": true,
   "returnLabel": "Retour",
   "rulesModal": {
-    "title": "Braises — Lucioles",
-    "subtitle": "Illumine le sanctuaire avant la fin du chrono !",
+    "title": "Braises",
+    "subtitle": "",
     "items": [
-      { "icon": "💨", "text": "Appuie ou glisse pour souffler les lucioles dorées vers le nid." },
-      { "icon": "✨", "text": "Guide 18 braises dorées dans le sanctuaire pour gagner." },
-      { "icon": "☠️", "text": "Éloigne les spores rouges toxiques (6 alertes = défaite)." },
-      { "icon": "⏱️", "text": "Tu as 30 secondes pour battre le record !" }
+      { "icon": "💨", "text": "Souffle les 18 lucioles dans le nid." },
+      { "icon": "☠️", "text": "Évite les spores rouges (6 max)." },
+      { "icon": "⏱️", "text": "30 s." }
     ],
-    "playLabel": "Jouer"
+    "playLabel": "Jouer",
+    "exitLabel": "Sortir"
   },
   "defaultPlacement": {
     "wall": "JAR",
