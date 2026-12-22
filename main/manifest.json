@@ -1,6 +1,6 @@
 {
-  "name": "alien main",
-  "short_name": "alien main",
+  "name": "Main Alien · V6",
+  "short_name": "Main Alien V6",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

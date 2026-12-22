@@ -1677,10 +1677,10 @@
 
         const modeTxt = save.activeRun.modeLabel || save.modeLabel || (save.activeRun.campMode ? "Reliques" : "Intro");
         const vpTxt = save.activeRun.scoreVp != null ? ` · ${save.activeRun.scoreVp}★` : "";
-        return `<div class="s-slot-card ${isCurrent ? "active" : ""}">
+        return `<div class="s-slot-card occupied ${isCurrent ? "active" : ""}">
           <div class="s-slot-info">
-            <div class="s-slot-title"><span>${label}</span>${isCurrent ? `<span class="badge accent">Actif</span>` : `<span class="badge ok">${escapeHtml(modeTxt)}</span>`}</div>
-            <div class="s-slot-meta">${isCurrent ? `${escapeHtml(modeTxt)} · ` : ""}M${save.activeRun.r}/${save.activeRun.maxR || 8}${vpTxt}</div>
+            <div class="s-slot-title"><span>${label}</span>${isCurrent ? `<span class="badge accent">Actif</span>` : `<span class="badge s-slot-occ-badge">● Occupé</span>`}</div>
+            <div class="s-slot-meta">${escapeHtml(modeTxt)} · M${save.activeRun.r}/${save.activeRun.maxR || 8}${vpTxt}</div>
           </div>
           <div class="s-slot-btns">
             ${isCurrent ? "" : `<button type="button" class="btn btn-primary" onclick="resumeCampaignSave('${sid}')">Charger</button>`}
@@ -1714,17 +1714,35 @@
       if (sec) sec.classList.toggle("hidden", variantSlotLocked);
       const bar = document.getElementById("variant-slot-bar");
       if (!bar) return;
-      const activeSid = CAMP_SLOT_IDS[slotIndexFromId(variantTargetSlotId || campaignStore.activeId)];
+      const activeIdx = slotIndexFromId(variantTargetSlotId || campaignStore.activeId);
+      const activeSid = CAMP_SLOT_IDS[activeIdx];
+      let usedCount = 0;
       bar.innerHTML = CAMP_SLOT_IDS.map((sid, i) => {
         const s = campaignStore.slots[i];
         const isSel = sid === activeSid;
         const hasRun = !!(s?.activeRun?.cards?.length);
-        const sub = !hasRun ? "Vide" : `M${s.activeRun.r}/${s.activeRun.maxR || 8}`;
+        if (hasRun) usedCount++;
+        const modeTxt = hasRun ? (s.activeRun.modeLabel || s.modeLabel || (s.activeRun.campMode ? "Reliques" : "Intro")) : "";
+        const tagHtml = hasRun
+          ? `<span class="vslot-tag occupied">● Occupé</span>`
+          : `<span class="vslot-tag empty">Libre</span>`;
+        const sub = !hasRun ? "Vide" : `${escapeHtml(modeTxt)} · M${s.activeRun.r}/${s.activeRun.maxR || 8}`;
         return `<button type="button" class="vslot-pill ${isSel ? "active" : ""} ${!hasRun ? "empty" : "occupied"}" onclick="selectVariantSlot('${sid}')">
           <strong>${slotLabel(i)}</strong>
-          <span>${sub}</span>
+          ${tagHtml}
+          <span class="vslot-sub">${sub}</span>
         </button>`;
       }).join("");
+      const hintEl = document.getElementById("variant-slot-hint");
+      if (hintEl) {
+        const selHasRun = !!(campaignStore.slots[activeIdx]?.activeRun?.cards?.length);
+        hintEl.classList.toggle("warn", selHasRun);
+        if (selHasRun) {
+          hintEl.textContent = `${slotLabel(activeIdx)} occupé (sera remplacé)`;
+        } else {
+          hintEl.textContent = usedCount > 0 ? `${usedCount}/3 occupé${usedCount > 1 ? "s" : ""}` : "3 libres";
+        }
+      }
     }
 
     function refreshCampaignUIs() {
@@ -2956,6 +2974,10 @@
       };
       const customDet = document.getElementById("variant-custom-details");
       if (customDet) customDet.open = false;
+      const catDet = document.getElementById("cat-box");
+      if (catDet) catDet.open = false;
+      const campDet = document.getElementById("camp-box");
+      if (campDet) campDet.open = !!focusCamp;
       renderVariantModal();
       const modal = document.getElementById("variant-modal");
       modal.classList.remove("hidden");
@@ -3020,6 +3042,8 @@
     }
 
     function applyVariantPreset(id) {
+      const wasCamp = !!draftConfig.useCampaign && !draftConfig.useCatastrophe;
+      const wasCat = !!draftConfig.useCatastrophe;
       if (id === 1) {
         draftConfig.deckOrder = "ordered";
         draftConfig.useCatastrophe = false;
@@ -3045,6 +3069,10 @@
         openCoopModal("create");
         return;
       }
+      const catDet = document.getElementById("cat-box");
+      const campDet = document.getElementById("camp-box");
+      if (catDet && (!draftConfig.useCatastrophe || !wasCat)) catDet.open = false;
+      if (campDet && (!(draftConfig.useCampaign && !draftConfig.useCatastrophe) || !wasCamp)) campDet.open = false;
       renderVariantModal();
     }
 
@@ -3115,6 +3143,16 @@
 
       const catCount = 1 + (draftConfig.useReconstruire !== false ? 1 : 0) + (draftConfig.useStockage !== false ? 1 : 0);
       document.getElementById("cat-title").innerHTML = `${uiIcon("volcano")} Catastrophes (+${catCount})`;
+      const catSub = document.getElementById("cat-sub");
+      if (catSub) {
+        const catName = draftConfig.catType === "random"
+          ? "Aléatoire"
+          : (DEFS[draftConfig.catType]?.name || draftConfig.catType);
+        const activeSups = [];
+        if (draftConfig.useReconstruire !== false) activeSups.push(DEFS.sup_reconstruire?.name || "Reconstruire");
+        if (draftConfig.useStockage !== false) activeSups.push(DEFS.sup_stockage?.name || "Stockage");
+        catSub.textContent = [catName, ...activeSups].join(" · ");
+      }
       const catPicker = document.getElementById("cat-picker");
       catPicker.classList.toggle("hidden", !draftConfig.useCatastrophe);
       if (draftConfig.useCatastrophe) {
@@ -3148,7 +3186,11 @@
       renderVariantCampSaveBar();
       const activeSave = getActiveCampaignSave();
       const unlockedList = CAMP_META.filter(m => isCampUnlocked(m.type));
-      document.getElementById("camp-sub").innerHTML = `${unlockedList.length}/9 reliques · record ${campaignState.bestVp} ${resIconHtml("star", "ri ri-sm")}`;
+      const selectedCampCount = draftConfig.useCampaign
+        ? unlockedList.filter(m => draftConfig.campaignTypes.includes(m.type)).length
+        : 0;
+      const campPrefix = unlockedList.length > 0 ? `${selectedCampCount}/${unlockedList.length} incluses · ` : "";
+      document.getElementById("camp-sub").innerHTML = `${campPrefix}${unlockedList.length}/9 reliques · record ${campaignState.bestVp} ${resIconHtml("star", "ri ri-sm")}`;
 
       const campPicker = document.getElementById("camp-picker");
       campPicker.classList.remove("hidden"); // Always display the 9 campaign cards!
@@ -3187,7 +3229,9 @@
       const launchText = tHasRun
         ? `Remplacer ${slotLabel(tIdx)} (${countDraftCards()})`
         : `Jouer · ${slotLabel(tIdx)} (${countDraftCards()})`;
-      document.getElementById("b-launch-variant").innerHTML = `${uiIcon("play")} ${launchText}`;
+      const launchBtn = document.getElementById("b-launch-variant");
+      launchBtn.classList.toggle("btn-warn-replace", tHasRun);
+      launchBtn.innerHTML = `${uiIcon("play")} ${launchText}`;
     }
 
     document.getElementById("opt-ord").addEventListener("click", () => { draftConfig.deckOrder = "ordered"; renderVariantModal(); });

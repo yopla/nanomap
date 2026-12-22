@@ -1,5 +1,5 @@
 /*
- * SSSA — Registre central des versions / univers & archives
+ * Main Alien — Registre central des versions / univers & archives
  *
  * Procédure pour archiver « Ruche Xéno » (V5) et publier une nouvelle version (V6) :
  * 1. Copier `web/index.html` vers `web/archive/v5.html` (aucune modification interne nécessaire :
@@ -19,7 +19,7 @@
   var SSSA_VERSIONS = [
     {
       id: "sssa-v6",
-      label: "SSSA V6 · Multi-Univers",
+      label: "Main Alien V6 · Multi-Univers",
       shortLabel: "V6 Unifiée",
       subtitle: "V6 · Original, Park & Ruche Xéno",
       badge: "V6",
@@ -82,8 +82,8 @@
     },
     {
       id: "sssa-v1",
-      label: "SSSA V1",
-      shortLabel: "SSSA V1",
+      label: "Main Alien V1",
+      shortLabel: "Main Alien V1",
       subtitle: "V1 · Interface cartes",
       badge: "V1",
       path: "archive/v1.html",
@@ -94,8 +94,8 @@
     },
     {
       id: "sssa-v0",
-      label: "Graphe V0",
-      shortLabel: "Graphe V0",
+      label: "Main Alien V0 · Graphe",
+      shortLabel: "Main Alien V0",
       subtitle: "V0 · Prototype graphe",
       badge: "V0",
       path: "archive/v0.html",
@@ -173,7 +173,7 @@
     if (match) {
       var rel = "archive/" + match[1];
       for (var i = 0; i < SSSA_VERSIONS.length; i++) {
-        if (SSSA_VERSIONS[i].path === rel) return SSSA_VERSIONS[i];
+        if (SSSA_VERSIONS[i].path === rel || SSSA_VERSIONS[i].archivePath === rel) return SSSA_VERSIONS[i];
       }
     }
 

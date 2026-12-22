@@ -541,12 +541,27 @@ body.mode-map .ibtn .coop-dot {
   gap: 5px;
   padding-top: 4px;
 }
+.vslot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vslot-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.vslot-hint.warn {
+  color: #fbbf24;
+}
 .vslot-pill {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
   padding: 7px 6px;
   border-radius: 10px;
@@ -561,7 +576,26 @@ body.mode-map .ibtn .coop-dot {
   font-size: 12.5px;
   font-weight: 800;
 }
-.vslot-pill span {
+.vslot-pill .vslot-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+.vslot-pill .vslot-tag.occupied {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.vslot-pill .vslot-tag.empty {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+}
+.vslot-pill .vslot-sub {
   font-size: 10.5px;
   font-weight: 700;
   color: var(--muted);
@@ -574,12 +608,47 @@ body.mode-map .ibtn .coop-dot {
 .vslot-pill.empty {
   border-style: dashed;
 }
+.vslot-pill.occupied {
+  border-color: rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.08);
+}
+.vslot-pill.occupied:hover {
+  border-color: rgba(245, 158, 11, 0.7);
+  background: rgba(245, 158, 11, 0.14);
+}
+.vslot-pill.occupied .vslot-sub {
+  color: #fde68a;
+}
 .vslot-pill.active {
   border-color: var(--primary);
   background: var(--primary-soft);
 }
 .vslot-pill.active strong {
   color: var(--primary);
+}
+.vslot-pill.empty.active {
+  border-style: solid;
+}
+.vslot-pill.occupied.active {
+  border-color: #fbbf24;
+  background: rgba(245, 158, 11, 0.22);
+}
+.vslot-pill.occupied.active strong {
+  color: #fcd34d;
+}
+.vslot-pill.occupied.active .vslot-tag.occupied {
+  color: #1c1103;
+  background: #fbbf24;
+  border-color: #fcd34d;
+}
+#b-launch-variant.btn-warn-replace {
+  background: #d97706;
+  border-color: #f59e0b;
+  color: #fff;
+}
+#b-launch-variant.btn-warn-replace:hover {
+  background: #b45309;
+  border-color: #fbbf24;
 }
 /* ==================== MODAL STACKING (NO FLASH BACK TO MAP) ==================== */
 #variant-modal {

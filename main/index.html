@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>alien main</title>
+  <title>Main Alien — V6 · Multi-Univers</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="alien main" />
+  <meta name="apple-mobile-web-app-title" content="Main Alien V6" />
   <style>
     html, body {
       margin: 0;
@@ -133,7 +133,7 @@
         <circle class="boot-hex-core" cx="48" cy="48" r="7" />
       </svg>
     </div>
-    <div class="boot-title">alien main</div>
+    <div class="boot-title">Main Alien · V6</div>
     <div class="boot-bar" aria-hidden="true"><span></span></div>
   </div>
   <div class="wrap">
@@ -383,37 +383,46 @@
           </div>
         </details>
         <div id="mode-opts-heading" class="mix-heading hidden" style="margin-top:6px;">Options du mode</div>
-        <div id="cat-box" class="mix-box hidden">
-          <div class="mix-row">
-            <div class="mix-lbl">
+        <details id="cat-box" class="variant-accordion mode-accordion hidden">
+          <summary class="variant-acc-summary">
+            <div class="mode-acc-left">
               <strong id="cat-title">Catastrophes (+3)</strong>
-              <span>Mode survie · 3 stades</span>
+              <span id="cat-sub" class="mode-acc-sub">Mode survie · 3 stades</span>
             </div>
+            <span class="acc-chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="variant-acc-body">
+            <div id="cat-picker" class="pick-grid hidden"></div>
+            <div id="cat-supports" class="pick-grid hidden" style="padding-top:8px;border-top:1px dashed rgba(245, 158, 11, 0.22);"></div>
           </div>
-          <div id="cat-picker" class="pick-grid hidden"></div>
-          <div id="cat-supports" class="pick-grid hidden" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);"></div>
-        </div>
-        <div id="camp-box" class="mix-box hidden">
-          <div class="mix-row" style="flex-wrap:wrap;gap:8px;">
-            <div class="mix-lbl">
+        </details>
+        <details id="camp-box" class="variant-accordion mode-accordion hidden">
+          <summary class="variant-acc-summary">
+            <div class="mode-acc-left">
               <strong><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5A2.5 2.5 0 0 1 17 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 14v4M8.5 20h7M9.5 18h5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg> Campagne</strong>
-              <span id="camp-sub">0/9 reliques</span>
+              <span id="camp-sub" class="mode-acc-sub">0/9 reliques</span>
+            </div>
+            <span class="acc-chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="variant-acc-body">
+            <div id="camp-picker" class="pick-grid hidden"></div>
+            <div id="vision-box" class="mix-box hidden">
+              <div class="mix-row">
+                <div class="mix-lbl">
+                  <strong id="variant-vision-title"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.8-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.8 6.5-9.5 6.5S2.5 12 2.5 12z" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg> Pierre de vision</strong>
+                  <span>Carte #1</span>
+                </div>
+              </div>
+              <div id="vision-picker" class="pick-grid"></div>
             </div>
           </div>
-          <div id="camp-picker" class="pick-grid hidden"></div>
-        </div>
-        <div id="vision-box" class="mix-box hidden">
-          <div class="mix-row">
-            <div class="mix-lbl">
-              <strong id="variant-vision-title"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.8-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.8 6.5-9.5 6.5S2.5 12 2.5 12z" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg> Pierre de vision</strong>
-              <span>Carte #1</span>
-            </div>
-          </div>
-          <div id="vision-picker" class="pick-grid"></div>
-        </div>
+        </details>
       </div>
       <div id="variant-slot-section" class="variant-slot-section">
-        <div class="mix-heading" style="margin-bottom:2px;">Emplacement de sauvegarde</div>
+        <div class="vslot-head">
+          <div class="mix-heading">Emplacement de sauvegarde</div>
+          <span id="variant-slot-hint" class="vslot-hint"></span>
+        </div>
         <div id="variant-slot-bar" class="csave-slots-grid"></div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:6px;border-top:1.5px solid var(--border);flex-wrap:wrap;">
