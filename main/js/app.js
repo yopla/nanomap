@@ -191,7 +191,7 @@
     }
 
     function fmtCostHtml(cost, opts = {}) {
-      const h = fmtHtml(cost, opts);
+      const h = fmtHtml(cost, { sign: "−", ...opts });
       return h || "Gratuit";
     }
 
@@ -510,15 +510,22 @@
     function applyDiscoveryMode(enabled, rerender = true) {
       discoveryMode = !!enabled;
       try { localStorage.setItem(DISCOVERY_STORAGE_KEY, discoveryMode ? "1" : "0"); } catch {}
-      const optD = document.getElementById("opt-discovery");
-      if (optD) {
-        optD.classList.toggle("on", discoveryMode);
-        optD.textContent = discoveryMode ? "ON" : "OFF";
-      }
+      ["opt-discovery", "opt-discovery-adv"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.toggle("on", discoveryMode);
+          el.textContent = discoveryMode ? "ON" : "OFF";
+        }
+      });
       if (rerender && G) {
+        if (typeof renderSettingsModeMeta === "function") renderSettingsModeMeta();
         syncViews();
         if (viewType === "map") focusChoices(true);
       }
+    }
+
+    function toggleDiscoverySetting() {
+      applyDiscoveryMode(!discoveryMode, true);
     }
 
     function initDiscoverySetting() {
@@ -844,8 +851,137 @@
       document.getElementById("order-modal").classList.add("hidden");
     }
 
+    function openHudZoom() {
+      if (!G) return;
+      const modal = document.getElementById("hud-zoom-modal");
+      const subEl = document.getElementById("hud-zoom-sub");
+      const bodyEl = document.getElementById("hud-zoom-body");
+      if (!modal || !bodyEl) return;
+
+      closeOrder();
+      closeEvo();
+      closeSettings();
+      closeMapDrawer();
+
+      const uName = currentUniverse()?.label || currentUniverse()?.shortLabel || activeUniverseId;
+      if (subEl) subEl.textContent = `${uName} · ${getScenarioLabel(G, gameConfig)}`;
+
+      const remRounds = Math.max(0, G.maxR - G.r);
+      const roundDesc = G.over
+        ? "Partie terminée"
+        : remRounds === 0
+          ? "Dernière manche avant le score final"
+          : `Il reste ${remRounds} manche${remRounds > 1 ? "s" : ""} après celle-ci`;
+
+      const totalCards = G.cards.length;
+      const leftFull = G.queue.findIndex(x => x.type === "round");
+      const leftSheet = G.cards.filter(c => c.used !== G.r).length;
+      const leftNow = viewType === "map" ? Math.max(0, leftFull) : leftSheet;
+      const cardsDesc = leftNow === 0
+        ? "Toutes les cartes de la manche ont été jouées"
+        : `${leftNow} carte${leftNow > 1 ? "s" : ""} encore à jouer dans cette manche`;
+
+      const cat = getCatCard(G);
+      let thirdCardHtml = "";
+      if (cat) {
+        const st = catStageNum(cat);
+        const catDone = cat.node === "N3";
+        thirdCardHtml = `<div class="hud-zoom-card vp">
+          <div class="hud-zoom-ico">${uiIcon("volcano")}</div>
+          <div class="hud-zoom-info">
+            <div class="hud-zoom-lbl">Objectif · ${escapeHtml(cat.name)}</div>
+            <div class="hud-zoom-desc">${catDone ? "Catastrophe neutralisée !" : `Atteignez le stade 3 avant la fin de la manche ${G.maxR}`}</div>
+          </div>
+          <div class="hud-zoom-val">${st}/3${catDone ? "✓" : ""}</div>
+        </div>`;
+      } else {
+        const brk = totalVpBreakdown(G);
+        const charsLbl = currentUniverse()?.roles?.charsLabel || "Personnages";
+        const parts = [`Base ${brk.baseVp}`];
+        if (brk.persoVp !== 0) parts.push(`${charsLbl} ${brk.persoVp > 0 ? "+" : ""}${brk.persoVp}`);
+        if (brk.campVp !== 0) parts.push(`Reliques ${brk.campVp > 0 ? "+" : ""}${brk.campVp}`);
+        thirdCardHtml = `<div class="hud-zoom-card vp">
+          <div class="hud-zoom-ico">${uiIcon("star")}</div>
+          <div class="hud-zoom-info">
+            <div class="hud-zoom-lbl">Points de victoire</div>
+            <div class="hud-zoom-desc">${escapeHtml(parts.join(" · "))}</div>
+          </div>
+          <div class="hud-zoom-val">${brk.total}</div>
+        </div>`;
+      }
+
+      const cap = maxSlots();
+      const stockTotals = totals(G.stock);
+      const resItemsHtml = ["wood", "fish", "stone"].map(r => {
+        const count = stockTotals[r] || 0;
+        return `<div class="hud-zoom-res-item ${count === 0 ? "empty" : ""}">
+          ${resIconHtml(r, "ri")}
+          <span class="hud-zoom-res-name">${escapeHtml(resName(r))}</span>
+          <span class="hud-zoom-res-count">${count}</span>
+        </div>`;
+      }).join("");
+      const discNote = G.discountReady
+        ? `<div class="hud-zoom-desc" style="color:var(--primary);">${uiIcon("upgrade", "ico-sm")} Réduction −1 active sur votre prochain développement</div>`
+        : "";
+
+      bodyEl.innerHTML = `
+        <div class="hud-zoom-card">
+          <div class="hud-zoom-ico">${uiIcon("loop")}</div>
+          <div class="hud-zoom-info">
+            <div class="hud-zoom-lbl">Manche actuelle</div>
+            <div class="hud-zoom-desc">${escapeHtml(roundDesc)}</div>
+          </div>
+          <div class="hud-zoom-val">${G.r}/${G.maxR}</div>
+        </div>
+        <div class="hud-zoom-card">
+          <div class="hud-zoom-ico">${uiIcon("island")}</div>
+          <div class="hud-zoom-info">
+            <div class="hud-zoom-lbl">Cartes restantes</div>
+            <div class="hud-zoom-desc">${escapeHtml(cardsDesc)}</div>
+          </div>
+          <div class="hud-zoom-val">${leftNow}/${totalCards}</div>
+        </div>
+        ${thirdCardHtml}
+        <div class="hud-zoom-stock">
+          <div class="hud-zoom-stock-head">
+            <span class="hud-zoom-lbl">Stock de ressources</span>
+            <span class="hud-zoom-desc">${G.stock.length}/${cap} lots occupés</span>
+          </div>
+          <div class="hud-zoom-res-grid">${resItemsHtml}</div>
+          ${discNote}
+          <div class="hud-zoom-desc">Touchez 2× un lot en haut de l'écran pour le défausser.</div>
+        </div>
+        <div class="hud-zoom-foot">
+          <button type="button" class="btn" style="min-height:46px;padding:8px 16px;" onclick="closeHudZoom();openOrder()">${uiIcon("deck")} Paquet</button>
+          <button type="button" class="btn btn-primary" style="min-height:46px;padding:8px 20px;" onclick="closeHudZoom()">Fermer</button>
+        </div>`;
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeHudZoom() {
+      const modal = document.getElementById("hud-zoom-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
     document.getElementById("b-order").addEventListener("click", openOrder);
     document.getElementById("b-settings").addEventListener("click", openSettings);
+    const _sharedHud = document.getElementById("shared-hud");
+    if (_sharedHud && typeof _sharedHud.addEventListener === "function") {
+      _sharedHud.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openHudZoom();
+        }
+      });
+    }
+    const _topbarEl = document.querySelector?.(".topbar");
+    if (_topbarEl && typeof _topbarEl.addEventListener === "function") {
+      _topbarEl.addEventListener("click", (e) => {
+        if (e.target?.closest?.("button, #shared-hud")) return;
+        openHudZoom();
+      });
+    }
     const _bUndo = document.getElementById("b-undo");
     if (_bUndo) _bUndo.addEventListener("click", () => undoLastAction());
     const _bFs = document.getElementById("b-fullscreen");
@@ -914,8 +1050,13 @@
         if (cinRow) cinRow.classList.toggle("hidden", !u.hasCinematics);
         const vpEl = document.getElementById("map-viewport");
         if (vpEl) vpEl.setAttribute("aria-label", `Carte · ${u.label || u.shortLabel || u.id}`);
+        const loupeImg = document.getElementById("mz-cycle-img");
+        if (loupeImg) {
+          const loupeSrc = `${assetPrefix()}assets/ui/loupe_${u.id}.webp`;
+          if (loupeImg.getAttribute?.("src") !== loupeSrc) loupeImg.setAttribute("src", loupeSrc);
+        }
         const advSub = document.getElementById("settings-adv-sub");
-        if (advSub) advSub.textContent = u.hasCinematics ? "Vue · Cinématiques · Qualité sprites" : "Vue · Qualité sprites";
+        if (advSub) advSub.textContent = u.hasCinematics ? "Vue · Cinématiques · Découverte · Icônes · Qualité" : "Vue · Découverte · Icônes · Qualité · Veille";
         const charsTitle = document.getElementById("variant-chars-title");
         const charsSub = document.getElementById("variant-chars-sub");
         const charsLbl = u.roles?.charsLabel || "Personnages";
@@ -935,9 +1076,9 @@
     }
     syncUniverseBindings(activeUniverseId);
 
-    function fmt(obj, sep = " ") {
+    function fmt(obj, sep = " ", sign = "") {
       if (!obj) return "";
-      return Object.entries(obj).filter(([,v]) => v > 0).map(([k,v]) => `${v}${IC[k]}`).join(sep);
+      return Object.entries(obj).filter(([,v]) => v > 0).map(([k,v]) => `${sign}${v}${IC[k]}`).join(sep);
     }
     function fmtOptions(opts) {
       return opts.map(o => fmt(o)).join(" / ");
@@ -2183,7 +2324,7 @@
     }
 
     function fmtCost(cost) {
-      const s = fmt(cost);
+      const s = fmt(cost, " ", "−");
       return s || "Gratuit";
     }
 
@@ -2922,7 +3063,7 @@
       ];
 
       document.getElementById("preset-grid").innerHTML = presets.map(p => `
-        <button type="button" class="preset-card ${p.active ? "active" : ""}" onclick="applyVariantPreset(${p.id})">
+        <button type="button" class="preset-card${p.id === 5 ? " preset-coop" : ""}${p.active ? " active" : ""}" onclick="applyVariantPreset(${p.id})">
           <div class="preset-title">
             <span class="preset-title-left">${uiIcon(p.icon)}<span>${p.title}</span></span>
             <span class="badge ${p.active ? "accent" : ""}">${p.tag}</span>
@@ -3038,7 +3179,6 @@
       if (customSumEl) {
         const parts = [draftConfig.deckOrder === "ordered" ? "Fixe" : "Aléatoire"];
         if (draftDisc) parts.push("Découverte");
-        if (draftConfig.useChars) parts.push(`+3 ${currentUniverse()?.roles?.charsLabel || "Personnages"}`);
         customSumEl.textContent = "· " + parts.join(" · ");
       }
       const tIdx = slotIndexFromId(variantTargetSlotId || campaignStore.activeId);
@@ -3111,13 +3251,19 @@
         const [x1, y1] = L.pos[from];
         const [x2, y2] = L.pos[to];
         const isCurrentEdge = (from === card.node);
-        const edgeObj = isCurrentEdge ? nd.next.find(e => e.to === to) : null;
+        const edgeDef = def.nodes[from]?.next?.find(e => e.to === to) || null;
+        const edgeObj = isCurrentEdge ? edgeDef : null;
         const effCost = edgeObj ? effectiveEdgeCost(card, edgeObj) : null;
-        let dispLbl = edgeObj?.condLabel
-          ? edgeObj.condLabel
-          : edgeObj?.instantGain
-            ? lbl
-            : (effCost && !sameCost(effCost, edgeObj.cost) ? fmtCost(effCost) : lbl);
+        let dispLbl = lbl;
+        if (edgeDef?.condLabel) {
+          dispLbl = edgeDef.condLabel;
+        } else if (edgeDef?.instantGain) {
+          dispLbl = (edgeDef.cost && sumCost(edgeDef.cost) > 0)
+            ? `${fmtCost(isCurrentEdge && effCost ? effCost : edgeDef.cost)} ${fmt(edgeDef.instantGain, "", "+")}`
+            : lbl;
+        } else if (edgeDef) {
+          dispLbl = `${isLoop ? "↺ " : ""}${fmtCost(isCurrentEdge && effCost ? effCost : edgeDef.cost)}`;
+        }
         if (isCoopMode(G) && card.group === "cat" && edgeObj) {
           const rem = getCatRemainingCost(card, edgeObj, G);
           dispLbl = `×2 · ${fmtCost(rem)}`;
@@ -3168,7 +3314,7 @@
         const subLbl = v !== 0
           ? `${v > 0 ? v : `−${Math.abs(v)}`}★`
           : hasAct
-            ? (info.action.gainOptions ? "★?" : isTrade ? "⇄" : fmt(info.action.gain))
+            ? (info.action.gainOptions ? "★?" : isTrade ? "⇄" : fmt(info.action.gain, " ", "+"))
             : "—";
 
         let clickAttr = "";
@@ -3215,7 +3361,7 @@
         const lv = nodeLevel(nId);
         const v = nd.calcVp ? nd.calcVp(G) : (nd.vp || 0);
         const actLine = nd.action
-          ? `${uiIcon("harvest", "ico-sm")} ${nd.action.gainOptions ? nd.action.gainOptions.map(g => fmtHtml(g, { sign: "+", cls: "ri ri-sm" })).join(" / ") : `${nd.action.costOptions ? `${nd.action.costOptions.map(o => fmtHtml(o, { cls: "ri ri-sm" })).join(" / ")} → ` : ""}${fmtHtml(nd.action.gain, { sign: "+", cls: "ri ri-sm" })}`}${nd.action.oncePerGame ? " (1×)" : ""}`
+          ? `${uiIcon("harvest", "ico-sm")} ${nd.action.gainOptions ? nd.action.gainOptions.map(g => fmtHtml(g, { sign: "+", cls: "ri ri-sm" })).join(" / ") : `${nd.action.costOptions ? `${nd.action.costOptions.map(o => fmtHtml(o, { sign: "−", cls: "ri ri-sm" })).join(" / ")} → ` : ""}${fmtHtml(nd.action.gain, { sign: "+", cls: "ri ri-sm" })}`}${nd.action.oncePerGame ? " (1×)" : ""}`
           : "";
         const nextLines = nd.next.map(e => {
           const dest = def.nodes[e.to];
@@ -3369,7 +3515,7 @@
       const chips = nd.action.costOptions.map((opt, idx) => {
         const sim = cloneStock(G.stock);
         const can = !disabledAll && canAfford(G.stock, opt) && (pay(sim, opt), sim.length < cap);
-        return `<button type="button" class="trade-chip" ${!can ? "disabled" : ""} onclick="execGainOrTrade('${card.id}',${idx},false,0)">${fmtHtml(opt)} → ${fmtHtml(nd.action.gain, { sign: "+" })}</button>`;
+        return `<button type="button" class="trade-chip" ${!can ? "disabled" : ""} onclick="execGainOrTrade('${card.id}',${idx},false,0)">${fmtHtml(opt, { sign: "−" })} → ${fmtHtml(nd.action.gain, { sign: "+" })}</button>`;
       }).join("");
       return `<div class="trade-bar">${chips}</div>`;
     }
@@ -4926,6 +5072,7 @@
         }
       }
 
+      add(`${pfx}assets/ui/loupe_${uid}.webp`, "ui", `loupe_${uid}`, 1);
       const ambList = getAmbientSpritesForUniverse(uid, { w: 776, h: 650 });
       for (const a of ambList) add(a.url, "ambient", a.url, 1);
 
@@ -5326,7 +5473,6 @@
     function syncPathButtons() {}
 
     function buildHexVectorHighlight(x, y, mode, isUnavail = false) {
-      const pts = "256,124 472,188 472,316 256,380 40,316 40,188";
       if (mode === "focus-gold" || mode === "focus-cyan") {
         const isGold = mode === "focus-gold";
         const mainCol = isGold ? "#ffd166" : "#7dd3fc";
@@ -5335,16 +5481,16 @@
         const ringOp = isUnavail ? "0.34" : "0.60";
         return `<div class="hex-vec-focus" style="left:${x}px;top:${y}px;">
           <svg viewBox="0 0 512 512" style="width:100%;height:100%;overflow:visible;" aria-hidden="true">
-            <polygon class="hex-vec-halo" points="${pts}" fill="none" stroke="${mainCol}" stroke-width="24" stroke-linejoin="round"/>
-            <polygon class="hex-vec-ring" points="${pts}" fill="${fillCol}" stroke="${mainCol}" stroke-width="10" stroke-linejoin="round" opacity="${ringOp}"/>
-            <polygon class="hex-vec-shimmer" points="${pts}" pathLength="1000" fill="none" stroke="${shimmerCol}" stroke-width="5" stroke-linejoin="round" opacity="${isUnavail ? "0.38" : "0.72"}"/>
+            <ellipse class="hex-vec-halo" cx="256" cy="266" rx="190" ry="112" fill="none" stroke="${mainCol}" stroke-width="24"/>
+            <ellipse class="hex-vec-ring" cx="256" cy="266" rx="190" ry="112" fill="${fillCol}" stroke="${mainCol}" stroke-width="9" opacity="${ringOp}"/>
+            <ellipse class="hex-vec-shimmer" cx="256" cy="266" rx="190" ry="112" pathLength="1000" fill="none" stroke="${shimmerCol}" stroke-width="5" opacity="${isUnavail ? "0.38" : "0.70"}"/>
           </svg>
         </div>`;
       }
       const ringCol = mode === "top1" ? "#ffe596" : "rgba(230,251,255,0.96)";
       return `<div class="hex-vec-focus" style="left:${x}px;top:${y}px;">
         <svg viewBox="0 0 512 512" style="width:100%;height:100%;overflow:visible;" aria-hidden="true">
-          <polygon points="${pts}" fill="none" stroke="${ringCol}" stroke-width="8" stroke-linejoin="round" opacity="${isUnavail ? "0.30" : "0.56"}"/>
+          <ellipse cx="256" cy="266" rx="190" ry="112" fill="none" stroke="${ringCol}" stroke-width="8" opacity="${isUnavail ? "0.28" : "0.52"}"/>
         </svg>
       </div>`;
     }
@@ -5519,15 +5665,12 @@
 
         let desat = 0.0, bright = 1.0, contrast = 1.0, opacity = 1.0;
         let tintR = 0.0, tintG = 0.0, tintB = 0.0, tintA = 0.0;
-        if (pau) {
-          bright = 0.96; contrast = 1.04; opacity = 0.98;
-          tintR = 0.52; tintG = 0.80; tintB = 0.09; tintA = 0.08;
-        } else if (isSheetSel) {
+        if (isSheetSel) {
           bright = 1.10; contrast = 1.05; opacity = 1.0;
+        } else if (pau || qi.isPlayed) {
+          desat = 0.90; bright = 0.44; contrast = 1.08; opacity = 0.90;
         } else if (qi.isTop1 || qi.isTop2) {
           bright = isUnavail ? 0.82 : 1.06; contrast = 1.03; opacity = isUnavail ? 0.90 : 1.0;
-        } else if (qi.isPlayed) {
-          desat = 0.90; bright = 0.44; contrast = 1.08; opacity = 0.90;
         } else {
           desat = activeUniverseId === "park" ? 0.82 : 0.74;
           bright = activeUniverseId === "park" ? 0.50 : 0.58;
@@ -5576,6 +5719,10 @@
         if (pau) {
           glHighlights.push({ x, y, r: 0.52, g: 0.80, b: 0.09, a: 0.58, sr: 0.52, sg: 0.80, sb: 0.09, shimmer: false, mode: 1 });
         }
+        if (showHexStatusIcons) {
+          if (pau) glBadges.push({ kind: "pin", text: "🔨", tone: "paused", x, y: y + 4 });
+          else if (!qi.isTop && qi.isPlayed) glBadges.push({ kind: "done", text: "✓", tone: "done", x, y: y + 4 });
+        }
         if (qi.isTop1 || qi.isTop2) {
           const isFocusGold = isSheetSel;
           const col = isFocusGold
@@ -5593,17 +5740,8 @@
             shimmer: isFocusGold,
             mode: 0
           });
-          if (pau) {
-            glBadges.push({ kind: "pin", text: "🔨", tone: "paused", x, y: y - 44 });
-          }
         } else if (isSheetSel) {
           glHighlights.push({ x, y, r: 0.49, g: 0.83, b: 0.99, a: 0.62, sr: 0.88, sg: 0.95, sb: 1.0, shimmer: true, mode: 0 });
-          if (pau) glBadges.push({ kind: "pin", text: "🔨", tone: "paused", x, y: y - 44 });
-          else if (qi.isPlayed) glBadges.push({ kind: "done", text: "✓", tone: "done", x, y: y - 4 });
-        } else if (pau) {
-          glBadges.push({ kind: "pin", text: "🔨", tone: "paused", x, y: y - 44 });
-        } else if (qi.isPlayed) {
-          glBadges.push({ kind: "done", text: "✓", tone: "done", x, y: y - 4 });
         }
 
         if (!qi.isTop && !pau && (v > 0 || lv >= 1)) {
@@ -5773,7 +5911,7 @@
           <div class="iso-hit" data-cid="${c.id}" aria-label="${c.name}"></div>
         </div>`;
 
-        // Pure-vector 6-sided highlight + evolving ring (NO #1/#2 bubbles on the map!)
+        // Soft elliptical highlight + evolving ring (NO #1/#2 bubbles on the map!)
         if (pau) {
           pins += `<div class="hex-vec-focus" style="left:${x}px;top:${y}px;">
             <svg viewBox="0 0 512 512" style="width:100%;height:100%;overflow:visible;" aria-hidden="true">
@@ -5783,26 +5921,17 @@
         }
         if (qi.isTop1 || qi.isTop2) {
           pins += buildHexVectorHighlight(x, y, isSheetSel ? "focus-gold" : (qi.isTop1 ? "top1" : "top2"), isUnavail);
-          if (pau) {
-            pins += `<div class="iso-pin-wrap" style="left:${x}px;top:${y - 44}px;">
-              <span class="hex-pin paused">${uiIcon("hammer", "ico-sm")}</span>
-            </div>`;
-          }
         } else if (isSheetSel) {
           pins += buildHexVectorHighlight(x, y, "focus-cyan", false);
+        }
+        if (showHexStatusIcons) {
           if (pau) {
-            pins += `<div class="iso-pin-wrap" style="left:${x}px;top:${y - 44}px;">
+            pins += `<div class="iso-pin-wrap" style="left:${x}px;top:${y + 4}px;">
               <span class="hex-pin paused">${uiIcon("hammer", "ico-sm")}</span>
             </div>`;
-          } else if (qi.isPlayed) {
-            pins += `<span class="iso-done-dot" style="left:${x}px;top:${y - 4}px;" aria-label="Jouée">${uiIcon("check", "ico-sm")}</span>`;
+          } else if (!qi.isTop && qi.isPlayed) {
+            pins += `<span class="iso-done-dot" style="left:${x}px;top:${y + 4}px;" aria-label="Jouée">${uiIcon("check", "ico-sm")}</span>`;
           }
-        } else if (pau) {
-          pins += `<div class="iso-pin-wrap" style="left:${x}px;top:${y - 44}px;">
-            <span class="hex-pin paused">${uiIcon("hammer", "ico-sm")}</span>
-          </div>`;
-        } else if (qi.isPlayed) {
-          pins += `<span class="iso-done-dot" style="left:${x}px;top:${y - 4}px;" aria-label="Jouée">${uiIcon("check", "ico-sm")}</span>`;
         }
       }
 
@@ -5927,7 +6056,7 @@
     }
 
     function fmtCostCompact(cost) {
-      const parts = Object.entries(cost || {}).filter(([, n]) => n > 0).map(([k, n]) => `${IC[k]}×${n}`);
+      const parts = Object.entries(cost || {}).filter(([, n]) => n > 0).map(([k, n]) => `−${IC[k]}×${n}`);
       return parts.length ? parts.join(" ") : "Gratuit";
     }
 
@@ -5999,7 +6128,7 @@
               if (!can) return;
               btns.push(`<button type="button" class="ls-btn gain" onclick="execActionOnMap('${active.id}',${idx},0)">
                 <span class="ls-btn-top">${uiIcon("swap")}<span class="ls-btn-title">Échanger</span></span>
-                <span class="ls-btn-meta">${fmtHtml(opt, { cls: "ri ri-sm" })} → ${fmtHtml(nd.action.gain, { sign: "+", cls: "ri ri-sm" })}</span>
+                <span class="ls-btn-meta">${fmtHtml(opt, { sign: "−", cls: "ri ri-sm" })} → ${fmtHtml(nd.action.gain, { sign: "+", cls: "ri ri-sm" })}</span>
               </button>`);
             });
           } else {
@@ -6038,7 +6167,7 @@
             const label = completes ? `Compléter ${`N${nodeLevel(edge.to)}`}` : "Contribuer (partiel)";
             const metaHtml = completes
               ? fmtCostHtml(effectiveEdgeCost(active, edge, G), { cls: "ri ri-sm" })
-              : fmtCostHtml(maxC, { cls: "ri ri-sm" }) + ` / ${fmtCostHtml(rem, { cls: "ri ri-sm" })}`;
+              : fmtCostHtml(maxC, { cls: "ri ri-sm" }) + ` / ${fmtCostHtml(rem, { cls: "ri ri-sm", sign: "" })}`;
             btns.push(`<button type="button" class="ls-btn evo" onclick="execUpgradeOnMap('${active.id}',${idx})">
               <span class="ls-btn-top">${uiIcon("upgrade")}<span class="ls-btn-title">${label}</span></span>
               <span class="ls-btn-meta">${metaHtml}</span>
@@ -6654,7 +6783,7 @@
                 <span class="cc-ico">${uiIcon("swap")}</span>
                 <span class="cc-left"><span class="cc-title">Échanger</span></span>
               </span>
-              <span class="cc-val">${fmtHtml(opt, { cls: "ri ri-sm" })} → ${fmtHtml(nd.action.gain, { sign: "+", cls: "ri ri-sm" })}</span>
+              <span class="cc-val">${fmtHtml(opt, { sign: "−", cls: "ri ri-sm" })} → ${fmtHtml(nd.action.gain, { sign: "+", cls: "ri ri-sm" })}</span>
             </button>`;
           });
         } else {
@@ -7219,7 +7348,234 @@
       }
       if (tourActive) positionTour();
     });
+    const WAKELOCK_STORAGE_KEY = "sssa_wakelock_v1";
+    let wakeLockEnabled = true;
+    let wakeLockSentinel = null;
+    let wakeLockRequesting = false;
+
+    function isWakeLockSupported() {
+      return typeof navigator !== "undefined" && Boolean(navigator.wakeLock && typeof navigator.wakeLock.request === "function");
+    }
+
+    function renderWakeLockUi() {
+      const btn = document.getElementById("opt-wakelock");
+      const meta = document.getElementById("settings-wakelock-meta");
+      const supported = isWakeLockSupported();
+      if (btn) {
+        btn.disabled = !supported;
+        const on = supported && wakeLockEnabled;
+        btn.classList.toggle("on", on);
+        btn.textContent = on ? "ON" : "OFF";
+      }
+      if (meta) {
+        if (!supported) meta.textContent = "Non supporté (HTTPS requis)";
+        else if (!wakeLockEnabled) meta.textContent = "Désactivé · mise en veille normale";
+        else if (wakeLockSentinel) meta.textContent = "Actif · écran maintenu allumé";
+        else meta.textContent = "Prêt · actif dès interaction";
+      }
+    }
+
+    function requestWakeLock() {
+      if (!wakeLockEnabled || !isWakeLockSupported() || wakeLockSentinel || wakeLockRequesting) return Promise.resolve(false);
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return Promise.resolve(false);
+      wakeLockRequesting = true;
+      let p;
+      try {
+        p = navigator.wakeLock.request("screen");
+      } catch (_) {
+        wakeLockRequesting = false;
+        renderWakeLockUi();
+        return Promise.resolve(false);
+      }
+      return Promise.resolve(p).then((sentinel) => {
+        wakeLockRequesting = false;
+        if (!sentinel) {
+          renderWakeLockUi();
+          return false;
+        }
+        if (!wakeLockEnabled || (typeof document !== "undefined" && document.visibilityState === "hidden")) {
+          try { Promise.resolve(sentinel.release?.()).catch(() => {}); } catch (_) {}
+          renderWakeLockUi();
+          return false;
+        }
+        wakeLockSentinel = sentinel;
+        sentinel.addEventListener?.("release", () => {
+          if (wakeLockSentinel === sentinel) wakeLockSentinel = null;
+          renderWakeLockUi();
+        });
+        renderWakeLockUi();
+        return true;
+      }).catch(() => {
+        wakeLockRequesting = false;
+        renderWakeLockUi();
+        return false;
+      });
+    }
+
+    function releaseWakeLock() {
+      const s = wakeLockSentinel;
+      wakeLockSentinel = null;
+      if (s && typeof s.release === "function") {
+        try { Promise.resolve(s.release()).catch(() => {}); } catch (_) {}
+      }
+      renderWakeLockUi();
+    }
+
+    function setWakeLockEnabled(on) {
+      wakeLockEnabled = !!on;
+      try { localStorage.setItem(WAKELOCK_STORAGE_KEY, wakeLockEnabled ? "1" : "0"); } catch (_) {}
+      if (wakeLockEnabled) requestWakeLock();
+      else releaseWakeLock();
+      renderWakeLockUi();
+    }
+
+    function toggleWakeLock() {
+      setWakeLockEnabled(!wakeLockEnabled);
+    }
+
+    const HEX_STATUS_ICONS_KEY = "sssa_hex_status_icons_v1";
+    let showHexStatusIcons = true;
+
+    function renderHexStatusIconsUi() {
+      const btn = document.getElementById("opt-hex-icons");
+      if (!btn) return;
+      btn.classList.toggle("on", showHexStatusIcons);
+      btn.textContent = showHexStatusIcons ? "ON" : "OFF";
+    }
+
+    function setShowHexStatusIcons(on) {
+      showHexStatusIcons = !!on;
+      try { localStorage.setItem(HEX_STATUS_ICONS_KEY, showHexStatusIcons ? "1" : "0"); } catch (_) {}
+      renderHexStatusIconsUi();
+      if (G) renderMapWorld();
+    }
+
+    function toggleHexStatusIcons() {
+      setShowHexStatusIcons(!showHexStatusIcons);
+    }
+
+    function initHexStatusIcons() {
+      try {
+        const stored = localStorage.getItem(HEX_STATUS_ICONS_KEY);
+        if (stored === "0") showHexStatusIcons = false;
+        else if (stored === "1") showHexStatusIcons = true;
+        else showHexStatusIcons = true;
+      } catch (_) {
+        showHexStatusIcons = true;
+      }
+      renderHexStatusIconsUi();
+    }
+
+    function initWakeLock() {
+      try {
+        const stored = localStorage.getItem(WAKELOCK_STORAGE_KEY);
+        if (stored === "0") wakeLockEnabled = false;
+        else if (stored === "1") wakeLockEnabled = true;
+        else wakeLockEnabled = true;
+      } catch (_) {
+        wakeLockEnabled = true;
+      }
+      renderWakeLockUi();
+      if (wakeLockEnabled) requestWakeLock();
+    }
+
+    let mobileBackArmed = false;
+    let backRearmTimer = null;
+    let backExitHintActive = false;
+
+    function closeTopOverlay() {
+      const isVis = (id) => {
+        const el = document.getElementById(id);
+        return Boolean(el && !el.classList.contains("hidden"));
+      };
+      if (isVis("enter-scene-bg")) { closeEnterScene(); return true; }
+      if (typeof cinemaActive !== "undefined" && cinemaActive && typeof closeXenoCinema === "function") { closeXenoCinema(); return true; }
+      if (tourActive) { closeTour(); return true; }
+      if (isVis("coop-envoi-modal") && typeof closeCoopEnvoiModal === "function") { closeCoopEnvoiModal(); return true; }
+      if (isVis("coop-modal") && typeof closeCoopModal === "function") { closeCoopModal(); return true; }
+      if (isVis("xeno-codex-modal") && typeof closeXenoCodex === "function") { closeXenoCodex(); return true; }
+      if (isVis("variant-modal")) { closeVariantModal(); return true; }
+      if (isVis("camp-modal")) { closeCampaignModal(campModalMode === "intro"); return true; }
+      if (isVis("evo-modal")) { closeEvo(); return true; }
+      if (isVis("hud-zoom-modal")) { closeHudZoom(); return true; }
+      if (isVis("order-modal")) { closeOrder(); return true; }
+      if (isVis("settings-modal")) { closeSettings(); return true; }
+      if (isVis("map-drawer-bg")) { closeMapDrawer(); return true; }
+      if (pendingDiscardIdx !== null) { clearPendingDiscard(true); return true; }
+      return false;
+    }
+
+    function armMobileBackGuard() {
+      if (typeof history === "undefined" || typeof history.pushState !== "function") return false;
+      try {
+        if (history.state && history.state.sssaGuard) return true;
+        if (typeof history.replaceState === "function" && !(history.state && history.state.sssaBase)) {
+          const baseState = (history.state && typeof history.state === "object")
+            ? { ...history.state, sssaBase: true }
+            : { sssaBase: true };
+          history.replaceState(baseState, "");
+        }
+        history.pushState({ sssaGuard: true }, "");
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function rearmBackGuardOnInteraction() {
+      if (!backRearmTimer && !backExitHintActive) return;
+      if (backRearmTimer) {
+        clearTimeout(backRearmTimer);
+        backRearmTimer = null;
+      }
+      if (backExitHintActive) {
+        backExitHintActive = false;
+        hideLiveBanner();
+      }
+      armMobileBackGuard();
+    }
+
+    function handleMobileBackPopstate(e) {
+      if (e && e.state && e.state.sssaGuard) return;
+      if (closeTopOverlay()) {
+        if (backRearmTimer) {
+          clearTimeout(backRearmTimer);
+          backRearmTimer = null;
+        }
+        if (backExitHintActive) {
+          backExitHintActive = false;
+          hideLiveBanner();
+        }
+        armMobileBackGuard();
+        return;
+      }
+      if (G && !G.over && !isUniversePreviewing() && (G.saveSlotId || G.campSaveId)) {
+        persistActiveRun();
+      }
+      backExitHintActive = true;
+      showLiveBanner("Appuyez encore sur Retour pour quitter", "");
+      if (backRearmTimer) clearTimeout(backRearmTimer);
+      backRearmTimer = setTimeout(() => {
+        backRearmTimer = null;
+        backExitHintActive = false;
+        armMobileBackGuard();
+      }, 2400);
+    }
+
+    function initMobileBackHandler() {
+      if (mobileBackArmed) {
+        armMobileBackGuard();
+        return;
+      }
+      mobileBackArmed = true;
+      armMobileBackGuard();
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        window.addEventListener("popstate", handleMobileBackPopstate);
+      }
+    }
+
     window.addEventListener("keydown", (e) => {
+      rearmBackGuardOnInteraction();
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
         const anyBlocking =
           document.querySelector(".modal-bg:not(.hidden)") !== null ||
@@ -7234,22 +7590,7 @@
         }
       }
       if (e.key === "Escape") {
-        const isVis = (id) => {
-          const el = document.getElementById(id);
-          return Boolean(el && !el.classList.contains("hidden"));
-        };
-        if (isVis("enter-scene-bg")) closeEnterScene();
-        else if (cinemaActive) closeXenoCinema();
-        else if (tourActive) closeTour();
-        else if (isVis("coop-envoi-modal")) closeCoopEnvoiModal();
-        else if (isVis("coop-modal")) closeCoopModal();
-        else if (isVis("xeno-codex-modal")) closeXenoCodex();
-        else if (isVis("variant-modal")) closeVariantModal();
-        else if (isVis("camp-modal")) closeCampaignModal(campModalMode === "intro");
-        else if (isVis("evo-modal")) closeEvo();
-        else if (isVis("order-modal")) closeOrder();
-        else if (isVis("settings-modal")) closeSettings();
-        else if (isVis("map-drawer-bg")) closeMapDrawer();
+        closeTopOverlay();
         return;
       }
       if (!tourActive) return;
@@ -7258,6 +7599,8 @@
     });
 
     document.addEventListener("pointerdown", (e) => {
+      rearmBackGuardOnInteraction();
+      if (wakeLockEnabled && !wakeLockSentinel && !wakeLockRequesting) requestWakeLock();
       if (pendingDiscardIdx !== null && !e.target.closest?.("#h-slots")) {
         clearPendingDiscard(true);
       }
@@ -7421,17 +7764,38 @@
           try { if (history && history.replaceState) history.replaceState({}, "", location.pathname); } catch (_) {}
         }
       } catch (_) {}
+      initHexStatusIcons();
+      initWakeLock();
+      initMobileBackHandler();
     }
 
     window.addEventListener("pagehide", () => {
+      releaseWakeLock();
       if (G && !G.over && !isUniversePreviewing() && (G.saveSlotId || G.campSaveId)) persistActiveRun();
+    });
+    window.addEventListener("pageshow", () => {
+      if (backRearmTimer) {
+        clearTimeout(backRearmTimer);
+        backRearmTimer = null;
+      }
+      if (backExitHintActive) {
+        backExitHintActive = false;
+        hideLiveBanner();
+      }
+      armMobileBackGuard();
+      if (wakeLockEnabled && document.visibilityState === "visible") requestWakeLock();
     });
     document.addEventListener("visibilitychange", () => {
       if (mapGL && mapGL.active) {
         mapGL.setPaused(document.visibilityState === "hidden" || viewType !== "map");
       }
-      if (document.visibilityState === "hidden" && G && !G.over && !isUniversePreviewing() && (G.saveSlotId || G.campSaveId)) {
-        persistActiveRun();
+      if (document.visibilityState === "hidden") {
+        releaseWakeLock();
+        if (G && !G.over && !isUniversePreviewing() && (G.saveSlotId || G.campSaveId)) {
+          persistActiveRun();
+        }
+      } else if (document.visibilityState === "visible" && wakeLockEnabled) {
+        requestWakeLock();
       }
     });
     window.addEventListener("storage", (e) => {

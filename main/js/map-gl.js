@@ -240,7 +240,7 @@
     }
   `;
 
-  // Pure-GPU SDF Isometric Hex Highlight + Evolving Ring shader
+  // Pure-GPU SDF Soft Isometric Elliptical Highlight + Evolving Ring shader
   const HEX_VS = `#version 300 es
     precision highp float;
     const vec2 QUAD[6] = vec2[6](
@@ -274,31 +274,14 @@
     uniform vec4 uMainCol;    // rgb + opacity
     uniform vec4 uShimmerCol; // rgb + active flag (1.0 = focus shimmer)
     uniform float uTime;
-    uniform int uMode;        // 0 = hex ring, 1 = evolving spinning ellipse
+    uniform int uMode;        // 0 = soft isometric ellipse highlight, 1 = evolving spinning ellipse, 2 = loading spinner
 
-    // Distance to 2D line segment
-    float sdSeg(vec2 p, vec2 a, vec2 b) {
-      vec2 pa = p - a, ba = b - a;
-      float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
-      return length(pa - ba * h);
-    }
-
-    // Signed distance to the exact SVG hex polygon:
-    // (256,124)-(472,188)-(472,316)-(256,380)-(40,316)-(40,188) normalized to 0..1
-    float hexBorderDist(vec2 p) {
-      vec2 v0 = vec2(0.5000, 0.2422);
-      vec2 v1 = vec2(0.9219, 0.3672);
-      vec2 v2 = vec2(0.9219, 0.6172);
-      vec2 v3 = vec2(0.5000, 0.7422);
-      vec2 v4 = vec2(0.0781, 0.6172);
-      vec2 v5 = vec2(0.0781, 0.3672);
-      float d = sdSeg(p, v0, v1);
-      d = min(d, sdSeg(p, v1, v2));
-      d = min(d, sdSeg(p, v2, v3));
-      d = min(d, sdSeg(p, v3, v4));
-      d = min(d, sdSeg(p, v4, v5));
-      d = min(d, sdSeg(p, v5, v0));
-      return d;
+    // Uniform-width approximate Euclidean distance to an isometric ellipse
+    float ellipseBorderDist(vec2 p, vec2 center, vec2 rad) {
+      vec2 q = (p - center) / rad;
+      float r = length(q);
+      float grad = r > 0.001 ? length((q / r) / rad) : (1.0 / rad.y);
+      return abs(r - 1.0) / grad;
     }
 
     void main() {
@@ -333,26 +316,32 @@
         return;
       }
 
-      float d = hexBorderDist(p);
+      vec2 ellCenter = vec2(0.5, 0.52);
+      vec2 ellRad = vec2(0.37, 0.22);
+      float d = ellipseBorderDist(p, ellCenter, ellRad);
+      float rNorm = length((p - ellCenter) / ellRad);
       float pulse = 0.5 + 0.5 * sin(uTime * 2.8);
       float isFocus = uShimmerCol.a;
 
-      // Crisp translucent inner ring
-      float ringW = mix(0.011, 0.015, isFocus);
-      float ring = smoothstep(ringW, ringW * 0.35, d);
+      // Soft feathered elliptical ring (forgiving on non-hex tile silhouettes)
+      float ringW = mix(0.015, 0.020, isFocus);
+      float ring = smoothstep(ringW, ringW * 0.20, d);
 
-      // Soft translucent outer glow halo
-      float haloW = mix(0.034, 0.062 + 0.016 * pulse, isFocus);
-      float halo = exp(-d * d / max(haloW * haloW * 0.22, 0.0001)) * mix(0.28, 0.46 + 0.16 * pulse, isFocus);
+      // Soft translucent outer/inner glow halo
+      float haloW = mix(0.045, 0.075 + 0.018 * pulse, isFocus);
+      float halo = exp(-d * d / max(haloW * haloW * 0.24, 0.0001)) * mix(0.30, 0.48 + 0.16 * pulse, isFocus);
 
-      // Orbiting shimmer highlight for focused tile
-      float ang = atan(p.y - 0.4922, p.x - 0.5);
-      float wave = pow(max(0.0, cos(ang - uTime * 2.2)), 6.0);
-      float shimmer = smoothstep(0.013, 0.003, d) * wave * isFocus;
+      // Subtle translucent interior aura on focused tiles
+      float innerGlow = smoothstep(1.05, 0.15, rNorm) * (0.09 + 0.05 * pulse) * isFocus;
+
+      // Orbiting shimmer highlight along the ellipse for focused tile
+      float ang = atan((p.y - ellCenter.y) / ellRad.y, (p.x - ellCenter.x) / ellRad.x);
+      float wave = pow(max(0.0, cos(ang - uTime * 2.2)), 5.0);
+      float shimmer = smoothstep(0.018, 0.003, d) * wave * isFocus;
 
       vec3 rgb = mix(uMainCol.rgb, uShimmerCol.rgb, clamp(shimmer * 0.85, 0.0, 1.0));
-      float shape = clamp(ring * 0.88 + halo * 0.38, 0.0, 1.0);
-      float alpha = clamp((shape + shimmer * 0.22) * uMainCol.a, 0.0, 0.78);
+      float shape = clamp(ring * 0.72 + halo * 0.42 + innerGlow, 0.0, 1.0);
+      float alpha = clamp((shape + shimmer * 0.22) * uMainCol.a, 0.0, 0.74);
       if (alpha < 0.01) discard;
       fragColor = vec4(rgb, alpha);
     }
@@ -1035,50 +1024,110 @@
       if (ex) return ex;
 
       const c = document.createElement("canvas");
-      const w = 160;
-      const h = 52;
-      c.width = w;
-      c.height = h;
-      const ctx = c.getContext("2d");
+      const isCircleIcon = badge.kind === "done" || badge.kind === "pin";
 
-      const txt = badge.text || "";
-      ctx.font = "900 22px system-ui, -apple-system, sans-serif";
-      const tw = Math.min(w - 28, Math.ceil(ctx.measureText(txt).width));
-      const pw = Math.max(44, tw + 26);
-      const ph = 36;
-      const px = (w - pw) / 2;
-      const py = (h - ph) / 2;
-      const r = ph / 2;
+      let worldW = 30;
+      let worldH = 30;
 
-      let bg = "rgba(10, 18, 22, 0.92)";
-      let brd = "rgba(255, 255, 255, 0.28)";
-      let fg = "#f8fafc";
-      if (badge.tone === "met") {
-        bg = "rgba(180, 83, 9, 0.95)"; brd = "#fde047"; fg = "#fef9c3";
-      } else if (badge.tone === "failed") {
-        bg = "rgba(127, 29, 29, 0.95)"; brd = "#f87171"; fg = "#fee2e2";
-      } else if (badge.tone === "paused") {
-        bg = "rgba(15, 23, 42, 0.94)"; brd = "#a3e635"; fg = "#d9f99d";
-      } else if (badge.tone === "done") {
-        bg = "rgba(20, 83, 45, 0.92)"; brd = "#4ade80"; fg = "#dcfce7";
-      }
+      if (isCircleIcon) {
+        c.width = 64;
+        c.height = 64;
+        const ctx = c.getContext("2d");
+        const isPaused = badge.kind === "pin" || badge.tone === "paused";
+        const bg = isPaused ? "rgba(15, 23, 42, 0.92)" : "rgba(20, 83, 45, 0.92)";
+        const brd = isPaused ? "#a3e635" : "#4ade80";
+        const fg = isPaused ? "#d9f99d" : "#dcfce7";
 
-      ctx.beginPath();
-      if (typeof ctx.roundRect === "function") {
-        ctx.roundRect(px, py, pw, ph, r);
+        ctx.beginPath();
+        ctx.arc(32, 32, 24, 0, Math.PI * 2);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = brd;
+        ctx.stroke();
+
+        if (!isPaused) {
+          // Crisp centered vector checkmark
+          ctx.beginPath();
+          ctx.moveTo(21, 33);
+          ctx.lineTo(29, 41);
+          ctx.lineTo(44, 24);
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 4.5;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.stroke();
+        } else {
+          // Crisp centered diagonal vector hammer
+          ctx.save();
+          ctx.translate(32, 32);
+          ctx.rotate(-Math.PI / 4);
+          ctx.fillStyle = fg;
+          ctx.strokeStyle = fg;
+          // Handle
+          if (typeof ctx.roundRect === "function") {
+            ctx.beginPath();
+            ctx.roundRect(-2.8, -5, 5.6, 20, 2.8);
+            ctx.fill();
+            // Hammer head
+            ctx.beginPath();
+            ctx.roundRect(-12, -14.5, 24, 10, 3);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-2.8, -5, 5.6, 20);
+            ctx.fillRect(-12, -14.5, 24, 10);
+          }
+          ctx.restore();
+        }
+        worldW = 30;
+        worldH = 30;
       } else {
-        ctx.rect(px, py, pw, ph);
-      }
-      ctx.fillStyle = bg;
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = brd;
-      ctx.stroke();
+        const txt = badge.text || "";
+        const measureCtx = c.getContext("2d");
+        measureCtx.font = "900 22px system-ui, -apple-system, sans-serif";
+        const tw = Math.ceil(measureCtx.measureText(txt).width);
+        const pw = Math.max(52, Math.min(180, tw + 24));
+        const ph = 38;
+        const margin = 6;
+        c.width = pw + margin * 2;
+        c.height = ph + margin * 2;
 
-      ctx.fillStyle = fg;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(txt, w / 2, h / 2 + 1, Math.max(16, tw));
+        const ctx = c.getContext("2d");
+        ctx.font = "900 22px system-ui, -apple-system, sans-serif";
+
+        let bg = "rgba(10, 18, 22, 0.92)";
+        let brd = "rgba(255, 255, 255, 0.28)";
+        let fg = "#f8fafc";
+        if (badge.tone === "met") {
+          bg = "rgba(180, 83, 9, 0.95)"; brd = "#fde047"; fg = "#fef9c3";
+        } else if (badge.tone === "failed") {
+          bg = "rgba(127, 29, 29, 0.95)"; brd = "#f87171"; fg = "#fee2e2";
+        } else if (badge.tone === "paused") {
+          bg = "rgba(15, 23, 42, 0.94)"; brd = "#a3e635"; fg = "#d9f99d";
+        } else if (badge.tone === "done") {
+          bg = "rgba(20, 83, 45, 0.92)"; brd = "#4ade80"; fg = "#dcfce7";
+        }
+
+        ctx.beginPath();
+        if (typeof ctx.roundRect === "function") {
+          ctx.roundRect(margin, margin, pw, ph, ph / 2);
+        } else {
+          ctx.rect(margin, margin, pw, ph);
+        }
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = brd;
+        ctx.stroke();
+
+        ctx.fillStyle = fg;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, c.width / 2, c.height / 2 + 1, pw - 14);
+
+        worldW = c.width * 0.52;
+        worldH = c.height * 0.52;
+      }
 
       if (this.badgeTexCache.size >= 96) {
         const firstKey = this.badgeTexCache.keys().next().value;
@@ -1086,7 +1135,7 @@
         if (old?.tex && this.gl?.deleteTexture) { try { this.gl.deleteTexture(old.tex); } catch (_) {} }
         this.badgeTexCache.delete(firstKey);
       }
-      const rec = { tex: this._uploadCanvasToTex(c, false), w: pw * 0.55, h: ph * 0.55 };
+      const rec = { tex: this._uploadCanvasToTex(c, false), w: worldW, h: worldH };
       this.badgeTexCache.set(key, rec);
       return rec;
     }
@@ -1398,7 +1447,7 @@
           if (!rec || !rec.tex) continue;
           gl.bindTexture(gl.TEXTURE_2D, rec.tex);
           gl.uniform2f(this.progTile.uPos, b.x, b.y);
-          gl.uniform2f(this.progTile.uSize, rec.w ? rec.w * 1.15 : 88, rec.h ? rec.h * 1.15 : 28.6);
+          gl.uniform2f(this.progTile.uSize, rec.w || 30, rec.h || 30);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
         }
       }

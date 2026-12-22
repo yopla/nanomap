@@ -32,6 +32,13 @@ function coopSyncUniverseState() {
   if (typeof CAT_TYPES !== "undefined" && coopUiState.catType !== "random" && !CAT_TYPES.includes(coopUiState.catType)) {
     coopUiState.catType = "random";
   }
+  if (typeof PERSO_TYPES !== "undefined" && Array.isArray(coopUiState.selectedChars)) {
+    const valid = coopUiState.selectedChars.filter(t => PERSO_TYPES.includes(t));
+    coopUiState.selectedChars = valid;
+    if (coopUiState.charType === "manual" && !valid.length) {
+      coopUiState.charType = "random";
+    }
+  }
 }
 
 function coopResetPerGameState() {
@@ -130,6 +137,8 @@ const coopUiState = {
   joinCode: "",
   catType: "random",
   useChars: false,
+  charType: "random", // "random" | "manual"
+  selectedChars: [],
   isPublic: true,
   lobbyRooms: [],
   lobbyLoading: false,
@@ -158,16 +167,54 @@ function coopSavePlayerName(val) {
   try { localStorage.setItem("sssa_coop_name", cleaned); } catch (_) {}
 }
 
+function coopToggleChar(type) {
+  if (typeof PERSO_TYPES === "undefined") return;
+  if (type === "random") {
+    coopUiState.charType = "random";
+    renderCoopModal();
+    return;
+  }
+  if (!Array.isArray(coopUiState.selectedChars)) coopUiState.selectedChars = [];
+  if (coopUiState.charType === "random") {
+    coopUiState.charType = "manual";
+    const valid = coopUiState.selectedChars.filter(t => PERSO_TYPES.includes(t));
+    coopUiState.selectedChars = valid.length ? [...valid] : [type];
+    if (!coopUiState.selectedChars.includes(type)) {
+      if (coopUiState.selectedChars.length < 3) coopUiState.selectedChars.push(type);
+      else coopUiState.selectedChars[2] = type;
+    }
+    renderCoopModal();
+    return;
+  }
+  const idx = coopUiState.selectedChars.indexOf(type);
+  if (idx >= 0) {
+    coopUiState.selectedChars.splice(idx, 1);
+  } else if (coopUiState.selectedChars.length < 3) {
+    coopUiState.selectedChars.push(type);
+  }
+  renderCoopModal();
+}
+
 function coopBuildStartConfig() {
   const catType = coopUiState.catType === "random" ? shuffle(CAT_TYPES)[0] : (CAT_TYPES.includes(coopUiState.catType) ? coopUiState.catType : shuffle(CAT_TYPES)[0]);
-  const chars = coopUiState.useChars ? shuffle(PERSO_TYPES).slice(0, 3) : [];
+  let chars = [];
+  if (coopUiState.useChars && typeof PERSO_TYPES !== "undefined") {
+    if (coopUiState.charType === "manual") {
+      const valid = [...new Set((coopUiState.selectedChars || []).filter(t => PERSO_TYPES.includes(t)))].slice(0, 3);
+      chars = valid.length >= 3
+        ? valid
+        : [...valid, ...shuffle(PERSO_TYPES.filter(t => !valid.includes(t))).slice(0, 3 - valid.length)];
+    } else {
+      chars = shuffle(PERSO_TYPES).slice(0, 3);
+    }
+  }
   const uni = typeof window.SSSA_GET_UNIVERSE === "function" ? window.SSSA_GET_UNIVERSE() : "";
   return {
     deckOrder: "random",
     universe: uni,
     isCoop: true,
     useChars: !!coopUiState.useChars,
-    charType: "manual",
+    charType: coopUiState.charType === "manual" ? "manual" : "random",
     selectedChars: chars,
     useCatastrophe: true,
     catType,
@@ -1163,6 +1210,32 @@ function renderCoopModal() {
     { type: "random", label: "Aléatoire" },
     ...CAT_TYPES.map(t => ({ type: t, label: `${DEFS[t].icon} ${DEFS[t].name}` }))
   ];
+  const recoName = (typeof DEFS !== "undefined" && DEFS.sup_reconstruire?.name) || "Reconstruire";
+  const stockName = (typeof DEFS !== "undefined" && DEFS.sup_stockage?.name) || "Stockage";
+  let coopCharPickerHtml = "";
+  if (coopUiState.useChars && typeof PERSO_TYPES !== "undefined") {
+    const isRand = coopUiState.charType !== "manual";
+    const sel = Array.isArray(coopUiState.selectedChars)
+      ? coopUiState.selectedChars.filter(t => PERSO_TYPES.includes(t))
+      : [];
+    const full = !isRand && sel.length >= 3;
+    const hint = isRand ? "3 tirés au sort" : `${sel.length}/3 choisis`;
+    const randIco = typeof uiIcon === "function" ? uiIcon("dice", "ico-sm") : "🎲";
+    const randomChip = `<button type="button" class="pick-chip ${isRand ? "active" : ""}" onclick="coopToggleChar('random')">
+        <strong>${randIco} Aléatoires</strong>
+        <span>${hint}</span>
+      </button>`;
+    const charChips = PERSO_TYPES.map(t => {
+      const def = DEFS[t];
+      const on = !isRand && sel.includes(t);
+      const dim = full && !on ? "opacity:0.52;" : "";
+      return `<button type="button" class="pick-chip ${on ? "active" : ""}" style="${dim}" onclick="coopToggleChar('${t}')">
+        <strong>${def.icon} ${escapeHtml(def.name)}${on ? " ✓" : ""}</strong>
+        <span>${escapeHtml(def.nodes?.N0?.next?.[0]?.label || "")}</span>
+      </button>`;
+    }).join("");
+    coopCharPickerHtml = `<div id="coop-char-picker" class="pick-grid">${randomChip}${charChips}</div>`;
+  }
   body.innerHTML = `
     ${disconnectedBanner}
     <div class="coop-tabs">
@@ -1180,9 +1253,12 @@ function renderCoopModal() {
           ${catItems.map(c => `<button type="button" class="pick-chip ${coopUiState.catType === c.type ? "active" : ""}" style="padding:7px 10px;" onclick="coopUiState.catType='${c.type}';renderCoopModal()"><strong>${c.label}</strong></button>`).join("")}
         </div>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <span style="font-size:13px;font-weight:700;">Ajouter 3 ${escapeHtml(th.charsLabel)}</span>
-        <button type="button" class="opt-switch ${coopUiState.useChars ? "on" : ""}" onclick="coopUiState.useChars=!coopUiState.useChars;renderCoopModal()">${coopUiState.useChars ? "ON" : "OFF"}</button>
+      <div class="coop-field">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <span style="font-size:13px;font-weight:700;">Ajouter 3 ${escapeHtml(th.charsLabel)}</span>
+          <button type="button" class="opt-switch ${coopUiState.useChars ? "on" : ""}" onclick="coopUiState.useChars=!coopUiState.useChars;renderCoopModal()">${coopUiState.useChars ? "ON" : "OFF"}</button>
+        </div>
+        ${coopCharPickerHtml}
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
         <div style="display:flex;flex-direction:column;gap:2px;">
@@ -1192,7 +1268,7 @@ function renderCoopModal() {
         <button type="button" class="opt-switch ${!coopUiState.isPublic ? "on" : ""}" onclick="coopUiState.isPublic=!coopUiState.isPublic;renderCoopModal()">${!coopUiState.isPublic ? "ON" : "OFF"}</button>
       </div>
       <div class="readonly-note" style="font-size:12px;text-align:left;justify-content:flex-start;">
-        Inclus automatiquement : <strong>Catastrophe (×2 partagée)</strong> + <strong>${escapeHtml(evDef.name)}</strong> (1${th.stoneIco} + 1 ${escapeHtml(th.templeName)} N1+ chacun).
+        Inclus automatiquement : <strong>Catastrophe (×2 partagée)</strong> + tous les soutiens (<strong>${escapeHtml(recoName)}</strong>, <strong>${escapeHtml(stockName)}</strong>, <strong>${escapeHtml(evDef.name)}</strong>).
       </div>
       ${errMsg ? `<div class="coop-status-line error">${escapeHtml(errMsg)}</div>` : ""}
       <button type="button" class="btn btn-primary" ${coopUiState.busy ? "disabled" : ""} onclick="coopCreateRoomAction()">Créer le salon</button>

@@ -146,7 +146,7 @@
             <span class="order-lbl">Paquet</span>
           </button>
         </div>
-        <div id="shared-hud" class="hud-stats hud-stats-pill">
+        <div id="shared-hud" class="hud-stats hud-stats-pill" role="button" tabindex="0" title="Afficher l'état de la partie en grand" aria-label="Afficher l'état de la partie en grand" onclick="openHudZoom()">
           <div class="hud-stat-seg" title="Manche">
             <span class="hs-ico" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4.5V9h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <span class="hs-val" id="h-round">1/8</span>
@@ -184,7 +184,7 @@
       </div>
       <div id="map-beacons" class="map-beacons"></div>
       <div class="map-toolbar" role="group" aria-label="Contrôles de la carte">
-        <button id="mz-cycle" type="button" title="Loupe · Alterner entre les cartes jouables" aria-label="Loupe · Alterner entre les cartes jouables"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2" fill="currentColor" opacity="0.12" stroke="currentColor" stroke-width="2.2"/><path d="M15.4 15.4L20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span id="mz-cycle-tag" class="mz-cycle-tag" aria-hidden="true"></span></button>
+        <button id="mz-cycle" class="mz-cycle-btn" type="button" title="Loupe · Alterner entre les cartes jouables" aria-label="Loupe · Alterner entre les cartes jouables"><img id="mz-cycle-img" class="mz-cycle-img" src="assets/ui/loupe_island.webp" alt="" draggable="false" decoding="async" /><span id="mz-cycle-tag" class="mz-cycle-tag" aria-hidden="true"></span></button>
       </div>
       <div id="v5-stream-pill" class="v5-stream-pill hidden" role="status" aria-live="polite"></div>
       <div id="map-choices-bar" class="map-choices-bar lagoon-sheet"></div>
@@ -226,11 +226,14 @@
       </div>
       <div class="settings-list">
         <div id="settings-mode-row" class="settings-row">
-          <div class="settings-lbl">
-            <strong>Type de partie</strong>
+          <div class="settings-lbl settings-mode-lbl">
+            <div class="settings-mode-head">
+              <strong>Type de partie</strong>
+              <span id="settings-mode-badge" class="badge accent">—</span>
+            </div>
             <span id="settings-mode-meta">—</span>
           </div>
-          <span id="settings-mode-badge" class="badge accent">—</span>
+          <button id="b-guide" type="button" class="btn" style="min-height:42px;padding:7px 14px;">Guide</button>
         </div>
         <div id="settings-coop-row" class="settings-row hidden">
           <div class="settings-lbl">
@@ -246,36 +249,11 @@
           </div>
           <div id="settings-slots-list" class="settings-slots-list"></div>
         </div>
-        <div class="settings-row">
-          <div class="settings-lbl">
-            <strong>Aide</strong>
-            <span>Visite guidée rapide</span>
-          </div>
-          <button id="b-guide" type="button" class="btn" style="min-height:46px;padding:8px 16px;">Guide</button>
-        </div>
-        <div id="settings-offline-row" class="settings-row settings-offline-row">
-          <div class="settings-lbl" style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;">
-            <div>
-              <strong><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17.5A3.5 3.5 0 0 0 7.5 21h9a3.5 3.5 0 0 0 3.5-3.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg> Téléchargement complet</strong>
-              <span id="settings-offline-meta">Vérification du cache…</span>
-            </div>
-            <span id="settings-offline-badge" class="badge">—</span>
-          </div>
-          <div id="offline-dl-progress" class="offline-progress-wrap hidden">
-            <div class="offline-progress-track"><div id="offline-dl-bar" class="offline-progress-bar"></div></div>
-            <div class="offline-progress-txt"><span id="offline-dl-count">0/0</span><span id="offline-dl-bytes">0 Mo</span></div>
-          </div>
-          <div class="offline-actions">
-            <button id="b-offline-uni" type="button" class="btn btn-primary" onclick="toggleOfflineDownload('current')">Cet univers</button>
-            <button id="b-offline-all" type="button" class="btn" onclick="toggleOfflineDownload('all')">Tout (3 univers)</button>
-            <button id="b-offline-clear" type="button" class="btn btn-danger hidden" style="flex:0 0 auto;" onclick="clearOfflineCache()" title="Vider le cache hors-ligne" aria-label="Vider le cache hors-ligne"></button>
-          </div>
-        </div>
         <details id="settings-advanced-details" class="settings-advanced">
           <summary class="settings-adv-summary">
             <div class="settings-adv-left">
               <strong>Avancé</strong>
-              <span id="settings-adv-sub">Vue · Qualité sprites</span>
+              <span id="settings-adv-sub">Vue · Découverte · Icônes · Qualité · Veille</span>
             </div>
             <span class="acc-chev" aria-hidden="true">▾</span>
           </summary>
@@ -308,6 +286,45 @@
             <button id="sq-4" class="active" type="button" role="tab" onclick="applySpriteQuality(4)">Ultra</button>
           </div>
         </div>
+        <div id="settings-discovery-row" class="settings-row">
+          <div class="settings-lbl">
+            <strong><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14h11a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6-1A3.6 3.6 0 0 0 6.5 14z" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 17.5h14M7.5 20.5h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Mode découverte</strong>
+            <span>Révéler les tuiles en jouant</span>
+          </div>
+          <button id="opt-discovery-adv" type="button" class="opt-switch on" onclick="toggleDiscoverySetting()">ON</button>
+        </div>
+        <div id="settings-hex-icons-row" class="settings-row">
+          <div class="settings-lbl">
+            <strong>Icônes sur les tuiles</strong>
+            <span>Coche (✓) et travaux sur la carte</span>
+          </div>
+          <button id="opt-hex-icons" type="button" class="opt-switch on" onclick="toggleHexStatusIcons()">ON</button>
+        </div>
+        <div id="settings-wakelock-row" class="settings-row">
+          <div class="settings-lbl">
+            <strong>Écran actif</strong>
+            <span id="settings-wakelock-meta">Empêcher la mise en veille</span>
+          </div>
+          <button id="opt-wakelock" type="button" class="opt-switch on" onclick="toggleWakeLock()">ON</button>
+        </div>
+        <div id="settings-offline-row" class="settings-row settings-offline-row">
+          <div class="settings-lbl" style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;">
+            <div>
+              <strong><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17.5A3.5 3.5 0 0 0 7.5 21h9a3.5 3.5 0 0 0 3.5-3.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg> Téléchargement complet</strong>
+              <span id="settings-offline-meta">Vérification du cache…</span>
+            </div>
+            <span id="settings-offline-badge" class="badge">—</span>
+          </div>
+          <div id="offline-dl-progress" class="offline-progress-wrap hidden">
+            <div class="offline-progress-track"><div id="offline-dl-bar" class="offline-progress-bar"></div></div>
+            <div class="offline-progress-txt"><span id="offline-dl-count">0/0</span><span id="offline-dl-bytes">0 Mo</span></div>
+          </div>
+          <div class="offline-actions">
+            <button id="b-offline-uni" type="button" class="btn btn-primary" onclick="toggleOfflineDownload('current')">Cet univers</button>
+            <button id="b-offline-all" type="button" class="btn" onclick="toggleOfflineDownload('all')">Tout (3 univers)</button>
+            <button id="b-offline-clear" type="button" class="btn btn-danger hidden" style="flex:0 0 auto;" onclick="clearOfflineCache()" title="Vider le cache hors-ligne" aria-label="Vider le cache hors-ligne"></button>
+          </div>
+        </div>
           </div>
         </details>
       </div>
@@ -327,6 +344,16 @@
       <div id="variant-universes" class="variant-universes"></div>
       <div id="preset-grid" class="preset-grid"></div>
       <div class="mix-section">
+        <div id="variant-chars-box" class="mix-box">
+          <div class="mix-row">
+            <div class="mix-lbl">
+              <strong id="variant-chars-title"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="8.5" r="3.2" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="2"/><path d="M3.5 19a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="16.5" cy="9.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M16.5 14a4.5 4.5 0 0 1 4 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg> Personnages (+3)</strong>
+              <span id="variant-chars-sub">3 personnages parmi 7</span>
+            </div>
+            <button id="opt-chars" type="button" class="opt-switch">OFF</button>
+          </div>
+          <div id="char-picker" class="pick-grid hidden"></div>
+        </div>
         <details id="variant-custom-details" class="variant-accordion">
           <summary class="variant-acc-summary">
             <span>Personnaliser <span id="variant-custom-summary" class="variant-acc-meta"></span></span>
@@ -352,16 +379,6 @@
             </div>
             <button id="opt-discovery" type="button" class="opt-switch on">ON</button>
           </div>
-        </div>
-        <div class="mix-box">
-          <div class="mix-row">
-            <div class="mix-lbl">
-              <strong id="variant-chars-title"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="8.5" r="3.2" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="2"/><path d="M3.5 19a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="16.5" cy="9.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M16.5 14a4.5 4.5 0 0 1 4 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg> Personnages (+3)</strong>
-              <span id="variant-chars-sub">3 personnages parmi 7</span>
-            </div>
-            <button id="opt-chars" type="button" class="opt-switch">OFF</button>
-          </div>
-          <div id="char-picker" class="pick-grid hidden"></div>
         </div>
           </div>
         </details>
@@ -432,6 +449,20 @@
         <button type="button" class="ibtn" onclick="closeOrder()" aria-label="Fermer"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
       </div>
       <div id="order-list" class="order-list"></div>
+    </div>
+  </div>
+
+  <!-- Large Topbar / HUD Accessibility Modal -->
+  <div id="hud-zoom-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="hud-zoom-title" onclick="if(event.target===this)closeHudZoom()">
+    <div class="modal hud-zoom-modal" style="max-width:520px;">
+      <div class="modal-head">
+        <div class="hud-zoom-head-txt">
+          <div id="hud-zoom-title" class="modal-title">État de la partie</div>
+          <div id="hud-zoom-sub" class="hud-zoom-sub"></div>
+        </div>
+        <button type="button" class="ibtn" onclick="closeHudZoom()" aria-label="Fermer"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <div id="hud-zoom-body" class="hud-zoom-body"></div>
     </div>
   </div>
 

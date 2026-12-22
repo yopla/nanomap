@@ -18,7 +18,10 @@ const CORE_SHELL_PATHS = [
   "assets/icon.svg",
   "assets/apple-touch-icon.png",
   "assets/icon-192.png",
-  "assets/icon-512.png"
+  "assets/icon-512.png",
+  "assets/ui/loupe_island.webp",
+  "assets/ui/loupe_park.webp",
+  "assets/ui/loupe_xeno.webp"
 ];
 
 self.addEventListener("install", (event) => {
