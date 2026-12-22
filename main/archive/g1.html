@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SSSA — Archipel</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --alt: #e8ecf3;
+      --fg: #11151d;
+      --muted: #5a6578;
+      --border: #cfd7e3;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --ok: #16a34a;
+      --r: 18px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c0f15;
+        --card: #151b26;
+        --alt: #1f2736;
+        --fg: #f3f5f9;
+        --muted: #93a0b5;
+        --border: #2c364a;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --danger: #f87171;
+        --warn: #fbbf24;
+        --ok: #4ade80;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c0f15;
+      --card: #151b26;
+      --alt: #1f2736;
+      --fg: #f3f5f9;
+      --muted: #93a0b5;
+      --border: #2c364a;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --ok: #4ade80;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+
+    body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 10px 12px 16px; }
+    .hidden { display: none !important; }
+
+    /* Topbar */
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .top-switches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .seg {
+      display: inline-flex;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 13px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 40px;
+    }
+    .seg button.active { background: var(--primary); color: var(--primary-fg); }
+
+    .ibtn {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ibtn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px;
+    }
+
+    /* HUD */
+    .hud { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .hud-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 4px;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(16px, 4.4vw, 20px);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat.vp { color: var(--primary); }
+
+    .stock-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .slot {
+      height: 48px;
+      border-radius: 999px;
+      border: 2px dashed var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(17px, 4.5vw, 21px);
+      color: var(--muted);
+    }
+    .slot.on { border: 3px solid var(--primary); color: var(--fg); background: var(--alt); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      min-height: 52px;
+      border: 2px solid var(--border);
+      background: var(--alt);
+      color: var(--fg);
+    }
+    .btn:disabled { opacity: 0.28; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    .btn-gain {
+      border-radius: 999px;
+      border: 4px solid var(--fg);
+      background: var(--card);
+      color: var(--fg);
+      padding: 12px 22px;
+      min-height: 62px;
+      font-size: 21px;
+    }
+    .btn-cost {
+      border-radius: 12px;
+      border: 2.2px solid var(--fg);
+      background: var(--card);
+      color: var(--fg);
+      padding: 12px 18px;
+      min-height: 62px;
+      font-size: 18px;
+    }
+    .btn-gain:not(:disabled):hover, .btn-cost:not(:disabled):hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-sheet { min-height: 50px; padding: 8px 15px; font-size: 16px; }
+
+    /* Guide */
+    .dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .dot-btn {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .dot-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .guide-box {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+    .guide-h { font-size: clamp(21px, 5.5vw, 26px); font-weight: 900; margin: 0; }
+    .guide-sub { font-size: 16px; color: var(--muted); margin: 0; font-weight: 600; }
+    .guide-nav { display: flex; justify-content: space-between; gap: 12px; }
+
+    /* FULL-FRAME STAGE */
+    .stage-wrap { max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .stage {
+      background: var(--card);
+      border: 2.5px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .stage-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .stage-title {
+      font-size: clamp(22px, 5.8vw, 28px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.02em;
+    }
+    .stage-sub { font-size: 14px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+    .lvl { font-size: 15px; letter-spacing: 3px; color: var(--primary); }
+    .badge {
+      font-size: 14px;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--alt);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.pause { background: rgba(217,119,6,0.2); color: var(--warn); }
+    .badge.ok { background: rgba(22,163,74,0.18); color: var(--ok); }
+
+    .stage-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 4px 0;
+    }
+    .hero-illus { width: 156px; height: 120px; display: flex; align-items: center; justify-content: center; }
+    .choice-col { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 12px; }
+    .peek {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .peek:hover { border-color: var(--primary); }
+
+    /* FEUILLE BOUTONS */
+    .pills { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      flex: 0 0 auto;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+    .grid-cards { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .grid-cards { grid-template-columns: repeat(2, 1fr); } }
+    .fil {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .fil.done { opacity: 0.45; }
+    .fil-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .fil-left { display: flex; align-items: center; gap: 10px; }
+    .mini-illus { width: 52px; height: 44px; flex-shrink: 0; }
+    .fil-name { font-weight: 900; font-size: 19px; line-height: 1.15; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .trade-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 14px;
+      background: var(--alt);
+      border: 2px solid var(--primary);
+    }
+
+    /* SVG */
+    .svg-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .s-shape { fill: var(--card); stroke: var(--fg); }
+    .s-muted { fill: var(--alt); stroke: var(--fg); }
+    .s-line { stroke: var(--fg); fill: none; }
+    .s-txt { fill: var(--fg); font-family: inherit; user-select: none; }
+    .s-sub { fill: var(--muted); font-family: inherit; user-select: none; }
+    .s-act { stroke: var(--primary) !important; stroke-width: 4 !important; }
+    .s-x { stroke: var(--danger); stroke-width: 3.5; stroke-linecap: round; }
+    .s-o { fill: none; stroke: var(--primary); stroke-width: 3.5; }
+    .s-p { fill: var(--warn); opacity: 0.35; }
+    .s-dot { fill: var(--primary); }
+
+    .board-node { cursor: default; }
+    .board-node.avail { cursor: pointer; }
+    .board-node.avail .hit-target {
+      stroke: var(--primary) !important;
+      filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.55));
+    }
+    .board-node.avail:active { opacity: 0.72; }
+
+    .board-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Dock */
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--card);
+      border-top: 2px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    .dock-in {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toast {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+    .end { text-align: center; padding: 32px 16px; }
+    .end .big { font-size: 64px; font-weight: 900; color: var(--primary); margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 2x2 Switcher -->
+    <header class="top">
+      <div class="top-switches">
+        <div class="seg">
+          <button id="v-full" class="active" type="button">Full 1×1</button>
+          <button id="v-sheet" type="button">Feuille</button>
+        </div>
+        <div class="seg">
+          <button id="s-btn" class="active" type="button">Boutons</button>
+          <button id="s-sssa" type="button">SSSA</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button id="b-guide" class="ibtn" type="button" title="Règles">?</button>
+        <button id="b-theme" class="ibtn" type="button" title="Thème">◐</button>
+      </div>
+    </header>
+
+    <!-- ==================== GUIDE / RÈGLES ==================== -->
+    <section id="pane-guide" class="hidden">
+      <div id="g-dots" class="dots"></div>
+      <div class="card guide-box">
+        <h2 id="g-title" class="guide-h"></h2>
+        <div id="g-svg" class="svg-wrap"></div>
+        <p id="g-sub" class="guide-sub"></p>
+        <div class="guide-nav">
+          <button id="g-prev" class="btn" type="button">←</button>
+          <button id="g-next" class="btn btn-primary" type="button">→</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HUD ==================== -->
+    <div id="shared-hud" class="hud">
+      <div class="hud-row">
+        <div class="stat" id="h-round">M1/8</div>
+        <div class="stat" id="h-left">16/16</div>
+        <div class="stat" id="h-tools">🛠️−0</div>
+        <div class="stat vp" id="h-vp">★ 0</div>
+      </div>
+      <div class="stock-row" id="h-slots"></div>
+    </div>
+
+    <!-- ==================== MODE A & B: FULL 1×1 ==================== -->
+    <section id="pane-full">
+      <div class="stage-wrap">
+        <div id="stage-card" class="stage"></div>
+        <div id="peek-bar" class="peek hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE C: FEUILLE BOUTONS ==================== -->
+    <section id="pane-sheet-btn" class="hidden">
+      <div id="q-pills" class="pills"></div>
+      <div id="fil-list" class="grid-cards"></div>
+    </section>
+
+    <!-- ==================== MODE D: FEUILLE SSSA ==================== -->
+    <section id="pane-sheet-sssa" class="hidden">
+      <div class="board-tools">
+        <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--muted);">
+          <span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:var(--primary);"></span>
+          <span>◉ Action</span> <span>□ Évoluer</span> <span>|| Pause</span> <span>🔑 −1⛩️</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="z-out" class="ibtn" type="button">−</button>
+          <button id="z-rst" class="ibtn" style="width:62px;font-size:14px;" type="button">120%</button>
+          <button id="z-in" class="ibtn" type="button">+</button>
+        </div>
+      </div>
+      <div id="sheet-trade-bar" class="trade-bar hidden" style="margin-bottom:10px;"></div>
+      <div class="card" style="padding:8px;">
+        <div id="sheet-svg-wrap" class="svg-wrap"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fixed Bottom Dock -->
+  <div id="dock" class="dock">
+    <div class="dock-in">
+      <div id="toast" class="toast">M1</div>
+      <button id="b-action" class="btn btn-primary" style="min-height:52px;padding:10px 22px;font-size:18px;" type="button">Passer →</button>
+      <button id="b-shuffle" class="ibtn" style="width:52px;height:52px;font-size:22px;" type="button" title="Mélanger / Rejouer">🔀</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== BIG ILLUSTRATIONS ====================
+    function getIllustration(type, tier = 0) {
+      const svgs = {
+        forest: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <rect x="12" y="96" width="136" height="14" rx="7" fill="#16a34a" opacity="0.22"/>
+          <rect x="44" y="68" width="14" height="32" rx="3" fill="#92400e"/>
+          <polygon points="51,14 20,76 82,76" fill="#15803d"/>
+          <polygon points="51,32 26,78 76,78" fill="#16a34a"/>
+          <rect x="102" y="62" width="16" height="38" rx="3" fill="#78350f"/>
+          <polygon points="110,6 74,72 146,72" fill="#166534"/>
+          <polygon points="110,26 82,76 138,76" fill="#22c55e"/>
+          ${tier >= 1 ? `<circle cx="80" cy="92" r="14" fill="#d97706" stroke="var(--card)" stroke-width="3"/><circle cx="80" cy="92" r="6" fill="#fef3c7"/>` : ""}
+          ${tier >= 2 ? `<rect x="18" y="82" width="28" height="16" rx="4" fill="#b45309"/>` : ""}
+        </svg>`,
+        fishery: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <path d="M10 88 Q35 72 60 88 T110 88 T150 88 L150 112 L10 112 Z" fill="#0284c7" opacity="0.28"/>
+          <path d="M10 98 Q35 84 60 98 T110 98 T150 98" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="78" cy="54" rx="40" ry="22" fill="#0ea5e9"/>
+          <polygon points="112,54 144,32 138,54 144,76" fill="#0284c7"/>
+          <circle cx="56" cy="48" r="5" fill="#ffffff"/><circle cx="55" cy="48" r="2.5" fill="#0f172a"/>
+          <path d="M74 42 Q84 54 74 66" fill="none" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
+          ${tier >= 1 ? `<circle cx="30" cy="30" r="8" fill="#38bdf8" opacity="0.75"/>` : ""}
+          ${tier >= 2 ? `<polygon points="16,86 48,86 40,98 22,98" fill="#d97706"/>` : ""}
+        </svg>`,
+        quarry: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <polygon points="14,104 62,22 114,104" fill="#64748b"/>
+          <polygon points="62,22 86,104 114,104" fill="#475569"/>
+          <polygon points="74,104 112,38 148,104" fill="#94a3b8"/>
+          <polygon points="112,38 130,104 148,104" fill="#64748b"/>
+          <polygon points="62,22 50,44 62,38 72,46" fill="#e2e8f0"/>
+          ${tier >= 1 ? `<rect x="24" y="82" width="34" height="22" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="3"/>` : ""}
+          ${tier >= 2 ? `<rect x="64" y="82" width="34" height="22" rx="4" fill="#fbbf24" stroke="#78350f" stroke-width="3"/>` : ""}
+        </svg>`,
+        market: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <rect x="24" y="48" width="112" height="56" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="4"/>
+          <path d="M16 48 L28 18 L132 18 L144 48 Z" fill="#dc2626"/>
+          <path d="M44 18 L40 48 M70 18 L70 48 M96 18 L98 48 M120 18 L124 48" stroke="#ffffff" stroke-width="10"/>
+          <rect x="44" y="66" width="72" height="24" rx="6" fill="#f59e0b"/>
+          <text x="80" y="85" font-size="18" font-weight="900" fill="#ffffff" text-anchor="middle">↺</text>
+        </svg>`,
+        tools: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <circle cx="80" cy="60" r="38" fill="none" stroke="#64748b" stroke-width="14" stroke-dasharray="18 12"/>
+          <circle cx="80" cy="60" r="22" fill="var(--card)" stroke="#475569" stroke-width="5"/>
+          <rect x="74" y="20" width="12" height="80" rx="5" fill="#d97706" transform="rotate(-42 80 60)"/>
+          <rect x="52" y="18" width="44" height="18" rx="5" fill="#334155" transform="rotate(-42 80 60)"/>
+          ${tier >= 1 ? `<circle cx="126" cy="28" r="16" fill="#2563eb"/><text x="126" y="34" font-size="14" font-weight="900" fill="#fff" text-anchor="middle">−1</text>` : ""}
+        </svg>`,
+        house: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <rect x="38" y="54" width="84" height="52" rx="6" fill="#fbbf24" stroke="#b45309" stroke-width="4"/>
+          <polygon points="24,58 80,14 136,58" fill="#ea580c"/>
+          <rect x="68" y="72" width="24" height="34" rx="4" fill="#7c2d12"/>
+          ${tier >= 1 ? `<rect x="14" y="70" width="32" height="36" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="3"/><polygon points="8,72 30,48 52,72" fill="#dc2626"/>` : ""}
+          ${tier >= 2 ? `<rect x="114" y="70" width="32" height="36" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="3"/><polygon points="108,72 130,48 152,72" fill="#dc2626"/>` : ""}
+        </svg>`,
+        temple: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <circle cx="80" cy="34" r="24" fill="#fbbf24" opacity="0.35"/>
+          <rect x="18" y="86" width="124" height="20" rx="4" fill="#7c3aed"/>
+          ${tier >= 1 ? `<rect x="34" y="64" width="92" height="22" rx="4" fill="#8b5cf6"/>` : ""}
+          ${tier >= 2 ? `<rect x="52" y="42" width="56" height="22" rx="4" fill="#a78bfa"/>` : ""}
+          <polygon points="48,44 80,12 112,44" fill="#fbbf24"/>
+          <rect x="70" y="74" width="20" height="32" rx="10" fill="#fef08a"/>
+        </svg>`
+      };
+      return svgs[type] || "";
+    }
+
+    // ==================== THEME ====================
+    document.getElementById("b-theme").addEventListener("click", () => {
+      const r = document.documentElement;
+      const dark = r.getAttribute("data-theme") === "dark" ||
+        (!r.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+      r.setAttribute("data-theme", dark ? "light" : "dark");
+    });
+
+    // ==================== GUIDE / RÈGLES ====================
+    const STEPS = [
+      {
+        tag: "Règles",
+        title: "8 Manches · 2 choix partout",
+        sub: "Chaque élément offre 2 choix : Action immédiate OU Évolution (N0 → N3). Vise 20+ ★ !",
+        svg: `<svg viewBox="0 0 420 120" style="width:100%;max-width:440px;height:auto;margin:auto;display:block;">
+          <rect x="14" y="14" width="176" height="92" rx="14" class="s-shape s-act" stroke-width="2.5"/>
+          <text x="102" y="54" class="s-txt" font-size="20" font-weight="900" text-anchor="middle">Action ◉</text>
+          <text x="102" y="82" class="s-sub" font-size="14" font-weight="700" text-anchor="middle">Récolte / Offrande</text>
+          <rect x="230" y="14" width="176" height="92" rx="14" class="s-shape" stroke-width="2.5"/>
+          <text x="318" y="54" class="s-txt" font-size="20" font-weight="900" text-anchor="middle">Évoluer □</text>
+          <text x="318" y="82" class="s-sub" font-size="14" font-weight="700" text-anchor="middle">N0 → N1 → N2 → N3</text>
+        </svg>`
+      },
+      {
+        tag: "1",
+        title: "Triangle 1 : 2 branches",
+        sub: "Cercle épais = gain/troc répétable · Carré fin = coût d'évolution unique.",
+        svg: `<svg viewBox="0 0 420 165" style="width:100%;max-width:440px;height:auto;margin:auto;display:block;">
+          <defs><marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.5L9 5L0 8.5z" fill="var(--fg)"/></marker></defs>
+          <line x1="20" y1="118" x2="88" y2="118" class="s-line" stroke-width="2.5" marker-end="url(#m2)"/>
+          <polygon points="94,146 150,146 122,92" class="s-shape s-act" stroke-width="2.5"/>
+          <text x="122" y="135" class="s-txt" font-size="20" font-weight="900" text-anchor="middle">1</text>
+          <line x1="122" y1="92" x2="122" y2="66" class="s-line" stroke-width="2.5" marker-end="url(#m2)"/>
+          <circle cx="122" cy="34" r="28" class="s-shape" stroke-width="5"/>
+          <text x="122" y="41" class="s-txt" font-size="18" font-weight="900" text-anchor="middle">+1🪵</text>
+          <line x1="150" y1="118" x2="236" y2="118" class="s-line" stroke-width="2.5" marker-end="url(#m2)"/>
+          <rect x="242" y="90" width="90" height="56" rx="8" class="s-shape" stroke-width="2"/>
+          <text x="287" y="125" class="s-txt" font-size="19" font-weight="900" text-anchor="middle">1🪵</text>
+        </svg>`
+      },
+      {
+        tag: "||",
+        title: "Pause || & Stock max 4",
+        sub: "Évoluer pose une Pause || (actif dès la manche suivante). Max 4 emplacements en réserve.",
+        svg: `<svg viewBox="0 0 420 120" style="width:100%;max-width:440px;height:auto;margin:auto;display:block;">
+          <defs><marker id="m3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.5L9 5L0 8.5z" fill="var(--fg)"/></marker></defs>
+          <rect x="16" y="34" width="76" height="50" rx="7" class="s-shape" stroke-width="2"/>
+          <text x="54" y="66" class="s-txt" font-size="18" font-weight="900" text-anchor="middle">1🪵</text>
+          <line x1="22" y1="78" x2="86" y2="40" class="s-x"/>
+          <line x1="92" y1="59" x2="152" y2="59" class="s-line" stroke-width="2.5" marker-end="url(#m3)"/>
+          <circle cx="184" cy="59" r="26" class="s-muted s-act" stroke-width="2.5"/>
+          <circle cx="184" cy="59" r="26" class="s-p"/>
+          <line x1="177" y1="47" x2="177" y2="71" stroke="var(--fg)" stroke-width="4"/>
+          <line x1="191" y1="47" x2="191" y2="71" stroke="var(--fg)" stroke-width="4"/>
+          <line x1="210" y1="59" x2="310" y2="59" class="s-line" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#m3)"/>
+          <circle cx="352" cy="59" r="32" class="s-shape" stroke-width="5"/>
+          <text x="352" y="66" class="s-txt" font-size="18" font-weight="900" text-anchor="middle">+2🪵</text>
+        </svg>`
+      },
+      {
+        tag: "★",
+        title: "Synergies 🛠️ & 🔑⛩️",
+        sub: "Outils = −1 coût partout · Carrière N2 (🔑) = −1 coût sur le Temple · ⇄ choisit l'ordre !",
+        svg: `<svg viewBox="0 0 420 120" style="width:100%;max-width:440px;height:auto;margin:auto;display:block;">
+          <defs><marker id="m5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.5L9 5L0 8.5z" fill="var(--fg)"/></marker></defs>
+          <circle cx="44" cy="60" r="28" class="s-shape" stroke-width="2"/>
+          <text x="44" y="67" class="s-txt" font-size="18" font-weight="900" text-anchor="middle">🪨2</text>
+          <line x1="72" y1="60" x2="124" y2="60" stroke="var(--primary)" stroke-width="3" stroke-dasharray="6 4"/>
+          <polygon points="158,26 192,60 158,94 124,60" class="s-shape s-act" stroke-width="2.5"/>
+          <text x="158" y="67" class="s-txt" font-size="16" font-weight="900" text-anchor="middle">−1⛩️</text>
+          <line x1="192" y1="60" x2="294" y2="60" class="s-line" stroke-width="2.5" marker-end="url(#m5)"/>
+          <circle cx="342" cy="60" r="34" class="s-shape" stroke-width="2.5"/>
+          <text x="342" y="67" class="s-txt" font-size="20" font-weight="900" text-anchor="middle">+10★</text>
+        </svg>`
+      }
+    ];
+
+    let viewType = "full";
+    let styleType = "btn";
+    let showGuide = false;
+    let step = 0;
+    let boardZoom = window.innerWidth < 640 ? 135 : 110;
+
+    function renderGuide() {
+      const s = STEPS[step];
+      const dots = document.getElementById("g-dots");
+      dots.innerHTML = STEPS.map((x, i) => `<button type="button" class="dot-btn ${i===step?"active":""}" data-i="${i}">${x.tag}</button>`).join("");
+      dots.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { step = +b.dataset.i; renderGuide(); }));
+      document.getElementById("g-title").textContent = s.title;
+      document.getElementById("g-svg").innerHTML = s.svg;
+      document.getElementById("g-sub").textContent = s.sub;
+      document.getElementById("g-prev").disabled = step === 0;
+      document.getElementById("g-next").textContent = step === STEPS.length - 1 ? "▶ Jouer" : "→";
+    }
+    document.getElementById("g-prev").addEventListener("click", () => { if (step > 0) { step--; renderGuide(); } });
+    document.getElementById("g-next").addEventListener("click", () => {
+      if (step < STEPS.length - 1) { step++; renderGuide(); } else { showGuide = false; syncViews(); }
+    });
+
+    function syncViews() {
+      document.getElementById("v-full").classList.toggle("active", !showGuide && viewType === "full");
+      document.getElementById("v-sheet").classList.toggle("active", !showGuide && viewType === "sheet");
+      document.getElementById("s-btn").classList.toggle("active", !showGuide && styleType === "btn");
+      document.getElementById("s-sssa").classList.toggle("active", !showGuide && styleType === "sssa");
+      document.getElementById("b-guide").classList.toggle("active", showGuide);
+
+      document.getElementById("pane-guide").classList.toggle("hidden", !showGuide);
+      document.getElementById("shared-hud").classList.toggle("hidden", showGuide);
+      document.getElementById("dock").classList.toggle("hidden", showGuide);
+
+      document.getElementById("pane-full").classList.toggle("hidden", showGuide || viewType !== "full");
+      document.getElementById("pane-sheet-btn").classList.toggle("hidden", showGuide || !(viewType === "sheet" && styleType === "btn"));
+      document.getElementById("pane-sheet-sssa").classList.toggle("hidden", showGuide || !(viewType === "sheet" && styleType === "sssa"));
+
+      if (showGuide) { renderGuide(); return; }
+      if (viewType === "full") { if (!F) initFrame(); renderFrame(); }
+      else if (styleType === "btn") { if (!S) initSheetBtn(); renderSheetBtn(); }
+      else { if (!B) initBoard(); document.getElementById("z-rst").textContent = `${boardZoom}%`; renderBoard(); }
+    }
+
+    document.getElementById("v-full").addEventListener("click", () => { showGuide = false; viewType = "full"; syncViews(); });
+    document.getElementById("v-sheet").addEventListener("click", () => { showGuide = false; viewType = "sheet"; syncViews(); });
+    document.getElementById("s-btn").addEventListener("click", () => { showGuide = false; styleType = "btn"; syncViews(); });
+    document.getElementById("s-sssa").addEventListener("click", () => { showGuide = false; styleType = "sssa"; syncViews(); });
+    document.getElementById("b-guide").addEventListener("click", () => { showGuide = !showGuide; syncViews(); });
+
+    // ==================== SHARED HELPERS ====================
+    const IC = { wood: "🪵", fish: "🐟", stone: "🪨", any: "📦" };
+    function fmt(c, d = 0) {
+      const s = Object.entries(c).filter(([,v]) => v > 0).map(([k,v]) => `${v}${IC[k]}`).join(" ");
+      return d > 0 ? `${s} (−${d})` : s;
+    }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function calcTotals(stock) {
+      const t = { wood: 0, fish: 0, stone: 0 };
+      stock.forEach(x => t[x.res] += x.qty);
+      return t;
+    }
+    function totalResCount(stock) {
+      return stock.reduce((acc, x) => acc + x.qty, 0);
+    }
+    function getDiscount(st, isTemple = false) {
+      return st.tools + (isTemple && st.key ? 1 : 0);
+    }
+    function canAfford(st, c, isTemple = false) {
+      if (!c) return false;
+      const t = calcTotals(st.stock);
+      const anyNeed = c.any || 0;
+      const specificNeed = (c.wood || 0) + (c.fish || 0) + (c.stone || 0);
+      const totalNeed = anyNeed + specificNeed;
+      const disc = Math.min(getDiscount(st, isTemple), Math.max(0, totalNeed - 1));
+      let def = 0;
+      for (const k of ["wood", "fish", "stone"]) {
+        if ((c[k] || 0) > t[k]) def += (c[k] - t[k]);
+      }
+      return def <= disc && (t.wood + t.fish + t.stone) >= (totalNeed - disc);
+    }
+    function pay(st, c, isTemple = false) {
+      const anyNeed = c.any || 0;
+      const specificNeed = (c.wood || 0) + (c.fish || 0) + (c.stone || 0);
+      const totalNeed = anyNeed + specificNeed;
+      let disc = Math.min(getDiscount(st, isTemple), Math.max(0, totalNeed - 1));
+      const rem = { wood: c.wood || 0, fish: c.fish || 0, stone: c.stone || 0 };
+      let remAny = anyNeed;
+      const t = calcTotals(st.stock);
+
+      for (const r of ["stone", "fish", "wood"]) while (disc > 0 && rem[r] > t[r]) { rem[r]--; disc--; }
+      while (disc > 0 && remAny > 0) { remAny--; disc--; }
+      for (const r of ["stone", "fish", "wood"]) while (disc > 0 && rem[r] > 0) { rem[r]--; disc--; }
+
+      for (const r of ["wood", "fish", "stone"]) {
+        let p = rem[r];
+        while (p > 0) {
+          const i = st.stock.findIndex(x => x.res === r);
+          if (i < 0) break;
+          if (st.stock[i].qty <= p) { p -= st.stock[i].qty; st.stock.splice(i, 1); }
+          else { st.stock[i].qty -= p; p = 0; }
+        }
+      }
+      while (remAny > 0 && st.stock.length > 0) {
+        if (st.stock[0].qty <= remAny) { remAny -= st.stock[0].qty; st.stock.shift(); }
+        else { st.stock[0].qty -= remAny; remAny = 0; }
+      }
+    }
+
+    function canDoAction(st, act) {
+      if (!act) return false;
+      if (act.kind === "store") return st.stock.length < 4;
+      if (act.kind === "trade") return true;
+      if (act.kind === "convert") {
+        const hasInput = canAfford({ ...st, tools: 0, key: false }, act.spend, false);
+        if (!hasInput) return false;
+        if (act.gainRes && st.stock.length >= 4) {
+          // Allow if spending frees a slot
+          const t = calcTotals(st.stock);
+          const spendsExactSlot = st.stock.some(s => (act.spend[s.res] || act.spend.any) >= s.qty);
+          return spendsExactSlot;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function runAction(st, act) {
+      if (act.kind === "store") {
+        st.stock.push({ res: act.res, qty: act.qty });
+        return `+${act.qty}${IC[act.res]} → 📦`;
+      }
+      if (act.kind === "convert") {
+        pay({ ...st, tools: 0, key: false }, act.spend, false);
+        if (act.gainVp) { st.vp += act.gainVp; return `+${act.gainVp}★`; }
+        if (act.gainRes) { st.stock.push({ res: act.gainRes, qty: act.gainQty || 1 }); return `+${act.gainQty || 1}${IC[act.gainRes]}`; }
+      }
+      return "";
+    }
+
+    function actionLabel(act) {
+      if (act.kind === "store") return `+${act.qty} ${IC[act.res]}`;
+      if (act.kind === "trade") return `↺ ${act.free ? "Troc libre" : "1🪵/1🐟 → +1?"}`;
+      if (act.kind === "convert") {
+        const left = fmt(act.spend);
+        const right = act.gainVp ? `+${act.gainVp}★` : `+${act.gainQty || 1}${IC[act.gainRes]}`;
+        return `${left} → ${right}`;
+      }
+      return "";
+    }
+
+    function renderHud(st, leftText, dockBtnText, dockDisabled) {
+      document.getElementById("h-round").textContent = `M${st.r}/${st.maxR}`;
+      document.getElementById("h-left").textContent = leftText;
+      document.getElementById("h-tools").textContent = `🛠️−${st.tools}${st.key ? " 🔑" : ""}`;
+      document.getElementById("h-vp").textContent = `★ ${st.vp}`;
+      document.getElementById("toast").textContent = st.msg;
+      document.getElementById("b-action").textContent = dockBtnText;
+      document.getElementById("b-action").disabled = !!dockDisabled;
+      document.getElementById("h-slots").innerHTML = Array.from({length:4}, (_, i) => {
+        const x = st.stock[i];
+        return x ? `<div class="slot on">+${x.qty}${IC[x.res]}</div>` : `<div class="slot">○</div>`;
+      }).join("");
+    }
+    function svgPause(cx, cy, filled, r = 16) {
+      return `<circle cx="${cx}" cy="${cy}" r="${r}" class="s-muted" stroke-width="2"/>
+        ${filled ? `<circle cx="${cx}" cy="${cy}" r="${r}" class="s-p"/>` : ""}
+        <line x1="${cx-5}" y1="${cy-7}" x2="${cx-5}" y2="${cy+7}" stroke="var(--fg)" stroke-width="3"/>
+        <line x1="${cx+5}" y1="${cy-7}" x2="${cx+5}" y2="${cy+7}" stroke="var(--fg)" stroke-width="3"/>`;
+    }
+    function svgTri(cx, cy, sym, sz = 20) {
+      return `<polygon points="${cx-sz},${cy+sz*0.85} ${cx+sz},${cy+sz*0.85} ${cx},${cy-sz*0.85}" class="s-shape" stroke-width="2.2"/>
+        <text x="${cx}" y="${cy+sz*0.62}" class="s-txt" font-size="${Math.round(sz*0.8)}" font-weight="900" text-anchor="middle">${sym}</text>`;
+    }
+    function svgDots(x, y, count) {
+      let s = "";
+      for (let i = 0; i < Math.min(count, 5); i++) s += `<circle cx="${x}" cy="${y + i * 9}" r="3.4" class="s-dot"/>`;
+      return s;
+    }
+
+    // ==================== BALANCED 16 MODULES (4-STAGE EVOLUTION + 2 CHOICES EVERYWHERE!) ====================
+    function makeModules() {
+      const a = [];
+      let n = 1;
+      const add = (g, type, name, icon, tiers) =>
+        a.push({ id: `m${n++}`, g, type, name, icon, tier: 0, max: tiers.length - 1, used: 0, paused: 0, dots: 0, tiers });
+
+      // 3x Forêt -> Scierie -> Charpenterie -> Domaine
+      for (let i = 1; i <= 3; i++) add("prod", "forest", `Forêt ${i}`, "🪵", [
+        { stage: "Forêt",        a1: { kind: "store", res: "wood", qty: 1 }, cost: { wood: 1 }, vp: 0 },
+        { stage: "Scierie",      a1: { kind: "store", res: "wood", qty: 2 }, cost: { wood: 1, fish: 1 }, vp: 1 },
+        { stage: "Charpenterie", a1: { kind: "store", res: "wood", qty: 2 }, cost: { wood: 1, stone: 1 }, vp: 2 },
+        { stage: "Domaine ★",    a1: { kind: "store", res: "wood", qty: 2 }, a2: { kind: "convert", spend: { wood: 1 }, gainVp: 1 } }
+      ]);
+
+      // 3x Pêcherie -> Canoës -> Port -> Flotte
+      for (let i = 1; i <= 3; i++) add("prod", "fishery", `Pêcherie ${i}`, "🐟", [
+        { stage: "Pêcherie", a1: { kind: "store", res: "fish", qty: 1 }, cost: { wood: 1 }, vp: 0 },
+        { stage: "Canoës",   a1: { kind: "store", res: "fish", qty: 2 }, cost: { wood: 1, stone: 1 }, vp: 1 },
+        { stage: "Port",     a1: { kind: "store", res: "fish", qty: 2 }, cost: { fish: 1, stone: 1 }, vp: 2 },
+        { stage: "Flotte ★", a1: { kind: "store", res: "fish", qty: 2 }, a2: { kind: "convert", spend: { fish: 1 }, gainVp: 1 } }
+      ]);
+
+      // 2x Gisement -> Carrière -> Taille (🔑) -> Citadelle
+      for (let i = 1; i <= 2; i++) add("prod", "quarry", `Carrière ${i}`, "🪨", [
+        { stage: "Gisement",    a1: { kind: "convert", spend: { fish: 1 }, gainRes: "stone", gainQty: 1 }, cost: { wood: 1 }, vp: 0 },
+        { stage: "Carrière",    a1: { kind: "store", res: "stone", qty: 1 }, cost: { wood: 2 }, vp: 1, grantKey: true },
+        { stage: "Taille 🔑",   a1: { kind: "store", res: "stone", qty: 2 }, cost: { wood: 1, fish: 1 }, vp: 2 },
+        { stage: "Citadelle ★", a1: { kind: "store", res: "stone", qty: 2 }, a2: { kind: "convert", spend: { stone: 1 }, gainVp: 1 } }
+      ]);
+
+      // 2x Étal -> Marché -> Comptoir
+      for (let i = 1; i <= 2; i++) add("comm", "market", `Marché ${i}`, "⚖️", [
+        { stage: "Étal",       a1: { kind: "trade", free: false }, cost: { wood: 1, fish: 1 }, vp: 1 },
+        { stage: "Marché",     a1: { kind: "trade", free: true },  cost: { wood: 1, stone: 1 }, vp: 2 },
+        { stage: "Comptoir ★", a1: { kind: "trade", free: true },  a2: { kind: "convert", spend: { any: 1 }, gainVp: 1 } }
+      ]);
+
+      // 2x Établi -> Forge (🛠️−1) -> Atelier
+      for (let i = 1; i <= 2; i++) add("comm", "tools", `Outils ${i}`, "🛠️", [
+        { stage: "Établi",    a1: { kind: "store", res: "wood", qty: 1 },  cost: { wood: 1, stone: 1 }, vp: 1, tool: true },
+        { stage: "Forge −1",  a1: { kind: "store", res: "stone", qty: 1 }, cost: { wood: 1, fish: 1, stone: 1 }, vp: 2 },
+        { stage: "Atelier ★", a1: { kind: "store", res: "wood", qty: 2 },  a2: { kind: "convert", spend: { wood: 1 }, gainVp: 1 } }
+      ]);
+
+      // 2x Terrain -> Huttes -> Hameau -> Village (6★ d'évolution)
+      for (let i = 1; i <= 2; i++) add("monu", "house", `Maisons ${i}`, "🏠", [
+        { stage: "Terrain",   a1: { kind: "store", res: "wood", qty: 1 },  cost: { wood: 1, fish: 1 }, vp: 1 },
+        { stage: "Huttes",    a1: { kind: "store", res: "fish", qty: 1 },  cost: { wood: 1, stone: 1 }, vp: 2 },
+        { stage: "Hameau",    a1: { kind: "store", res: "stone", qty: 1 }, cost: { wood: 2, fish: 1, stone: 1 }, vp: 3 },
+        { stage: "Village ★", a1: { kind: "store", res: "wood", qty: 2 },  a2: { kind: "convert", spend: { fish: 1 }, gainVp: 1 } }
+      ]);
+
+      // 2x Autel -> Sanctuaire -> Colonnes -> Grand Temple (10★ d'évolution, −1 si 🔑)
+      for (let i = 1; i <= 2; i++) add("monu", "temple", `Temple ${i}`, "⛩️", [
+        { stage: "Autel",        isTemple: true, a1: { kind: "convert", spend: { any: 1 }, gainVp: 1 }, cost: { wood: 2, stone: 1 }, vp: 2 },
+        { stage: "Sanctuaire",   isTemple: true, a1: { kind: "convert", spend: { any: 1 }, gainVp: 1 }, cost: { fish: 1, stone: 2 }, vp: 3 },
+        { stage: "Colonnes",     isTemple: true, a1: { kind: "convert", spend: { any: 1 }, gainVp: 1 }, cost: { wood: 1, fish: 1, stone: 2 }, vp: 5 },
+        { stage: "Grand Temple", isTemple: true, a1: { kind: "store", res: "stone", qty: 2 }, a2: { kind: "convert", spend: { any: 1 }, gainVp: 2 } }
+      ]);
+      return a;
+    }
+
+    // ==================== MODES A & B: FULL 1×1 ====================
+    let F = null;
+
+    function initFrame() {
+      const queue = [...shuffle(makeModules()), { id: "end-round", type: "round" }];
+      F = { r: 1, maxR: 8, vp: 0, tools: 0, key: false, stock: [], queue, trading: false, over: false, msg: "🔀 Mélangé" };
+      renderFrame();
+    }
+    function advanceFrame(idx = 0) {
+      const [item] = F.queue.splice(idx, 1);
+      F.queue.push(item);
+      F.trading = false;
+      renderFrame();
+    }
+    function frameAct(which) {
+      const m = F.queue[0], t = m.tiers[m.tier];
+      const act = which === 1 ? t.a1 : t.a2;
+      if (!act || m.paused === F.r || !canDoAction(F, act)) return;
+      if (act.kind === "trade") { F.trading = !F.trading; renderFrame(); return; }
+      const resMsg = runAction(F, act);
+      m.dots++;
+      F.msg = `${m.icon} ${resMsg}`;
+      advanceFrame(0);
+    }
+    function frameUpgrade() {
+      const m = F.queue[0], t = m.tiers[m.tier];
+      if (!t.cost || m.paused === F.r || !canAfford(F, t.cost, !!t.isTemple)) return;
+      pay(F, t.cost, !!t.isTemple);
+      m.tier++; m.paused = F.r;
+      if (t.vp) F.vp += t.vp;
+      if (t.tool) F.tools++;
+      if (t.grantKey) F.key = true;
+      F.msg = `${m.icon} ${m.tiers[m.tier].stage}${t.vp ? ` +${t.vp}★` : ""} · ||`;
+      advanceFrame(0);
+    }
+    function frameTrade(sp, gn) {
+      const i = F.stock.findIndex(x => x.res === sp);
+      if (i < 0) return;
+      if (F.stock[i].qty > 1) F.stock[i].qty--; else F.stock.splice(i, 1);
+      if (F.stock.length < 4) F.stock.push({ res: gn, qty: 1 });
+      F.msg = `↺ 1${IC[sp]} → 1${IC[gn]}`;
+      renderFrame();
+    }
+    function frameSwapPeek() {
+      if (F.queue.length < 2 || F.queue[1].type === "round") return;
+      [F.queue[0], F.queue[1]] = [F.queue[1], F.queue[0]];
+      F.trading = false;
+      F.msg = `⇄ ${F.queue[0].name}`;
+      renderFrame();
+    }
+    function frameNextRound() {
+      const [rc] = F.queue.splice(0, 1);
+      if (F.r >= F.maxR) { F.over = true; F.msg = `FIN · ${F.vp} ★`; renderFrame(); return; }
+      F.r++; F.trading = false;
+      F.queue.forEach(x => { if (x.paused && x.paused < F.r) x.paused = 0; });
+      F.queue.push(rc);
+      F.msg = `M${F.r}/${F.maxR}`;
+      renderFrame();
+    }
+
+    function buildFullFrameSvg(m) {
+      const t = m.tiers[m.tier], pau = m.paused === F.r;
+      const ok1 = !pau && canDoAction(F, t.a1);
+      const disc = getDiscount(F, !!t.isTemple);
+      const okUp = !pau && t.cost && canAfford(F, t.cost, !!t.isTemple);
+      const ok2 = !pau && t.a2 && canDoAction(F, t.a2);
+      const nxt = m.tiers[m.tier + 1];
+
+      const topLabel = actionLabel(t.a1).replace(" → ", "→");
+      const rightLabel = t.cost ? fmt(t.cost, disc) : actionLabel(t.a2).replace(" → ", "→");
+
+      return `<svg viewBox="0 0 360 250" style="width:100%;max-width:460px;height:auto;display:block;">
+        <defs><marker id="fa" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5L9 5L0 8.5z" fill="var(--fg)"/></marker></defs>
+        <line x1="10" y1="176" x2="54" y2="176" class="s-line" stroke-width="3" marker-end="url(#fa)"/>
+        ${svgTri(82, 176, t.a1.kind === "trade" ? "↺" : "1", 24)}
+
+        <!-- BRANCHE HAUT: Action 1 (Cercle épais) -->
+        <line x1="82" y1="154" x2="82" y2="112" class="s-line" stroke-width="3" marker-end="url(#fa)"/>
+        <g class="board-node ${ok1?"avail":""}" onclick="frameAct(1)">
+          <circle cx="82" cy="60" r="46" class="s-shape hit-target" stroke-width="6"/>
+          <text x="82" y="67" class="s-txt" font-size="${topLabel.length > 6 ? 15 : 21}" font-weight="900" text-anchor="middle">${topLabel}</text>
+          ${svgDots(136, 34, m.dots)}
+        </g>
+
+        <!-- BRANCHE DROITE: Évolution (Carré fin + Pause) OU Action 2 (Cercle épais) -->
+        <line x1="106" y1="176" x2="144" y2="176" class="s-line" stroke-width="3" marker-end="url(#fa)"/>
+        ${t.cost ? `
+          <g class="board-node ${okUp?"avail":""}" onclick="frameUpgrade()">
+            <rect x="150" y="144" width="114" height="64" rx="10" class="s-shape hit-target" stroke-width="2.5"/>
+            <text x="207" y="183" class="s-txt" font-size="${rightLabel.length > 8 ? 15 : 18}" font-weight="900" text-anchor="middle">${rightLabel}</text>
+          </g>
+          <line x1="264" y1="176" x2="288" y2="176" class="s-line" stroke-width="3" marker-end="url(#fa)"/>
+          ${svgPause(310, 176, pau, 18)}
+          <text x="310" y="138" class="s-txt" font-size="16" font-weight="900" text-anchor="middle">${t.vp ? `+${t.vp}★` : nxt.stage}</text>
+          ${t.tool ? `<text x="207" y="232" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">🛠️ −1 coût permanent</text>` : ""}
+          ${t.grantKey ? `<text x="207" y="232" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">🔑 −1 coût ⛩️</text>` : ""}
+        ` : `
+          <g class="board-node ${ok2?"avail":""}" onclick="frameAct(2)">
+            <circle cx="212" cy="176" r="46" class="s-shape hit-target" stroke-width="6"/>
+            <text x="212" y="183" class="s-txt" font-size="16" font-weight="900" text-anchor="middle">${rightLabel}</text>
+          </g>
+        `}
+      </svg>`;
+    }
+
+    function buildFullFrameButtons(m) {
+      const t = m.tiers[m.tier], pau = m.paused === F.r;
+      const ok1 = !pau && canDoAction(F, t.a1);
+      const disc = getDiscount(F, !!t.isTemple);
+      const okUp = !pau && t.cost && canAfford(F, t.cost, !!t.isTemple);
+      const ok2 = !pau && t.a2 && canDoAction(F, t.a2);
+      const nxt = m.tiers[m.tier + 1];
+
+      return `
+        <div class="hero-illus">${getIllustration(m.type, m.tier)}</div>
+        <div class="choice-col">
+          <button type="button" class="btn btn-gain" ${!ok1?"disabled":""} onclick="frameAct(1)">${actionLabel(t.a1)}</button>
+          ${t.cost ? `
+            <button type="button" class="btn btn-cost" ${!okUp?"disabled":""} onclick="frameUpgrade()">
+              ${fmt(t.cost, disc)} → ${nxt.stage}${t.vp ? ` (+${t.vp}★)` : ""}${t.tool ? " · 🛠️−1" : ""}${t.grantKey ? " · 🔑" : ""}
+            </button>` : `
+            <button type="button" class="btn btn-gain" ${!ok2?"disabled":""} onclick="frameAct(2)">${actionLabel(t.a2)}</button>`}
+        </div>`;
+    }
+
+    function renderFrame() {
+      const left = F.queue.findIndex(x => x.type === "round");
+      const stage = document.getElementById("stage-card");
+      const peek = document.getElementById("peek-bar");
+
+      if (F.over) {
+        renderHud(F, "FIN", "↻ Rejouer", false);
+        stage.innerHTML = `<div class="end"><div style="font-weight:900;font-size:18px;color:var(--muted);">FIN · M8</div><div class="big">${F.vp} ★</div><button type="button" class="btn btn-primary" onclick="initFrame()">🔀 Rejouer</button></div>`;
+        peek.classList.add("hidden");
+        return;
+      }
+
+      const cur = F.queue[0];
+      if (cur.type === "round") {
+        renderHud(F, "0", F.r >= F.maxR ? "Fin ★" : `M${F.r} → M${F.r + 1}`, false);
+        stage.innerHTML = `<div class="end">
+          <div class="badge" style="font-size:16px;margin-bottom:10px;">FIN M${F.r}/${F.maxR}</div>
+          <svg viewBox="0 0 420 56" style="width:100%;max-width:440px;height:auto;margin:18px auto;display:block;">
+            ${Array.from({length:8},(_,i)=>`<rect x="${6+i*51}" y="6" width="44" height="42" rx="7" class="s-shape ${i+1===F.r?'s-act':''}" stroke-width="2"/><text x="${28+i*51}" y="33" class="s-txt" font-size="15" font-weight="900" text-anchor="middle">M${i+1}</text>${i+1<=F.r?`<line x1="${12+i*51}" y1="42" x2="${44+i*51}" y2="12" class="s-x"/>`:""}`).join("")}
+          </svg>
+          <button type="button" class="btn btn-primary" style="font-size:20px;padding:14px 28px;" onclick="frameNextRound()">${F.r>=F.maxR?"Score ★":`M${F.r+1} →`}</button>
+        </div>`;
+        peek.classList.add("hidden");
+        return;
+      }
+
+      renderHud(F, `${left}/16`, "Passer →", false);
+      const t = cur.tiers[cur.tier];
+      const dots = "●".repeat(cur.tier + 1) + "○".repeat(cur.max - cur.tier);
+      const pau = cur.paused === F.r;
+      const tot = calcTotals(F.stock);
+
+      let tradeHtml = "";
+      if (F.trading && t.a1.kind === "trade" && !pau) {
+        const spList = ["wood", "fish", "stone"].filter(r => tot[r] > 0 && (t.a1.free || r !== "stone"));
+        tradeHtml = `<div class="trade-bar">
+          ${spList.length===0?`<span style="font-size:15px;color:var(--muted);">Stock vide</span>`:spList.map(sp =>
+            ["wood","fish","stone"].filter(g => g !== sp).map(g =>
+              `<button type="button" class="btn btn-sheet" onclick="frameTrade('${sp}','${g}')">${IC[sp]}→${IC[g]}</button>`
+            ).join("")
+          ).join("")}
+          <button type="button" class="btn btn-sheet btn-primary" onclick="advanceFrame(0)">✓</button>
+        </div>`;
+      }
+
+      const bodyHtml = styleType === "sssa"
+        ? `<div class="hero-illus" style="width:110px;height:84px;">${getIllustration(cur.type, cur.tier)}</div>${buildFullFrameSvg(cur)}`
+        : buildFullFrameButtons(cur);
+
+      stage.innerHTML = `
+        <div class="stage-head">
+          <div>
+            <div class="stage-title">${t.stage} <span class="lvl">${dots}</span></div>
+            <div class="stage-sub">${cur.name}</div>
+          </div>
+          ${pau ? `<span class="badge pause">|| M${F.r+1}</span>` : `<span class="badge">${left}/16</span>`}
+        </div>
+        <div class="stage-body">${bodyHtml}${tradeHtml}</div>`;
+
+      const nxt = F.queue[1];
+      if (nxt && nxt.type !== "round") {
+        peek.classList.remove("hidden");
+        peek.onclick = frameSwapPeek;
+        peek.innerHTML = `<span style="display:flex;align-items:center;gap:8px;"><span style="width:38px;height:30px;display:inline-block;">${getIllustration(nxt.type, nxt.tier)}</span><strong>${nxt.tiers[nxt.tier].stage}</strong></span><span class="badge">⇄ Choisir</span>`;
+      } else peek.classList.add("hidden");
+    }
+
+    // ==================== MODE C: FEUILLE BOUTONS ====================
+    const FILTERS = [
+      { id: "all", label: "Tout" },
+      { id: "prod", label: "🪵 🐟 🪨" },
+      { id: "comm", label: "⚖️ 🛠️" },
+      { id: "monu", label: "🏠 ⛩️" }
+    ];
+    let S = null;
+    function initSheetBtn() {
+      S = { r: 1, maxR: 8, vp: 0, tools: 0, key: false, fils: makeModules(), stock: [], filter: "all", trade: null, over: false, msg: "M1" };
+      renderSheetBtn();
+    }
+    function sbAct(id, which) {
+      const f = S.fils.find(x => x.id === id), t = f.tiers[f.tier];
+      const act = which === 1 ? t.a1 : t.a2;
+      if (!act || f.used === S.r || !canDoAction(S, act)) return;
+      if (act.kind === "trade") { S.trade = id; renderSheetBtn(); return; }
+      const resMsg = runAction(S, act);
+      f.used = S.r; S.msg = `${f.icon} ${resMsg}`;
+      renderSheetBtn();
+    }
+    function sbUp(id) {
+      const f = S.fils.find(x => x.id === id), t = f.tiers[f.tier];
+      if (!t.cost || f.used === S.r || !canAfford(S, t.cost, !!t.isTemple)) return;
+      pay(S, t.cost, !!t.isTemple);
+      f.tier++; f.used = S.r; f.paused = S.r;
+      if (t.vp) S.vp += t.vp; if (t.tool) S.tools++; if (t.grantKey) S.key = true;
+      S.msg = `${f.icon} ${f.tiers[f.tier].stage}${t.vp?` +${t.vp}★`:""}`;
+      renderSheetBtn();
+    }
+    function sbTrade(sp, gn) {
+      const i = S.stock.findIndex(x => x.res === sp);
+      if (i < 0) return;
+      if (S.stock[i].qty > 1) S.stock[i].qty--; else S.stock.splice(i, 1);
+      if (S.stock.length < 4) S.stock.push({ res: gn, qty: 1 });
+      S.msg = `↺ 1${IC[sp]} → 1${IC[gn]}`;
+      renderSheetBtn();
+    }
+    function sbNextRound() {
+      if (S.r >= S.maxR) { S.over = true; S.msg = `FIN · ${S.vp} ★`; renderSheetBtn(); return; }
+      S.r++; S.trade = null;
+      S.fils.forEach(f => { if (f.paused < S.r) f.paused = 0; });
+      S.msg = `M${S.r}`;
+      renderSheetBtn();
+    }
+    function renderSheetBtn() {
+      const used = S.fils.filter(f => f.used === S.r).length;
+      renderHud(S, `${16 - used}/16`, S.r >= S.maxR ? "Fin ★" : `M${S.r} → M${S.r + 1}`, S.over);
+      const qp = document.getElementById("q-pills");
+      qp.innerHTML = FILTERS.map(q => `<button type="button" class="pill ${S.filter===q.id?"active":""}" data-q="${q.id}">${q.label}</button>`).join("");
+      qp.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { S.filter = b.dataset.q; renderSheetBtn(); }));
+
+      const list = document.getElementById("fil-list"), tot = calcTotals(S.stock);
+      if (S.over) {
+        list.innerHTML = `<div class="card end" style="grid-column:1/-1;"><div class="big">${S.vp} ★</div><button type="button" class="btn btn-primary" onclick="initSheetBtn()">↻ Rejouer</button></div>`;
+        return;
+      }
+      list.innerHTML = S.fils.filter(f => S.filter === "all" || f.g === S.filter).map(f => {
+        const t = f.tiers[f.tier], u = f.used === S.r, pau = f.paused === S.r;
+        const ok1 = !u && canDoAction(S, t.a1);
+        const disc = getDiscount(S, !!t.isTemple);
+        const okU = !u && t.cost && canAfford(S, t.cost, !!t.isTemple);
+        const ok2 = !u && t.a2 && canDoAction(S, t.a2);
+        const dots = "●".repeat(f.tier + 1) + "○".repeat(f.max - f.tier);
+        const nxt = f.tiers[f.tier + 1];
+
+        let tr = "";
+        if (t.a1.kind === "trade" && !u && S.trade === f.id) {
+          const spL = ["wood","fish","stone"].filter(r => tot[r] > 0 && (t.a1.free || r !== "stone"));
+          tr = `<div class="trade-bar">${spL.length===0?`<span style="font-size:15px;color:var(--muted);">Vide</span>`:spL.map(sp =>
+            ["wood","fish","stone"].filter(g => g !== sp).map(g => `<button type="button" class="btn btn-sheet" onclick="sbTrade('${sp}','${g}')">${IC[sp]}→${IC[g]}</button>`).join("")
+          ).join("")}<button type="button" class="btn btn-sheet btn-primary" onclick="S.fils.find(x=>x.id==='${f.id}').used=S.r;S.trade=null;renderSheetBtn()">✓</button></div>`;
+        }
+        return `<div class="fil ${u?"done":""}">
+          <div class="fil-top">
+            <div class="fil-left">
+              <div class="mini-illus">${getIllustration(f.type, f.tier)}</div>
+              <div>
+                <div class="fil-name">${t.stage}</div>
+                <div class="lvl">${dots}</div>
+              </div>
+            </div>
+            ${pau?`<span class="badge pause">||</span>`:u?`<span class="badge ok">✓</span>`:""}
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-gain btn-sheet" ${!ok1?"disabled":""} onclick="sbAct('${f.id}',1)">${actionLabel(t.a1)}</button>
+            ${t.cost?`<button type="button" class="btn btn-cost btn-sheet" ${!okU?"disabled":""} onclick="sbUp('${f.id}')">${fmt(t.cost, disc)} → ${nxt.stage}${t.vp?` +${t.vp}★`:""}</button>`
+              :`<button type="button" class="btn btn-gain btn-sheet" ${!ok2?"disabled":""} onclick="sbAct('${f.id}',2)">${actionLabel(t.a2)}</button>`}
+          </div>
+          ${tr}
+        </div>`;
+      }).join("");
+    }
+
+    // ==================== MODE D: FEUILLE SSSA ====================
+    let B = null;
+    function initBoard() {
+      B = {
+        r: 1, maxR: 8, vp: 0, tools: 0, key: false, stock: [], over: false, trading: false, msg: "M1",
+        q: {
+          foret: { tier: 0, used: 0, paused: 0, dots: [0,0,0] },
+          peche: { tier: 0, used: 0, paused: 0, dots: [0,0,0] },
+          carriere: { tier: 0, used: 0, paused: 0, dots: [0,0,0] },
+          marche: { used: 0, count: 0 },
+          outils: { tier: 0, used: 0, paused: 0, dots: [0] },
+          maisons: { tier: 0, used: 0, paused: 0, dots: [0] },
+          temple: { tier: 0, used: 0, paused: 0, dots: [0] }
+        }
+      };
+      renderBoard();
+    }
+    function boardGain(qId, res, qty, dotIdx) {
+      const q = B.q[qId];
+      if (B.over || q.used === B.r || B.stock.length >= 4) return;
+      B.stock.push({ res, qty }); q.used = B.r; q.dots[dotIdx]++; B.msg = `+${qty}${IC[res]} → 📦`;
+      renderBoard();
+    }
+    function boardOffer(qId, spend, gainVp, gainRes, dotIdx) {
+      const q = B.q[qId];
+      if (B.over || q.used === B.r) return;
+      const act = { kind: "convert", spend, gainVp, gainRes, gainQty: 1 };
+      if (!canDoAction(B, act)) return;
+      const msg = runAction(B, act);
+      q.used = B.r; q.dots[dotIdx]++; B.msg = msg;
+      renderBoard();
+    }
+    function boardUpgrade(qId, cost, vp, opts = {}) {
+      const q = B.q[qId];
+      if (B.over || q.used === B.r || !canAfford(B, cost, !!opts.isTemple)) return;
+      pay(B, cost, !!opts.isTemple); q.tier++; q.used = B.r; q.paused = B.r;
+      if (vp) B.vp += vp; if (opts.grantKey) B.key = true; if (opts.grantTool) B.tools++;
+      B.msg = `${opts.icon||"✓"}${vp?` +${vp}★`:""} · ||`;
+      renderBoard();
+    }
+    function boardTrade(sp, gn) {
+      const i = B.stock.findIndex(x => x.res === sp);
+      if (i < 0) return;
+      if (B.stock[i].qty > 1) B.stock[i].qty--; else B.stock.splice(i, 1);
+      if (B.stock.length < 4) B.stock.push({ res: gn, qty: 1 });
+      B.q.marche.count++; B.msg = `↺ 1${IC[sp]} → 1${IC[gn]}`;
+      renderBoard();
+    }
+    function boardNextRound() {
+      if (B.r >= B.maxR) { B.over = true; B.msg = `FIN · ${B.vp} ★`; renderBoard(); return; }
+      B.r++; B.trading = false;
+      Object.values(B.q).forEach(q => { if (q.paused && q.paused < B.r) q.paused = 0; });
+      B.msg = `M${B.r}`;
+      renderBoard();
+    }
+    function renderBoard() {
+      renderHud(B, `📦 ${B.stock.length}/4`, B.r >= B.maxR ? "Fin ★" : `M${B.r} → M${B.r + 1}`, B.over);
+      const tb = document.getElementById("sheet-trade-bar");
+      if (B.trading && !B.over) {
+        const tot = calcTotals(B.stock), spL = ["wood","fish","stone"].filter(r => tot[r] > 0);
+        tb.classList.remove("hidden");
+        tb.innerHTML = `<strong style="font-size:16px;">↺ :</strong>` +
+          (spL.length===0?`<span style="font-size:15px;color:var(--muted);">Vide</span>`:
+            spL.map(sp => ["wood","fish","stone"].filter(g => g !== sp).map(g => `<button type="button" class="btn btn-sheet" onclick="boardTrade('${sp}','${g}')">${IC[sp]}→${IC[g]}</button>`).join("")).join("")) +
+          `<button type="button" class="btn btn-sheet btn-primary" style="margin-left:auto;" onclick="B.q.marche.used=B.r;B.trading=false;renderBoard()">✓</button>`;
+      } else tb.classList.add("hidden");
+
+      const q = B.q;
+      const can = (qId, tr, c, isT = false) => !B.over && q[qId].tier === tr && q[qId].used !== B.r && canAfford(B, c, isT);
+      const canG = (qId, tr) => !B.over && q[qId].tier === tr && q[qId].used !== B.r && B.stock.length < 4;
+      const canOff = (qId, spend, gainRes) => !B.over && q[qId].used !== B.r && canDoAction(B, { kind: "convert", spend, gainRes, gainQty: 1 });
+      const f = q.foret, p = q.peche, c = q.carriere, m = q.marche, o = q.outils, h = q.maisons, t = q.temple;
+
+      document.getElementById("sheet-svg-wrap").innerHTML = `
+      <svg viewBox="0 0 1060 760" style="width:${boardZoom}%;min-width:${Math.round(920 * boardZoom / 100)}px;height:auto;display:block;">
+        <defs><marker id="ba" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.5L9 5L0 8.5z" fill="var(--fg)"/></marker></defs>
+
+        <!-- FORÊT -->
+        <rect x="8" y="8" width="668" height="150" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.6"/>
+        <text x="20" y="32" class="s-txt" font-size="17" font-weight="900">🪵 FORÊT</text>
+        <line x1="18" y1="112" x2="54" y2="112" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgTri(76, 112, "1", 19)}
+        <line x1="76" y1="96" x2="76" y2="76" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${canG("foret",0)?"avail":""}" onclick="boardGain('foret','wood',1,0)"><circle cx="76" cy="52" r="22" class="s-shape hit-target" stroke-width="4.4"/><text x="76" y="58" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">+1🪵</text>${svgDots(104,38,f.dots[0])}</g>
+        <line x1="94" y1="112" x2="128" y2="112" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("foret",0,{wood:1})?"avail":""}" onclick="boardUpgrade('foret',{wood:1},0,{icon:'🪵'})"><rect x="132" y="92" width="50" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="157" y="118" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">1🪵</text>${f.tier>=1?`<line x1="138" y1="126" x2="176" y2="98" class="s-x"/>`:""}</g>
+        <line x1="182" y1="112" x2="210" y2="112" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgPause(228, 112, f.tier===1 && f.paused===B.r, 15)}
+        <line x1="243" y1="112" x2="274" y2="112" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgTri(296, 112, "1", 19)}
+        <line x1="296" y1="96" x2="296" y2="76" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${canG("foret",1)?"avail":""}" onclick="boardGain('foret','wood',2,1)"><circle cx="296" cy="52" r="22" class="s-shape hit-target" stroke-width="4.4"/><text x="296" y="58" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">+2🪵</text>${svgDots(324,38,f.dots[1])}</g>
+        <line x1="314" y1="112" x2="348" y2="112" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("foret",1,{wood:1,fish:1})?"avail":""}" onclick="boardUpgrade('foret',{wood:1,fish:1},1,{icon:'🪵'})"><rect x="352" y="92" width="66" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="385" y="118" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">1🪵1🐟</text>${f.tier>=2?`<line x1="358" y1="126" x2="412" y2="98" class="s-x"/>`:""}</g>
+        <line x1="418" y1="112" x2="444" y2="112" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgPause(462, 112, f.tier===2 && f.paused===B.r, 15)}
+        <line x1="477" y1="112" x2="508" y2="112" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <circle cx="534" cy="112" r="22" class="s-shape" stroke-width="2"/><text x="534" y="118" class="s-txt" font-size="15" font-weight="900" text-anchor="middle">+1★</text>${f.tier>=2?`<circle cx="534" cy="112" r="26" class="s-o"/>`:""}
+        <line x1="556" y1="112" x2="588" y2="112" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${f.tier>=2 && canOff("foret",{wood:1},null)?"avail":""}" onclick="if(B.q.foret.tier>=2)boardOffer('foret',{wood:1},1,null,2)"><circle cx="618" cy="112" r="26" class="s-shape hit-target" stroke-width="4.4"/><text x="618" y="117" class="s-txt" font-size="13" font-weight="900" text-anchor="middle">1🪵→★</text>${svgDots(650,94,f.dots[2])}</g>
+
+        <!-- PÊCHERIE -->
+        <rect x="8" y="170" width="668" height="150" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.6"/>
+        <text x="20" y="194" class="s-txt" font-size="17" font-weight="900">🐟 PÊCHERIE</text>
+        <line x1="18" y1="274" x2="54" y2="274" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgTri(76, 274, "1", 19)}
+        <line x1="76" y1="258" x2="76" y2="238" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${canG("peche",0)?"avail":""}" onclick="boardGain('peche','fish',1,0)"><circle cx="76" cy="214" r="22" class="s-shape hit-target" stroke-width="4.4"/><text x="76" y="220" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">+1🐟</text>${svgDots(104,200,p.dots[0])}</g>
+        <line x1="94" y1="274" x2="128" y2="274" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("peche",0,{wood:1})?"avail":""}" onclick="boardUpgrade('peche',{wood:1},0,{icon:'🐟'})"><rect x="132" y="254" width="50" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="157" y="280" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">1🪵</text>${p.tier>=1?`<line x1="138" y1="288" x2="176" y2="260" class="s-x"/>`:""}</g>
+        <line x1="182" y1="274" x2="210" y2="274" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgPause(228, 274, p.tier===1 && p.paused===B.r, 15)}
+        <line x1="243" y1="274" x2="274" y2="274" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgTri(296, 274, "1", 19)}
+        <line x1="296" y1="258" x2="296" y2="238" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${canG("peche",1)?"avail":""}" onclick="boardGain('peche','fish',2,1)"><circle cx="296" cy="214" r="22" class="s-shape hit-target" stroke-width="4.4"/><text x="296" y="220" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">+2🐟</text>${svgDots(324,200,p.dots[1])}</g>
+        <line x1="314" y1="274" x2="348" y2="274" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("peche",1,{wood:1,stone:1})?"avail":""}" onclick="boardUpgrade('peche',{wood:1,stone:1},1,{icon:'🐟'})"><rect x="352" y="254" width="66" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="385" y="280" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">1🪵1🪨</text>${p.tier>=2?`<line x1="358" y1="288" x2="412" y2="260" class="s-x"/>`:""}</g>
+        <line x1="418" y1="274" x2="444" y2="274" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgPause(462, 274, p.tier===2 && p.paused===B.r, 15)}
+        <line x1="477" y1="274" x2="508" y2="274" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <circle cx="534" cy="274" r="22" class="s-shape" stroke-width="2"/><text x="534" y="280" class="s-txt" font-size="15" font-weight="900" text-anchor="middle">+1★</text>${p.tier>=2?`<circle cx="534" cy="274" r="26" class="s-o"/>`:""}
+        <line x1="556" y1="274" x2="588" y2="274" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${p.tier>=2 && canOff("peche",{fish:1},null)?"avail":""}" onclick="if(B.q.peche.tier>=2)boardOffer('peche',{fish:1},1,null,2)"><circle cx="618" cy="274" r="26" class="s-shape hit-target" stroke-width="4.4"/><text x="618" y="279" class="s-txt" font-size="13" font-weight="900" text-anchor="middle">1🐟→★</text>${svgDots(650,256,p.dots[2])}</g>
+
+        <!-- CARRIÈRE (avec choix dès N0: 1🐟→1🪨 OU 1🪵→N1) -->
+        <rect x="8" y="332" width="668" height="150" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.6"/>
+        <text x="20" y="356" class="s-txt" font-size="17" font-weight="900">🪨 CARRIÈRE</text>
+        <line x1="18" y1="436" x2="54" y2="436" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgTri(76, 436, "1", 19)}
+        <line x1="76" y1="420" x2="76" y2="400" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${c.tier===0 && canOff("carriere",{fish:1},"stone")?"avail":""}" onclick="if(B.q.carriere.tier===0)boardOffer('carriere',{fish:1},0,'stone',0)"><circle cx="76" cy="376" r="24" class="s-shape hit-target" stroke-width="4.4"/><text x="76" y="381" class="s-txt" font-size="12" font-weight="900" text-anchor="middle">1🐟→🪨</text></g>
+        <line x1="94" y1="436" x2="124" y2="436" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("carriere",0,{wood:1})?"avail":""}" onclick="boardUpgrade('carriere',{wood:1},0,{icon:'🪨'})"><rect x="128" y="416" width="48" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="152" y="442" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">1🪵</text>${c.tier>=1?`<line x1="134" y1="450" x2="170" y2="422" class="s-x"/>`:""}</g>
+        <line x1="176" y1="436" x2="204" y2="436" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgPause(222, 436, c.tier===1 && c.paused===B.r, 15)}
+        <line x1="237" y1="436" x2="268" y2="436" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgTri(290, 436, "1", 19)}
+        <line x1="290" y1="420" x2="290" y2="400" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${canG("carriere",1)?"avail":""}" onclick="boardGain('carriere','stone',1,1)"><circle cx="290" cy="376" r="22" class="s-shape hit-target" stroke-width="4.4"/><text x="290" y="382" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">+1🪨</text>${svgDots(318,362,c.dots[1])}</g>
+        <line x1="308" y1="436" x2="342" y2="436" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("carriere",1,{wood:2})?"avail":""}" onclick="boardUpgrade('carriere',{wood:2},1,{icon:'🔑',grantKey:true})"><rect x="346" y="416" width="50" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="371" y="442" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">2🪵</text>${c.tier>=2?`<line x1="352" y1="450" x2="390" y2="422" class="s-x"/>`:""}</g>
+        <line x1="396" y1="436" x2="424" y2="436" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgPause(442, 436, c.tier===2 && c.paused===B.r, 15)}
+        <line x1="457" y1="436" x2="486" y2="436" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <circle cx="514" cy="436" r="24" class="s-shape" stroke-width="2"/><text x="514" y="434" class="s-txt" font-size="13" font-weight="900" text-anchor="middle">+1★</text><text x="514" y="450" class="s-sub" font-size="12" text-anchor="middle">🔑−1⛩️</text>${B.key?`<circle cx="514" cy="436" r="28" class="s-o"/>`:""}
+        <line x1="538" y1="436" x2="584" y2="436" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${canG("carriere",2)?"avail":""}" onclick="boardGain('carriere','stone',2,2)"><circle cx="614" cy="436" r="24" class="s-shape hit-target" stroke-width="4.4"/><text x="614" y="442" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">+2🪨</text>${svgDots(644,418,c.dots[2])}</g>
+        <path d="M 514 464 L 514 486 L 684 486 L 684 468 L 714 468" fill="none" stroke="var(--primary)" stroke-width="3" stroke-dasharray="7 4"/>
+
+        <!-- MARCHÉ & OUTILS -->
+        <rect x="8" y="496" width="326" height="252" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.6"/>
+        <text x="20" y="524" class="s-txt" font-size="17" font-weight="900">⚖️ MARCHÉ (↺)</text>
+        <line x1="18" y1="600" x2="48" y2="600" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgTri(70, 600, "↺", 20)}
+        <line x1="90" y1="600" x2="120" y2="600" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${!B.over && m.used!==B.r?"avail":""}" onclick="B.trading=true;renderBoard()"><rect x="124" y="576" width="74" height="48" rx="7" class="s-shape hit-target" stroke-width="4.4"/><text x="161" y="606" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">1?→1?</text></g>
+        <line x1="198" y1="600" x2="232" y2="600" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${!B.over && m.used!==B.r?"avail":""}" onclick="B.trading=true;renderBoard()"><circle cx="264" cy="600" r="28" class="s-shape hit-target" stroke-width="4.4"/><text x="264" y="606" class="s-txt" font-size="16" font-weight="900" text-anchor="middle">+1?</text>${svgDots(298,580,m.count)}</g>
+        <path d="M 264 628 L 264 670 L 70 670 L 70 624" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ba)"/>
+
+        <rect x="348" y="496" width="328" height="252" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.6"/>
+        <text x="360" y="524" class="s-txt" font-size="17" font-weight="900">🛠️ OUTILS</text>
+        <line x1="358" y1="582" x2="386" y2="582" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgTri(406, 582, "1", 18)}
+        <line x1="406" y1="566" x2="406" y2="548" class="s-line" stroke-width="2" marker-end="url(#ba)"/>
+        <g class="board-node ${canG("outils",0)||canG("outils",1)?"avail":""}" onclick="boardGain('outils',B.q.outils.tier>=1?'stone':'wood',1,0)"><circle cx="406" cy="528" r="19" class="s-shape hit-target" stroke-width="4"/><text x="406" y="534" class="s-txt" font-size="13" font-weight="900" text-anchor="middle">${o.tier>=1?"+1🪨":"+1🪵"}</text></g>
+        <line x1="424" y1="582" x2="452" y2="582" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("outils",0,{wood:1,stone:1})?"avail":""}" onclick="boardUpgrade('outils',{wood:1,stone:1},1,{icon:'🛠️',grantTool:true})"><rect x="456" y="562" width="68" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="490" y="588" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">1🪵1🪨</text>${o.tier>=1?`<line x1="462" y1="596" x2="518" y2="568" class="s-x"/>`:""}</g>
+        <line x1="524" y1="582" x2="554" y2="582" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <circle cx="580" cy="582" r="22" class="s-shape" stroke-width="2"/><text x="580" y="588" class="s-txt" font-size="15" font-weight="900" text-anchor="middle">+1★</text>${o.tier>=1?`<circle cx="580" cy="582" r="26" class="s-o"/>`:""}
+        <line x1="580" y1="604" x2="580" y2="638" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <rect x="370" y="644" width="284" height="60" rx="8" class="s-shape ${o.tier>=1?"s-act":""}" stroke-width="4.4"/><text x="512" y="680" class="s-txt" font-size="17" font-weight="900" text-anchor="middle">🛠️ −1 ressource (min 1)</text>
+
+        <!-- MAISONS (avec impôt +1🪵 OU évoluer 6★) -->
+        <rect x="692" y="8" width="360" height="366" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.6"/>
+        <text x="706" y="34" class="s-txt" font-size="17" font-weight="900">🏠 MAISONS (6★)</text>
+        <g class="board-node ${!B.over && h.used!==B.r && B.stock.length<4?"avail":""}" onclick="boardGain('maisons',h.tier===1?'fish':h.tier>=2?'stone':'wood',1,0)"><circle cx="1010" cy="34" r="20" class="s-shape hit-target" stroke-width="4"/><text x="1010" y="40" class="s-txt" font-size="13" font-weight="900" text-anchor="middle">${h.tier===1?"+1🐟":h.tier>=2?"+1🪨":"+1🪵"}</text></g>
+        <line x1="704" y1="88" x2="728" y2="88" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("maisons",0,{wood:1,fish:1})?"avail":""}" onclick="boardUpgrade('maisons',{wood:1,fish:1},1,{icon:'🏠'})"><rect x="732" y="68" width="80" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="772" y="94" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">1🪵 1🐟</text>${h.tier>=1?`<line x1="738" y1="102" x2="806" y2="74" class="s-x"/>`:""}</g>
+        <line x1="812" y1="88" x2="848" y2="88" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <circle cx="876" cy="88" r="23" class="s-shape" stroke-width="2"/><text x="876" y="94" class="s-txt" font-size="15" font-weight="900" text-anchor="middle">+1★</text>${h.tier>=1?`<circle cx="876" cy="88" r="27" class="s-o"/>`:""}
+        <line x1="899" y1="88" x2="940" y2="88" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgPause(958, 88, h.tier===1 && h.paused===B.r, 15)}
+        <path d="M 958 103 L 958 134 L 716 134 L 716 184 L 728 184" class="s-line" stroke-width="2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("maisons",1,{wood:1,stone:1})?"avail":""}" onclick="boardUpgrade('maisons',{wood:1,stone:1},2,{icon:'🏠'})"><rect x="732" y="164" width="80" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="772" y="190" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">1🪵 1🪨</text>${h.tier>=2?`<line x1="738" y1="198" x2="806" y2="170" class="s-x"/>`:""}</g>
+        <line x1="812" y1="184" x2="848" y2="184" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <circle cx="876" cy="184" r="23" class="s-shape" stroke-width="2"/><text x="876" y="190" class="s-txt" font-size="15" font-weight="900" text-anchor="middle">+2★</text>${h.tier>=2?`<circle cx="876" cy="184" r="27" class="s-o"/>`:""}
+        <line x1="899" y1="184" x2="940" y2="184" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgPause(958, 184, h.tier===2 && h.paused===B.r, 15)}
+        <path d="M 958 199 L 958 232 L 716 232 L 716 294 L 728 294" class="s-line" stroke-width="2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("maisons",2,{wood:2,fish:1,stone:1})?"avail":""}" onclick="boardUpgrade('maisons',{wood:2,fish:1,stone:1},3,{icon:'🏠'})"><rect x="732" y="274" width="118" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="791" y="300" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">2🪵 1🐟 1🪨</text>${h.tier>=3?`<line x1="738" y1="308" x2="844" y2="280" class="s-x"/>`:""}</g>
+        <line x1="850" y1="294" x2="890" y2="294" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <circle cx="922" cy="294" r="26" class="s-shape" stroke-width="2.2"/><text x="922" y="300" class="s-txt" font-size="16" font-weight="900" text-anchor="middle">+3★</text>${h.tier>=3?`<circle cx="922" cy="294" r="30" class="s-o"/>`:""}
+
+        <!-- TEMPLE (Offrande 1?→★ OU Bâtir 10★, −1 si 🔑) -->
+        <rect x="692" y="388" width="360" height="360" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.6"/>
+        <text x="706" y="414" class="s-txt" font-size="17" font-weight="900">⛩️ TEMPLE (10★)</text>
+        <g class="board-node ${canOff("temple",{any:1},null)?"avail":""}" onclick="boardOffer('temple',{any:1},B.q.temple.tier>=3?2:1,null,0)"><circle cx="1008" cy="414" r="22" class="s-shape hit-target" stroke-width="4"/><text x="1008" y="419" class="s-txt" font-size="12" font-weight="900" text-anchor="middle">1?→★</text></g>
+        <polygon points="742,440 770,468 742,496 714,468" class="s-shape" stroke-width="2.2"/><text x="742" y="474" class="s-txt" font-size="13" font-weight="900" text-anchor="middle">−1</text>${B.key?`<circle cx="742" cy="468" r="30" class="s-o"/>`:""}
+        <line x1="770" y1="468" x2="796" y2="468" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("temple",0,{wood:2,stone:1},true)?"avail":""}" onclick="boardUpgrade('temple',{wood:2,stone:1},2,{icon:'⛩️',isTemple:true})"><rect x="800" y="448" width="78" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="839" y="474" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">2🪵 1🪨</text>${t.tier>=1?`<line x1="806" y1="482" x2="872" y2="454" class="s-x"/>`:""}</g>
+        <line x1="878" y1="468" x2="906" y2="468" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <circle cx="932" cy="468" r="22" class="s-shape" stroke-width="2"/><text x="932" y="474" class="s-txt" font-size="15" font-weight="900" text-anchor="middle">+2★</text>${t.tier>=1?`<circle cx="932" cy="468" r="26" class="s-o"/>`:""}
+        <line x1="954" y1="468" x2="982" y2="468" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgPause(1000, 468, t.tier===1 && t.paused===B.r, 15)}
+        <path d="M 1000 483 L 1000 518 L 716 518 L 716 568 L 728 568" class="s-line" stroke-width="2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("temple",1,{fish:1,stone:2},true)?"avail":""}" onclick="boardUpgrade('temple',{fish:1,stone:2},3,{icon:'⛩️',isTemple:true})"><rect x="732" y="548" width="80" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="772" y="574" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">1🐟 2🪨</text>${t.tier>=2?`<line x1="738" y1="582" x2="806" y2="554" class="s-x"/>`:""}</g>
+        <line x1="812" y1="568" x2="848" y2="568" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <circle cx="876" cy="568" r="23" class="s-shape" stroke-width="2"/><text x="876" y="574" class="s-txt" font-size="15" font-weight="900" text-anchor="middle">+3★</text>${t.tier>=2?`<circle cx="876" cy="568" r="27" class="s-o"/>`:""}
+        <line x1="899" y1="568" x2="940" y2="568" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        ${svgPause(958, 568, t.tier===2 && t.paused===B.r, 15)}
+        <path d="M 958 583 L 958 618 L 716 618 L 716 676 L 728 676" class="s-line" stroke-width="2" marker-end="url(#ba)"/>
+        <g class="board-node ${can("temple",2,{wood:1,fish:1,stone:2},true)?"avail":""}" onclick="boardUpgrade('temple',{wood:1,fish:1,stone:2},5,{icon:'⛩️',isTemple:true})"><rect x="732" y="656" width="120" height="40" rx="6" class="s-shape hit-target" stroke-width="2"/><text x="792" y="682" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">1🪵 1🐟 2🪨</text>${t.tier>=3?`<line x1="738" y1="690" x2="846" y2="662" class="s-x"/>`:""}</g>
+        <line x1="852" y1="676" x2="892" y2="676" class="s-line" stroke-width="2.2" marker-end="url(#ba)"/>
+        <circle cx="926" cy="676" r="28" class="s-shape" stroke-width="2.4"/><text x="926" y="682" class="s-txt" font-size="16" font-weight="900" text-anchor="middle">+5★</text>${t.tier>=3?`<circle cx="926" cy="676" r="32" class="s-o"/>`:""}
+      </svg>`;
+    }
+
+    function setZoom(z) { boardZoom = Math.max(80, Math.min(200, z)); document.getElementById("z-rst").textContent = `${boardZoom}%`; if (B) renderBoard(); }
+    document.getElementById("z-out").addEventListener("click", () => setZoom(boardZoom - 20));
+    document.getElementById("z-in").addEventListener("click", () => setZoom(boardZoom + 20));
+    document.getElementById("z-rst").addEventListener("click", () => setZoom(window.innerWidth < 640 ? 135 : 110));
+
+    document.getElementById("b-action").addEventListener("click", () => {
+      if (viewType === "full") {
+        if (F.over) { initFrame(); return; }
+        if (F.queue[0].type === "round") { frameNextRound(); return; }
+        F.msg = `→ ${F.queue[0].name}`; advanceFrame(0);
+      } else if (styleType === "btn") {
+        sbNextRound();
+      } else {
+        boardNextRound();
+      }
+    });
+    document.getElementById("b-shuffle").addEventListener("click", () => {
+      if (viewType === "full") initFrame();
+      else if (styleType === "btn") initSheetBtn();
+      else initBoard();
+    });
+
+    syncViews();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SSSA — V0</title>
+  <style>
+    :root {
+      --bg: #f3f0e8;
+      --surface: #fffdf9;
+      --surface-alt: #ebe6db;
+      --surface-hover: #e3ddd0;
+      --fg: #1b1917;
+      --muted: #6c665d;
+      --border: #ddd6c7;
+      --border-strong: #bfb6a4;
+
+      --primary: #0f766e;
+      --primary-hover: #0d655e;
+      --primary-soft: rgba(15, 118, 110, 0.12);
+      --primary-fg: #ffffff;
+
+      --gold: #b45309;
+      --gold-soft: rgba(217, 119, 6, 0.14);
+      --warn: #c2410c;
+      --warn-soft: rgba(194, 65, 12, 0.13);
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.13);
+      --danger: #dc2626;
+
+      --shadow-sm: 0 1px 2px rgba(27, 25, 23, 0.06);
+      --shadow-md: 0 8px 24px -6px rgba(27, 25, 23, 0.10), 0 2px 6px rgba(27, 25, 23, 0.05);
+      --r-sm: 10px;
+      --r-md: 16px;
+      --r-lg: 22px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c1218;
+        --surface: #141d27;
+        --surface-alt: #1c2836;
+        --surface-hover: #243345;
+        --fg: #f1f5f9;
+        --muted: #93a3b8;
+        --border: #253447;
+        --border-strong: #374c66;
+
+        --primary: #14b8a6;
+        --primary-hover: #2dd4bf;
+        --primary-soft: rgba(20, 184, 166, 0.16);
+        --primary-fg: #042f2e;
+
+        --gold: #fbbf24;
+        --gold-soft: rgba(251, 191, 36, 0.15);
+        --warn: #fb923c;
+        --warn-soft: rgba(251, 146, 60, 0.16);
+        --ok: #4ade80;
+        --ok-soft: rgba(74, 222, 128, 0.15);
+        --danger: #f87171;
+
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 10px 28px -6px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c1218;
+      --surface: #141d27;
+      --surface-alt: #1c2836;
+      --surface-hover: #243345;
+      --fg: #f1f5f9;
+      --muted: #93a3b8;
+      --border: #253447;
+      --border-strong: #374c66;
+
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --primary-fg: #042f2e;
+
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.15);
+      --warn: #fb923c;
+      --warn-soft: rgba(251, 146, 60, 0.16);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.15);
+      --danger: #f87171;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(16px, 1.4vw, 19px);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+
+    body.mode-full {
+      height: 100dvh;
+      overflow: hidden;
+      padding-bottom: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: clamp(8px, 1.3vh, 18px) clamp(12px, 2.2vw, 28px) 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.mode-full .wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      padding-bottom: clamp(8px, 1.2vh, 14px);
+    }
+
+    body.mode-full .dock {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== TOPBAR ==================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: clamp(10px, 1.4vh, 16px);
+      flex-shrink: 0;
+    }
+
+    .order-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      border-radius: 13px;
+      padding: 0 14px;
+      height: clamp(44px, 4.5vw, 50px);
+      font-size: clamp(14.5px, 1.5vw, 17px);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .order-btn:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+    .order-btn:active { transform: scale(0.97); }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .order-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1.5px solid transparent;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .order-row.current {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .order-row.done {
+      opacity: 0.52;
+    }
+
+    .order-row-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .order-num {
+      min-width: 24px;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .order-sep {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+
+    .order-sep::before,
+    .order-sep::after {
+      content: "";
+      flex: 1;
+      height: 1.5px;
+      background: var(--border);
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 38px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .seg button:hover:not(.active) {
+      color: var(--fg);
+      background: var(--surface-alt);
+    }
+
+    .seg button.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ibtn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      border-radius: 13px;
+      width: clamp(44px, 4.5vw, 50px);
+      height: clamp(44px, 4.5vw, 50px);
+      font-size: clamp(17px, 1.8vw, 21px);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .ibtn:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+    .ibtn:active { transform: scale(0.95); }
+    .ibtn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    /* ==================== COMPACT HUD ==================== */
+    .hud {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-md);
+      padding: clamp(10px, 1.4vw, 16px) clamp(12px, 1.8vw, 20px);
+      margin-bottom: clamp(12px, 1.8vh, 20px);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 780px) {
+      .hud {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+      }
+    }
+
+    .hud-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 780px) {
+      .hud-stats {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: clamp(8px, 1.1vw, 12px) clamp(10px, 1.6vw, 18px);
+      font-variant-numeric: tabular-nums;
+      min-height: clamp(46px, 5.5vh, 56px);
+    }
+
+    .stat-lbl {
+      font-size: clamp(11px, 1.1vw, 13px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: clamp(18px, 2vw, 24px);
+      font-weight: 900;
+      color: var(--fg);
+    }
+
+    .stat-pill.vp {
+      background: var(--gold-soft);
+    }
+    .stat-pill.vp .stat-val,
+    .stat-pill.vp .stat-lbl {
+      color: var(--gold);
+    }
+
+    .hud-slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(6px, 1vw, 12px);
+      flex: 1;
+    }
+
+    .slot {
+      min-height: clamp(46px, 5.5vh, 56px);
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 2px dashed var(--border-strong);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: clamp(16px, 1.9vw, 23px);
+      font-weight: 900;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+
+    .slot.on {
+      border: 2px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--fg);
+    }
+
+    /* ==================== BADGES ==================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(13px, 1.25vw, 16px);
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.pause { background: var(--warn-soft); color: var(--warn); }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.vp { background: var(--gold-soft); color: var(--gold); }
+    .badge.accent { background: var(--primary-soft); color: var(--primary); }
+
+    /* ==================== BUTTONS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 14px;
+      padding: clamp(11px, 1.4vw, 15px) clamp(18px, 2.2vw, 26px);
+      font-size: clamp(15px, 1.5vw, 18px);
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 50px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      transition: transform 0.1s, border-color 0.15s, background 0.15s, opacity 0.15s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.34; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.12);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-alt);
+      border-radius: 14px;
+      padding: 13px 16px;
+    }
+
+    .settings-lbl {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .settings-lbl strong {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .settings-lbl span {
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Full 1x1 Action Cards */
+    .act-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: clamp(9px, 1.4vh, 18px) clamp(14px, 2vw, 24px);
+      min-height: clamp(50px, 7.6vh, 86px);
+      border-radius: 16px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--fg);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+
+    .act-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: var(--shadow-sm);
+    }
+    .act-btn:active:not(:disabled) { transform: scale(0.985); }
+    .act-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+
+    .act-btn.gain {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .act-btn.gain:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .act-btn.gain:hover:not(:disabled) .act-kind,
+    .act-btn.gain:hover:not(:disabled) .act-val {
+      color: var(--primary-fg);
+    }
+
+    .act-btn.loop {
+      border-color: var(--warn);
+      border-style: dashed;
+      background: var(--warn-soft);
+    }
+
+    .act-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .act-kind {
+      font-size: clamp(11.5px, 1.1vw, 14px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .act-title {
+      font-size: clamp(17px, 1.9vw, 23px);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .act-val {
+      font-size: clamp(19px, 2.2vw, 27px);
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: clamp(7px, 1vw, 11px) clamp(12px, 1.5vw, 18px);
+      border-radius: 12px;
+      color: var(--fg);
+    }
+
+    .act-btn.gain .act-val {
+      border-color: transparent;
+      background: var(--surface);
+      color: var(--primary);
+    }
+
+    .act-btn.gain:hover:not(:disabled) .act-val {
+      background: rgba(255, 255, 255, 0.2);
+      color: var(--primary-fg);
+    }
+
+    /* ==================== FULL 1x1 STAGE ==================== */
+    #pane-full {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.2vh, 14px);
+    }
+
+    .stage {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: clamp(14px, 2vh, 28px) clamp(16px, 2.4vw, 32px);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(10px, 1.6vh, 22px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: var(--card-accent, var(--primary));
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .stage-title {
+      font-size: clamp(24px, 3.8vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.1;
+    }
+
+    .stage-sub {
+      font-size: clamp(14.5px, 1.6vw, 20px);
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .stage-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 2vh, 28px);
+      width: 100%;
+    }
+
+    .hero-frame {
+      flex: 1 1 0;
+      min-height: 64px;
+      max-height: 34vh;
+      width: min(100%, 300px);
+      border-radius: 24px;
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 1.8vh, 22px);
+    }
+
+    .hero-frame svg {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .choice-col {
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(7px, 1.1vh, 12px);
+    }
+
+    @media (min-width: 860px) {
+      .stage-body {
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: center;
+      }
+      .hero-frame {
+        flex: 0 1 44%;
+        width: auto;
+        height: auto;
+        min-height: 0;
+        max-height: 100%;
+      }
+      .choice-col {
+        flex: 1 1 56%;
+        justify-content: center;
+        min-height: 0;
+      }
+    }
+
+    /* Peek Bar */
+    .peek {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--r-md);
+      padding: clamp(9px, 1.2vh, 14px) clamp(14px, 2vw, 22px);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .peek:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .peek-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      font-size: clamp(16px, 1.6vw, 20px);
+    }
+
+    .peek-illus {
+      width: clamp(48px, 5vw, 66px);
+      height: clamp(36px, 3.8vw, 50px);
+      flex-shrink: 0;
+    }
+
+    /* ==================== FEUILLE SSSA ==================== */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: clamp(12px, 1.8vh, 18px);
+    }
+
+    .pill {
+      flex: 0 0 auto;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: clamp(8px, 1vw, 11px) clamp(15px, 1.8vw, 22px);
+      font-size: clamp(14px, 1.4vw, 17px);
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill:hover:not(.active) { color: var(--fg); border-color: var(--border-strong); }
+    .pill.active {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(12px, 1.8vw, 20px);
+    }
+    @media (min-width: 820px) {
+      .grid-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1520px) {
+      .grid-cards { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .fil {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-md);
+      padding: clamp(14px, 1.8vw, 22px);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: opacity 0.15s, border-color 0.15s;
+    }
+    .fil::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--card-accent, var(--primary));
+    }
+    .fil.done { opacity: 0.5; }
+
+    .fil-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .fil-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .fil-name {
+      font-weight: 900;
+      font-size: clamp(19px, 2vw, 24px);
+      line-height: 1.2;
+    }
+
+    .trade-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .trade-chip {
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--fg);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: clamp(14px, 1.35vw, 16.5px);
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .trade-chip:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .trade-chip:disabled { opacity: 0.3; cursor: not-allowed; border-color: var(--border); background: var(--surface-alt); }
+
+    /* ==================== SSSA SVG ==================== */
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .s-shape { fill: var(--surface); stroke: var(--border-strong); }
+    .s-muted { fill: var(--surface-alt); stroke: var(--border-strong); }
+    .s-line { stroke: var(--border-strong); fill: none; }
+    .s-loop { stroke: var(--warn); fill: none; }
+    .s-txt { fill: var(--fg); font-family: inherit; user-select: none; }
+    .s-sub { fill: var(--muted); font-family: inherit; user-select: none; }
+    .s-act { stroke: var(--primary) !important; stroke-width: 3.5 !important; fill: var(--primary-soft) !important; }
+    .s-x { stroke: var(--danger); stroke-width: 3; stroke-linecap: round; }
+
+    .board-node { cursor: default; }
+    .board-node.avail { cursor: pointer; }
+    .board-node.avail .hit-target {
+      stroke: var(--primary) !important;
+      filter: drop-shadow(0 0 5px rgba(15, 118, 110, 0.45));
+    }
+    .board-node.avail:hover { opacity: 0.85; }
+    .board-node.avail:active { opacity: 0.65; }
+
+    /* ==================== TOUR BUBBLE TUTORIAL ==================== */
+    .tour-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: auto;
+    }
+
+    .tour-spot {
+      position: fixed;
+      border-radius: 16px;
+      border: 3px solid var(--primary);
+      box-shadow: 0 0 0 9999px rgba(10, 15, 22, 0.72), 0 0 24px rgba(20, 184, 166, 0.45);
+      pointer-events: none;
+      transition: top 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease;
+      z-index: 81;
+    }
+
+    .tour-bubble {
+      position: fixed;
+      z-index: 82;
+      width: min(360px, calc(100vw - 24px));
+      background: var(--surface);
+      color: var(--fg);
+      border: 2px solid var(--primary);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: top 0.22s ease, left 0.22s ease;
+    }
+
+    .tour-arrow {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: var(--surface);
+      border-left: 2px solid var(--primary);
+      border-top: 2px solid var(--primary);
+      transform: rotate(45deg);
+    }
+
+    .tour-arrow.top { top: -9px; }
+    .tour-arrow.bottom { bottom: -9px; transform: rotate(225deg); }
+
+    .tour-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tour-step {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+
+    .tour-title {
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .tour-text {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .tour-text strong { color: var(--fg); }
+
+    .tour-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .tour-foot .btn {
+      min-height: 40px;
+      padding: 7px 14px;
+      font-size: 14px;
+    }
+
+    /* ==================== MODAL ==================== */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(12, 18, 24, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 2vw, 24px);
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: clamp(18px, 2.4vw, 28px);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .evo-item {
+      background: var(--surface-alt);
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .evo-item.current {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .evo-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 900;
+      font-size: clamp(16px, 1.6vw, 19px);
+    }
+    .evo-meta {
+      font-size: clamp(14.5px, 1.35vw, 16.5px);
+      color: var(--muted);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    /* ==================== BOTTOM DOCK ==================== */
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-top: 1.5px solid var(--border);
+      padding: 10px clamp(12px, 2.2vw, 28px) calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .dock-in {
+      width: 100%;
+      max-width: 1680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .toast {
+      font-size: clamp(15px, 1.5vw, 18px);
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .end {
+      text-align: center;
+      padding: clamp(24px, 5vh, 48px) 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      gap: 14px;
+    }
+    .end .big {
+      font-size: clamp(56px, 9vw, 88px);
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.05;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- ==================== TOPBAR ==================== -->
+    <header class="topbar">
+      <button id="b-order" class="order-btn" type="button" title="Voir l'ordre des cartes" aria-label="Ordre des cartes">
+        <span>🗂️</span>
+        <span>Ordre des cartes</span>
+      </button>
+      <div class="top-actions">
+        <button id="b-guide" class="ibtn" type="button" title="Tutoriel guidé" aria-label="Tutoriel">?</button>
+        <button id="b-settings" class="ibtn" type="button" title="Paramètres" aria-label="Paramètres">⚙️</button>
+      </div>
+    </header>
+
+    <!-- ==================== COMPACT HUD ==================== -->
+    <div id="shared-hud" class="hud">
+      <div class="hud-stats">
+        <div class="stat-pill" title="Manche en cours">
+          <span class="stat-lbl">Manche</span>
+          <span class="stat-val" id="h-round">1/8</span>
+        </div>
+        <div class="stat-pill" title="Cartes restantes">
+          <span class="stat-lbl">Cartes</span>
+          <span class="stat-val" id="h-left">16/16</span>
+        </div>
+        <div class="stat-pill vp" title="Étoiles">
+          <span class="stat-val" id="h-vp">★ 0</span>
+        </div>
+      </div>
+      <div class="hud-slots" id="h-slots" aria-label="Ressources en stock (4 lots)"></div>
+    </div>
+
+    <!-- ==================== FULL 1×1 (BOUTONS) ==================== -->
+    <section id="pane-full">
+      <div class="stage-wrap">
+        <div id="stage-card" class="stage"></div>
+        <div id="peek-bar" class="peek hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== FEUILLE (SSSA) ==================== -->
+    <section id="pane-sheet" class="hidden">
+      <div id="s-pills" class="pills"></div>
+      <div id="sssa-list" class="grid-cards"></div>
+    </section>
+  </div>
+
+  <!-- Fixed Bottom Dock -->
+  <div id="dock" class="dock">
+    <div class="dock-in">
+      <div id="toast" class="toast">V0 · Manche 1</div>
+      <button id="b-action" class="btn btn-primary" style="padding:10px 22px;" type="button">Passer →</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-bg hidden" onclick="if(event.target===this)closeSettings()">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head">
+        <div style="font-size:18px;font-weight:900;">⚙️ Paramètres</div>
+        <button type="button" class="ibtn" onclick="closeSettings()" aria-label="Fermer">✕</button>
+      </div>
+      <div class="settings-list">
+        <div class="settings-row">
+          <div class="settings-lbl">
+            <strong>Affichage</strong>
+            <span>Boutons (Full 1×1) ou graphes (Feuille)</span>
+          </div>
+          <div class="seg" role="tablist" aria-label="Mode de vue">
+            <button id="v-full" class="active" type="button" role="tab">Full 1×1</button>
+            <button id="v-sheet" type="button" role="tab">Feuille</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-lbl">
+            <strong>Apparence</strong>
+            <span id="theme-status">Thème système</span>
+          </div>
+          <button id="b-theme" type="button" class="btn" style="min-height:42px;padding:8px 14px;">◐ Changer</button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-lbl">
+            <strong>Partie en cours</strong>
+            <span>Mélanger les 16 cartes et repartir Manche 1</span>
+          </div>
+          <button id="b-restart" type="button" class="btn btn-danger" style="min-height:42px;padding:8px 14px;">↻ Recommencer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bubble Tutorial Layer -->
+  <div id="tour-layer" class="tour-layer hidden" onclick="if(event.target===this)closeTour()">
+    <div id="tour-spot" class="tour-spot"></div>
+    <div id="tour-bubble" class="tour-bubble" role="dialog" aria-live="polite">
+      <div id="tour-arrow" class="tour-arrow top"></div>
+      <div class="tour-head">
+        <span id="tour-step" class="tour-step">1 / 7</span>
+        <button type="button" class="ibtn" style="width:32px;height:32px;font-size:14px;" onclick="closeTour()" aria-label="Fermer le tutoriel">✕</button>
+      </div>
+      <h3 id="tour-title" class="tour-title"></h3>
+      <p id="tour-text" class="tour-text"></p>
+      <div class="tour-foot">
+        <button id="tour-prev" type="button" class="btn" onclick="stepTour(-1)">← Précédent</button>
+        <button id="tour-next" type="button" class="btn btn-primary" onclick="stepTour(1)">Suivant →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Order Modal -->
+  <div id="order-modal" class="modal-bg hidden" onclick="if(event.target===this)closeOrder()">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-head">
+        <div id="order-title" style="font-size:18px;font-weight:900;">🗂️ Ordre des cartes</div>
+        <button type="button" class="ibtn" onclick="closeOrder()" aria-label="Fermer">✕</button>
+      </div>
+      <div id="order-list" class="order-list"></div>
+    </div>
+  </div>
+
+  <!-- Evolution Modal -->
+  <div id="evo-modal" class="modal-bg hidden" onclick="if(event.target===this)closeEvo()">
+    <div class="modal">
+      <div class="modal-head">
+        <div id="evo-title" style="font-size:18px;font-weight:900;">Évolutions</div>
+        <button type="button" class="ibtn" onclick="closeEvo()" aria-label="Fermer">✕</button>
+      </div>
+      <div id="evo-svg" class="svg-wrap"></div>
+      <div id="evo-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== ACCENTS & ILLUSTRATIONS ====================
+    const ACCENTS = {
+      peche: "#0284c7",
+      foret: "#15803d",
+      carriere: "#64748b",
+      marche: "#d97706",
+      commerce: "#2563eb",
+      outils: "#475569",
+      logement: "#ea580c",
+      temple: "#7c3aed"
+    };
+
+    function getIllus(type, nodeId = "N0") {
+      const lv = nodeId.startsWith("N3") ? 3 : nodeId.startsWith("N2") ? 2 : nodeId.startsWith("N1") ? 1 : 0;
+      const svgs = {
+        peche: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <path d="M10 88 Q35 72 60 88 T110 88 T150 88 L150 112 L10 112 Z" fill="#0284c7" opacity="0.25"/>
+          <path d="M10 98 Q35 84 60 98 T110 98 T150 98" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="78" cy="54" rx="40" ry="22" fill="#0ea5e9"/>
+          <polygon points="112,54 144,32 138,54 144,76" fill="#0284c7"/>
+          <circle cx="56" cy="48" r="5" fill="#fff"/><circle cx="55" cy="48" r="2.5" fill="#0f172a"/>
+          ${lv >= 1 ? `<circle cx="28" cy="30" r="8" fill="#38bdf8" opacity="0.8"/>` : ""}
+          ${lv >= 2 ? `<polygon points="16,86 48,86 40,98 22,98" fill="#d97706"/>` : ""}
+        </svg>`,
+        foret: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <rect x="12" y="96" width="136" height="14" rx="7" fill="#16a34a" opacity="0.22"/>
+          <rect x="44" y="68" width="14" height="32" rx="3" fill="#92400e"/>
+          <polygon points="51,14 20,76 82,76" fill="#15803d"/>
+          <polygon points="51,32 26,78 76,78" fill="#16a34a"/>
+          <rect x="102" y="62" width="16" height="38" rx="3" fill="#78350f"/>
+          <polygon points="110,6 74,72 146,72" fill="#166534"/>
+          <polygon points="110,26 82,76 138,76" fill="#22c55e"/>
+          ${lv >= 1 ? `<circle cx="80" cy="92" r="13" fill="#d97706" stroke="var(--surface)" stroke-width="3"/>` : ""}
+          ${lv >= 3 ? `<circle cx="80" cy="24" r="13" fill="#fbbf24"/>` : ""}
+        </svg>`,
+        carriere: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <polygon points="14,104 62,22 114,104" fill="#64748b"/>
+          <polygon points="62,22 86,104 114,104" fill="#475569"/>
+          <polygon points="74,104 112,38 148,104" fill="#94a3b8"/>
+          <polygon points="112,38 130,104 148,104" fill="#64748b"/>
+          <polygon points="62,22 50,44 62,38 72,46" fill="#e2e8f0"/>
+          ${lv >= 1 ? `<rect x="24" y="82" width="34" height="22" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="3"/>` : ""}
+          ${lv >= 2 ? `<rect x="64" y="82" width="34" height="22" rx="4" fill="#fbbf24" stroke="#78350f" stroke-width="3"/>` : ""}
+        </svg>`,
+        marche: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <rect x="24" y="48" width="112" height="56" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="4"/>
+          <path d="M16 48 L28 18 L132 18 L144 48 Z" fill="#dc2626"/>
+          <path d="M44 18 L40 48 M70 18 L70 48 M96 18 L98 48 M120 18 L124 48" stroke="#fff" stroke-width="10"/>
+          <rect x="44" y="66" width="72" height="24" rx="6" fill="#f59e0b"/>
+        </svg>`,
+        commerce: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <rect x="22" y="44" width="116" height="60" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="4"/>
+          <polygon points="14,48 80,14 146,48" fill="#1d4ed8"/>
+          <circle cx="80" cy="74" r="18" fill="none" stroke="#d97706" stroke-width="5" stroke-dasharray="22 8"/>
+          <text x="80" y="81" font-size="18" font-weight="900" fill="#1e3a8a" text-anchor="middle">⇄</text>
+        </svg>`,
+        outils: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <circle cx="80" cy="60" r="38" fill="none" stroke="#64748b" stroke-width="14" stroke-dasharray="18 12"/>
+          <circle cx="80" cy="60" r="22" fill="var(--surface)" stroke="#475569" stroke-width="5"/>
+          <rect x="74" y="20" width="12" height="80" rx="5" fill="#d97706" transform="rotate(-42 80 60)"/>
+          <rect x="52" y="18" width="44" height="18" rx="5" fill="#334155" transform="rotate(-42 80 60)"/>
+        </svg>`,
+        logement: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <rect x="38" y="54" width="84" height="52" rx="6" fill="#fbbf24" stroke="#b45309" stroke-width="4"/>
+          <polygon points="24,58 80,14 136,58" fill="#ea580c"/>
+          <rect x="68" y="72" width="24" height="34" rx="4" fill="#7c2d12"/>
+          ${lv >= 2 ? `<rect x="14" y="70" width="32" height="36" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="3"/><polygon points="8,72 30,48 52,72" fill="#dc2626"/>` : ""}
+          ${lv >= 3 ? `<rect x="114" y="70" width="32" height="36" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="3"/><polygon points="108,72 130,48 152,72" fill="#dc2626"/>` : ""}
+        </svg>`,
+        temple: `<svg viewBox="0 0 160 120" style="width:100%;height:100%;">
+          <circle cx="80" cy="34" r="24" fill="#fbbf24" opacity="0.35"/>
+          <rect x="18" y="86" width="124" height="20" rx="4" fill="#7c3aed"/>
+          ${lv >= 1 ? `<rect x="34" y="64" width="92" height="22" rx="4" fill="#8b5cf6"/>` : ""}
+          ${lv >= 2 ? `<rect x="52" y="42" width="56" height="22" rx="4" fill="#a78bfa"/>` : ""}
+          <polygon points="48,44 80,12 112,44" fill="#fbbf24"/>
+          <rect x="70" y="74" width="20" height="32" rx="10" fill="#fef08a"/>
+        </svg>`
+      };
+      return svgs[type] || "";
+    }
+
+    // ==================== THEME & SETTINGS ====================
+    function isDarkTheme() {
+      const r = document.documentElement;
+      return r.getAttribute("data-theme") === "dark" ||
+        (!r.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+    }
+
+    function updateThemeStatus() {
+      const el = document.getElementById("theme-status");
+      if (el) el.textContent = isDarkTheme() ? "Mode sombre" : "Mode clair";
+    }
+
+    function openSettings() {
+      closeOrder();
+      updateThemeStatus();
+      document.getElementById("settings-modal").classList.remove("hidden");
+    }
+
+    function closeSettings() {
+      document.getElementById("settings-modal").classList.add("hidden");
+    }
+
+    function openOrder() {
+      closeSettings();
+      closeEvo();
+      const list = document.getElementById("order-list");
+      const title = document.getElementById("order-title");
+
+      if (viewType === "full") {
+        const roundIdx = G.queue.findIndex(x => x.type === "round");
+        const remaining = roundIdx >= 0 ? G.queue.slice(0, roundIdx) : G.queue.filter(x => x.type !== "round");
+        const played = roundIdx >= 0 ? G.queue.slice(roundIdx + 1) : [];
+        title.textContent = `🗂️ Ordre de la pile — Manche ${G.r}/${G.maxR}`;
+
+        const renderRow = (c, idx, isDone) => {
+          const nd = currentNode(c);
+          const pau = c.paused === G.r;
+          const isCur = !isDone && idx === 0;
+          const isNext = !isDone && idx === 1;
+          return `<div class="order-row ${isCur ? "current" : isDone ? "done" : ""}">
+            <div class="order-row-left">
+              <span class="order-num">${isDone ? "✓" : idx + 1}</span>
+              <span>${c.icon} ${c.name}</span>
+              <span class="badge">${nd.code}</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${pau ? `<span class="badge pause">||</span>` : nd.vp ? `<span class="badge vp">${nd.vp}★</span>` : ""}
+              ${isCur ? `<span class="badge accent">Active</span>` : isNext ? `<span class="badge">Suiv.</span>` : ""}
+            </div>
+          </div>`;
+        };
+
+        let html = remaining.length
+          ? remaining.map((c, i) => renderRow(c, i, false)).join("")
+          : `<div class="order-row done" style="justify-content:center;">Toutes les cartes de la manche ont été passées</div>`;
+        if (played.length) {
+          html += `<div class="order-sep">Fin de manche ${G.r}</div>`;
+          html += played.map((c, i) => renderRow(c, i, true)).join("");
+        }
+        list.innerHTML = html;
+      } else {
+        title.textContent = `🗂️ Cartes — Manche ${G.r}/${G.maxR}`;
+        list.innerHTML = G.cards.map((c, i) => {
+          const nd = currentNode(c);
+          const u = c.used === G.r;
+          const pau = c.paused === G.r;
+          return `<div class="order-row ${u ? "done" : ""}">
+            <div class="order-row-left">
+              <span class="order-num">${i + 1}</span>
+              <span>${c.icon} ${c.name}</span>
+              <span class="badge">${nd.code}</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${pau ? `<span class="badge pause">||</span>` : u ? `<span class="badge ok">✓</span>` : nd.vp ? `<span class="badge vp">${nd.vp}★</span>` : `<span class="badge">À jouer</span>`}
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      document.getElementById("order-modal").classList.remove("hidden");
+    }
+
+    function closeOrder() {
+      document.getElementById("order-modal").classList.add("hidden");
+    }
+
+    document.getElementById("b-order").addEventListener("click", openOrder);
+    document.getElementById("b-settings").addEventListener("click", openSettings);
+    document.getElementById("b-theme").addEventListener("click", () => {
+      document.documentElement.setAttribute("data-theme", isDarkTheme() ? "light" : "dark");
+      updateThemeStatus();
+    });
+    document.getElementById("b-restart").addEventListener("click", () => {
+      closeSettings();
+      initGame();
+    });
+
+    // ==================== EXACT V0 16-CARD GRAPH DEFINITIONS ====================
+    const IC = { wood: "🪵", fish: "🐟", stone: "🪨" };
+    function fmt(obj, sep = " ") {
+      if (!obj) return "";
+      return Object.entries(obj).filter(([,v]) => v > 0).map(([k,v]) => `${v}${IC[k]}`).join(sep);
+    }
+    function fmtOptions(opts) {
+      return opts.map(o => fmt(o)).join(" / ");
+    }
+
+    const DEFS = {
+      peche: {
+        name: "Pêche", icon: "🐟", group: "prod", start: "N0",
+        nodes: {
+          N0: { code: "BERG", title: "Berge aux filets", vp: 0, action: { label: "Lancer le filet", gain: { fish: 1 } }, next: [{ to: "N1.1", label: "Construire une nasse", cost: { fish: 1 } }, { to: "N1.2", label: "Ouvrir la mangrove", cost: { fish: 1 } }] },
+          "N1.1": { code: "NASS", title: "Récif à nasses", vp: 0, action: { label: "Relever les nasses", gain: { fish: 2 } }, next: [{ to: "N2", label: "Gréer le grand canoë", cost: { wood: 1, fish: 1 } }] },
+          "N1.2": { code: "LAGU", title: "Lagune boisée", vp: 0, action: { label: "Pêcher & glaner", gain: { fish: 1, wood: 1 } }, next: [{ to: "N2", label: "Gréer le grand canoë", cost: { wood: 1, fish: 1 } }] },
+          N2: { code: "FLOT", title: "Flottille côtière", vp: 0, action: { label: "Grande marée", gain: { wood: 1, fish: 2 } }, next: [] }
+        },
+        layout: {
+          w: 440, h: 170,
+          pos: { N0: [54, 85], "N1.1": [210, 42], "N1.2": [210, 128], N2: [380, 85] },
+          edges: [["N0","N1.1","1🐟"],["N0","N1.2","1🐟"],["N1.1","N2","1🪵1🐟"],["N1.2","N2","1🪵1🐟"]]
+        }
+      },
+      foret: {
+        name: "Forêt", icon: "🪵", group: "prod", start: "N0",
+        nodes: {
+          N0: { code: "CLAI", title: "Clairière sauvage", vp: 0, action: { label: "Ramasser le bois", gain: { wood: 1 } }, next: [{ to: "N1", label: "Installer la scierie", cost: { wood: 1, fish: 1 } }] },
+          N1: { code: "SCIE", title: "Scierie rustique", vp: 1, action: { label: "Débiter des troncs", gain: { wood: 1 } }, next: [{ to: "N2", label: "Bâtir la charpenterie", cost: { wood: 1, stone: 1 } }] },
+          N2: { code: "CHAR", title: "Charpenterie", vp: 2, action: { label: "Coupe du domaine", gain: { wood: 2 } }, next: [{ to: "N3", label: "Consacrer la futaie", cost: { wood: 2, stone: 2 } }] },
+          N3: { code: "BOSQ", title: "Bosquet sacré", vp: 5, action: null, next: [] }
+        },
+        layout: {
+          w: 460, h: 120,
+          pos: { N0: [48, 60], N1: [176, 60], N2: [304, 60], N3: [414, 60] },
+          edges: [["N0","N1","1🪵1🐟"],["N1","N2","1🪵1🪨"],["N2","N3","2🪵2🪨"]]
+        }
+      },
+      carriere: {
+        name: "Carrière", icon: "🪨", group: "prod", start: "N0",
+        nodes: {
+          N0: { code: "ROCH", title: "Affleurement brut", vp: 0, action: null, next: [{ to: "N1.1", label: "Étaiement en bois", cost: { wood: 2 } }, { to: "N1.2", label: "Équipe de portage", cost: { fish: 2 } }] },
+          "N1.1": { code: "GALE", title: "Galerie étayée", vp: 0, action: { label: "Tailler un bloc", gain: { stone: 1 } }, next: [{ to: "N2", label: "Creuser la fosse", cost: { wood: 2, fish: 1 } }] },
+          "N1.2": { code: "CAMP", title: "Camp des tailleurs", vp: 0, action: { label: "Extraire un bloc", gain: { stone: 1 } }, next: [{ to: "N2", label: "Creuser la fosse", cost: { wood: 1, fish: 2 } }] },
+          N2: { code: "CARR", title: "Grande carrière", vp: 2, action: { label: "Blocs de taille", gain: { stone: 2 } }, next: [] }
+        },
+        layout: {
+          w: 440, h: 170,
+          pos: { N0: [54, 85], "N1.1": [210, 42], "N1.2": [210, 128], N2: [380, 85] },
+          edges: [["N0","N1.1","2🪵"],["N0","N1.2","2🐟"],["N1.1","N2","2🪵1🐟"],["N1.2","N2","1🪵2🐟"]]
+        }
+      },
+      marche: {
+        name: "Marché", icon: "⚖️", group: "comm", start: "N0",
+        nodes: {
+          N0: { code: "ÉTAL", title: "Étal du port", vp: 0, action: { label: "Troc de pierre", costOptions: [{ wood: 1 }, { fish: 1 }], gain: { stone: 1 } }, next: [{ to: "N1.1", label: "Halle des bûcherons", cost: { wood: 2 } }, { to: "N1.2", label: "Criée des pêcheurs", cost: { fish: 2 } }] },
+          "N1.1": { code: "HALL", title: "Halle au bois", vp: 0, action: { label: "Échange forestier", costOptions: [{ wood: 1 }], gain: { fish: 1, stone: 1 } }, next: [{ to: "N2", label: "Fonder le bazar", cost: { wood: 1, stone: 1 } }] },
+          "N1.2": { code: "CRIÉ", title: "Criée marine", vp: 0, action: { label: "Échange côtier", costOptions: [{ fish: 1 }], gain: { wood: 1, stone: 1 } }, next: [{ to: "N2", label: "Fonder le bazar", cost: { stone: 1, fish: 1 } }] },
+          N2: { code: "BAZA", title: "Grand bazar", vp: 0, action: { label: "Caravane abondante", costOptions: [{ wood: 1 }, { fish: 1 }, { stone: 1 }], gain: { wood: 1, fish: 1, stone: 1 } }, next: [] }
+        },
+        layout: {
+          w: 450, h: 170,
+          pos: { N0: [54, 85], "N1.1": [215, 42], "N1.2": [215, 128], N2: [386, 85] },
+          edges: [["N0","N1.1","2🪵"],["N0","N1.2","2🐟"],["N1.1","N2","1🪵1🪨"],["N1.2","N2","1🪨1🐟"]]
+        }
+      },
+      commerce: {
+        name: "Commerce", icon: "🏪", group: "comm", start: "N0",
+        nodes: {
+          N0: { code: "COMP", title: "Comptoir côtier", vp: 0, action: { label: "Panier mixte", costOptions: [{ fish: 2 }, { wood: 2 }], gain: { wood: 1, fish: 1 } }, next: [{ to: "N1.1", label: "Bourse du bois", cost: { fish: 1 } }, { to: "N1.2", label: "Bourse du poisson", cost: { wood: 1 } }] },
+          "N1.1": { code: "BOIS", title: "Bourse du bois", vp: 0, action: { label: "Cargaison de bois", costOptions: [{ fish: 2 }, { stone: 2 }], gain: { wood: 3 } }, next: [{ to: "N2", label: "Passer à la pierre", cost: { wood: 1, fish: 1 } }] },
+          "N1.2": { code: "POIS", title: "Bourse du poisson", vp: 0, action: { label: "Cargaison marine", costOptions: [{ wood: 2 }, { stone: 2 }], gain: { fish: 3 } }, next: [{ to: "N2", label: "Passer à la pierre", cost: { wood: 1, fish: 1 } }] },
+          N2: { code: "PIER", title: "Bourse de pierre", vp: 0, action: { label: "Cargaison de pierre", costOptions: [{ wood: 2 }, { fish: 2 }], gain: { stone: 3 } }, next: [{ to: "N1.1", label: "Virer au bois", cost: { stone: 1 }, loop: true }, { to: "N1.2", label: "Virer au poisson", cost: { stone: 1 }, loop: true }] }
+        },
+        layout: {
+          w: 450, h: 184,
+          pos: { N0: [54, 92], "N1.1": [215, 46], "N1.2": [215, 138], N2: [386, 92] },
+          edges: [["N0","N1.1","1🐟"],["N0","N1.2","1🪵"],["N1.1","N2","1🪵1🐟"],["N1.2","N2","1🪵1🐟"],["N2","N1.1","↺1🪨",true],["N2","N1.2","↺1🪨",true]]
+        }
+      },
+      outils: {
+        name: "Outils", icon: "🛠️", group: "comm", start: "N0",
+        nodes: {
+          N0: { code: "ÉTAB", title: "Établi de fortune", vp: 0, action: null, next: [{ to: "N1", label: "Forger des outils", cost: { wood: 1, fish: 1 } }, { to: "N3", label: "Maîtrise directe", cost: { wood: 1, fish: 1, stone: 2 }, shortcut: true }] },
+          N1: { code: "ATEL", title: "Atelier artisanal", vp: 0, action: { label: "Travail du bois", gain: { wood: 1, fish: 1 } }, next: [{ to: "N2", label: "Ouvrir la fonderie", cost: { wood: 1, fish: 1, stone: 1 } }] },
+          N2: { code: "FOND", title: "Fonderie du cap", vp: 0, action: { label: "Commande complète", gain: { wood: 1, fish: 1, stone: 1 } }, next: [{ to: "N3", label: "Achever la guilde", cost: { wood: 2, fish: 2, stone: 2 } }] },
+          N3: { code: "GUIL", title: "Guilde des maîtres", vp: 4, action: null, next: [] }
+        },
+        layout: {
+          w: 460, h: 155,
+          pos: { N0: [48, 86], N1: [176, 86], N2: [304, 86], N3: [414, 86] },
+          edges: [["N0","N1","1🪵1🐟"],["N1","N2","1🪵1🐟1🪨"],["N2","N3","2🪵2🐟2🪨"],["N0","N3","1🪵1🐟2🪨",false,true]]
+        }
+      },
+      logement: {
+        name: "Logement", icon: "🏠", group: "monu", start: "N0",
+        nodes: {
+          N0: { code: "PARC", title: "Parcelle vierge", vp: 0, action: null, next: [{ to: "N1", label: "Dresser des huttes", cost: { wood: 1, fish: 1 } }] },
+          N1: { code: "HUTT", title: "Huttes de palme", vp: 1, action: null, next: [{ to: "N2", label: "Ériger le hameau", cost: { wood: 1, fish: 1, stone: 1 } }] },
+          N2: { code: "HAME", title: "Hameau fortifié", vp: 3, action: null, next: [{ to: "N3", label: "Fonder le village", cost: { wood: 2, fish: 2, stone: 2 } }] },
+          N3: { code: "VILL", title: "Grand village", vp: 6, action: null, next: [] }
+        },
+        layout: {
+          w: 460, h: 120,
+          pos: { N0: [48, 60], N1: [176, 60], N2: [304, 60], N3: [414, 60] },
+          edges: [["N0","N1","1🪵1🐟"],["N1","N2","1🪵1🐟1🪨"],["N2","N3","2🪵2🐟2🪨"]]
+        }
+      },
+      temple: {
+        name: "Temple", icon: "⛩️", group: "monu", start: "N0",
+        nodes: {
+          N0: { code: "AUTE", title: "Autel de pierre", vp: 0, action: null, next: [{ to: "N1", label: "Bâtir le sanctuaire", cost: { wood: 1, fish: 1, stone: 2 } }] },
+          N1: { code: "SANC", title: "Sanctuaire ancien", vp: 3, action: null, next: [{ to: "N2", label: "Dresser les colonnes", cost: { wood: 1, fish: 2, stone: 3 } }] },
+          N2: { code: "TEMP", title: "Temple à colonnes", vp: 6, action: null, next: [{ to: "N3", label: "Couronner le temple", cost: { wood: 3, fish: 3, stone: 4 } }] },
+          N3: { code: "MERV", title: "Merveille de l'île", vp: 10, action: null, next: [] }
+        },
+        layout: {
+          w: 470, h: 120,
+          pos: { N0: [48, 60], N1: [174, 60], N2: [304, 60], N3: [422, 60] },
+          edges: [["N0","N1","1🪵1🐟2🪨"],["N1","N2","1🪵2🐟3🪨"],["N2","N3","3🪵3🐟4🪨"]]
+        }
+      }
+    };
+
+    const DECK_SPEC = [
+      ["peche", 3], ["foret", 3], ["carriere", 3],
+      ["marche", 1], ["commerce", 1], ["outils", 1],
+      ["logement", 2], ["temple", 2]
+    ];
+
+    function makeDeck() {
+      const out = [];
+      let id = 1;
+      for (const [type, count] of DECK_SPEC) {
+        for (let i = 1; i <= count; i++) {
+          const def = DEFS[type];
+          out.push({
+            id: `c${id++}`,
+            type,
+            name: count > 1 ? `${def.name} ${i}` : def.name,
+            icon: def.icon,
+            group: def.group,
+            node: def.start,
+            used: 0,
+            paused: 0,
+            dots: 0
+          });
+        }
+      }
+      return out;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ==================== 4-SLOT BUNDLE STOCK ENGINE ====================
+    function totals(stock) {
+      const t = { wood: 0, fish: 0, stone: 0 };
+      for (const slot of stock) {
+        t.wood += slot.wood || 0;
+        t.fish += slot.fish || 0;
+        t.stone += slot.stone || 0;
+      }
+      return t;
+    }
+
+    function canAfford(stock, cost) {
+      if (!cost) return false;
+      const t = totals(stock);
+      return (t.wood >= (cost.wood || 0)) && (t.fish >= (cost.fish || 0)) && (t.stone >= (cost.stone || 0));
+    }
+
+    function pay(stock, cost) {
+      const rem = { wood: cost.wood || 0, fish: cost.fish || 0, stone: cost.stone || 0 };
+      for (const r of ["wood", "fish", "stone"]) {
+        for (let i = stock.length - 1; i >= 0 && rem[r] > 0; i--) {
+          const avail = stock[i][r] || 0;
+          if (avail <= 0) continue;
+          const take = Math.min(avail, rem[r]);
+          stock[i][r] -= take;
+          rem[r] -= take;
+        }
+      }
+      for (let i = stock.length - 1; i >= 0; i--) {
+        if ((stock[i].wood || 0) + (stock[i].fish || 0) + (stock[i].stone || 0) <= 0) {
+          stock.splice(i, 1);
+        }
+      }
+    }
+
+    function cloneStock(stock) {
+      return stock.map(s => ({ wood: s.wood || 0, fish: s.fish || 0, stone: s.stone || 0 }));
+    }
+
+    function canDoCardAction(stock, action) {
+      if (!action) return false;
+      if (!action.costOptions) return stock.length < 4;
+      return action.costOptions.some(opt => {
+        if (!canAfford(stock, opt)) return false;
+        const sim = cloneStock(stock);
+        pay(sim, opt);
+        return sim.length < 4;
+      });
+    }
+
+    function availableCostOptions(stock, action) {
+      if (!action || !action.costOptions) return [];
+      return action.costOptions.filter(opt => {
+        if (!canAfford(stock, opt)) return false;
+        const sim = cloneStock(stock);
+        pay(sim, opt);
+        return sim.length < 4;
+      });
+    }
+
+    function totalVp(cards) {
+      return cards.reduce((sum, c) => sum + (DEFS[c.type].nodes[c.node].vp || 0), 0);
+    }
+
+    // ==================== STATE ====================
+    // Full 1x1 is always Buttons; Feuille is always SSSA
+    let viewType = "full"; // "full" | "sheet"
+    let filterGroup = "all";
+    let G = null;
+
+    function initGame() {
+      const cards = shuffle(makeDeck());
+      G = {
+        r: 1, maxR: 8,
+        cards,
+        queue: [...cards, { id: "end-round", type: "round" }],
+        stock: [],
+        over: false,
+        msg: "V0 · Manche 1"
+      };
+      syncViews();
+    }
+
+    function currentNode(card) { return DEFS[card.type].nodes[card.node]; }
+
+    function execGainOrTrade(cardId, costOptIdx = 0, fromFull = false) {
+      const card = G.cards.find(c => c.id === cardId);
+      if (!card || G.over || card.paused === G.r || (!fromFull && card.used === G.r)) return;
+      const nd = currentNode(card);
+      if (!nd.action) return;
+
+      if (nd.action.costOptions) {
+        const opt = nd.action.costOptions[costOptIdx];
+        if (!opt || !canAfford(G.stock, opt)) return;
+        const sim = cloneStock(G.stock);
+        pay(sim, opt);
+        if (sim.length >= 4) return;
+        pay(G.stock, opt);
+      } else {
+        if (G.stock.length >= 4) return;
+      }
+
+      const gain = nd.action.gain;
+      G.stock.push({ wood: gain.wood || 0, fish: gain.fish || 0, stone: gain.stone || 0 });
+      card.dots++;
+      card.used = G.r;
+      G.msg = `${card.icon} ${card.name} : +${fmt(gain)}`;
+      if (fromFull) advanceQueue(0);
+      else syncViews();
+    }
+
+    function execUpgrade(cardId, edgeIdx, fromFull = false) {
+      const card = G.cards.find(c => c.id === cardId);
+      if (!card || G.over || card.paused === G.r || (!fromFull && card.used === G.r)) return;
+      const nd = currentNode(card);
+      const edge = nd.next[edgeIdx];
+      if (!edge || !canAfford(G.stock, edge.cost)) return;
+
+      pay(G.stock, edge.cost);
+      card.node = edge.to;
+      card.used = G.r;
+      card.paused = G.r;
+      const destNode = DEFS[card.type].nodes[card.node];
+      const newVp = destNode.vp || 0;
+      G.msg = `${card.icon} ${card.name} → ${destNode.code}${newVp ? ` (${newVp}★)` : ""} · ||`;
+      if (fromFull) advanceQueue(0);
+      else syncViews();
+    }
+
+    function advanceQueue(idx = 0) {
+      const [item] = G.queue.splice(idx, 1);
+      G.queue.push(item);
+      syncViews();
+    }
+
+    function swapPeek() {
+      if (G.queue.length < 2 || G.queue[1].type === "round") return;
+      [G.queue[0], G.queue[1]] = [G.queue[1], G.queue[0]];
+      G.msg = `⇄ ${G.queue[0].icon} ${G.queue[0].name}`;
+      syncViews();
+    }
+
+    function nextRound() {
+      if (G.r >= G.maxR) {
+        G.over = true;
+        G.msg = `Fin de partie · ${totalVp(G.cards)} ★`;
+        syncViews();
+        return;
+      }
+      const rcIdx = G.queue.findIndex(x => x.type === "round");
+      if (rcIdx >= 0) {
+        const [rc] = G.queue.splice(rcIdx, 1);
+        G.queue.push(rc);
+      }
+      G.r++;
+      G.cards.forEach(c => { if (c.paused < G.r) c.paused = 0; c.used = 0; });
+      G.msg = `Manche ${G.r}/${G.maxR} · pauses levées`;
+      syncViews();
+    }
+
+    // ==================== SSSA GRAPH SVG BUILDER ====================
+    function buildCardGraphSvg(card, interactive) {
+      const def = DEFS[card.type];
+      const L = def.layout;
+      const pau = card.paused === G.r;
+      const used = card.used === G.r;
+      const nd = def.nodes[card.node];
+
+      let edgesSvg = "";
+      for (const [from, to, lbl, isLoop, isShortcut] of L.edges) {
+        const [x1, y1] = L.pos[from];
+        const [x2, y2] = L.pos[to];
+        const isCurrentEdge = (from === card.node);
+        const edgeObj = isCurrentEdge ? nd.next.find(e => e.to === to) : null;
+        const canEdge = interactive && !G.over && !pau && !used && edgeObj && canAfford(G.stock, edgeObj.cost);
+
+        let pathD = "";
+        let lx = (x1 + x2) / 2, ly = (y1 + y2) / 2 - 8;
+        if (isLoop) {
+          const cy = to === "N1.1" ? y1 - 74 : y1 + 74;
+          pathD = `M ${x1} ${y1 - (to === "N1.1" ? 20 : -20)} Q ${(x1 + x2) / 2} ${cy} ${x2} ${y2 - (to === "N1.1" ? 20 : -20)}`;
+          lx = (x1 + x2) / 2 + 12;
+          ly = to === "N1.1" ? cy + 28 : cy - 18;
+        } else if (isShortcut) {
+          pathD = `M ${x1} ${y1 - 22} Q ${(x1 + x2) / 2} 8 ${x2} ${y2 - 22}`;
+          lx = (x1 + x2) / 2;
+          ly = 24;
+        } else {
+          pathD = `M ${x1 + 24} ${y1} L ${x2 - 26} ${y2}`;
+        }
+
+        const edgeIdx = isCurrentEdge ? nd.next.findIndex(e => e.to === to) : -1;
+        const strokeCls = isLoop ? "s-loop" : "s-line";
+        const clickAttr = canEdge ? `onclick="execUpgrade('${card.id}',${edgeIdx},false)"` : "";
+        const pillW = Math.max(58, lbl.length * 9 + 14);
+        edgesSvg += `
+          <g class="board-node ${canEdge ? "avail" : ""}" ${clickAttr}>
+            <path d="${pathD}" class="${strokeCls} ${canEdge ? "hit-target" : ""}" stroke-width="${isLoop ? 2.6 : 2.2}" ${isShortcut ? 'stroke-dasharray="6 4"' : ""} marker-end="url(#ga)"/>
+            <rect x="${lx - pillW / 2}" y="${ly - 12}" width="${pillW}" height="23" rx="7" class="s-shape ${canEdge ? "hit-target" : ""}" stroke-width="${isLoop ? 2.2 : 1.5}"/>
+            <text x="${lx}" y="${ly + 4}" class="s-txt" font-size="12" font-weight="800" text-anchor="middle">${lbl}</text>
+          </g>`;
+      }
+
+      let nodesSvg = "";
+      for (const [nId, nPos] of Object.entries(L.pos)) {
+        const [cx, cy] = nPos;
+        const info = def.nodes[nId];
+        const isCur = card.node === nId;
+        const hasAct = !!info.action;
+        const okAct = isCur && interactive && !G.over && !pau && !used && canDoCardAction(G.stock, info.action);
+        const isTrade = info.action && !!info.action.costOptions;
+
+        let clickAttr = "";
+        if (okAct) {
+          if (isTrade) {
+            const opts = availableCostOptions(G.stock, info.action);
+            const firstIdx = info.action.costOptions.indexOf(opts[0]);
+            clickAttr = `onclick="execGainOrTrade('${card.id}',${firstIdx},false)"`;
+          } else {
+            clickAttr = `onclick="execGainOrTrade('${card.id}',0,false)"`;
+          }
+        }
+
+        nodesSvg += `
+          <g class="board-node ${okAct ? "avail" : ""}" ${clickAttr}>
+            ${hasAct
+              ? `<circle cx="${cx}" cy="${cy}" r="27" class="s-shape ${isCur ? "s-act" : ""} ${okAct ? "hit-target" : ""}" stroke-width="3.2"/>`
+              : `<rect x="${cx - 25}" y="${cy - 24}" width="50" height="48" rx="10" class="s-shape ${isCur ? "s-act" : ""}" stroke-width="2.2"/>`}
+            <text x="${cx}" y="${cy - 3}" class="s-txt" font-size="11.5" font-weight="900" text-anchor="middle">${info.code}</text>
+            <text x="${cx}" y="${cy + 14}" class="s-sub" font-size="11.5" font-weight="800" text-anchor="middle">${info.vp ? `${info.vp}★` : hasAct ? (isTrade ? "⇄" : fmt(info.action.gain)) : "—"}</text>
+            ${isCur && pau ? `<circle cx="${cx + 22}" cy="${cy - 20}" r="11" class="s-muted"/><text x="${cx + 22}" y="${cy - 16}" class="s-txt" font-size="10" font-weight="900" text-anchor="middle">||</text>` : ""}
+          </g>`;
+      }
+
+      return `<svg viewBox="0 0 ${L.w} ${L.h}">
+        <defs><marker id="ga" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5L9 5L0 8.5z" fill="var(--border-strong)"/></marker></defs>
+        ${edgesSvg}
+        ${nodesSvg}
+      </svg>`;
+    }
+
+    // ==================== EVOLUTION MODAL ====================
+    function openEvo(cardId) {
+      const card = G.cards.find(c => c.id === cardId);
+      if (!card) return;
+      const def = DEFS[card.type];
+      document.getElementById("evo-title").textContent = `${card.icon} ${card.name} — Évolutions`;
+      document.getElementById("evo-svg").innerHTML = buildCardGraphSvg(card, false);
+      document.getElementById("evo-list").innerHTML = Object.entries(def.nodes).map(([nId, nd]) => {
+        const isCur = card.node === nId;
+        const actLine = nd.action
+          ? `◉ <strong>${nd.action.label}</strong> : ${nd.action.costOptions ? `${fmtOptions(nd.action.costOptions)} → ` : "+"}${fmt(nd.action.gain)}`
+          : "";
+        const nextLines = nd.next.map(e => {
+          const dest = def.nodes[e.to];
+          return `${e.loop ? "↺" : e.shortcut ? "⚡" : "→"} <strong>${e.label}</strong> : ${fmt(e.cost)} ${e.loop ? "↺" : "→"} ${dest.code} (${dest.title})`;
+        }).join("<br/>");
+        return `<div class="evo-item ${isCur ? "current" : ""}">
+          <div class="evo-head">
+            <span>${nd.code} · ${nd.title}</span>
+            <span style="display:flex;gap:6px;align-items:center;">
+              ${isCur ? `<span class="badge accent">Actuel</span>` : ""}
+              ${nd.vp ? `<span class="badge vp">${nd.vp}★</span>` : ""}
+            </span>
+          </div>
+          ${actLine ? `<div class="evo-meta">${actLine}</div>` : ""}
+          ${nextLines ? `<div class="evo-meta">${nextLines}</div>` : ""}
+        </div>`;
+      }).join("");
+      document.getElementById("evo-modal").classList.remove("hidden");
+    }
+
+    function closeEvo() {
+      document.getElementById("evo-modal").classList.add("hidden");
+    }
+
+    // ==================== FULL 1x1 ACTION BUTTONS ====================
+    function buildFullButtonsHtml(card) {
+      const nd = currentNode(card);
+      const pau = card.paused === G.r;
+      const disabledAll = G.over || pau;
+
+      let out = "";
+      if (nd.action) {
+        if (nd.action.costOptions) {
+          nd.action.costOptions.forEach((opt, idx) => {
+            const sim = cloneStock(G.stock);
+            const can = !disabledAll && canAfford(G.stock, opt) && (pay(sim, opt), sim.length < 4);
+            out += `<button type="button" class="act-btn gain" ${!can ? "disabled" : ""} onclick="execGainOrTrade('${card.id}',${idx},true)">
+              <span class="act-left">
+                <span class="act-kind">Échange</span>
+                <span class="act-title">${nd.action.label}</span>
+              </span>
+              <span class="act-val">${fmt(opt)} → +${fmt(nd.action.gain)}</span>
+            </button>`;
+          });
+        } else {
+          const can = !disabledAll && G.stock.length < 4;
+          out += `<button type="button" class="act-btn gain" ${!can ? "disabled" : ""} onclick="execGainOrTrade('${card.id}',0,true)">
+            <span class="act-left">
+              <span class="act-kind">Production</span>
+              <span class="act-title">${nd.action.label}</span>
+            </span>
+            <span class="act-val">+${fmt(nd.action.gain)}</span>
+          </button>`;
+        }
+      }
+
+      nd.next.forEach((edge, idx) => {
+        const can = !disabledAll && canAfford(G.stock, edge.cost);
+        const dest = DEFS[card.type].nodes[edge.to];
+        const destVp = dest.vp || 0;
+        const bCls = edge.loop ? "loop" : "";
+        const arrow = edge.loop ? "↺" : edge.shortcut ? "⚡" : "→";
+        const kind = edge.loop ? "Boucle" : edge.shortcut ? "Raccourci" : "Évolution";
+        out += `<button type="button" class="act-btn ${bCls}" ${!can ? "disabled" : ""} onclick="execUpgrade('${card.id}',${idx},true)">
+          <span class="act-left">
+            <span class="act-kind">${kind} · ${dest.code}${destVp ? ` (${destVp}★)` : ""}</span>
+            <span class="act-title">${edge.label}</span>
+          </span>
+          <span class="act-val">${fmt(edge.cost)} ${arrow}</span>
+        </button>`;
+      });
+
+      if (!out) {
+        out = `<div style="text-align:center;padding:8px 0;"><span class="badge vp" style="font-size:16px;padding:8px 18px;">Niveau maximum · ${nd.vp}★</span></div>`;
+      }
+      return out;
+    }
+
+    // ==================== RENDER HUD ====================
+    function renderHud() {
+      const vp = totalVp(G.cards);
+      const leftFull = G.queue.findIndex(x => x.type === "round");
+      const leftSheet = G.cards.filter(c => c.used !== G.r).length;
+
+      document.getElementById("h-round").textContent = `${G.r}/${G.maxR}`;
+      document.getElementById("h-left").textContent = viewType === "full" ? `${Math.max(0, leftFull)}/16` : `${leftSheet}/16`;
+      document.getElementById("h-vp").textContent = `★ ${vp}`;
+      document.getElementById("toast").textContent = G.msg;
+
+      document.getElementById("h-slots").innerHTML = Array.from({ length: 4 }, (_, i) => {
+        const s = G.stock[i];
+        return s
+          ? `<div class="slot on" title="Lot ${i + 1}">${fmt(s)}</div>`
+          : `<div class="slot" title="Emplacement libre">·</div>`;
+      }).join("");
+
+      const bAct = document.getElementById("b-action");
+      if (G.over) {
+        bAct.textContent = "↻ Rejouer";
+      } else if (viewType === "full" && G.queue[0]?.type !== "round") {
+        bAct.textContent = "Passer →";
+      } else {
+        bAct.textContent = G.r >= G.maxR ? "Score final ★" : `Manche ${G.r + 1} →`;
+      }
+    }
+
+    // ==================== RENDER FULL 1x1 (BOUTONS) ====================
+    function renderFull() {
+      const stage = document.getElementById("stage-card");
+      const peek = document.getElementById("peek-bar");
+
+      if (G.over) {
+        stage.style.setProperty("--card-accent", "var(--gold)");
+        stage.innerHTML = `<div class="end">
+          <span class="badge">Partie terminée · Manche 8</span>
+          <div class="big">${totalVp(G.cards)} ★</div>
+          <button type="button" class="btn btn-primary" onclick="initGame()">🔀 Nouvelle partie</button>
+        </div>`;
+        peek.classList.add("hidden");
+        return;
+      }
+
+      const cur = G.queue[0];
+      if (cur.type === "round") {
+        stage.style.setProperty("--card-accent", "var(--primary)");
+        stage.innerHTML = `<div class="end">
+          <span class="badge accent">Fin de manche ${G.r}/${G.maxR}</span>
+          <svg viewBox="0 0 420 56" style="width:100%;max-width:680px;height:auto;margin:16px auto;display:block;">
+            ${Array.from({ length: 8 }, (_, i) => `<rect x="${6 + i * 51}" y="6" width="44" height="42" rx="9" class="s-shape ${i + 1 === G.r ? "s-act" : ""}" stroke-width="2"/><text x="${28 + i * 51}" y="33" class="s-txt" font-size="14" font-weight="900" text-anchor="middle">M${i + 1}</text>${i + 1 <= G.r ? `<line x1="${13 + i * 51}" y1="41" x2="${43 + i * 51}" y2="13" class="s-x"/>` : ""}`).join("")}
+          </svg>
+          <button type="button" class="btn btn-primary" style="font-size:17px;padding:13px 26px;" onclick="nextRound()">${G.r >= G.maxR ? "Voir le score ★" : `Manche ${G.r + 1} →`}</button>
+        </div>`;
+        peek.classList.add("hidden");
+        return;
+      }
+
+      const nd = currentNode(cur);
+      const pau = cur.paused === G.r;
+      stage.style.setProperty("--card-accent", ACCENTS[cur.type] || "var(--primary)");
+
+      stage.innerHTML = `
+        <div class="stage-head">
+          <div>
+            <div class="stage-title">${cur.icon} ${cur.name}</div>
+            <div class="stage-sub"><strong>${nd.code}</strong> · ${nd.title}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${pau ? `<span class="badge pause">|| M${G.r + 1}</span>` : nd.vp ? `<span class="badge vp">${nd.vp}★</span>` : `<span class="badge">${nd.code}</span>`}
+            <button type="button" class="ibtn" onclick="openEvo('${cur.id}')" title="Voir le plan de développement">🗺️</button>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="hero-frame">${getIllus(cur.type, cur.node)}</div>
+          <div class="choice-col">${buildFullButtonsHtml(cur)}</div>
+        </div>`;
+
+      const nxt = G.queue[1];
+      if (nxt && nxt.type !== "round") {
+        const nxtNode = currentNode(nxt);
+        peek.classList.remove("hidden");
+        peek.onclick = swapPeek;
+        peek.innerHTML = `
+          <span class="peek-left">
+            <span class="peek-illus">${getIllus(nxt.type, nxt.node)}</span>
+            <span>
+              <strong>${nxt.name}</strong>
+              <span class="badge" style="margin-left:8px;">${nxtNode.code}</span>
+            </span>
+          </span>
+          <span class="badge accent">⇄ Choisir</span>`;
+      } else {
+        peek.classList.add("hidden");
+      }
+    }
+
+    // ==================== RENDER FEUILLE (SSSA) ====================
+    const FILTERS = [
+      { id: "all", label: "Tout (16)" },
+      { id: "prod", label: "🐟 🪵 🪨 (9)" },
+      { id: "comm", label: "⚖️ 🏪 🛠️ (3)" },
+      { id: "monu", label: "🏠 ⛩️ (4)" }
+    ];
+
+    function renderFilterPills() {
+      const el = document.getElementById("s-pills");
+      el.innerHTML = FILTERS.map(f =>
+        `<button type="button" class="pill ${filterGroup === f.id ? "active" : ""}" data-g="${f.id}">${f.label}</button>`
+      ).join("");
+      el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        filterGroup = b.dataset.g;
+        syncViews();
+      }));
+    }
+
+    function buildTradeBar(card) {
+      const nd = currentNode(card);
+      if (!nd.action || !nd.action.costOptions || nd.action.costOptions.length < 2) return "";
+      const disabledAll = G.over || card.paused === G.r || card.used === G.r;
+      const chips = nd.action.costOptions.map((opt, idx) => {
+        const sim = cloneStock(G.stock);
+        const can = !disabledAll && canAfford(G.stock, opt) && (pay(sim, opt), sim.length < 4);
+        return `<button type="button" class="trade-chip" ${!can ? "disabled" : ""} onclick="execGainOrTrade('${card.id}',${idx},false)">${fmt(opt)} → +${fmt(nd.action.gain)}</button>`;
+      }).join("");
+      return `<div class="trade-bar">${chips}</div>`;
+    }
+
+    function renderSheetSSSA() {
+      renderFilterPills();
+      const list = document.getElementById("sssa-list");
+      if (G.over) {
+        list.innerHTML = `<div class="fil end" style="grid-column:1/-1;">
+          <span class="badge">Partie terminée · Manche 8</span>
+          <div class="big">${totalVp(G.cards)} ★</div>
+          <button type="button" class="btn btn-primary" onclick="initGame()">🔀 Nouvelle partie</button>
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = G.cards
+        .filter(c => filterGroup === "all" || c.group === filterGroup)
+        .map(c => {
+          const nd = currentNode(c);
+          const u = c.used === G.r;
+          const pau = c.paused === G.r;
+          return `<div class="fil ${u ? "done" : ""}" style="--card-accent:${ACCENTS[c.type] || "var(--primary)"};">
+            <div class="fil-top">
+              <div class="fil-title-wrap">
+                <span class="fil-name">${c.icon} ${c.name}</span>
+                <span class="badge">${nd.code}</span>
+                <span class="stage-sub" style="margin:0;">${nd.title}</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+                ${pau ? `<span class="badge pause">||</span>` : u ? `<span class="badge ok">✓</span>` : nd.vp ? `<span class="badge vp">${nd.vp}★</span>` : ""}
+                <button type="button" class="ibtn" onclick="openEvo('${c.id}')" title="Plan de développement">🗺️</button>
+              </div>
+            </div>
+            <div class="svg-wrap">${buildCardGraphSvg(c, true)}</div>
+            ${buildTradeBar(c)}
+          </div>`;
+        }).join("");
+    }
+
+    // ==================== VIEW SYNC ====================
+    function syncViews() {
+      const isFull = viewType === "full";
+      document.body.classList.toggle("mode-full", isFull);
+      document.getElementById("v-full").classList.toggle("active", isFull);
+      document.getElementById("v-sheet").classList.toggle("active", !isFull);
+
+      document.getElementById("pane-full").classList.toggle("hidden", !isFull);
+      document.getElementById("pane-sheet").classList.toggle("hidden", isFull);
+
+      renderHud();
+      if (isFull) renderFull();
+      else renderSheetSSSA();
+      if (tourActive) positionTour();
+    }
+
+    // ==================== INTERACTIVE BUBBLE TUTORIAL ====================
+    let tourActive = false;
+    let tourIdx = 0;
+    const tourSavedIdx = { full: 0, sheet: 0 };
+
+    function getTourSteps() {
+      const base = [
+        {
+          sel: ".hud-stats",
+          title: "Objectif",
+          text: "<strong>8 manches</strong>, 16 cartes par manche. Obtiens un maximum de <strong>★</strong>."
+        },
+        {
+          sel: "#h-slots",
+          title: "Stock (4 lots)",
+          text: "Chaque gain (🪵 🐟 🪨) occupe <strong>1 des 4 cases</strong>. Si tout est plein, dépense d'abord."
+        }
+      ];
+
+      if (viewType === "full") {
+        const hasPeek = !document.getElementById("peek-bar").classList.contains("hidden");
+        const steps = [
+          ...base,
+          {
+            sel: "#stage-card .stage-head",
+            title: "Carte active",
+            text: "Nom, code de l'étape actuelle et <strong>★</strong>. Touche <strong>🗺️</strong> pour voir toutes ses étapes."
+          },
+          {
+            sel: "#stage-card .choice-col",
+            title: "Actions",
+            text: "<strong>1 action</strong> : produire/échanger (+1 lot) ou évoluer (étape suivante, <strong>pause ||</strong> jusqu'à la manche suivante)."
+          }
+        ];
+        if (hasPeek) {
+          steps.push({
+            sel: "#peek-bar",
+            title: "Carte suivante",
+            text: "Touche pour <strong>inverser (⇄)</strong> avec la carte active et la jouer avant."
+          });
+        }
+        steps.push(
+          {
+            sel: "#b-action",
+            title: "Passer",
+            text: "Renvoie la carte active en fin de pile. Après les 16 cartes, manche suivante."
+          },
+          {
+            sel: "#b-order",
+            title: "Ordre des cartes",
+            text: "Affiche la pile restante et les cartes déjà jouées cette manche."
+          },
+          {
+            sel: "#b-settings",
+            title: "Paramètres",
+            text: "Change de vue (carte par carte ou grille), le thème, ou recommence la partie."
+          }
+        );
+        return steps;
+      }
+
+      return [
+        ...base,
+        {
+          sel: "#s-pills",
+          title: "Filtres",
+          text: "Trie les 16 cartes : ressources, échanges/outils ou monuments."
+        },
+        {
+          sel: "#sssa-list .fil",
+          title: "Carte",
+          text: "<strong>1 action/manche (✓)</strong> : cercle = produire/échanger, flèche = évoluer (<strong>pause ||</strong>). <strong>🗺️</strong> = détails."
+        },
+        {
+          sel: "#b-action",
+          title: "Manche suivante",
+          text: "Réactive les cartes <strong>✓</strong> et <strong>||</strong> pour la manche suivante."
+        },
+        {
+          sel: "#b-settings",
+          title: "Paramètres",
+          text: "Change de vue (carte par carte ou grille), le thème, ou recommence la partie."
+        }
+      ];
+    }
+
+    function openTour() {
+      closeSettings();
+      closeOrder();
+      closeEvo();
+      tourActive = true;
+      tourIdx = tourSavedIdx[viewType] || 0;
+      document.getElementById("tour-layer").classList.remove("hidden");
+      document.getElementById("b-guide").classList.add("active");
+      positionTour();
+    }
+
+    function closeTour(reset = false) {
+      tourActive = false;
+      tourSavedIdx[viewType] = reset ? 0 : tourIdx;
+      if (reset) tourIdx = 0;
+      document.getElementById("tour-layer").classList.add("hidden");
+      document.getElementById("b-guide").classList.remove("active");
+    }
+
+    function stepTour(delta) {
+      const steps = getTourSteps();
+      const next = tourIdx + delta;
+      if (next < 0) return;
+      if (next >= steps.length) { closeTour(true); return; }
+      tourIdx = next;
+      tourSavedIdx[viewType] = tourIdx;
+      positionTour();
+    }
+
+    function positionTour() {
+      if (!tourActive) return;
+      const steps = getTourSteps();
+      if (tourIdx >= steps.length) tourIdx = steps.length - 1;
+      const st = steps[tourIdx];
+      const target = document.querySelector(st.sel);
+      const spot = document.getElementById("tour-spot");
+      const bubble = document.getElementById("tour-bubble");
+      const arrow = document.getElementById("tour-arrow");
+
+      document.getElementById("tour-step").textContent = `${tourIdx + 1} / ${steps.length}`;
+      document.getElementById("tour-title").textContent = st.title;
+      document.getElementById("tour-text").innerHTML = st.text;
+      document.getElementById("tour-prev").disabled = tourIdx === 0;
+      document.getElementById("tour-next").textContent = tourIdx === steps.length - 1 ? "Terminer ✓" : "Suivant →";
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const pad = 6;
+
+      if (!target) {
+        spot.style.display = "none";
+        bubble.style.left = `${Math.max(12, (vw - bubble.offsetWidth) / 2)}px`;
+        bubble.style.top = `${Math.max(12, (vh - bubble.offsetHeight) / 2)}px`;
+        arrow.style.display = "none";
+        return;
+      }
+
+      if (viewType === "sheet") {
+        target.scrollIntoView({ behavior: "instant", block: "nearest" });
+      }
+
+      const r = target.getBoundingClientRect();
+      spot.style.display = "block";
+      spot.style.left = `${Math.max(4, r.left - pad)}px`;
+      spot.style.top = `${Math.max(4, r.top - pad)}px`;
+      spot.style.width = `${Math.min(vw - 8, r.width + pad * 2)}px`;
+      spot.style.height = `${Math.min(vh - 8, r.height + pad * 2)}px`;
+
+      const bw = bubble.offsetWidth;
+      const bh = bubble.offsetHeight;
+      const spaceBelow = vh - r.bottom;
+      const spaceAbove = r.top;
+      const placeBelow = spaceBelow >= bh + 22 || spaceBelow >= spaceAbove;
+
+      let top = placeBelow ? r.bottom + 16 : r.top - bh - 16;
+      top = Math.max(12, Math.min(vh - bh - 12, top));
+
+      let left = r.left + r.width / 2 - bw / 2;
+      left = Math.max(12, Math.min(vw - bw - 12, left));
+
+      bubble.style.left = `${left}px`;
+      bubble.style.top = `${top}px`;
+
+      arrow.style.display = "block";
+      arrow.className = `tour-arrow ${placeBelow ? "top" : "bottom"}`;
+      const arrowLeft = Math.max(20, Math.min(bw - 34, r.left + r.width / 2 - left - 7));
+      arrow.style.left = `${arrowLeft}px`;
+    }
+
+    window.addEventListener("resize", () => { if (tourActive) positionTour(); });
+    window.addEventListener("keydown", (e) => {
+      if (!tourActive) return;
+      if (e.key === "Escape") closeTour();
+      else if (e.key === "ArrowRight" || e.key === "Enter") stepTour(1);
+      else if (e.key === "ArrowLeft") stepTour(-1);
+    });
+
+    document.getElementById("v-full").addEventListener("click", () => { viewType = "full"; syncViews(); });
+    document.getElementById("v-sheet").addEventListener("click", () => { viewType = "sheet"; syncViews(); });
+    document.getElementById("b-guide").addEventListener("click", () => { if (tourActive) closeTour(); else openTour(); });
+
+    document.getElementById("b-action").addEventListener("click", () => {
+      if (G.over) { initGame(); return; }
+      if (viewType === "full" && G.queue[0]?.type !== "round") {
+        G.msg = `Passé · ${G.queue[0].icon} ${G.queue[0].name}`;
+        advanceQueue(0);
+      } else {
+        nextRound();
+      }
+    });
+
+    initGame();
+  </script>
+  <script data-sssa-version-loader>
+    (function () {
+      var s = document.createElement("script");
+      s.src = (location.pathname.indexOf("/archive/") !== -1 ? "../" : "") + "versions.js";
+      s.dataset.versionId = "sssa-v1";
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>
