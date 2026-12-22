@@ -415,6 +415,36 @@
       });
     }
 
+    function releaseLocalSeat() {
+      if (offlineFallback || !seatsRef) {
+        if (localSeat >= 0 && seats[localSeat]) {
+          seats[localSeat] = null;
+        }
+        for (let i = 0; i < 4; i++) {
+          if (seats[i] && seats[i].uid === (localUid || "local")) seats[i] = null;
+        }
+        localSeat = -1;
+        emitRoomState();
+        return Promise.resolve(true);
+      }
+      if (localSeat < 0) return Promise.resolve(true);
+      const prevIdx = localSeat;
+      localSeat = -1;
+      const targetRef = seatsRef.child(String(prevIdx));
+      try { targetRef.onDisconnect().cancel(); } catch (_) {}
+      return targetRef.transaction((cur) => {
+        if (cur && cur.uid === localUid) return null;
+        return;
+      }).then(() => {
+        if (isLocalHost) syncHostPeers();
+        emitRoomState();
+        return true;
+      }).catch((err) => {
+        handleFirebaseError(err);
+        return false;
+      });
+    }
+
     function updateRoomConfig(partial) {
       const next = Object.assign({}, roomConfig, partial || {});
       roomConfig = next;
@@ -494,7 +524,7 @@
 
       const fm = getFiremojiApi();
       const prof = fm && typeof fm.getLocalPlayerProfile === "function" ? fm.getLocalPlayerProfile() : null;
-      localName = String((prof && prof.name) || "Joueur").slice(0, 24);
+      localName = String((prof && prof.name) || "").trim().slice(0, 24) || "Joueur";
       localEmoji = String((prof && prof.emoji) || "🦖").slice(0, 8);
       isFiremojiHost = Boolean(fm && typeof fm.isFirebaseHost === "function" && fm.isFirebaseHost());
 
@@ -626,6 +656,19 @@
           } catch (_) {}
         }
         if (isLocalHost && hostRef) {
+          const hasOtherHumans = seats.some((s) => s && s.uid && s.uid !== localUid);
+          if (!hasOtherHumans && configRef) {
+            try {
+              configRef.set({
+                mode: roomConfig.mode === "hp" ? "hp" : "points",
+                durationSec: Math.max(15, Math.min(300, Number(roomConfig.durationSec) || 60)),
+                initialHp: Math.max(20, Math.min(500, Number(roomConfig.initialHp) || 100)),
+                phase: "lobby",
+                round: Math.max(0, Math.min(10000, Number(roomConfig.round) | 0)),
+                updatedAt: serverTimestamp()
+              }).catch(() => {});
+            } catch (_) {}
+          }
           try {
             hostRef.transaction((cur) => (cur && cur.uid === localUid ? null : undefined)).catch(() => {});
           } catch (_) {}
@@ -652,6 +695,7 @@
       join,
       leave,
       claimSeat,
+      releaseLocalSeat,
       updateRoomConfig,
       sendToHost,
       sendToPeer,

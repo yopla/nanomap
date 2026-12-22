@@ -110,6 +110,10 @@
     let rtc = null;
     let roomState = null;
     let localSeat = 0;
+    let hostArenaScreen = false;
+    let autoRestartLeft = 0;
+    let uiSyncAccum = 0;
+    let lastHudInfoHtml = "";
     let snapshotAccum = 0;
     let lastDrawSentAt = 0;
     let audioCtx = null;
@@ -140,6 +144,8 @@
     // DOM UI
     let lobbyEl = null;
     let hudEl = null;
+    let hudInfoEl = null;
+    let hudPlayBtn = null;
     let endEl = null;
     let countdownEl = null;
     let escHandler = null;
@@ -216,6 +222,9 @@
           playTone(660, 0.18, "triangle", 0.07);
         } else if (ev.kind === "round_end") {
           playTone(523, 0.35, "triangle", 0.07);
+          if (hostArenaScreen && (!rtc || rtc.isHost() || rtc.isOffline())) {
+            autoRestartLeft = 5.0;
+          }
           if (rtc && rtc.isHost()) {
             rtc.updateRoomConfig({ phase: "ended" });
           }
@@ -334,6 +343,58 @@
       }
     }
 
+    function enterHostArenaScreen() {
+      if (!engine) return;
+      if (rtc && !rtc.isHost() && !rtc.isOffline()) {
+        showToast("Seul l'hôte peut activer l'Écran Arène");
+        return;
+      }
+      hostArenaScreen = true;
+      autoRestartLeft = 0;
+      localSeat = -1;
+      if (rtc && typeof rtc.releaseLocalSeat === "function") {
+        rtc.releaseLocalSeat();
+      }
+      engine.setConfig({ fillBots: true });
+      syncEngineSeatsFromRoom();
+      engine.fillEmptySeatsWithBots();
+      engine.startRound({ skipCountdown: true, fillBots: true });
+      if (rtc && rtc.isHost() && !rtc.isOffline()) {
+        rtc.updateRoomConfig({ phase: "playing", mode: engine.getState().mode, round: engine.getState().round });
+        rtc.broadcastToPeers({ type: "snap", snap: engine.exportSnapshot() });
+      }
+      syncUiState();
+    }
+
+    function exitHostArenaScreenToPlay() {
+      if (!engine) return;
+      hostArenaScreen = false;
+      autoRestartLeft = 0;
+      engine.setConfig({ fillBots: false });
+      if (rtc && !rtc.isOffline()) {
+        rtc.claimSeat(0).then((ok) => {
+          if (!ok) {
+            // Tente le premier côté libre
+            const st = roomState && Array.isArray(roomState.seats) ? roomState.seats : [];
+            const free = st.findIndex((s) => !s || !s.uid);
+            if (free >= 0) return rtc.claimSeat(free);
+          }
+          return ok;
+        }).finally(() => {
+          syncEngineSeatsFromRoom();
+          syncUiState();
+        });
+      } else {
+        localSeat = 0;
+        const prof = (firemoji && typeof firemoji.getLocalPlayerProfile === "function")
+          ? firemoji.getLocalPlayerProfile()
+          : { name: "Joueur", emoji: "🦖" };
+        engine.setSeatOccupant(0, { isBot: false, uid: "local", name: prof.name, emoji: prof.emoji });
+        syncEngineSeatsFromRoom();
+        syncUiState();
+      }
+    }
+
     function syncEngineSeatsFromRoom() {
       if (!engine || !roomState || !Array.isArray(roomState.seats)) return;
       const st = engine.getState();
@@ -358,12 +419,20 @@
             name: rs.name,
             emoji: rs.emoji
           });
+        } else if (hostArenaScreen) {
+          if (prev && prev.active && !prev.isBot) changed = true;
+          if (!prev || !prev.active || !prev.isBot) {
+            engine.setSeatOccupant(i, null);
+          }
         } else if (!inPlay || !prev.isBot) {
           if (prev && prev.active) changed = true;
           engine.setSeatOccupant(i, null);
         }
       }
-      if (humanCount >= 2 && engine.getState().soloBotSeat >= 0) {
+      if (hostArenaScreen) {
+        engine.fillEmptySeatsWithBots();
+        changed = true;
+      } else if (humanCount >= 2 && engine.getState().soloBotSeat >= 0) {
         engine.clearBots();
         changed = true;
       } else if (!inPlay) {
@@ -574,7 +643,7 @@
       // Zone de lancement du joueur local légèrement teintée
       const lSeat = SEATS[localSeat] || SEATS[0];
       const bandPx = S * (engineApi ? engineApi.LAUNCH_BAND : 0.48);
-      if (st.phase === "playing" && lSeat) {
+      if (st.phase === "playing" && localSeat >= 0 && lSeat) {
         ctx.save();
         ctx.fillStyle = lSeat.color;
         ctx.globalAlpha = 0.08;
@@ -783,11 +852,13 @@
           '  </div>',
           '  <div class="h2-tb-actions">',
           '    <button type="button" class="h2-tb-btn h2-tb-btn-primary" id="h2-tb-start-btn">Lancer la partie</button>',
+          '    <button type="button" class="h2-tb-btn" id="h2-tb-arena-screen-btn">📺 Écran Arène</button>',
           '    <button type="button" class="h2-tb-btn" id="h2-tb-close-btn">Quitter</button>',
           '  </div>',
           '</div>'
         ].join("");
         document.body.appendChild(lobbyEl);
+        lobbyEl.addEventListener("pointerdown", (e) => e.stopPropagation());
 
         lobbyEl.querySelectorAll("[data-seat]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -828,6 +899,10 @@
             syncUiState();
           });
         }
+        const arenaScreenBtn = lobbyEl.querySelector("#h2-tb-arena-screen-btn");
+        if (arenaScreenBtn) {
+          arenaScreenBtn.addEventListener("click", () => enterHostArenaScreen());
+        }
         const closeBtn = lobbyEl.querySelector("#h2-tb-close-btn");
         if (closeBtn) closeBtn.addEventListener("click", () => close());
       }
@@ -835,7 +910,18 @@
       if (!hudEl) {
         hudEl = document.createElement("div");
         hudEl.id = "h2-tb-hud";
+        hudEl.innerHTML = [
+          '<div id="h2-tb-hud-info" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;"></div>',
+          '<button type="button" class="h2-tb-btn" id="h2-tb-hud-play-btn" style="padding:4px 10px;font-size:12px;display:none;">🎮 Jouer</button>',
+          '<button type="button" class="h2-tb-hud-exit" id="h2-tb-hud-exit-btn">Quitter</button>'
+        ].join("");
         document.body.appendChild(hudEl);
+        hudEl.addEventListener("pointerdown", (e) => e.stopPropagation());
+        hudInfoEl = hudEl.querySelector("#h2-tb-hud-info");
+        hudPlayBtn = hudEl.querySelector("#h2-tb-hud-play-btn");
+        if (hudPlayBtn) hudPlayBtn.addEventListener("click", () => exitHostArenaScreenToPlay());
+        const hudExitBtn = hudEl.querySelector("#h2-tb-hud-exit-btn");
+        if (hudExitBtn) hudExitBtn.addEventListener("click", () => close());
       }
 
       if (!endEl) {
@@ -846,6 +932,7 @@
           '<div class="h2-tb-card">',
           '  <h2 class="h2-tb-title" id="h2-tb-end-title">Fin de manche</h2>',
           '  <div id="h2-tb-end-scores" style="display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:700;"></div>',
+          '  <p class="h2-tb-status" id="h2-tb-end-auto" style="display:none;"></p>',
           '  <div class="h2-tb-actions">',
           '    <button type="button" class="h2-tb-btn h2-tb-btn-primary" id="h2-tb-replay-btn">Rejouer</button>',
           '    <button type="button" class="h2-tb-btn" id="h2-tb-lobby-btn">Lobby</button>',
@@ -854,6 +941,7 @@
           '</div>'
         ].join("");
         document.body.appendChild(endEl);
+        endEl.addEventListener("pointerdown", (e) => e.stopPropagation());
         endEl.querySelector("#h2-tb-replay-btn").addEventListener("click", () => {
           if (!engine || (rtc && !rtc.isHost() && !rtc.isOffline())) {
             showToast("En attente de l'hôte…");
@@ -927,6 +1015,11 @@
           btn.classList.toggle("is-active", st.mode === m);
           btn.disabled = !isHost;
         });
+        const arenaScreenBtn = lobbyEl.querySelector("#h2-tb-arena-screen-btn");
+        if (arenaScreenBtn) {
+          arenaScreenBtn.style.display = isHost ? "" : "none";
+          arenaScreenBtn.disabled = !isHost;
+        }
         const startBtn = lobbyEl.querySelector("#h2-tb-start-btn");
         if (startBtn) {
           startBtn.disabled = !isHost;
@@ -956,7 +1049,10 @@
             } else {
               parts.push('<span class="h2-tb-pill">❤️ Survie</span>');
             }
-            if (!isOffline && localSeat < 0) {
+            if (hostArenaScreen) {
+              const humans = st.seats.filter((s) => s.active && !s.isBot).length;
+              parts.push('<span class="h2-tb-pill" style="border:1.5px solid #a78bfa;color:#ede9fe;">📺 Écran Arène · ' + humans + '/4 humains</span>');
+            } else if (!isOffline && localSeat < 0) {
               parts.push('<span class="h2-tb-pill" style="border:1.5px solid #f59e0b;color:#fde68a;">👀 Table complète (4/4)</span>');
             }
             for (let i = 0; i < 4; i++) {
@@ -967,10 +1063,14 @@
               parts.push('<span class="h2-tb-pill" style="border:1.5px solid ' + col + ';color:' + (s.alive ? "#fff" : "#94a3b8") + ';">' + (i === localSeat ? "★ " : "") + s.name + ' : ' + val + '</span>');
             }
           }
-          parts.push('<button type="button" class="h2-tb-hud-exit" id="h2-tb-hud-exit-btn">Quitter</button>');
-          hudEl.innerHTML = parts.join("");
-          const ex = hudEl.querySelector("#h2-tb-hud-exit-btn");
-          if (ex) ex.addEventListener("click", () => close());
+          const nextHtml = parts.join("");
+          if (hudInfoEl && nextHtml !== lastHudInfoHtml) {
+            lastHudInfoHtml = nextHtml;
+            hudInfoEl.innerHTML = nextHtml;
+          }
+          if (hudPlayBtn) {
+            hudPlayBtn.style.display = (hostArenaScreen && isHost) ? "" : "none";
+          }
         }
       }
 
@@ -993,6 +1093,15 @@
               return '<div style="color:' + col + ';">' + (s.emoji ? s.emoji + " " : "") + s.name + ' — ' + metric + '</div>';
             }).join("");
           }
+          const autoEl = endEl.querySelector("#h2-tb-end-auto");
+          if (autoEl) {
+            if (hostArenaScreen && isHost && autoRestartLeft > 0) {
+              autoEl.textContent = "Prochaine manche dans " + Math.max(1, Math.ceil(autoRestartLeft)) + "s…";
+              autoEl.style.display = "block";
+            } else {
+              autoEl.style.display = "none";
+            }
+          }
           const replayBtn = endEl.querySelector("#h2-tb-replay-btn");
           if (replayBtn) replayBtn.disabled = !isHost;
         }
@@ -1011,6 +1120,8 @@
       particles.length = 0;
       ripples.length = 0;
       snapshotAccum = 0;
+      uiSyncAccum = 0;
+      lastHudInfoHtml = "";
 
       if (camera) {
         const eff = typeof camera.getEffectivePose === "function"
@@ -1081,6 +1192,10 @@
     function close() {
       if (!open) return;
       open = false;
+      hostArenaScreen = false;
+      autoRestartLeft = 0;
+      uiSyncAccum = 0;
+      lastHudInfoHtml = "";
       activeStroke = null;
       unbindCanvasPointers();
       if (escHandler) {
@@ -1126,6 +1241,20 @@
       if (isHost) {
         const evs = engine.step(safeDt);
         if (evs.length > 0) handleEngineEvents(evs);
+        const st = engine.getState();
+        if (hostArenaScreen && st.phase === "ended") {
+          autoRestartLeft = Math.max(0, autoRestartLeft - safeDt);
+          if (autoRestartLeft <= 0) {
+            syncEngineSeatsFromRoom();
+            engine.fillEmptySeatsWithBots();
+            engine.startRound({ skipCountdown: true, fillBots: true });
+            if (rtc && rtc.isHost() && !rtc.isOffline()) {
+              rtc.updateRoomConfig({ phase: "playing", mode: engine.getState().mode, round: engine.getState().round });
+              rtc.broadcastToPeers({ type: "snap", snap: engine.exportSnapshot() });
+            }
+          }
+          syncUiState();
+        }
         if (rtc && !rtc.isOffline()) {
           snapshotAccum += safeDt;
           if (snapshotAccum >= SNAPSHOT_INTERVAL_SEC) {
@@ -1133,9 +1262,12 @@
             rtc.broadcastToPeers({ type: "snap", snap: engine.exportSnapshot() });
           }
         }
-        const st = engine.getState();
         if (st.phase === "playing" || st.phase === "countdown") {
-          syncUiState();
+          uiSyncAccum += safeDt;
+          if (uiSyncAccum >= 0.2) {
+            uiSyncAccum = 0;
+            syncUiState();
+          }
         }
       }
 

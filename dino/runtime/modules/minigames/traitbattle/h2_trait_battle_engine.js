@@ -117,6 +117,7 @@
     let roundDurationSec = clamp(o.roundDurationSec ?? 60, 15, 300);
     let initialHp = Math.round(clamp(o.initialHp ?? 100, 20, 500));
     let damagePerHit = Math.round(clamp(o.damagePerHit ?? 10, 5, 100));
+    let fillBots = Boolean(o.fillBots);
 
     let phase = "lobby"; // "lobby" | "countdown" | "playing" | "ended"
     let round = 0;
@@ -143,8 +144,8 @@
 
     let strokes = [];
     let pendingEvents = [];
-    let botRecordQueue = []; // { fireAtTick, ownerSeat, botSeat, pts }
-    let botNextAutoTick = 120;
+    let botRecordQueue = []; // { fireAtTick, botSeat, pts }
+    let botNextTicks = [70, 95, 120, 145];
     let soloBotSeat = -1;
     let soloHumanSeat = -1;
 
@@ -166,6 +167,24 @@
       }
       if (Number.isFinite(Number(cfg.damagePerHit))) {
         damagePerHit = Math.round(clamp(cfg.damagePerHit, 5, 100));
+      }
+      if (cfg.fillBots !== undefined) {
+        fillBots = Boolean(cfg.fillBots);
+      }
+    }
+
+    function fillEmptySeatsWithBots() {
+      const botNames = ["Bot Sud", "Bot Nord", "Bot Ouest", "Bot Est"];
+      for (let i = 0; i < 4; i++) {
+        const s = seats[i];
+        if (!s.active) {
+          setSeatOccupant(i, {
+            isBot: true,
+            uid: "bot_" + i,
+            name: botNames[i],
+            emoji: "🤖"
+          });
+        }
       }
     }
 
@@ -192,6 +211,7 @@
       s.emoji = String(info.emoji || (s.isBot ? "👻" : "")).slice(0, 8);
       if (isNewOccupant) {
         resetSeatStats(s);
+        strokes = strokes.filter((st) => st.ownerSeat !== idx);
       }
       return true;
     }
@@ -231,15 +251,19 @@
 
     function startRound(optsStart) {
       const os = optsStart || {};
-      if (os.mode) setConfig(os);
-      ensureSoloBotIfNeeded();
+      if (os.mode || os.fillBots !== undefined) setConfig(os);
+      if (fillBots) {
+        fillEmptySeatsWithBots();
+      } else {
+        ensureSoloBotIfNeeded();
+      }
       round++;
       tickCount = 0;
       accumulator = 0;
       strokes = [];
       pendingEvents = [];
       botRecordQueue = [];
-      botNextAutoTick = 90;
+      botNextTicks = [60, 90, 120, 150];
       winnerSeat = -1;
       isDraw = false;
       timeLeft = roundDurationSec;
@@ -350,18 +374,38 @@
         y: stroke.pts[stroke.topPnt].y
       });
 
-      // En mode solo, enregistre le geste humain pour le fantôme miroir façon cs7L.as
+      // Enregistre le geste humain pour le bot opposé façon cs7L.as (solo ou mode Écran Arène)
       const fromBot = Boolean(optsFinish && optsFinish.fromBot) || stroke.isBotGhost;
-      if (!fromBot && soloBotSeat >= 0 && stroke.ownerSeat === soloHumanSeat && seats[soloBotSeat].active && seats[soloBotSeat].isBot) {
+      const oppSeat = stroke.ownerSeat ^ 1;
+      if (!fromBot && seats[oppSeat] && seats[oppSeat].active && seats[oppSeat].isBot && (soloBotSeat === oppSeat || fillBots)) {
         const delayTicks = Math.max(70, 125 - Math.min(45, (round - 1) * 12));
         botRecordQueue.push({
           fireAtTick: tickCount + delayTicks,
-          botSeat: soloBotSeat,
-          pts: stroke.pts.map((pt) => transformPointForBot(stroke.ownerSeat, soloBotSeat, pt.x, pt.y))
+          botSeat: oppSeat,
+          pts: stroke.pts.map((pt) => transformPointForBot(stroke.ownerSeat, oppSeat, pt.x, pt.y))
         });
-        if (botRecordQueue.length > 10) botRecordQueue.shift();
+        if (botRecordQueue.length > 12) botRecordQueue.shift();
       }
       return true;
+    }
+
+    function pickBotTargetSeat(botSeat) {
+      const cands = [];
+      for (let i = 0; i < 4; i++) {
+        if (i === botSeat) continue;
+        const s = seats[i];
+        if (s.active && (mode !== "hp" || s.alive)) cands.push(i);
+      }
+      if (cands.length === 0) return botSeat ^ 1;
+      return cands[Math.floor(Math.random() * cands.length)];
+    }
+
+    function getEdgeAnchor(seatId) {
+      const t = 0.18 + Math.random() * 0.64;
+      if (seatId === 0) return { x: t, y: 0.90 };
+      if (seatId === 1) return { x: t, y: 0.10 };
+      if (seatId === 2) return { x: 0.10, y: t };
+      return { x: 0.90, y: t };
     }
 
     function spawnBotAttackStroke(botSeat, targetSeat, ptsOpt) {
@@ -371,11 +415,19 @@
 
       let pts = ptsOpt;
       if (!Array.isArray(pts) || pts.length < 4) {
-        // Génère un trait courbé visant vers le côté adverse
-        const sx = 0.18 + Math.random() * 0.64;
-        const sy = botSeat === 1 ? 0.10 : (botSeat === 0 ? 0.90 : (0.18 + Math.random() * 0.64));
-        const tx = clamp(0.18 + Math.random() * 0.64, 0.15, 0.85);
-        const ty = botSeat === 1 ? 0.34 : (botSeat === 0 ? 0.66 : sy);
+        const tgt = (typeof targetSeat === "number" && targetSeat >= 0 && targetSeat <= 3 && targetSeat !== botSeat)
+          ? targetSeat
+          : pickBotTargetSeat(botSeat);
+        const start = getEdgeAnchor(botSeat);
+        const goal = getEdgeAnchor(tgt);
+        const dx = goal.x - start.x;
+        const dy = goal.y - start.y;
+        const dLen = Math.hypot(dx, dy) || 1;
+        const dirX = dx / dLen;
+        const dirY = dy / dLen;
+        const perpX = -dirY;
+        const perpY = dirX;
+        const segLen = 0.24 + Math.random() * 0.06;
         const sway = (Math.random() - 0.5) * 0.14;
         pts = [];
         const steps = 10;
@@ -383,8 +435,8 @@
           const t = i / steps;
           const wave = Math.sin(t * Math.PI) * sway;
           pts.push({
-            x: clamp(sx + (tx - sx) * t + wave, 0.04, 0.96),
-            y: clamp(sy + (ty - sy) * t, 0.04, 0.96)
+            x: clamp(start.x + dirX * segLen * t + perpX * wave, 0.04, 0.96),
+            y: clamp(start.y + dirY * segLen * t + perpY * wave, 0.04, 0.96)
           });
         }
       }
@@ -509,16 +561,22 @@
 
       tickCount++;
 
-      // Bot fantôme solo : rejeu miroir + tir périodique si calme
-      if (soloBotSeat >= 0 && seats[soloBotSeat].active && seats[soloBotSeat].isBot) {
-        while (botRecordQueue.length > 0 && botRecordQueue[0].fireAtTick <= tickCount) {
-          const item = botRecordQueue.shift();
-          spawnBotAttackStroke(item.botSeat, soloHumanSeat, item.pts);
-          botNextAutoTick = tickCount + 135;
+      // Rejeu miroir en file pour les bots actifs
+      while (botRecordQueue.length > 0 && botRecordQueue[0].fireAtTick <= tickCount) {
+        const item = botRecordQueue.shift();
+        if (seats[item.botSeat] && seats[item.botSeat].active && seats[item.botSeat].isBot) {
+          spawnBotAttackStroke(item.botSeat, -1, item.pts);
+          botNextTicks[item.botSeat] = tickCount + 125;
         }
-        if (tickCount >= botNextAutoTick) {
-          spawnBotAttackStroke(soloBotSeat, soloHumanSeat, null);
-          botNextAutoTick = tickCount + Math.max(105, 165 - Math.min(45, (round - 1) * 15));
+      }
+      // Tirs périodiques pour tous les bots actifs sur les 4 côtés
+      for (let i = 0; i < 4; i++) {
+        const s = seats[i];
+        if (!s.active || !s.isBot) continue;
+        if (mode === "hp" && !s.alive) continue;
+        if (tickCount >= botNextTicks[i]) {
+          spawnBotAttackStroke(i, -1, null);
+          botNextTicks[i] = tickCount + 110 + Math.floor(Math.random() * 90);
         }
       }
 
@@ -759,6 +817,7 @@
         winnerSeat,
         isDraw,
         soloBotSeat,
+        fillBots,
         seats: seats.map((s) => Object.assign({}, s)),
         strokes: strokes.map((st) => ({
           id: st.id,
@@ -776,6 +835,7 @@
       SEATS,
       setConfig,
       setSeatOccupant,
+      fillEmptySeatsWithBots,
       clearBots,
       ensureSoloBotIfNeeded,
       startRound,

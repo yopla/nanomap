@@ -22,7 +22,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.4.2"
+    "version": "v0.4.6"
   },
   "firemoji360": {
     "audioEnabled": true,
