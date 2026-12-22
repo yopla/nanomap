@@ -1280,7 +1280,7 @@
         }
         if (!texRec || !texRec.tex) continue;
 
-        const hasPendingAsset = Boolean(tile.loading || (tile.url && !primaryReady && !primaryFailed));
+        const hasPendingAsset = tile.kind !== "challenge" && Boolean(tile.loading || (tile.url && !primaryReady && !primaryFailed));
         if (hasPendingAsset && (!usingFallback || !this.lastReadyTexById.has(tile.id))) {
           loadingSpinners.push({ x: tile.x, y: tile.y, accent: tile.accent });
         }

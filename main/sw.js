@@ -1,4 +1,4 @@
-const SHELL_CACHE = "sssa-shell-v2";
+const SHELL_CACHE = "sssa-shell-v3";
 const ASSET_CACHE = "sssa-assets-v2";
 const CORE_SHELL_PATHS = [
   "./",
@@ -31,7 +31,7 @@ self.addEventListener("install", (event) => {
       await Promise.allSettled(
         CORE_SHELL_PATHS.map(async (rel) => {
           const url = new URL(rel, scope).href;
-          const res = await fetch(url);
+          const res = await fetch(url, { cache: "reload" });
           if (res && res.ok) {
             await cache.put(url, res);
           }
@@ -84,7 +84,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" })
       .then((res) => {
         if (res && res.ok) {
           const clone = res.clone();

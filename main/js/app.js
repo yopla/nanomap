@@ -4956,7 +4956,9 @@
       if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
       if (typeof window === "undefined" || !window.isSecureContext) return;
       if (typeof location !== "undefined" && location.pathname.includes("/archive/")) return;
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+        .then((reg) => { if (reg && typeof reg.update === "function") reg.update().catch(() => {}); })
+        .catch(() => {});
     }
 
     function collectUniverseAssetEntries(uid, tierCap = 4) {
@@ -5619,6 +5621,7 @@
             x, y,
             url: null,
             frames: 1,
+            loading: false,
             animate: false,
             phaseOffset: 0,
             isFocus: ev.done,
