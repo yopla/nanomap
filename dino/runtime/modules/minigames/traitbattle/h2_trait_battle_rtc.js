@@ -305,6 +305,8 @@
     function handleIncomingSignal(senderUid, payload) {
       if (!payload || !senderUid || senderUid === localUid || offlineFallback) return;
       if (payload.offer && !isLocalHost) {
+        const curHostUid = hostData && hostData.uid ? String(hostData.uid) : "";
+        if (curHostUid && senderUid !== curHostUid) return;
         const entry = ensurePeerConnection(senderUid, false);
         if (!entry) return;
         const pc = entry.pc;

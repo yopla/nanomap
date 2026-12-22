@@ -112,6 +112,8 @@
     let localSeat = 0;
     let hostArenaScreen = false;
     let autoRestartLeft = 0;
+    let wasLocalHost = false;
+    let lastHostUid = "";
     let uiSyncAccum = 0;
     let lastHudInfoHtml = "";
     let snapshotAccum = 0;
@@ -401,6 +403,7 @@
       const inPlay = st.phase === "playing" || st.phase === "countdown";
       let changed = false;
       let humanCount = 0;
+      const keepBots = hostArenaScreen || Boolean(st.fillBots);
       for (let i = 0; i < 4; i++) {
         const rs = roomState.seats[i];
         const prev = st.seats[i];
@@ -419,7 +422,7 @@
             name: rs.name,
             emoji: rs.emoji
           });
-        } else if (hostArenaScreen) {
+        } else if (keepBots) {
           if (prev && prev.active && !prev.isBot) changed = true;
           if (!prev || !prev.active || !prev.isBot) {
             engine.setSeatOccupant(i, null);
@@ -429,7 +432,7 @@
           engine.setSeatOccupant(i, null);
         }
       }
-      if (hostArenaScreen) {
+      if (keepBots) {
         engine.fillEmptySeatsWithBots();
         changed = true;
       } else if (humanCount >= 2 && engine.getState().soloBotSeat >= 0) {
@@ -444,10 +447,18 @@
     }
 
     function handleRoomStateChange(next) {
+      const prevHostUid = lastHostUid;
+      const prevWasHost = wasLocalHost;
       roomState = next;
       if (next) {
         localSeat = (typeof next.localSeat === "number" && next.localSeat >= 0) ? next.localSeat : -1;
         if (next.offlineFallback && localSeat < 0) localSeat = 0;
+        const curHostUid = (next.host && next.host.uid) ? String(next.host.uid) : "";
+        if (curHostUid) lastHostUid = curHostUid;
+        wasLocalHost = Boolean(next.isLocalHost);
+        if (next.isLocalHost && !prevWasHost && prevHostUid && prevHostUid !== next.localUid && !next.offlineFallback) {
+          showToast("👑 Tu reprends l'hôte de la partie !");
+        }
       }
       if (rtc && rtc.isHost() && engine) {
         syncEngineSeatsFromRoom();
@@ -1122,6 +1133,8 @@
       snapshotAccum = 0;
       uiSyncAccum = 0;
       lastHudInfoHtml = "";
+      wasLocalHost = false;
+      lastHostUid = "";
 
       if (camera) {
         const eff = typeof camera.getEffectivePose === "function"
@@ -1194,6 +1207,8 @@
       open = false;
       hostArenaScreen = false;
       autoRestartLeft = 0;
+      wasLocalHost = false;
+      lastHostUid = "";
       uiSyncAccum = 0;
       lastHudInfoHtml = "";
       activeStroke = null;
@@ -1203,6 +1218,12 @@
         escHandler = null;
       }
       if (rtc) {
+        if (engine && rtc.isHost() && !rtc.isOffline()) {
+          const curSt = engine.getState();
+          if (curSt.phase === "playing" || curSt.phase === "countdown") {
+            rtc.broadcastToPeers({ type: "snap", snap: engine.exportSnapshot() });
+          }
+        }
         rtc.leave();
         rtc = null;
       }

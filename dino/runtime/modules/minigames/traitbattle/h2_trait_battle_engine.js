@@ -719,6 +719,7 @@
         ws: winnerSeat,
         dr: isDraw ? 1 : 0,
         ih: initialHp,
+        fb: fillBots ? 1 : 0,
         se: seats.map((s) => ({
           a: s.active ? 1 : 0,
           b: s.isBot ? 1 : 0,
@@ -763,6 +764,7 @@
       winnerSeat = Number.isFinite(Number(snap.ws)) ? (Number(snap.ws) | 0) : -1;
       isDraw = Boolean(snap.dr);
       if (Number.isFinite(Number(snap.ih))) initialHp = Math.max(20, Number(snap.ih) | 0);
+      if (snap.fb !== undefined) fillBots = Boolean(snap.fb);
       if (Array.isArray(snap.se)) {
         for (let i = 0; i < Math.min(4, snap.se.length); i++) {
           const src = snap.se[i];
