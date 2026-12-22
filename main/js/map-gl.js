@@ -42,7 +42,6 @@
     uniform vec3 uCam;        // x, y, scale (CSS px)
     uniform float uTime;
     uniform int uUniverse;    // 0 = xeno, 1 = park, 2 = island
-    uniform vec2 uWorldSize;
     uniform vec2 uCoreWorld;  // center of crater/park/lagoon in world coords
     uniform vec2 uRingRad;    // rx, ry in world coords
     uniform float uCoreStage; // 0..4 (xeno)
@@ -80,6 +79,7 @@
       vec2 dCore = (worldPx - uCoreWorld) / max(uRingRad, vec2(1.0));
       float rEll = length(dCore);
       float ang = atan(dCore.y, dCore.x);
+      float angNorm = ang / 6.28318530718;
 
       if (uUniverse == 0) {
         // ===== RUCHE XÉNO (Exolithe Z-9) =====
@@ -108,11 +108,11 @@
         col += vec3(0.45, 0.78, 0.10) * craterFill * 0.10;
 
         float ring1 = smoothstep(0.018, 0.0, abs(rEll - 1.06));
-        float dash1 = step(0.32, fract(ang * 4.5 + uTime * 0.04));
+        float dash1 = step(0.32, fract(angNorm * 28.0 + uTime * 0.04));
         col += vec3(0.64, 0.90, 0.21) * ring1 * dash1 * 0.30;
 
         float ring2 = smoothstep(0.012, 0.0, abs(rEll - 1.15));
-        float dash2 = step(0.58, fract(ang * 7.0 - uTime * 0.03));
+        float dash2 = step(0.58, fract(angNorm * 44.0 - uTime * 0.03));
         col += vec3(0.95, 0.25, 0.37) * ring2 * dash2 * 0.24;
 
         // Living Central Xeno Core
@@ -144,11 +144,11 @@
         col += vec3(0.13, 0.83, 0.93) * halo2 * 0.11;
 
         float ring1 = smoothstep(0.018, 0.0, abs(rEll - 1.08));
-        float dash1 = step(0.35, fract(ang * 5.0 + uTime * 0.05));
+        float dash1 = step(0.35, fract(angNorm * 31.0 + uTime * 0.05));
         col += vec3(0.65, 0.95, 0.99) * ring1 * dash1 * 0.32;
 
         float ring2 = smoothstep(0.012, 0.0, abs(rEll - 1.16));
-        float dash2 = step(0.60, fract(ang * 8.0 - uTime * 0.03));
+        float dash2 = step(0.60, fract(angNorm * 50.0 - uTime * 0.03));
         col += vec3(0.77, 0.71, 0.99) * ring2 * dash2 * 0.22;
       } else {
         // ===== ORIGINAL ISLAND (Lagune 3D Nocturne) =====
@@ -173,7 +173,7 @@
         col += vec3(0.16, 0.54, 0.64) * innerSand * 0.14;
 
         float foam = smoothstep(0.018, 0.0, abs(rEll - 1.06 + 0.01 * sin(ang * 6.0 + uTime * 1.2)));
-        float foamDash = step(0.30, fract(ang * 5.0 + uTime * 0.02));
+        float foamDash = step(0.30, fract(angNorm * 31.0 + uTime * 0.02));
         col += vec3(0.85, 0.98, 1.0) * foam * foamDash * 0.20;
       }
 
@@ -312,7 +312,6 @@
         float rim = smoothstep(0.012, 0.002, abs(r - 0.125));
         float ring = smoothstep(0.018, 0.006, abs(r - 0.072));
         float ang = atan(c.y, c.x) + uTime * 5.2;
-        float arc = smoothstep(-0.2, 0.08, sin(ang * 0.5) * 1.0);
         // Sharp rotating 240-degree spinner arc using wrapped angle
         float w = fract(ang / 6.2831853);
         float head = smoothstep(0.0, 0.06, w) * (1.0 - smoothstep(0.62, 0.72, w));
@@ -338,23 +337,24 @@
       float pulse = 0.5 + 0.5 * sin(uTime * 2.8);
       float isFocus = uShimmerCol.a;
 
-      // Crisp inner ring
-      float ringW = mix(0.012, 0.016, isFocus);
+      // Crisp translucent inner ring
+      float ringW = mix(0.011, 0.015, isFocus);
       float ring = smoothstep(ringW, ringW * 0.35, d);
 
-      // Soft outer glow halo
-      float haloW = mix(0.036, 0.068 + 0.018 * pulse, isFocus);
-      float halo = exp(-d * d / max(haloW * haloW * 0.22, 0.0001)) * mix(0.32, 0.58 + 0.22 * pulse, isFocus);
+      // Soft translucent outer glow halo
+      float haloW = mix(0.034, 0.062 + 0.016 * pulse, isFocus);
+      float halo = exp(-d * d / max(haloW * haloW * 0.22, 0.0001)) * mix(0.28, 0.46 + 0.16 * pulse, isFocus);
 
       // Orbiting shimmer highlight for focused tile
       float ang = atan(p.y - 0.4922, p.x - 0.5);
       float wave = pow(max(0.0, cos(ang - uTime * 2.2)), 6.0);
       float shimmer = smoothstep(0.013, 0.003, d) * wave * isFocus;
 
-      vec3 col = uMainCol.rgb * (ring + halo * 0.85) + uShimmerCol.rgb * shimmer * 1.15;
-      float alpha = clamp((ring * 0.95 + halo * 0.55 + shimmer * 0.9) * uMainCol.a, 0.0, 1.0);
+      vec3 rgb = mix(uMainCol.rgb, uShimmerCol.rgb, clamp(shimmer * 0.85, 0.0, 1.0));
+      float shape = clamp(ring * 0.88 + halo * 0.38, 0.0, 1.0);
+      float alpha = clamp((shape + shimmer * 0.22) * uMainCol.a, 0.0, 0.78);
       if (alpha < 0.01) discard;
-      fragColor = vec4(col / max(alpha, 0.25), alpha);
+      fragColor = vec4(rgb, alpha);
     }
   `;
 
@@ -420,6 +420,7 @@
 
       // Texture caches
       this.imgTexCache = new Map();     // url -> { tex, w, h, ready, loading, failed, lastUsed }
+      this.lastReadyTexById = new Map(); // tileId -> { tex, w, h, frames, url }
       this.procTexCache = new Map();    // cacheKey -> { tex, w, h }
       this.badgeTexCache = new Map();   // labelKey -> { tex, w, h }
       this._texUseSeq = 0;
@@ -505,13 +506,26 @@
       canvas.addEventListener("webglcontextlost", (e) => {
         e.preventDefault();
         this.contextLost = true;
+        if (this.rafId) {
+          global.cancelAnimationFrame?.(this.rafId);
+          this.rafId = 0;
+        }
       }, false);
       canvas.addEventListener("webglcontextrestored", () => {
         this.contextLost = false;
         this.imgTexCache.clear();
+        this.lastReadyTexById.clear();
         this.procTexCache.clear();
         this.badgeTexCache.clear();
-        this._buildPrograms();
+        if (!this._buildPrograms()) {
+          this.active = false;
+          this.viewportEl.classList.remove("gl-active");
+          return;
+        }
+        this.vw = 0;
+        this.vh = 0;
+        this.resize();
+        this.startLoop();
       }, false);
 
       this._initParticles();
@@ -565,7 +579,6 @@
         uCam: gl.getUniformLocation(pBg, "uCam"),
         uTime: gl.getUniformLocation(pBg, "uTime"),
         uUniverse: gl.getUniformLocation(pBg, "uUniverse"),
-        uWorldSize: gl.getUniformLocation(pBg, "uWorldSize"),
         uCoreWorld: gl.getUniformLocation(pBg, "uCoreWorld"),
         uRingRad: gl.getUniformLocation(pBg, "uRingRad"),
         uCoreStage: gl.getUniformLocation(pBg, "uCoreStage")
@@ -641,8 +654,9 @@
 
     resize() {
       if (!this.active || !this.canvas || !this.viewportEl) return;
-      const vw = this.viewportEl.clientWidth || global.innerWidth || 800;
-      const vh = this.viewportEl.clientHeight || global.innerHeight || 600;
+      const vw = this.viewportEl.clientWidth;
+      const vh = this.viewportEl.clientHeight;
+      if (!vw || !vh) return;
       // Cap DPR at 2.0 on mobile for crisp rendering with half the fragment load of 3x
       const dpr = Math.min(global.devicePixelRatio || 1, 2);
       if (vw === this.vw && vh === this.vh && dpr === this.dpr) return;
@@ -662,9 +676,9 @@
     }
 
     startLoop() {
-      if (!this.active || this.rafId) return;
+      if (!this.active || this.rafId || this.contextLost) return;
       const tick = (now) => {
-        if (!this.active) { this.rafId = 0; return; }
+        if (!this.active || this.contextLost) { this.rafId = 0; return; }
         if (this.paused || (typeof document !== "undefined" && document.hidden)) {
           this.rafId = 0;
           return;
@@ -778,6 +792,17 @@
       return burst;
     }
 
+    resetTransientState() {
+      this.actionBursts = [];
+      this.camAnim = null;
+      if (this.lastReadyTexById) this.lastReadyTexById.clear();
+      if (this.imgTexCache) {
+        for (const [url, rec] of this.imgTexCache.entries()) {
+          if (rec && rec.failed) this.imgTexCache.delete(url);
+        }
+      }
+    }
+
     _pruneImageTextures(activeUrls, maxBudget = this.maxTexBudget) {
       if (!this.imgTexCache || this.imgTexCache.size <= maxBudget) return 0;
       const keep = activeUrls instanceof Set ? activeUrls : new Set();
@@ -786,7 +811,7 @@
         let oldestUrl = null;
         let oldestSeq = Infinity;
         for (const [url, rec] of this.imgTexCache.entries()) {
-          if (keep.has(url) || !rec || !rec.ready) continue;
+          if (keep.has(url) || !rec || (!rec.ready && !rec.failed)) continue;
           const seq = rec.lastUsed || 0;
           if (seq < oldestSeq) {
             oldestSeq = seq;
@@ -850,9 +875,10 @@
       const finish = () => {
         if (!this.gl || this.contextLost) return;
         if (this.imgTexCache.get(url) !== rec) return;
+        let tex = null;
         try {
           const gl = this.gl;
-          const tex = gl.createTexture();
+          tex = gl.createTexture();
           gl.bindTexture(gl.TEXTURE_2D, tex);
           gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -872,6 +898,9 @@
           rec.loading = false;
           rec.lastUsed = ++this._texUseSeq;
         } catch (_) {
+          if (tex && this.gl) {
+            try { this.gl.deleteTexture(tex); } catch (__) {}
+          }
           rec.loading = false;
           rec.failed = true;
         }
@@ -989,6 +1018,12 @@
         ctx.fillText(tile.shortLabel, 128, 162, 168);
       }
 
+      if (this.procTexCache.size >= 96) {
+        const firstKey = this.procTexCache.keys().next().value;
+        const old = this.procTexCache.get(firstKey);
+        if (old?.tex && this.gl?.deleteTexture) { try { this.gl.deleteTexture(old.tex); } catch (_) {} }
+        this.procTexCache.delete(firstKey);
+      }
       const rec = { tex: this._uploadCanvasToTex(c, true), w: 256, h: 256 };
       this.procTexCache.set(key, rec);
       return rec;
@@ -1043,8 +1078,14 @@
       ctx.fillStyle = fg;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(txt, w / 2, h / 2 + 1);
+      ctx.fillText(txt, w / 2, h / 2 + 1, Math.max(16, tw));
 
+      if (this.badgeTexCache.size >= 96) {
+        const firstKey = this.badgeTexCache.keys().next().value;
+        const old = this.badgeTexCache.get(firstKey);
+        if (old?.tex && this.gl?.deleteTexture) { try { this.gl.deleteTexture(old.tex); } catch (_) {} }
+        this.badgeTexCache.delete(firstKey);
+      }
       const rec = { tex: this._uploadCanvasToTex(c, false), w: pw * 0.55, h: ph * 0.55 };
       this.badgeTexCache.set(key, rec);
       return rec;
@@ -1077,7 +1118,7 @@
 
       // Smooth camera animation (cubic ease-out)
       if (this.camAnim) {
-        const u = Math.min(1, (now - this.camAnim.start) / this.camAnim.dur);
+        const u = Math.max(0, Math.min(1, (now - this.camAnim.start) / this.camAnim.dur));
         const e = 1 - Math.pow(1 - u, 3);
         this.renderCam.x = this.camAnim.sx + (this.camAnim.tx - this.camAnim.sx) * e;
         this.renderCam.y = this.camAnim.sy + (this.camAnim.ty - this.camAnim.sy) * e;
@@ -1096,7 +1137,6 @@
       gl.uniform3f(this.progBg.uCam, cx, cy, cs);
       gl.uniform1f(this.progBg.uTime, tSec);
       gl.uniform1i(this.progBg.uUniverse, this.universeIdx);
-      gl.uniform2f(this.progBg.uWorldSize, this.worldW, this.worldH);
       gl.uniform2f(this.progBg.uCoreWorld, this.coreWorld[0], this.coreWorld[1]);
       gl.uniform2f(this.progBg.uRingRad, this.ringRad[0], this.ringRad[1]);
       gl.uniform1f(this.progBg.uCoreStage, this.coreStage);
@@ -1128,7 +1168,12 @@
         for (let i = 0; i < this.actionBursts.length; i++) {
           const b = this.actionBursts[i];
           const el = now - b.startMs;
-          if (el >= 0 && el < b.durMs) {
+          // Preserve freshly created bursts whose performance.now() slightly leads the rAF timestamp
+          if (el < 0) {
+            alive.push(b);
+            continue;
+          }
+          if (el < b.durMs) {
             alive.push(b);
             if (b.id) activeBurstById.set(b.id, b);
             const u = el / b.durMs;
@@ -1140,7 +1185,7 @@
               r: b.color[0],
               g: b.color[1],
               b: b.color[2],
-              a: 0.95 * Math.pow(1 - u, 1.5),
+              a: 0.66 * Math.pow(1 - u, 1.5),
               sr: 1.0,
               sg: 0.98,
               sb: 0.88,
@@ -1160,6 +1205,18 @@
         let frames = tile.frames || 1;
         let usingFallback = false;
 
+        if (primaryReady && tile.id) {
+          this.lastReadyTexById.set(tile.id, { url: tile.url, rec: primaryReady, frames });
+        }
+        if (!texRec && tile.id) {
+          const prev = this.lastReadyTexById.get(tile.id);
+          if (prev && prev.rec?.ready && prev.rec?.tex && this.imgTexCache.get(prev.url) === prev.rec) {
+            texRec = prev.rec;
+            frames = prev.frames || 1;
+            usingFallback = true;
+            prev.rec.lastUsed = ++this._texUseSeq;
+          }
+        }
         if (!texRec && tile.fallbackUrl) {
           texRec = this._ensureImageTex(tile.fallbackUrl);
           if (texRec) {
@@ -1174,12 +1231,14 @@
         }
         if (!texRec || !texRec.tex) continue;
 
-        if (tile.loading || (tile.url && !primaryReady && !primaryFailed)) {
+        if (!usingFallback && (tile.loading || (tile.url && !primaryReady && !primaryFailed))) {
+          loadingSpinners.push({ x: tile.x, y: tile.y, accent: tile.accent });
+        } else if (usingFallback && !primaryReady && !primaryFailed && !this.lastReadyTexById.has(tile.id)) {
           loadingSpinners.push({ x: tile.x, y: tile.y, accent: tile.accent });
         }
 
         let frameIdx = 0;
-        if (frames > 1 && (usingFallback || tile.animate !== false)) {
+        if (frames > 1 && tile.animate !== false) {
           const period = frames === 2 ? 1.15 : frames === 4 ? 1.05 : 1.0;
           frameIdx = Math.floor(((tSec + (tile.phaseOffset || 0)) / period) * frames) % frames;
         }
@@ -1214,8 +1273,8 @@
         let didReveal = false;
         if (tile.revealFromUrl && tile.revealStartMs > 0 && primaryReady) {
           const dur = tile.revealDurMs || 950;
-          const elapsed = now - tile.revealStartMs;
-          if (elapsed >= 0 && elapsed < dur) {
+          const elapsed = Math.max(0, now - tile.revealStartMs);
+          if (elapsed < dur) {
             didReveal = true;
             const u = elapsed / dur;
             const p = 1 - Math.pow(1 - u, 3);
@@ -1250,7 +1309,7 @@
             revealHighlights.push({
               x: tile.x, y: tile.y,
               size: TILE_SIZE * (1 + 0.14 * u),
-              r: col[0], g: col[1], b: col[2], a: 0.92 * (1 - u),
+              r: col[0], g: col[1], b: col[2], a: 0.64 * (1 - u),
               sr: 1.0, sg: 0.98, sb: 0.86, shimmer: true, mode: 0
             });
           }
@@ -1339,7 +1398,7 @@
           if (!rec || !rec.tex) continue;
           gl.bindTexture(gl.TEXTURE_2D, rec.tex);
           gl.uniform2f(this.progTile.uPos, b.x, b.y);
-          gl.uniform2f(this.progTile.uSize, 88, 28.6);
+          gl.uniform2f(this.progTile.uSize, rec.w ? rec.w * 1.15 : 88, rec.h ? rec.h * 1.15 : 28.6);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
         }
       }

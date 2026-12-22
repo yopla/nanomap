@@ -474,8 +474,8 @@
         templeName: "Merveille",
         templePlural: "Merveilles",
         charsLabel: "Personnages",
-        stockCapChar: "char_chef",
-        catDiscountChar: "char_marchande",
+        stockCapChar: "char_ancien",
+        catDiscountChar: "char_constructeur",
         campVisionType: "camp_vision",
         campStartBonuses: { camp_dent: "peche", camp_hache: "foret" },
         mapBaseMaxY: { portrait: 454, landscape: 369.5 }
@@ -503,7 +503,7 @@
       star:  { name: "Étoiles de Fun", short: "Fun" }
     },
       CARD_VARIANTS: {
-      "peche-1":    { name: "Lagoon à Méduses",          shortName: "Méduses" },
+      "peche-1":    { name: "Lagon à Méduses",           shortName: "Méduses" },
       "peche-2":    { name: "Splash Anti-Gravité",       shortName: "Splash 0-G" },
       "peche-3":    { name: "Rivière de Plasma",         shortName: "Rivière" },
       "foret-1":    { name: "Jungle Champi-Néon",        shortName: "Champi-Néon" },
@@ -777,7 +777,7 @@
       },
 
             sup_envoi: {
-        name: "Relais d'Envoi", icon: "📡", group: "soutien", start: "N0",
+        name: "Navette d'Envoi", icon: "🛸", group: "soutien", start: "N0",
         nodes: {
           N0: { code: "HORS", title: "1💎 chacun + 1 Merveille N1+ chacun", vp: 0, action: null, next: [
             { to: "N1", label: "Activer l'Envoi (1💎 chacun + 1 Merveille N1+ chacun)", cost: { stone: 1 }, coopSharedUnlock: true, condLabel: "1💎 + 1🎡 N1+ (×2)", condCheck: (g) => isCoopMode(g) && hasMonolitheN1(g) && !g.coop?.envoiSelfPaid }
@@ -883,16 +883,16 @@
       camp_conque: {
         name: "Corne de Parade", icon: "📣", group: "camp", start: "N1",
         nodes: {
-          N1: { code: "SOCL", title: "Socle", vp: 0, action: null, next: [{ to: "N2", label: "Ouvrir Flux (+1★)", cost: { wood: 1, fish: 1 } }] },
+          N1: { code: "SOCL", title: "Socle", vp: 0, action: null, next: [{ to: "N2", label: "Lancer Fanfare (+1★)", cost: { wood: 1, fish: 1 } }] },
           N2: {
-            code: "FLUX", title: "Flux", vp: 1,
+            code: "FANF", title: "Fanfare", vp: 1,
             action: { label: "Échange plasma", costOptions: [{ stone: 3 }], gain: { wood: 2, fish: 2 } },
-            next: [{ to: "N3", label: "Basculer vers Cratère", cost: {}, loop: true }]
+            next: [{ to: "N3", label: "Basculer vers Grande Parade", cost: {}, loop: true }]
           },
           N3: {
-            code: "CRAT", title: "Cratère", vp: 1,
+            code: "PARA", title: "Grande Parade", vp: 1,
             action: { label: "Échange quartz", costOptions: [{ wood: 2, fish: 1 }], gain: { stone: 4 } },
-            next: [{ to: "N2", label: "Basculer vers Flux", cost: {}, loop: true }]
+            next: [{ to: "N2", label: "Basculer vers Fanfare", cost: {}, loop: true }]
           }
         },
         layout: {
@@ -1011,8 +1011,8 @@
         templeName: "Temple",
         templePlural: "Temples",
         charsLabel: "Personnages",
-        stockCapChar: "char_chef",
-        catDiscountChar: "char_marchande",
+        stockCapChar: "char_ancien",
+        catDiscountChar: "char_constructeur",
         campVisionType: "camp_vision",
         campStartBonuses: { camp_dent: "peche", camp_hache: "foret" },
         mapBaseMaxY: { portrait: 454, landscape: 369.5 }
@@ -1039,7 +1039,24 @@
       stone: { name: "Pierre",  short: "Pierre" },
       star:  { name: "Étoiles", short: "Étoiles" }
     },
-      CARD_VARIANTS: {},
+      CARD_VARIANTS: {
+      "peche-1":    { name: "Crique aux Filets",       shortName: "Crique" },
+      "peche-2":    { name: "Récif de Corail",         shortName: "Corail" },
+      "peche-3":    { name: "Lagune aux Nasses",       shortName: "Lagune" },
+      "foret-1":    { name: "Palmeraie Côtière",       shortName: "Palmeraie" },
+      "foret-2":    { name: "Bambouseraie",            shortName: "Bambous" },
+      "foret-3":    { name: "Forêt de Mangroves",      shortName: "Mangroves" },
+      "carriere-1": { name: "Falaise de Basalte",      shortName: "Basalte" },
+      "carriere-2": { name: "Carrière de Calcaire",    shortName: "Calcaire" },
+      "carriere-3": { name: "Gouffre d'Obsidienne",    shortName: "Obsidienne" },
+      "marche-1":   { name: "Halle du Port",           shortName: "Halle" },
+      "commerce-1": { name: "Comptoir des Épices",     shortName: "Comptoir" },
+      "outils-1":   { name: "Atelier du Charpentier",  shortName: "Atelier" },
+      "logement-1": { name: "Village de Paillotes",    shortName: "Paillotes" },
+      "logement-2": { name: "Hameau sur Pilotis",      shortName: "Pilotis" },
+      "temple-1":   { name: "Sanctuaire de la Lagune", shortName: "Sanctuaire" },
+      "temple-2":   { name: "Ziggourat Solaire",       shortName: "Ziggourat" }
+    },
       DEFS: {
       peche: {
         name: "Pêche", icon: "🐟", group: "prod", start: "N0",
@@ -1297,7 +1314,7 @@
       },
 
             sup_envoi: {
-        name: "Relais d'Envoi", icon: "📡", group: "soutien", start: "N0",
+        name: "Pirogue d'Envoi", icon: "🛶", group: "soutien", start: "N0",
         nodes: {
           N0: { code: "HORS", title: "1🪨 chacun + 1 Temple N1+ chacun", vp: 0, action: null, next: [
             { to: "N1", label: "Activer l'Envoi (1🪨 chacun + 1 Temple N1+ chacun)", cost: { stone: 1 }, coopSharedUnlock: true, condLabel: "1🪨 + 1⛩️ N1+ (×2)", condCheck: (g) => isCoopMode(g) && hasMonolitheN1(g) && !g.coop?.envoiSelfPaid }

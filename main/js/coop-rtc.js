@@ -43,7 +43,27 @@
   let pendingCandidates = [];
   let heartbeatTimer = null;
   let cleanupInProgress = false;
+  let sessionGen = 0;
+  let lobbyWatchGen = 0;
+  let connectingTimer = null;
   let listeners = new Set();
+
+  function clearConnectingTimer() {
+    if (connectingTimer) {
+      clearTimeout(connectingTimer);
+      connectingTimer = null;
+    }
+  }
+
+  function startConnectingTimer(myGen) {
+    clearConnectingTimer();
+    connectingTimer = setTimeout(() => {
+      if (myGen !== sessionGen || state.status !== "connecting") return;
+      clearRtdbListeners();
+      closePeerConnection();
+      setStatus("error", { error: "Délai de connexion dépassé. Réessaie sur un autre réseau." });
+    }, 25000);
+  }
 
   function cleanName(name, maxLen = 24) {
     const s = String(name == null ? "" : name).replace(/[\r\n\t]/g, " ").trim();
@@ -207,6 +227,7 @@
   function closePeerConnection() {
     clearHeartbeat();
     pendingCandidates = [];
+    clearConnectingTimer();
     if (dc) {
       try {
         dc.onopen = null;
@@ -244,6 +265,7 @@
   function bindDataChannel(channel) {
     dc = channel;
     dc.onopen = async () => {
+      clearConnectingTimer();
       state.peerOnline = true;
       state.lastPongAt = Date.now();
       state.error = "";
@@ -266,8 +288,10 @@
 
     dc.onclose = () => {
       clearHeartbeat();
+      clearConnectingTimer();
       state.peerOnline = false;
-      if (!cleanupInProgress && state.status !== "idle") {
+      if (!cleanupInProgress && state.status !== "idle" && state.status !== "disconnected") {
+        clearRtdbListeners();
         setStatus("disconnected", { error: "La connexion avec le partenaire a été interrompue." });
         emit("disconnected", { roomId: state.roomId });
       }
@@ -288,6 +312,7 @@
       state.lastPongAt = Date.now();
       if (!state.peerOnline) {
         state.peerOnline = true;
+        emit("status", getSnapshot());
       }
       if (parsed.type === "ping") {
         send("pong", { t: parsed.payload?.t || Date.now() });
@@ -321,10 +346,16 @@
     conn.onconnectionstatechange = () => {
       const cs = conn.connectionState;
       if (cs === "failed" || cs === "disconnected" || cs === "closed") {
+        const wasOnline = state.peerOnline;
         state.peerOnline = false;
-        if (!cleanupInProgress && cs === "failed") {
-          setStatus("disconnected", { error: "Connexion P2P échouée (pare-feu ou réseau strict)." });
+        if (!cleanupInProgress && cs === "failed" && state.status !== "disconnected" && state.status !== "idle") {
+          clearConnectingTimer();
+          clearRtdbListeners();
+          closePeerConnection();
+          setStatus("disconnected", { error: "Connexion directe échouée (pare-feu ou réseau strict)." });
           emit("disconnected", { roomId: state.roomId });
+        } else if (wasOnline && !cleanupInProgress) {
+          emit("status", getSnapshot());
         }
       }
     };
@@ -363,17 +394,22 @@
 
   async function watchPublicRooms(onList, onError) {
     stopWatchingPublicRooms();
+    const myWatchGen = ++lobbyWatchGen;
     try {
       const ctx = await ensureFirebase();
+      if (myWatchGen !== lobbyWatchGen) return stopWatchingPublicRooms;
       const { ref, onValue } = ctx.mods.dbMod;
       const listRef = ref(ctx.db, "ssaLobby");
       const unsub = onValue(listRef, (snap) => {
+        if (myWatchGen !== lobbyWatchGen) return;
         const now = Date.now();
         const maxAgeMs = 2 * 60 * 60 * 1000;
         const rooms = [];
         if (snap.exists()) {
           const raw = snap.val() || {};
-          for (const [roomId, item] of Object.entries(raw)) {
+          for (const [rawRoomId, item] of Object.entries(raw)) {
+            const roomId = normalizeRoomId(rawRoomId);
+            if (roomId.length < 4) continue;
             if (!item || typeof item !== "object") continue;
             if (!item.hostUid || !item.hostName) continue;
             const createdAt = typeof item.createdAt === "number" ? item.createdAt : 0;
@@ -383,6 +419,7 @@
               hostUid: String(item.hostUid),
               hostName: cleanName(item.hostName, 24),
               catType: String(item.catType || "random").slice(0, 32),
+              universe: item.universe ? String(item.universe).slice(0, 16) : "",
               useChars: Boolean(item.useChars),
               createdAt,
               isSelf: item.hostUid === currentUid
@@ -392,21 +429,28 @@
         rooms.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         if (typeof onList === "function") onList(rooms);
       }, (err) => {
+        if (myWatchGen !== lobbyWatchGen) return;
         const msg = /PERMISSION_DENIED|permission-denied/i.test(String(err?.code || err?.message || ""))
-          ? "Liste publique indisponible : publie la règle ssaLobby dans Firebase (ou rejoins par code)."
+          ? "Liste publique indisponible pour le moment (rejoins par code)."
           : formatFirebaseError(err);
         if (typeof onError === "function") onError(msg);
       });
+      if (myWatchGen !== lobbyWatchGen) {
+        try { unsub(); } catch (_) {}
+        return stopWatchingPublicRooms;
+      }
       lobbyListUnsub = unsub;
       return stopWatchingPublicRooms;
     } catch (err) {
-      if (typeof onError === "function") onError(formatFirebaseError(err));
+      if (myWatchGen === lobbyWatchGen && typeof onError === "function") onError(formatFirebaseError(err));
       return stopWatchingPublicRooms;
     }
   }
 
   async function leaveRoom(silent = false) {
+    sessionGen++;
     cleanupInProgress = true;
+    clearConnectingTimer();
     clearRtdbListeners();
     closePeerConnection();
     const prevRole = state.role;
@@ -415,6 +459,19 @@
     roomRef = null;
     guestUidRef = null;
 
+    state.role = null;
+    state.roomId = "";
+    state.lobbyWarning = "";
+    state.peerName = "Partenaire";
+    state.peerOnline = false;
+    state.error = "";
+    if (!silent) {
+      setStatus("idle");
+    } else {
+      state.status = "idle";
+    }
+
+    const myGen = sessionGen;
     await removeLobbyEntry();
 
     if (fb) {
@@ -430,23 +487,13 @@
       } catch (_) {}
     }
 
-    state.role = null;
-    state.roomId = "";
-    state.lobbyWarning = "";
-    state.peerName = "Partenaire";
-    state.peerOnline = false;
-    state.error = "";
-    cleanupInProgress = false;
-    if (!silent) {
-      setStatus("idle");
-    } else {
-      state.status = "idle";
-    }
+    if (myGen === sessionGen) cleanupInProgress = false;
   }
 
   async function createRoom({ hostName, config, isPublic = true }) {
     stopWatchingPublicRooms();
     await leaveRoom(true);
+    const myGen = ++sessionGen;
     state.role = "host";
     state.isPublic = isPublic !== false;
     state.lobbyWarning = "";
@@ -457,13 +504,15 @@
 
     try {
       const ctx = await ensureFirebase();
-      const { ref, get, set, push, child, onValue, onChildAdded, onDisconnect, serverTimestamp } = ctx.mods.dbMod;
+      if (myGen !== sessionGen) return null;
+      const { ref, get, set, push, child, remove, onValue, onChildAdded, onDisconnect, serverTimestamp } = ctx.mods.dbMod;
 
       // Pick an unused room code
       let code = "";
       for (let attempt = 0; attempt < 6; attempt++) {
         const candidate = generateRoomCode();
         const checkSnap = await get(ref(ctx.db, `ssaRooms/${candidate}`));
+        if (myGen !== sessionGen) return null;
         if (!checkSnap.exists()) {
           code = candidate;
           break;
@@ -477,8 +526,14 @@
       roomRef = ref(ctx.db, `ssaRooms/${code}`);
 
       const hostCandidatesRef = child(roomRef, "hostCandidates");
+      let roomCreated = false;
+      const pendingHostCandidates = [];
       pc = createPeerConnection((cand) => {
-        if (!roomRef || state.status === "idle") return;
+        if (myGen !== sessionGen || !roomRef || state.status === "idle") return;
+        if (!roomCreated) {
+          pendingHostCandidates.push(cand);
+          return;
+        }
         push(hostCandidatesRef, cand).catch(() => {});
       });
 
@@ -486,7 +541,9 @@
       bindDataChannel(channel);
 
       const offer = await pc.createOffer();
+      if (myGen !== sessionGen) return null;
       await pc.setLocalDescription(offer);
+      if (myGen !== sessionGen) return null;
 
       const configJson = JSON.stringify(config || {});
       if (configJson.length > 2048) {
@@ -501,6 +558,14 @@
         config: configJson,
         offer: { type: "offer", sdp: offer.sdp }
       });
+      if (myGen !== sessionGen) {
+        await remove(roomRef).catch(() => {});
+        return null;
+      }
+      roomCreated = true;
+      while (pendingHostCandidates.length) {
+        push(hostCandidatesRef, pendingHostCandidates.shift()).catch(() => {});
+      }
 
       // Auto-cleanup if host closes the tab
       await onDisconnect(roomRef).remove().catch(() => {});
@@ -513,13 +578,18 @@
             hostUid: currentUid,
             hostName: state.selfName,
             catType: String(config?.catType || "random").slice(0, 32),
+            universe: String(config?.universe || "").slice(0, 16),
             useChars: Boolean(config?.useChars),
             createdAt: serverTimestamp()
           });
+          if (myGen !== sessionGen) {
+            await removeLobbyEntry();
+            return null;
+          }
           await onDisconnect(lobbyRef).remove().catch(() => {});
         } catch (lobbyErr) {
           lobbyRef = null;
-          state.lobbyWarning = "Salon créé par code (publie la règle ssaLobby dans Firebase pour la liste publique).";
+          state.lobbyWarning = "Salon créé par code uniquement (liste publique indisponible).";
           console.warn("[SSSA_COOP] public lobby publish failed", lobbyErr);
         }
       }
@@ -529,6 +599,7 @@
       // Watch guest name
       const guestNameRef = child(roomRef, "guestName");
       unsubs.push(onValue(guestNameRef, (snap) => {
+        if (myGen !== sessionGen) return;
         if (snap.exists() && snap.val()) {
           state.peerName = cleanName(snap.val(), 24);
           emit("peer_updated", { peerName: state.peerName });
@@ -539,24 +610,28 @@
       let answerApplied = false;
       const answerRef = child(roomRef, "answer");
       unsubs.push(onValue(answerRef, async (snap) => {
-        if (answerApplied || !snap.exists() || !pc) return;
+        if (myGen !== sessionGen || answerApplied || !snap.exists() || !pc) return;
         const ans = snap.val();
         if (!ans || ans.type !== "answer" || typeof ans.sdp !== "string") return;
         answerApplied = true;
         await removeLobbyEntry();
+        if (myGen !== sessionGen) return;
         setStatus("connecting");
+        startConnectingTimer(myGen);
         try {
           await pc.setRemoteDescription(new RTCSessionDescription({ type: "answer", sdp: ans.sdp }));
           await flushPendingCandidates();
         } catch (err) {
+          clearConnectingTimer();
           console.error("[SSSA_COOP] host setRemoteDescription failed", err);
-          setStatus("error", { error: "Échec de la négociation WebRTC (réponse invalide)." });
+          setStatus("error", { error: "Échec de la négociation réseau (réponse invalide)." });
         }
       }));
 
       // Watch ICE candidates from guest
       const guestCandidatesRef = child(roomRef, "guestCandidates");
       unsubs.push(onChildAdded(guestCandidatesRef, async (snap) => {
+        if (myGen !== sessionGen) return;
         const val = snap.val();
         if (!val || typeof val.candidate !== "string" || !pc) return;
         if (pc.remoteDescription) {
@@ -572,6 +647,7 @@
 
       return { roomId: code };
     } catch (err) {
+      if (myGen !== sessionGen) return null;
       await leaveRoom(true);
       const msg = formatFirebaseError(err);
       setStatus("error", { error: msg });
@@ -587,6 +663,7 @@
     }
 
     await leaveRoom(true);
+    const myGen = ++sessionGen;
     state.role = "guest";
     state.roomId = code;
     state.selfName = cleanName(guestName, 24);
@@ -596,19 +673,21 @@
 
     try {
       const ctx = await ensureFirebase();
+      if (myGen !== sessionGen) return null;
       const { ref, get, set, push, child, onChildAdded, onDisconnect } = ctx.mods.dbMod;
 
       roomRef = ref(ctx.db, `ssaRooms/${code}`);
       const snap = await get(roomRef);
+      if (myGen !== sessionGen) return null;
       if (!snap.exists()) {
         throw new Error(`Salon « ${code} » introuvable ou expiré.`);
       }
       const room = snap.val();
       if (!room.offer || room.offer.type !== "offer" || typeof room.offer.sdp !== "string") {
-        throw new Error("Ce salon n'est pas prêt (offre WebRTC manquante).");
+        throw new Error("Ce salon n'est pas prêt.");
       }
       if (room.hostUid === currentUid) {
-        throw new Error("Tu ne peux pas rejoindre ton propre salon depuis le même navigateur/session anonyme.");
+        throw new Error("Tu ne peux pas rejoindre ton propre salon depuis la même session.");
       }
       if (room.guestUid && room.guestUid !== currentUid) {
         throw new Error("Ce salon est déjà complet (2 joueurs connectés).");
@@ -628,18 +707,28 @@
       // CRITICAL 2-step write required by ssaRooms RTDB security rules:
       // 1) Write guestUid FIRST so guestName, status, answer and guestCandidates rules authorize us.
       guestUidRef = child(roomRef, "guestUid");
-      await set(guestUidRef, currentUid);
+      try {
+        await set(guestUidRef, currentUid);
+      } catch (joinErr) {
+        if (/PERMISSION_DENIED|permission-denied/i.test(String(joinErr?.code || joinErr?.message || ""))) {
+          throw new Error("Ce salon vient d'être rejoint par un autre joueur.");
+        }
+        throw joinErr;
+      }
+      if (myGen !== sessionGen) return null;
       await onDisconnect(guestUidRef).remove().catch(() => {});
 
       // 2) Now write guestName and status
       await set(child(roomRef, "guestName"), state.selfName);
       await set(child(roomRef, "status"), "connecting");
+      if (myGen !== sessionGen) return null;
 
       setStatus("connecting", { roomId: code });
+      startConnectingTimer(myGen);
 
       const guestCandidatesRef = child(roomRef, "guestCandidates");
       pc = createPeerConnection((cand) => {
-        if (!roomRef || state.status === "idle") return;
+        if (myGen !== sessionGen || !roomRef || state.status === "idle") return;
         push(guestCandidatesRef, cand).catch(() => {});
       });
 
@@ -648,10 +737,12 @@
       };
 
       await pc.setRemoteDescription(new RTCSessionDescription({ type: "offer", sdp: room.offer.sdp }));
+      if (myGen !== sessionGen) return null;
 
       // Start listening for host ICE candidates before writing answer
       const hostCandidatesRef = child(roomRef, "hostCandidates");
       unsubs.push(onChildAdded(hostCandidatesRef, async (cSnap) => {
+        if (myGen !== sessionGen) return;
         const val = cSnap.val();
         if (!val || typeof val.candidate !== "string" || !pc) return;
         if (pc.remoteDescription) {
@@ -666,13 +757,17 @@
       }));
 
       await flushPendingCandidates();
+      if (myGen !== sessionGen) return null;
 
       const answer = await pc.createAnswer();
+      if (myGen !== sessionGen) return null;
       await pc.setLocalDescription(answer);
+      if (myGen !== sessionGen) return null;
       await set(child(roomRef, "answer"), { type: "answer", sdp: answer.sdp });
 
       return { roomId: code, hostName: state.peerName, config: hostConfig };
     } catch (err) {
+      if (myGen !== sessionGen) return null;
       await leaveRoom(true);
       const msg = formatFirebaseError(err);
       setStatus("error", { error: msg });

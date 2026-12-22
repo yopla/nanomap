@@ -2,6 +2,55 @@
 const COOP_V5_CATS = ["cat_singularite", "cat_collision", "cat_spore"];
 const COOP_CLASSIC_CATS = ["cat_famine", "cat_eruption", "cat_ouragan"];
 
+function coopEnvoiDef() {
+  const def = typeof DEFS !== "undefined" ? DEFS.sup_envoi : null;
+  return {
+    name: def?.name || "Relais d'Envoi",
+    icon: def?.icon || "📡"
+  };
+}
+
+function coopSanitizeBundle(raw) {
+  const out = { wood: 0, fish: 0, stone: 0 };
+  if (!raw || typeof raw !== "object") return out;
+  for (const r of ["wood", "fish", "stone"]) {
+    const v = Math.floor(Number(raw[r]) || 0);
+    if (Number.isFinite(v) && v > 0) out[r] = Math.min(99, v);
+  }
+  return out;
+}
+
+function coopCleanId(id) {
+  return String(id == null ? "" : id).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
+}
+
+function coopShouldShowMultiUi() {
+  return coopIsMultiUiActive();
+}
+
+function coopSyncUniverseState() {
+  if (typeof CAT_TYPES !== "undefined" && coopUiState.catType !== "random" && !CAT_TYPES.includes(coopUiState.catType)) {
+    coopUiState.catType = "random";
+  }
+}
+
+function coopResetPerGameState() {
+  coopLastBroadcastSig = "";
+  coopPendingRematch = false;
+  coopEnvoiDraft.send = { wood: 0, fish: 0, stone: 0 };
+  coopEnvoiDraft.req = { wood: 0, fish: 0, stone: 0 };
+}
+
+function coopUniverseLabel(uid) {
+  if (!uid) return "";
+  const u = window.SSSA_UNIVERSES?.[uid];
+  if (u?.shortLabel) return u.shortLabel;
+  if (uid === "island") return "Original Island";
+  if (uid === "park") return "Park Astéroïde";
+  if (uid === "xeno") return "Ruche Xéno";
+  return "";
+}
+
 function coopTheme() {
   const isV5 = Boolean(typeof DEFS !== "undefined" && DEFS.monolithe);
   const templeType = isV5 ? "monolithe" : "temple";
@@ -69,7 +118,7 @@ function renderSettingsCoopMeta() {
   } else if (snap.status === "connecting" || snap.status === "joining" || snap.status === "initializing") {
     el.textContent = "Connexion en cours…";
   } else {
-    el.textContent = "Catastrophe ×2 · Envoi · WebRTC";
+    el.textContent = "Catastrophe ×2 · Envoi · En ligne";
   }
 }
 
@@ -93,6 +142,9 @@ const coopEnvoiDraft = {
   req: { wood: 0, fish: 0, stone: 0 }
 };
 let coopLastBroadcastSig = "";
+let coopPendingRematch = false;
+let coopLastShareUrl = "";
+let coopLastRoomCode = "";
 let coopSeq = 0;
 
 function coopNextId(prefix = "m") {
@@ -107,10 +159,12 @@ function coopSavePlayerName(val) {
 }
 
 function coopBuildStartConfig() {
-  const catType = coopUiState.catType === "random" ? shuffle(CAT_TYPES)[0] : coopUiState.catType;
+  const catType = coopUiState.catType === "random" ? shuffle(CAT_TYPES)[0] : (CAT_TYPES.includes(coopUiState.catType) ? coopUiState.catType : shuffle(CAT_TYPES)[0]);
   const chars = coopUiState.useChars ? shuffle(PERSO_TYPES).slice(0, 3) : [];
+  const uni = typeof window.SSSA_GET_UNIVERSE === "function" ? window.SSSA_GET_UNIVERSE() : "";
   return {
     deckOrder: "random",
+    universe: uni,
     isCoop: true,
     useChars: !!coopUiState.useChars,
     charType: "manual",
@@ -164,9 +218,11 @@ function renderCoopHud() {
   if (!isCoopMode(G)) {
     bar.classList.add("hidden");
     bar.innerHTML = "";
+    document.body?.classList?.remove?.("coop-hud-visible");
     return;
   }
   bar.classList.remove("hidden");
+  document.body?.classList?.add?.("coop-hud-visible");
   const snap = window.SSSA_COOP ? window.SSSA_COOP.getSnapshot() : { connected: false, peerOnline: false };
   const dotCls = snap.connected && snap.peerOnline ? "on" : (snap.status === "connecting" || snap.status === "waiting") ? "wait" : "off";
   const pName = escapeHtml(G.coop.peerName || "Partenaire");
@@ -192,9 +248,10 @@ function renderCoopHud() {
   const inboxCnt = (G.coop.inbox || []).length;
   const reqCnt = (G.coop.incomingRequests || []).length;
   const totalNotif = inboxCnt + reqCnt;
+  const evDef = coopEnvoiDef();
   const envoiOpen = isEnvoiUnlocked(G);
   const envoiCls = inboxCnt > 0 || reqCnt > 0 ? "inbox-alert" : (envoiOpen ? "envoi-ready" : "");
-  const envoiLbl = envoiOpen ? "📡 Envoi" : `📡 ${G.coop.envoiSelfPaid ? "1/2" : "0/2"}`;
+  const envoiLbl = envoiOpen ? `${evDef.icon} Envoi` : `${evDef.icon} ${G.coop.envoiSelfPaid ? "1/2" : "0/2"}`;
   const badgeHtml = totalNotif > 0 ? ` <span class="coop-badge-cnt">${totalNotif}</span>` : "";
 
   bar.innerHTML = `
@@ -204,7 +261,7 @@ function renderCoopHud() {
     </button>
     <span class="coop-pill" title="Ressources du partenaire">${fmt(ps.totals) || "0"} (${ps.stockCount}/${ps.maxSlots})</span>
     ${catHtml}
-    <button type="button" class="coop-pill btn-pill ${envoiCls}" onclick="openCoopEnvoiModal()" title="Relais d'Envoi">
+    <button type="button" class="coop-pill btn-pill ${envoiCls}" onclick="openCoopEnvoiModal()" title="${escapeHtml(evDef.name)}">
       <span>${envoiLbl}</span>${badgeHtml}
     </button>`;
 }
@@ -233,7 +290,7 @@ function buildCardCoopWidgetHtml(card, isDrawer = false) {
     if (canAct) {
       quickBtns = ["wood", "fish", "stone"]
         .filter(r => rem[r] > 0 && t[r] > 0)
-        .map(r => `<button type="button" class="btn" style="min-height:32px;padding:3px 9px;font-size:12px;" onclick="coopContributeCat('${card.id}', { ${r}: 1 }, ${isDrawer ? "true" : "false"})">+1 ${resIconHtml(r, "ri ri-sm")}</button>`)
+        .map(r => `<button type="button" class="btn" style="min-height:36px;padding:4px 10px;font-size:12px;" title="Termine le tour de cette carte" onclick="coopContributeCat('${card.id}', { ${r}: 1 }, ${isDrawer ? "true" : "false"})">+1 ${resIconHtml(r, "ri ri-sm")} <span style="opacity:.7;font-size:10.5px;">(fin)</span></button>`)
         .join("");
     }
     return `<div style="display:flex;flex-direction:column;gap:4px;margin:4px 0;">
@@ -243,9 +300,13 @@ function buildCardCoopWidgetHtml(card, isDrawer = false) {
   }
   if (card.type === "sup_envoi") {
     if (card.node === "N1") {
+      if (isDrawer) {
+        return `<div class="cat-coop-progress"><span class="cat-prog-chip done">✓ Actif (×2)</span></div>`;
+      }
+      const evDef = coopEnvoiDef();
       return `<div class="cat-coop-progress">
         <span class="cat-prog-chip done">✓ Actif (×2)</span>
-        <button type="button" class="btn btn-primary" style="min-height:32px;padding:3px 11px;font-size:12px;" onclick="openCoopEnvoiModal()">📡 Ouvrir Envoi</button>
+        <button type="button" class="btn btn-primary" style="min-height:36px;padding:4px 12px;font-size:12px;" onclick="openCoopEnvoiModal()">${evDef.icon} Ouvrir ${escapeHtml(evDef.name)}</button>
       </div>`;
     }
     const th = coopTheme();
@@ -305,6 +366,11 @@ function coopContributeCat(cardId, rawContrib = {}, fromMap = false) {
   }
   if (sumCost(contrib) === 0 && !discountRes) return false;
 
+  if (!window.SSSA_COOP || !window.SSSA_COOP.isConnected()) {
+    showLiveBanner("<span>⚠️</span><span>Partenaire déconnecté — contribution impossible.</span>", "");
+    return false;
+  }
+
   if (sumCost(contrib) > 0) pay(G.stock, contrib);
   if (discountRes) {
     G.discountReady = false;
@@ -328,16 +394,14 @@ function coopContributeCat(cardId, rawContrib = {}, fromMap = false) {
     G.msg = `${card.icon} Contribution : ${sentDesc}`;
   }
 
-  if (window.SSSA_COOP) {
-    window.SSSA_COOP.send("cat_contribute", {
-      stageFrom,
-      contrib,
-      discountRes,
-      newNode: card.node,
-      catProgress: { ...G.coop.catProgress },
-      won: res.won
-    });
-  }
+  window.SSSA_COOP.send("cat_contribute", {
+    stageFrom,
+    contrib,
+    discountRes,
+    newNode: card.node,
+    catProgress: { ...G.coop.catProgress },
+    won: res.won
+  });
 
   if (fromMap) {
     const qi = getQueueInfo(cardId);
@@ -357,12 +421,21 @@ function coopPayEnvoi(cardId = "s_envoi", fromMap = false) {
   if (!card || card.node !== "N0" || card.paused === G.r || card.used === G.r) return false;
   if (fromMap && !getQueueInfo(card.id).isTop) return false;
   const th = coopTheme();
+  const evDef = coopEnvoiDef();
   if (!hasMonolitheN1(G)) {
     showLiveBanner(`<span>${th.templeIcon}</span><span>Il te faut d'abord au moins <strong>1 ${escapeHtml(th.templeName)} à N1+</strong> !</span>`, "");
     return false;
   }
-  if (G.coop.envoiSelfPaid || !canAfford(G.stock, { stone: 1 })) {
-    showLiveBanner(`<span>${th.stoneIco}</span><span>Il faut <strong>1 ${escapeHtml(th.stoneName.toLowerCase())}</strong> pour activer le Relais d'Envoi.</span>`, "");
+  if (G.coop.envoiSelfPaid) {
+    showLiveBanner(`<span>${evDef.icon}</span><span>Tu as déjà payé ta part pour ${escapeHtml(evDef.name)}. En attente de <strong>${escapeHtml(G.coop.peerName)}</strong>.</span>`, "");
+    return false;
+  }
+  if (!canAfford(G.stock, { stone: 1 })) {
+    showLiveBanner(`<span>${th.stoneIco}</span><span>Il faut <strong>1 ${escapeHtml(th.stoneName.toLowerCase())}</strong> pour activer ${escapeHtml(evDef.name)}.</span>`, "");
+    return false;
+  }
+  if (!window.SSSA_COOP || !window.SSSA_COOP.isConnected()) {
+    showLiveBanner("<span>⚠️</span><span>Partenaire déconnecté — activation impossible.</span>", "");
     return false;
   }
 
@@ -376,16 +449,14 @@ function coopPayEnvoi(cardId = "s_envoi", fromMap = false) {
     card.node = "N1";
     unlocked = true;
     if (G.discovered) G.discovered.add(card.id);
-    showLiveBanner("<span>📡</span><span><strong>Relais d'Envoi activé !</strong> Envoyez ou demandez des ressources quand vous voulez !</span>", "trophy");
-    G.msg = "📡 Relais d'Envoi N1 activé !";
+    showLiveBanner(`<span>${evDef.icon}</span><span><strong>${escapeHtml(evDef.name)} activé !</strong> Envoyez ou demandez des ressources quand vous voulez !</span>`, "trophy");
+    G.msg = `${evDef.icon} ${evDef.name} N1 activé !`;
   } else {
-    showLiveBanner(`<span>📡</span><span>1${th.stoneIco} versé ! En attente de <strong>${escapeHtml(G.coop.peerName)}</strong> (1${th.stoneIco} + ${escapeHtml(th.templeName)} N1+).</span>`, "");
-    G.msg = `📡 Envoi : 1${th.stoneIco} payé (1/2)`;
+    showLiveBanner(`<span>${evDef.icon}</span><span>1${th.stoneIco} versé ! En attente de <strong>${escapeHtml(G.coop.peerName)}</strong> (1${th.stoneIco} + ${escapeHtml(th.templeName)} N1+).</span>`, "");
+    G.msg = `${evDef.icon} Envoi : 1${th.stoneIco} payé (1/2)`;
   }
 
-  if (window.SSSA_COOP) {
-    window.SSSA_COOP.send("envoi_pay", { unlocked });
-  }
+  window.SSSA_COOP.send("envoi_pay", { unlocked });
 
   if (fromMap) {
     const qi = getQueueInfo(card.id);
@@ -445,6 +516,10 @@ function coopTryDeliverBundle(bundle, fromName = "Partenaire") {
 
 function coopSendBundle(rawBundle) {
   if (!isCoopMode(G) || !isEnvoiUnlocked(G) || G.over) return false;
+  if (!window.SSSA_COOP || !window.SSSA_COOP.isConnected()) {
+    showLiveBanner("<span>⚠️</span><span>Partenaire déconnecté — envoi impossible.</span>", "");
+    return false;
+  }
   const t = totals(G.stock);
   const bundle = {
     wood: Math.max(0, Math.min(t.wood, Math.floor(Number(rawBundle.wood) || 0))),
@@ -452,15 +527,17 @@ function coopSendBundle(rawBundle) {
     stone: Math.max(0, Math.min(t.stone, Math.floor(Number(rawBundle.stone) || 0)))
   };
   if (sumCost(bundle) <= 0) return false;
+  const id = coopNextId("send");
+  if (!window.SSSA_COOP.send("resource_send", { id, bundle, fromName: G.coop.selfName })) {
+    showLiveBanner("<span>⚠️</span><span>Envoi impossible — vérifie la connexion Coop.</span>", "");
+    return false;
+  }
   pay(G.stock, bundle);
   clearUndoStack();
-  const id = coopNextId("send");
-  if (window.SSSA_COOP) {
-    window.SSSA_COOP.send("resource_send", { id, bundle, fromName: G.coop.selfName });
-  }
+  const evDef = coopEnvoiDef();
   coopEnvoiDraft.send = { wood: 0, fish: 0, stone: 0 };
-  G.msg = `📡 Envoyé à ${G.coop.peerName} : ${fmtNamed(bundle)}`;
-  showLiveBanner(`<span>📡</span><span>Envoyé : <strong>${fmtNamed(bundle)}</strong> → ${escapeHtml(G.coop.peerName)}</span>`, "trophy");
+  G.msg = `${evDef.icon} Envoyé à ${G.coop.peerName} : ${fmtNamed(bundle)}`;
+  showLiveBanner(`<span>${evDef.icon}</span><span>Envoyé : <strong>${fmtNamed(bundle)}</strong> → ${escapeHtml(G.coop.peerName)}</span>`, "trophy");
   syncViews();
   renderCoopEnvoiModal();
   return true;
@@ -468,6 +545,10 @@ function coopSendBundle(rawBundle) {
 
 function coopRequestBundle(rawBundle) {
   if (!isCoopMode(G) || !isEnvoiUnlocked(G) || G.over) return false;
+  if (!window.SSSA_COOP || !window.SSSA_COOP.isConnected()) {
+    showLiveBanner("<span>⚠️</span><span>Partenaire déconnecté — demande impossible.</span>", "");
+    return false;
+  }
   const bundle = {
     wood: Math.max(0, Math.min(6, Math.floor(Number(rawBundle.wood) || 0))),
     fish: Math.max(0, Math.min(6, Math.floor(Number(rawBundle.fish) || 0))),
@@ -475,10 +556,11 @@ function coopRequestBundle(rawBundle) {
   };
   if (sumCost(bundle) <= 0) return false;
   const id = coopNextId("req");
-  G.coop.outgoingRequests.push({ id, bundle, status: "pending" });
-  if (window.SSSA_COOP) {
-    window.SSSA_COOP.send("resource_request", { id, bundle, fromName: G.coop.selfName });
+  if (!window.SSSA_COOP.send("resource_request", { id, bundle, fromName: G.coop.selfName })) {
+    showLiveBanner("<span>⚠️</span><span>Demande impossible — vérifie la connexion Coop.</span>", "");
+    return false;
   }
+  G.coop.outgoingRequests.push({ id, bundle, status: "pending" });
   coopEnvoiDraft.req = { wood: 0, fish: 0, stone: 0 };
   showLiveBanner(`<span>📨</span><span>Demande envoyée : <strong>${fmtNamed(bundle)}</strong></span>`, "");
   renderCoopEnvoiModal();
@@ -486,7 +568,7 @@ function coopRequestBundle(rawBundle) {
 }
 
 function coopClaimInboxItem(itemId) {
-  if (!isCoopMode(G)) return false;
+  if (!isCoopMode(G) || G.over) return false;
   const idx = (G.coop.inbox || []).findIndex(x => x.id === itemId);
   if (idx < 0) return false;
   if (G.stock.length >= maxSlots(G)) {
@@ -504,7 +586,11 @@ function coopClaimInboxItem(itemId) {
 }
 
 function coopFulfillRequest(reqId) {
-  if (!isCoopMode(G) || !isEnvoiUnlocked(G)) return false;
+  if (!isCoopMode(G) || !isEnvoiUnlocked(G) || G.over) return false;
+  if (!window.SSSA_COOP || !window.SSSA_COOP.isConnected()) {
+    showLiveBanner("<span>⚠️</span><span>Partenaire déconnecté — envoi impossible.</span>", "");
+    return false;
+  }
   const idx = (G.coop.incomingRequests || []).findIndex(x => x.id === reqId);
   if (idx < 0) return false;
   const req = G.coop.incomingRequests[idx];
@@ -512,20 +598,22 @@ function coopFulfillRequest(reqId) {
     showLiveBanner("<span>⚠️</span><span>Ressources insuffisantes pour honorer cette demande.</span>", "");
     return false;
   }
+  if (!window.SSSA_COOP.send("resource_send", { id: coopNextId("ful"), reqId, bundle: req.bundle, fromName: G.coop.selfName })) {
+    showLiveBanner("<span>⚠️</span><span>Envoi impossible — vérifie la connexion Coop.</span>", "");
+    return false;
+  }
   G.coop.incomingRequests.splice(idx, 1);
   pay(G.stock, req.bundle);
   clearUndoStack();
-  if (window.SSSA_COOP) {
-    window.SSSA_COOP.send("resource_send", { id: coopNextId("ful"), reqId, bundle: req.bundle, fromName: G.coop.selfName });
-  }
-  showLiveBanner(`<span>📡</span><span>Demande honorée : <strong>${fmtNamed(req.bundle)}</strong> envoyés !</span>`, "trophy");
+  const evDef = coopEnvoiDef();
+  showLiveBanner(`<span>${evDef.icon}</span><span>Demande honorée : <strong>${fmtNamed(req.bundle)}</strong> envoyés !</span>`, "trophy");
   syncViews();
   renderCoopEnvoiModal();
   return true;
 }
 
 function coopDeclineRequest(reqId) {
-  if (!isCoopMode(G)) return false;
+  if (!isCoopMode(G) || G.over) return false;
   const idx = (G.coop.incomingRequests || []).findIndex(x => x.id === reqId);
   if (idx < 0) return false;
   G.coop.incomingRequests.splice(idx, 1);
@@ -549,7 +637,18 @@ function coopHandleRtcMessage(msg) {
   const { type, payload = {} } = msg || {};
   if (type === "game_start") {
     const snap = window.SSSA_COOP.getSnapshot();
+    const remoteUni = payload.config?.universe;
+    if (
+      remoteUni &&
+      typeof window.SSSA_SET_UNIVERSE === "function" &&
+      typeof window.SSSA_GET_UNIVERSE === "function" &&
+      window.SSSA_UNIVERSES?.[remoteUni] &&
+      window.SSSA_GET_UNIVERSE() !== remoteUni
+    ) {
+      window.SSSA_SET_UNIVERSE(remoteUni, { silent: true });
+    }
     const cfg = coopMapRemoteConfig(payload.config);
+    coopResetPerGameState();
     initGame(cfg, {
       coop: {
         role: snap.role || "guest",
@@ -558,6 +657,7 @@ function coopHandleRtcMessage(msg) {
         peerName: payload.hostName || snap.peerName || "Hôte"
       }
     });
+    if (typeof scheduleProgressiveStream === "function") scheduleProgressiveStream();
     closeCoopModal();
     if (typeof closeVariantModal === "function") closeVariantModal(true);
     if (typeof closeSettings === "function") closeSettings();
@@ -572,11 +672,23 @@ function coopHandleRtcMessage(msg) {
       left: Math.max(0, Number(payload.left) || 0),
       stockCount: Math.max(0, Number(payload.stockCount) || 0),
       maxSlots: Math.max(4, Number(payload.maxSlots) || 4),
-      totals: payload.totals || { wood: 0, fish: 0, stone: 0 },
+      totals: coopSanitizeBundle(payload.totals),
       monolitheN1: !!payload.monolitheN1
     };
-    if (payload.roundDone) G.coop.peerRoundDone = Math.max(G.coop.peerRoundDone, Number(payload.roundDone));
-    if (payload.envoiPaid) G.coop.envoiPeerPaid = true;
+    if (payload.roundDone) {
+      G.coop.peerRoundDone = Math.max(G.coop.peerRoundDone, Number(payload.roundDone));
+      if (checkCoopRoundAdvance()) return;
+    }
+    if (payload.envoiPaid) {
+      G.coop.envoiPeerPaid = true;
+      const envoiCard = G.cards.find(c => c.type === "sup_envoi");
+      if (envoiCard && envoiCard.node === "N0" && G.coop.envoiSelfPaid) {
+        envoiCard.node = "N1";
+        if (G.discovered) G.discovered.add(envoiCard.id);
+        const evDef = coopEnvoiDef();
+        showLiveBanner(`<span>${evDef.icon}</span><span><strong>${escapeHtml(evDef.name)} activé !</strong></span>`, "trophy");
+      }
+    }
     renderCoopHud();
     if (isWaitingForPeer(G) && viewType === "map") renderMapBanner();
     if (!document.getElementById("coop-envoi-modal").classList.contains("hidden")) renderCoopEnvoiModal();
@@ -587,10 +699,11 @@ function coopHandleRtcMessage(msg) {
     const cat = getCatCard(G);
     if (!cat) return;
     const edge = currentNode(cat).next?.[0];
+    if (typeof clearUndoStack === "function") clearUndoStack();
     if (payload.stageFrom === cat.node && edge) {
-      const c = payload.contrib || {};
+      const c = coopSanitizeBundle(payload.contrib);
       for (const r of ["wood", "fish", "stone"]) {
-        G.coop.catProgress[r] = (G.coop.catProgress[r] || 0) + (Number(c[r]) || 0);
+        G.coop.catProgress[r] = (G.coop.catProgress[r] || 0) + c[r];
       }
       if (payload.discountRes && ["wood", "fish", "stone"].includes(payload.discountRes)) {
         G.coop.catProgress[payload.discountRes] = (G.coop.catProgress[payload.discountRes] || 0) + 1;
@@ -598,7 +711,11 @@ function coopHandleRtcMessage(msg) {
       const res = coopCheckCatAdvance(cat, edge);
       if (!res.advanced) {
         const label = fmtNamed(c) || (payload.discountRes ? `−1 ${resName(payload.discountRes, true)}` : "");
-        showLiveBanner(`<span>🔥</span><span><strong>${escapeHtml(G.coop.peerName)}</strong> a versé <strong>${label}</strong> sur ${cat.name} !</span>`, "trophy");
+        showLiveBanner(`<span>🔥</span><span><strong>${escapeHtml(G.coop.peerName)}</strong> a versé <strong>${escapeHtml(label)}</strong> sur ${escapeHtml(cat.name)} !</span>`, "trophy");
+      } else if (res.won) {
+        if (typeof clearPendingDiscard === "function") clearPendingDiscard(false);
+        if (typeof closeMapDrawer === "function") closeMapDrawer();
+        if (typeof checkSurpriseCinematics === "function") checkSurpriseCinematics({ event: "upgrade", card: cat });
       }
       // Host reconciles exact state if simultaneous contributions occurred
       if (G.coop.role === "host") {
@@ -614,7 +731,17 @@ function coopHandleRtcMessage(msg) {
       G.coop.catProgress = { wood: 0, fish: 0, stone: 0 };
       G.over = true;
       G.catResult = "win";
-      showLiveBanner(`<span>🏆</span><span><strong>Victoire Coop !</strong> ${cat.icon} ${cat.name} maîtrisée !</span>`, "trophy");
+      if (typeof clearPendingDiscard === "function") clearPendingDiscard(false);
+      if (typeof closeMapDrawer === "function") closeMapDrawer();
+      showLiveBanner(`<span>🏆</span><span><strong>Victoire Coop !</strong> ${cat.icon} ${escapeHtml(cat.name)} maîtrisée !</span>`, "trophy");
+      if (typeof checkSurpriseCinematics === "function") checkSurpriseCinematics({ event: "upgrade", card: cat });
+    } else if (G.coop.role === "host") {
+      window.SSSA_COOP.send("cat_sync", {
+        node: cat.node,
+        catProgress: { ...G.coop.catProgress },
+        over: G.over,
+        catResult: G.catResult
+      });
     }
     syncViews();
     return;
@@ -623,11 +750,19 @@ function coopHandleRtcMessage(msg) {
   if (type === "cat_sync") {
     const cat = getCatCard(G);
     if (!cat) return;
-    if (payload.node) cat.node = payload.node;
-    if (payload.catProgress) G.coop.catProgress = { ...payload.catProgress };
-    if (payload.over) {
+    if (typeof clearUndoStack === "function") clearUndoStack();
+    const prevNode = cat.node;
+    if (payload.node && DEFS[cat.type]?.nodes?.[payload.node]) {
+      cat.node = payload.node;
+      if (cat.node !== prevNode) cat.paused = G.r;
+    }
+    if (payload.catProgress) G.coop.catProgress = coopSanitizeBundle(payload.catProgress);
+    if (payload.over && !G.over) {
       G.over = true;
       G.catResult = payload.catResult || "win";
+      if (typeof clearPendingDiscard === "function") clearPendingDiscard(false);
+      if (typeof closeMapDrawer === "function") closeMapDrawer();
+      if (typeof checkSurpriseCinematics === "function") checkSurpriseCinematics({ event: "upgrade", card: cat });
     }
     syncViews();
     return;
@@ -635,15 +770,17 @@ function coopHandleRtcMessage(msg) {
 
   if (type === "envoi_pay") {
     G.coop.envoiPeerPaid = true;
+    if (typeof clearUndoStack === "function") clearUndoStack();
+    const evDef = coopEnvoiDef();
     const card = G.cards.find(c => c.type === "sup_envoi");
     if (card && card.node === "N0" && (G.coop.envoiSelfPaid || payload.unlocked)) {
       card.node = "N1";
       if (G.discovered) G.discovered.add(card.id);
-      showLiveBanner("<span>📡</span><span><strong>Relais d'Envoi activé !</strong> Envoyez ou demandez des ressources à tout moment !</span>", "trophy");
-      G.msg = "📡 Relais d'Envoi N1 activé !";
+      showLiveBanner(`<span>${evDef.icon}</span><span><strong>${escapeHtml(evDef.name)} activé !</strong> Envoyez ou demandez des ressources à tout moment !</span>`, "trophy");
+      G.msg = `${evDef.icon} ${evDef.name} N1 activé !`;
     } else {
       const th = coopTheme();
-      showLiveBanner(`<span>📡</span><span><strong>${escapeHtml(G.coop.peerName)}</strong> a payé 1${th.stoneIco} pour le Relais d'Envoi !</span>`, "");
+      showLiveBanner(`<span>${evDef.icon}</span><span><strong>${escapeHtml(G.coop.peerName)}</strong> a payé 1${th.stoneIco} pour ${escapeHtml(evDef.name)} !</span>`, "");
     }
     syncViews();
     if (!document.getElementById("coop-envoi-modal").classList.contains("hidden")) renderCoopEnvoiModal();
@@ -661,30 +798,37 @@ function coopHandleRtcMessage(msg) {
   }
 
   if (type === "resource_send") {
-    if (payload.reqId) {
-      G.coop.outgoingRequests = (G.coop.outgoingRequests || []).filter(x => x.id !== payload.reqId);
+    const cleanReqId = coopCleanId(payload.reqId);
+    if (cleanReqId) {
+      G.coop.outgoingRequests = (G.coop.outgoingRequests || []).filter(x => x.id !== cleanReqId);
     }
-    coopTryDeliverBundle(payload.bundle, payload.fromName || G.coop.peerName);
+    const cleanBundle = coopSanitizeBundle(payload.bundle);
+    if (sumCost(cleanBundle) <= 0) return;
+    if (typeof clearUndoStack === "function") clearUndoStack();
+    coopTryDeliverBundle(cleanBundle, payload.fromName || G.coop.peerName);
     syncViews();
     if (!document.getElementById("coop-envoi-modal").classList.contains("hidden")) renderCoopEnvoiModal();
     return;
   }
 
   if (type === "resource_request") {
-    if (!payload.id || !payload.bundle) return;
+    const cleanId = coopCleanId(payload.id);
+    const cleanBundle = coopSanitizeBundle(payload.bundle);
+    if (!cleanId || sumCost(cleanBundle) <= 0) return;
     G.coop.incomingRequests.push({
-      id: payload.id,
-      bundle: payload.bundle,
+      id: cleanId,
+      bundle: cleanBundle,
       fromName: payload.fromName || G.coop.peerName
     });
-    showLiveBanner(`<span>📨</span><span><strong>${escapeHtml(payload.fromName || G.coop.peerName)}</strong> demande ${fmtNamed(payload.bundle)} (ouvrir Envoi)</span>`, "");
+    showLiveBanner(`<span>📨</span><span><strong>${escapeHtml(payload.fromName || G.coop.peerName)}</strong> demande ${escapeHtml(fmtNamed(cleanBundle))} (ouvrir Envoi)</span>`, "");
     renderCoopHud();
     if (!document.getElementById("coop-envoi-modal").classList.contains("hidden")) renderCoopEnvoiModal();
     return;
   }
 
   if (type === "resource_request_decline") {
-    G.coop.outgoingRequests = (G.coop.outgoingRequests || []).filter(x => x.id !== payload.reqId);
+    const cleanReqId = coopCleanId(payload.reqId);
+    G.coop.outgoingRequests = (G.coop.outgoingRequests || []).filter(x => x.id !== cleanReqId);
     showLiveBanner(`<span>↩️</span><span><strong>${escapeHtml(payload.fromName || G.coop.peerName)}</strong> a décliné ta demande.</span>`, "");
     if (!document.getElementById("coop-envoi-modal").classList.contains("hidden")) renderCoopEnvoiModal();
   }
@@ -693,6 +837,15 @@ function coopHandleRtcMessage(msg) {
 function coopStartHostGame(cfgOverride = null) {
   const snap = window.SSSA_COOP.getSnapshot();
   const cfg = cfgOverride || coopBuildStartConfig();
+  if (typeof isUniversePreviewing === "function" && isUniversePreviewing()) {
+    try { localStorage.setItem("sssa_v6_universe", window.SSSA_GET_UNIVERSE()); } catch (_) {}
+    if (typeof variantPrevUniverseId !== "undefined") variantPrevUniverseId = null;
+    if (typeof streamGen !== "undefined") streamGen++;
+    if (typeof tileTierReady !== "undefined") tileTierReady.clear();
+    if (typeof cardTierReady !== "undefined") cardTierReady.clear();
+    if (typeof failedAssetUrls !== "undefined") failedAssetUrls.clear();
+  }
+  coopResetPerGameState();
   window.SSSA_COOP.send("game_start", { config: cfg, hostName: snap.selfName });
   initGame(cfg, {
     coop: {
@@ -702,6 +855,7 @@ function coopStartHostGame(cfgOverride = null) {
       peerName: snap.peerName
     }
   });
+  if (typeof scheduleProgressiveStream === "function") scheduleProgressiveStream();
   closeCoopModal();
   if (typeof closeVariantModal === "function") closeVariantModal(true);
   if (typeof closeSettings === "function") closeSettings();
@@ -714,17 +868,34 @@ function coopHostStartRematch() {
     openCoopModal();
     return;
   }
+  if (!G.over && !coopPendingRematch) {
+    coopPendingRematch = true;
+    openCoopModal();
+    return;
+  }
+  coopPendingRematch = false;
   coopStartHostGame(coopBuildStartConfig());
 }
 
 async function coopLeaveAndSolo() {
+  coopResetPerGameState();
   if (window.SSSA_COOP) await window.SSSA_COOP.leaveRoom();
   closeCoopModal();
   closeCoopEnvoiModal();
   if (typeof closeVariantModal === "function") closeVariantModal(true);
   if (typeof closeSettings === "function") closeSettings();
+  const lastId = typeof getLastPlayedSlotId === "function" ? getLastPlayedSlotId() : null;
+  const saved = lastId && typeof getCampaignSaveById === "function" ? getCampaignSaveById(lastId) : null;
+  if (saved?.activeRun?.cards?.length && typeof resumeCampaignSave === "function") {
+    resumeCampaignSave(saved.id, true);
+    return;
+  }
+  const emptyIdx = (typeof campaignStore !== "undefined" && Array.isArray(campaignStore?.slots))
+    ? campaignStore.slots.findIndex(s => !s || !s.activeRun?.cards?.length)
+    : -1;
+  const targetSlot = (typeof CAMP_SLOT_IDS !== "undefined" && emptyIdx >= 0) ? CAMP_SLOT_IDS[emptyIdx] : undefined;
   const soloCfg = { ...gameConfig, isCoop: false, useCatastrophe: false, useCampaign: false };
-  initGame(soloCfg);
+  initGame(soloCfg, targetSlot ? { saveSlotId: targetSlot } : {});
 }
 
 function coopStartLobbyWatch() {
@@ -793,15 +964,17 @@ function renderCoopLobbyList() {
       const mapped = (i5 >= 0 ? CAT_TYPES[i5] : ic >= 0 ? CAT_TYPES[ic] : null);
       if (mapped && DEFS[mapped]) catDef = DEFS[mapped];
     }
+    const safeRoomId = window.SSSA_COOP?.normalizeRoomId ? window.SSSA_COOP.normalizeRoomId(r.roomId) : String(r.roomId || "").replace(/[^A-Z0-9]/g, "");
+    const uniLbl = coopUniverseLabel(r.universe);
     const catLabel = catDef ? `${catDef.icon} ${catDef.name}` : "Catastrophe aléatoire";
-    const extraTag = r.useChars ? ` · +3 ${th.charsLabel}` : "";
+    const extraTag = (uniLbl ? ` · ${uniLbl}` : "") + (r.useChars ? ` · +3 ${th.charsLabel}` : "");
     const actionBtn = r.isSelf
       ? `<span class="badge">Ton salon</span>`
-      : `<button type="button" class="btn btn-primary" style="min-height:36px;padding:5px 12px;font-size:12.5px;flex-shrink:0;" ${coopUiState.busy ? "disabled" : ""} onclick="coopJoinRoomAction('${escapeHtml(r.roomId)}')">Rejoindre</button>`;
+      : `<button type="button" class="btn btn-primary" style="min-height:38px;padding:6px 13px;font-size:12.5px;flex-shrink:0;" ${coopUiState.busy ? "disabled" : ""} onclick="coopJoinRoomAction('${safeRoomId}')">Rejoindre</button>`;
     return `<div class="coop-lobby-card">
       <div class="coop-lobby-info">
         <div class="coop-lobby-top">
-          <span class="coop-lobby-code">${escapeHtml(r.roomId)}</span>
+          <span class="coop-lobby-code">${escapeHtml(safeRoomId)}</span>
           <span class="coop-lobby-host">${escapeHtml(r.hostName)}</span>
         </div>
         <div class="coop-lobby-meta">${escapeHtml(catLabel)}${escapeHtml(extraTag)}</div>
@@ -862,11 +1035,42 @@ async function coopJoinRoomAction(directCode = null) {
 }
 
 function coopCopyText(txt, label = "Copié !") {
+  const showOk = () => showLiveBanner(`<span>✓</span><span>${escapeHtml(label)}</span>`, "trophy");
+  const showFail = () => showLiveBanner("<span>⚠️</span><span>Impossible de copier automatiquement.</span>", "");
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(() => {
-      showLiveBanner(`<span>✓</span><span>${escapeHtml(label)}</span>`, "trophy");
-    }).catch(() => {});
+    navigator.clipboard.writeText(txt).then(showOk).catch(() => {
+      if (coopFallbackCopy(txt)) showOk();
+      else showFail();
+    });
+    return;
   }
+  if (coopFallbackCopy(txt)) showOk();
+  else showFail();
+}
+
+function coopFallbackCopy(txt) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = String(txt || "");
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand && document.execCommand("copy");
+    ta.remove();
+    return Boolean(ok);
+  } catch (_) {
+    return false;
+  }
+}
+
+function coopCopyShareUrl() {
+  if (coopLastShareUrl) coopCopyText(coopLastShareUrl, "Lien copié !");
+}
+
+function coopCopyRoomCode() {
+  if (coopLastRoomCode) coopCopyText(coopLastRoomCode, "Code copié !");
 }
 
 function openCoopModal(tab = null) {
@@ -894,13 +1098,15 @@ function renderCoopModal() {
   const snap = window.SSSA_COOP ? window.SSSA_COOP.getSnapshot() : { status: "idle", roomId: "", role: null, isPublic: true, lobbyWarning: "", peerName: "Partenaire", error: "" };
   const errMsg = coopUiState.localError || snap.error || "";
 
+  const evDef = coopEnvoiDef();
   if (snap.status === "waiting" || snap.status === "connecting" || snap.status === "joining" || snap.status === "initializing") {
-    const shareUrl = `${location.origin}${location.pathname}?room=${encodeURIComponent(snap.roomId)}`;
+    coopLastRoomCode = String(snap.roomId || "");
+    coopLastShareUrl = `${location.origin}${location.pathname}?room=${encodeURIComponent(coopLastRoomCode)}`;
     const statusLabel = snap.status === "initializing"
-      ? "Connexion à Firebase…"
+      ? "Connexion en cours…"
       : snap.status === "waiting"
         ? "En attente du 2ᵉ joueur…"
-        : "Établissement du tunnel WebRTC…";
+        : "Connexion avec le partenaire…";
     const visBadge = snap.role === "host" && snap.roomId
       ? `<span class="coop-vis-badge">${snap.isPublic ? "🌐 Publique · visible dans Rejoindre" : "🔒 Privée · code uniquement"}</span>`
       : "";
@@ -910,8 +1116,8 @@ function renderCoopModal() {
         <div class="coop-room-code">${escapeHtml(snap.roomId)}</div>
         ${visBadge}
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-          <button type="button" class="btn" style="min-height:38px;padding:6px 12px;" onclick="coopCopyText('${escapeHtml(snap.roomId)}', 'Code copié !')">Copier le code</button>
-          <button type="button" class="btn" style="min-height:38px;padding:6px 12px;" onclick="coopCopyText('${escapeHtml(shareUrl)}', 'Lien copié !')">Copier le lien</button>
+          <button type="button" class="btn" style="min-height:40px;padding:6px 12px;" onclick="coopCopyRoomCode()">Copier le code</button>
+          <button type="button" class="btn" style="min-height:40px;padding:6px 12px;" onclick="coopCopyShareUrl()">Copier le lien</button>
         </div>
       </div>` : ""}
       ${snap.lobbyWarning ? `<div class="coop-status-line error">${escapeHtml(snap.lobbyWarning)}</div>` : ""}
@@ -924,27 +1130,41 @@ function renderCoopModal() {
 
   const th = coopTheme();
   if (snap.status === "connected") {
+    const rematchLbl = !isCoopMode(G) ? "Lancer la partie" : (coopPendingRematch ? "Confirmer nouvelle partie ?" : "Nouvelle partie");
+    const rematchCls = coopPendingRematch ? "btn btn-danger btn-confirm-warn" : "btn btn-primary";
     body.innerHTML = `
-      <div class="coop-status-line ok" style="justify-content:center;">● Connecté en P2P avec <strong>${escapeHtml(snap.peerName)}</strong></div>
+      <div class="coop-status-line ok" style="justify-content:center;">● Connecté avec <strong>${escapeHtml(snap.peerName)}</strong></div>
       <div class="coop-room-box" style="padding:10px;">
         <div style="font-size:12px;font-weight:800;color:var(--muted);">Salon <strong>${escapeHtml(snap.roomId)}</strong> · Rôle : ${snap.role === "host" ? "Hôte" : "Invité"}</div>
-        <div style="font-size:12.5px;color:var(--muted);">Catastrophe ×2 partagée · Relais d'Envoi (1${th.stoneIco} + ${th.templeIcon}N1+ chacun) · Synchro fin de manche</div>
+        <div style="font-size:12.5px;color:var(--muted);">Catastrophe ×2 partagée · ${escapeHtml(evDef.name)} (1${th.stoneIco} + ${th.templeIcon}N1+ chacun) · Synchro fin de manche</div>
       </div>
       <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
         <button type="button" class="btn btn-danger" onclick="coopLeaveAndSolo()">Quitter & Solo</button>
         <div style="display:flex;gap:8px;">
-          ${isCoopMode(G) && isEnvoiUnlocked(G) ? `<button type="button" class="btn" onclick="closeCoopModal();openCoopEnvoiModal()">📡 Envoi</button>` : ""}
-          ${snap.role === "host" ? `<button type="button" class="btn btn-primary" onclick="coopStartHostGame()">${isCoopMode(G) ? "Nouvelle partie" : "Lancer la partie"}</button>` : `<button type="button" class="btn" onclick="closeCoopModal()">Fermer</button>`}
+          ${isCoopMode(G) && isEnvoiUnlocked(G) ? `<button type="button" class="btn" onclick="closeCoopModal();openCoopEnvoiModal()">${evDef.icon} Envoi</button>` : ""}
+          ${snap.role === "host" ? `<button type="button" class="${rematchCls}" onclick="${isCoopMode(G) ? "coopHostStartRematch()" : "coopStartHostGame()"}">${rematchLbl}</button>` : `<button type="button" class="btn" onclick="closeCoopModal()">Fermer</button>`}
         </div>
       </div>`;
     return;
   }
+
+  const disconnectedBanner = (isCoopMode(G) && snap.status !== "connected")
+    ? `<div class="coop-status-line error" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span>⚠️ Connexion interrompue avec ${escapeHtml(G.coop.peerName)}.</span>
+        <button type="button" class="btn btn-danger" style="min-height:38px;padding:6px 12px;" onclick="coopLeaveAndSolo()">Quitter & Solo</button>
+      </div>`
+    : "";
+  const varModalHidden = document.getElementById("variant-modal")?.classList.contains("hidden");
+  const backBtnHtml = !varModalHidden
+    ? `<button type="button" class="btn" onclick="closeCoopModal()">← Nouvelle partie</button>`
+    : `<button type="button" class="btn" onclick="closeCoopModal();openVariantModal()">← Nouvelle partie</button>`;
 
   const catItems = [
     { type: "random", label: "Aléatoire" },
     ...CAT_TYPES.map(t => ({ type: t, label: `${DEFS[t].icon} ${DEFS[t].name}` }))
   ];
   body.innerHTML = `
+    ${disconnectedBanner}
     <div class="coop-tabs">
       <button type="button" class="coop-tab ${coopUiState.tab === "create" ? "active" : ""}" onclick="coopSwitchTab('create')">Créer un salon</button>
       <button type="button" class="coop-tab ${coopUiState.tab === "join" ? "active" : ""}" onclick="coopSwitchTab('join')">Rejoindre</button>
@@ -972,11 +1192,11 @@ function renderCoopModal() {
         <button type="button" class="opt-switch ${!coopUiState.isPublic ? "on" : ""}" onclick="coopUiState.isPublic=!coopUiState.isPublic;renderCoopModal()">${!coopUiState.isPublic ? "ON" : "OFF"}</button>
       </div>
       <div class="readonly-note" style="font-size:12px;text-align:left;justify-content:flex-start;">
-        Inclus automatiquement : <strong>Catastrophe (×2 partagée)</strong> + <strong>Relais d'Envoi</strong> (1${th.stoneIco} + 1 ${escapeHtml(th.templeName)} N1+ chacun).
+        Inclus automatiquement : <strong>Catastrophe (×2 partagée)</strong> + <strong>${escapeHtml(evDef.name)}</strong> (1${th.stoneIco} + 1 ${escapeHtml(th.templeName)} N1+ chacun).
       </div>
       ${errMsg ? `<div class="coop-status-line error">${escapeHtml(errMsg)}</div>` : ""}
       <button type="button" class="btn btn-primary" ${coopUiState.busy ? "disabled" : ""} onclick="coopCreateRoomAction()">Créer le salon</button>
-      <button type="button" class="btn" onclick="closeCoopModal();if(document.getElementById('variant-modal')?.classList.contains('hidden'))openVariantModal()">← Nouvelle partie</button>
+      ${backBtnHtml}
     ` : `
       <div class="coop-field">
         <label>Parties publiques en cours</label>
@@ -988,7 +1208,7 @@ function renderCoopModal() {
       </div>
       ${errMsg ? `<div class="coop-status-line error">${escapeHtml(errMsg)}</div>` : ""}
       <button type="button" class="btn" ${coopUiState.busy ? "disabled" : ""} onclick="coopJoinRoomAction()">Rejoindre avec ce code</button>
-      <button type="button" class="btn" onclick="closeCoopModal();if(document.getElementById('variant-modal')?.classList.contains('hidden'))openVariantModal()">← Nouvelle partie</button>
+      ${backBtnHtml}
     `}`;
   if (coopUiState.tab === "join") renderCoopLobbyList();
 }
@@ -1009,6 +1229,9 @@ function closeCoopEnvoiModal() {
 function renderCoopEnvoiModal() {
   const body = document.getElementById("coop-envoi-body");
   if (!body || !isCoopMode(G)) return;
+  const evDef = coopEnvoiDef();
+  const titleEl = document.querySelector("#coop-envoi-modal .modal-title");
+  if (titleEl) titleEl.textContent = `${evDef.icon} ${evDef.name}`;
 
   const th = coopTheme();
   if (!isEnvoiUnlocked(G)) {
@@ -1041,26 +1264,39 @@ function renderCoopEnvoiModal() {
 
   const myT = totals(G.stock);
   const pT = G.coop.peerState?.totals || { wood: 0, fish: 0, stone: 0 };
+  for (const r of ["wood", "fish", "stone"]) {
+    coopEnvoiDraft.send[r] = Math.max(0, Math.min(myT[r] || 0, coopEnvoiDraft.send[r] || 0));
+    coopEnvoiDraft.req[r] = Math.max(0, Math.min(6, coopEnvoiDraft.req[r] || 0));
+  }
+  const canTrade = !G.over && (window.SSSA_COOP?.isConnected?.() ?? false);
 
   const inboxHtml = (G.coop.inbox || []).length ? `
     <div class="envoi-section-title">📥 Colis en attente (stock plein)</div>
     ${G.coop.inbox.map(item => `<div class="envoi-item-card urgent">
       <span><strong>${escapeHtml(item.fromName)}</strong> : +${fmtHtml(item.bundle, { cls: "ri ri-sm" })}</span>
-      <button type="button" class="btn btn-primary" style="min-height:34px;padding:4px 12px;font-size:12.5px;" onclick="coopClaimInboxItem('${item.id}')">Récupérer</button>
+      <button type="button" class="btn btn-primary" style="min-height:38px;padding:5px 12px;font-size:12.5px;" ${G.over ? "disabled" : ""} onclick="coopClaimInboxItem('${coopCleanId(item.id)}')">Récupérer</button>
     </div>`).join("")}` : "";
 
   const reqInHtml = (G.coop.incomingRequests || []).length ? `
     <div class="envoi-section-title">📨 Demandes de ${escapeHtml(G.coop.peerName)}</div>
     ${G.coop.incomingRequests.map(req => {
-      const ok = canAfford(G.stock, req.bundle);
+      const ok = canTrade && canAfford(G.stock, req.bundle);
+      const rid = coopCleanId(req.id);
       return `<div class="envoi-item-card urgent">
         <span>Demande : ${fmtHtml(req.bundle, { cls: "ri ri-sm" })}</span>
         <span style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-primary" style="min-height:34px;padding:4px 11px;font-size:12.5px;" ${!ok ? "disabled" : ""} onclick="coopFulfillRequest('${req.id}')">Envoyer</button>
-          <button type="button" class="btn" style="min-height:34px;padding:4px 11px;font-size:12.5px;" onclick="coopDeclineRequest('${req.id}')">Refuser</button>
+          <button type="button" class="btn btn-primary" style="min-height:38px;padding:5px 11px;font-size:12.5px;" ${!ok ? "disabled" : ""} onclick="coopFulfillRequest('${rid}')">Envoyer</button>
+          <button type="button" class="btn" style="min-height:38px;padding:5px 11px;font-size:12.5px;" ${G.over ? "disabled" : ""} onclick="coopDeclineRequest('${rid}')">Refuser</button>
         </span>
       </div>`;
     }).join("")}` : "";
+
+  const reqOutHtml = (G.coop.outgoingRequests || []).length ? `
+    <div class="envoi-section-title">⏳ Tes demandes en attente</div>
+    ${G.coop.outgoingRequests.map(req => `<div class="envoi-item-card">
+      <span>Demandé : ${fmtHtml(req.bundle, { cls: "ri ri-sm" })}</span>
+      <span class="badge">En attente</span>
+    </div>`).join("")}` : "";
 
   const buildResGrid = (kind) => ["wood", "fish", "stone"].map(r => {
     const val = coopEnvoiDraft[kind][r] || 0;
@@ -1082,16 +1318,17 @@ function renderCoopEnvoiModal() {
   body.innerHTML = `
     ${inboxHtml}
     ${reqInHtml}
+    ${reqOutHtml}
     <div class="envoi-section-title">Envoyer à ${escapeHtml(G.coop.peerName)}</div>
     <div class="envoi-res-grid">${buildResGrid("send")}</div>
-    <button type="button" class="btn btn-primary" ${sendTotal <= 0 ? "disabled" : ""} onclick="coopSendBundle(coopEnvoiDraft.send)">Envoyer ${sendTotal > 0 ? fmtNamed(coopEnvoiDraft.send) : ""}</button>
+    <button type="button" class="btn btn-primary" ${(!canTrade || sendTotal <= 0) ? "disabled" : ""} onclick="coopSendBundle(coopEnvoiDraft.send)">Envoyer ${sendTotal > 0 ? fmtNamed(coopEnvoiDraft.send) : ""}</button>
     <div class="envoi-section-title" style="margin-top:8px;">Demander à ${escapeHtml(G.coop.peerName)}</div>
     <div class="envoi-res-grid">${buildResGrid("req")}</div>
-    <button type="button" class="btn" ${reqTotal <= 0 ? "disabled" : ""} onclick="coopRequestBundle(coopEnvoiDraft.req)">Demander ${reqTotal > 0 ? fmtNamed(coopEnvoiDraft.req) : ""}</button>
+    <button type="button" class="btn" ${(!canTrade || reqTotal <= 0) ? "disabled" : ""} onclick="coopRequestBundle(coopEnvoiDraft.req)">Demander ${reqTotal > 0 ? fmtNamed(coopEnvoiDraft.req) : ""}</button>
     <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding-top:4px;">
-      <button type="button" class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" ${myT.wood < 1 ? "disabled" : ""} onclick="coopSendBundle({wood:1})">Envoi rapide +1${th.woodIco}</button>
-      <button type="button" class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" ${myT.fish < 1 ? "disabled" : ""} onclick="coopSendBundle({fish:1})">Envoi rapide +1${th.fishIco}</button>
-      <button type="button" class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" ${myT.stone < 1 ? "disabled" : ""} onclick="coopSendBundle({stone:1})">Envoi rapide +1${th.stoneIco}</button>
+      <button type="button" class="btn" style="min-height:38px;padding:5px 10px;font-size:12px;" ${(!canTrade || myT.wood < 1) ? "disabled" : ""} onclick="coopSendBundle({wood:1})">Envoi rapide +1${th.woodIco}</button>
+      <button type="button" class="btn" style="min-height:38px;padding:5px 10px;font-size:12px;" ${(!canTrade || myT.fish < 1) ? "disabled" : ""} onclick="coopSendBundle({fish:1})">Envoi rapide +1${th.fishIco}</button>
+      <button type="button" class="btn" style="min-height:38px;padding:5px 10px;font-size:12px;" ${(!canTrade || myT.stone < 1) ? "disabled" : ""} onclick="coopSendBundle({stone:1})">Envoi rapide +1${th.stoneIco}</button>
     </div>`;
 }
 

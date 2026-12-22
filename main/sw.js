@@ -1,19 +1,24 @@
-const SHELL_CACHE = "sssa-shell-v1";
-const ASSET_CACHE = "sssa-assets-v1";
+const SHELL_CACHE = "sssa-shell-v2";
+const ASSET_CACHE = "sssa-assets-v2";
 const CORE_SHELL_PATHS = [
   "./",
   "index.html",
   "manifest.json",
+  "css/app.css",
   "css/coop.css",
   "js/firebase-config.js",
   "js/coop-rtc.js",
   "js/universes.js",
   "js/map-gl.js",
+  "js/app.js",
   "js/cinematics.js",
   "js/coop-ui.js",
+  "js/boot.js",
   "versions.js",
   "assets/icon.svg",
-  "assets/apple-touch-icon.png"
+  "assets/apple-touch-icon.png",
+  "assets/icon-192.png",
+  "assets/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -59,13 +64,17 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.includes("/assets/")) {
     event.respondWith(
       caches.open(ASSET_CACHE).then(async (assetCache) => {
-        const cached = (await caches.match(req)) || (await assetCache.match(req));
+        const cached = (await assetCache.match(req)) || (await caches.match(req));
         if (cached) return cached;
-        const res = await fetch(req);
-        if (res && res.ok) {
-          assetCache.put(req, res.clone());
+        try {
+          const res = await fetch(req);
+          if (res && res.ok) {
+            assetCache.put(req, res.clone()).catch(() => {});
+          }
+          return res;
+        } catch (_) {
+          return Response.error();
         }
-        return res;
       })
     );
     return;

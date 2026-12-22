@@ -279,8 +279,9 @@
       variantUni.innerHTML = "";
       var isUnifiedV6 = typeof window.SSSA_SET_UNIVERSE === "function";
       var activeUniId = isUnifiedV6 && typeof window.SSSA_GET_UNIVERSE === "function" ? window.SSSA_GET_UNIVERSE() : "";
-      var head = createEl("div", "variant-uni-head", isUnifiedV6 ? "Univers (V6)" : "Univers");
+      var head = createEl("div", "variant-uni-head", "Univers");
       var grid = createEl("div", "variant-uni-grid");
+      var UNI_TAGS = { island: "Lagune", park: "Parc orbital", xeno: "Ruche alien" };
       for (var u = 0; u < featured.length; u++) {
         (function (entry) {
           var isCurrent = isUnifiedV6 ? (entry.universeId === activeUniId) : (entry.id === currentId);
@@ -289,7 +290,8 @@
           btn.setAttribute("aria-pressed", isCurrent ? "true" : "false");
           btn.dataset.versionTarget = entry.id;
           if (entry.universeId) btn.dataset.universeTarget = entry.universeId;
-          var badgeLabel = isUnifiedV6 ? (isCurrent ? "V6 · Actif" : "V6") : (isCurrent ? entry.badge + " · Actif" : entry.badge);
+          var uniTag = UNI_TAGS[entry.universeId] || entry.badge;
+          var badgeLabel = isUnifiedV6 ? (isCurrent ? uniTag + " · Actif" : uniTag) : (isCurrent ? entry.badge + " · Actif" : entry.badge);
           btn.innerHTML =
             '<span class="variant-uni-ico">' + (ICONS[entry.icon] || ICONS.archive) + '</span>' +
             '<span class="variant-uni-meta">' +

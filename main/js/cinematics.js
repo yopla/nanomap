@@ -189,7 +189,33 @@ let cinemaActive = null;
 let cinemaActIdx = 0;
 let cinemaQueue = [];
 let cinemaRafId = null;
+let cinemaNextTimer = null;
+let cinemaResizeHandler = null;
+let activeCinemaAudioCtx = null;
 let cinemaParticles = [];
+
+function stopCinemaAudio() {
+  if (activeCinemaAudioCtx) {
+    try { activeCinemaAudioCtx.close(); } catch {}
+    activeCinemaAudioCtx = null;
+  }
+}
+
+function resetCinematicsRuntime() {
+  cinemaQueue = [];
+  if (cinemaNextTimer) {
+    clearTimeout(cinemaNextTimer);
+    cinemaNextTimer = null;
+  }
+  stopCinemaParticles();
+  stopCinemaAudio();
+  cinemaActive = null;
+  cinemaActIdx = 0;
+  const cm = document.getElementById("xeno-cinema-modal");
+  if (cm) cm.classList.add("hidden");
+  const cx = document.getElementById("xeno-codex-modal");
+  if (cx) cx.classList.add("hidden");
+}
 
 function countUnlockedCinematics() {
   return XENO_CINEMATICS.filter(c => !!cinemaStore.unlocked[c.id]).length;
@@ -203,11 +229,13 @@ function renderSettingsCinemaMeta() {
 }
 
 function playCinemaChord(freqs) {
+  stopCinemaAudio();
   if (cinemaStore.muted || !Array.isArray(freqs)) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
+    activeCinemaAudioCtx = ctx;
     const master = ctx.createGain();
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
@@ -226,12 +254,16 @@ function playCinemaChord(freqs) {
       osc.start(ctx.currentTime + idx * 0.08);
       osc.stop(ctx.currentTime + 2.85);
     });
-    setTimeout(() => { try { ctx.close(); } catch {} }, 3100);
+    setTimeout(() => {
+      if (activeCinemaAudioCtx === ctx) stopCinemaAudio();
+      else { try { ctx.close(); } catch {} }
+    }, 3100);
   } catch {}
 }
 
 function toggleCinemaMute() {
   cinemaStore.muted = !cinemaStore.muted;
+  if (cinemaStore.muted) stopCinemaAudio();
   saveCinemaStore();
   const btn = document.getElementById("xeno-cinema-mute");
   if (btn) btn.textContent = cinemaStore.muted ? "🔇" : "🔊";
@@ -243,26 +275,40 @@ function startCinemaParticles(color) {
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
   const resize = () => {
-    canvas.width = canvas.clientWidth || 760;
-    canvas.height = canvas.clientHeight || 340;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth || 760;
+    const h = canvas.clientHeight || 340;
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
+    if (typeof ctx.setTransform === "function") ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
   resize();
+  cinemaResizeHandler = resize;
+  if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("resize", resize);
+  const getW = () => canvas.clientWidth || 760;
+  const getH = () => canvas.clientHeight || 340;
   cinemaParticles = Array.from({ length: 34 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
+    x: Math.random() * getW(),
+    y: Math.random() * getH(),
     r: 1.2 + Math.random() * 2.6,
     vx: (Math.random() - 0.5) * 0.42,
     vy: -0.22 - Math.random() * 0.55,
     a: 0.25 + Math.random() * 0.65
   }));
   const tick = () => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (document.hidden) {
+      cinemaRafId = requestAnimationFrame(tick);
+      return;
+    }
+    const w = getW();
+    const h = getH();
+    ctx.clearRect(0, 0, w, h);
     for (const p of cinemaParticles) {
       p.x += p.vx;
       p.y += p.vy;
-      if (p.y < -6) { p.y = canvas.height + 6; p.x = Math.random() * canvas.width; }
-      if (p.x < -6) p.x = canvas.width + 6;
-      if (p.x > canvas.width + 6) p.x = -6;
+      if (p.y < -6) { p.y = h + 6; p.x = Math.random() * w; }
+      if (p.x < -6) p.x = w + 6;
+      if (p.x > w + 6) p.x = -6;
       ctx.globalAlpha = p.a;
       ctx.fillStyle = color;
       ctx.beginPath();
@@ -279,6 +325,10 @@ function stopCinemaParticles() {
   if (cinemaRafId) {
     cancelAnimationFrame(cinemaRafId);
     cinemaRafId = null;
+  }
+  if (cinemaResizeHandler && typeof window !== "undefined" && window.removeEventListener) {
+    window.removeEventListener("resize", cinemaResizeHandler);
+    cinemaResizeHandler = null;
   }
 }
 
@@ -301,6 +351,7 @@ function renderXenoCinemaAct() {
 }
 
 function playXenoCinema(cinemaId, isReplay = false) {
+  if (typeof currentUniverse === "function" && !currentUniverse()?.hasCinematics) return false;
   const cin = XENO_CINEMATICS.find(c => c.id === cinemaId);
   if (!cin) return false;
   if (!isReplay) {
@@ -335,15 +386,24 @@ function advanceXenoCinema() {
 
 function closeXenoCinema() {
   stopCinemaParticles();
+  stopCinemaAudio();
+  if (cinemaNextTimer) {
+    clearTimeout(cinemaNextTimer);
+    cinemaNextTimer = null;
+  }
   cinemaActive = null;
   cinemaActIdx = 0;
   const modal = document.getElementById("xeno-cinema-modal");
   if (modal) modal.classList.add("hidden");
-  if (cinemaQueue.length > 0) {
+  if (cinemaQueue.length > 0 && (typeof currentUniverse !== "function" || currentUniverse()?.hasCinematics)) {
     const nextId = cinemaQueue.shift();
-    setTimeout(() => playXenoCinema(nextId, false), 180);
-  } else if (viewType === "map" && G) {
-    renderMapWorld();
+    cinemaNextTimer = setTimeout(() => {
+      cinemaNextTimer = null;
+      playXenoCinema(nextId, false);
+    }, 180);
+  } else {
+    cinemaQueue = [];
+    if (viewType === "map" && G) renderMapWorld();
   }
 }
 
@@ -401,7 +461,7 @@ function openXenoCodex() {
   if (grid) {
     grid.innerHTML = XENO_CINEMATICS.map(cin => {
       const unl = !!cinemaStore.unlocked[cin.id];
-      return `<div class="xeno-codex-card ${unl ? "unlocked" : ""}" style="--cinema-accent:${cin.accent};">
+      return `<div class="xeno-codex-card ${unl ? "unlocked" : ""}" data-cid="${cin.id}" style="--cinema-accent:${cin.accent};">
         <div class="xeno-codex-thumb">
           ${unl ? buildCinemaVisualHtml(cin) : `<div class="xeno-codex-lock">SIGNAL CRYPTÉ<br/>???</div>`}
         </div>
