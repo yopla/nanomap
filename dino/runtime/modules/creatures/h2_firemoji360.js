@@ -229,6 +229,7 @@
     spriteMiniGames: null,
     choirPortal: null,
     decorSwitch: null,
+    traitBattle: null,
     morphDuration: 3.0,
     pteroFlightMode: "fps_stick_alt",
     pteroViewMode: "tps",
@@ -1611,6 +1612,7 @@
     params.spriteMiniGames = normalizeSpriteMiniGames(cfg.spriteMiniGames ?? params.spriteMiniGames);
     params.choirPortal = (cfg.choirPortal && typeof cfg.choirPortal === "object") ? Object.assign({}, cfg.choirPortal) : null;
     params.decorSwitch = (cfg.decorSwitch && typeof cfg.decorSwitch === "object") ? Object.assign({}, cfg.decorSwitch) : null;
+    params.traitBattle = (cfg.traitBattle && typeof cfg.traitBattle === "object") ? Object.assign({}, cfg.traitBattle) : null;
     params.morphDuration = clamp(Number(params.morphDuration) || 3.0, 0.45, 6.0);
     const pfm = String(params.pteroFlightMode || "fps_stick_alt");
     params.pteroFlightMode = (pfm === "glide_steer" || pfm === "look_tap_fly" || pfm === "auto_roam" || pfm === "center") ? pfm : "fps_stick_alt";
@@ -7991,6 +7993,19 @@
         if (it.upright !== undefined) copy.upright = Boolean(it.upright);
         if (it.grounded !== undefined) copy.grounded = Boolean(it.grounded);
         if (Array.isArray(it.palette) && it.palette.length > 0) copy.palette = it.palette.slice();
+        if (Array.isArray(it.campfireOptions) && it.campfireOptions.length > 0) {
+          copy.campfireOptions = it.campfireOptions
+            .filter((op) => op && typeof op === "object")
+            .map((op) => ({
+              id: String(op.id || op.gameId || op.kind || ""),
+              kind: String(op.kind || "minigame"),
+              gameId: typeof op.gameId === "string" ? op.gameId.trim() : "",
+              icon: typeof op.icon === "string" ? op.icon : "✨",
+              title: typeof op.title === "string" ? op.title : "",
+              subtitle: typeof op.subtitle === "string" ? op.subtitle : ""
+            }))
+            .filter((op) => op.title);
+        }
         out.push(copy);
       }
       return out.length > 0 ? out : null;
@@ -8583,11 +8598,118 @@
       return {};
     }
 
+    let domCampfireModal = null;
+    let campfireModalEsc = null;
+
+    function closeCampfireOptionsModal() {
+      if (domCampfireModal && domCampfireModal.classList) domCampfireModal.classList.remove("open");
+      if (campfireModalEsc && typeof window !== "undefined") {
+        window.removeEventListener("keydown", campfireModalEsc, true);
+        campfireModalEsc = null;
+      }
+    }
+
+    function launchCampfireMiniGameWithFocus(spriteItem, gameId) {
+      const targetSp = fmSprites.find((s) => s.id === spriteItem.spriteId);
+      if (targetSp) {
+        const clone = Object.assign({}, targetSp, {
+          immediateModal: false,
+          onTrigger: null,
+          actionType: "minigame",
+          miniGameId: gameId || targetSp.miniGameId || "braises"
+        });
+        triggerFmSprite(clone);
+      } else {
+        launchFmMiniGame(gameId || "braises");
+      }
+    }
+
+    function openCampfireOptionsModal(spriteItem) {
+      const opts = Array.isArray(spriteItem && spriteItem.campfireOptions) ? spriteItem.campfireOptions : [];
+      if (opts.length < 2 || typeof document === "undefined" || !document.body) {
+        launchCampfireMiniGameWithFocus(spriteItem || {}, (spriteItem && spriteItem.gameId) || "braises");
+        return;
+      }
+      if (!document.getElementById("h2-campfire-modal-styles") && document.head) {
+        const st = document.createElement("style");
+        st.id = "h2-campfire-modal-styles";
+        st.textContent = [
+          "#h2-campfire-options-modal{position:fixed;inset:0;z-index:2860;display:none;align-items:center;justify-content:center;background:rgba(6,10,24,0.68);backdrop-filter:blur(6px);padding:16px;}",
+          "#h2-campfire-options-modal.open{display:flex;}",
+          ".h2-cf-card{position:relative;isolation:isolate;width:min(360px,92vw);padding:22px 20px 18px;color:var(--h2p-ink,#f6eed9);font-family:system-ui,-apple-system,sans-serif;text-align:center;display:flex;flex-direction:column;gap:10px;filter:var(--h2p-shadow,drop-shadow(0 6px 0 rgba(7,9,22,0.78)) drop-shadow(0 16px 28px rgba(4,6,16,0.52)));}",
+          ".h2-cf-card::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:var(--h2p-bg,#2a244f);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-panel,polygon(2.2% 3.5%,31% 0.6%,68% 1.8%,97.6% 0.8%,99.4% 28%,98.2% 72%,99.1% 96.4%,64% 98.8%,29% 97.4%,1.6% 99%,0.5% 66%,1.4% 29%));}",
+          ".h2-cf-title{font-size:19px;font-weight:800;color:var(--h2p-accent,#f6de78);margin:0;}",
+          ".h2-cf-sub{font-size:13px;font-weight:700;color:var(--h2p-muted,#c9bfdf);margin:0 0 2px;}",
+          ".h2-cf-btn{position:relative;isolation:isolate;appearance:none;background:transparent;border:none;padding:12px 14px;font:800 13.5px system-ui,-apple-system,sans-serif;color:var(--h2p-ink,#f6eed9);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;filter:var(--h2p-shadow-sm,drop-shadow(0 3px 0 rgba(7,9,22,0.72)));transition:transform 0.14s ease;}",
+          ".h2-cf-btn::before{content:'';position:absolute;inset:0;z-index:-1;background-color:var(--h2p-btn-bg,#3b336b);background-image:var(--h2p-grain,none);clip-path:var(--h2p-cut-btn,polygon(6% 4%,49% 0.5%,94% 5%,99.5% 47%,93% 95%,52% 99%,5% 93%,0.5% 49%));}",
+          ".h2-cf-btn:hover{transform:translateY(-1px) rotate(-0.5deg);}",
+          ".h2-cf-btn-sub{font-size:11.5px;font-weight:600;color:var(--h2p-muted,#c9bfdf);}",
+          ".h2-cf-cancel{align-items:center;text-align:center;color:var(--h2p-muted,#c9bfdf);margin-top:2px;}"
+        ].join("\n");
+        document.head.appendChild(st);
+      }
+      if (!domCampfireModal) {
+        domCampfireModal = document.createElement("div");
+        domCampfireModal.id = "h2-campfire-options-modal";
+        domCampfireModal.setAttribute("role", "dialog");
+        domCampfireModal.setAttribute("aria-modal", "true");
+        domCampfireModal.addEventListener("click", (e) => {
+          if (e.target === domCampfireModal) closeCampfireOptionsModal();
+        });
+        document.body.appendChild(domCampfireModal);
+      }
+      const listHtml = opts.map((op, i) => (
+        '<button type="button" class="h2-cf-btn" data-cf-opt-idx="' + i + '">' +
+        '<span>' + (op.icon || "✨") + " " + op.title + "</span>" +
+        (op.subtitle ? ('<span class="h2-cf-btn-sub">' + op.subtitle + "</span>") : "") +
+        "</button>"
+      )).join("");
+      domCampfireModal.innerHTML = [
+        '<div class="h2-cf-card">',
+        '  <h3 class="h2-cf-title">🔥 ' + (spriteItem.title || "Feu de camp") + "</h3>",
+        '  <p class="h2-cf-sub">Choisis ton activité</p>',
+        listHtml,
+        '  <button type="button" class="h2-cf-btn h2-cf-cancel" data-cf-cancel="1"><span>Fermer</span></button>',
+        "</div>"
+      ].join("");
+      domCampfireModal.querySelectorAll("[data-cf-opt-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-cf-opt-idx"));
+          const chosen = opts[idx];
+          closeCampfireOptionsModal();
+          if (!chosen) return;
+          if (chosen.kind === "trait_battle") {
+            const tb = (typeof window !== "undefined" && window.H2Studio) ? window.H2Studio.traitBattle : null;
+            if (tb && typeof tb.openLobby === "function") {
+              tb.openLobby();
+            } else {
+              showToast("⚔️ Combat de traits indisponible dans cette vue");
+            }
+          } else {
+            launchCampfireMiniGameWithFocus(spriteItem, chosen.gameId || spriteItem.gameId || "braises");
+          }
+        });
+      });
+      const cancelBtn = domCampfireModal.querySelector("[data-cf-cancel]");
+      if (cancelBtn) cancelBtn.addEventListener("click", closeCampfireOptionsModal);
+      domCampfireModal.classList.add("open");
+      if (typeof window !== "undefined" && !campfireModalEsc) {
+        campfireModalEsc = (e) => {
+          if (e.key === "Escape") closeCampfireOptionsModal();
+        };
+        window.addEventListener("keydown", campfireModalEsc, true);
+      }
+    }
+
     function applySpriteMiniGamesToFmSprites() {
       if (!Array.isArray(params.spriteMiniGames)) return;
       for (let i = 0; i < params.spriteMiniGames.length; i++) {
         const item = params.spriteMiniGames[i];
         const visuals = resolveSpriteMiniGameVisuals(item);
+        const hasCampfireMenu = Array.isArray(item.campfireOptions) && item.campfireOptions.length >= 2;
+        const menuProps = hasCampfireMenu
+          ? { immediateModal: true, onTrigger: () => openCampfireOptionsModal(item) }
+          : { immediateModal: false, onTrigger: null };
         const existing = fmSprites.find((s) => s.id === item.spriteId);
         if (existing) {
           if (item.title !== undefined) existing.title = item.title;
@@ -8603,7 +8725,7 @@
           if (Number.isFinite(item.size)) existing.size = item.size;
           if (Number.isFinite(item.tendency)) existing.tendency = item.tendency;
           if (Number.isFinite(item.standoff)) existing.standoff = item.standoff;
-          Object.assign(existing, visuals);
+          Object.assign(existing, visuals, menuProps);
           if (item.upright !== undefined) existing.upright = Boolean(item.upright);
           if (item.grounded !== undefined) existing.grounded = Boolean(item.grounded);
           existing.canvas = null;
@@ -8633,7 +8755,7 @@
             phase: fmSprites.length * 1.37,
             pulse: 0.0,
             version: 1
-          }, visuals));
+          }, visuals, menuProps));
         }
       }
     }
@@ -8974,6 +9096,10 @@
         for (let i = 0; i < params.spriteMiniGames.length; i++) {
           const item = params.spriteMiniGames[i];
           const visuals = resolveSpriteMiniGameVisuals(item);
+          const hasCampfireMenu = Array.isArray(item.campfireOptions) && item.campfireOptions.length >= 2;
+          const menuProps = hasCampfireMenu
+            ? { immediateModal: true, onTrigger: () => openCampfireOptionsModal(item) }
+            : { immediateModal: false, onTrigger: null };
           mp.addSprite(Object.assign({
             id: item.spriteId,
             title: item.title,
@@ -8991,7 +9117,7 @@
             upright: item.upright,
             grounded: item.grounded,
             palette: item.palette
-          }, visuals));
+          }, visuals, menuProps));
         }
       }
       const cpSpec = buildChoirPortalSpriteSpec();
@@ -19887,6 +20013,8 @@
           params.decorSwitch = (value && typeof value === "object") ? Object.assign({}, value) : null;
           ensureDecorSwitchSprite();
           mpSpritesSyncDirty = true;
+        } else if (key === "traitBattle") {
+          params.traitBattle = (value && typeof value === "object") ? Object.assign({}, value) : null;
         } else if (key === "morphDuration") {
           params.morphDuration = clamp(Number(value) || 3.0, 0.45, 6.0);
         } else if (key === "pteroFlightMode") {
@@ -19977,6 +20105,16 @@
       isPortalChoirMode: () => portalChoirMode,
       getFirebaseDatabase: () => fbDb || null,
       getFirebaseUid: () => fbUid || "",
+      isFirebaseHost: () => Boolean(params.hostMode && fbHostAuthenticated),
+      getFirebaseHostUid: () => (params.firebase && params.firebase.hostUid) ? String(params.firebase.hostUid) : "",
+      getLocalPlayerProfile: () => ({
+        name: String((localPlayer && localPlayer.name) || "Joueur"),
+        emoji: String((localPlayer && localPlayer.emoji) || "🦖"),
+        uid: fbUid || ""
+      }),
+      ensureFirebaseConnected: () => {
+        if (!fbConnected && !fbConnecting && hasFirebaseConfig()) connectFirebase();
+      },
       notifyActivity: (fromMiniGame) => notifyExternalActivity(Boolean(fromMiniGame)),
       setPortalTransitionLock,
       computePortalTargetCamPose,
@@ -20052,6 +20190,8 @@
         if (domModal) { domModal.remove(); domModal = null; }
         if (domPaperModal) { domPaperModal.remove(); domPaperModal = null; }
         paperModalOpen = false;
+        closeCampfireOptionsModal();
+        if (domCampfireModal) { domCampfireModal.remove(); domCampfireModal = null; }
         if (domSleep) { domSleep.remove(); domSleep = null; }
         if (domToast) { domToast.remove(); domToast = null; }
       }

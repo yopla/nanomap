@@ -916,6 +916,7 @@
       firemoji360Api.setMouchePterodactyle(mouchePterodactyleApi);
     }
     let choirPortalApi = null;
+    let traitBattleApi = null;
     let shiftManipHeld = false;
     let shiftManipDragging = false;
     let shiftManipHudEl = null;
@@ -1180,7 +1181,7 @@
       : null;
     actionApiRef = actionApi;
     if (actionApi) {
-      camera.isInputBlocked = () => isShiftManipActive() || isMiniGameOverlayOpen() || Boolean(mouchePterodactyleApi && mouchePterodactyleApi.capturesCanvasPointer()) || Boolean(courseDinoApi && courseDinoApi.capturesCanvasPointer()) || Boolean(stratPickApi && stratPickApi.capturesCanvasPointer()) || Boolean(totalMapApi && totalMapApi.capturesCanvasPointer()) || Boolean(handSimApi && handSimApi.capturesCanvasPointer()) || Boolean(snakeArenaApi && snakeArenaApi.capturesCanvasPointer());
+      camera.isInputBlocked = () => isShiftManipActive() || isMiniGameOverlayOpen() || Boolean(traitBattleApi && traitBattleApi.capturesCanvasPointer()) || Boolean(mouchePterodactyleApi && mouchePterodactyleApi.capturesCanvasPointer()) || Boolean(courseDinoApi && courseDinoApi.capturesCanvasPointer()) || Boolean(stratPickApi && stratPickApi.capturesCanvasPointer()) || Boolean(totalMapApi && totalMapApi.capturesCanvasPointer()) || Boolean(handSimApi && handSimApi.capturesCanvasPointer()) || Boolean(snakeArenaApi && snakeArenaApi.capturesCanvasPointer());
       camera.isWheelBlocked = (ev) => Boolean(isMiniGameOverlayOpen() || (!isUserMode && ((ev && ev.shiftKey) || shiftManipHeld) && hasShiftManipTarget()));
       camera.isActionMode = () => actionApi.isActionActive();
       camera.isCameraLocked = () => actionApi.isLongPressDragging();
@@ -1418,6 +1419,25 @@
           existingMontage: montageApi,
           showToast,
           userMode: isUserMode
+        })
+      : null;
+
+    traitBattleApi = (
+      typeof window.H2TraitBattle === "object" &&
+      typeof window.H2TraitBattle.createTraitBattle === "function" &&
+      config.firemoji360 &&
+      config.firemoji360.enabled &&
+      config.firemoji360.traitBattle &&
+      config.firemoji360.traitBattle.enabled
+    )
+      ? window.H2TraitBattle.createTraitBattle({
+          renderer,
+          camera,
+          canvas,
+          walls,
+          config,
+          firemoji: firemoji360Api,
+          showToast
         })
       : null;
 
@@ -2088,6 +2108,7 @@
       }
       if (choirPortalApi) choirPortalApi.step(safeDt);
       if (decorSwitchApi) decorSwitchApi.step(safeDt);
+      if (traitBattleApi) traitBattleApi.step(safeDt);
       renderer.render(camera);
     }
 
@@ -2131,6 +2152,7 @@
       mouchePterodactyle: mouchePterodactyleApi,
       choirPortal: choirPortalApi,
       decorSwitch: decorSwitchApi,
+      traitBattle: traitBattleApi,
       typo: typoApi,
       visuals: visualsApi,
       visualsStudio: null,

@@ -22,7 +22,7 @@
     "includeFileFallback": false,
     "showFps": false,
     "userMode": true,
-    "version": "v0.3.468"
+    "version": "v0.4.2"
   },
   "firemoji360": {
     "audioEnabled": true,
@@ -176,6 +176,23 @@
     "speed": 1.0,
     "spriteMiniGames": [
       {
+        "campfireOptions": [
+          {
+            "gameId": "braises",
+            "icon": "🔥",
+            "id": "braises",
+            "kind": "minigame",
+            "subtitle": "Souffler les lucioles (Solo)",
+            "title": "Braises"
+          },
+          {
+            "icon": "⚔️",
+            "id": "traitBattle",
+            "kind": "trait_battle",
+            "subtitle": "Duel RTC 1–4 joueurs sur le sol",
+            "title": "Combat de traits"
+          }
+        ],
         "gameId": "braises",
         "grounded": true,
         "icon": "🔥",
@@ -198,9 +215,9 @@
         "spriteId": "portail_minijeu",
         "standoff": 0.46,
         "style": "campfire_braises",
-        "subtitle": "Tap : souffler les lucioles",
+        "subtitle": "Tap : Braises ou Combat de traits",
         "tendency": 1.0,
-        "title": "Braises",
+        "title": "Feu de camp",
         "upright": true
       },
       {
@@ -267,6 +284,15 @@
     "tacheTopdownStick": true,
     "tadpoleCamMode": "center",
     "tadpoleScale": 1.0,
+    "traitBattle": {
+      "damagePerHit": 10.0,
+      "defaultMode": "points",
+      "enabled": true,
+      "initialHp": 100.0,
+      "maxPlayers": 4.0,
+      "roomId": "hybride_sol",
+      "roundDurationSec": 60.0
+    },
     "walkOnArchi": false,
     "walkOnMeshes": false,
     "walkOnRelief": false
@@ -350,11 +376,11 @@
     "width": 2400.0
   },
   "scenario": {
-    "description": "Évolution sur relief architectural détaillé : Lézard, Poulpe marcheur, Ptéromouche, Amibe (stick en vue dessus) et Têtard Doodle à 6 pattes articulées au dé 🎲 (tirage en urne).",
-    "icon": "🧬🦎🐙🦅🫧🪲",
-    "id": "evolve2",
+    "description": "Évolution sur relief architectural + option Combat de Traits multijoueur WebRTC (1–4 joueurs sur les 4 côtés du sol) au feu de camp.",
+    "icon": "🧬⚔️🔥🦎🐙🦅",
+    "id": "evolve3",
     "locked": false,
-    "name": "Evolve 2 · Lézard · Poulpe · Ptéro · Amibe · Têtard",
+    "name": "Evolve 3 · Combat de Traits RTC",
     "schemaVersion": 1.0,
     "seed": 42.0
   },
@@ -375,7 +401,7 @@
     "alienBubbleMode": "custom",
     "autoFpsThreshold": 22.0,
     "customToggles": [],
-    "greetingText": "Evolve 2 : lance le dé 🎲 et édite la forme de l'Amibe directement depuis son menu Alien !",
+    "greetingText": "Evolve 3 : touche le feu de camp 🔥 pour jouer à Braises ou lancer un Combat de Traits RTC (1–4 joueurs) sur le sol !",
     "secretFpsMenuClicks": 5.0,
     "showAlienButton": true,
     "showGab7Murs": false,
