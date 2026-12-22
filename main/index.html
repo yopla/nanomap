@@ -1659,8 +1659,8 @@
 
     @media (max-width: 480px) {
       .map-choices-bar { width: calc(100vw - 16px); gap: 6px; }
-      .choice-pill { flex: 1; min-width: 0; justify-content: center; padding: 7px 10px; font-size: 13px; }
-      .cp-name { overflow: hidden; text-overflow: ellipsis; }
+      .choice-pill { flex: 1; min-width: 0; justify-content: center; padding: 7px 10px; font-size: 13px; white-space: normal; line-height: 1.15; text-align: center; }
+      .cp-name { min-width: 0; overflow-wrap: break-word; }
     }
 
     /* Map End-of-Round / Game-Over Banner */
@@ -2241,18 +2241,17 @@
       .mix-row .seg button { flex: 0 0 auto; white-space: nowrap; font-size: 12px; padding: 6px 10px; }
       .pick-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
       #camp-picker,
-      #char-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+      #char-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
       #camp-picker .pick-chip,
-      #char-picker .pick-chip { padding: 6px 6px; border-radius: 9px; }
+      #char-picker .pick-chip { padding: 7px 8px; border-radius: 9px; }
       #camp-picker .pick-chip strong,
-      #char-picker .pick-chip strong { font-size: 10.5px; line-height: 1.2; }
+      #char-picker .pick-chip strong { font-size: 11.5px; line-height: 1.2; overflow-wrap: break-word; }
       #camp-picker .pick-chip span,
       #char-picker .pick-chip span {
-        font-size: 9px;
-        line-height: 1.15;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-size: 10.5px;
+        line-height: 1.2;
+        white-space: normal;
+        overflow-wrap: break-word;
       }
       .csave-summary { margin-top: 4px; gap: 5px; }
       .csave-slot-pill { padding: 5px 7px; }
@@ -3305,6 +3304,7 @@
       backdrop-filter: none;
     }
     body.mode-map .map-toolbar button {
+      position: relative;
       width: 52px;
       height: 52px;
       min-width: 52px;
@@ -3315,7 +3315,7 @@
       box-shadow: 0 4px 0 rgba(10, 74, 96, 0.16), var(--glass-shadow);
       color: var(--fg);
       font-size: 24px;
-      transition: transform 0.1s ease, background 0.15s ease;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     body.mode-map .map-toolbar button:hover {
       background: var(--surface-solid);
@@ -3323,6 +3323,33 @@
     }
     body.mode-map .map-toolbar button:active {
       transform: translateY(2px) scale(0.96);
+    }
+    body.mode-map .map-toolbar button.active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--surface-solid);
+    }
+    .mz-cycle-tag {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      border: 1.5px solid var(--surface-solid, var(--surface));
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .mz-cycle-tag:empty {
+      display: none;
     }
 
     /* Campaign Pill below HUD */
@@ -3394,7 +3421,7 @@
       background: transparent;
       color: var(--muted);
       border-radius: 999px;
-      padding: 8px 12px;
+      padding: 6px 10px;
       font-family: inherit;
       font-size: clamp(14px, 3.6vw, 15.5px);
       font-weight: 900;
@@ -3403,10 +3430,44 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      line-height: 1.15;
+      text-align: center;
       transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .ls-tab-name {
+      min-width: 0;
+      overflow-wrap: break-word;
+      line-height: 1.15;
+      text-align: center;
+    }
+    .ls-tab-arr {
+      flex-shrink: 0;
+    }
+    .ls-tab.inspect .ui-ico {
+      flex-shrink: 0;
+    }
+    @media (max-width: 480px) {
+      .ls-tabs {
+        flex-wrap: wrap;
+        border-radius: 20px;
+        gap: 5px;
+      }
+      .ls-tab {
+        min-height: 42px;
+        padding: 6px 8px;
+        gap: 4px;
+        font-size: clamp(12.5px, 3.4vw, 14px);
+      }
+      .ls-tab.inspect {
+        flex: 1 1 100%;
+      }
+      .ls-tab-num {
+        min-width: 22px;
+        height: 20px;
+        padding: 0 5px;
+        font-size: 11px;
+      }
     }
     .ls-tab-num {
       display: inline-flex;
@@ -3490,6 +3551,7 @@
       border: 0;
       border-radius: 18px;
       padding: 10px 14px;
+      min-width: 0;
       min-height: 68px;
       font-family: inherit;
       cursor: pointer;
@@ -3502,9 +3564,27 @@
       transition: transform 0.1s ease, filter 0.14s ease, opacity 0.14s ease;
     }
     @media (max-width: 480px) {
+      .ls-actions {
+        gap: 7px;
+      }
       .ls-btn {
-        min-height: 64px;
-        padding: 9px 10px;
+        min-height: 60px;
+        padding: 8px 8px;
+        gap: 4px;
+      }
+      .ls-btn-top {
+        gap: 5px;
+      }
+      .ls-btn-top .ui-ico {
+        width: 17px;
+        height: 17px;
+      }
+      .ls-btn-title {
+        font-size: clamp(12.5px, 3.4vw, 14.5px);
+      }
+      .ls-btn-meta {
+        padding: 3px 8px;
+        font-size: clamp(12px, 3.1vw, 13.5px);
       }
     }
     @media (min-width: 720px) {
@@ -3553,33 +3633,40 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      min-width: 0;
+      width: 100%;
       max-width: 100%;
     }
     .ls-btn-top .ui-ico {
       width: 20px;
       height: 20px;
+      flex-shrink: 0;
     }
     .ls-btn-title {
-      font-size: clamp(15px, 3.8vw, 17px);
+      font-size: clamp(13.5px, 3.5vw, 16.5px);
       font-weight: 900;
       line-height: 1.15;
+      min-width: 0;
       max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: break-word;
+      text-align: center;
     }
     .ls-btn-meta {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-wrap: wrap;
       gap: 5px;
+      row-gap: 2px;
       padding: 3px 11px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.28);
-      font-size: clamp(13.5px, 3.3vw, 15px);
+      font-size: clamp(12.5px, 3.2vw, 14.5px);
       font-weight: 900;
       line-height: 1.2;
-      white-space: nowrap;
+      max-width: 100%;
+      white-space: normal;
     }
     .ls-btn.gain .ls-btn-meta {
       background: rgba(255, 255, 255, 0.92);
@@ -4078,18 +4165,20 @@
     .csave-slot-pill strong {
       font-size: 12.5px;
       font-weight: 900;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.2;
+      overflow-wrap: break-word;
       max-width: 100%;
     }
     .csave-slot-pill span {
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.2;
+      overflow-wrap: break-word;
       max-width: 100%;
     }
     .csave-slot-pill.has-run span { color: var(--gold); }
@@ -5417,6 +5506,23 @@
       -webkit-backdrop-filter: blur(5px);
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
     }
+    @media (max-width: 480px) {
+      .cc-title {
+        overflow-wrap: break-word;
+      }
+      .cc-val {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        max-width: 46%;
+        white-space: normal;
+        text-align: right;
+      }
+      .card-foot-btn {
+        white-space: normal;
+        line-height: 1.15;
+        text-align: center;
+      }
+    }
     .ls-mini-btn.undo {
       flex: 0 0 auto;
       padding: 8px 13px;
@@ -5629,8 +5735,7 @@
       </div>
       <div id="map-beacons" class="map-beacons"></div>
       <div class="map-toolbar" role="group" aria-label="Contrôles de la carte">
-        <button id="mz-focus" type="button" title="Centrer #1/#2" aria-label="Centrer #1/#2"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" opacity="0.1" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
-        <button id="mz-fit" type="button" title="Vue complète" aria-label="Vue complète"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button id="mz-cycle" type="button" title="Loupe · Alterner entre les cartes jouables" aria-label="Loupe · Alterner entre les cartes jouables"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2" fill="currentColor" opacity="0.12" stroke="currentColor" stroke-width="2.2"/><path d="M15.4 15.4L20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span id="mz-cycle-tag" class="mz-cycle-tag" aria-hidden="true"></span></button>
       </div>
       <button id="camp-map-pill" type="button" class="camp-pill hidden" onclick="openCampaignModal('live')"></button>
       <div id="v5-stream-pill" class="v5-stream-pill hidden" role="status" aria-live="polite"></div>
@@ -11375,11 +11480,11 @@
         const isSel = c.id === active.id;
         const info = getOffscreenInfo(c);
         const shortName = CARD_VARIANTS[c.slotKey]?.shortName || c.name.replace(/\s+\d+$/, "");
-        return `<button type="button" class="ls-tab ${isSel ? "active" : ""}" data-tab-cid="${c.id}" onclick="selectSheetCard('${c.id}',true,true)"><span class="ls-tab-num">#${idx + 1}</span><span>${shortName}</span><span class="ls-tab-arr">${info.off ? ` ${info.arrow}` : ""}</span></button>`;
+        return `<button type="button" class="ls-tab ${isSel ? "active" : ""}" data-tab-cid="${c.id}" onclick="selectSheetCard('${c.id}',true,true)"><span class="ls-tab-num">#${idx + 1}</span><span class="ls-tab-name">${shortName}</span><span class="ls-tab-arr">${info.off ? ` ${info.arrow}` : ""}</span></button>`;
       }).join("");
       if (isInspectedOnly) {
         const shortName = CARD_VARIANTS[active.slotKey]?.shortName || active.name.replace(/\s+\d+$/, "");
-        tabsHtml += `<button type="button" class="ls-tab inspect active" data-tab-cid="${active.id}" onclick="openMapDrawer('${active.id}')">${uiIcon("eye", "ico-sm")}<span>${shortName}</span></button>`;
+        tabsHtml += `<button type="button" class="ls-tab inspect active" data-tab-cid="${active.id}" onclick="openMapDrawer('${active.id}')">${uiIcon("eye", "ico-sm")}<span class="ls-tab-name">${shortName}</span></button>`;
       }
       if (canUseReconstruire()) {
         tabsHtml += `<button type="button" class="ls-tab reco" onclick="openOrder()" title="Balise : placer en #1" aria-label="Balise">${uiIcon("crane")}</button>`;
@@ -11508,7 +11613,7 @@
             : `<span>Rang #${activeQi.rank}</span>`;
         const vpTag = v !== 0 ? vpHtml(v, "ri ri-sm") : "";
         bodyHtml = `<div class="ls-note">${statusTxt}${vpTag ? `<span>·</span>${vpTag}` : ""}</div>`;
-        footHtml = undoFootBtn ? `<div class="ls-foot">${undoFootBtn}</div>` : "";
+        footHtml = "";
       } else if (pau || usedThisRound || !btns.length) {
         const v = nodeVp(active);
         let noteTxt = "";
@@ -11786,7 +11891,46 @@
       }
     }
 
+    let mapZoomCycleIdx = -1;
+    function updateMapCycleButton() {
+      if (typeof document === "undefined") return;
+      const btn = document.getElementById("mz-cycle");
+      if (!btn) return;
+      const tag = document.getElementById("mz-cycle-tag");
+      const active = mapZoomCycleIdx >= 0;
+      btn.classList?.toggle("active", active);
+      const label = active
+        ? `Zoom #${mapZoomCycleIdx + 1} · Toucher pour alterner`
+        : "Loupe · Alterner entre les cartes jouables";
+      btn.title = label;
+      if (typeof btn.setAttribute === "function") btn.setAttribute("aria-label", label);
+      if (tag) tag.textContent = active ? `#${mapZoomCycleIdx + 1}` : "";
+    }
+
+    function cycleMapZoomFocus() {
+      const topCards = getTopCards();
+      if (!topCards.length) {
+        fitMaxCover(true);
+        return;
+      }
+      const nextIdx = mapZoomCycleIdx + 1;
+      if (nextIdx >= topCards.length) {
+        fitMaxCover(true);
+        return;
+      }
+      const card = topCards[nextIdx];
+      mapZoomCycleIdx = nextIdx;
+      activeSheetCardId = card.id;
+      revealCardEvolutionIfReady(card, "tile");
+      prioritizeCardStream(card);
+      renderMapWorld();
+      focusSingleCard(card.id, true, false);
+      updateMapCycleButton();
+    }
+
     function fitMaxCover(animate = true) {
+      mapZoomCycleIdx = -1;
+      updateMapCycleButton();
       clearPendingFocusTimer();
       updateMapBounds();
       const L = getMapLayout();
@@ -11826,6 +11970,8 @@
     }
 
     function focusChoices(animate = true) {
+      mapZoomCycleIdx = -1;
+      updateMapCycleButton();
       clearPendingFocusTimer();
       updateMapBounds();
       const L = getMapLayout();
@@ -12133,11 +12279,9 @@
 
       const noticeHtml = pau
         ? `<div class="card-ov-notice">${uiIcon("hammer", "ico-sm")} En pause · M${G.r + 1}</div>`
-        : !qi.isTop
-          ? `<div class="card-ov-notice">${uiIcon("eye", "ico-sm")} Aperçu · #${qi.rank}</div>`
-          : usedThisRound
-            ? `<div class="card-ov-notice">${uiIcon("check", "ico-sm")} Déjà jouée</div>`
-            : "";
+        : usedThisRound
+          ? `<div class="card-ov-notice">${uiIcon("check", "ico-sm")} Déjà jouée</div>`
+          : "";
 
       const recoBtnHtml = !qi.isPlayed && qi.qIdx >= 1 && canUseReconstruire()
         ? `<button type="button" class="card-choice-btn gain" onclick="reconstruireMoveToTop('${card.id}')">
@@ -12169,9 +12313,11 @@
         : `<button type="button" class="card-foot-btn" onclick="openEvo('${card.id}')">${uiIcon("tree")} Évolution</button>
            <button type="button" class="card-foot-btn" onclick="closeMapDrawer()">Fermer</button>`;
 
-      const otherTops = getTopCards()
-        .map((c, idx) => ({ card: c, rank: idx + 1 }))
-        .filter(x => x.card.id !== card.id);
+      const otherTops = qi.isTop
+        ? getTopCards()
+            .map((c, idx) => ({ card: c, rank: idx + 1 }))
+            .filter(x => x.card.id !== card.id)
+        : [];
       const othersHtml = otherTops.map(x => {
         const ond = currentNode(x.card);
         return `<button type="button" class="card-ov-other" onclick="jumpAndOpenCard('${x.card.id}')">
@@ -12372,8 +12518,7 @@
       scheduleCameraFrame();
     }, { passive: false });
 
-    document.getElementById("mz-focus").addEventListener("click", () => focusChoices(true));
-    document.getElementById("mz-fit").addEventListener("click", () => fitMaxCover(true));
+    document.getElementById("mz-cycle")?.addEventListener("click", () => cycleMapZoomFocus());
 
     // ==================== VIEW SYNC ====================
     function syncViews() {
@@ -12445,7 +12590,7 @@
           {
             sel: ".map-toolbar",
             title: "Caméra",
-            text: "Recentre sur #1/#2 ou affiche tout l'anneau du cratère."
+            text: "Loupe : alterne le zoom entre les cartes jouables (#1, #2) et la vue complète."
           }
         ];
       }
