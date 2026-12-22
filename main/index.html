@@ -6261,31 +6261,10 @@
       return `<span class="ri-tok ri-vp"><b>${lbl}</b>${resIconHtml("star", cls)}</span>`;
     }
 
-    const SHORT_BRANCH_TITLES = {
-      "Essaim Vorace": "Essaim",
-      "Cocon Symbiote": "Symbiote",
-      "Torchère Plasma": "Torchère",
-      "Puits Singulier": "Singulier",
-      "Bain Acide": "Acide",
-      "Spire Voltaïque": "Voltaïque",
-      "Port Franc Xéno": "Port Franc",
-      "Jardin Psionique": "Psionique",
-      "Voûte Cristalline": "Voûte",
-      "Symbiose Purifiée": "Purifiée",
-      "Soute Xénolithe": "Soute 🔮",
-      "Soute Complète": "Soute Mix",
-      "Flux": "Flux",
-      "Cratère": "Cratère"
-    };
-
     function shortBranchName(dest) {
       if (!dest) return "";
-      const t = dest.title || "";
-      if (SHORT_BRANCH_TITLES[t]) return SHORT_BRANCH_TITLES[t];
-      const cleaned = t.replace(/^(L'|Le |La |Les |Un |Une |Des )/i, "").trim();
-      const words = cleaned.split(/\s+/).filter(Boolean);
-      if (words.length <= 2) return cleaned;
-      return words.slice(0, 2).join(" ");
+      const t = (dest.title || "").trim();
+      return t.replace(/\s*\([^)]*\)\s*$/, "").trim() || t;
     }
 
     function cardGlyphHtml(card, cls = "ri ri-sm") {
@@ -9553,11 +9532,352 @@
     }
 
     // ==================== ARCHIPEL HEX MAP (DYNAMIC HONEYCOMB) ====================
-    function computeMapLayout(cards, orient, challengeMetas = null) {
+    const MAP_HEX_DX = 172;
+    const MAP_HEX_DY = 76.5;
+    const MAP_HEX_DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+
+    function hashMapSeed(str) {
+      let h = 2166136261 >>> 0;
+      const s = String(str || "");
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+
+    function createMapRng(seed) {
+      let a = (seed >>> 0) || 1;
+      return function rand() {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function hexCoordKey(q, r) {
+      return `${q},${r}`;
+    }
+
+    function hexAxialDist(a, b) {
+      const dq = a[0] - b[0];
+      const dr = a[1] - b[1];
+      const ds = (-a[0] - a[1]) - (-b[0] - b[1]);
+      return Math.max(Math.abs(dq), Math.abs(dr), Math.abs(ds));
+    }
+
+    function hexAxialToPx(q, r) {
+      return [(q + r * 0.5) * MAP_HEX_DX, r * MAP_HEX_DY];
+    }
+
+    function hexNormDist(q, r, orient) {
+      const [px, py] = hexAxialToPx(q, r);
+      const targetRatio = orient === "portrait" ? 1.25 : 2.35;
+      return Math.hypot(px / targetRatio, py);
+    }
+
+    function countFreeHexNeighbors(q, r, occupied) {
+      let free = 0;
+      for (const [dq, dr] of MAP_HEX_DIRS) {
+        if (!occupied.has(hexCoordKey(q + dq, r + dr))) free++;
+      }
+      return free;
+    }
+
+    function countAdjHexOccupied(q, r, occupied) {
+      let adj = 0;
+      for (const [dq, dr] of MAP_HEX_DIRS) {
+        if (occupied.has(hexCoordKey(q + dq, r + dr))) adj++;
+      }
+      return adj;
+    }
+
+    function buildSpiralSnakeAxialPath(count, orient, rand, opts = {}) {
+      if (count <= 0) return [];
+      if (count === 1) return [[0, 0]];
+      const ringWeight = opts.ringWeight ?? 1.0;
+      const snakeFlipProb = opts.snakeFlipProb ?? 0.42;
+      const jitter = opts.jitter ?? 24;
+      const reverse = Boolean(opts.reverse);
+
+      let bestPath = null;
+      let bestJumps = Infinity;
+      let bestSpread = Infinity;
+
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const occupied = new Set([hexCoordKey(0, 0)]);
+        const placed = [[0, 0]];
+        const startDirIdx = Math.floor(rand() * MAP_HEX_DIRS.length);
+        let spinDir = rand() < 0.5 ? 1 : -1;
+        let stepsUntilFlip = 2 + Math.floor(rand() * 4);
+        let jumps = 0;
+
+        // First step leaves center in a random direction
+        const [sdq, sdr] = MAP_HEX_DIRS[startDirIdx];
+        placed.push([sdq, sdr]);
+        occupied.add(hexCoordKey(sdq, sdr));
+
+        for (let i = 2; i < count; i++) {
+          stepsUntilFlip--;
+          if (stepsUntilFlip <= 0) {
+            if (rand() < snakeFlipProb) spinDir = -spinDir;
+            stepsUntilFlip = 2 + Math.floor(rand() * 4);
+          }
+
+          let curr = placed[i - 1];
+          let cands = [];
+          for (const [dq, dr] of MAP_HEX_DIRS) {
+            const nq = curr[0] + dq;
+            const nr = curr[1] + dr;
+            if (!occupied.has(hexCoordKey(nq, nr))) cands.push([nq, nr]);
+          }
+
+          if (!cands.length) {
+            jumps++;
+            for (let b = i - 2; b >= 0; b--) {
+              const alt = placed[b];
+              const altCands = [];
+              for (const [dq, dr] of MAP_HEX_DIRS) {
+                const nq = alt[0] + dq;
+                const nr = alt[1] + dr;
+                if (!occupied.has(hexCoordKey(nq, nr))) altCands.push([nq, nr]);
+              }
+              if (altCands.length) {
+                curr = alt;
+                cands = altCands;
+                break;
+              }
+            }
+          }
+
+          const [cx, cy] = hexAxialToPx(curr[0], curr[1]);
+          const lenC = Math.hypot(cx, cy);
+          let chosen = cands[0];
+          let bestScore = Infinity;
+
+          for (const [nq, nr] of cands) {
+            const [nx, ny] = hexAxialToPx(nq, nr);
+            const nd = hexNormDist(nq, nr, orient);
+            const lenStep = Math.hypot(nx - cx, ny - cy) || 1;
+            const cross = cx * (ny - cy) - cy * (nx - cx);
+            const spinAlign = lenC > 0 ? (cross / (lenC * lenStep)) * spinDir : 0;
+            const adjCount = countAdjHexOccupied(nq, nr, occupied);
+            const futureFree = countFreeHexNeighbors(nq, nr, occupied);
+            const deadEndPenalty = i < count - 1
+              ? (futureFree === 0 ? 400 : (futureFree === 1 ? 35 : 0))
+              : 0;
+            const score = nd * ringWeight
+              - spinAlign * 52
+              - Math.min(adjCount, 3) * 16
+              + deadEndPenalty
+              + (rand() - 0.5) * jitter;
+            if (score < bestScore) {
+              bestScore = score;
+              chosen = [nq, nr];
+            }
+          }
+
+          placed.push(chosen);
+          occupied.add(hexCoordKey(chosen[0], chosen[1]));
+        }
+
+        let maxDist = 0;
+        for (const [q, r] of placed) {
+          const d = hexNormDist(q, r, orient);
+          if (d > maxDist) maxDist = d;
+        }
+        if (jumps < bestJumps || (jumps === bestJumps && maxDist < bestSpread)) {
+          bestJumps = jumps;
+          bestSpread = maxDist;
+          bestPath = placed;
+        }
+        if (bestJumps === 0 && attempt >= 1) break;
+      }
+
+      return reverse ? bestPath.slice().reverse() : bestPath;
+    }
+
+    function buildXenoOrganicAxialPath(count, orient, rand) {
+      if (count <= 0) return [];
+      const blocked = new Set([hexCoordKey(0, 0)]);
+      const placed = [];
+      const placedSet = new Set();
+
+      const first = [...MAP_HEX_DIRS[Math.floor(rand() * MAP_HEX_DIRS.length)]];
+      placed.push(first);
+      placedSet.add(hexCoordKey(first[0], first[1]));
+
+      const getFree = (cell) => {
+        const out = [];
+        for (const [dq, dr] of MAP_HEX_DIRS) {
+          const nq = cell[0] + dq;
+          const nr = cell[1] + dr;
+          const k = hexCoordKey(nq, nr);
+          if (!blocked.has(k) && !placedSet.has(k)) out.push([nq, nr]);
+        }
+        return out;
+      };
+
+      for (let i = 1; i < count; i++) {
+        const prev = placed[i - 1];
+        const prevFree = getFree(prev);
+        let cands = [];
+
+        if (prevFree.length && rand() < 0.76) {
+          cands = prevFree;
+        } else {
+          const winStart = Math.max(0, i - 5);
+          const anchors = [];
+          for (let j = i - 1; j >= winStart; j--) {
+            const f = getFree(placed[j]);
+            if (f.length) anchors.push({ idx: j, free: f });
+          }
+          if (anchors.length) {
+            // Favor more recent anchors while allowing occasional local branching
+            const pickBias = Math.pow(rand(), 1.6);
+            const chosenAnchor = anchors[Math.min(anchors.length - 1, Math.floor(pickBias * anchors.length))];
+            cands = chosenAnchor.free;
+          } else {
+            for (let j = i - 1; j >= 0; j--) {
+              const f = getFree(placed[j]);
+              if (f.length) { cands = f; break; }
+            }
+          }
+        }
+
+        let chosen = cands[0];
+        let bestScore = Infinity;
+        for (const [nq, nr] of cands) {
+          const nd = hexNormDist(nq, nr, orient);
+          const coreAdjBonus = hexAxialDist([nq, nr], [0, 0]) === 1 ? -28 : 0;
+          const adjPlaced = countAdjHexOccupied(nq, nr, placedSet);
+          const lobeBonus = adjPlaced === 2 ? -18 : (adjPlaced === 1 ? -10 : -4);
+          const prevDistPenalty = 22 * hexAxialDist([nq, nr], prev);
+          const score = nd * 0.70 + coreAdjBonus + lobeBonus + prevDistPenalty + (rand() - 0.5) * 90;
+          if (score < bestScore) {
+            bestScore = score;
+            chosen = [nq, nr];
+          }
+        }
+
+        placed.push(chosen);
+        placedSet.add(hexCoordKey(chosen[0], chosen[1]));
+      }
+
+      return placed;
+    }
+
+    function computeMapLayout(cards, orient, challengeMetas = null, deckOrder = null, universeId = null) {
+      const mode = deckOrder || gameConfig?.deckOrder || "ordered";
+      const uid = universeId || activeUniverseId || "island";
+      const chals = Array.isArray(challengeMetas) ? challengeMetas : (typeof getRevealedCampaignChallenges === "function" ? getRevealedCampaignChallenges(G) : []);
+
+      if (mode === "random" && cards.length > 0) {
+        const seedStr = `${uid}|${orient}|${cards.map(c => c.slotKey).join(",")}`;
+        const rand = createMapRng(hashMapSeed(seedStr));
+        let axialCoords;
+        if (uid === "xeno") {
+          axialCoords = buildXenoOrganicAxialPath(cards.length, orient, rand);
+        } else if (uid === "park") {
+          axialCoords = buildSpiralSnakeAxialPath(cards.length, orient, rand, {
+            ringWeight: 1.05,
+            snakeFlipProb: 0.38,
+            jitter: 22,
+            reverse: false
+          });
+        } else {
+          axialCoords = buildSpiralSnakeAxialPath(cards.length, orient, rand, {
+            ringWeight: 0.95,
+            snakeFlipProb: 0.50,
+            jitter: 32,
+            reverse: true
+          });
+        }
+
+        const occupied = new Set();
+        const blocked = new Set();
+        if (uid === "xeno") {
+          blocked.add(hexCoordKey(0, 0));
+          occupied.add(hexCoordKey(0, 0));
+        }
+
+        const rawEntries = [];
+        cards.forEach((c, idx) => {
+          const [q, r] = axialCoords[idx];
+          occupied.add(hexCoordKey(q, r));
+          const [px, py] = hexAxialToPx(q, r);
+          rawEntries.push({ key: c.slotKey, q, r, px, py });
+        });
+
+        // Attach revealed campaign challenges along the lower perimeter of the connected cluster
+        chals.forEach((m) => {
+          const perimeter = new Map();
+          for (const occKey of occupied) {
+            const [oq, or] = occKey.split(",").map(Number);
+            for (const [dq, dr] of MAP_HEX_DIRS) {
+              const nq = oq + dq;
+              const nr = or + dr;
+              const nk = hexCoordKey(nq, nr);
+              if (occupied.has(nk) || blocked.has(nk) || perimeter.has(nk)) continue;
+              const [px, py] = hexAxialToPx(nq, nr);
+              perimeter.set(nk, { q: nq, r: nr, px, py });
+            }
+          }
+          let bestCell = null;
+          for (const cand of perimeter.values()) {
+            if (!bestCell) { bestCell = cand; continue; }
+            if (cand.py > bestCell.py + 0.01) bestCell = cand;
+            else if (Math.abs(cand.py - bestCell.py) <= 0.01) {
+              const absC = Math.abs(cand.px);
+              const absB = Math.abs(bestCell.px);
+              if (absC < absB - 0.01 || (Math.abs(absC - absB) <= 0.01 && cand.q < bestCell.q)) {
+                bestCell = cand;
+              }
+            }
+          }
+          if (bestCell) {
+            occupied.add(hexCoordKey(bestCell.q, bestCell.r));
+            rawEntries.push({ key: `chal_${m.type}`, q: bestCell.q, r: bestCell.r, px: bestCell.px, py: bestCell.py });
+          }
+        });
+
+        let minX = uid === "xeno" ? 0 : Infinity;
+        let maxX = uid === "xeno" ? 0 : -Infinity;
+        let minY = uid === "xeno" ? 0 : Infinity;
+        let maxY = uid === "xeno" ? 0 : -Infinity;
+        for (const e of rawEntries) {
+          if (e.px < minX) minX = e.px;
+          if (e.px > maxX) maxX = e.px;
+          if (e.py < minY) minY = e.py;
+          if (e.py > maxY) maxY = e.py;
+        }
+
+        const padX = 148;
+        const padYTop = 136;
+        const padYBot = 148;
+        const baseW = orient === "portrait" ? 776 : 984;
+        const baseH = orient === "portrait" ? 660 : 584;
+        const w = Math.max(baseW, Math.ceil((maxX - minX) + padX * 2));
+        const h = Math.max(baseH, Math.ceil((maxY - minY) + padYTop + padYBot));
+        const shiftX = Math.round(((w - (minX + maxX)) / 2) * 2) / 2;
+        const shiftY = Math.round(((h - (minY + maxY)) / 2) * 2) / 2;
+
+        const pos = {};
+        for (const e of rawEntries) {
+          pos[e.key] = [e.px + shiftX, e.py + shiftY];
+        }
+        const coreWorld = [shiftX, shiftY];
+        const ringRad = [
+          Math.max(orient === "portrait" ? 310 : 390, (maxX - minX) * 0.5 + 90),
+          Math.max(orient === "portrait" ? 210 : 185, (maxY - minY) * 0.5 + 85)
+        ];
+        return { w, h, hexType: orient, pos, coreWorld, ringRad };
+      }
+
       const base = BASE_LAYOUTS[orient];
       const pos = { ...base };
       const extras = cards.filter(c => !base[c.slotKey]);
-      const chals = Array.isArray(challengeMetas) ? challengeMetas : (typeof getRevealedCampaignChallenges === "function" ? getRevealedCampaignChallenges(G) : []);
       if (orient === "portrait") {
         let maxY = currentUniverse().roles.mapBaseMaxY?.portrait || 514.5;
         let nextRow = 0;
@@ -10829,9 +11149,11 @@
     function getMapLayout() {
       const cards = G ? G.cards : makeDeck();
       const chals = getRevealedCampaignChallenges(G);
-      const sig = `${mapOrient}|${cards.length}|${chals.map(m => m.type).join(",")}`;
+      const deckOrder = gameConfig?.deckOrder || "ordered";
+      const orderSig = deckOrder === "random" ? cards.map(c => c.slotKey).join(",") : String(cards.length);
+      const sig = `${activeUniverseId}|${deckOrder}|${mapOrient}|${orderSig}|${chals.map(m => m.type).join(",")}`;
       if (cachedMapLayout && cachedMapLayoutSig === sig) return cachedMapLayout;
-      cachedMapLayout = computeMapLayout(cards, mapOrient, chals);
+      cachedMapLayout = computeMapLayout(cards, mapOrient, chals, deckOrder, activeUniverseId);
       cachedMapLayoutSig = sig;
       return cachedMapLayout;
     }
@@ -10903,14 +11225,16 @@
       const topStroke = met ? "#fde047" : fail ? "#f87171" : (dark ? "#64748b" : "#94a3b8");
       const leftFill = met ? "#78350f" : fail ? "#450a0a" : (dark ? "#151920" : "#b8c0c8");
       const rightFill = met ? "#92400e" : fail ? "#5c1111" : (dark ? "#0f1217" : "#9ca5af");
-      const shortLbl = escapeHtml((def?.name || "Défi").slice(0, 14));
+      const rawLbl = def?.name || "Défi";
+      const shortLbl = escapeHtml(rawLbl);
+      const lblFontSize = rawLbl.length > 16 ? 22 : rawLbl.length > 12 ? 26 : 30;
       return `<svg class="xeno-iso-svg" viewBox="0 0 512 512" aria-hidden="true">
         <polygon points="40,316 256,380 256,472 40,408" fill="${leftFill}" stroke="${topStroke}" stroke-width="4" opacity="0.96"/>
         <polygon points="256,380 472,316 472,408 256,472" fill="${rightFill}" stroke="${topStroke}" stroke-width="4" opacity="0.96"/>
         <polygon points="256,124 472,188 472,316 256,380 40,316 40,188" fill="${topFill}" stroke="${topStroke}" stroke-width="8" stroke-linejoin="round"/>
         <polygon points="256,148 440,202 440,302 256,356 72,302 72,202" fill="none" stroke="${topStroke}" stroke-width="3" stroke-dasharray="${met ? "none" : "12 10"}" opacity="0.72"/>
         <text x="256" y="252" text-anchor="middle" font-size="88" dominant-baseline="central">${met ? "🏆" : fail ? "✖" : "🔒"}</text>
-        <text x="256" y="328" text-anchor="middle" font-size="30" font-weight="900" fill="${met ? "#fef08a" : "#e2e8f0"}" font-family="system-ui,sans-serif">${shortLbl}</text>
+        <text x="256" y="328" text-anchor="middle" font-size="${lblFontSize}" font-weight="900" fill="${met ? "#fef08a" : "#e2e8f0"}" font-family="system-ui,sans-serif">${shortLbl}</text>
       </svg>`;
     }
 
@@ -10966,16 +11290,20 @@
       const isPort = L.hexType === "portrait";
       const dark = isDarkTheme();
       const tints = dark ? (BIOME_TINTS.dark || {}) : (BIOME_TINTS.light || {});
-      const coreWorld = activeUniverseId === "xeno"
-        ? ((CRATER_CORE_POS && CRATER_CORE_POS[L.hexType]) || [L.w / 2, L.h / 2])
-        : activeUniverseId === "park"
-          ? [L.w / 2, isPort ? 301 : 254.75]
-          : [L.w / 2, L.h / 2 + 12];
-      const ringRad = activeUniverseId === "xeno"
-        ? [isPort ? 344 : 436, isPort ? 268 : 228]
-        : activeUniverseId === "park"
-          ? [isPort ? 344 : 434, isPort ? 232 : 200]
-          : [isPort ? 338 : 426, isPort ? 228 : 196];
+      const coreWorld = L.coreWorld || (
+        activeUniverseId === "xeno"
+          ? ((CRATER_CORE_POS && CRATER_CORE_POS[L.hexType]) || [L.w / 2, L.h / 2])
+          : activeUniverseId === "park"
+            ? [L.w / 2, isPort ? 301 : 254.75]
+            : [L.w / 2, L.h / 2 + 12]
+      );
+      const ringRad = L.ringRad || (
+        activeUniverseId === "xeno"
+          ? [isPort ? 344 : 436, isPort ? 268 : 228]
+          : activeUniverseId === "park"
+            ? [isPort ? 344 : 434, isPort ? 232 : 200]
+            : [isPort ? 338 : 426, isPort ? 228 : 196]
+      );
 
       const ecoAnim = typeof document !== "undefined" && document.body?.classList?.contains("mobile-eco-anim");
       const glTiles = [];
@@ -11121,7 +11449,7 @@
             tintR: 0, tintG: 0, tintB: 0, tintA: 0,
             stateTag,
             icon: ev.done ? "🏆" : ev.failed ? "✖" : "🔒",
-            shortLabel: (ev.def?.name || "Défi").slice(0, 14),
+            shortLabel: ev.def?.name || "Défi",
             accent: ev.done ? "#fbbf24" : ev.failed ? "#f87171" : "#64748b",
             tint: "#1e242c"
           });
@@ -11199,10 +11527,9 @@
       // Universe-specific ambient map background
       let bgSvg = "";
       if (activeUniverseId === "xeno") {
-        const [coreX, coreY] = (CRATER_CORE_POS && CRATER_CORE_POS[L.hexType]) || [L.w / 2, L.h / 2];
+        const [coreX, coreY] = L.coreWorld || (CRATER_CORE_POS && CRATER_CORE_POS[L.hexType]) || [L.w / 2, L.h / 2];
         const visCoords = visibleCards.map(c => L.pos[c.slotKey]).filter(Boolean);
-        const rx = isPort ? 344 : 436;
-        const ry = isPort ? 268 : 228;
+        const [rx, ry] = L.ringRad || [isPort ? 344 : 436, isPort ? 268 : 228];
         const coreSvg = buildCentralXenoCoreSvg(coreX, coreY, G.coreStage || 0, visCoords, dark);
         bgSvg = `<svg class="map-bg-svg" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">
           <ellipse cx="${coreX}" cy="${coreY}" rx="${rx + 54}" ry="${ry + 46}" fill="rgba(132,204,22,0.09)"/>
@@ -11217,10 +11544,8 @@
           ${coreSvg}
         </svg>`;
       } else if (activeUniverseId === "park") {
-        const cx = L.w / 2;
-        const cy = isPort ? 301 : 254.75;
-        const rx = isPort ? 344 : 434;
-        const ry = isPort ? 232 : 200;
+        const [cx, cy] = L.coreWorld || [L.w / 2, isPort ? 301 : 254.75];
+        const [rx, ry] = L.ringRad || [isPort ? 344 : 434, isPort ? 232 : 200];
         bgSvg = `<svg class="map-bg-svg" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">
           <ellipse cx="${cx}" cy="${cy}" rx="${rx + 56}" ry="${ry + 48}" fill="rgba(139,92,246,0.14)"/>
           <ellipse cx="${cx}" cy="${cy}" rx="${rx + 22}" ry="${ry + 20}" fill="rgba(34,211,238,0.10)"/>
@@ -11240,10 +11565,8 @@
           </g>
         </svg>`;
       } else {
-        const sandCx = L.w / 2;
-        const sandCy = L.h / 2 + 12;
-        const sandRx = isPort ? 338 : 426;
-        const sandRy = isPort ? 228 : 196;
+        const [sandCx, sandCy] = L.coreWorld || [L.w / 2, L.h / 2 + 12];
+        const [sandRx, sandRy] = L.ringRad || [isPort ? 338 : 426, isPort ? 228 : 196];
         bgSvg = `<svg class="map-bg-svg" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">
           <ellipse cx="${sandCx}" cy="${sandCy}" rx="${sandRx + 44}" ry="${sandRy + 40}" fill="rgba(56,189,218,0.10)"/>
           <ellipse cx="${sandCx}" cy="${sandCy}" rx="${sandRx + 14}" ry="${sandRy + 12}" fill="rgba(32,126,154,0.14)"/>

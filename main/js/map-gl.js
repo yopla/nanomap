@@ -986,7 +986,7 @@
       if (tile.shortLabel) {
         ctx.font = "900 15px system-ui, -apple-system, sans-serif";
         ctx.fillStyle = isChal && met ? "#fef08a" : "#ecfdf3";
-        ctx.fillText(tile.shortLabel.slice(0, 14), 128, 162);
+        ctx.fillText(tile.shortLabel, 128, 162, 168);
       }
 
       const rec = { tex: this._uploadCanvasToTex(c, true), w: 256, h: 256 };
