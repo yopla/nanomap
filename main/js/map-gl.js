@@ -1280,9 +1280,8 @@
         }
         if (!texRec || !texRec.tex) continue;
 
-        if (!usingFallback && (tile.loading || (tile.url && !primaryReady && !primaryFailed))) {
-          loadingSpinners.push({ x: tile.x, y: tile.y, accent: tile.accent });
-        } else if (usingFallback && !primaryReady && !primaryFailed && !this.lastReadyTexById.has(tile.id)) {
+        const hasPendingAsset = Boolean(tile.loading || (tile.url && !primaryReady && !primaryFailed));
+        if (hasPendingAsset && (!usingFallback || !this.lastReadyTexById.has(tile.id))) {
           loadingSpinners.push({ x: tile.x, y: tile.y, accent: tile.accent });
         }
 
