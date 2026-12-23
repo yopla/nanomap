@@ -7262,7 +7262,7 @@
                 drawerOpenedAt = performance.now();
                 requestAnimationFrame(() => openMapDrawer(cid));
               } else {
-                selectSheetCard(cid, false, false);
+                selectSheetCard(cid, true, false);
               }
             }
             return;
@@ -7285,7 +7285,7 @@
                 drawerOpenedAt = performance.now();
                 requestAnimationFrame(() => openMapDrawer(cid));
               } else {
-                selectSheetCard(cid, false, false);
+                selectSheetCard(cid, true, false);
               }
             }
           }
