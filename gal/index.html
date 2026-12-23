@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Galactic — V1 · Signal Origine</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#050814" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Galactic V1" />
+  <link rel="stylesheet" href="css/galactic.css" />
+</head>
+<body class="v3-hex">
+  <!-- Full-viewport Space Constellation Canvas -->
+  <canvas id="stage" aria-label="Galactic V1"></canvas>
+
+  <!-- Minimal Top Chrome -->
+  <header class="hud-top v3-topbar">
+    <div class="hud-group">
+      <button id="btn-station" class="v3-pill-btn" type="button" title="Vaisseau Astrolabe-9 : 7 soutes, tampons &amp; 6 protocoles" aria-label="Ouvrir le Vaisseau">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><polygon points="12,2.5 20,7.2 20,16.8 12,21.5 4,16.8 4,7.2" fill="rgba(56,189,248,0.18)"/><path d="M8 14.5L12 6.8l4 7.7-4-2z" fill="currentColor" stroke="none"/></svg>
+        <span class="v3-btn-lbl">Vaisseau</span>
+        <span id="station-counter" class="v3-pill-meta">3/7</span>
+        <span id="station-dot" class="notif-dot lime hidden" aria-hidden="true"></span>
+      </button>
+      <button id="btn-lore" class="icon-btn accent" type="button" title="Terminal K.O.S.M.O. · Signaux &amp; Décryptage" aria-label="Terminal K.O.S.M.O.">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" fill="rgba(245,158,11,0.18)"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+        <span id="lore-unread" class="notif-dot hidden"></span>
+        <span id="lore-count" class="count-badge hidden">0</span>
+      </button>
+    </div>
+
+    <!-- Center status pill (Sauts Hyperespace · ★ Prestige · Tour) -->
+    <div id="hud-iph" class="v3-shared-hud clickable" role="button" tabindex="0" title="Sauts Hyperespace, Prestige &amp; Conversions" aria-label="Détail des Sauts et conversions">
+      <span class="v3-hud-seg iph">
+        <span id="hud-iph-glyph"></span>
+        <strong id="hud-iph-count">5</strong>
+        <span id="hud-conv-dot" class="v3-conv-dot hidden" title="Conversion +1 Saut disponible" aria-hidden="true"></span>
+      </span>
+      <span class="v3-hud-sep" aria-hidden="true"></span>
+      <span class="v3-hud-seg vp">
+        <span>★</span>
+        <strong id="hud-pv-val">0</strong>
+      </span>
+      <span class="v3-hud-sep" aria-hidden="true"></span>
+      <span class="v3-hud-seg turn">
+        <span>T</span><strong id="hud-turn-val">0</strong>
+      </span>
+    </div>
+
+    <!-- Right actions -->
+    <div class="hud-group">
+      <button id="btn-undo" class="icon-btn hidden" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
+      <button id="btn-minimap" class="icon-btn" type="button" title="Carte Stellaire A–D" aria-label="Carte A–D">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      </button>
+      <button id="btn-legend" class="icon-btn help-accent" type="button" title="Guide &amp; Introduction" aria-label="Guide">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2-2.5 3.6"/><circle cx="12" cy="17" r="1.2" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="btn-new" class="icon-btn" type="button" title="Paramètres, Sauvegardes &amp; Versions" aria-label="Paramètres">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" fill="currentColor" opacity="0.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 5-Resource Medal Strip -->
+  <div id="res-strip" class="v3-res-strip" role="button" tabindex="0" aria-label="5 Ressources — toucher pour le détail" title="Toucher pour le détail des 5 ressources"></div>
+
+  <aside id="legend-pop" class="legend-pop hidden"></aside>
+  <aside id="minimap-pop" class="minimap-pop hidden" aria-label="Carte A–D"></aside>
+
+  <!-- Bottom-Right Sector Quick Focus -->
+  <div class="v3-map-toolbar" role="group" aria-label="Navigation des secteurs">
+    <div class="sector-seg v3-sector-seg" role="tablist" aria-label="Secteur">
+      <button class="sec-btn active" data-sector="all" type="button" title="Vue globale des 4 secteurs">⬡</button>
+      <button class="sec-btn" data-sector="forge" type="button" title="Secteur I · Forge">I</button>
+      <button class="sec-btn" data-sector="biodome" type="button" title="Secteur II · Biodôme">II</button>
+      <button class="sec-btn" data-sector="observatoire" type="button" title="Secteur III · Observatoire &amp; Scan 7">III</button>
+      <button class="sec-btn" data-sector="archives" type="button" title="Secteur IV · Archives">IV</button>
+    </div>
+    <button id="btn-cycle-focus" class="v3-loupe-btn" type="button" title="Alterner entre les secteurs activables" aria-label="Alterner entre les secteurs">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><circle cx="11" cy="11" r="2.2" fill="currentColor" stroke="none"/></svg>
+      <span id="cycle-focus-tag" class="v3-loupe-tag hidden"></span>
+    </button>
+  </div>
+
+  <!-- Floating Bottom Contextual Action Bar -->
+  <section id="hex-action-bar" class="v3-action-bar" aria-live="polite" aria-label="Actions du secteur"></section>
+
+  <!-- Slide-Over Ship Drawer (Astrolabe-9) -->
+  <div id="station-backdrop" class="v3-drawer-backdrop hidden"></div>
+  <aside id="station-dock" class="station-dock v3-station-drawer" aria-label="Vaisseau Astrolabe-9">
+    <div class="dock-head">
+      <div class="dock-title">
+        <span>⬡</span>
+        <span>Astrolabe-9</span>
+      </div>
+      <div class="modal-head-actions" style="gap:5px;">
+        <span id="dock-res-counter" class="dock-counter">3/7</span>
+        <button class="icon-btn modal-help-btn dock-help-btn" data-help="station" type="button" title="Aide Vaisseau">?</button>
+        <button id="dock-close-btn" class="icon-btn" type="button" title="Fermer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="dock-res-lbl" class="dock-section-lbl clickable" role="button" tabindex="0">
+      <span>7 Soutes · Détail ↗</span>
+      <span id="dock-unlock-hint" class="hidden" style="color:var(--lime);">● Ouvrir</span>
+    </div>
+    <div id="reserves-grid" class="reserves-grid"></div>
+
+    <div class="dock-section-lbl">
+      <span>Capsules Tampons</span>
+    </div>
+    <div id="extra-stores" class="extra-stores"></div>
+
+    <div class="dock-section-lbl">
+      <span>Protocoles de Vaisseau</span>
+      <span id="dock-dev-counter">0/6</span>
+    </div>
+    <div id="dev-list" class="dev-list"></div>
+  </aside>
+
+  <div id="canvas-tip" class="canvas-tip hidden"></div>
+  <div id="lore-toast" class="lore-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Terminal K.O.S.M.O. Modal -->
+  <div id="lore-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Terminal K.O.S.M.O.">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>◈</span>
+          <span>Terminal K.O.S.M.O. · Codex</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="lore" type="button" title="Aide">?</button>
+          <button id="lore-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-tabs" role="tablist" aria-label="Sections du Terminal K.O.S.M.O.">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="clues" type="button">◈ Signaux <span id="tab-clues-cnt">0</span></button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="progress" type="button">✦ Équations <span id="tab-prog-cnt">0</span></button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="journal" type="button">▤ Codex <span id="tab-lore-cnt">0</span></button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="challenges" type="button">🏆 Défis <span id="tab-chal-cnt">0/6</span></button>
+      </div>
+      <div id="lore-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Jumps Detail & Conversions Modal -->
+  <div id="iph-detail-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Sauts Hyperespace">
+    <div class="modal iph-modal">
+      <div class="modal-head">
+        <div class="modal-title" style="color:var(--cyan);">
+          <span>⬡</span>
+          <span>Sauts Hyperespace</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="iph" type="button" title="Aide">?</button>
+          <button id="iph-detail-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="iph-detail-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Conversion Confirmation Modal -->
+  <div id="conv-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Confirmer la conversion">
+    <div class="modal conv-modal">
+      <div class="modal-head">
+        <div class="modal-title" style="color:var(--cyan);">
+          <span>⇄</span>
+          <span>Recharger un Saut</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="conv" type="button" title="Aide">?</button>
+          <button id="conv-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="conv-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Resource Detail Breakdown Modal -->
+  <div id="res-detail-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Détail des ressources">
+    <div class="modal res-modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>◈</span>
+          <span>Détail des 5 Ressources</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="res" type="button" title="Aide">?</button>
+          <button id="res-detail-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="res-detail-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Unified Settings / Saves / Galactic Versions Modal -->
+  <div id="save-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Paramètres et Versions">
+    <div class="modal save-modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>⚙</span>
+          <span>Paramètres, Campagnes &amp; Versions</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="save" type="button" title="Aide">?</button>
+          <button id="save-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="save-body" class="modal-body"></div>
+      <div id="galactic-versions-slot" class="sssa-versions-slot"></div>
+      <input id="save-import-input" type="file" accept=".json,application/json" hidden />
+    </div>
+  </div>
+
+  <!-- Run End Overlay -->
+  <div id="end-modal" class="modal-bg hidden">
+    <div class="modal end-modal">
+      <div id="end-emblem" class="end-emblem">✦</div>
+      <h2 id="end-title" class="end-title">Dérive Thermique</h2>
+      <p id="end-lore" class="end-lore"></p>
+      <div id="end-stats" class="end-stats"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button id="end-open-lore" class="btn-ghost" type="button">◈ Terminal K.O.S.M.O.</button>
+        <button id="end-new-run" class="btn-primary" type="button">↻ Nouvelle expédition</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Frame Card Detail Drawer -->
+  <div id="card-detail-modal" class="v4-drawer-bg hidden" role="dialog" aria-modal="true" aria-label="Détail du module">
+    <div id="card-detail-drawer" class="v4-card-full"></div>
+  </div>
+
+  <!-- Card Evolution Tree Modal -->
+  <div id="card-tree-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Arbre d'évolution">
+    <div class="modal tree-modal">
+      <div class="modal-head">
+        <div id="tree-title" class="modal-title">
+          <span>⑂</span>
+          <span>Arbre d'évolution</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="tree" type="button" title="Aide">?</button>
+          <button id="tree-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="tree-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ■42 Drone Mascot Naming Modal -->
+  <div id="species-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Baptiser votre Drone Mascotte">
+    <div class="modal species-modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>🛰</span>
+          <span>■42 · Baptême du Drone Mascotte</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="species" type="button" title="Aide">?</button>
+          <button id="species-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="species-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 5-Slide Illustrated Intro / Guide -->
+  <div id="intro-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Guide Galactic V1">
+    <div class="modal intro-modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>⬡</span>
+          <span>Galactic V1 · Briefing &amp; Guide</span>
+        </div>
+        <button id="intro-close" class="icon-btn" type="button" aria-label="Fermer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div id="intro-steps" class="intro-stepper"></div>
+      <div id="intro-body" class="modal-body"></div>
+      <div class="intro-foot">
+        <button id="intro-prev" class="btn-ghost" type="button">← Précédent</button>
+        <button id="intro-skip" class="btn-ghost" type="button">Passer</button>
+        <button id="intro-next" class="btn-primary" type="button">Suivant →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/glyphs.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/lore-galactic.js"></script>
+  <script src="js/data-galactic.js"></script>
+  <script src="js/card-art.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ui.js"></script>
+  <script data-galactic-version-loader>
+    (function () {
+      var s = document.createElement("script");
+      s.src = (location.pathname.indexOf("/archive/") !== -1 ? "../" : "") + "versions.js";
+      s.dataset.versionId = "galactic-v1";
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>

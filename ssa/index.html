@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SSSA — V4 · Cartes Plein Cadre</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#08121c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SSSA V4" />
+  <link rel="stylesheet" href="css/v7.css" />
+</head>
+<body class="v3-hex">
+  <!-- Full-viewport Hexagonal Constellation Canvas -->
+  <canvas id="stage" aria-label="SSSA V4"></canvas>
+
+  <!-- Minimal Main-Alien-V6-style Top Chrome -->
+  <header class="hud-top v3-topbar">
+    <div class="hud-group">
+      <button id="btn-station" class="v3-pill-btn" type="button" title="Station : réserves, jauges &amp; développements" aria-label="Ouvrir la Station">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><polygon points="12,2.5 20,7.2 20,16.8 12,21.5 4,16.8 4,7.2" fill="rgba(20,184,166,0.18)"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>
+        <span class="v3-btn-lbl">Station</span>
+        <span id="station-counter" class="v3-pill-meta">3/12</span>
+        <span id="station-dot" class="notif-dot lime hidden" aria-hidden="true"></span>
+      </button>
+      <button id="btn-lore" class="icon-btn accent" type="button" title="Appartements · Assistant Digital" aria-label="Appartements">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" fill="rgba(245,166,35,0.16)"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+        <span id="lore-unread" class="notif-dot hidden"></span>
+        <span id="lore-count" class="count-badge hidden">0</span>
+      </button>
+    </div>
+
+    <!-- Center unified status pill (Main Alien V6 #shared-hud style) -->
+    <div id="hud-iph" class="v3-shared-hud clickable" role="button" tabindex="0" title="IPH, Score &amp; Conversions — toucher pour le détail" aria-label="Détail IPH et conversions">
+      <span class="v3-hud-seg iph">
+        <span id="hud-iph-glyph"></span>
+        <strong id="hud-iph-count">6</strong>
+        <span id="hud-conv-dot" class="v3-conv-dot hidden" title="Conversion +1 IPH disponible" aria-hidden="true"></span>
+      </span>
+      <span class="v3-hud-sep" aria-hidden="true"></span>
+      <span class="v3-hud-seg vp">
+        <span>★</span>
+        <strong id="hud-pv-val">0</strong>
+      </span>
+      <span class="v3-hud-sep" aria-hidden="true"></span>
+      <span class="v3-hud-seg turn">
+        <span>T</span><strong id="hud-turn-val">0</strong>
+      </span>
+    </div>
+
+    <!-- Right minimal icon actions (4 max, Undo auto-hides when empty) -->
+    <div class="hud-group">
+      <button id="btn-undo" class="icon-btn hidden" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
+      <button id="btn-minimap" class="icon-btn" type="button" title="Carte A–P" aria-label="Mini-carte A–P">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      </button>
+      <button id="btn-legend" class="icon-btn help-accent" type="button" title="Aide &amp; Guide" aria-label="Aide et guide">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2-2.5 3.6"/><circle cx="12" cy="17" r="1.2" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="btn-fullscreen" class="icon-btn" type="button" title="Plein écran" aria-label="Plein écran" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+      <button id="btn-new" class="icon-btn" type="button" title="Paramètres, Sauvegardes &amp; Versions" aria-label="Paramètres">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" fill="currentColor" opacity="0.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Unified Slim Resource Medal Strip (visible on desktop & mobile, clickable) -->
+  <div id="res-strip" class="v3-res-strip" role="button" tabindex="0" aria-label="Ressources — toucher pour le détail" title="Toucher pour le détail des 10 ressources"></div>
+
+  <!-- Compact visual legend popover (hidden unless opened) -->
+  <aside id="legend-pop" class="legend-pop hidden"></aside>
+
+  <!-- A–P Cartography Mini-Map (sssa.pdf Page 3) -->
+  <aside id="minimap-pop" class="minimap-pop hidden" aria-label="Carte A–P"></aside>
+
+  <!-- Floating Bottom-Right Map Controls (Sector + Loupe Focus) -->
+  <div class="v3-map-toolbar" role="group" aria-label="Navigation de la carte">
+    <div class="sector-seg v3-sector-seg" role="tablist" aria-label="Secteur">
+      <button class="sec-btn active" data-sector="A" type="button" title="Face A · Station">A</button>
+      <button class="sec-btn" data-sector="B" type="button" title="Face B · Portails">B</button>
+      <button class="sec-btn" data-sector="all" type="button" title="Vue complète des 8 quartiers">⬡</button>
+    </div>
+    <button id="btn-cycle-focus" class="v3-loupe-btn" type="button" title="Centrer sur un quartier jouable / Recentrer" aria-label="Alterner entre les quartiers jouables">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><circle cx="11" cy="11" r="2.2" fill="currentColor" stroke="none"/></svg>
+      <span id="cycle-focus-tag" class="v3-loupe-tag hidden"></span>
+    </button>
+  </div>
+
+  <!-- Floating Bottom Contextual Action Bar (Main Alien V6 #map-choices-bar style) -->
+  <section id="hex-action-bar" class="v3-action-bar" aria-live="polite" aria-label="Actions du quartier"></section>
+
+  <!-- Slide-Over Station Drawer (closed by default on desktop & mobile!) -->
+  <div id="station-backdrop" class="v3-drawer-backdrop hidden"></div>
+  <aside id="station-dock" class="station-dock v3-station-drawer" aria-label="Station">
+    <div class="dock-head">
+      <div class="dock-title">
+        <span>⬡</span>
+        <span>Station</span>
+      </div>
+      <div class="modal-head-actions" style="gap:5px;">
+        <span id="dock-res-counter" class="dock-counter">3/12</span>
+        <button class="icon-btn modal-help-btn dock-help-btn" data-help="station" type="button" title="Aide Station" aria-label="Aide Station">?</button>
+        <button id="dock-close-btn" class="icon-btn" type="button" title="Fermer" aria-label="Fermer la Station">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="dock-res-lbl" class="dock-section-lbl clickable" role="button" tabindex="0" title="Voir le détail des 10 ressources">
+      <span>Réserves · Détail ↗</span>
+      <span id="dock-unlock-hint" class="hidden" style="color:var(--lime);">● Débloquer</span>
+    </div>
+    <div id="reserves-grid" class="reserves-grid"></div>
+
+    <div class="dock-section-lbl">
+      <span>Jauges · Entrepôt</span>
+    </div>
+    <div id="extra-stores" class="extra-stores"></div>
+
+    <div class="dock-section-lbl">
+      <span>Développements</span>
+      <span id="dock-dev-counter">0/9</span>
+    </div>
+    <div id="dev-list" class="dev-list"></div>
+  </aside>
+
+  <!-- Hover ultra-compact icon tooltip -->
+  <div id="canvas-tip" class="canvas-tip hidden"></div>
+
+  <!-- Lore transmission toast -->
+  <div id="lore-toast" class="lore-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Appartements / Digital Assistant / Craft Modal -->
+  <div id="lore-modal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>◈</span>
+          <span>Appartements · Assistant Digital</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="lore" type="button" title="Aide" aria-label="Aide">?</button>
+          <button id="lore-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="clues" type="button">◈ Indices <span id="tab-clues-cnt">0</span></button>
+        <button class="tab-btn" data-tab="progress" type="button">✦ Progrès <span id="tab-prog-cnt">0</span></button>
+        <button class="tab-btn" data-tab="journal" type="button">▤ Lore <span id="tab-lore-cnt">0</span></button>
+        <button class="tab-btn" data-tab="challenges" type="button">🏆 Défis <span id="tab-chal-cnt">0/8</span></button>
+      </div>
+      <div id="lore-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- IPH Detail & Survival Conversions Modal -->
+  <div id="iph-detail-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Détail des IPH">
+    <div class="modal iph-modal">
+      <div class="modal-head">
+        <div class="modal-title" style="color:var(--cyan);">
+          <span>⬡</span>
+          <span>Inverseurs de Phase (IPH)</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="iph" type="button" title="Aide" aria-label="Aide">?</button>
+          <button id="iph-detail-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="iph-detail-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Conversion Confirmation Modal -->
+  <div id="conv-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Confirmer la conversion">
+    <div class="modal conv-modal">
+      <div class="modal-head">
+        <div class="modal-title" style="color:var(--cyan);">
+          <span>⇄</span>
+          <span>Confirmer la conversion</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="conv" type="button" title="Aide" aria-label="Aide">?</button>
+          <button id="conv-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="conv-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Resource Detail Breakdown Modal -->
+  <div id="res-detail-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Détail des ressources">
+    <div class="modal res-modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>◈</span>
+          <span>Détail des ressources</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="res" type="button" title="Aide" aria-label="Aide">?</button>
+          <button id="res-detail-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="res-detail-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Unified Settings / Saves / Versions Modal -->
+  <div id="save-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Paramètres et Campagne">
+    <div class="modal save-modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>⚙</span>
+          <span>Paramètres &amp; Campagne</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="save" type="button" title="Aide" aria-label="Aide">?</button>
+          <button id="save-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="save-body" class="modal-body"></div>
+      <div id="sssa-versions-slot" class="sssa-versions-slot"></div>
+      <input id="save-import-input" type="file" accept=".json,application/json" hidden />
+    </div>
+  </div>
+
+  <!-- Run End / Ejection / Victory Overlay -->
+  <div id="end-modal" class="modal-bg hidden">
+    <div class="modal end-modal">
+      <div id="end-emblem" class="end-emblem">✦</div>
+      <h2 id="end-title" class="end-title">Éjection</h2>
+      <p id="end-lore" class="end-lore"></p>
+      <div id="end-stats" class="end-stats"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button id="end-open-lore" class="btn-ghost" type="button">◈ Appartements</button>
+        <button id="end-new-run" class="btn-primary" type="button">↻ Nouvelle plongée</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Frame Card Detail Drawer (Main Alien V6 .drawer.card-full style) -->
+  <div id="card-detail-modal" class="v4-drawer-bg hidden" role="dialog" aria-modal="true" aria-label="Détail de la carte">
+    <div id="card-detail-drawer" class="v4-card-full"></div>
+  </div>
+
+  <!-- Card Evolution Tree Preview Modal -->
+  <div id="card-tree-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Arbre d'évolution">
+    <div class="modal tree-modal">
+      <div class="modal-head">
+        <div id="tree-title" class="modal-title">
+          <span>⑂</span>
+          <span>Arbre d'évolution</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="tree" type="button" title="Aide" aria-label="Aide">?</button>
+          <button id="tree-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="tree-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ■208 Species Naming & Petting Ritual Modal -->
+  <div id="species-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Nommer votre espèce favorite">
+    <div class="modal species-modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>🐾</span>
+          <span>■208 · Baptême d'espèce</span>
+        </div>
+        <div class="modal-head-actions">
+          <button class="icon-btn modal-help-btn" data-help="species" type="button" title="Aide" aria-label="Aide">?</button>
+          <button id="species-close" class="icon-btn" type="button" aria-label="Fermer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="species-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 6-Slide Illustrated Intro / Tutorial Modal -->
+  <div id="intro-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Introduction SSSA V4">
+    <div class="modal intro-modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>⬡</span>
+          <span>SSSA V4 · Guide &amp; Intro</span>
+        </div>
+        <button id="intro-close" class="icon-btn" type="button" aria-label="Fermer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div id="intro-steps" class="intro-stepper"></div>
+      <div id="intro-body" class="modal-body"></div>
+      <div class="intro-foot">
+        <button id="intro-prev" class="btn-ghost" type="button">← Précédent</button>
+        <button id="intro-skip" class="btn-ghost" type="button">Passer</button>
+        <button id="intro-next" class="btn-primary" type="button">Suivant →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/glyphs.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/lore-full.js"></script>
+  <script src="js/data-demo.js"></script>
+  <script src="js/card-art.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ui.js"></script>
+  <script data-sssa-version-loader>
+    (function () {
+      var s = document.createElement("script");
+      s.src = (location.pathname.indexOf("/archive/") !== -1 ? "../" : "") + "versions.js";
+      s.dataset.versionId = "sssa-v4";
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>

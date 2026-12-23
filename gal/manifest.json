@@ -1,0 +1,10 @@
+{
+  "name": "Galactic — V1 · Signal Origine",
+  "short_name": "Galactic V1",
+  "description": "Exploration spatiale SF & Codex K.O.S.M.O. — L'entre-deux entre Main Alien et SSSA.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050814",
+  "theme_color": "#050814"
+}

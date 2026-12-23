@@ -1,0 +1,10 @@
+{
+  "name": "SSSA V4 · Cartes Plein Cadre",
+  "short_name": "SSSA V4",
+  "description": "Sumerian Sumer Symbiotic Artifact — Version 4 hexagonale avec fiches cartes plein cadre.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070b10",
+  "theme_color": "#070b10",
+  "orientation": "any"
+}
