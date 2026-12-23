@@ -1422,7 +1422,8 @@
         ? overrideCfg.campaignTypes.filter(t => !!save.unlocked[t])
         : CAMP_META.filter(m => !!save.unlocked[m.type]).map(m => m.type);
       closeCampaignModal(false);
-      closeVariantModal();
+      variantOrphanSlotId = null;
+      closeVariantModal(true);
       closeSettings();
       initGame({
         ...baseCfg,
@@ -1507,11 +1508,13 @@
       if (runIsCamp && !campSpotlightOrder.length) campSpotlightOrder = buildCampSpotlightOrder();
 
       selectedMapCardId = null;
+      variantOrphanSlotId = null;
       clearUndoStack();
       clearPendingDiscard(false);
       closeMapDrawer();
       closeCampaignModal(false);
-      closeVariantModal();
+      variantOrphanSlotId = null;
+      closeVariantModal(true);
       if (!keepSettings) closeSettings();
       hideLiveBanner();
 
@@ -1613,12 +1616,27 @@
           showLiveBanner(`${uiIcon("trash", "ico-sm")}<span><strong>${slotLabel(idx)}</strong> supprimé · <strong>${escapeHtml(otherSlot.name)}</strong> actif</span>`);
           return;
         }
-        G.saveSlotId = null;
-        G.campSaveId = null;
-        syncViews();
-        refreshCampaignUIs();
-        showLiveBanner(`${uiIcon("trash", "ico-sm")}<span><strong>${slotLabel(idx)}</strong> supprimé</span>`);
-        if (settingsWasOpen) openVariantModal(false, sid);
+        if (settingsWasOpen) {
+          variantOrphanSlotId = sid;
+          G.saveSlotId = null;
+          G.campSaveId = null;
+          syncViews();
+          refreshCampaignUIs();
+          showLiveBanner(`${uiIcon("trash", "ico-sm")}<span><strong>${slotLabel(idx)}</strong> supprimé</span>`);
+          openVariantModal(false, sid);
+        } else {
+          variantOrphanSlotId = null;
+          initGame({
+            ...gameConfig,
+            isCoop: false,
+            useCatastrophe: false,
+            useCampaign: false,
+            deckOrder: "ordered",
+            useChars: false
+          }, { saveSlotId: sid });
+          refreshCampaignUIs();
+          showLiveBanner(`${uiIcon("trash", "ico-sm")}<span><strong>${slotLabel(idx)}</strong> supprimé · nouvelle partie créée</span>`);
+        }
         return;
       }
       renderHud();
@@ -2508,6 +2526,7 @@
     let variantTargetSlotId = null;
     let variantSlotLocked = false;
     let variantPrevUniverseId = null;
+    let variantOrphanSlotId = null;
 
     let viewType = "map"; // "map" | "sheet"
     let filterGroup = "all";
@@ -2591,6 +2610,7 @@
         campaignTypes: isCoop ? [] : [...(cfg.campaignTypes ?? gameConfig.campaignTypes)]
       };
       selectedMapCardId = null;
+      variantOrphanSlotId = null;
       clearUndoStack();
       clearPendingDiscard(false);
       closeMapDrawer();
@@ -2937,6 +2957,9 @@
       const varModalEl = document.getElementById("variant-modal");
       const wasHidden = !varModalEl || varModalEl.classList.contains("hidden");
       if (wasHidden) {
+        if (G && !G.over && !isCoopMode(G) && (G.saveSlotId || G.campSaveId)) {
+          persistActiveRun();
+        }
         variantPrevUniverseId = activeUniverseId;
         variantSlotLocked = Boolean(targetSlotId && CAMP_SLOT_IDS.includes(targetSlotId));
       } else if (targetSlotId && CAMP_SLOT_IDS.includes(targetSlotId)) {
@@ -2988,13 +3011,35 @@
 
     function closeVariantModal(committed = false) {
       variantSlotLocked = false;
-      document.getElementById("variant-modal").classList.add("hidden");
+      const varModal = document.getElementById("variant-modal");
+      const wasOpen = Boolean(varModal && !varModal.classList.contains("hidden"));
+      if (varModal) varModal.classList.add("hidden");
       if (!committed && variantPrevUniverseId && variantPrevUniverseId !== activeUniverseId) {
         const prev = variantPrevUniverseId;
         variantPrevUniverseId = null;
         setUniverse(prev, { previewOnly: true });
       } else {
         variantPrevUniverseId = null;
+      }
+      const orphanSid = variantOrphanSlotId;
+      variantOrphanSlotId = null;
+      if (!committed && wasOpen && G && !G.over && !isCoopMode(G)) {
+        const activeBoundSid = G.saveSlotId || G.campSaveId;
+        if (!activeBoundSid) {
+          const fallbackSid = (orphanSid && CAMP_SLOT_IDS.includes(orphanSid)) ? orphanSid : CAMP_SLOT_IDS[0];
+          initGame({
+            ...gameConfig,
+            isCoop: false,
+            useCatastrophe: false,
+            useCampaign: false,
+            deckOrder: "ordered",
+            useChars: false
+          }, { saveSlotId: fallbackSid });
+        } else {
+          campaignStore.activeId = activeBoundSid;
+          syncCampaignStatePointer();
+          persistActiveRun();
+        }
       }
       const sm = document.getElementById("settings-modal");
       if (sm && !sm.classList.contains("hidden")) {
@@ -3272,6 +3317,7 @@
       try { localStorage.setItem(UNIVERSE_STORAGE_KEY, activeUniverseId); } catch (_) {}
       applyDiscoveryMode(cfg.discoveryMode !== false, false);
       variantPrevUniverseId = null;
+      variantOrphanSlotId = null;
       closeVariantModal(true);
       closeSettings();
       initGame(cfg, { saveSlotId: sid, campSaveId: cfg.useCampaign && !cfg.useCatastrophe ? sid : null });
