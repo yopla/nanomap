@@ -18,6 +18,7 @@ const jsFiles = [
   "js/engine.js",
   "js/renderer.js",
   "js/ui.js",
+  "sw.js",
   "versions.js"
 ];
 assert.ok(fs.existsSync(path.join(GAL, "index.html")), "Missing index.html");
@@ -27,7 +28,7 @@ for (const f of jsFiles) {
   assert.ok(fs.existsSync(full), `Missing ${f}`);
   execFileSync(process.execPath, ["--check", full], { stdio: "pipe" });
 }
-console.log("PASS 1: All 9 Galactic JS modules present & syntax valid");
+console.log("PASS 1: All 10 Galactic JS modules (incl. sw.js) present & syntax valid");
 
 // 2. Load core modules in isolated VM
 const ls = new Map();
@@ -271,7 +272,11 @@ assert.equal(CA2.drawCardArt(stub4, "bio_meduse", "N0", 0, 0, 120, 120, 1.0, "#f
 const medImg = fakeImages[fakeImages.length - 1];
 medImg.onerror();
 assert.equal(CA2.drawCardArt(stub4, "bio_meduse", "N0", 0, 0, 120, 120, 1.0, "#fb7185"), "vector", "Failed sprite permanently falls back to vector");
-console.log("PASS 5: 58 lightweight WebP sprites, Image/Vector switch & progressive loading/error vector fallback verified");
+assert.equal(typeof CA2.resetFailedAssets, "function", "GALACTIC_CARD_ART.resetFailedAssets missing");
+assert.equal(CA2.resetFailedAssets(), 1, "resetFailedAssets clears the failed bio_meduse entry");
+assert.equal(CA2.drawCardArt(stub4, "bio_meduse", "N0", 0, 0, 120, 120, 1.0, "#fb7185"), "vector", "Re-requested sprite starts on vector again");
+assert.equal(fakeImages.length, 4, "resetFailedAssets allows retrying failed sprite download");
+console.log("PASS 5: 58 lightweight WebP sprites, Image/Vector switch, resetFailedAssets & progressive loading/error vector fallback verified");
 
 // 7. Verify Archives, Static GitHub Pages Export & Print PDFs
 assert.ok(fs.existsSync(path.join(GAL, "archive/v0.html")), "Missing frozen archive v0.html");
@@ -283,3 +288,25 @@ const pdfCol = path.join(ROOT, "export_galactic/edition_couleur_pro/galactic_v1_
 assert.ok(fs.existsSync(pdfNb) && fs.statSync(pdfNb).size > 15000, "Missing or empty galactic_v1_edition_nb.pdf");
 assert.ok(fs.existsSync(pdfCol) && fs.statSync(pdfCol).size > 15000, "Missing or empty galactic_v1_edition_couleur_pro.pdf");
 console.log("PASS 6: Frozen archive v0.html, export_galactic_ghpages/ & 2-page A4 Vector PDFs (N&B + Couleur Pro) verified");
+
+// 8. Offline Service Worker, Isolated Cache Names & Full Download UI
+const galSwSrc = readUtf8("sw.js");
+const galExpDir = path.join(ROOT, "export_galactic_ghpages");
+const galSwExpPath = path.join(galExpDir, "sw.js");
+assert.ok(fs.existsSync(galSwExpPath), "export_galactic_ghpages/sw.js missing");
+assert.ok(galSwSrc.includes('"galactic-v1-shell-v1"') && galSwSrc.includes('"galactic-v1-assets-v1"'), "web3galactic/sw.js must use isolated galactic-v1-* cache names");
+assert.ok(galSwSrc.includes('k.startsWith("galactic-v1-shell-")') && galSwSrc.includes('k.startsWith("galactic-v1-assets-")'), "web3galactic/sw.js must only prune galactic-v1-* caches");
+const galShellMatch = galSwSrc.match(/const CORE_SHELL_PATHS = (\[[\s\S]*?\]);/);
+assert.ok(galShellMatch, "CORE_SHELL_PATHS missing in web3galactic/sw.js");
+const galShellPaths = JSON.parse(galShellMatch[1]);
+for (const rel of galShellPaths) {
+  if (rel === "./") continue;
+  assert.ok(fs.existsSync(path.join(GAL, rel)), `Missing CORE_SHELL_PATHS entry in web3galactic/: ${rel}`);
+  assert.ok(fs.existsSync(path.join(galExpDir, rel)), `Missing CORE_SHELL_PATHS entry in export_galactic_ghpages/: ${rel}`);
+}
+const galUiSrc = readUtf8("js/ui.js");
+for (const token of ["settings-offline-row", "b-offline-all", "b-offline-clear", "toggleOfflineDownload", "registerOfflineServiceWorker"]) {
+  assert.ok(galUiSrc.includes(token), `Missing offline UI token in web3galactic/js/ui.js: ${token}`);
+}
+assert.equal(fs.readFileSync(galSwExpPath, "utf8"), galSwSrc, "export_galactic_ghpages/sw.js out of sync");
+console.log(`PASS 7: Galactic V1 Service Worker (${galShellPaths.length} shell paths), isolated caches & offline download UI verified`);

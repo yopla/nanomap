@@ -17,6 +17,7 @@ const jsFiles = [
   "js/engine.js",
   "js/renderer.js",
   "js/ui.js",
+  "sw.js",
   "versions.js"
 ];
 assert.ok(fs.existsSync(path.join(DEMO, "index.html")));
@@ -26,7 +27,7 @@ for (const f of jsFiles) {
   assert.ok(fs.existsSync(full), `Missing ${f}`);
   execFileSync(process.execPath, ["--check", full], { stdio: "pipe" });
 }
-console.log("PASS 1: All 8 JS modules present & syntax valid");
+console.log("PASS 1: All 9 JS modules (incl. sw.js) present & syntax valid");
 
 // 2. Load modules in isolated VM
 const ls = new Map();
@@ -498,5 +499,27 @@ for (const d of D.DISTRICTS) {
   totalBgBytes += sz;
 }
 console.log(`PASS 12: 8 lightweight 512×512 hex district backgrounds verified (total ${Math.round(totalBgBytes / 1024)} Ko)`);
+
+// 13. Offline Service Worker, Isolated Cache Names & Full Download UI
+const sssaSwSrc = readUtf8("sw.js");
+const sssaSwExpPath = path.join(exportDir, "sw.js");
+assert.ok(fs.existsSync(sssaSwExpPath), "export_v7_ghpages/sw.js missing");
+assert.ok(sssaSwSrc.includes('"sssa-v4-shell-v1"') && sssaSwSrc.includes('"sssa-v4-assets-v1"'), "web2ssa/sw.js must use isolated sssa-v4-* cache names");
+assert.ok(sssaSwSrc.includes('k.startsWith("sssa-v4-shell-")') && sssaSwSrc.includes('k.startsWith("sssa-v4-assets-")'), "web2ssa/sw.js must only prune sssa-v4-* caches");
+const sssaShellMatch = sssaSwSrc.match(/const CORE_SHELL_PATHS = (\[[\s\S]*?\]);/);
+assert.ok(sssaShellMatch, "CORE_SHELL_PATHS missing in web2ssa/sw.js");
+const sssaShellPaths = JSON.parse(sssaShellMatch[1]);
+for (const rel of sssaShellPaths) {
+  if (rel === "./") continue;
+  assert.ok(fs.existsSync(path.join(DEMO, rel)), `Missing CORE_SHELL_PATHS entry in web2ssa/: ${rel}`);
+  assert.ok(fs.existsSync(path.join(exportDir, rel)), `Missing CORE_SHELL_PATHS entry in export_v7_ghpages/: ${rel}`);
+}
+const sssaUiSrc = readUtf8("js/ui.js");
+for (const token of ["settings-offline-row", "b-offline-all", "b-offline-clear", "toggleOfflineDownload", "registerOfflineServiceWorker"]) {
+  assert.ok(sssaUiSrc.includes(token), `Missing offline UI token in web2ssa/js/ui.js: ${token}`);
+}
+assert.equal(typeof A.resetFailedAssets, "function", "SSSA_V7_CARD_ART.resetFailedAssets missing");
+assert.equal(fs.readFileSync(sssaSwExpPath, "utf8"), sssaSwSrc, "export_v7_ghpages/sw.js out of sync");
+console.log(`PASS 13: SSSA V4 Service Worker (${sssaShellPaths.length} shell paths), isolated caches & offline download UI verified`);
 
 console.log("\nALL SSSA V4 CARTES PLEIN CADRE VERIFICATIONS PASSED 100%");

@@ -25,7 +25,7 @@
     iph:         "<strong>Sauts Hyperespace :</strong> chaque activation de secteur coûte <strong>1 Saut</strong>. Vous gagnez <strong>+1 Saut</strong> par Protocole validé ou via les conversions d'urgence (<strong>2 Alliages</strong> ou <strong>2 Données</strong>).",
     conv:        "<strong>Conversion d'urgence :</strong> échange 2 Alliages ou 2 Données contre <strong>+1 Saut Hyperespace</strong>. Annulable immédiatement avec <strong>↩ Annuler</strong>.",
     res:         "<strong>5 Ressources :</strong> Plasma, Alliage, Biomasse, Données et Relique. Les cases dépensées (<strong>⊗</strong>) sont automatiquement recyclées lorsqu'une soute est pleine !",
-    save:        "<strong>Paramètres &amp; Versions :</strong> réglez la difficulté (Exploration 6 Sauts / Standard 5 Sauts), le style visuel (<strong>Images</strong> avec fallback vectoriel pendant le chargement ou <strong>Vectoriel</strong> procédural), l'audio et vos 3 emplacements de campagne.",
+    save:        "<strong>Paramètres &amp; Versions :</strong> réglez la difficulté (Exploration 6 Sauts / Standard 5 Sauts), le style visuel (<strong>Images</strong> avec fallback vectoriel pendant le chargement ou <strong>Vectoriel</strong> procédural), l'audio et vos 3 emplacements de campagne. Le <strong>Téléchargement complet</strong> met tout Galactic et ses 58 visuels en cache pour jouer hors-ligne.",
     card_detail: "<strong>Fiche Module Plein Cadre :</strong> basculez le mode plein visuel (<strong>👁</strong>), ouvrez l'arbre <strong>N0→N3</strong> (<strong>⑂</strong>), activez le secteur ou évoluez directement.",
     tree:        "<strong>Arbre d'évolution :</strong> visualise tous les paliers (<strong>N0 → N3</strong>), coûts, liens <strong>◇</strong> et transmissions <strong>■xx</strong>.",
     species:     "<strong>Rituel ■42 :</strong> donnez un nom de baptême à votre Drone Mascotte (conservé toute la campagne) et tapotez-lui l'antenne !",
@@ -89,6 +89,7 @@
     });
     initSectorNav();
     renderAll(E().getSnapshot());
+    registerOfflineServiceWorker();
 
     if (CA() && typeof CA().onAssetLoad === "function") {
       CA().onAssetLoad(() => {
@@ -178,7 +179,95 @@
     else openStationDrawer();
   }
 
+  let fsFallbackTimer = 0;
+
+  function clearFsFallbackTimer() {
+    if (fsFallbackTimer) {
+      clearTimeout(fsFallbackTimer);
+      fsFallbackTimer = 0;
+    }
+  }
+
+  function isFullscreenActive() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("pseudo-fullscreen"));
+  }
+
+  function updateFullscreenBtn() {
+    const btn = $("btn-fullscreen");
+    if (!btn) return;
+    const active = isFullscreenActive();
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+    btn.title = active ? "Quitter le plein écran" : "Plein écran";
+    btn.setAttribute("aria-label", btn.title);
+    btn.innerHTML = active
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+  }
+
+  function notifyViewportChanged() {
+    try { window.dispatchEvent(new Event("resize")); } catch (_) {}
+  }
+
+  function syncFullscreenUi() {
+    clearFsFallbackTimer();
+    updateFullscreenBtn();
+    if (!$("save-modal").classList.contains("hidden")) renderSaveModal();
+    notifyViewportChanged();
+  }
+
+  function toggleFullscreen() {
+    clearFsFallbackTimer();
+    const docEl = document.documentElement;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    const fsEnabled = document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
+
+    const enterPseudo = () => {
+      clearFsFallbackTimer();
+      if (!isFullscreenActive()) {
+        document.body.classList.add("pseudo-fullscreen");
+        try { window.scrollTo(0, 1); } catch (_) {}
+        syncFullscreenUi();
+      }
+    };
+
+    if (fsEl) {
+      try {
+        const p = exit && exit.call(document);
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch (_) {}
+      return;
+    }
+    if (document.body.classList.contains("pseudo-fullscreen")) {
+      document.body.classList.remove("pseudo-fullscreen");
+      syncFullscreenUi();
+      return;
+    }
+    if (fsEnabled && typeof req === "function") {
+      fsFallbackTimer = setTimeout(() => {
+        fsFallbackTimer = 0;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) enterPseudo();
+      }, 180);
+      try {
+        const p = req.call(docEl);
+        if (p && typeof p.catch === "function") p.catch(() => enterPseudo());
+        return;
+      } catch (_) {
+        enterPseudo();
+        return;
+      }
+    }
+    enterPseudo();
+  }
+
   function bindStaticButtons() {
+    const fsBtn = $("btn-fullscreen");
+    if (fsBtn) {
+      fsBtn.addEventListener("click", () => toggleFullscreen());
+      updateFullscreenBtn();
+    }
     const hudIph = $("hud-iph");
     if (hudIph) {
       hudIph.addEventListener("click", openIphDetailModal);
@@ -270,9 +359,8 @@
     $("res-strip").addEventListener("click", openResDetailModal);
     $("dock-res-lbl").addEventListener("click", openResDetailModal);
 
-    document.addEventListener("fullscreenchange", () => {
-      if (!$("save-modal").classList.contains("hidden")) renderSaveModal();
-    });
+    document.addEventListener("fullscreenchange", syncFullscreenUi);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenUi);
     window.addEventListener("resize", syncActionBarHeight);
     $("res-detail-close").addEventListener("click", closeResDetailModal);
     $("res-detail-modal").addEventListener("click", (e) => {
@@ -1788,6 +1876,309 @@
     } catch (_) { return ""; }
   }
 
+  // ==================== OFFLINE CACHE & FULL DOWNLOAD ====================
+  const OFFLINE_SHELL_CACHE = "galactic-v1-shell-v1";
+  const OFFLINE_ASSET_CACHE = "galactic-v1-assets-v1";
+  const OFFLINE_CORE_PATHS = [
+    "./",
+    "index.html",
+    "manifest.json",
+    "versions.js",
+    "css/galactic.css",
+    "js/glyphs.js",
+    "js/audio.js",
+    "js/lore-galactic.js",
+    "js/data-galactic.js",
+    "js/card-art.js",
+    "js/engine.js",
+    "js/renderer.js",
+    "js/ui.js"
+  ];
+  const OFFLINE_UI_ASSETS = [
+    "assets/ui/intro.webp",
+    "assets/ui/kosmo.webp",
+    "assets/ui/drone.webp",
+    "assets/ui/end-victory.webp",
+    "assets/ui/end-drifted.webp"
+  ];
+  const offlineDlState = {
+    active: false,
+    done: 0,
+    total: 0,
+    bytes: 0,
+    skipped: 0,
+    failed: 0,
+    cancelled: false,
+    abortCtrl: null
+  };
+  const offlineSessionLoaded = new Set();
+
+  function getOfflineAssetBase() {
+    if (CA() && typeof CA().getAssetBase === "function") return CA().getAssetBase() || "";
+    return (typeof location !== "undefined" && location.pathname && location.pathname.indexOf("/archive/") !== -1) ? "../" : "";
+  }
+
+  function hasOfflineCacheApi() {
+    return typeof caches !== "undefined" && typeof window !== "undefined" && Boolean(window.isSecureContext);
+  }
+
+  function registerOfflineServiceWorker() {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    if (typeof window === "undefined" || !window.isSecureContext) return;
+    if (typeof location !== "undefined" && location.pathname && location.pathname.indexOf("/archive/") !== -1) return;
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+      .then((reg) => { if (reg && typeof reg.update === "function") reg.update().catch(() => {}); })
+      .catch(() => {});
+  }
+
+  function collectOfflineAssetEntries() {
+    const data = D();
+    const base = getOfflineAssetBase();
+    const out = [];
+    const seen = new Set();
+    const add = (rel) => {
+      if (!rel) return;
+      const fullRel = base + rel;
+      let absUrl = fullRel;
+      try { absUrl = new URL(fullRel, location.href).href; } catch (_) {}
+      if (seen.has(absUrl)) return;
+      seen.add(absUrl);
+      out.push({ rel: fullRel, absUrl });
+    };
+    (data.SECTORS || []).forEach((s) => add(`assets/sectors_hex/${s.id}.webp`));
+    (data.CARDS || []).forEach((c) => {
+      Object.keys(c.stages || {}).forEach((sid) => add(`assets/cards/${c.id}-${sid}.webp`));
+    });
+    OFFLINE_UI_ASSETS.forEach((rel) => add(rel));
+    return out;
+  }
+
+  function formatMo(bytes) {
+    return `${(bytes / (1024 * 1024)).toFixed(bytes >= 10 * 1024 * 1024 ? 1 : 2)} Mo`;
+  }
+
+  function updateOfflineProgressUi() {
+    const progEl = $("offline-dl-progress");
+    const barEl = $("offline-dl-bar");
+    const countEl = $("offline-dl-count");
+    const bytesEl = $("offline-dl-bytes");
+    const metaEl = $("settings-offline-meta");
+    const badgeEl = $("settings-offline-badge");
+    const btnAll = $("b-offline-all");
+    const btnClear = $("b-offline-clear");
+    if (!offlineDlState.active) return;
+    const pct = offlineDlState.total > 0 ? Math.min(100, Math.round((offlineDlState.done / offlineDlState.total) * 100)) : 0;
+    if (progEl) progEl.classList.remove("hidden");
+    if (barEl) barEl.style.width = `${pct}%`;
+    if (countEl) countEl.textContent = `${offlineDlState.done}/${offlineDlState.total}`;
+    if (bytesEl) bytesEl.textContent = formatMo(offlineDlState.bytes);
+    if (badgeEl) {
+      badgeEl.className = "offline-badge accent";
+      badgeEl.textContent = `${pct}%`;
+    }
+    if (metaEl) metaEl.textContent = "Téléchargement de Galactic V1…";
+    if (btnAll) {
+      btnAll.textContent = "Annuler";
+      btnAll.classList.add("cancel");
+      btnAll.disabled = false;
+    }
+    if (btnClear) btnClear.disabled = true;
+  }
+
+  async function renderSettingsOfflineMeta() {
+    const metaEl = $("settings-offline-meta");
+    const badgeEl = $("settings-offline-badge");
+    const progEl = $("offline-dl-progress");
+    const btnAll = $("b-offline-all");
+    const btnClear = $("b-offline-clear");
+    if (!metaEl || !badgeEl) return;
+
+    if (offlineDlState.active) {
+      updateOfflineProgressUi();
+      return;
+    }
+
+    if (progEl) progEl.classList.add("hidden");
+    if (btnClear) btnClear.disabled = false;
+
+    const entries = collectOfflineAssetEntries();
+    const cacheApi = hasOfflineCacheApi();
+    const cachedSet = new Set();
+
+    if (cacheApi) {
+      try {
+        const cache = await caches.open(OFFLINE_ASSET_CACHE);
+        const keys = await cache.keys();
+        for (let i = 0; i < keys.length; i++) cachedSet.add(keys[i].url);
+      } catch (_) {}
+    } else {
+      offlineSessionLoaded.forEach((u) => cachedSet.add(u));
+    }
+
+    if (offlineDlState.active) return;
+    const hit = entries.filter((e) => cachedSet.has(e.absUrl)).length;
+    const isComplete = entries.length > 0 && hit === entries.length;
+
+    if (btnAll) {
+      btnAll.textContent = isComplete ? "Revérifier le cache" : "Tout télécharger";
+      btnAll.classList.remove("cancel");
+      btnAll.disabled = false;
+    }
+
+    if (isComplete) {
+      badgeEl.className = "offline-badge ok";
+      badgeEl.textContent = "Prêt ✓";
+      metaEl.textContent = cacheApi
+        ? `Galactic V1 · ${hit}/${entries.length} en cache · Hors-ligne prêt`
+        : `Galactic V1 · ${hit}/${entries.length} en session (HTTPS requis pour hors-ligne)`;
+    } else {
+      badgeEl.className = "offline-badge";
+      badgeEl.textContent = `${hit}/${entries.length}`;
+      metaEl.textContent = cacheApi
+        ? `Galactic V1 · ${hit}/${entries.length} en cache · Wi-Fi recommandé`
+        : `Galactic V1 · ${hit}/${entries.length} · Session uniquement (HTTPS requis pour hors-ligne)`;
+    }
+
+    if (btnClear) btnClear.classList.toggle("hidden", cachedSet.size === 0);
+  }
+
+  async function toggleOfflineDownload() {
+    if (offlineDlState.active) {
+      offlineDlState.cancelled = true;
+      try { if (offlineDlState.abortCtrl) offlineDlState.abortCtrl.abort(); } catch (_) {}
+      return;
+    }
+
+    const entries = collectOfflineAssetEntries();
+    if (!entries.length) return;
+
+    offlineDlState.active = true;
+    offlineDlState.done = 0;
+    offlineDlState.total = entries.length;
+    offlineDlState.bytes = 0;
+    offlineDlState.skipped = 0;
+    offlineDlState.failed = 0;
+    offlineDlState.cancelled = false;
+    offlineDlState.abortCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const signal = offlineDlState.abortCtrl ? offlineDlState.abortCtrl.signal : undefined;
+    updateOfflineProgressUi();
+
+    const cacheApi = hasOfflineCacheApi();
+    let assetCache = null;
+    if (cacheApi) {
+      try {
+        const shellCache = await caches.open(OFFLINE_SHELL_CACHE);
+        const baseHref = new URL(getOfflineAssetBase() || "./", location.href).href;
+        await Promise.allSettled(
+          OFFLINE_CORE_PATHS.map(async (rel) => {
+            const url = new URL(rel, baseHref).href;
+            const existing = await shellCache.match(url);
+            if (!existing) {
+              const res = await fetch(url, { signal });
+              if (res && res.ok) await shellCache.put(url, res);
+            }
+          })
+        );
+        assetCache = await caches.open(OFFLINE_ASSET_CACHE);
+      } catch (_) {}
+    }
+
+    let cursor = 0;
+    let lastPaint = 0;
+    const CONCURRENCY = 6;
+
+    const worker = async () => {
+      while (!offlineDlState.cancelled) {
+        const idx = cursor++;
+        if (idx >= entries.length) break;
+        const entry = entries[idx];
+        try {
+          if (assetCache) {
+            const cached = await assetCache.match(entry.absUrl);
+            if (cached) {
+              offlineDlState.skipped++;
+              offlineDlState.done++;
+              offlineSessionLoaded.add(entry.absUrl);
+              const now = Date.now();
+              if (now - lastPaint > 100) {
+                lastPaint = now;
+                updateOfflineProgressUi();
+              }
+              continue;
+            }
+          }
+          const res = await fetch(entry.absUrl, { signal });
+          if (res && res.ok) {
+            try {
+              const blob = await res.clone().blob();
+              offlineDlState.bytes += blob.size || 0;
+            } catch (_) {}
+            if (assetCache) {
+              try { await assetCache.put(entry.absUrl, res); } catch (_) {}
+            }
+            offlineSessionLoaded.add(entry.absUrl);
+          } else {
+            offlineDlState.failed++;
+          }
+        } catch (err) {
+          if (offlineDlState.cancelled || (err && err.name === "AbortError")) break;
+          offlineDlState.failed++;
+        }
+        offlineDlState.done++;
+        const now = Date.now();
+        if (now - lastPaint > 100) {
+          lastPaint = now;
+          updateOfflineProgressUi();
+        }
+      }
+    };
+
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, entries.length) }, () => worker()));
+
+    const { cancelled, skipped, failed, bytes, done } = offlineDlState;
+    offlineDlState.active = false;
+    offlineDlState.abortCtrl = null;
+
+    if (CA() && typeof CA().resetFailedAssets === "function") {
+      CA().resetFailedAssets();
+    }
+
+    const fetched = Math.max(0, done - skipped - failed);
+    if (cancelled) {
+      saveMsg = { kind: "err", text: `Téléchargement annulé (${fetched} ajouté(s)).` };
+    } else if (failed > 0) {
+      saveMsg = { kind: "err", text: `Cache partiel : ${fetched} téléchargé(s), ${failed} erreur(s) (${formatMo(bytes)}).` };
+    } else if (fetched === 0 && skipped > 0) {
+      saveMsg = { kind: "ok", text: `Déjà complet en cache (${skipped} fichiers).` };
+    } else {
+      saveMsg = { kind: "ok", text: `${fetched} fichiers mis en cache (${formatMo(bytes)}).` };
+    }
+
+    if (!$("save-modal").classList.contains("hidden")) {
+      renderSaveModal();
+    }
+  }
+
+  async function clearOfflineCache() {
+    if (offlineDlState.active) {
+      offlineDlState.cancelled = true;
+      try { if (offlineDlState.abortCtrl) offlineDlState.abortCtrl.abort(); } catch (_) {}
+    }
+    if (typeof caches !== "undefined") {
+      try {
+        await Promise.all([
+          caches.delete(OFFLINE_ASSET_CACHE),
+          caches.delete(OFFLINE_SHELL_CACHE)
+        ]);
+      } catch (_) {}
+    }
+    offlineSessionLoaded.clear();
+    saveMsg = { kind: "ok", text: "Cache hors-ligne vidé." };
+    if (!$("save-modal").classList.contains("hidden")) {
+      renderSaveModal();
+    }
+  }
+
   function renderSaveModal() {
     const snap = E().getSnapshot();
     const st = snap.state;
@@ -1834,8 +2225,7 @@
       `;
     }).join("");
 
-    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    const canFs = Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+    const isFs = isFullscreenActive();
     const isMuted = A().isMuted();
     const curArtMode = (CA() && typeof CA().getArtMode === "function") ? CA().getArtMode() : "image";
 
@@ -1860,11 +2250,27 @@
           <span>Audio</span>
           <button id="save-sound-toggle" class="v3-toggle-btn ${!isMuted ? "on" : ""}" type="button">${isMuted ? "OFF" : "ON"}</button>
         </div>
-        ${canFs ? `
         <div class="v3-setting-row">
           <span>Plein écran</span>
           <button id="save-fs-toggle" class="v3-toggle-btn ${isFs ? "on" : ""}" type="button">${isFs ? "Quitter" : "Activer"}</button>
-        </div>` : ""}
+        </div>
+        <div id="settings-offline-row" class="v3-setting-row settings-offline-row">
+          <div class="offline-head">
+            <div class="offline-lbl">
+              <strong><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 17.5A3.5 3.5 0 0 0 7.5 21h9a3.5 3.5 0 0 0 3.5-3.5"/></svg> Téléchargement complet</strong>
+              <span id="settings-offline-meta">Vérification du cache…</span>
+            </div>
+            <span id="settings-offline-badge" class="offline-badge">—</span>
+          </div>
+          <div id="offline-dl-progress" class="offline-progress-wrap hidden">
+            <div class="offline-progress-track"><div id="offline-dl-bar" class="offline-progress-bar"></div></div>
+            <div class="offline-progress-txt"><span id="offline-dl-count">0/0</span><span id="offline-dl-bytes">0 Mo</span></div>
+          </div>
+          <div class="offline-actions">
+            <button id="b-offline-all" type="button" class="offline-btn">Tout télécharger</button>
+            <button id="b-offline-clear" type="button" class="offline-btn-clear hidden" title="Vider le cache hors-ligne" aria-label="Vider le cache hors-ligne"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+          </div>
+        </div>
       </div>
 
       <div class="save-summary-grid">
@@ -1915,17 +2321,14 @@
     $("save-sound-toggle").addEventListener("click", () => { A().toggleMute(); renderSaveModal(); });
     const fsToggle = $("save-fs-toggle");
     if (fsToggle) {
-      fsToggle.addEventListener("click", () => {
-        const root = document.documentElement;
-        try {
-          if (document.fullscreenElement || document.webkitFullscreenElement) {
-            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-          } else {
-            (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
-          }
-        } catch (_) {}
-      });
+      fsToggle.addEventListener("click", () => toggleFullscreen());
     }
+    const btnOfflineAll = $("b-offline-all");
+    if (btnOfflineAll) btnOfflineAll.addEventListener("click", () => toggleOfflineDownload());
+    const btnOfflineClear = $("b-offline-clear");
+    if (btnOfflineClear) btnOfflineClear.addEventListener("click", () => clearOfflineCache());
+    renderSettingsOfflineMeta();
+
     const resAct = $("save-resume-active");
     if (resAct) resAct.addEventListener("click", closeSaveModal);
     $("save-new-run-btn").addEventListener("click", () => {

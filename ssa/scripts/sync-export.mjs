@@ -8,6 +8,7 @@ const DEST = path.join(ROOT, "export_v7_ghpages");
 const FILES = [
   "index.html",
   "manifest.json",
+  "sw.js",
   "versions.js",
   "css/v7.css",
   "js/glyphs.js",
@@ -23,6 +24,7 @@ const FILES = [
 fs.rmSync(DEST, { recursive: true, force: true });
 fs.mkdirSync(DEST, { recursive: true });
 fs.writeFileSync(path.join(DEST, ".nojekyll"), "", "utf8");
+fs.writeFileSync(path.join(DEST, ".gdignore"), "", "utf8");
 
 for (const rel of FILES) {
   const from = path.join(SRC, rel);

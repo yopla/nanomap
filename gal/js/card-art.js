@@ -693,6 +693,20 @@
     return "vector";
   }
 
+  function resetFailedAssets() {
+    let removed = 0;
+    for (const cache of [CARD_IMGS, DIST_IMGS, UI_IMGS]) {
+      for (const key of Object.keys(cache)) {
+        if (cache[key] && cache[key].failed) {
+          delete cache[key];
+          removed += 1;
+        }
+      }
+    }
+    if (removed > 0) notifyLoadListeners();
+    return removed;
+  }
+
   global.GALACTIC_CARD_ART = {
     drawCardArt,
     drawDistrictBg,
@@ -704,6 +718,7 @@
     isCardSpriteReady,
     isDistrictSpriteReady,
     onAssetLoad,
-    onArtModeChange
+    onArtModeChange,
+    resetFailedAssets
   };
 })(window);

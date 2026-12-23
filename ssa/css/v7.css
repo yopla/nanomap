@@ -3387,6 +3387,167 @@ body.pseudo-fullscreen {
   color: #5eead4;
 }
 
+.v3-setting-row.settings-offline-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.offline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+
+.offline-lbl {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.offline-lbl strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.offline-lbl span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.offline-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 34, 0.85);
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.offline-badge.accent {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(14, 165, 233, 0.18);
+  color: #7dd3fc;
+}
+
+.offline-badge.ok {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+.offline-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.offline-progress-wrap.hidden {
+  display: none;
+}
+
+.offline-progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+
+.offline-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #14b8a6, #38bdf8);
+  transition: width 0.16s ease;
+}
+
+.offline-progress-txt {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.offline-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.offline-btn {
+  flex: 1 1 auto;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(20, 184, 166, 0.65);
+  background: rgba(20, 184, 166, 0.22);
+  color: #5eead4;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.offline-btn:hover:not(:disabled) {
+  background: rgba(20, 184, 166, 0.34);
+}
+
+.offline-btn.cancel {
+  border-color: rgba(245, 158, 11, 0.65);
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+
+.offline-btn.cancel:hover:not(:disabled) {
+  background: rgba(245, 158, 11, 0.28);
+}
+
+.offline-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.offline-btn-clear {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1.5px solid rgba(248, 113, 113, 0.42);
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+  cursor: pointer;
+  padding: 0;
+}
+
+.offline-btn-clear:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(248, 113, 113, 0.68);
+}
+
+.offline-btn-clear:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.offline-btn-clear.hidden {
+  display: none;
+}
+
 /* Minimap & Legend positioning below slim header */
 body.v3-hex .minimap-pop,
 body.v3-hex .legend-pop {

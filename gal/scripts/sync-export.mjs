@@ -8,6 +8,7 @@ const DEST = path.join(ROOT, "export_galactic_ghpages");
 const FILES = [
   "index.html",
   "manifest.json",
+  "sw.js",
   "versions.js",
   "css/galactic.css",
   "js/glyphs.js",

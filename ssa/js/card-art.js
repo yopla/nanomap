@@ -1375,10 +1375,25 @@
     return true;
   }
 
+  function resetFailedAssets() {
+    let removed = 0;
+    for (const cache of [CARD_IMGS, DIST_IMGS]) {
+      for (const key of Object.keys(cache)) {
+        if (cache[key] && cache[key].failed) {
+          delete cache[key];
+          removed += 1;
+        }
+      }
+    }
+    if (removed > 0) notifyLoad();
+    return removed;
+  }
+
   global.SSSA_V7_CARD_ART = {
     drawCardArt,
     drawDistrictBg,
     stageLevel,
-    onAssetLoad
+    onAssetLoad,
+    resetFailedAssets
   };
 })(window);

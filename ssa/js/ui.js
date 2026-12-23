@@ -9,6 +9,7 @@
   const E = () => global.SSSA_V7_ENGINE;
   const R = () => global.SSSA_V7_RENDERER;
   const A = () => global.SSSA_V7_AUDIO;
+  const CA = () => global.SSSA_V7_CARD_ART;
 
   const INTRO_KEY = "sssa_v7_intro_seen_v1";
   const ASSET_BASE = (typeof location !== "undefined" && location.pathname && location.pathname.indexOf("/archive/") !== -1) ? "../" : "";
@@ -23,7 +24,7 @@
     iph:      "<strong>Inverseurs de Phase (IPH) :</strong> chaque activation de quartier coûte <strong>1 IPH</strong>. Vous gagnez <strong>+1 IPH</strong> par Développement validé ou en convertissant des ressources.",
     conv:     "<strong>Conversion :</strong> échange des ressources disponibles contre <strong>+1 IPH</strong> (1 tour supplémentaire). Vous pourrez toujours utiliser <strong>↩ Annuler</strong> juste après.",
     res:      "<strong>Ressources :</strong> détail des 10 ressources, de vos réserves actives (<strong>● dispo / ○ vide / ⊗ dépensé</strong>), des jauges et de ce qui est requis pour les développements.",
-    save:        "<strong>Paramètres &amp; Campagnes :</strong> réglez la difficulté, l'audio et le plein écran. Chaque slot (1–3) sauvegarde automatiquement sa propre campagne. Le menu <strong>Versions &amp; Archives</strong> bascule entre <strong>V4 Plein Cadre</strong>, <strong>V3 Archive</strong> et <strong>V2 Archive</strong>.",
+    save:        "<strong>Paramètres &amp; Campagnes :</strong> réglez la difficulté, l'audio et le plein écran. Le <strong>Téléchargement complet</strong> met tout le jeu et ses 101 visuels en cache pour jouer hors-ligne. Chaque slot (1–3) sauvegarde automatiquement sa propre campagne. Le menu <strong>Versions &amp; Archives</strong> bascule entre <strong>V4 Plein Cadre</strong>, <strong>V3 Archive</strong> et <strong>V2 Archive</strong>.",
     card_detail: "<strong>Fiche Carte Plein Cadre :</strong> admirez l'illustration (<strong>👁</strong>), ouvrez l'arbre complet <strong>N0→N3</strong> (<strong>⑂</strong>), activez le quartier (<strong>−1 IPH</strong>) ou choisissez directement une <strong>évolution</strong> pendant votre tour. Les onglets en bas parcourent les autres cartes du même quartier.",
     tree:     "<strong>Arbre d'évolution :</strong> affiche tous les paliers (<strong>N0 → N3</strong>), leurs visuels, coûts, liens <strong>◇</strong> et sceaux Lore <strong>■xxx</strong>. Appui long ou clic droit sur un hexagone l'ouvre aussi.",
     species:  "<strong>Rituel ■208 :</strong> baptisez votre espèce favorite (persisté entre les plongées) et faites-lui une gratouille autant que vous voulez !",
@@ -81,6 +82,7 @@
     });
     initSectorNav();
     renderAll(E().getSnapshot());
+    registerOfflineServiceWorker();
 
     try {
       if (global.localStorage && global.localStorage.getItem(INTRO_KEY) !== "1") {
@@ -1931,6 +1933,303 @@
     `;
   }
 
+  // ==================== OFFLINE CACHE & FULL DOWNLOAD ====================
+  const OFFLINE_SHELL_CACHE = "sssa-v4-shell-v1";
+  const OFFLINE_ASSET_CACHE = "sssa-v4-assets-v1";
+  const OFFLINE_CORE_PATHS = [
+    "./",
+    "index.html",
+    "manifest.json",
+    "versions.js",
+    "css/v7.css",
+    "js/glyphs.js",
+    "js/audio.js",
+    "js/lore-full.js",
+    "js/data-demo.js",
+    "js/card-art.js",
+    "js/engine.js",
+    "js/renderer.js",
+    "js/ui.js"
+  ];
+  const OFFLINE_UI_ASSETS = [
+    "assets/ui/intro.webp",
+    "assets/ui/assistant.webp",
+    "assets/ui/species.webp",
+    "assets/ui/end-victory.webp",
+    "assets/ui/end-ejection.webp"
+  ];
+  const offlineDlState = {
+    active: false,
+    done: 0,
+    total: 0,
+    bytes: 0,
+    skipped: 0,
+    failed: 0,
+    cancelled: false,
+    abortCtrl: null
+  };
+  const offlineSessionLoaded = new Set();
+
+  function hasOfflineCacheApi() {
+    return typeof caches !== "undefined" && typeof window !== "undefined" && Boolean(window.isSecureContext);
+  }
+
+  function registerOfflineServiceWorker() {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    if (typeof window === "undefined" || !window.isSecureContext) return;
+    if (typeof location !== "undefined" && location.pathname && location.pathname.indexOf("/archive/") !== -1) return;
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+      .then((reg) => { if (reg && typeof reg.update === "function") reg.update().catch(() => {}); })
+      .catch(() => {});
+  }
+
+  function collectOfflineAssetEntries() {
+    const data = D();
+    const out = [];
+    const seen = new Set();
+    const add = (rel) => {
+      if (!rel) return;
+      const fullRel = ASSET_BASE + rel;
+      let absUrl = fullRel;
+      try { absUrl = new URL(fullRel, location.href).href; } catch (_) {}
+      if (seen.has(absUrl)) return;
+      seen.add(absUrl);
+      out.push({ rel: fullRel, absUrl });
+    };
+    (data.DISTRICTS || []).forEach((d) => add(`assets/districts_hex/${d.id}.webp`));
+    (data.CARDS || []).forEach((c) => {
+      Object.keys(c.stages || {}).forEach((sid) => add(`assets/cards/${c.id}-${sid}.webp`));
+    });
+    OFFLINE_UI_ASSETS.forEach((rel) => add(rel));
+    return out;
+  }
+
+  function formatMo(bytes) {
+    return `${(bytes / (1024 * 1024)).toFixed(bytes >= 10 * 1024 * 1024 ? 1 : 2)} Mo`;
+  }
+
+  function updateOfflineProgressUi() {
+    const progEl = $("offline-dl-progress");
+    const barEl = $("offline-dl-bar");
+    const countEl = $("offline-dl-count");
+    const bytesEl = $("offline-dl-bytes");
+    const metaEl = $("settings-offline-meta");
+    const badgeEl = $("settings-offline-badge");
+    const btnAll = $("b-offline-all");
+    const btnClear = $("b-offline-clear");
+    if (!offlineDlState.active) return;
+    const pct = offlineDlState.total > 0 ? Math.min(100, Math.round((offlineDlState.done / offlineDlState.total) * 100)) : 0;
+    if (progEl) progEl.classList.remove("hidden");
+    if (barEl) barEl.style.width = `${pct}%`;
+    if (countEl) countEl.textContent = `${offlineDlState.done}/${offlineDlState.total}`;
+    if (bytesEl) bytesEl.textContent = formatMo(offlineDlState.bytes);
+    if (badgeEl) {
+      badgeEl.className = "offline-badge accent";
+      badgeEl.textContent = `${pct}%`;
+    }
+    if (metaEl) metaEl.textContent = "Téléchargement de SSSA V4…";
+    if (btnAll) {
+      btnAll.textContent = "Annuler";
+      btnAll.classList.add("cancel");
+      btnAll.disabled = false;
+    }
+    if (btnClear) btnClear.disabled = true;
+  }
+
+  async function renderSettingsOfflineMeta() {
+    const metaEl = $("settings-offline-meta");
+    const badgeEl = $("settings-offline-badge");
+    const progEl = $("offline-dl-progress");
+    const btnAll = $("b-offline-all");
+    const btnClear = $("b-offline-clear");
+    if (!metaEl || !badgeEl) return;
+
+    if (offlineDlState.active) {
+      updateOfflineProgressUi();
+      return;
+    }
+
+    if (progEl) progEl.classList.add("hidden");
+    if (btnClear) btnClear.disabled = false;
+
+    const entries = collectOfflineAssetEntries();
+    const cacheApi = hasOfflineCacheApi();
+    const cachedSet = new Set();
+
+    if (cacheApi) {
+      try {
+        const cache = await caches.open(OFFLINE_ASSET_CACHE);
+        const keys = await cache.keys();
+        for (let i = 0; i < keys.length; i++) cachedSet.add(keys[i].url);
+      } catch (_) {}
+    } else {
+      offlineSessionLoaded.forEach((u) => cachedSet.add(u));
+    }
+
+    if (offlineDlState.active) return;
+    const hit = entries.filter((e) => cachedSet.has(e.absUrl)).length;
+    const isComplete = entries.length > 0 && hit === entries.length;
+
+    if (btnAll) {
+      btnAll.textContent = isComplete ? "Revérifier le cache" : "Tout télécharger";
+      btnAll.classList.remove("cancel");
+      btnAll.disabled = false;
+    }
+
+    if (isComplete) {
+      badgeEl.className = "offline-badge ok";
+      badgeEl.textContent = "Prêt ✓";
+      metaEl.textContent = cacheApi
+        ? `SSSA V4 · ${hit}/${entries.length} en cache · Hors-ligne prêt`
+        : `SSSA V4 · ${hit}/${entries.length} en session (HTTPS requis pour hors-ligne)`;
+    } else {
+      badgeEl.className = "offline-badge";
+      badgeEl.textContent = `${hit}/${entries.length}`;
+      metaEl.textContent = cacheApi
+        ? `SSSA V4 · ${hit}/${entries.length} en cache · Wi-Fi recommandé`
+        : `SSSA V4 · ${hit}/${entries.length} · Session uniquement (HTTPS requis pour hors-ligne)`;
+    }
+
+    if (btnClear) btnClear.classList.toggle("hidden", cachedSet.size === 0);
+  }
+
+  async function toggleOfflineDownload() {
+    if (offlineDlState.active) {
+      offlineDlState.cancelled = true;
+      try { if (offlineDlState.abortCtrl) offlineDlState.abortCtrl.abort(); } catch (_) {}
+      return;
+    }
+
+    const entries = collectOfflineAssetEntries();
+    if (!entries.length) return;
+
+    offlineDlState.active = true;
+    offlineDlState.done = 0;
+    offlineDlState.total = entries.length;
+    offlineDlState.bytes = 0;
+    offlineDlState.skipped = 0;
+    offlineDlState.failed = 0;
+    offlineDlState.cancelled = false;
+    offlineDlState.abortCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const signal = offlineDlState.abortCtrl ? offlineDlState.abortCtrl.signal : undefined;
+    updateOfflineProgressUi();
+
+    const cacheApi = hasOfflineCacheApi();
+    let assetCache = null;
+    if (cacheApi) {
+      try {
+        const shellCache = await caches.open(OFFLINE_SHELL_CACHE);
+        const baseHref = new URL(ASSET_BASE || "./", location.href).href;
+        await Promise.allSettled(
+          OFFLINE_CORE_PATHS.map(async (rel) => {
+            const url = new URL(rel, baseHref).href;
+            const existing = await shellCache.match(url);
+            if (!existing) {
+              const res = await fetch(url, { signal });
+              if (res && res.ok) await shellCache.put(url, res);
+            }
+          })
+        );
+        assetCache = await caches.open(OFFLINE_ASSET_CACHE);
+      } catch (_) {}
+    }
+
+    let cursor = 0;
+    let lastPaint = 0;
+    const CONCURRENCY = 6;
+
+    const worker = async () => {
+      while (!offlineDlState.cancelled) {
+        const idx = cursor++;
+        if (idx >= entries.length) break;
+        const entry = entries[idx];
+        try {
+          if (assetCache) {
+            const cached = await assetCache.match(entry.absUrl);
+            if (cached) {
+              offlineDlState.skipped++;
+              offlineDlState.done++;
+              offlineSessionLoaded.add(entry.absUrl);
+              const now = Date.now();
+              if (now - lastPaint > 100) {
+                lastPaint = now;
+                updateOfflineProgressUi();
+              }
+              continue;
+            }
+          }
+          const res = await fetch(entry.absUrl, { signal });
+          if (res && res.ok) {
+            try {
+              const blob = await res.clone().blob();
+              offlineDlState.bytes += blob.size || 0;
+            } catch (_) {}
+            if (assetCache) {
+              try { await assetCache.put(entry.absUrl, res); } catch (_) {}
+            }
+            offlineSessionLoaded.add(entry.absUrl);
+          } else {
+            offlineDlState.failed++;
+          }
+        } catch (err) {
+          if (offlineDlState.cancelled || (err && err.name === "AbortError")) break;
+          offlineDlState.failed++;
+        }
+        offlineDlState.done++;
+        const now = Date.now();
+        if (now - lastPaint > 100) {
+          lastPaint = now;
+          updateOfflineProgressUi();
+        }
+      }
+    };
+
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, entries.length) }, () => worker()));
+
+    const { cancelled, skipped, failed, bytes, done } = offlineDlState;
+    offlineDlState.active = false;
+    offlineDlState.abortCtrl = null;
+
+    if (CA() && typeof CA().resetFailedAssets === "function") {
+      CA().resetFailedAssets();
+    }
+
+    const fetched = Math.max(0, done - skipped - failed);
+    if (cancelled) {
+      saveMsg = { kind: "err", text: `Téléchargement annulé (${fetched} ajouté(s)).` };
+    } else if (failed > 0) {
+      saveMsg = { kind: "err", text: `Cache partiel : ${fetched} téléchargé(s), ${failed} erreur(s) (${formatMo(bytes)}).` };
+    } else if (fetched === 0 && skipped > 0) {
+      saveMsg = { kind: "ok", text: `Déjà complet en cache (${skipped} fichiers).` };
+    } else {
+      saveMsg = { kind: "ok", text: `${fetched} fichiers mis en cache (${formatMo(bytes)}).` };
+    }
+
+    if (!$("save-modal").classList.contains("hidden")) {
+      renderSaveModal();
+    }
+  }
+
+  async function clearOfflineCache() {
+    if (offlineDlState.active) {
+      offlineDlState.cancelled = true;
+      try { if (offlineDlState.abortCtrl) offlineDlState.abortCtrl.abort(); } catch (_) {}
+    }
+    if (typeof caches !== "undefined") {
+      try {
+        await Promise.all([
+          caches.delete(OFFLINE_ASSET_CACHE),
+          caches.delete(OFFLINE_SHELL_CACHE)
+        ]);
+      } catch (_) {}
+    }
+    offlineSessionLoaded.clear();
+    saveMsg = { kind: "ok", text: "Cache hors-ligne vidé." };
+    if (!$("save-modal").classList.contains("hidden")) {
+      renderSaveModal();
+    }
+  }
+
   // ==================== SAVE / RESUME / RESET CAMPAIGN MODAL ====================
   function openSaveModal() {
     saveMsg = { kind: "", text: "" };
@@ -2024,6 +2323,23 @@
           <span>Plein écran</span>
           <button id="save-fs-toggle" class="v3-toggle-btn ${isFs ? "on" : ""}" type="button">${isFs ? "Quitter" : "Activer"}</button>
         </div>` : ""}
+        <div id="settings-offline-row" class="v3-setting-row settings-offline-row">
+          <div class="offline-head">
+            <div class="offline-lbl">
+              <strong><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 17.5A3.5 3.5 0 0 0 7.5 21h9a3.5 3.5 0 0 0 3.5-3.5"/></svg> Téléchargement complet</strong>
+              <span id="settings-offline-meta">Vérification du cache…</span>
+            </div>
+            <span id="settings-offline-badge" class="offline-badge">—</span>
+          </div>
+          <div id="offline-dl-progress" class="offline-progress-wrap hidden">
+            <div class="offline-progress-track"><div id="offline-dl-bar" class="offline-progress-bar"></div></div>
+            <div class="offline-progress-txt"><span id="offline-dl-count">0/0</span><span id="offline-dl-bytes">0 Mo</span></div>
+          </div>
+          <div class="offline-actions">
+            <button id="b-offline-all" type="button" class="offline-btn">Tout télécharger</button>
+            <button id="b-offline-clear" type="button" class="offline-btn-clear hidden" title="Vider le cache hors-ligne" aria-label="Vider le cache hors-ligne"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+          </div>
+        </div>
       </div>
 
       <div class="save-summary-grid">
@@ -2083,6 +2399,12 @@
         } catch (_) {}
       });
     }
+
+    const btnOfflineAll = $("b-offline-all");
+    if (btnOfflineAll) btnOfflineAll.addEventListener("click", () => toggleOfflineDownload());
+    const btnOfflineClear = $("b-offline-clear");
+    if (btnOfflineClear) btnOfflineClear.addEventListener("click", () => clearOfflineCache());
+    renderSettingsOfflineMeta();
 
     const resAct = $("save-resume-active");
     if (resAct) resAct.addEventListener("click", closeSaveModal);

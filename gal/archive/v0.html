@@ -2915,10 +2915,20 @@ body.v3-hex {
   color: #2dd4bf;
 }
 
-.v3-topbar .icon-btn.menu-open {
+.v3-topbar .icon-btn.menu-open,
+.v3-topbar .icon-btn.active {
   border-color: var(--cyan);
   background: rgba(34, 211, 238, 0.18);
   color: var(--cyan);
+}
+
+/* Pseudo-fullscreen fallback (iOS Safari / no Fullscreen API) */
+body.pseudo-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .v3-pill-btn {
@@ -3460,12 +3470,12 @@ body.v3-hex .legend-pop {
     flex-shrink: 0;
   }
   .v3-topbar .icon-btn {
-    width: 35px;
-    height: 35px;
+    width: 34px;
+    height: 34px;
     border-radius: 10px;
   }
   .v3-pill-btn {
-    height: 35px;
+    height: 34px;
     padding: 0 7px;
     gap: 4px;
   }
@@ -3522,6 +3532,55 @@ body.v3-hex .legend-pop {
   }
   .v3-action-bar.idle-slim .v3-bar-title {
     font-size: 12px !important;
+  }
+}
+
+@media (max-width: 430px) {
+  .hud-top.v3-topbar {
+    padding: 0 4px;
+    gap: 3px;
+  }
+  .v3-topbar .hud-group {
+    gap: 2px;
+  }
+  .v3-topbar .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .v3-topbar .icon-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+  .v3-pill-btn {
+    height: 30px;
+    padding: 0 5px;
+    gap: 3px;
+    border-radius: 9px;
+  }
+  .v3-pill-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+  .v3-pill-meta {
+    padding: 1px 4px;
+    font-size: 10.5px;
+  }
+  .v3-shared-hud {
+    height: 30px;
+    padding: 0 6px;
+    gap: 4px;
+  }
+  .v3-hud-seg {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .v3-hud-seg.turn,
+  .v3-hud-seg.turn strong {
+    font-size: 11.5px;
+  }
+  .v3-hud-sep {
+    height: 12px;
   }
 }
 
@@ -4112,6 +4171,9 @@ body.v3-hex .legend-pop {
       </button>
       <button id="btn-legend" class="icon-btn help-accent" type="button" title="Guide &amp; Introduction" aria-label="Guide">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2-2.5 3.6"/><circle cx="12" cy="17" r="1.2" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="btn-fullscreen" class="icon-btn" type="button" title="Plein écran" aria-label="Plein écran" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
       </button>
       <button id="btn-new" class="icon-btn" type="button" title="Paramètres, Sauvegardes &amp; Versions" aria-label="Paramètres">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" fill="currentColor" opacity="0.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -8955,7 +9017,95 @@ body.v3-hex .legend-pop {
     else openStationDrawer();
   }
 
+  let fsFallbackTimer = 0;
+
+  function clearFsFallbackTimer() {
+    if (fsFallbackTimer) {
+      clearTimeout(fsFallbackTimer);
+      fsFallbackTimer = 0;
+    }
+  }
+
+  function isFullscreenActive() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("pseudo-fullscreen"));
+  }
+
+  function updateFullscreenBtn() {
+    const btn = $("btn-fullscreen");
+    if (!btn) return;
+    const active = isFullscreenActive();
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+    btn.title = active ? "Quitter le plein écran" : "Plein écran";
+    btn.setAttribute("aria-label", btn.title);
+    btn.innerHTML = active
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+  }
+
+  function notifyViewportChanged() {
+    try { window.dispatchEvent(new Event("resize")); } catch (_) {}
+  }
+
+  function syncFullscreenUi() {
+    clearFsFallbackTimer();
+    updateFullscreenBtn();
+    if (!$("save-modal").classList.contains("hidden")) renderSaveModal();
+    notifyViewportChanged();
+  }
+
+  function toggleFullscreen() {
+    clearFsFallbackTimer();
+    const docEl = document.documentElement;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    const fsEnabled = document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
+
+    const enterPseudo = () => {
+      clearFsFallbackTimer();
+      if (!isFullscreenActive()) {
+        document.body.classList.add("pseudo-fullscreen");
+        try { window.scrollTo(0, 1); } catch (_) {}
+        syncFullscreenUi();
+      }
+    };
+
+    if (fsEl) {
+      try {
+        const p = exit && exit.call(document);
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch (_) {}
+      return;
+    }
+    if (document.body.classList.contains("pseudo-fullscreen")) {
+      document.body.classList.remove("pseudo-fullscreen");
+      syncFullscreenUi();
+      return;
+    }
+    if (fsEnabled && typeof req === "function") {
+      fsFallbackTimer = setTimeout(() => {
+        fsFallbackTimer = 0;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) enterPseudo();
+      }, 180);
+      try {
+        const p = req.call(docEl);
+        if (p && typeof p.catch === "function") p.catch(() => enterPseudo());
+        return;
+      } catch (_) {
+        enterPseudo();
+        return;
+      }
+    }
+    enterPseudo();
+  }
+
   function bindStaticButtons() {
+    const fsBtn = $("btn-fullscreen");
+    if (fsBtn) {
+      fsBtn.addEventListener("click", () => toggleFullscreen());
+      updateFullscreenBtn();
+    }
     const hudIph = $("hud-iph");
     if (hudIph) {
       hudIph.addEventListener("click", openIphDetailModal);
@@ -9047,9 +9197,8 @@ body.v3-hex .legend-pop {
     $("res-strip").addEventListener("click", openResDetailModal);
     $("dock-res-lbl").addEventListener("click", openResDetailModal);
 
-    document.addEventListener("fullscreenchange", () => {
-      if (!$("save-modal").classList.contains("hidden")) renderSaveModal();
-    });
+    document.addEventListener("fullscreenchange", syncFullscreenUi);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenUi);
     window.addEventListener("resize", syncActionBarHeight);
     $("res-detail-close").addEventListener("click", closeResDetailModal);
     $("res-detail-modal").addEventListener("click", (e) => {
@@ -10611,8 +10760,7 @@ body.v3-hex .legend-pop {
       `;
     }).join("");
 
-    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    const canFs = Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+    const isFs = isFullscreenActive();
     const isMuted = A().isMuted();
     const curArtMode = (CA() && typeof CA().getArtMode === "function") ? CA().getArtMode() : "image";
 
@@ -10637,11 +10785,10 @@ body.v3-hex .legend-pop {
           <span>Audio</span>
           <button id="save-sound-toggle" class="v3-toggle-btn ${!isMuted ? "on" : ""}" type="button">${isMuted ? "OFF" : "ON"}</button>
         </div>
-        ${canFs ? `
         <div class="v3-setting-row">
           <span>Plein écran</span>
           <button id="save-fs-toggle" class="v3-toggle-btn ${isFs ? "on" : ""}" type="button">${isFs ? "Quitter" : "Activer"}</button>
-        </div>` : ""}
+        </div>
       </div>
 
       <div class="save-summary-grid">
@@ -10692,16 +10839,7 @@ body.v3-hex .legend-pop {
     $("save-sound-toggle").addEventListener("click", () => { A().toggleMute(); renderSaveModal(); });
     const fsToggle = $("save-fs-toggle");
     if (fsToggle) {
-      fsToggle.addEventListener("click", () => {
-        const root = document.documentElement;
-        try {
-          if (document.fullscreenElement || document.webkitFullscreenElement) {
-            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-          } else {
-            (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
-          }
-        } catch (_) {}
-      });
+      fsToggle.addEventListener("click", () => toggleFullscreen());
     }
     const resAct = $("save-resume-active");
     if (resAct) resAct.addEventListener("click", closeSaveModal);
