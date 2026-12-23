@@ -402,18 +402,96 @@
       PERSO_TYPES: ["char_archiviste", "char_parasite", "char_oracle", "char_ingenieure", "char_recolteur", "char_botaniste", "char_catalyseur"],
       CAT_TYPES: ["cat_singularite", "cat_collision", "cat_spore"],
       CAMP_META: [
-      { type: "camp_oeuf", unlockVp: 28, unlockDesc: "28★ en une partie", rewardDesc: "Relique : +1 ou +2 ressource au choix (+2★)" },
-      { type: "camp_prisme", unlockVp: 26, unlockStones: 10, unlockDesc: "10🔮 récoltés et 26★", rewardDesc: "Relique : +1★ et produit +1🔮" },
-      { type: "camp_harmonie", unlockVp: 30, unlockDesc: "30★ sans éveiller de Monolithe", rewardDesc: "Relique : jusqu'à +6★ (avec 2 Bio-Dômes N3)", unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "monolithe").every(c => c.node === "N0") },
-      { type: "camp_alchimie", unlockVp: 30, unlockDesc: "2 Transmuteurs N2 et 30★", rewardDesc: "Relique : échanges 🔮 ↔ 🧬⚡ (+1★)", unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "transmuteur").every(c => nodeLevel(c.node) >= 2) },
-      { type: "camp_essaim", unlockVp: 30, unlockDesc: "3 Couveuses N2 et 30★", rewardDesc: "Passif : 1 Couveuse démarre en N1.1", unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "couveuse").every(c => nodeLevel(c.node) >= 2) },
-      { type: "camp_plasma", unlockVp: 32, unlockDesc: "3 Fissures N2+ et 32★", rewardDesc: "Passif : 1 Fissure démarre en N1", unlockCheck: (g, v) => v >= 32 && g.cards.filter(c => c.type === "fissure").every(c => nodeLevel(c.node) >= 2) },
-      { type: "camp_radar", unlockVp: 40, unlockDesc: "40★ en une partie", rewardDesc: "Passif : choix de la carte #1 de départ" },
-      { type: "camp_arche", unlockVp: 34, unlockDesc: "2 Monolithes N3 et 34★", rewardDesc: "Relique : +2★ et +2🧬2⚡2🔮 (1×/partie)", unlockCheck: (g, v) => v >= 34 && g.cards.filter(c => c.type === "monolithe").every(c => nodeLevel(c.node) >= 3) },
-      { type: "camp_coeur_z9", unlockVp: 0, unlockDesc: "16 cartes base N1+ dont 10 à N2+", rewardDesc: "Relique : +1★ et produit +1🧬1⚡", unlockCheck: (g) => {
+      {
+        type: "camp_oeuf",
+        unlockVp: 28,
+        unlockDesc: "28★ en une partie",
+        rewardDesc: "Relique : +1 ou +2 ressource au choix (+2★)",
+        lore: "Scellé sous la croûte d'Exolithe Z-9, ce cocon pulse au rythme des marées thermiques. Sa coquille ne cède que lorsque la ruche atteint une masse critique.",
+        objectiveFull: "Terminez la manche 8 avec au moins 28★ au total (toutes cartes et bonus compris).",
+        rewardFull: "Débloque la relique Œuf Alpha (démarre en N1) : évoluez-la en N2 (+1★, produit +1 ressource au choix) puis en N3 (+2★, produit +2 ressources au choix)."
+      },
+      {
+        type: "camp_prisme",
+        unlockVp: 26,
+        unlockStones: 10,
+        unlockDesc: "10🔮 récoltés et 26★",
+        rewardDesc: "Relique : +1★ et produit +1🔮",
+        lore: "Un fragment cristallin taillé avant l'effondrement du secteur. Il résonne chaque fois que du xénolithe pur traverse les conduits de la colonie.",
+        objectiveFull: "Récoltez au moins 10 Xénolithes (🔮) cumulés pendant la partie (gains de récolte et bonus instantanés) et terminez avec au moins 26★.",
+        rewardFull: "Débloque la relique Prisme Xénolithe (démarre en N1) : rapporte +1★ dès l'entrée et produit +1🔮 à chaque activation."
+      },
+      {
+        type: "camp_harmonie",
+        unlockVp: 30,
+        unlockDesc: "30★ sans éveiller de Monolithe",
+        rewardDesc: "Relique : jusqu'à +6★ (avec 2 Bio-Dômes N3)",
+        unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "monolithe").every(c => c.node === "N0"),
+        lore: "Les spores anciennes redoutent la chanson grave des Monolithes. En les laissant endormis, le mycélium déploie sa symphonie vivante.",
+        objectiveFull: "Terminez la manche 8 avec au moins 30★ sans jamais faire évoluer aucun des 2 Monolithes (ils doivent tous les deux rester en N0 toute la partie).",
+        rewardFull: "Débloque la relique Chant du Mycélium (N1) : dès que vos 2 Bio-Dômes atteignent N3, passez en N2 puis N3 (2🧬 2⚡ 2🔮) pour un bonus de +6★."
+      },
+      {
+        type: "camp_alchimie",
+        unlockVp: 30,
+        unlockDesc: "2 Transmuteurs N2 et 30★",
+        rewardDesc: "Relique : échanges 🔮 ↔ 🧬⚡ (+1★)",
+        unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "transmuteur").every(c => nodeLevel(c.node) >= 2),
+        lore: "Dans ce creuset hors du temps, la matière organique se plie aux équations quantiques. Deux réacteurs synchronisés suffisent à ouvrir la boucle.",
+        objectiveFull: "Amenez vos 2 Transmuteurs au niveau N2+ et terminez la partie avec au moins 30★.",
+        rewardFull: "Débloque la relique Creuset Quantique : en N2 (+1★), elle bascule gratuitement en boucle entre Flux (−2🔮 → +2🧬 2⚡) et Cratère (−2🧬 1⚡ → +3🔮)."
+      },
+      {
+        type: "camp_essaim",
+        unlockVp: 30,
+        unlockDesc: "3 Couveuses N2 et 30★",
+        rewardDesc: "Passif : 1 Couveuse démarre en N1.1",
+        unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "couveuse").every(c => nodeLevel(c.node) >= 2),
+        lore: "Une essence royale distillée dans l'air de la station : dès le premier cycle, l'essaim répond déjà à son appel.",
+        objectiveFull: "Faites évoluer les 3 Couveuses au niveau N2+ et terminez la partie avec au moins 30★.",
+        rewardFull: "Effet passif permanent : lorsque Phéromone Royale est sélectionnée dans le paquet, 1 Couveuse démarre automatiquement en N1.1."
+      },
+      {
+        type: "camp_plasma",
+        unlockVp: 32,
+        unlockDesc: "3 Fissures N2+ et 32★",
+        rewardDesc: "Passif : 1 Fissure démarre en N1",
+        unlockCheck: (g, v) => v >= 32 && g.cards.filter(c => c.type === "fissure").every(c => nodeLevel(c.node) >= 2),
+        lore: "Forgée pour canaliser les éruptions du cœur stellaire, cette bobine amorce la première faille avant même le réveil des ingénieurs.",
+        objectiveFull: "Faites évoluer les 3 Fissures au niveau N2+ et terminez la partie avec au moins 32★.",
+        rewardFull: "Effet passif permanent : lorsque Bobine Solaire est sélectionnée dans le paquet, 1 Fissure démarre automatiquement en N1."
+      },
+      {
+        type: "camp_radar",
+        unlockVp: 40,
+        unlockDesc: "40★ en une partie",
+        rewardDesc: "Passif : choix de la carte #1 de départ",
+        lore: "Un capteur tachyonique capable de lire la trame du cycle à venir avant le premier battement de la ruche.",
+        objectiveFull: "Terminez la manche 8 avec un score exceptionnel d'au moins 40★.",
+        rewardFull: "Effet passif permanent : lorsque Œil Tachyons est sélectionnée, vous choisissez librement la carte #1 au sommet du paquet de départ."
+      },
+      {
+        type: "camp_arche",
+        unlockVp: 34,
+        unlockDesc: "2 Monolithes N3 et 34★",
+        rewardDesc: "Relique : +2★ et +2🧬2⚡2🔮 (1×/partie)",
+        unlockCheck: (g, v) => v >= 34 && g.cards.filter(c => c.type === "monolithe").every(c => nodeLevel(c.node) >= 3),
+        lore: "Les bâtisseurs disparus n'ont laissé qu'une serrure : deux flèches chantant à l'unisson pour libérer la réserve du caveau.",
+        objectiveFull: "Portez les 2 Monolithes au niveau N3 et terminez la partie avec au moins 34★.",
+        rewardFull: "Débloque la relique Clef des Anciens (N1) : rapporte +2★ et offre une action unique (1×/partie) donnant +2🧬 2⚡ 2🔮."
+      },
+      {
+        type: "camp_coeur_z9",
+        unlockVp: 0,
+        unlockDesc: "16 cartes base N1+ dont 10 à N2+",
+        rewardDesc: "Relique : +1★ et produit +1🧬1⚡",
+        unlockCheck: (g) => {
           const bs = g.cards.filter(c => ["prod", "comm", "monu"].includes(c.group));
           return bs.length > 0 && bs.every(c => nodeLevel(c.node) >= 1) && bs.filter(c => nodeLevel(c.node) >= 2).length >= 10;
-        }
+        },
+        lore: "Au centre de la ruche dort le véritable noyau d'Exolithe Z-9. Il ne s'offre qu'aux colonies dont chaque alvéole est éveillée.",
+        objectiveFull: "Aucun seuil d'étoiles requis : amenez les 16 cartes de base au moins en N1, avec au moins 10 d'entre elles en N2+.",
+        rewardFull: "Débloque la relique Cœur d'Exolithe Z-9 (N1) : rapporte +1★ et produit +1🧬 1⚡ à chaque activation."
       }
     ],
       BIOME_TINTS: {
@@ -945,15 +1023,94 @@
       PERSO_TYPES: ["char_ancien", "char_eclaireur", "char_pretre", "char_marchande", "char_constructeur", "char_chef", "char_pillard"],
       CAT_TYPES: ["cat_famine", "cat_eruption", "cat_ouragan"],
       CAMP_META: [
-      { type: "camp_statue", unlockVp: 30, unlockDesc: "30★ en une partie", rewardDesc: "Carte bonus : +1 ou +2 ressource au choix (+1★)" },
-      { type: "camp_coeur", unlockVp: 25, unlockStones: 9, unlockDesc: "9💎 et 25★", rewardDesc: "Carte bonus : produit +1💎" },
-      { type: "camp_esprit", unlockVp: 30, unlockDesc: "30★ sans évoluer de Merveille", rewardDesc: "Carte bonus : jusqu'à +5★ (avec 2 Hôtels N3)", unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "temple").every(c => c.node === "N0") },
-      { type: "camp_conque", unlockVp: 32, unlockDesc: "Snacks & Jetons N2 et 32★", rewardDesc: "Carte bonus : échanges 💎 ↔ 🍄🫧 (+1★)", unlockCheck: (g, v) => v >= 32 && g.cards.filter(c => c.type === "marche" || c.type === "commerce").every(c => c.node === "N2") },
-      { type: "camp_dent", unlockVp: 30, unlockDesc: "3 Zones Plasma N2 et 30★", rewardDesc: "Passif : 1 Zone Plasma démarre en N1", unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "peche").every(c => c.node === "N2") },
-      { type: "camp_hache", unlockVp: 34, unlockDesc: "3 Jardins Biolume N2+ et 34★", rewardDesc: "Passif : 1 Jardin Biolume démarre en N1", unlockCheck: (g, v) => v >= 34 && g.cards.filter(c => c.type === "foret").every(c => nodeLevel(c.node) >= 2) },
-      { type: "camp_vision", unlockVp: 40, unlockDesc: "40★ en une partie", rewardDesc: "Passif : choix de l'attraction #1" },
-      { type: "camp_monument", unlockVp: 30, unlockDesc: "2 Merveilles N3 et 30★", rewardDesc: "Carte bonus : +1🍄 1🫧 1💎 (1×/partie)", unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "temple").every(c => nodeLevel(c.node) >= 3) },
-      { type: "camp_baton", unlockVp: 0, unlockDesc: "Les 16 attractions de base à N2+", rewardDesc: "Carte bonus : produit +1🍄 1🫧", unlockCheck: (g) => g.cards.filter(c => ["prod", "comm", "monu"].includes(c.group)).every(c => nodeLevel(c.node) >= 2) }
+      {
+        type: "camp_statue",
+        unlockVp: 30,
+        unlockDesc: "30★ en une partie",
+        rewardDesc: "Carte bonus : +1 ou +2 ressource au choix (+1★)",
+        lore: "Coulée dans le laiton orbital par les premiers forains de l'astéroïde, cette mascotte veille sur les files d'attente sans fin.",
+        objectiveFull: "Terminez la manche 8 avec au moins 30★ au total (toutes attractions et bonus compris).",
+        rewardFull: "Débloque Statue Mascotte d'Or (N1) : évoluez-la en N2 (+1★, produit +1 ressource au choix) puis en N3 (produit +2 ressources au choix)."
+      },
+      {
+        type: "camp_coeur",
+        unlockVp: 25,
+        unlockStones: 9,
+        unlockDesc: "9💎 et 25★",
+        rewardDesc: "Carte bonus : produit +1💎",
+        lore: "Au fond de la carrière lumineuse vibre une géode aux reflets néon. Elle s'ouvre pour les parcs qui font pleuvoir le quartz.",
+        objectiveFull: "Récoltez au moins 9 Quartz (💎) cumulés pendant la partie (récoltes et bonus instantanés) et terminez avec au moins 25★.",
+        rewardFull: "Débloque Cœur de Quartz (N1) : génère directement +1💎 à chaque activation."
+      },
+      {
+        type: "camp_esprit",
+        unlockVp: 30,
+        unlockDesc: "30★ sans évoluer de Merveille",
+        rewardDesc: "Carte bonus : jusqu'à +5★ (avec 2 Hôtels N3)",
+        unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "temple").every(c => c.node === "N0"),
+        lore: "Le jury galactique adore les parcs chaleureux où l'accueil prime sur le tape-à-l'œil des grandes Merveilles.",
+        objectiveFull: "Terminez la manche 8 avec au moins 30★ sans jamais faire évoluer aucune des 2 Merveilles (elles doivent rester en N0 toute la partie).",
+        rewardFull: "Débloque Label 5 Étoiles (N1) : avec vos 2 Hôtels en N3, passez en N2 puis N3 (3🍄 3🫧 3💎) pour décrocher +5★."
+      },
+      {
+        type: "camp_conque",
+        unlockVp: 32,
+        unlockDesc: "Snacks & Jetons N2 et 32★",
+        rewardDesc: "Carte bonus : échanges 💎 ↔ 🍄🫧 (+1★)",
+        unlockCheck: (g, v) => v >= 32 && g.cards.filter(c => c.type === "marche" || c.type === "commerce").every(c => c.node === "N2"),
+        lore: "Son appel retentit sur tout le boulevard stellaire et lance la grande parade dès que les stands tournent à plein régime.",
+        objectiveFull: "Amenez Snacks et Jetons au niveau N2 et terminez la partie avec au moins 32★.",
+        rewardFull: "Débloque Corne de Parade : en N2 (+1★), elle bascule gratuitement entre Fanfare (−3💎 → +2🍄 2🫧) et Grande Parade (−2🍄 1🫧 → +4💎)."
+      },
+      {
+        type: "camp_dent",
+        unlockVp: 30,
+        unlockDesc: "3 Zones Plasma N2 et 30★",
+        rewardDesc: "Passif : 1 Zone Plasma démarre en N1",
+        unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "peche").every(c => c.node === "N2"),
+        lore: "Un trophée rapporté de la nébuleuse voisine : sa lueur électrique charge les bassins dès l'ouverture des portes.",
+        objectiveFull: "Amenez les 3 Zones Plasma au niveau N2 et terminez la partie avec au moins 30★.",
+        rewardFull: "Effet passif permanent : lorsque Dent de Kraken Spatial est sélectionnée dans le paquet, 1 Zone Plasma démarre automatiquement en N1."
+      },
+      {
+        type: "camp_hache",
+        unlockVp: 34,
+        unlockDesc: "3 Jardins Biolume N2+ et 34★",
+        rewardDesc: "Passif : 1 Jardin Biolume démarre en N1",
+        unlockCheck: (g, v) => v >= 34 && g.cards.filter(c => c.type === "foret").every(c => nodeLevel(c.node) >= 2),
+        lore: "La clé fétiche du chef jardinier : elle réveille les serres bioluminescentes au premier tour de manivelle.",
+        objectiveFull: "Faites évoluer les 3 Jardins Biolume au niveau N2+ et terminez la partie avec au moins 34★.",
+        rewardFull: "Effet passif permanent : lorsque Clé Turbo est sélectionnée dans le paquet, 1 Jardin Biolume démarre automatiquement en N1."
+      },
+      {
+        type: "camp_vision",
+        unlockVp: 40,
+        unlockDesc: "40★ en une partie",
+        rewardDesc: "Passif : choix de l'attraction #1",
+        lore: "Braqué sur les flux de visiteurs de toute la ceinture, ce radar indique exactement par quelle attraction ouvrir la journée.",
+        objectiveFull: "Terminez la manche 8 avec un score exceptionnel d'au moins 40★.",
+        rewardFull: "Effet passif permanent : lorsque Radar Cosmique est sélectionnée, vous choisissez librement l'attraction #1 au sommet du paquet de départ."
+      },
+      {
+        type: "camp_monument",
+        unlockVp: 30,
+        unlockDesc: "2 Merveilles N3 et 30★",
+        rewardDesc: "Carte bonus : +1🍄 1🫧 1💎 (1×/partie)",
+        unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "temple").every(c => nodeLevel(c.node) >= 3),
+        lore: "Quand les deux plus grandes Merveilles brillent de mille feux, un arc holographique embrase l'entrée du parc.",
+        objectiveFull: "Portez les 2 Merveilles au niveau N3 et terminez la partie avec au moins 30★.",
+        rewardFull: "Débloque Arche de Bienvenue (N1) : action unique (1×/partie) qui déclenche un bonus de +1🍄 1🫧 1💎."
+      },
+      {
+        type: "camp_baton",
+        unlockVp: 0,
+        unlockDesc: "Les 16 attractions de base à N2+",
+        rewardDesc: "Carte bonus : produit +1🍄 1🫧",
+        unlockCheck: (g) => g.cards.filter(c => ["prod", "comm", "monu"].includes(c.group)).every(c => nodeLevel(c.node) >= 2),
+        lore: "L'astéroïde ne dévie pas d'un millimètre lorsque chaque secteur tourne en parfaite harmonie.",
+        objectiveFull: "Aucun seuil d'étoiles requis : faites évoluer les 16 attractions de base au niveau N2 ou supérieur.",
+        rewardFull: "Débloque Gyroscope Parfait (N1) : produit +1🍄 1🫧 à chaque activation."
+      }
     ],
       BIOME_TINTS: {
       light: {
@@ -1482,15 +1639,94 @@
       PERSO_TYPES: ["char_ancien", "char_eclaireur", "char_pretre", "char_marchande", "char_constructeur", "char_chef", "char_pillard"],
       CAT_TYPES: ["cat_famine", "cat_eruption", "cat_ouragan"],
       CAMP_META: [
-      { type: "camp_statue", unlockVp: 30, unlockDesc: "30★ en une partie", rewardDesc: "Carte bonus : +1 ou +2 ressource au choix (+1★)" },
-      { type: "camp_coeur", unlockVp: 25, unlockStones: 9, unlockDesc: "9🪨 et 25★", rewardDesc: "Carte bonus : produit +1🪨" },
-      { type: "camp_esprit", unlockVp: 30, unlockDesc: "30★ sans évoluer de Temple", rewardDesc: "Carte bonus : jusqu'à +5★ (avec 2 Logements N3)", unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "temple").every(c => c.node === "N0") },
-      { type: "camp_conque", unlockVp: 32, unlockDesc: "Marché & Commerce N2 et 32★", rewardDesc: "Carte bonus : échanges 🪨 ↔ 🪵🐟 (+1★)", unlockCheck: (g, v) => v >= 32 && g.cards.filter(c => c.type === "marche" || c.type === "commerce").every(c => c.node === "N2") },
-      { type: "camp_dent", unlockVp: 30, unlockDesc: "3 Pêches N2 et 30★", rewardDesc: "Effet passif : 1 Pêche démarre en N1", unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "peche").every(c => c.node === "N2") },
-      { type: "camp_hache", unlockVp: 34, unlockDesc: "3 Forêts N2+ et 34★", rewardDesc: "Effet passif : 1 Forêt démarre en N1", unlockCheck: (g, v) => v >= 34 && g.cards.filter(c => c.type === "foret").every(c => nodeLevel(c.node) >= 2) },
-      { type: "camp_vision", unlockVp: 40, unlockDesc: "40★ en une partie", rewardDesc: "Effet passif : choix de la carte #1" },
-      { type: "camp_monument", unlockVp: 30, unlockDesc: "2 Temples N3 et 30★", rewardDesc: "Carte bonus : +1🪵 1🐟 1🪨 (1×/partie)", unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "temple").every(c => nodeLevel(c.node) >= 3) },
-      { type: "camp_baton", unlockVp: 0, unlockDesc: "Les 16 cartes de base à N2+", rewardDesc: "Carte bonus : produit +1🪵 1🐟", unlockCheck: (g) => g.cards.filter(c => ["prod", "comm", "monu"].includes(c.group)).every(c => nodeLevel(c.node) >= 2) }
+      {
+        type: "camp_statue",
+        unlockVp: 30,
+        unlockDesc: "30★ en une partie",
+        rewardDesc: "Carte bonus : +1 ou +2 ressource au choix (+1★)",
+        lore: "Sculptée dans le basalte du lagon par les anciens bâtisseurs, elle honore les villages qui savent unir bois, mer et pierre.",
+        objectiveFull: "Terminez la manche 8 avec au moins 30★ au total (toutes cartes et bonus compris).",
+        rewardFull: "Débloque Statue de confiance (N1) : évoluez-la en N2 (+1★, produit +1 ressource au choix) puis en N3 (produit +2 ressources au choix)."
+      },
+      {
+        type: "camp_coeur",
+        unlockVp: 25,
+        unlockStones: 9,
+        unlockDesc: "9🪨 et 25★",
+        rewardDesc: "Carte bonus : produit +1🪨",
+        lore: "On raconte que le volcan garde une veine tiède au creux de la falaise, prête à offrir sa pierre à ceux qui taillent sans relâche.",
+        objectiveFull: "Récoltez au moins 9 Pierres (🪨) cumulées pendant la partie (récoltes et bonus instantanés) et terminez avec au moins 25★.",
+        rewardFull: "Débloque Cœur de montagne (N1) : produit directement +1🪨 à chaque activation."
+      },
+      {
+        type: "camp_esprit",
+        unlockVp: 30,
+        unlockDesc: "30★ sans évoluer de Temple",
+        rewardDesc: "Carte bonus : jusqu'à +5★ (avec 2 Logements N3)",
+        unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "temple").every(c => c.node === "N0"),
+        lore: "Les sages de l'archipel murmurent que la vraie grandeur n'est pas dans les hauts sanctuaires, mais dans des foyers prospères.",
+        objectiveFull: "Terminez la manche 8 avec au moins 30★ sans jamais faire évoluer aucun des 2 Temples (ils doivent rester en N0 toute la partie).",
+        rewardFull: "Débloque Force d'esprit (N1) : avec vos 2 Logements en N3, passez en N2 puis N3 (3🪵 3🐟 3🪨) pour gagner +5★."
+      },
+      {
+        type: "camp_conque",
+        unlockVp: 32,
+        unlockDesc: "Marché & Commerce N2 et 32★",
+        rewardDesc: "Carte bonus : échanges 🪨 ↔ 🪵🐟 (+1★)",
+        unlockCheck: (g, v) => v >= 32 && g.cards.filter(c => c.type === "marche" || c.type === "commerce").every(c => c.node === "N2"),
+        lore: "Son chant salé porte d'un îlot à l'autre pour annoncer les grandes marées d'échange entre les pêcheurs et la falaise.",
+        objectiveFull: "Amenez Marché et Commerce au niveau N2 et terminez la partie avec au moins 32★.",
+        rewardFull: "Débloque Conque d'honneur : en N2 (+1★), elle bascule gratuitement entre Marée (−3🪨 → +2🪵 2🐟) et Falaise (−2🪵 1🐟 → +4🪨)."
+      },
+      {
+        type: "camp_dent",
+        unlockVp: 30,
+        unlockDesc: "3 Pêches N2 et 30★",
+        rewardDesc: "Effet passif : 1 Pêche démarre en N1",
+        unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "peche").every(c => c.node === "N2"),
+        lore: "Un croc blanchi par l'écume, taillé en amulette par les anciens marins pour guider les filets dès le lever du jour.",
+        objectiveFull: "Amenez les 3 cartes Pêche au niveau N2 et terminez la partie avec au moins 30★.",
+        rewardFull: "Effet passif permanent : lorsque Dent de bête est sélectionnée dans le paquet, 1 carte Pêche démarre automatiquement en N1."
+      },
+      {
+        type: "camp_hache",
+        unlockVp: 34,
+        unlockDesc: "3 Forêts N2+ et 34★",
+        rewardDesc: "Effet passif : 1 Forêt démarre en N1",
+        unlockCheck: (g, v) => v >= 34 && g.cards.filter(c => c.type === "foret").every(c => nodeLevel(c.node) >= 2),
+        lore: "Son tranchant d'obsidienne marque les sentiers sous la canopée avant même que les bûcherons n'arrivent.",
+        objectiveFull: "Faites évoluer les 3 cartes Forêt au niveau N2+ et terminez la partie avec au moins 34★.",
+        rewardFull: "Effet passif permanent : lorsque Hache de puissance est sélectionnée dans le paquet, 1 carte Forêt démarre automatiquement en N1."
+      },
+      {
+        type: "camp_vision",
+        unlockVp: 40,
+        unlockDesc: "40★ en une partie",
+        rewardDesc: "Effet passif : choix de la carte #1",
+        lore: "Taillée dans un verre marin limpide, elle révèle la marée la plus favorable pour entamer le premier cycle.",
+        objectiveFull: "Terminez la manche 8 avec un score exceptionnel d'au moins 40★.",
+        rewardFull: "Effet passif permanent : lorsque Pierre de vision est sélectionnée, vous choisissez librement la carte #1 au sommet du paquet de départ."
+      },
+      {
+        type: "camp_monument",
+        unlockVp: 30,
+        unlockDesc: "2 Temples N3 et 30★",
+        rewardDesc: "Carte bonus : +1🪵 1🐟 1🪨 (1×/partie)",
+        unlockCheck: (g, v) => v >= 30 && g.cards.filter(c => c.type === "temple").every(c => nodeLevel(c.node) >= 3),
+        lore: "Érigé lorsque les deux sanctuaires jumeaux touchent les nuages, ce monument célèbre l'âge d'or de l'archipel.",
+        objectiveFull: "Portez les 2 Temples au niveau N3 et terminez la partie avec au moins 30★.",
+        rewardFull: "Débloque Monument de gloire (N1) : action unique (1×/partie) donnant un bonus de +1🪵 1🐟 1🪨."
+      },
+      {
+        type: "camp_baton",
+        unlockVp: 0,
+        unlockDesc: "Les 16 cartes de base à N2+",
+        rewardDesc: "Carte bonus : produit +1🪵 1🐟",
+        unlockCheck: (g) => g.cards.filter(c => ["prod", "comm", "monu"].includes(c.group)).every(c => nodeLevel(c.node) >= 2),
+        lore: "Symbole des îles apaisées, il ne s'incline que lorsque chaque quartier du village prospère d'une même voix.",
+        objectiveFull: "Aucun seuil d'étoiles requis : faites évoluer les 16 cartes de base au niveau N2 ou supérieur.",
+        rewardFull: "Débloque Bâton d'équilibre (N1) : produit +1🪵 1🐟 à chaque activation."
+      }
     ],
       BIOME_TINTS: {
       light: {

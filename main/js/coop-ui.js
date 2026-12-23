@@ -455,6 +455,8 @@ function coopContributeCat(cardId, rawContrib = {}, fromMap = false) {
     if (qi.qIdx >= 0) sendQueueIdxToBack(qi.qIdx);
     activeSheetCardId = null;
     closeMapDrawer();
+  } else if (typeof rotateQueueCardAfterSheetPlay === "function") {
+    rotateQueueCardAfterSheetPlay(card.id);
   }
   syncViews();
   if (fromMap && viewType === "map") focusChoices(true);
@@ -510,6 +512,8 @@ function coopPayEnvoi(cardId = "s_envoi", fromMap = false) {
     if (qi.qIdx >= 0) sendQueueIdxToBack(qi.qIdx);
     activeSheetCardId = null;
     closeMapDrawer();
+  } else if (typeof rotateQueueCardAfterSheetPlay === "function") {
+    rotateQueueCardAfterSheetPlay(card.id);
   }
   syncViews();
   if (fromMap && viewType === "map") focusChoices(true);

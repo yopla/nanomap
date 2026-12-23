@@ -750,25 +750,39 @@
       clearPendingCampAction(false);
     }
 
-    function openOrder() {
-      closeSettings();
-      closeEvo();
-      closeMapDrawer();
+    function renderOrderModal() {
+      if (!G) return;
       const list = document.getElementById("order-list");
       const title = document.getElementById("order-title");
+      if (!list || !title) return;
+
+      const roundIdx = G.queue.findIndex(x => x.type === "round");
+      const remaining = roundIdx >= 0 ? G.queue.slice(0, roundIdx) : G.queue.filter(x => x.type !== "round");
+      const played = roundIdx >= 0 ? G.queue.slice(roundIdx + 1) : [];
+      const totalCards = remaining.length + played.length;
+      const sepLabel = played.length
+        ? (G.r < G.maxR
+          ? `Fin M${G.r} · Ordre M${G.r + 1} (${played.length})`
+          : `Fin M${G.r} · ${played.length} jouée${played.length > 1 ? "s" : ""}`)
+        : "";
+      const topLimit = topCount();
 
       if (viewType === "full" || viewType === "map") {
-        const roundIdx = G.queue.findIndex(x => x.type === "round");
-        const remaining = roundIdx >= 0 ? G.queue.slice(0, roundIdx) : G.queue.filter(x => x.type !== "round");
-        const played = roundIdx >= 0 ? G.queue.slice(roundIdx + 1) : [];
         const recoAvail = canUseReconstruire();
-        title.innerHTML = `${uiIcon("deck")} Paquet · M${G.r}/${G.maxR}`;
+        const activeCard = !G.over ? getActiveSheetCard() : null;
+        const focusedId = (activeCard && remaining.slice(0, topLimit).some(c => c.id === activeCard.id))
+          ? activeCard.id
+          : (remaining[0]?.id || null);
+        title.innerHTML = `${uiIcon("deck")} Paquet · M${G.r}/${G.maxR} (${remaining.length}/${totalCards})`;
 
         const renderRow = (c, idx, isDone) => {
           const revealed = isCardDiscovered(c);
           const pau = c.paused === G.r;
-          const isCur = !isDone && idx === 0;
-          const isNext = !isDone && idx === 1;
+          const isFocused = !isDone && !G.over && c.id === focusedId;
+          const isTop1 = !isDone && !G.over && idx === 0;
+          const isTop2 = !isDone && !G.over && idx === 1;
+          const deckPos = isDone ? remaining.length + idx + 1 : idx + 1;
+          const numCls = `order-num${isDone ? " done" : !G.over && idx < topLimit ? " top" : ""}`;
           const lv = nodeLevel(c.node);
           const v = nodeVp(c);
           const nameHtml = revealed
@@ -777,15 +791,24 @@
           const rightMeta = revealed
             ? `${pau ? `<span class="badge pause">${uiIcon("hammer", "ico-sm")}</span>` : v !== 0 ? `<span class="badge vp">${vpHtml(v, "ri ri-sm")}</span>` : ""}`
             : `<span class="badge">${uiIcon("fog", "ico-sm")}</span>`;
-          return `<div class="order-row ${isCur ? "current" : isDone ? "done" : ""}">
+          const doneBadge = isDone && !pau
+            ? `<span class="badge ok" title="Jouée ce tour">${uiIcon("check", "ico-sm")}</span>`
+            : "";
+          const statusBadge = isFocused
+            ? `<span class="badge accent">Active</span>`
+            : (isTop1 || isTop2)
+              ? `<span class="badge">Jouable</span>`
+              : "";
+          return `<div class="order-row ${isFocused ? "current" : isDone ? "done" : ""}">
             <div class="order-row-left">
-              <span class="order-num">${isDone ? uiIcon("check", "ico-sm") : idx + 1}</span>
+              <span class="${numCls}">#${deckPos}</span>
               ${nameHtml}
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
               ${!isDone && idx >= 1 && recoAvail ? `<button type="button" class="btn btn-primary" style="min-height:38px;padding:4px 12px;font-size:13px;" onclick="reconstruireMoveToTop('${c.id}')">${uiIcon("arrowUp", "ico-sm")} #1</button>` : ""}
               ${rightMeta}
-              ${isCur ? `<span class="badge accent">Active</span>` : isNext ? `<span class="badge">Suiv.</span>` : ""}
+              ${doneBadge}
+              ${statusBadge}
             </div>
           </div>`;
         };
@@ -798,28 +821,30 @@
           ? remaining.map((c, i) => renderRow(c, i, false)).join("")
           : `<div class="order-row done" style="justify-content:center;">Manche terminée</div>`;
         if (played.length) {
-          html += `<div class="order-sep">Fin M${G.r}</div>`;
+          html += `<div class="order-sep">${sepLabel}</div>`;
           html += played.map((c, i) => renderRow(c, i, true)).join("");
         }
         list.innerHTML = html;
       } else {
-        title.innerHTML = `${uiIcon("deck")} Cartes · M${G.r}/${G.maxR}`;
+        title.innerHTML = `${uiIcon("deck")} Paquet · M${G.r}/${G.maxR} (${remaining.length}/${totalCards})`;
         let discountSheetHtml = "";
         if (G.discountReady) {
           const btns = ["wood", "fish", "stone"].map(r =>
             `<button type="button" class="mod-pill ${G.activeDiscount === r ? "char" : ""}" style="${G.activeDiscount === r ? "border-color:var(--primary);background:var(--primary);color:var(--primary-fg);" : ""}" onclick="setActiveDiscount('${r}')">−1 ${resIconHtml(r, "ri ri-sm")} <span class="ri-name">${resName(r, true)}</span></button>`
           ).join("");
-          discountSheetHtml = `<div class="readonly-note" style="grid-column:1/-1;flex-wrap:wrap;justify-content:center;gap:6px;">
+          discountSheetHtml = `<div class="readonly-note" style="flex-wrap:wrap;justify-content:center;gap:6px;">
             <span>${uiIcon("upgrade", "ico-sm")} Réduction −1 :</span>
             ${btns}
           </div>`;
         }
 
-        list.innerHTML = discountSheetHtml + G.cards.map((c, i) => {
+        const renderSheetRow = (c, idx, isDone) => {
+          const deckPos = isDone ? remaining.length + idx + 1 : idx + 1;
+          const numCls = `order-num${isDone ? " done" : !G.over && idx < topLimit ? " top" : ""}`;
           if (!isCardDiscovered(c)) {
             return `<div class="order-row done" style="opacity:0.65;">
               <div class="order-row-left">
-                <span class="order-num">${i + 1}</span>
+                <span class="${numCls}">#${deckPos}</span>
                 <span>${uiIcon("fog", "ico-sm")}</span>
                 <span>Inexplorée</span>
               </div>
@@ -830,9 +855,9 @@
           const pau = c.paused === G.r;
           const lv = nodeLevel(c.node);
           const v = nodeVp(c);
-          return `<div class="order-row ${u ? "done" : ""}">
+          return `<div class="order-row ${u || isDone ? "done" : ""}">
             <div class="order-row-left">
-              <span class="order-num">${i + 1}</span>
+              <span class="${numCls}">#${deckPos}</span>
               <span>${cardGlyphHtml(c)}</span>
               <span>${c.name}</span>
               <span class="badge">N${lv}</span>
@@ -841,9 +866,31 @@
               ${pau ? `<span class="badge pause">${uiIcon("hammer", "ico-sm")}</span>` : u ? `<span class="badge ok">${uiIcon("check", "ico-sm")}</span>` : v !== 0 ? `<span class="badge vp">${vpHtml(v, "ri ri-sm")}</span>` : `<span class="badge">À jouer</span>`}
             </div>
           </div>`;
-        }).join("");
-      }
+        };
 
+        let html = discountSheetHtml;
+        html += remaining.length
+          ? remaining.map((c, i) => renderSheetRow(c, i, false)).join("")
+          : `<div class="order-row done" style="justify-content:center;">Manche terminée</div>`;
+        if (played.length) {
+          html += `<div class="order-sep">${sepLabel}</div>`;
+          html += played.map((c, i) => renderSheetRow(c, i, true)).join("");
+        }
+        list.innerHTML = html;
+      }
+    }
+
+    function refreshOrderModalIfOpen() {
+      if (!G) return;
+      const ordModal = document.getElementById("order-modal");
+      if (ordModal && !ordModal.classList.contains("hidden")) renderOrderModal();
+    }
+
+    function openOrder() {
+      closeSettings();
+      closeEvo();
+      closeMapDrawer();
+      renderOrderModal();
       document.getElementById("order-modal").classList.remove("hidden");
     }
 
@@ -1508,6 +1555,7 @@
       if (runIsCamp && !campSpotlightOrder.length) campSpotlightOrder = buildCampSpotlightOrder();
 
       selectedMapCardId = null;
+      activeSheetCardId = null;
       variantOrphanSlotId = null;
       clearUndoStack();
       clearPendingDiscard(false);
@@ -1997,7 +2045,7 @@
         const spotUnl = !!campaignState.unlocked[spot.type];
         title.innerHTML = `${uiIcon("trophy")} ${saveLabel}`;
         sub.innerHTML = `${unlockedCount}/9 défis · sauvegarde auto`;
-        const heroHtml = `<div class="camp-hero">
+        const heroHtml = `<div class="camp-hero clickable" role="button" tabindex="0" onclick="openChallengeDrawer('${spot.type}')">
           <div class="camp-hero-art">${getIllus(spot.type, "N2")}</div>
           <div class="camp-hero-body">
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
@@ -2005,6 +2053,7 @@
               ${spotUnl ? `<span class="badge ok">${uiIcon("check", "ico-sm")} Débloqué</span>` : `<span class="badge accent">À débloquer</span>`}
             </div>
             <div class="camp-hero-title">${spotDef.name}</div>
+            ${spot.lore ? `<div class="camp-hero-lore">« ${escapeHtml(spot.lore)} »</div>` : ""}
             <div class="camp-card-meta">${spot.unlockDesc}</div>
             <div class="camp-card-meta">${spot.rewardDesc || ""}</div>
           </div>
@@ -2018,7 +2067,7 @@
             : unl
               ? `<span class="badge ok">${uiIcon("check", "ico-sm")}</span>`
               : `<span class="badge">${uiIcon("lock", "ico-sm")}</span>`;
-          return `<div class="camp-card ${unl ? "done" : ""}">
+          return `<div class="camp-card clickable ${unl ? "done" : ""}" role="button" tabindex="0" onclick="openChallengeDrawer('${m.type}')">
             <div class="camp-card-row">
               <div class="camp-thumb">${getIllus(m.type, "N1")}</div>
               <div class="camp-card-body">
@@ -2047,7 +2096,7 @@
               : e.failed
                 ? `<span class="badge">${uiIcon("close", "ico-sm")}</span>`
                 : `<span class="badge ${e.close ? "accent" : ""}">${e.pct}%</span>`;
-          return `<div class="camp-card ${cls}">
+          return `<div class="camp-card clickable ${cls}" role="button" tabindex="0" onclick="openChallengeDrawer('${e.meta.type}')">
             <div class="camp-card-row">
               <div class="camp-thumb">${getIllus(e.meta.type, e.done ? "N2" : "N0")}</div>
               <div class="camp-card-body">
@@ -2082,7 +2131,7 @@
               : e.failed
                 ? `<span class="badge">${uiIcon("close", "ico-sm")}</span>`
                 : `<span class="badge ${e.close ? "accent" : ""}">${e.pct}%</span>`;
-          return `<div class="camp-card ${cls}">
+          return `<div class="camp-card clickable ${cls}" role="button" tabindex="0" onclick="openChallengeDrawer('${m.type}')">
             <div class="camp-card-row">
               <div class="camp-thumb">${getIllus(m.type, e.done || isSpot ? "N2" : "N0")}</div>
               <div class="camp-card-body">
@@ -2610,6 +2659,7 @@
         campaignTypes: isCoop ? [] : [...(cfg.campaignTypes ?? gameConfig.campaignTypes)]
       };
       selectedMapCardId = null;
+      activeSheetCardId = null;
       variantOrphanSlotId = null;
       clearUndoStack();
       clearPendingDiscard(false);
@@ -2783,8 +2833,7 @@
       const qIdx = G.queue.findIndex(x => x.id === cardId);
       if (qIdx >= 0 && (roundIdx < 0 || qIdx < roundIdx)) {
         const [item] = G.queue.splice(qIdx, 1);
-        if (roundIdx >= 0) G.queue.splice(roundIdx, 0, item);
-        else G.queue.push(item);
+        G.queue.push(item);
       }
     }
 
@@ -2867,6 +2916,7 @@
       commitUndoSnapshot(createGameSnapshot("reconstruire"));
       const [card] = G.queue.splice(qIdx, 1);
       G.queue.unshift(card);
+      activeSheetCardId = card.id;
       G.reconstruireUsedRound = G.r;
       const recoName = DEFS.sup_reconstruire?.name || "Reconstruire";
       G.msg = `${DEFS.sup_reconstruire?.icon || "🌀"} ${recoName} : ${card.icon} ${card.name} placée en #1`;
@@ -2926,6 +2976,7 @@
       G.msg = isCoopMode(G)
         ? `🤝 Manche ${G.r}/${G.maxR} · synchro avec ${G.coop.peerName}`
         : `Manche ${G.r}/${G.maxR} · pauses levées`;
+      activeSheetCardId = null;
       syncViews();
       if (viewType === "map") focusChoices(true);
       if (canUseReconstruire()) {
@@ -5502,8 +5553,12 @@
       revealCardEvolutionIfReady(card, "tile");
       prioritizeCardStream(card);
       renderMapWorld();
-      if (shouldFocus && getQueueInfo(cardId).isTop) {
-        focusChoices(true);
+      refreshOrderModalIfOpen();
+      if (shouldFocus) {
+        const topIdx = getTopCards().findIndex(c => c.id === cardId);
+        mapZoomCycleIdx = topIdx;
+        focusSingleCard(cardId, true, false);
+        updateMapCycleButton();
       }
     }
 
@@ -5611,16 +5666,42 @@
     function openChallengeDrawer(chalType) {
       const m = CAMP_META.find(x => x.type === chalType);
       if (!m || !G) return;
+      const campModal = document.getElementById("camp-modal");
+      if (campModal && !campModal.classList.contains("hidden")) {
+        campModal.classList.add("hidden");
+        campModalMode = null;
+      }
       const ev = evaluateCampaignChallenge(m, G);
       drawerOpenedAt = performance.now();
       selectedMapCardId = null;
       const drawer = document.getElementById("map-drawer");
-      drawer.style.setProperty("--card-accent", ev.done ? "#fbbf24" : "#64748b");
-      drawer.className = `drawer card-full ${ev.done ? "is-top1" : ""}`;
+      drawer.style.setProperty("--card-accent", ev.done ? "#fbbf24" : ev.failed ? "#f87171" : "#64748b");
+      drawer.className = `drawer card-full chal-drawer ${ev.done ? "is-top1" : ""}`;
       const badgeCls = ev.done ? "accent" : ev.failed ? "pause" : "";
-      const badgeTxt = ev.done ? `${uiIcon("check", "ico-sm")} Quota atteint` : ev.failed ? "Impossible" : "En cours";
+      const badgeTxt = ev.done
+        ? `${uiIcon("check", "ico-sm")} Objectif atteint`
+        : ev.failed
+          ? "Impossible"
+          : `En cours · ${ev.pct}%`;
+      const extraBadges = [
+        ev.alreadyUnlocked ? `<span class="badge ok">${uiIcon("check", "ico-sm")} Débloqué</span>` : "",
+        ev.inDeck ? `<span class="badge accent">En jeu</span>` : ""
+      ].join("");
+      const statusHint = ev.done && !ev.alreadyUnlocked
+        ? "Validé automatiquement en fin de manche 8 !"
+        : ev.alreadyUnlocked
+          ? "Relique déjà acquise dans cette sauvegarde."
+          : ev.failed
+            ? "Condition rompue pour cette partie — réessayez à la prochaine !"
+            : "";
+      const loreHtml = m.lore
+        ? `<div class="chal-lore-box">« ${escapeHtml(m.lore)} »</div>`
+        : "";
+      const objCls = ev.done ? "done" : ev.failed ? "failed" : "";
+      const objTxt = m.objectiveFull || m.unlockDesc || "";
+      const rewTxt = m.rewardFull || m.rewardDesc || "";
       const artHtml = `<div class="card-art-layer">
-        <div class="card-art-fallback" style="padding-bottom:80px;filter:${ev.done ? "none" : "grayscale(0.9) brightness(0.7)"};">${getIllus(m.type, ev.done ? "N2" : "N0")}</div>
+        <div class="card-art-fallback" style="padding-bottom:130px;filter:${ev.done ? "none" : "grayscale(0.85) brightness(0.68)"};">${getIllus(m.type, ev.done ? "N2" : "N0")}</div>
         <div class="card-art-scrim"></div>
       </div>`;
       drawer.innerHTML = `${artHtml}
@@ -5630,6 +5711,7 @@
               <div class="card-ov-badges">
                 <span class="badge vp">${uiIcon("trophy", "ico-sm")} Défi</span>
                 <span class="badge ${badgeCls}">${badgeTxt}</span>
+                ${extraBadges}
               </div>
               <div class="card-ov-title">${escapeHtml(ev.def.name)}</div>
               <div class="card-ov-sub">${escapeHtml(m.unlockDesc)}</div>
@@ -5637,9 +5719,24 @@
             <button type="button" class="card-ov-close" onclick="closeMapDrawer()" aria-label="Fermer">${uiIcon("close")}</button>
           </div>
           <div class="card-ov-window" aria-hidden="true"></div>
-          <div class="card-ov-choices">
-            <div class="card-ov-notice">${escapeHtml(ev.detail)}</div>
-            ${m.rewardDesc ? `<div class="card-ov-notice">${uiIcon("star", "ico-sm")} ${escapeHtml(m.rewardDesc)}</div>` : ""}
+          <div class="card-ov-choices chal-ov-body">
+            ${loreHtml}
+            <div class="chal-detail-box ${objCls}">
+              <div class="chal-sec-head">
+                <span class="chal-sec-lbl">${uiIcon("target", "ico-sm")} Objectif</span>
+                <span class="badge ${ev.done ? "ok" : ev.failed ? "pause" : ev.close ? "accent" : ""}">${ev.pct}%</span>
+              </div>
+              <div class="chal-sec-txt">${escapeHtml(objTxt)}</div>
+              <div class="chal-bar ${objCls}" aria-hidden="true"><i style="width:${ev.pct}%"></i></div>
+              <div class="chal-live-stat">${escapeHtml(ev.detail)}</div>
+              ${statusHint ? `<div class="chal-hint ${objCls}">${escapeHtml(statusHint)}</div>` : ""}
+            </div>
+            ${rewTxt ? `<div class="chal-reward-box">
+              <div class="chal-sec-head">
+                <span class="chal-sec-lbl">${uiIcon("star", "ico-sm")} Récompense</span>
+              </div>
+              <div class="chal-sec-txt">${escapeHtml(rewTxt)}</div>
+            </div>` : ""}
             <div class="card-ov-foot">
               <button type="button" class="card-foot-btn" onclick="openCampaignModal('live')">${uiIcon("trophy")} Tous les défis</button>
               <button type="button" class="card-foot-btn" onclick="closeMapDrawer()">Fermer</button>
@@ -6609,6 +6706,7 @@
       revealCardEvolutionIfReady(card, "tile");
       prioritizeCardStream(card);
       renderMapWorld();
+      refreshOrderModalIfOpen();
       focusSingleCard(card.id, true, false);
       updateMapCycleButton();
     }
@@ -6793,10 +6891,14 @@
       settleCardEvolutionIfPastRound(card);
       commitUndoSnapshot(createGameSnapshot("pass"));
       G.msg = `Passé · ${card.icon} ${card.name}`;
+      const prevTopIds = new Set(getTopCards().map(c => c.id));
       sendQueueIdxToBack(info.qIdx);
-      activeSheetCardId = null;
+      const nextTops = getTopCards();
+      const newlyArrived = nextTops.find(c => !prevTopIds.has(c.id));
+      activeSheetCardId = (newlyArrived || nextTops[0])?.id || null;
       closeMapDrawer();
       syncViews();
+      if (newlyArrived) prioritizeCardStream(newlyArrived);
       focusChoices(true);
     }
 
@@ -6826,8 +6928,7 @@
       if (selectedMapCardId) renderMapDrawer(selectedMapCardId);
       if (viewType === "map") renderMapChoicesBar();
       else if (viewType === "sheet") renderSheetSSSA();
-      const ordModal = document.getElementById("order-modal");
-      if (ordModal && !ordModal.classList.contains("hidden")) openOrder();
+      refreshOrderModalIfOpen();
     }
 
     function renderMapDrawer(cardId) {
@@ -7252,6 +7353,7 @@
         renderSheetSSSA();
       }
       if (tourActive) positionTour();
+      refreshOrderModalIfOpen();
       if (G && !G.over && (G.saveSlotId || G.campSaveId)) persistActiveRun();
       updateUndoButton();
     }
